@@ -24,9 +24,7 @@
         sortable
       >
         <template #body="{ data }">
-          <span class="text-gray-900">
-            {{ getUserDisplayName(data?.user) }}
-          </span>
+          {{ getUserDisplayName(data?.user) }}
         </template>
       </Column>
 
@@ -39,31 +37,31 @@
       <Column :header="t('Feedback')">
         <template #body="{ data }">
           <div class="flex justify-center items-center gap-2">
-            <span
-              v-if="data.correctionTitle"
-              class="text-green-600"
+            <BaseAppLink
+              v-if="data.correctionTitle && data.correctionDownloadUrl"
+              :aria-label="data.correctionTitle"
+              :title="data.correctionTitle"
+              :url="data.correctionDownloadUrl"
+              class="text-success"
+              download
+              target="_blank"
             >
-              <BaseAppLink
-                v-if="data.correctionDownloadUrl"
-                :url="data.correctionDownloadUrl"
-                target="_blank"
-                download
-                class="text-green-50 hover:underline"
-              >
-                <i class="mdi mdi-check-circle"></i>
-              </BaseAppLink>
-              <i
-                v-else
-                class="mdi mdi-check-circle"
-              ></i>
-            </span>
-            <span
+              <BaseIcon icon="check" />
+            </BaseAppLink>
+            <BaseIcon
+              v-else-if="data.correctionTitle"
+              class="text-success"
+              icon="check"
+            />
+            <BaseButton
               v-if="data.comments && data.comments.length > 0"
-              class="flex items-center gap-1 text-gray-600 text-sm cursor-pointer hover:underline"
+              :label="String(data.comments.length)"
+              :title="t('Comments')"
+              icon="comment"
+              size="small"
+              type="tertiary-text"
               @click="openCommentDialog(data)"
-            >
-              <i class="mdi mdi-comment"></i> {{ data.comments.length }}
-            </span>
+            />
           </div>
         </template>
       </Column>
@@ -71,38 +69,23 @@
       <Column :header="t('Score')">
         <template #body="{ data }">
           <template v-if="data.qualification !== null && data.qualification !== undefined && data.qualification !== ''">
-            <template
+            <BaseTag
               v-if="
                 data.publicationParent?.qualification !== null &&
                 data.publicationParent?.qualification !== undefined &&
                 data.publicationParent?.qualification !== ''
               "
-            >
-              <span
-                :class="{
-                  'bg-success/10 text-success font-semibold text-sm px-2 py-1 rounded':
-                    Number(data.qualification) > Number(data.publicationParent.qualification) / 2,
-                  'bg-danger/10 text-danger font-semibold text-sm px-2 py-1 rounded':
-                    Number(data.qualification) <= Number(data.publicationParent.qualification) / 2,
-                }"
-              >
-                {{ Number(data.qualification).toFixed(1) }} /
-                {{ Number(data.publicationParent.qualification).toFixed(1) }}
-              </span>
-            </template>
-
-            <template v-else>
-              <span class="bg-success/10 text-success font-semibold text-sm px-2 py-1 rounded">
-                {{ Number(data.qualification).toFixed(1) }}
-              </span>
-            </template>
+              :label="`${Number(data.qualification).toFixed(1)} / ${Number(data.publicationParent.qualification).toFixed(1)}`"
+              :type="scoreType(data)"
+              class="whitespace-nowrap"
+            />
+            <BaseTag
+              v-else
+              :label="Number(data.qualification).toFixed(1)"
+              type="success"
+            />
           </template>
-
-          <template v-else>
-            <span class="text-gray-50">
-              {{ t("Not graded yet") }}
-            </span>
-          </template>
+          <span v-else>{{ t("Not graded yet") }}</span>
         </template>
       </Column>
 
@@ -130,7 +113,7 @@
             />
             <div
               v-if="data.correctionTitle"
-              class="text-xs text-green-600 mt-1 truncate max-w-[150px]"
+              class="mt-1 truncate text-caption text-gray-90 max-w-[150px]"
               :title="data.correctionTitle"
             >
               {{ data.correctionTitle }}
@@ -187,7 +170,7 @@
               :label="t('Edit')"
               :class="actionBtnClass"
               @click="editSubmission(data)"
-              type=""
+              type="secondary-text"
             />
             <BaseButton
               icon="folder-move"
@@ -276,7 +259,9 @@ import { nextTick, watch, reactive, ref, computed } from "vue"
 import { useI18n } from "vue-i18n"
 import Column from "primevue/column"
 import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseIcon from "../basecomponents/BaseIcon.vue"
 import BaseTable from "../basecomponents/BaseTable.vue"
+import BaseTag from "../basecomponents/BaseTag.vue"
 import { useFormatDate } from "../../composables/formatDate"
 import { useNotification } from "../../composables/notification"
 import { useConfirmation } from "../../composables/useConfirmation"
@@ -611,17 +596,36 @@ function deleteSelectedSubmissions() {
   })
 }
 
-async function deleteSubmission(item) {
-  const confirmed = window.confirm(t("Are you sure you want to delete this submission?"))
-  if (!confirmed) return
+/**
+ * Asks for confirmation, then deletes a submission.
+ *
+ * @param {Object} item
+ */
+function deleteSubmission(item) {
+  requireConfirmation({
+    message: t("Are you sure you want to delete this submission?"),
+    accept: async () => {
+      try {
+        await assignmentService.deleteAssignmentSubmission(item.iid)
+        notification.showSuccessNotification(t("Submission deleted successfully!"))
+        await onSubmissionsChanged()
+      } catch (error) {
+        notification.showErrorNotification(error)
+      }
+    },
+  })
+}
 
-  try {
-    await assignmentService.deleteAssignmentSubmission(item.iid)
-    notification.showSuccessNotification(t("Submission deleted successfully!"))
-    await onSubmissionsChanged()
-  } catch (error) {
-    notification.showErrorNotification(error)
-  }
+/**
+ * Returns the BaseTag type of a score: success above half of the maximum, danger otherwise.
+ *
+ * @param {Object} submission
+ * @returns {string}
+ */
+function scoreType(submission) {
+  return Number(submission.qualification) > Number(submission.publicationParent.qualification) / 2
+    ? "success"
+    : "danger"
 }
 
 function openCorrectAndRate(item) {

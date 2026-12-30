@@ -1007,60 +1007,6 @@ class Template
     }
 
     /**
-     * Manage specific HTTP headers security.
-     */
-    private function addHTTPSecurityHeaders()
-    {
-        // Implementation of HTTP headers security, as suggested and checked
-        // by https://securityheaders.io/
-        // Enable these settings in configuration.php to use them on your site
-        // Strict-Transport-Security
-        $setting = api_get_setting('security.security_strict_transport');
-        if (!empty($setting)) {
-            header('Strict-Transport-Security: '.$setting);
-        }
-        // Content-Security-Policy
-        $setting = api_get_setting('security.security_content_policy');
-        if (!empty($setting)) {
-            header('Content-Security-Policy: '.$setting);
-        }
-        $setting = api_get_setting('security.security_content_policy_report_only');
-        if (!empty($setting)) {
-            header('Content-Security-Policy-Report-Only: '.$setting);
-        }
-        // Public-Key-Pins
-        $setting = api_get_setting('security.security_public_key_pins');
-        if (!empty($setting)) {
-            header('Public-Key-Pins: '.$setting);
-        }
-        $setting = api_get_setting('security.security_public_key_pins_report_only');
-        if (!empty($setting)) {
-            header('Public-Key-Pins-Report-Only: '.$setting);
-        }
-        // X-Frame-Options
-        $setting = api_get_setting('security.security_x_frame_options');
-        if (!empty($setting)) {
-            header('X-Frame-Options: '.$setting);
-        }
-        // X-XSS-Protection
-        $setting = api_get_setting('security.security_xss_protection');
-        if (!empty($setting)) {
-            header('X-XSS-Protection: '.$setting);
-        }
-        // X-Content-Type-Options
-        $setting = api_get_setting('security.security_x_content_type_options');
-        if (!empty($setting)) {
-            header('X-Content-Type-Options: '.$setting);
-        }
-        // Referrer-Policy
-        $setting = api_get_setting('security.security_referrer_policy');
-        if (!empty($setting)) {
-            header('Referrer-Policy: '.$setting);
-        }
-        // end of HTTP headers security block
-    }
-
-    /**
      * Assign HTML code to the 'accessibility' template variable (usually shown above top menu).
      *
      * @return bool Always return true (even if empty string)
@@ -1148,12 +1094,9 @@ class Template
                     $socialMeta .= '<meta property="twitter:title" content="'.$session->getTitle().' - '.$metaTitle.'" />'."\n";
                     $socialMeta .= '<meta property="og:url" content="'.api_get_path(WEB_PATH)."sessions/{$session->getId()}/about/".'" />'."\n";
 
-                    $sessionValues = new ExtraFieldValue('session');
-                    $sessionImage = $sessionValues->get_values_by_handler_and_field_variable($session->getId(), 'image')['value'];
-                    //$sessionImageSysPath = api_get_path(SYS_UPLOAD_PATH).$sessionImage;
-                    if (!empty($sessionImage)) {
-                        $asset = Container::getAssetRepository()->find($sessionImage);
-                        $sessionImagePath = Container::getAssetRepository()->getAssetUrl($asset);
+                    $picture = $session->getImage();
+                    if (null !== $picture) {
+                        $sessionImagePath = Container::getAssetRepository()->getAssetUrl($picture);
                         if (!empty($sessionImagePath)) {
                             $socialMeta .= '<meta property="og:image" content="'.$sessionImagePath.'" />'."\n";
                             $socialMeta .= '<meta property="twitter:image" content="'.$sessionImagePath.'" />'."\n";

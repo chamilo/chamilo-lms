@@ -144,14 +144,14 @@ watch(
   <nav
     v-if="shouldShowShortcuts && !isLoading && visibleTools.length"
     class="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-gray-25 bg-white p-2 shadow-sm"
-    aria-label="Course tool shortcuts"
+    :aria-label="$t('Course tool shortcuts')"
   >
     <a
       v-for="courseTool in visibleTools"
       :key="courseTool.iid"
       :href="getToolUrl(courseTool)"
       :class="[
-        'inline-flex h-10 w-10 items-center justify-center rounded-md text-gray-70 transition hover:bg-primary hover:text-white',
+        'inline-flex h-10 w-10 items-center justify-center rounded-md text-gray-90 transition hover:bg-primary hover:text-white',
         { 'bg-primary text-white': isCurrentTool(courseTool) },
       ]"
       :title="getToolTitle(courseTool)"

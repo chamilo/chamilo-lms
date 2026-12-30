@@ -28,6 +28,7 @@ use InvalidArgumentException;
 use learnpath;
 use Mcp\Server\ClientGateway;
 use RuntimeException;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Throwable;
 
 /**
@@ -59,6 +60,8 @@ final readonly class McpCourseLearningPathCreator
         private EntityManagerInterface $entityManager,
         private ManagerRegistry $managerRegistry,
         private AiDisclosureHelper $aiDisclosureHelper,
+        #[Autowire('%kernel.project_dir%')]
+        private string $projectDir,
     ) {}
 
     /**
@@ -140,7 +143,7 @@ final readonly class McpCourseLearningPathCreator
                 throw new RuntimeException('The learning path root item could not be created.');
             }
 
-            require_once api_get_path(SYS_CODE_PATH).'lp/learnpath.class.php';
+            require_once $this->projectDir.'/public/main/lp/learnpath.class.php';
 
             $courseInfo = api_get_course_info($course->getCode());
             if (!\is_array($courseInfo) || [] === $courseInfo) {

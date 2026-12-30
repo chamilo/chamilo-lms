@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CoreBundle\Repository\ResourceWithLinkInterface;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
+use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use DateTime;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
@@ -144,6 +145,9 @@ final class CQuizRepository extends ResourceRepository implements ResourceWithLi
      * some ignore it, some demand a teacher, some accept an unpublished exercise reached from a
      * learning path. Only the query is shared; the rule stays with the caller.
      *
+     * In a session, a base course exercise that was shown or hidden there has a link of its own, and that link
+     * comes first: it says whether the exercise is visible in the session.
+     *
      * @param bool $sessionOnly exclude base course content when a session is given, as the
      *                          export and notification services do
      *
@@ -174,6 +178,10 @@ final class CQuizRepository extends ResourceRepository implements ResourceWithLi
             $this->addSessionOnlyQueryBuilder($session, $queryBuilder);
         } else {
             $this->addSessionAndBaseContentQueryBuilder($session, $queryBuilder);
+            $queryBuilder
+                ->addSelect('CASE WHEN links.session = :session THEN 0 ELSE 1 END AS HIDDEN linkRank')
+                ->orderBy('linkRank', 'ASC')
+            ;
         }
 
         $row = $queryBuilder->getQuery()->getOneOrNullResult();
@@ -194,14 +202,13 @@ final class CQuizRepository extends ResourceRepository implements ResourceWithLi
         $qb
             ->select('quiz', 'rn', 'rl', 'course', 'session')
             ->from(CQuiz::class, 'quiz')
-            ->innerJoin('quiz.questions', 'rel')
             ->innerJoin('quiz.resourceNode', 'rn')
             ->leftJoin('rn.resourceLinks', 'rl')
             ->leftJoin('rl.course', 'course')
             ->leftJoin('rl.session', 'session')
-            ->where('rel.question = :questionId')
+            // A quiz that uses the question twice is still one quiz: a test of existence, not a join that repeats it.
+            ->where('EXISTS (SELECT rel.iid FROM '.CQuizRelQuestion::class.' rel WHERE rel.quiz = quiz AND rel.question = :questionId)')
             ->setParameter('questionId', $questionId)
-            ->groupBy('quiz.iid')
         ;
 
         if ($excludeQuizId > 0) {

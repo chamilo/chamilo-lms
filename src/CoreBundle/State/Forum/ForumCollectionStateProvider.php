@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ForumSessionSharingHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Service\Forum\ForumGroupAccess;
 use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CForum;
@@ -50,6 +51,7 @@ final class ForumCollectionStateProvider implements ProviderInterface
         private readonly IsAllowedToEditHelper $isAllowedToEditHelper,
         private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
         private readonly ForumSessionSharingHelper $forumSessionSharing,
+        private readonly ForumGroupAccess $forumGroupAccess,
     ) {}
 
     /**
@@ -114,12 +116,14 @@ final class ForumCollectionStateProvider implements ProviderInterface
             true,
         );
 
+        $isAdmin = $this->security->isGranted('ROLE_ADMIN');
         $forums = [];
         foreach ($queryBuilder->getQuery()->getResult() as $forum) {
             if (
                 !$forum instanceof CForum
                 || !$this->forumBelongsToRequestedParent($forum, $parentNode->getId(), $categoryIds)
                 || !$this->canListForumWithCurrentSettings($forum, $this->cidReqHelper, $displayGroupForums)
+                || (!$isAdmin && !$this->forumGroupAccess->canAccessForum($forum, $user))
             ) {
                 continue;
             }

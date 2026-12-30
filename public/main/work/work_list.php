@@ -74,7 +74,7 @@ $onlyOnePublication = ('true' === api_get_setting('work.allow_only_one_assignmen
 if (api_is_allowed_to_session_edit(false, true) && !empty($workId) && !api_is_invitee()) {
     $assignment = Container::getAssignmentRepository()->find($workId);
     $url = ($assignment ? getWorkSubmitUrl($assignment, (int) $courseInfo['real_id'], api_get_session_id(), api_get_group_id()) : null)
-        ?? api_get_path(WEB_CODE_PATH).'work/upload.php?'.api_get_cidreq().'&id='.$workId;
+        ?? api_get_path(WEB_CODE_PATH).'work/work.php?'.api_get_cidreq();
     $actionsRight = Display::url(
         Display::getMdiIcon(
             ' file-upload'

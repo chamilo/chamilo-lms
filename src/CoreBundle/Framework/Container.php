@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Component\Editor\Editor;
 use Chamilo\CoreBundle\Component\Editor\Tiny\TinyEditor;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ContainerHelper;
 use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\Helpers\PortfolioCategoryHelper;
@@ -57,6 +58,7 @@ use Chamilo\CoreBundle\Repository\TrackELoginRepository;
 use Chamilo\CoreBundle\Search\Xapian\SearchIndexPathResolver;
 use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
 use Chamilo\CoreBundle\Serializer\UserToJsonNormalizer;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Tool\ToolChain;
 use Chamilo\CourseBundle\Repository\CAnnouncementAttachmentRepository;
@@ -116,6 +118,7 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Translation\Translator;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 use UnitEnum;
 
@@ -265,6 +268,11 @@ class Container
     public static function getLoginAsAuthorizationChecker(): LoginAsAuthorizationChecker
     {
         return self::$container->get(LoginAsAuthorizationChecker::class);
+    }
+
+    public static function getCidReqHelper(): CidReqHelper
+    {
+        return self::$container->get(CidReqHelper::class);
     }
 
     public static function getCourseSettingsManager(): SettingsCourseManager
@@ -541,6 +549,11 @@ class Container
         return self::$container->get(CShortcutRepository::class);
     }
 
+    public static function getAssignmentGroupCategoryResolver(): AssignmentGroupCategoryResolver
+    {
+        return self::$container->get(AssignmentGroupCategoryResolver::class);
+    }
+
     public static function getAssignmentRepository(): CAssignmentRepository
     {
         return self::$container->get(CAssignmentRepository::class);
@@ -676,6 +689,14 @@ class Container
     public static function getToolChain(): ToolChain
     {
         return self::$container->get(ToolChain::class);
+    }
+
+    /**
+     * For the static and "new" created classes only: a service must get TranslatorInterface injected.
+     */
+    public static function getTranslator(): TranslatorInterface
+    {
+        return self::$translator ?? self::$container->get('translator');
     }
 
     public static function setLegacyServices(ContainerInterface $container): void

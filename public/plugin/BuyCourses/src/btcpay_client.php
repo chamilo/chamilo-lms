@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Chamilo\CoreBundle\Helpers\NamedLock;
+
 /* For license terms, see /license.txt */
 
 final class BuyCoursesBtcPayClient
@@ -230,7 +232,7 @@ final class BuyCoursesBtcPayClient
         $locked = false;
 
         try {
-            $locked = '1' === (string) $connection->fetchOne('SELECT GET_LOCK(?, 5)', [$lockName]);
+            $locked = NamedLock::acquire($connection, $lockName, 5);
             if (!$locked) {
                 return false;
             }
@@ -259,17 +261,19 @@ final class BuyCoursesBtcPayClient
                 );
             }
 
-            if (!$plugin->completeSale((int) $freshSale['id'])) {
+            if (!$plugin->completeSale((int) $freshSale['id'], $newlyCompleted)) {
                 return false;
             }
 
-            $plugin->storePayouts((int) $freshSale['id']);
+            if ($newlyCompleted) {
+                $plugin->storePayouts((int) $freshSale['id']);
+            }
 
             return true;
         } finally {
             if ($locked) {
                 try {
-                    $connection->fetchOne('SELECT RELEASE_LOCK(?)', [$lockName]);
+                    NamedLock::release($connection, $lockName);
                 } catch (Throwable $exception) {
                     error_log('[BuyCourses][BTCPay] Could not release the invoice lock: '.$exception->getMessage());
                 }

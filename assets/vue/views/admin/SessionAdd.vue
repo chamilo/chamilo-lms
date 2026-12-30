@@ -129,130 +129,186 @@
               />
             </div>
           </div>
-          <Fieldset :legend="t('Settings')">
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <BaseSelect
-                id="session_category"
-                v-model="form.session_category"
-                name="session_category"
-                :label="t('Sessions categories')"
-                :options="data.categories"
-                filter
-              />
-              <BaseSelect
-                id="status"
-                v-model="form.status"
-                name="status"
-                :label="t('Session status')"
-                :options="statusOptions"
-              />
-              <BaseSelect
-                id="session_visibility"
-                v-model="form.session_visibility"
-                name="session_visibility"
-                :label="t('Visibility after end date')"
-                :options="visibilityOptions"
-              />
-              <BaseAutocomplete
-                id="parent_id"
-                v-model="form.parent"
-                :label="t('Parent session')"
-                :search="searchParents"
-                option-label="label"
-                :disabled="Boolean(data.parentReadOnly)"
-              />
-              <div class="md:col-span-2">
-                <BaseTinyEditor
-                  editor-id="description"
-                  v-model="form.description"
-                  :title="t('Description')"
-                  compact-toolbar
-                  :full-page="false"
-                />
-              </div>
-              <BaseCheckbox
-                id="show_description"
-                v-model="form.show_description"
-                name="show_description"
-                :label="t('Show description')"
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <BaseSelect
+              id="session_category"
+              v-model="form.session_category"
+              name="session_category"
+              :label="t('Sessions categories')"
+              :options="data.categories"
+              filter
+            />
+            <BaseSelect
+              id="status"
+              v-model="form.status"
+              name="status"
+              :label="t('Session status')"
+              :options="statusOptions"
+            />
+            <BaseSelect
+              id="session_visibility"
+              v-model="form.session_visibility"
+              name="session_visibility"
+              :label="t('Visibility after end date')"
+              :options="visibilityOptions"
+            />
+            <BaseAutocomplete
+              id="parent_id"
+              v-model="form.parent"
+              :label="t('Parent session')"
+              :search="searchParents"
+              option-label="label"
+              :disabled="Boolean(data.parentReadOnly)"
+            />
+            <div class="md:col-span-2">
+              <BaseTinyEditor
+                editor-id="description"
+                v-model="form.description"
+                :title="t('Description')"
+                compact-toolbar
+                :full-page="false"
               />
             </div>
-          </Fieldset>
-          <Fieldset :legend="t('Access')">
-            <div class="flex flex-col gap-4">
-              <BaseRadioButtons
-                v-model="form.access_mode"
-                name="access"
-                :title="t('Access')"
-                :options="accessOptions"
+            <BaseCheckbox
+              id="show_description"
+              v-model="form.show_description"
+              name="show_description"
+              :label="t('Show description')"
+            />
+          </div>
+          <div class="flex flex-col gap-4">
+            <BaseRadioButtons
+              v-model="form.access_mode"
+              name="access"
+              :title="t('Access')"
+              :options="accessOptions"
+            />
+            <template v-if="form.access_mode === 'duration'">
+              <BaseInputText
+                id="duration"
+                v-model="form.duration"
+                name="duration"
+                type="number"
+                min="1"
+                max="2147483647"
+                step="1"
+                :label="t('Session duration')"
+                required
               />
-              <template v-if="form.access_mode === 'duration'">
-                <BaseInputText
-                  id="duration"
-                  v-model="form.duration"
-                  name="duration"
-                  type="number"
-                  min="1"
-                  max="2147483647"
-                  step="1"
-                  :label="t('Session duration')"
-                  required
-                />
-                <p class="text-sm text-gray-90">
-                  {{
-                    t(
-                      "The session duration allows you to set a number of days of access starting from the first access date of the user to the session. This way, you can set a session to 'last for 15 days' instead of starting at a fixed date for all students.",
-                    )
-                  }}
-                </p>
-              </template>
+              <p class="text-sm text-gray-90">
+                {{
+                  t(
+                    "The session duration allows you to set a number of days of access starting from the first access date of the user to the session. This way, you can set a session to 'last for 15 days' instead of starting at a fixed date for all students.",
+                  )
+                }}
+              </p>
+            </template>
+            <div
+              v-else
+              class="grid grid-cols-1 gap-4 md:grid-cols-2"
+            >
               <div
-                v-else
-                class="grid grid-cols-1 gap-4 md:grid-cols-2"
+                v-for="date in dateFields"
+                :key="date.name"
+                class="min-w-0"
               >
-                <div
-                  v-for="date in dateFields"
-                  :key="date.name"
-                  class="min-w-0"
-                >
-                  <div class="flex items-start gap-2">
-                    <div class="min-w-0 flex-1">
-                      <BaseInputText
-                        v-if="requiresNativeDate(date.name)"
-                        :id="date.name"
-                        v-model="form[date.name]"
-                        :name="date.name"
-                        type="datetime-local"
-                        :label="t(date.label)"
-                        :disabled="saving || templateLoading"
-                        :is-invalid="Boolean(dateErrors[date.name])"
-                        :error-text="dateErrors[date.name] || ''"
-                        form-submitted
-                      />
-                      <BaseCalendar
-                        v-else
-                        :id="date.name"
-                        :model-value="calendarDates[date.name]"
-                        :label="t(date.label)"
-                        :disabled="saving || templateLoading"
-                        :is-invalid="Boolean(dateErrors[date.name])"
-                        :error-text="dateErrors[date.name] || ''"
-                        show-time
-                        @update:model-value="setCalendarDate(date.name, $event)"
-                      />
-                    </div>
-                    <BaseButton
-                      :id="`clear_${date.name}`"
-                      :label="`${t('Clear')}: ${t(date.label)}`"
-                      icon="close"
-                      only-icon
-                      type="tertiary-alternative"
-                      :disabled="saving || templateLoading || !form[date.name]"
-                      @click="form[date.name] = ''"
+                <div class="flex items-start gap-2">
+                  <div class="min-w-0 flex-1">
+                    <BaseInputText
+                      v-if="requiresNativeDate(date.name)"
+                      :id="date.name"
+                      v-model="form[date.name]"
+                      :name="date.name"
+                      type="datetime-local"
+                      :label="t(date.label)"
+                      :disabled="saving || templateLoading"
+                      :is-invalid="Boolean(dateErrors[date.name])"
+                      :error-text="dateErrors[date.name] || ''"
+                      form-submitted
+                    />
+                    <BaseCalendar
+                      v-else
+                      :id="date.name"
+                      :model-value="calendarDates[date.name]"
+                      :label="t(date.label)"
+                      :disabled="saving || templateLoading"
+                      :is-invalid="Boolean(dateErrors[date.name])"
+                      :error-text="dateErrors[date.name] || ''"
+                      show-time
+                      @update:model-value="setCalendarDate(date.name, $event)"
                     />
                   </div>
-                  <p class="text-sm text-gray-90">{{ t(date.help) }}</p>
+                  <BaseButton
+                    :id="`clear_${date.name}`"
+                    :label="`${t('Clear')}: ${t(date.label)}`"
+                    icon="close"
+                    only-icon
+                    type="tertiary-alternative"
+                    :disabled="saving || templateLoading || !form[date.name]"
+                    @click="form[date.name] = ''"
+                  />
                 </div>
+                <p class="text-sm text-gray-90">{{ t(date.help) }}</p>
+              </div>
+            </div>
+          </div>
+          <Fieldset
+            v-if="data.subscriptionRequests"
+            :legend="t('Subscription requests')"
+          >
+            <div class="grid grid-cols-1 gap-x-4 md:grid-cols-2">
+              <!-- No wrapper: as an only child the field would lose its bottom margin. -->
+              <BaseSelect
+                id="subscription_request_mode"
+                v-model="form.subscription_request_mode"
+                class="md:col-span-2"
+                name="subscription_request_mode"
+                :label="t('Subscription request')"
+                :options="subscriptionModeOptions"
+              />
+              <BaseInputText
+                id="seats"
+                v-model="form.seats"
+                name="seats"
+                type="number"
+                min="0"
+                step="1"
+                :label="t('Seats')"
+              />
+              <BaseInputText
+                id="teaching_hours"
+                v-model="form.teaching_hours"
+                name="teaching_hours"
+                type="number"
+                min="0"
+                step="1"
+                :label="t('Teaching hours')"
+              />
+              <BaseInputText
+                id="cost"
+                v-model="form.cost"
+                name="cost"
+                type="number"
+                min="0"
+                step="0.01"
+                :label="t('Cost')"
+              />
+              <BaseAutocomplete
+                v-if="data.subscriptionRequests.requireInduction"
+                id="induction_session"
+                v-model="form.induction_session"
+                name="induction_session"
+                :label="t('Induction session')"
+                :search="searchInductionSessions"
+                option-label="label"
+              />
+              <div class="md:col-span-2">
+                <BaseTextArea
+                  id="subscription_terms"
+                  v-model="form.subscription_terms"
+                  name="subscription_terms"
+                  :label="t('Terms the learner has to accept')"
+                />
               </div>
             </div>
           </Fieldset>
@@ -430,6 +486,7 @@ import BaseRadioButtons from "../../components/basecomponents/BaseRadioButtons.v
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import ExtraFieldInput from "../../components/admin/ExtraFieldInput.vue"
+import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import baseService from "../../services/baseService"
 import SessionEditPicture from "./SessionEditPicture.vue"
 
@@ -486,7 +543,18 @@ const form = reactive({
   days_to_new_repetition: "",
   validity_in_days: "",
   last_repetition: false,
+  subscription_request_mode: 0,
+  seats: "",
+  teaching_hours: "",
+  cost: "",
+  subscription_terms: "",
+  induction_session: "",
 })
+const subscriptionModeOptions = computed(() => [
+  { value: 0, label: t("No request: learners are subscribed as usual") },
+  { value: 1, label: t("Request approved by an administrator") },
+  { value: 2, label: t("Request approved by the student boss, then by an administrator") },
+])
 const dateFields = [
   { name: "access_start_date", label: "Access start date", help: "Date on which the session is made available to all" },
   { name: "access_end_date", label: "Access end date", help: "Date on which the session is closed" },
@@ -635,6 +703,9 @@ function searchCoaches(query) {
 function searchTemplates(query) {
   return search("templates", query)
 }
+function searchInductionSessions(query) {
+  return search("induction", query)
+}
 function searchParents(query) {
   return search("parents", query)
 }
@@ -696,6 +767,12 @@ function clearTemplate() {
     days_to_new_repetition: "",
     validity_in_days: "",
     last_repetition: false,
+    subscription_request_mode: 0,
+    seats: "",
+    teaching_hours: "",
+    cost: "",
+    subscription_terms: "",
+    induction_session: "",
   })
   picture.value = null
   data.value.extraFields = initialData
@@ -774,11 +851,12 @@ function appendExtraFields(payload) {
 function buildPayload() {
   const payload = new FormData()
   for (const [key, value] of Object.entries(form)) {
-    if (key === "coach_ids" || key === "parent") continue
+    if (key === "coach_ids" || key === "parent" || key === "induction_session") continue
     payload.set(key, typeof value === "boolean" ? (value ? "1" : "0") : String(value ?? ""))
   }
   form.coach_ids.forEach((coach) => payload.append("coach_ids[]", String(coach.id)))
   if (form.parent?.id) payload.set("parent_id", String(form.parent.id))
+  payload.set("induction_session_id", form.induction_session?.id ? String(form.induction_session.id) : "")
   if (templateId.value) {
     payload.set("template_id", String(templateId.value))
     payload.set("delete_picture", deletePicture.value ? "1" : "0")

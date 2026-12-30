@@ -1,22 +1,22 @@
 <template>
   <section class="space-y-6">
-    <div class="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t('Expiring certificates')"
+    >
       <BaseButton
         :label="t('Back')"
         :route="certificatesRoute"
         icon="back"
         only-icon
         size="normal"
-        type="primary-text"
+        type="tertiary-alternative-text"
       />
-    </div>
+    </SectionHeader>
 
-    <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
+    <div>
       <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 class="text-xl font-semibold text-gray-90">
-            {{ t("Expiring certificates") }}
-          </h1>
           <p
             v-if="expirations?.category?.title"
             class="mt-1 text-sm text-gray-90"
@@ -186,6 +186,7 @@ import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()

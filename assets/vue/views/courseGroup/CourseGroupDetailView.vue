@@ -1,94 +1,73 @@
 <template>
   <section class="space-y-6">
-    <BaseToolbar>
-      <template #start>
-        <BaseButton
-          :label="t('Back to group list')"
-          :route="listRoute"
-          icon="back"
-          only-icon
-          type="tertiary-alternative"
-        />
-      </template>
-      <template #end>
-        <div class="flex flex-wrap items-center gap-2">
-          <BaseButton
-            v-if="data.canManage"
-            :label="t('Edit this group')"
-            :route="editRoute"
-            icon="pencil"
-            only-icon
-            :tooltip="t('Edit this group')"
-            type="secondary"
-          />
-          <BaseButton
-            v-if="data.canManage"
-            :label="t('Group members')"
-            :route="membersRoute"
-            icon="join-group"
-            only-icon
-            :tooltip="t('Group members')"
-            type="primary"
-          />
-          <BaseButton
-            v-if="data.canManage"
-            :label="t('Tutors')"
-            :route="tutorsRoute"
-            icon="human-male-board"
-            only-icon
-            :tooltip="t('Tutors')"
-            type="primary"
-          />
-          <BaseButton
-            v-if="data.canSelfRegister"
-            :label="t('Add me to this group')"
-            icon="user-add"
-            :is-loading="saving"
-            type="success"
-            @click="confirmSelfAction('self-register')"
-          />
-          <BaseButton
-            v-if="data.canSelfUnregister"
-            :label="t('Unsubscribe me from this group.')"
-            icon="user-delete"
-            :is-loading="saving"
-            type="danger"
-            @click="confirmSelfAction('self-unregister')"
-          />
-        </div>
-      </template>
-    </BaseToolbar>
+    <SectionHeader :title="data.title">
+      <BaseButton
+        :label="t('Back to group list')"
+        :route="listRoute"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+      />
+      <BaseButton
+        v-if="data.canManage"
+        :label="t('Edit this group')"
+        :route="editRoute"
+        icon="pencil"
+        only-icon
+        type="secondary-text"
+      />
+      <BaseButton
+        v-if="data.canManage"
+        :label="t('Group members')"
+        :route="membersRoute"
+        icon="join-group"
+        only-icon
+        type="primary-text"
+      />
+      <BaseButton
+        v-if="data.canManage"
+        :label="t('Tutors')"
+        :route="tutorsRoute"
+        icon="human-male-board"
+        only-icon
+        type="primary-text"
+      />
+      <BaseButton
+        v-if="data.canSelfRegister"
+        :label="t('Add me to this group')"
+        icon="user-add"
+        :is-loading="saving"
+        type="success"
+        @click="confirmSelfAction('self-register')"
+      />
+      <BaseButton
+        v-if="data.canSelfUnregister"
+        :label="t('Unsubscribe me from this group.')"
+        icon="user-delete"
+        :is-loading="saving"
+        type="danger"
+        @click="confirmSelfAction('self-unregister')"
+      />
+    </SectionHeader>
 
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+    <p
+      v-if="data.description"
+      class="text-gray-90"
     >
-      {{ errorMessage }}
-    </div>
+      {{ data.description }}
+    </p>
 
-    <header
-      v-if="!loading"
-      class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
-    >
-      <h1 class="text-2xl font-semibold text-gray-90">{{ data.title }}</h1>
-      <p
-        v-if="data.description"
-        class="mt-2 text-sm text-gray-50"
-      >
-        {{ data.description }}
-      </p>
-    </header>
-
-    <article
-      v-if="data.tools.length > 0"
-      class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
-    >
-      <h2 class="text-lg font-semibold text-gray-90">{{ t("Tools") }}</h2>
+    <article v-if="data.tools.length > 0">
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Tools')"
+        size="3"
+      />
       <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <a
           v-for="tool in data.tools"
           :key="tool.url"
-          class="flex items-center gap-3 rounded-xl border border-gray-20 bg-gray-10 p-4 hover:bg-white hover:shadow-sm"
+          class="flex items-center gap-3 rounded-xl border border-gray-25 bg-gray-10 p-4 hover:bg-white hover:shadow-sm"
           :href="tool.url"
         >
           <BaseIcon
@@ -96,10 +75,10 @@
             size="big"
           />
           <span class="min-w-0">
-            <span class="block font-medium text-gray-90">{{ t(tool.label) }}</span>
+            <span class="block font-semibold text-gray-90">{{ t(tool.label) }}</span>
             <span
               v-if="tool.subtitle"
-              class="block truncate text-xs text-gray-50"
+              class="block truncate text-caption text-gray-90"
             >
               {{ tool.subtitle }}
             </span>
@@ -109,9 +88,12 @@
     </article>
 
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
-      <article class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm">
-        <div class="mb-4 flex items-center justify-between gap-3">
-          <h2 class="text-lg font-semibold text-gray-90">{{ t("Tutors") }}</h2>
+      <article>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Tutors')"
+          size="3"
+        >
           <BaseButton
             v-if="data.canManage"
             :label="t('Edit')"
@@ -121,10 +103,10 @@
             size="small"
             type="secondary-text"
           />
-        </div>
+        </SectionHeader>
         <ul
           v-if="data.tutors.length > 0"
-          class="divide-y divide-gray-20"
+          class="divide-y divide-gray-25"
         >
           <li
             v-for="user in data.tutors"
@@ -136,22 +118,25 @@
               :image-url="user.pictureUrl"
             />
             <div>
-              <div class="font-medium text-gray-90">{{ user.name }}</div>
-              <div class="text-xs text-gray-50">{{ user.username }}</div>
+              <div class="font-semibold text-gray-90">{{ user.name }}</div>
+              <div class="text-caption text-gray-90">{{ user.username }}</div>
             </div>
           </li>
         </ul>
         <p
           v-else
-          class="text-sm text-gray-50"
+          class="text-body-2 text-gray-90"
         >
           {{ t("No tutors") }}
         </p>
       </article>
 
-      <article class="min-w-0 rounded-xl border border-gray-20 bg-white p-6 shadow-sm xl:col-span-2">
-        <div class="mb-4 flex items-center justify-between gap-3">
-          <h2 class="text-lg font-semibold text-gray-90">{{ t("Group members") }}</h2>
+      <article class="min-w-0 xl:col-span-2">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Group members')"
+          size="3"
+        >
           <BaseButton
             v-if="data.canManage"
             :label="t('Edit')"
@@ -161,7 +146,7 @@
             size="small"
             type="secondary-text"
           />
-        </div>
+        </SectionHeader>
         <BaseTable
           v-if="data.members.length > 0"
           :key="groupId"
@@ -181,8 +166,8 @@
                   :image-url="member.pictureUrl"
                 />
                 <div class="min-w-0 break-words">
-                  <div class="font-medium text-gray-90">{{ member.name }}</div>
-                  <div class="text-xs text-gray-50">{{ member.username }}</div>
+                  <div class="font-semibold text-gray-90">{{ member.name }}</div>
+                  <div class="text-caption text-gray-90">{{ member.username }}</div>
                 </div>
               </div>
             </template>
@@ -203,19 +188,16 @@
             sortable
           >
             <template #body="{ data: member }">
-              <span
-                class="inline-flex items-center gap-2 whitespace-nowrap"
-                :class="member.active ? 'text-success' : 'text-gray-50'"
-              >
-                <span class="h-2 w-2 rounded-full bg-current" />
-                {{ member.active ? t("Active") : t("Inactive") }}
-              </span>
+              <BaseTag
+                :label="member.active ? t('Active') : t('Inactive')"
+                :type="member.active ? 'success' : 'neutral'"
+              />
             </template>
           </Column>
         </BaseTable>
         <p
           v-else
-          class="text-sm text-gray-50"
+          class="text-body-2 text-gray-90"
         >
           {{ t("No users") }}
         </p>
@@ -232,19 +214,21 @@ import Column from "primevue/column"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import courseGroupService from "../../services/courseGroupService"
 import { useRouteCourseContext } from "../../composables/useRouteCourseContext"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const { requireConfirmation } = useConfirmation()
 const { cid, sid, contextQuery } = useRouteCourseContext()
 const loading = ref(false)
 const saving = ref(false)
-const errorMessage = ref("")
 const data = reactive({
   title: "",
   description: "",
@@ -287,12 +271,11 @@ function parentParams() {
 
 async function load() {
   loading.value = true
-  errorMessage.value = ""
   try {
     Object.assign(data, await courseGroupService.getDetail(groupId.value, requestParams.value))
   } catch (error) {
     console.error("[CourseGroup] Failed to load group area", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     loading.value = false
   }
@@ -308,13 +291,12 @@ function confirmSelfAction(action) {
 async function runSelfAction(action) {
   if (saving.value) return
   saving.value = true
-  errorMessage.value = ""
   try {
     await courseGroupService.action(action, { groupId: groupId.value }, requestParams.value)
     await load()
   } catch (error) {
     console.error("[CourseGroup] Self-registration action failed", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     saving.value = false
   }

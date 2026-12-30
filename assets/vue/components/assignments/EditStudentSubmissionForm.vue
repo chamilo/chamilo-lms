@@ -1,69 +1,62 @@
 <template>
-  <Dialog
-    v-model:visible="visible"
-    modal
-    :header="t('Edit submission')"
+  <BaseDialog
+    v-model:is-visible="visible"
     :style="{ width: '500px' }"
+    :title="t('Edit submission')"
     @hide="onHide"
   >
-    <div class="space-y-4">
-      <InputText
-        v-model="form.title"
-        :placeholder="t('Title')"
-        class="w-full"
+    <BaseInputText
+      id="edit-submission-title"
+      v-model="form.title"
+      :label="t('Title')"
+      name="title"
+    />
+
+    <BaseButton
+      v-if="props.item && props.item.downloadUrl"
+      :label="t('Download file')"
+      :to-url="props.item.downloadUrl"
+      class="mb-5"
+      icon="download"
+      type="primary"
+    />
+
+    <BaseTextArea
+      id="edit-submission-description"
+      v-model="form.description"
+      label="Description"
+      name="description"
+      rows="5"
+    />
+
+    <BaseCheckbox
+      id="senemail"
+      v-model="form.sendMail"
+      :label="t('Send mail to student')"
+      name="senemail"
+    />
+
+    <template #footer>
+      <BaseButton
+        :label="t('Update')"
+        icon="save"
+        type="secondary"
+        @click="submit"
       />
-
-      <div class="flex items-center gap-2">
-        <a
-          v-if="props.item && props.item.downloadUrl"
-          :href="props.item.downloadUrl"
-          class="btn btn--primary"
-          target="_self"
-        >
-          <BaseIcon icon="download" />
-          {{ t("Download file") }}
-        </a>
-      </div>
-
-      <Textarea
-        v-model="form.description"
-        :placeholder="t('Description')"
-        rows="5"
-        class="w-full"
-      />
-
-      <div class="flex items-center gap-2">
-        <BaseCheckbox
-          id="senemail"
-          v-model="form.sendMail"
-          :label="t('Send mail to student')"
-          name="senemail"
-        />
-      </div>
-
-      <div class="flex justify-end gap-2">
-        <Button
-          :label="t('Cancel')"
-          class="p-button-text"
-          @click="cancel"
-        />
-        <Button
-          :label="t('Update')"
-          @click="submit"
-        />
-      </div>
-    </div>
-  </Dialog>
+    </template>
+  </BaseDialog>
 </template>
 
 <script setup>
 import { ref, watch } from "vue"
 import { useNotification } from "../../composables/notification"
 import assignmentService from "../../services/assignmentService"
+import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
+import BaseDialog from "../basecomponents/BaseDialog.vue"
+import BaseInputText from "../basecomponents/BaseInputText.vue"
+import BaseTextArea from "../basecomponents/BaseTextArea.vue"
 import { useI18n } from "vue-i18n"
-import Textarea from "primevue/textarea"
-import BaseIcon from "../basecomponents/BaseIcon.vue"
 
 const props = defineProps({
   modelValue: Boolean,
@@ -93,10 +86,6 @@ watch(
     }
   },
 )
-
-function cancel() {
-  emit("update:modelValue", false)
-}
 
 function onHide() {
   emit("update:modelValue", false)

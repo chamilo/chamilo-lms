@@ -18,7 +18,7 @@ Feature: GH2220 - Insert and read function graphs in messages
     And I wait for the element ".flex.justify-end.mt-2 button:not([disabled])" to appear
     And I click the ".flex.justify-end.mt-2 button:not([disabled])" element
     And I am on "/resources/messages"
-    And I click the ".flex.items-stretch.self-stretch > button:nth-child(3)" element
+    And I press "Sent"
     When I click element "td" containing text "PW GH2220 function graph"
     Then I wait for the element ".tiny-content .ch-message-function-graph-svg" to appear
     And I should see "Graph: y = x^3"
@@ -50,7 +50,7 @@ Feature: GH2220 - Insert and read function graphs in messages
     Then I should not see "PW GH2220 function graph"
     Given I am a platform administrator
     And I am on "/resources/messages"
-    And I click the ".flex.items-stretch.self-stretch > button:nth-child(3)" element
+    And I press "Sent"
     When I click the "button:has(.mdi-delete)" icon in the row for "PW GH2220 function graph"
     And I click the "[role='alertdialog'] [data-pc-name='pcacceptbutton']" element
     Then I should not see "PW GH2220 function graph"

@@ -28,6 +28,16 @@ export default {
       component: () => import("../views/skill/SkillWheel.vue"),
     },
     {
+      name: "MySkills",
+      path: "my-skills",
+      meta: {
+        requiresAuth: true,
+        showBreadcrumb: true,
+        breadcrumb: "My skills",
+      },
+      component: () => import("../views/skill/MySkills.vue"),
+    },
+    {
       name: "SkillRanking",
       path: "ranking",
       meta: {

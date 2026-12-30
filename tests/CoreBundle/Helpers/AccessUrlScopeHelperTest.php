@@ -18,7 +18,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 /**
  * A global admin registered in a URL with no parent (the topmost URL of a tree) is
  * "unrestricted" and manages every URL. One registered only in a non-root URL is scoped to
- * that URL's subtree. See AccessUrlScopeHelper.
+ * that URL's subtree. Anyone else is confined to the URLs they are registered in.
+ * See AccessUrlScopeHelper.
  */
 class AccessUrlScopeHelperTest extends KernelTestCase
 {
@@ -90,9 +91,9 @@ class AccessUrlScopeHelperTest extends KernelTestCase
         ;
         $urlRepo->create($orphanRoot);
 
-        $rootAdmin = $this->createUserOnUrl('scoperootadmin', $root);
-        $childAdmin = $this->createUserOnUrl('scopechildadmin', $child);
-        $grandchildAdmin = $this->createUserOnUrl('scopegrandchildadmin', $grandchild);
+        $rootAdmin = $this->createUserOnUrl('scoperootadmin', $root, 'ROLE_GLOBAL_ADMIN');
+        $childAdmin = $this->createUserOnUrl('scopechildadmin', $child, 'ROLE_GLOBAL_ADMIN');
+        $grandchildAdmin = $this->createUserOnUrl('scopegrandchildadmin', $grandchild, 'ROLE_GLOBAL_ADMIN');
 
         return compact('root', 'child', 'grandchild', 'orphanRoot', 'rootAdmin', 'childAdmin', 'grandchildAdmin');
     }
@@ -211,14 +212,14 @@ class AccessUrlScopeHelperTest extends KernelTestCase
     {
         self::bootKernel();
         $tree = $this->buildTree();
-        $tree['childAdmin']->addRole('ROLE_GLOBAL_ADMIN');
 
         /** @var AccessUrlScopeHelper $scope */
         $scope = static::getContainer()->get(AccessUrlScopeHelper::class);
 
         // A ROLE_GLOBAL_ADMIN scoped to "child" manages the whole subtree, including
         // "grandchild"...
-        $this->assertTrue($scope->canEditUser($tree['childAdmin'], $tree['grandchildAdmin']));
+        $grandchildUser = $this->createUserOnUrl('scope_subtree_user_'.uniqid(), $tree['grandchild']);
+        $this->assertTrue($scope->canEditUser($tree['childAdmin'], $grandchildUser));
         // ...but never a user registered above its own scope.
         $this->assertFalse($scope->canEditUser($tree['childAdmin'], $tree['rootAdmin']));
     }
@@ -231,14 +232,34 @@ class AccessUrlScopeHelperTest extends KernelTestCase
         /** @var AccessUrlScopeHelper $scope */
         $scope = static::getContainer()->get(AccessUrlScopeHelper::class);
 
-        // childAdmin here deliberately holds no ROLE_GLOBAL_ADMIN: unlike the global-admin
-        // case above, a plain admin must NOT get the descendant ("grandchild") expansion
-        // just because the URL they are registered on happens to have children.
-        $this->assertFalse($scope->canEditUser($tree['childAdmin'], $tree['grandchildAdmin']));
+        // Unlike the global-admin case above, a plain admin must NOT get the descendant
+        // ("grandchild") expansion just because their URL happens to have children.
+        $childPlainAdmin = $this->createUserOnUrl('scope_child_plain_'.uniqid(), $tree['child'], 'ROLE_ADMIN');
+        $grandchildUser = $this->createUserOnUrl('scope_grandchild_user_'.uniqid(), $tree['grandchild']);
+        $this->assertSame([$tree['child']->getId()], $scope->getManagedUrlIds($childPlainAdmin));
+        $this->assertFalse($scope->canEditUser($childPlainAdmin, $grandchildUser));
 
         // Still allowed to edit a peer actually registered on their own exact URL.
         $peerOnChild = $this->createUserOnUrl('scope_child_peer_'.uniqid(), $tree['child']);
-        $this->assertTrue($scope->canEditUser($tree['childAdmin'], $peerOnChild));
+        $this->assertTrue($scope->canEditUser($childPlainAdmin, $peerOnChild));
+    }
+
+    public function testPlainAdminOfTheRootUrlOnlyActsOnItsOwnUrl(): void
+    {
+        self::bootKernel();
+        $tree = $this->buildTree();
+
+        /** @var AccessUrlScopeHelper $scope */
+        $scope = static::getContainer()->get(AccessUrlScopeHelper::class);
+
+        $plainAdmin = $this->createUserOnUrl('scope_root_plain_'.uniqid(), $tree['root'], 'ROLE_ADMIN');
+
+        $this->assertFalse($scope->isUnrestricted($plainAdmin));
+        $this->assertSame([$tree['root']->getId()], $scope->getManagedUrlIds($plainAdmin));
+        $this->assertFalse($scope->isUrlManaged($plainAdmin, $tree['child']->getId()));
+        $this->assertFalse($scope->isUserManaged($plainAdmin, (int) $tree['childAdmin']->getId()));
+        $this->assertFalse($scope->canEditUser($plainAdmin, $tree['childAdmin']));
+        $this->assertTrue($scope->isUserManaged($plainAdmin, (int) $tree['rootAdmin']->getId()));
     }
 
     public function testCanEditUserOnlyAnUnrestrictedGlobalAdminMayEditAnotherGlobalAdmin(): void
@@ -253,16 +274,14 @@ class AccessUrlScopeHelperTest extends KernelTestCase
 
         // A plain admin is never allowed to act on a higher-privileged account, even when
         // registered at the top of the tree (unrestricted URL scope).
-        $this->assertTrue($scope->isUnrestricted($tree['rootAdmin']));
-        $this->assertFalse($scope->canEditUser($tree['rootAdmin'], $globalTarget));
+        $plainRootAdmin = $this->createUserOnUrl('scope_plain_root_'.uniqid(), $tree['root'], 'ROLE_ADMIN');
+        $this->assertFalse($scope->canEditUser($plainRootAdmin, $globalTarget));
 
         // A global admin scoped to a subtree may not act on another global admin either,
         // even one registered inside that subtree.
-        $tree['childAdmin']->addRole('ROLE_GLOBAL_ADMIN');
         $this->assertFalse($scope->canEditUser($tree['childAdmin'], $globalTarget));
 
         // An unrestricted global admin may.
-        $tree['rootAdmin']->addRole('ROLE_GLOBAL_ADMIN');
         $this->assertTrue($scope->canEditUser($tree['rootAdmin'], $globalTarget));
 
         // A global admin may still act on their own account.
@@ -277,12 +296,10 @@ class AccessUrlScopeHelperTest extends KernelTestCase
         /** @var AccessUrlScopeHelper $scope */
         $scope = static::getContainer()->get(AccessUrlScopeHelper::class);
 
-        $tree['rootAdmin']->addRole('ROLE_GLOBAL_ADMIN');
-        $tree['childAdmin']->addRole('ROLE_GLOBAL_ADMIN');
-
         $this->assertTrue($scope->canGrantGlobalAdminRole($tree['rootAdmin']));
         $this->assertFalse($scope->canGrantGlobalAdminRole($tree['childAdmin']));
-        // Holding the role is not enough on its own without ROLE_GLOBAL_ADMIN either.
-        $this->assertFalse($scope->canGrantGlobalAdminRole($tree['grandchildAdmin']));
+        // Being registered at the root is not enough without ROLE_GLOBAL_ADMIN either.
+        $plainRootAdmin = $this->createUserOnUrl('scope_grant_plain_'.uniqid(), $tree['root'], 'ROLE_ADMIN');
+        $this->assertFalse($scope->canGrantGlobalAdminRole($plainRootAdmin));
     }
 }

@@ -316,7 +316,7 @@ watch(
                   <span>{{ level.title }}</span>
                   <span
                     v-if="level.description"
-                    class="text-sm text-gray-50"
+                    class="text-sm text-gray-90"
                     >{{ level.description }}</span
                   >
                 </div>

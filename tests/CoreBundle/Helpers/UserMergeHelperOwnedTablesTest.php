@@ -120,7 +120,10 @@ final class UserMergeHelperOwnedTablesTest extends KernelTestCase
             $first = $rule['matchColumns'][0];
             $keep = $this->rawUser('keep', 5, 1, null);
             $merge = $this->rawUser('merge', 5, 1, null);
-            $pk = (string) $this->conn()->fetchOne("SELECT column_name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_key = 'PRI' AND extra LIKE '%auto_increment%'", [$t]);
+            $definition = $this->conn()->createSchemaManager()->introspectTable($t);
+            // Not by the auto-increment flag: Oracle does not report one for a key filled by a sequence.
+            $keyColumns = $definition->getPrimaryKey()?->getColumns() ?? [];
+            $pk = 1 === \count($keyColumns) ? strtolower(trim($keyColumns[0], '"')) : '';
             $this->assertNotSame('', $pk, $t);
 
             $zeros = array_fill_keys($rule['matchColumns'], 0);

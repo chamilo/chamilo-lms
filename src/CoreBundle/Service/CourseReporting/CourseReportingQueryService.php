@@ -998,7 +998,7 @@ final class CourseReportingQueryService
                 FROM track_e_exercises
                 WHERE c_id = :courseId
                     AND COALESCE(session_id, 0) = :sessionId
-                    AND status IN ('', 'completed')
+                    AND (status IN ('', 'completed') OR status IS NULL)
                     AND exe_user_id IN (:userIds)
                     AND exe_exo_id IN (:quizIds)
                 GROUP BY exe_user_id, exe_exo_id",
@@ -1844,10 +1844,11 @@ final class CourseReportingQueryService
     private function hasTable(string $tableName): bool
     {
         if (null === $this->tableNames) {
-            $this->tableNames = $this->connection->createSchemaManager()->listTableNames();
+            // Oracle lists the names in upper case.
+            $this->tableNames = array_map('strtolower', $this->connection->createSchemaManager()->listTableNames());
         }
 
-        return \in_array($tableName, $this->tableNames, true);
+        return \in_array(strtolower($tableName), $this->tableNames, true);
     }
 
     /**

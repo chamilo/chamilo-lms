@@ -75,7 +75,7 @@ class PageExport extends ActivityExport
                     'moduleid' => $effectiveModuleId,
                     'modulename' => 'page',
                     'contextid' => $effectiveModuleId,
-                    'name' => get_lang('Introduction'),
+                    'name' => Container::getTranslator()->trans('Introduction'),
                     'intro' => '',
                     'content' => $result['content'],
                     'sectionid' => $sectionId,
@@ -585,10 +585,11 @@ class PageExport extends ActivityExport
             return null;
         }
 
-        $courseInfo = api_get_course_info($courseCode);
-        if (empty($courseInfo)) {
+        $courseEntity = Container::getCourseRepository()->findOneByCode($courseCode);
+        if (null === $courseEntity) {
             return null;
         }
+        $courseInfo = ['real_id' => (int) $courseEntity->getId(), 'code' => $courseEntity->getCode()];
 
         $docId = DocumentManager::get_document_id($courseInfo, $documentPath);
         if (empty($docId)) {

@@ -167,7 +167,7 @@
 
     <p
       v-if="supportsStartDate"
-      class="no-print -mt-2 text-sm text-gray-50"
+      class="no-print -mt-2 text-body-2 text-gray-90"
     >
       {{
         t("This reset date is used as the reference date for the report. It does not delete historical tracking data.")
@@ -183,11 +183,11 @@
         :key="card.key"
         class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
       >
-        <div class="text-sm text-gray-50">{{ t(card.label) }}</div>
+        <div class="text-body-2 text-gray-90">{{ t(card.label) }}</div>
         <div class="mt-2 text-2xl font-semibold">{{ formatSummary(card) }}</div>
         <div
           v-if="card.secondary"
-          class="mt-1 text-sm text-gray-50"
+          class="mt-1 text-body-2 text-gray-90"
         >
           {{ card.secondary }}
         </div>
@@ -239,13 +239,11 @@
                 type="primary-alternative"
                 :route="learnerDetailRoute(data)"
               />
-              <span
+              <BaseTag
                 v-else-if="column.type === 'status'"
-                class="inline-flex rounded-full px-2 py-1 text-xs font-medium"
-                :class="statusClass(data[column.key])"
-              >
-                {{ t(String(data[column.key] || "")) }}
-              </span>
+                :label="t(String(data[column.key] || ''))"
+                :type="statusType(data[column.key])"
+              />
               <span v-else>
                 {{ formatValue(data[column.key], column.type) }}
               </span>
@@ -264,7 +262,7 @@
         <h2 class="text-lg font-semibold">{{ t(extraSection.title) }}</h2>
         <p
           v-if="extraSection.description"
-          class="mt-1 text-sm text-gray-50"
+          class="mt-1 text-body-2 text-gray-90"
         >
           {{ t(extraSection.description) }}
         </p>
@@ -306,6 +304,7 @@ import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import courseReportingService from "../../services/courseReportingService"
 import CourseReportingTabs from "./CourseReportingTabs.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 
 const props = defineProps({
   section: {
@@ -540,14 +539,14 @@ function isSortableColumn(column) {
   return column.sortable === true
 }
 
-function statusClass(status) {
+function statusType(status) {
   if (status === "Pass") {
-    return "bg-green-100 text-green-700"
+    return "success"
   }
   if (status === "Fail") {
-    return "bg-red-100 text-red-700"
+    return "danger"
   }
-  return "bg-gray-100 text-gray-700"
+  return "neutral"
 }
 
 function formatDuration(value) {

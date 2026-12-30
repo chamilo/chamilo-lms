@@ -106,7 +106,7 @@ async function handleSubmit() {
         />
         <BaseButton
           :label="t('Cancel')"
-          icon="arrow-left"
+          icon="close"
           type="tertiary-alternative"
           :route="{ name: 'AdminUsergroupList' }"
         />
@@ -118,7 +118,7 @@ async function handleSubmit() {
       type="info"
       :title="t('The CSV file must look like this')"
     >
-      <pre class="my-2 rounded bg-white border border-info-border px-4 py-3 text-caption overflow-x-auto">
+      <pre class="my-2 rounded bg-white px-4 py-3 text-caption overflow-x-auto">
 title,description,users
 "My Class","Description here","user1,user2"
 "Another Class",,</pre>

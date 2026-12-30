@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\DataFixtures\LanguageFixtures;
 use Chamilo\CoreBundle\Entity\Language;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -40,6 +41,14 @@ final readonly class LanguageHelper
         }
 
         return 'en-US';
+    }
+
+    /**
+     * Locale of the current request as it is, such as "es" or "fr_FR"; "en_US" outside a request.
+     */
+    public static function getRequestLocale(): string
+    {
+        return Container::getRequest()?->getLocale() ?? 'en_US';
     }
 
     /**

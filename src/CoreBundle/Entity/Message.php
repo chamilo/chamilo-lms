@@ -30,6 +30,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Mapping\Annotation as Gedmo;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -43,8 +44,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiResource(
     operations: [
         new Get(security: "is_granted('VIEW', object)"),
-        new Put(security: "is_granted('EDIT', object)"),
-        new Patch(security: "is_granted('EDIT', object)"), new Delete(security: "is_granted('DELETE', object)"),
+        new Put(security: "is_granted('EDIT', object)", securityPostDenormalize: "is_granted('CREATE', object)"),
+        new Patch(security: "is_granted('EDIT', object)", securityPostDenormalize: "is_granted('CREATE', object)"), new Delete(security: "is_granted('DELETE', object)"),
         new GetCollection(
             uriTemplate: '/messages',
             security: "is_granted('ROLE_USER')",
@@ -69,6 +70,8 @@ use Symfony\Component\Validator\Constraints as Assert;
     operations: [
         new GetCollection(
             name: 'get_messages_by_social_group',
+            order: ['sendDate' => 'DESC', 'id' => 'DESC'],
+            normalizationContext: ['groups' => ['message:read', 'usergroup_message:read']],
         ),
     ],
     uriVariables: [
@@ -337,6 +340,10 @@ class Message
     public function addReceiver(MessageRelUser $messageRelUser): self
     {
         if (!$this->receivers->contains($messageRelUser)) {
+            if (null !== $messageRelUser->getId()) {
+                throw new AccessDeniedHttpException('Cannot reassign an existing message receiver.');
+            }
+
             $this->receivers->add($messageRelUser);
 
             $messageRelUser->setMessage($this);
@@ -488,6 +495,10 @@ class Message
     public function addAttachment(MessageAttachment $attachment): static
     {
         if (!$this->attachments->contains($attachment)) {
+            if (null !== $attachment->getId()) {
+                throw new AccessDeniedHttpException('Cannot reassign an existing message attachment.');
+            }
+
             $this->attachments->add($attachment);
             $attachment
                 ->setMessage($this)
@@ -528,6 +539,22 @@ class Message
     public function getChildren(): Collection
     {
         return $this->children;
+    }
+
+    /**
+     * Answers to a post of a social group, and the answers to them.
+     */
+    #[Groups(['usergroup_message:read'])]
+    public function getRepliesCount(): int
+    {
+        $count = 0;
+        foreach ($this->children as $child) {
+            if (self::MESSAGE_TYPE_GROUP === $child->getMsgType()) {
+                $count += 1 + $child->getRepliesCount();
+            }
+        }
+
+        return $count;
     }
 
     public function addChild(self $child): self

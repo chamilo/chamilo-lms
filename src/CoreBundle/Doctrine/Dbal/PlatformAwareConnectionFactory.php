@@ -72,9 +72,11 @@ final class PlatformAwareConnectionFactory
             // Oracle (beta): a RAW(16) column cannot take the binary UUID as a character parameter; it is CHAR(36).
             // After the inner factory, which registers the types of the configuration (Symfony's "uuid") itself.
             Type::overrideType(OracleUuidType::NAME, OracleUuidType::class);
-            // Oracle stores an empty string as NULL: read it back as the empty string.
-            Type::overrideType(Types::STRING, OracleStringType::class);
-            Type::overrideType(Types::TEXT, OracleTextType::class);
+            // Oracle stores an empty string as NULL: the fields of the entities read it back as the empty string (the
+            // "string" type stays as it is for the result of the functions, see OracleEntityTypesListener).
+            foreach ([OracleStringType::NAME => OracleStringType::class, OracleTextType::NAME => OracleTextType::class] as $name => $class) {
+                Type::hasType($name) ? Type::overrideType($name, $class) : Type::addType($name, $class);
+            }
         }
 
         return $connection;

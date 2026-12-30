@@ -195,12 +195,12 @@ if (api_is_allowed_to_session_edit(false, true) && !empty($workId) && !$isDrhOfC
     $blockAddDocuments = ('true' === api_get_setting('work.block_assignment_add_documents'));
     if (!$blockAddDocuments) {
         $actionsLeft .= '<a
-            href="'.api_get_path(WEB_CODE_PATH).'work/add_document.php?'.api_get_cidreq().'&id='.$workId.'">';
+            href="'.getWorkPageUrl((int) $workId, 'add-doc').'">';
         $actionsLeft .= Display::getMdiIcon(ObjectIcon::DOCUMENT, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Add document')).'</a>';
     }
 
     $actionsLeft .= '<a
-        href="'.api_get_path(WEB_CODE_PATH).'work/add_user.php?'.api_get_cidreq().'&id='.$workId.'">';
+        href="'.getWorkPageUrl((int) $workId, 'add-user').'">';
     $actionsLeft .= Display::getMdiIcon(ActionIcon::ADD_USER, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Add a user')).'</a>';
 
     $actionsLeft .= '<a
@@ -208,7 +208,7 @@ if (api_is_allowed_to_session_edit(false, true) && !empty($workId) && !$isDrhOfC
     $actionsLeft .= Display::getMdiIcon(ActionIcon::EXPORT_PDF, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Export')).'</a>';
 
     $displayOutput = '<a
-        href="'.api_get_path(WEB_CODE_PATH).'work/work_missing.php?'.api_get_cidreq().'&id='.$workId.'&list=without">'.
+        href="'.getWorkPageUrl((int) $workId, 'missing').'">'.
     Display::getMdiIcon(ActionIcon::GRADE, 'ch-tool-icon-disabled', null, ICON_SIZE_MEDIUM, get_lang('View missing assignments')).'</a>';
 
     $editLink = '<a href="'.api_get_path(WEB_CODE_PATH).'work/edit_work.php?'.api_get_cidreq().'&id='.$workId.'">';

@@ -3,8 +3,9 @@
 
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
-use League\Flysystem\FilesystemOperator;
+use Chamilo\CoreBundle\Helpers\DiskUsageHelper;
 
 /**
  * Responses to AJAX calls.
@@ -86,20 +87,50 @@ switch ($action) {
         echo json_encode(['labels' => $labels, 'data' => $data]);
         exit;
     case 'add_student_to_boss':
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+            http_response_code(405);
+            exit;
+        }
+
         $studentId = isset($_GET['student_id']) ? (int) $_GET['student_id'] : 0;
         $bossId = isset($_GET['boss_id']) ? (int) $_GET['boss_id'] : 0;
 
-        if ($studentId && $bossId) {
+        // This is a genuine edit of the student's own account (their boss list is replaced), and a
+        // grant of access to the boss: both must pass the same canEditUser() rule UserVoter::EDIT
+        // already applies elsewhere, not just "some URL I manage" by id -- isUserManaged() alone
+        // would miss, for instance, that only an unrestricted admin may act on another
+        // ROLE_GLOBAL_ADMIN. Missing/invalid ids resolve to no entity and so fail closed.
+        $currentUserEntity = api_get_user_entity(api_get_user_id());
+        $accessUrlScopeHelper = Container::$container->get(AccessUrlScopeHelper::class);
+        $studentEntity = $studentId ? api_get_user_entity($studentId) : null;
+        $bossEntity = $bossId ? api_get_user_entity($bossId) : null;
+        $studentIsManaged = $currentUserEntity && $studentEntity
+            && $accessUrlScopeHelper->canEditUser($currentUserEntity, $studentEntity);
+        $bossIsManaged = $currentUserEntity && $bossEntity
+            && $accessUrlScopeHelper->canEditUser($currentUserEntity, $bossEntity);
+
+        if ($studentId && $bossId && $studentIsManaged && $bossIsManaged) {
             UserManager::subscribeUserToBossList($studentId, [$bossId], true);
         }
 
-        echo Statistics::getBossTable($bossId);
+        echo $bossIsManaged ? Statistics::getBossTable($bossId) : '';
         exit;
         break;
     case 'get_user_session':
         $list = [];
 
         $urlList = Container::getAccessUrlRepository()->findAll($order);
+        // An admin of one access URL (or one subtree, in a hierarchy) must only see that URL's (or
+        // subtree's) own sessions here, not every portal's -- only a genuinely unrestricted admin
+        // sees them all.
+        $currentUserEntity = api_get_user_entity(api_get_user_id());
+        if ($currentUserEntity) {
+            $accessUrlScopeHelper = Container::$container->get(AccessUrlScopeHelper::class);
+            $urlList = array_filter(
+                $urlList,
+                fn ($url) => $accessUrlScopeHelper->isUrlManaged($currentUserEntity, (int) $url->getId())
+            );
+        }
         $sessionUrl = api_get_path(WEB_CODE_PATH).'session/resume_session.php?id_session=';
 
         $start = isset($_GET['start']) ? Database::escape_string(api_get_utc_datetime($_GET['start'])) : api_get_utc_datetime();
@@ -1415,31 +1446,13 @@ switch ($action) {
         // Close the session as we don't need it any further
         session_write_close();
         $accessUrlId = api_get_current_access_url_id();
-        if (api_is_windows_os()) {
-            $message = get_lang('The space used on disk cannot be measured properly on Windows-based systems.');
+        $size = round(Container::$container->get(DiskUsageHelper::class)->getUsedBytes() / 1024 ** 3, 1);
+        $url = api_get_access_url($accessUrlId)['url'];
+        if (!empty($_configuration[$accessUrlId]['hosting_limit_disk_space'])) {
+            $limit = round($_configuration[$accessUrlId]['hosting_limit_disk_space'] / (1024), 1);
+            $message = sprintf(get_lang('Total space used by portal %s is %sGB (limit is set to %sGB)'), $url, $size, $limit);
         } else {
-            // @TODO Scanning the var folder should be done through oneup_flysystem
-            /** @var FilesystemOperator $assetFS */
-            //$assetFS = Container::$container->get('oneup_flysystem.asset_filesystem');
-            /** @var FilesystemOperator $resourceFS */
-            //$resourceFS = Container::$container->get('oneup_flysystem.resource_filesystem');
-            /** @var FilesystemOperator $themesFS */
-            //$themesFS = Container::$container->get('oneup_flysystem.themes_filesystem');
-            //$pluginsFS = Container::getPluginsFileSystem();
-
-            $dir = api_get_path(SYMFONY_SYS_PATH).'var/';
-            $du = exec('du -s '.$dir, $err);
-            list($size, $none) = explode("\t", $du);
-            $size = round((int) $size / (1024*1024), 1);
-            unset($none);
-            $limit = '';
-            $url = api_get_access_url($accessUrlId)['url'];
-            if (!empty($_configuration[$accessUrlId]['hosting_limit_disk_space'])) {
-                $limit = round($_configuration[$accessUrlId]['hosting_limit_disk_space'] / (1024), 1);
-                $message = sprintf(get_lang('Total space used by portal %s is %sGB (limit is set to %sGB)'), $url, $size, $limit);
-            } else {
-                $message = sprintf(get_lang('Total space used by %s is %sGB'), $url, $size);
-            }
+            $message = sprintf(get_lang('Total space used by %s is %sGB'), $url, $size);
         }
         echo Display::tag('H5', $message, ['style' => 'margin-bottom: 25px;']);
         break;

@@ -6,7 +6,7 @@
         <div class="mx-auto max-w-[1120px]">
             <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6">
                 <h1 class="text-2xl font-bold">{{ 'AI recommendations and change history'|trans }}</h1>
-                <p class="mt-2 text-gray-60">{{ course.title }}{% if context.sid %} · {{ 'Session'|trans }} #{{ context.sid }}{% endif %}</p>
+                <p class="mt-2 text-gray-90">{{ course.title }}{% if context.sid %} · {{ 'Session'|trans }} #{{ context.sid }}{% endif %}</p>
                 <p class="mt-3 text-sm">{{ 'Review recommendations from your analyses and the document changes you have approved.'|trans }}</p>
             </section>
             <section class="rounded-2xl border border-gray-25 bg-white p-6">
@@ -15,9 +15,9 @@
                         <div class="flex flex-wrap items-start justify-between gap-4">
                             <div class="min-w-0 flex-1">
                                 <h2 class="break-words font-bold">{{ record.document.title }}</h2>
-                                <p class="mt-1 text-sm text-gray-60">{{ record.createdAt|date('Y-m-d H:i') }} · {{ record.provider }} · {{ (record.source == 'course_analyser' ? 'Course analyzer' : 'Content analyzer')|trans }}</p>
+                                <p class="mt-1 text-sm text-gray-90">{{ record.createdAt|date('Y-m-d H:i') }} · {{ record.provider }} · {{ (record.source == 'course_analyser' ? 'Course analyzer' : 'Content analyzer')|trans }}</p>
                                 {% set status_label = record.status == 'restored' ? 'Restored' : (record.status == 'applied' ? 'Applied' : (record.status == 'preview' ? 'Preview available' : 'Pending review')) %}
-                                <p class="mt-2 text-sm">{{ 'Status'|trans }}: <span class="inline-flex rounded-lg border border-gray-25 px-2 py-1 text-sm font-semibold {{ record.status in ['applied', 'restored'] ? 'text-success-dark' : 'text-gray-90' }}">{{ status_label|trans }}</span></p>
+                                <p class="mt-2 text-sm">{{ 'Status'|trans }}: <span class="inline-flex rounded-lg border border-gray-25 px-2 py-1 text-sm font-semibold {{ record.status in ['applied', 'restored'] ? 'text-success' : 'text-gray-90' }}">{{ status_label|trans }}</span></p>
                                 {% if record.appliedAt %}<p class="mt-1 text-sm">{{ 'Applied'|trans }}: {{ record.appliedAt|date('Y-m-d H:i') }} · {{ record.author.username }}</p>{% endif %}
                                 {% if record.restoredAt %}<p class="mt-1 text-sm">{{ 'Restored'|trans }}: {{ record.restoredAt|date('Y-m-d H:i') }} · {{ record.author.username }}</p>{% endif %}
                                 <ul class="mt-2 list-disc space-y-1 ps-5 text-sm">

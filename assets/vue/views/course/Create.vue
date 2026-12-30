@@ -1,20 +1,20 @@
 <template>
-  <div class="create-course-page m-10">
-    <h1 class="page-title text-xl text-gray-90">
-      {{ t(requiresApproval ? "Create a course request" : "Add a new course") }}
-    </h1>
-    <hr class="mb-6" />
+  <div class="create-course-page">
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t(requiresApproval ? 'Create a course request' : 'Add a new course')"
+    />
 
-    <Message
+    <BaseMessage
       v-if="isLoading"
-      severity="info"
+      type="info"
     >
       {{ t("Checking course creation options...") }}
-    </Message>
+    </BaseMessage>
 
-    <Message
+    <BaseMessage
       v-else-if="showGlobalBlockedMessage"
-      severity="warn"
+      type="warning"
     >
       <div class="space-y-2">
         <p class="font-medium">
@@ -25,7 +25,7 @@
           {{ createCapabilityMessage }}
         </p>
       </div>
-    </Message>
+    </BaseMessage>
 
     <section
       v-if="
@@ -35,24 +35,23 @@
         !hasBuyCoursesCourseTypeOptions &&
         showStandardCourseSummary
       "
-      class="mb-5 rounded-2xl border border-gray-25 bg-white p-4 shadow-sm"
+      class="mb-5"
       :aria-label="t('Standard course')"
     >
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-semibold text-gray-90">
+          <h3 class="text-base font-semibold text-gray-90">
             {{ standardPlanOverview.label || t("Standard course") }}
-          </h2>
-          <p class="mt-1 text-sm text-gray-50">
+          </h3>
+          <p class="mt-1 text-sm text-gray-90">
             {{ standardPlanOverview.description || t("Use the standard platform limits.") }}
           </p>
         </div>
-        <span
+        <BaseTag
           v-if="standardPlanOverview.maxCourses > 0"
-          class="rounded-xl bg-support-2 px-3 py-2 text-sm font-semibold text-gray-90 tabular-nums"
-        >
-          {{ standardPlanOverview.currentCourses }} / {{ standardPlanOverview.maxCourses }}
-        </span>
+          :label="`${standardPlanOverview.currentCourses} / ${standardPlanOverview.maxCourses}`"
+          type="neutral"
+        />
       </div>
 
       <div
@@ -75,7 +74,7 @@
           standardPlanOverview.hasDetailedLimits &&
           (standardPlanOverview.hostingLimit > 0 || standardPlanOverview.documentQuotaMb > 0)
         "
-        class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-50"
+        class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-90"
       >
         <span v-if="standardPlanOverview.hostingLimit > 0">
           {{ t("Hosting limit") }}: {{ formatStandardLimit(standardPlanOverview.hostingLimit, t("users")) }}
@@ -92,7 +91,7 @@
       </p>
     </section>
 
-    <Message
+    <BaseMessage
       v-if="
         !isLoading &&
         showCourseForm &&
@@ -100,11 +99,11 @@
         !hasBuyCoursesCourseTypeOptions &&
         buyCoursesOptionsError
       "
-      severity="warn"
+      type="warning"
       class="mb-4"
     >
       {{ t("Unable to load the course allowance. Course creation remains subject to server validation.") }}
-    </Message>
+    </BaseMessage>
 
     <CourseForm
       v-if="showCourseForm"
@@ -124,8 +123,9 @@
 import { computed, onMounted, ref } from "vue"
 import { useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
-import Message from "primevue/message"
-
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import CourseForm from "../../components/course/Form.vue"
 import courseService from "../../services/courseService"
 import { useNotification } from "../../composables/notification"

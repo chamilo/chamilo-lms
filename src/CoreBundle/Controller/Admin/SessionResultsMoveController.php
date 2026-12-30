@@ -15,20 +15,28 @@ use Chamilo\CoreBundle\Event\CourseUserSubscriptionCheckEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionResubscriptionEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
+use Chamilo\CoreBundle\Helpers\StudentViewHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionResultsMove;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use Resubscription;
 use RuntimeException;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\FlockStore;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -48,6 +56,13 @@ final class SessionResultsMoveController extends AbstractController
         private readonly SessionResultsMove $mover,
         private readonly EventDispatcherInterface $events,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
+        private readonly SessionAccessHelper $sessionAccessHelper,
+        private readonly SessionRepository $sessionRepository,
+        private readonly SessionSubscriptionWriter $sessionSubscriptions,
+        private readonly CidReqHelper $cidReqHelper,
+        private readonly StudentViewHelper $studentView,
     ) {}
 
     #[Route('/courses', name: 'courses', methods: ['GET'], priority: 10)]
@@ -80,9 +95,9 @@ final class SessionResultsMoveController extends AbstractController
         $portal = $this->scope($request);
         $course = $this->course($id, $portal);
         $sessions = [];
-        foreach (SessionManager::get_session_by_course($id) as $row) {
-            $session = $this->em->find(Session::class, (int) $row['id']);
-            if ($session instanceof Session && $this->exclusive($session->getUrls(), $portal) && SessionManager::canManageSessionId((int) $session->getId())) {
+        foreach ($this->sessionRepository->getIdsByCourseInUrl($id, (int) $portal->getId()) as $sessionId) {
+            $session = $this->em->find(Session::class, $sessionId);
+            if ($session instanceof Session && $this->exclusive($session->getUrls(), $portal) && $this->sessionAccessHelper->canManageId((int) $session->getId())) {
                 $sessions[] = ['id' => (int) $session->getId(), 'title' => $session->getTitle()];
             }
         }
@@ -123,10 +138,10 @@ final class SessionResultsMoveController extends AbstractController
         }
         [$course, $source, $destination] = $this->pair($payload, $portal);
         $db = $this->em->getConnection();
-        if (!$db->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
-            return $this->reply(['error' => 'Moving session results requires the supported MySQL or MariaDB database.'], 422);
-        }
-        $database = (string) $db->fetchOne('SELECT DATABASE()');
+        // Named locks of the database on MySQL and MariaDB, lock files elsewhere, as in the other session tools.
+        $mysql = $db->getDatabasePlatform() instanceof AbstractMySQLPlatform;
+        $database = $mysql ? (string) $db->fetchOne('SELECT DATABASE()') : serialize($db->getParams());
+        $locks = $mysql ? null : new LockFactory(new FlockStore());
         $keys = [hash('sha256', 'chamilo:session-results-move:'.$database.':'.$course->getId())];
         foreach (array_filter([$source, $destination]) as $session) {
             // Same lock as session enrollment and the other administrative session tools.
@@ -138,10 +153,11 @@ final class SessionResultsMoveController extends AbstractController
 
         try {
             foreach ($keys as $key) {
-                if (1 !== (int) $db->fetchOne('SELECT GET_LOCK(?, 0)', [$key])) {
+                $lock = $locks?->createLock($key, null);
+                if (!($lock ? $lock->acquire() : 1 === (int) $db->fetchOne('SELECT GET_LOCK(?, 0)', [$key]))) {
                     return $this->reply(['error' => 'Another session operation is in progress. Please try again later.'], 409);
                 }
-                $locked[] = $key;
+                $locked[$key] = $lock;
             }
             $db->beginTransaction();
             $transaction = true;
@@ -160,7 +176,7 @@ final class SessionResultsMoveController extends AbstractController
                 $this->validateEnrollment($plan, $destination, $portal);
                 // Preserve legacy enrollment in all destination courses, only for new session learners.
                 // Notification-enabled destinations are blocked by the plan before any write.
-                if (!SessionManager::subscribeUsersToSession((int) $destination->getId(), $plan['enroll'], null, false)) {
+                if (!$this->sessionSubscriptions->subscribeStudents((int) $destination->getId(), $plan['enroll'])) {
                     throw new RuntimeException('Session enrollment failed.');
                 }
                 $this->verifyEnrollment($plan, (int) $destination->getId());
@@ -187,8 +203,12 @@ final class SessionResultsMoveController extends AbstractController
             if ($transaction && $db->isTransactionActive()) {
                 $db->rollBack();
             }
-            foreach (array_reverse($locked) as $key) {
-                $db->fetchOne('SELECT RELEASE_LOCK(?)', [$key]);
+            foreach (array_reverse($locked, true) as $key => $lock) {
+                if ($lock) {
+                    $lock->release();
+                } else {
+                    $db->fetchOne('SELECT RELEASE_LOCK(?)', [$key]);
+                }
             }
         }
     }
@@ -247,10 +267,10 @@ final class SessionResultsMoveController extends AbstractController
         if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId()
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
-            || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || !api_is_platform_admin() || api_is_student_view_active()
-            || (api_is_session_admin() && 'true' === api_get_setting('limit_session_admin_role'))
-            || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0
+            || !$this->accessUrls->isLegacyContextOf($actor, $url)
+            || !$this->userHelper->isPlatformAdmin() || $this->studentView->isActive()
+            || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))
+            || $this->cidReqHelper->hasContext()
         ) {
             throw $this->createAccessDeniedException();
         }
@@ -281,7 +301,7 @@ final class SessionResultsMoveController extends AbstractController
     private function session(int $id, Course $course, AccessUrl $portal): Session
     {
         $session = $this->em->find(Session::class, $id);
-        if (!$session instanceof Session || !$session->hasCourse($course) || !$this->exclusive($session->getUrls(), $portal) || !SessionManager::canManageSessionId($id)) {
+        if (!$session instanceof Session || !$session->hasCourse($course) || !$this->exclusive($session->getUrls(), $portal) || !$this->sessionAccessHelper->canManageId($id)) {
             throw $this->createAccessDeniedException();
         }
 

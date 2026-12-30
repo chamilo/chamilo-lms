@@ -1,44 +1,32 @@
 <template>
   <section class="space-y-6">
-    <SectionHeader :title="t('Wiki')" />
-
-    <BaseToolbar class="border-b border-gray-25 bg-white">
-      <template #start>
-        <div class="flex items-center gap-2">
-          <BaseButton
-            icon="home"
-            :label="t('Home')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getPageRoute('index')"
-          />
-          <BaseButton
-            icon="list"
-            :label="t('All pages')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getReportRoute('all')"
-          />
-          <BaseButton
-            icon="settings"
-            :label="t('Wiki settings')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getSettingsRoute()"
-          />
-        </div>
-      </template>
-    </BaseToolbar>
+    <SectionHeader :title="t('Wiki')">
+      <BaseButton
+        icon="home"
+        :label="t('Home')"
+        only-icon
+        type="primary-text"
+        :route="getPageRoute('index')"
+      />
+      <BaseButton
+        icon="list"
+        :label="t('All pages')"
+        only-icon
+        type="primary-text"
+        :route="getReportRoute('all')"
+      />
+      <BaseButton
+        icon="settings"
+        :label="t('Wiki settings')"
+        only-icon
+        type="primary-text"
+        :route="getSettingsRoute()"
+      />
+    </SectionHeader>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
@@ -88,7 +76,7 @@
                 v-if="editingCategoryId"
                 icon="close"
                 :label="t('Cancel')"
-                type="secondary"
+                type="tertiary-alternative"
                 @click="resetForm"
               />
               <BaseButton
@@ -126,12 +114,12 @@
                 >
                   <BaseIcon icon="folder-generic" size="small" />
                   <div class="min-w-0">
-                    <p class="break-words font-medium text-gray-90">
+                    <p class="break-words font-semibold text-gray-90">
                       {{ slotProps.data.title }}
                     </p>
                     <p
                       v-if="slotProps.data.parentId"
-                      class="break-words text-xs text-gray-90"
+                      class="break-words text-caption text-gray-90"
                     >
                       {{ slotProps.data.pathTitle }}
                     </p>
@@ -160,7 +148,7 @@
                     :label="t('Edit category')"
                     only-icon
                     size="small"
-                    type="primary-text"
+                    type="secondary-text"
                     @click="editCategory(slotProps.data)"
                   />
                   <BaseButton
@@ -183,18 +171,17 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from "vue";
-import { useI18n } from "vue-i18n";
-import { useRoute } from "vue-router";
-import { useConfirmation } from "../../composables/useConfirmation";
-import BaseButton from "../../components/basecomponents/BaseButton.vue";
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
-import BaseInputText from "../../components/basecomponents/BaseInputText.vue";
-import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
-import BaseSelect from "../../components/basecomponents/BaseSelect.vue";
-import BaseTable from "../../components/basecomponents/BaseTable.vue";
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
-import wikiService from "../../services/wikiService";
+import { computed, onMounted, reactive, ref } from "vue"
+import { useI18n } from "vue-i18n"
+import { useRoute } from "vue-router"
+import { useConfirmation } from "../../composables/useConfirmation"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import wikiService from "../../services/wikiService"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"

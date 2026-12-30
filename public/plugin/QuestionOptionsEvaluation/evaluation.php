@@ -1,6 +1,8 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Framework\Container;
+
 require_once __DIR__.'/../../main/inc/global.inc.php';
 
 api_protect_teacher_script();
@@ -18,6 +20,15 @@ $exercise = new Exercise();
 
 if (!$exercise->read($exerciseId, false)) {
     echo Display::return_message(get_lang('Test not found or not visible'), 'error');
+
+    exit;
+}
+
+$courseEntity = api_get_course_entity();
+if (null === $courseEntity
+    || null === Container::getQuizRepository()->findInCourseContext($exerciseId, $courseEntity, api_get_session_entity())
+) {
+    echo Display::return_message(get_lang('You are not allowed to see this page. Either your connection has expired or you are trying to access a page for which you do not have the sufficient privileges.'), 'error');
 
     exit;
 }
@@ -80,15 +91,15 @@ if (!empty($courseRequest)) {
 echo '<div id="qoe-root" class="ch space-y-4 p-1 text-gray-90">';
 
 if ('' !== $successMessage) {
-    echo '<div class="rounded-xl border border-success bg-success/10 px-4 py-3 text-sm text-gray-90">';
-    echo '<div class="font-semibold text-success">'.$escape(get_lang('Saved')).'</div>';
+    echo '<div class="alert alert-success mb-0">';
+    echo '<div class="font-semibold">'.$escape(get_lang('Saved')).'</div>';
     echo '<div class="mt-1">'.$escape($successMessage).'</div>';
     echo '</div>';
 }
 
 if ('' !== $errorMessage) {
-    echo '<div class="rounded-xl border border-danger bg-danger/10 px-4 py-3 text-sm text-gray-90">';
-    echo '<div class="font-semibold text-danger">'.$escape(get_lang('Error')).'</div>';
+    echo '<div class="alert alert-danger mb-0">';
+    echo '<div class="font-semibold">'.$escape(get_lang('Error')).'</div>';
     echo '<div class="mt-1">'.$escape($errorMessage).'</div>';
     echo '</div>';
 }
@@ -106,7 +117,7 @@ echo '<input type="hidden" name="exercise" value="'.$exerciseId.'">';
 echo '<input type="hidden" name="qoe_save" value="1">';
 echo '<input type="hidden" name="sec_token" value="'.$escape($securityToken).'">';
 
-echo '<div class="rounded-xl border border-warning bg-warning/10 px-4 py-3 text-sm leading-6 text-gray-90">';
+echo '<div class="alert alert-warning mb-0">';
 echo $escape($plugin->get_lang('QuizQuestionsScoreRulesTitleConfirm'));
 echo '</div>';
 
@@ -117,7 +128,7 @@ foreach ($formulaOptions as $formulaValue => $formulaLabel) {
     $formulaValue = (int) $formulaValue;
     $checked = $formulaValue === (int) $selectedFormula ? ' checked="checked"' : '';
     $selectedClasses = $checked
-        ? 'border-primary bg-primary/5 shadow-sm'
+        ? 'border-primary bg-support-1 shadow-sm'
         : 'border-gray-25 bg-white hover:border-primary hover:bg-support-2';
 
     echo '<label class="flex cursor-pointer items-start gap-3 rounded-xl border '.$selectedClasses.' p-4 transition">';
@@ -133,7 +144,7 @@ echo '</fieldset>';
 echo '<div id="qoe-inline-status" class="min-h-5 text-sm font-semibold text-success" aria-live="polite"></div>';
 
 echo '<div class="flex items-center justify-end gap-3 border-t border-gray-25 pt-4">';
-echo '<button type="submit" name="submit" value="1" class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-button-text shadow-sm transition hover:bg-primary-gradient focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">';
+echo '<button type="submit" name="submit" value="1" class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-button-text shadow-sm transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">';
 echo $escape(get_lang('Save'));
 echo '</button>';
 echo '</div>';

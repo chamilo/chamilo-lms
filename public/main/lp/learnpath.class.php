@@ -1643,7 +1643,7 @@ class learnpath
         if ($allow) {
             if (api_is_allowed_to_edit() ||
                 api_is_platform_admin(true) ||
-                api_is_drh() ||
+                api_is_hrm_of_course($courseId, $sessionId) ||
                 api_is_coach($sessionId, $courseId, false)
             ) {
                 return false;
@@ -2350,9 +2350,9 @@ class learnpath
             ->select('COUNT(i.iid)')
             ->from(CLpItem::class, 'i')
             ->where('IDENTITY(i.lp) = :lpId')
-            ->andWhere('i.audio NOT IN (:emptyAudio)')
+            // Literals: a bound '' is NULL on Oracle, and a NULL in a NOT IN list makes it never true.
+            ->andWhere("i.audio NOT IN ('', '0')")
             ->setParameter('lpId', $lpId)
-            ->setParameter('emptyAudio', ['', '0'])
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -3364,7 +3364,7 @@ class learnpath
         if ($allow) {
             if (api_is_allowed_to_edit() ||
                 api_is_platform_admin(true) ||
-                api_is_drh() ||
+                api_is_hrm_of_course() ||
                 api_is_coach(api_get_session_id(), api_get_course_int_id())
             ) {
                 return true;
@@ -3698,6 +3698,52 @@ class learnpath
         $item = Container::getLpItemRepository()->find($itemId);
 
         return null !== $item && $lpId === (int) $item->getLp()->getIid();
+    }
+
+    /**
+     * True when the item view's own (user, course, learning path) is exactly the one given AND $actorId is
+     * actually authorized to view it in the item view's OWN session -- required before trusting any attempt
+     * data resolved from an item-view id taken straight from the request (e.g. extend_attempt_id in
+     * my_space/lp_tracking.php), so an actor already authorized for that user/course/lp cannot pull another
+     * student's (or another course's/learning path's) attempt data by supplying an unrelated item-view id.
+     *
+     * The caller's own request/ambient session id is deliberately NOT accepted as a parameter here: a page-level
+     * gate may legitimately pass for $session_id = 0 (course-wide roles, or "coaches SOME session" -- see
+     * mayViewStatsOfUser()), but that does not mean every session's attempt data is authorized. Only the item
+     * view's REAL session (read from the entity itself, never attacker-controlled) is used: a platform admin,
+     * the learner themself, the course teacher, and a boss/HRM relation are course-wide and bypass unconditionally;
+     * anything else (a session coach, a session admin) is scoped strictly to the session they actually
+     * coach/manage -- never to a different session of the same user/course/lp, and never to a non-session
+     * (base-course) item view just because they coach or manage some unrelated session.
+     */
+    public static function itemViewBelongsTo(CLpItemView $itemView, int $actorId, int $userId, int $courseId, int $lpId): bool
+    {
+        $view = $itemView->getView();
+
+        if ($userId !== (int) $view->getUser()->getId()
+            || $courseId !== (int) $view->getCourse()->getId()
+            || $lpId !== (int) $view->getLp()->getIid()
+        ) {
+            return false;
+        }
+
+        if (api_is_platform_admin()
+            || $actorId === $userId
+            || CourseManager::isCourseTeacher($actorId, $courseId)
+            || UserManager::userIsBossOfStudent($actorId, $userId)
+            || UserManager::is_user_followed_by_hrm($userId, $actorId)
+        ) {
+            return true;
+        }
+
+        $viewSessionId = (int) ($view->getSession()?->getId() ?? 0);
+        if ($viewSessionId <= 0) {
+            return false;
+        }
+
+        return (self::isCoachOfLearnerInCourse($actorId, $userId, $courseId, $viewSessionId)
+                || SessionManager::canManageSessionId($viewSessionId))
+            && self::userIsLearnerOfCourse($userId, $courseId, $viewSessionId);
     }
 
     /**
@@ -6204,24 +6250,24 @@ document.addEventListener("DOMContentLoaded", function () {
         $return .= Display::page_header($title);
 
         $return .= '<form method="POST" class="space-y-6">';
-        $return .= '  <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">';
+        $return .= '  <div class="bg-white border border-gray-25 rounded-2xl shadow-sm overflow-hidden">';
         $return .= '    <div class="overflow-x-auto">';
-        $return .= '      <table class="min-w-full divide-y divide-gray-200">';
+        $return .= '      <table class="min-w-full divide-y divide-gray-25">';
         $return .= '        <thead class="bg-gray-20">';
         $return .= '          <tr>';
-        $return .= '            <th class="px-6 py-3 text-start text-xs font-semibold text-gray-600 uppercase tracking-wider">'.get_lang('Prerequisites').'</th>';
-        $return .= '            <th class="px-6 py-3 text-start text-xs font-semibold text-gray-600 uppercase tracking-wider w-36">'.get_lang('minimum').'</th>';
-        $return .= '            <th class="px-6 py-3 text-start text-xs font-semibold text-gray-600 uppercase tracking-wider w-36">'.get_lang('maximum').'</th>';
+        $return .= '            <th class="px-6 py-3 text-start text-xs font-semibold text-gray-90 uppercase tracking-wider">'.get_lang('Prerequisites').'</th>';
+        $return .= '            <th class="px-6 py-3 text-start text-xs font-semibold text-gray-90 uppercase tracking-wider w-36">'.get_lang('minimum').'</th>';
+        $return .= '            <th class="px-6 py-3 text-start text-xs font-semibold text-gray-90 uppercase tracking-wider w-36">'.get_lang('maximum').'</th>';
         $return .= '          </tr>';
         $return .= '        </thead>';
-        $return .= '        <tbody class="divide-y divide-gray-100 bg-white">';
+        $return .= '        <tbody class="divide-y divide-gray-25 bg-white">';
 
         // None row
         $return .= '          <tr class="hover:bg-gray-20">';
         $return .= '            <td colspan="3" class="px-6 py-4">';
         $return .= '              <label for="idnone" class="flex items-center gap-3 cursor-pointer select-none">';
-        $return .= '                <input '.$noneChecked.' id="idnone" name="prerequisites" type="radio" value="0" class="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500" />';
-        $return .= '                <span class="text-sm text-gray-800">'.get_lang('none').'</span>';
+        $return .= '                <input '.$noneChecked.' id="idnone" name="prerequisites" type="radio" value="0" class="h-4 w-4 border-gray-30 text-primary focus:ring-primary" />';
+        $return .= '                <span class="text-sm text-gray-90">'.get_lang('none').'</span>';
         $return .= '              </label>';
         $return .= '            </td>';
         $return .= '          </tr>';
@@ -6293,9 +6339,9 @@ document.addEventListener("DOMContentLoaded", function () {
                         name="prerequisites"
                         type="radio"
                         value="'.$itemId.'"
-                        class="h-4 w-4 border-gray-50 text-indigo-600 focus:ring-indigo-500"
+                        class="h-4 w-4 border-gray-50 text-primary focus:ring-primary"
                     />
-                    <span class="flex items-center gap-2 text-sm text-gray-800">'.$icon.'<span>'.$item['title'].'</span></span>
+                    <span class="flex items-center gap-2 text-sm text-gray-90">'.$icon.'<span>'.$item['title'].'</span></span>
                 </label>
             ';
 
@@ -6326,7 +6372,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         $selectedMinScoreValue = $masteryScoreAsMinValue;
                     }
 
-                    $inputClass = 'w-28 rounded-lg border border-gray-50 shadow-sm px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500';
+                    $inputClass = 'w-28 rounded-lg border border-gray-50 shadow-sm px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary';
                     $return .= '<td class="px-6 py-3">
                     <input class="'.$inputClass.'" name="min_'.$itemId.'" type="number" min="0" step="any" max="'.$item['maxScore'].'" value="'.$selectedMinScoreValue.'" />
                 </td>';
@@ -6336,7 +6382,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
                 if (TOOL_HOTPOTATOES == $type) {
-                    $inputClass = 'w-28 rounded-lg border border-gray-50 shadow-sm px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500';
+                    $inputClass = 'w-28 rounded-lg border border-gray-50 shadow-sm px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary';
                     $return .= '<td class="px-6 py-3">
                     <input class="'.$inputClass.'" name="min_'.$itemId.'" type="number" min="0" step="any" max="'.$item['maxScore'].'" value="'.$selectedMinScoreValue.'" />
                 </td>';
@@ -7679,6 +7725,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         //Course restorer
         $course_restorer = new CourseRestorer($course);
+        $course_restorer->setDirectCopy();
         $course_restorer->set_add_text_in_items(true);
         $course_restorer->set_tool_copy_settings(
             ['learnpaths' => ['reset_dates' => true]]

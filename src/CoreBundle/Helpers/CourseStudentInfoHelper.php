@@ -20,11 +20,9 @@ use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 use Throwable;
-use Tracking;
 
 use const JSON_UNESCAPED_SLASHES;
 use const JSON_UNESCAPED_UNICODE;
-use const WEB_PATH;
 
 final class CourseStudentInfoHelper
 {
@@ -52,6 +50,9 @@ final class CourseStudentInfoHelper
         private readonly CacheInterface $cache,
         private readonly KernelInterface $kernel,
         private readonly SettingsManager $settingsManager,
+        private readonly TrackingStatsHelper $trackingStatsHelper,
+        private readonly CourseTimeSpentHelper $courseTimeSpentHelper,
+        private readonly AccessUrlHelper $accessUrlHelper,
         bool $showDebug = false
     ) {
         // Single flag: enable debug logs either explicitly or when Symfony kernel is in debug mode.
@@ -582,7 +583,7 @@ final class CourseStudentInfoHelper
      */
     private function buildLegacyToolUrl(string $toolKey, int $courseId, int $sessionId): ?string
     {
-        $base = \function_exists('api_get_path') ? (string) api_get_path(WEB_PATH) : '/';
+        $base = $this->accessUrlHelper->getRequestBaseUrl();
 
         $qs = http_build_query([
             'cid' => $courseId,
@@ -815,16 +816,9 @@ final class CourseStudentInfoHelper
         ]);
 
         try {
-            $value = Tracking::get_avg_student_progress(
-                $userId,
-                $course,
-                [],
-                $session,
-                false,
-                false
-            );
+            $value = $this->trackingStatsHelper->getUserVisibleLpProgress($userId, $course, $session);
 
-            $this->log('computeProgress: Tracking returned', [
+            $this->log('computeProgress', [
                 'raw' => $value,
                 'is_numeric' => is_numeric($value),
             ]);
@@ -851,17 +845,9 @@ final class CourseStudentInfoHelper
         ]);
 
         try {
-            $value = Tracking::get_avg_student_score(
-                $userId,
-                $course,
-                [],
-                $session,
-                false,
-                true,   // get_only_latest_attempt_results
-                false   // getOnlyBestAttempt
-            );
+            $value = $this->trackingStatsHelper->getUserLpScore($userId, $course, $session, [], true);
 
-            $this->log('computeScoreLatest: Tracking returned', [
+            $this->log('computeScoreLatest', [
                 'raw' => $value,
                 'type' => \gettype($value),
                 'is_numeric' => is_numeric($value),
@@ -869,11 +855,6 @@ final class CourseStudentInfoHelper
 
             if (is_numeric($value)) {
                 return round((float) $value, 2);
-            }
-
-            // Common legacy return is '-' (string) when no score can be computed.
-            if ('-' === $value) {
-                $this->log('computeScoreLatest: legacy "-" returned (no score)', []);
             }
         } catch (Throwable $e) {
             $this->log('computeScoreLatest: exception (returning null)', [
@@ -894,17 +875,9 @@ final class CourseStudentInfoHelper
         ]);
 
         try {
-            $value = Tracking::get_avg_student_score(
-                $userId,
-                $course,
-                [],
-                $session,
-                false,
-                false,  // get_only_latest_attempt_results
-                true    // getOnlyBestAttempt
-            );
+            $value = $this->trackingStatsHelper->getUserLpScore($userId, $course, $session);
 
-            $this->log('computeScoreBest: Tracking returned', [
+            $this->log('computeScoreBest', [
                 'raw' => $value,
                 'type' => \gettype($value),
                 'is_numeric' => is_numeric($value),
@@ -912,10 +885,6 @@ final class CourseStudentInfoHelper
 
             if (is_numeric($value)) {
                 return round((float) $value, 2);
-            }
-
-            if ('-' === $value) {
-                $this->log('computeScoreBest: legacy "-" returned (no score)', []);
             }
         } catch (Throwable $e) {
             $this->log('computeScoreBest: exception (returning null)', [
@@ -935,9 +904,9 @@ final class CourseStudentInfoHelper
         ]);
 
         try {
-            $value = Tracking::get_time_spent_on_the_course($userId, (int) $course->getId(), $sessionId);
+            $value = $this->courseTimeSpentHelper->getRecordedSeconds($userId, (int) $course->getId(), $sessionId);
 
-            $this->log('computeTimeSpentSeconds: Tracking returned', [
+            $this->log('computeTimeSpentSeconds', [
                 'raw' => $value,
                 'is_numeric' => is_numeric($value),
             ]);

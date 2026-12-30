@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Builder;
 
+use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\ActivityExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\AssignExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\FeedbackExport;
@@ -56,7 +58,7 @@ class SectionExport
         $sectionDir = $exportDir.'/sections/section_'.$sectionId;
 
         if (!is_dir($sectionDir)) {
-            mkdir($sectionDir, api_get_permissions_for_new_directories(), true);
+            mkdir($sectionDir, CourseArchiver::getDirectoryPermissions(), true);
         }
 
         if ($sectionId > 0) {
@@ -69,8 +71,8 @@ class SectionExport
             $sectionData = [
                 'id' => 0,
                 'number' => 0,
-                'name' => get_lang('General'),
-                'summary' => get_lang('GeneralResourcesCourse'),
+                'name' => Container::getTranslator()->trans('General'),
+                'summary' => Container::getTranslator()->trans('GeneralResourcesCourse'),
                 'sequence' => 0,
                 'visible' => 1,
                 'timemodified' => time(),
@@ -573,7 +575,7 @@ class SectionExport
             return 'page';
         }
 
-        if ('file' === $filetype) {
+        if (\in_array($filetype, ['file', 'html'], true)) {
             return 'resource';
         }
 

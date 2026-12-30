@@ -262,7 +262,7 @@ onMounted(() => {
       />
       <BaseButton
         :label="t('Export')"
-        icon="export-csv"
+        icon="file-delimited-outline"
         type="primary"
         @click="exportCsv"
       />
@@ -522,13 +522,13 @@ onMounted(() => {
     <div class="flex flex-wrap items-center justify-end gap-3 border-t border-gray-25 pt-5">
       <BaseButton
         :label="t('Cancel')"
-        icon="back"
+        icon="close"
         type="tertiary-alternative"
         :route="{ name: 'AdminUsergroupList' }"
       />
       <BaseButton
         :label="t('Subscribe users to class')"
-        icon="subscribe-users"
+        icon="user-add"
         type="success"
         :disabled="isSaving"
         @click="save"

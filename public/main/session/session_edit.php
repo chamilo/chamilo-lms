@@ -264,10 +264,6 @@ $(function() {
             }
         }
 
-        if (isset($extraFields['extra_image']) && $isThisImageCropped) {
-            $extraFields['extra_image']['crop_parameters'] = $params['picture_crop_result'];
-        }
-
         $status = $params['status'] ?? 0;
         $notifyBoss = isset($params['notify_boss']) ? 1 : 0;
 
@@ -390,7 +386,7 @@ document.addEventListener("DOMContentLoaded", function () {
             "file:text-body-2",
             "file:font-semibold",
             "file:text-white",
-            "hover:file:bg-primary-gradient"
+            "hover:file:bg-primary-hover"
         ].forEach(function (className) {
             input.classList.add(className);
         });
@@ -461,7 +457,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     "</div>" +
                     "<div id=\"session-picture-input-target\" class=\"min-h-24 rounded-2xl border border-dashed border-support-3 bg-white p-4\">" +
                         "<p class=\"m-0 mb-2 text-body-2 font-semibold text-gray-90\">" + addImageLabel + "</p>" +
-                        "<p class=\"m-0 mb-3 text-caption text-gray-50\">" + allowedTypesLabel + "</p>" +
+                        "<p class=\"m-0 mb-3 text-caption text-gray-90\">" + allowedTypesLabel + "</p>" +
                     "</div>" +
                     "<p id=\"session-picture-selected-file\" class=\"mt-3 hidden text-body-2 font-semibold text-primary\"></p>" +
                 "</div>" +
@@ -477,7 +473,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         (
                             hasImage
                                 ? "<img id=\"session-picture-preview-image\" class=\"block h-full w-full object-cover\" src=\"" + existingImageUrl + "\" alt=\"" + sessionPictureLabel + "\" />"
-                                : "<div id=\"session-picture-empty-preview\" class=\"flex h-full w-full items-center justify-center bg-gray-20 text-caption font-semibold text-gray-50\">" + noImageLabel + "</div>"
+                                : "<div id=\"session-picture-empty-preview\" class=\"flex h-full w-full items-center justify-center bg-gray-20 text-caption font-semibold text-gray-90\">" + noImageLabel + "</div>"
                         ) +
                     "</div>" +
                 "</div>" +

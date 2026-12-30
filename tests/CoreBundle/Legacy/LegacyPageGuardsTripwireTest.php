@@ -40,8 +40,7 @@ final class LegacyPageGuardsTripwireTest extends TestCase
             'public/main/admin/languages.php' => 1,
             'public/main/attendance/index.php' => 2,
             'public/main/dropbox/index.php' => 1,
-            'public/main/exercise/admin.php' => 11,
-            'public/main/exercise/category.php' => 9,
+            'public/main/exercise/admin.php' => 13,
             'public/main/exercise/exercise.php' => 9,
             'public/main/exercise/exercise_admin.php' => 3,
             'public/main/exercise/exercise_history.php' => 2,
@@ -58,24 +57,10 @@ final class LegacyPageGuardsTripwireTest extends TestCase
             'public/main/exercise/recalculate_all.php' => 4,
             'public/main/exercise/result.php' => 7,
             'public/main/exercise/stats.php' => 4,
-            'public/main/exercise/tests_category.php' => 10,
             'public/main/lp/lp_stats.php' => 2,
-            'public/main/gradebook/gradebook_add_cat.php' => 2,
-            'public/main/gradebook/gradebook_add_eval.php' => 3,
-            'public/main/gradebook/gradebook_add_link.php' => 4,
-            'public/main/gradebook/gradebook_add_link_select_course.php' => 1,
-            'public/main/gradebook/gradebook_add_result.php' => 1,
             'public/main/gradebook/gradebook_display_certificate.php' => 7,
             'public/main/gradebook/gradebook_display_summary.php' => 2,
-            'public/main/gradebook/gradebook_edit_all.php' => 2,
-            'public/main/gradebook/gradebook_edit_cat.php' => 2,
-            'public/main/gradebook/gradebook_edit_eval.php' => 6,
-            'public/main/gradebook/gradebook_edit_link.php' => 6,
-            'public/main/gradebook/gradebook_edit_result.php' => 5,
             'public/main/gradebook/gradebook_flatview.php' => 2,
-            'public/main/gradebook/gradebook_scoring_system.php' => 3,
-            'public/main/gradebook/gradebook_showlog_eval.php' => 1,
-            'public/main/gradebook/gradebook_showlog_link.php' => 1,
             'public/main/gradebook/gradebook_statistics.php' => 2,
             'public/main/gradebook/gradebook_view_result.php' => 7,
             'public/main/gradebook/index.php' => 33,
@@ -119,6 +104,13 @@ final class LegacyPageGuardsTripwireTest extends TestCase
     {
         $source = (string) file_get_contents(__DIR__.'/../../../public/main/lp/lp_list_search.php');
         $this->assertGreaterThanOrEqual(2, substr_count($source, 'htmlspecialchars($get_params, ENT_QUOTES)'));
+    }
+
+    public function testTheMoodleMigrationPageIsForPlatformAdminsOnly(): void
+    {
+        $source = (string) file_get_contents(__DIR__.'/../../../public/plugin/MigrationMoodle/admin.php');
+        // With an argument, api_protect_admin_script() also admits session admins or HR managers.
+        $this->assertMatchesRegularExpression('/^api_protect_admin_script\(\);/m', $source);
     }
 
     public function testTheCompilatioUploadScriptStaysDisabled(): void

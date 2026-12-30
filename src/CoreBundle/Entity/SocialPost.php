@@ -10,6 +10,7 @@ use ApiPlatform\Doctrine\Orm\Filter\ExistsFilter;
 use ApiPlatform\Doctrine\Orm\Filter\OrderFilter;
 use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
 use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
@@ -41,22 +42,22 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 #[ApiResource(
     operations: [
         new Get(security: "is_granted('VIEW', object)"),
-        new Put(security: "is_granted('EDIT', object)"),
-        new Patch(security: "is_granted('EDIT', object)"), new Delete(security: "is_granted('DELETE', object)"),
+        new Put(security: "is_granted('EDIT', object)", securityPostDenormalize: "is_granted('CREATE', object)"),
+        new Patch(security: "is_granted('EDIT', object)", securityPostDenormalize: "is_granted('CREATE', object)"), new Delete(security: "is_granted('DELETE', object)"),
         new Post(securityPostDenormalize: "is_granted('CREATE', object)"),
         new Post(
             uriTemplate: '/social_posts/{id}/like',
             controller: LikeSocialPostController::class,
             normalizationContext: ['groups' => ['social_post_feedback']],
             denormalizationContext: ['groups' => []],
-            security: "is_granted('ROLE_USER')"
+            security: "is_granted('VIEW', object)"
         ),
         new Post(
             uriTemplate: '/social_posts/{id}/dislike',
             controller: DislikeSocialPostController::class,
             normalizationContext: ['groups' => ['social_post_feedback']],
             denormalizationContext: ['groups' => []],
-            security: "is_granted('ROLE_USER')"
+            security: "is_granted('VIEW', object)"
         ),
         new GetCollection(
             paginationItemsPerPage: 30,
@@ -136,6 +137,7 @@ class SocialPost
     #[ORM\OneToMany(targetEntity: self::class, mappedBy: 'parent')]
     protected Collection $children;
 
+    #[ApiProperty(writableLink: false)]
     #[Groups(['social_post:write'])]
     #[ORM\ManyToOne(targetEntity: self::class, inversedBy: 'children')]
     #[ORM\JoinColumn(name: 'parent_id', referencedColumnName: 'id', onDelete: 'CASCADE')]

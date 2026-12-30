@@ -9,15 +9,24 @@ namespace Chamilo\CoreBundle\Controller\Admin;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
+use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Helpers\UserAnonymizationHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\GdprAdministrationVoter;
+use Chamilo\CoreBundle\Service\User\UserDeleter;
+use Chamilo\CoreBundle\Service\User\UserRoleOptions;
+use Chamilo\CoreBundle\Service\User\UserWriter;
 use DateTimeImmutable;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -25,7 +34,6 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use UserManager;
 
 #[IsGranted(GdprAdministrationVoter::VIEW)]
 #[Route('/admin/gdpr/requests-data', name: 'admin_gdpr_requests_')]
@@ -42,6 +50,14 @@ final class GdprRequestController extends AbstractController
         private readonly UserRepository $users,
         private readonly UserAnonymizationHelper $anonymization,
         private readonly TranslatorInterface $translator,
+        private readonly UserHelper $userHelper,
+        private readonly UserDeleter $userDeleter,
+        private readonly UserWriter $userWriter,
+        private readonly NameConventionHelper $nameConventionHelper,
+        private readonly UserRoleOptions $userRoleOptions,
+        #[Autowire('%deny_delete_users%')]
+        private readonly bool $denyDeleteUsers,
+        private readonly StudentViewHelper $studentView,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -76,7 +92,7 @@ final class GdprRequestController extends AbstractController
         }
         $page = min(1000000, max(1, $request->query->getInt('page', 1)));
         $size = min(100, max(1, $request->query->getInt('size', 20)));
-        $westernNameOrder = api_is_western_name_order();
+        $westernNameOrder = $this->nameConventionHelper->isFirstNameFirst();
         $sort = self::SORT[$request->query->getString('sort', 'requested')] ?? 11;
         if (!$westernNameOrder && \in_array($sort, [3, 4], true)) {
             $sort = 7 - $sort;
@@ -84,7 +100,7 @@ final class GdprRequestController extends AbstractController
         $direction = 'asc' === $request->query->getString('direction') ? 'ASC' : 'DESC';
         $total = AdminPageQueryHelper::countDataPrivacyRequests($this->em, $criteria, $fields);
         $rows = AdminPageQueryHelper::getDataPrivacyRequests($this->em, $criteria, $fields, $westernNameOrder, $sort, $direction, ($page - 1) * $size, $size);
-        $labels = api_get_status_langvars();
+        $labels = $this->userRoleOptions->getStatusNames();
         $items = [];
         $users = [];
         foreach ($this->users->findBy(['id' => array_values(array_unique(array_map('intval', array_column($rows, 0))))]) as $user) {
@@ -111,13 +127,13 @@ final class GdprRequestController extends AbstractController
                 'email' => (string) $row[5],
                 'profile' => $user->isAdmin() || $user->isSuperAdmin() ? $this->translator->trans('Administrator') : ($labels[(int) $row[6]] ?? ''),
                 'active' => $active,
-                'created' => $row[9] ? api_get_local_time($row[9]) : '',
-                'requested' => $row[13] ? api_get_local_time($row[13]) : '',
+                'created' => $row[9] ? DateTimeHelper::localTimeYmdHis($row[9]) : '',
+                'requested' => $row[13] ? DateTimeHelper::localTimeYmdHis($row[13]) : '',
                 'version' => (string) $row[13],
                 'requestType' => (int) $row[12] === $fields[0] ? 'consent' : 'account',
                 'avatarUrl' => $this->users->getUserPicture($id, UserRepository::USER_IMAGE_SIZE_SMALL),
                 'canManage' => $canManage,
-                'canDelete' => $canManage && !api_get_env_variable('DENY_DELETE_USERS', false),
+                'canDelete' => $canManage && !$this->denyDeleteUsers,
             ];
         }
         $profileOptions = [['value' => '', 'label' => $this->translator->trans('All')]];
@@ -156,10 +172,10 @@ final class GdprRequestController extends AbstractController
         }
         $userId = (int) $user->getId();
         $actor = $this->getUser();
-        if (!$actor instanceof User || (int) api_get_user_id() !== $actor->getId()
-            || !api_is_platform_admin() || api_is_student_view_active()
-            || !api_global_admin_can_edit_admin($userId)
-            || ($this->accessUrls->isMultiple() && api_get_current_access_url_id() !== $this->portalId())) {
+        $portal = $this->accessUrls->getCurrent();
+        if (!$actor instanceof User || null === $portal || !$this->accessUrls->isLegacyContextOf($actor, $portal)
+            || !$this->userHelper->isPlatformAdmin() || $this->studentView->isActive()
+            || !Container::getAccessUrlScopeHelper()->canManageAccount($actor, $user)) {
             throw $this->createAccessDeniedException();
         }
 
@@ -195,7 +211,7 @@ final class GdprRequestController extends AbstractController
                 break;
 
             case 'delete':
-                if (!UserManager::delete_user($userId)) {
+                if (!$this->userDeleter->delete($userId)) {
                     throw new ConflictHttpException('You cannot delete this user');
                 }
 
@@ -206,9 +222,7 @@ final class GdprRequestController extends AbstractController
                 if (!\in_array($user->getActive(), [User::ACTIVE, User::INACTIVE], true) || $this->isExpired($user)) {
                     throw new ConflictHttpException('Invalid action.');
                 }
-                if (!UserManager::change_active_state($userId, 'enable' === $action ? User::ACTIVE : User::INACTIVE)) {
-                    throw new ConflictHttpException('An error occurred. Please try again.');
-                }
+                $this->userWriter->setActive($userId, 'enable' === $action ? User::ACTIVE : User::INACTIVE);
 
                 break;
         }

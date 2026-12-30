@@ -114,7 +114,7 @@ watch(item, () => {
 
   layoutMenuItems.value = [
     {
-      label: "Edit page",
+      label: t("Edit page"),
       to: {
         name: "PageUpdate",
         query: { id: item.value["@id"] },
@@ -122,10 +122,10 @@ watch(item, () => {
     },
 
     {
-      label: "Delete page",
+      label: t("Delete page"),
       command() {
         requireConfirmation({
-          message: "Are you sure you want to delete it?",
+          message: t("Are you sure you want to delete it?"),
           async accept() {
             await pageService.del(item.value)
 

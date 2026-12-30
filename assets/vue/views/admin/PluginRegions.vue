@@ -107,7 +107,7 @@ onMounted(load)
         @click="save(dirty)"
       />
     </SectionHeader>
-    <p class="text-body-1 text-gray-50">{{ t("Choose where each installed plugin should be rendered.") }}</p>
+    <p class="text-body-1 text-gray-90">{{ t("Choose where each installed plugin should be rendered.") }}</p>
     <Message
       v-if="error"
       severity="error"
@@ -123,7 +123,7 @@ onMounted(load)
     >
     <p
       v-if="loading"
-      class="text-gray-50"
+      class="text-gray-90"
       role="status"
     >
       {{ t("Loading") }}…
@@ -180,7 +180,7 @@ onMounted(load)
           </div>
           <p
             v-if="row.comment"
-            class="text-sm text-gray-50"
+            class="text-sm text-gray-90"
           >
             {{ row.comment }}
           </p>
@@ -235,9 +235,9 @@ onMounted(load)
               :value="option.value"
               :disabled="saving"
             />
-            <p class="ms-6 text-caption text-gray-50">{{ option.description }}</p>
+            <p class="ms-6 text-caption text-gray-90">{{ option.description }}</p>
           </div>
-          <p class="text-caption text-gray-50">
+          <p class="text-caption text-gray-90">
             {{ t("Select one or more regions for this plugin in the current access URL.") }}
           </p>
         </fieldset>

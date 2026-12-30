@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="progress && progress.enabled"
-    class="mb-4 rounded-xl border border-gray-200 bg-white px-4 py-2 shadow-sm"
+    class="mb-4"
   >
     <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
       <div class="flex items-center gap-3 flex-shrink-0 min-w-[200px]">
@@ -11,15 +11,14 @@
           </p>
 
           <div class="mt-1 flex items-center gap-2">
-            <div class="flex-1 h-1.5 rounded-full bg-gray-50 overflow-hidden">
+            <div class="flex-1 h-1.5 rounded-full bg-gray-20 overflow-hidden">
               <div
                 :style="{ width: progress.score || '0%' }"
-                class="h-1.5 rounded-full"
-                style="background-color: var(--color-primary, #2563eb)"
+                class="h-1.5 rounded-full bg-primary"
               />
             </div>
 
-            <span class="text-[0.7rem] text-gray-600 whitespace-nowrap">
+            <span class="text-[0.7rem] text-gray-90 whitespace-nowrap">
               {{ progress.score }}
             </span>
           </div>
@@ -27,19 +26,19 @@
       </div>
 
       <div class="flex-1 min-w-0">
-        <div class="text-[0.7rem] text-gray-700 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <div class="text-[0.7rem] text-gray-90 flex flex-wrap items-center gap-x-2 gap-y-1">
           <template
             v-for="(item, index) in progress.items"
             :key="index"
           >
             <span
               v-if="index > 0"
-              class="text-gray-300"
+              class="text-gray-50"
             >
               |
             </span>
 
-            <span class="font-semibold text-gray-600">
+            <span class="font-semibold text-gray-90">
               {{ item.type === "current" ? t("Current topic") : t("Next topic") }}:
             </span>
 
@@ -60,27 +59,28 @@
         v-if="progress.detailUrl"
         class="flex-shrink-0 md:ms-auto"
       >
-        <router-link
-          :to="progress.detailUrl"
-          class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg border text-[0.7rem] font-semibold bg-gray-25 hover:bg-gray-50 whitespace-nowrap"
-        >
-          <span class="me-1">
-            {{ progress.labels?.seeDetail || t("See detail") }}
-          </span>
-          <i class="mdi mdi-open-in-new text-xs" />
-        </router-link>
+        <BaseButton
+          :label="progress.labels?.seeDetail || t('See detail')"
+          :route="router.resolve(progress.detailUrl)"
+          icon="link-external"
+          size="small"
+          type="primary-text"
+        />
       </div>
     </div>
   </div>
 </template>
 <script setup>
 import { ref, watch } from "vue"
+import { useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
 import { useCidReqStore } from "../../store/cidReq"
 import { storeToRefs } from "pinia"
+import BaseButton from "../basecomponents/BaseButton.vue"
 import courseService from "../../services/courseService"
 
 const { t } = useI18n()
+const router = useRouter()
 
 const cidReqStore = useCidReqStore()
 const { course, session } = storeToRefs(cidReqStore)

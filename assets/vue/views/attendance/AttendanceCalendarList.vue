@@ -27,7 +27,7 @@
       />
     </SectionHeader>
 
-    <p class="text-body-2 text-gray-50">
+    <p class="text-body-2 text-gray-90">
       {{
         t(
           "The attendance calendar allows you to register attendance lists (one per real session the students need to attend). Add new attendance lists here.",
@@ -49,7 +49,7 @@
 
     <p
       v-else-if="calendarEvents.length === 0"
-      class="text-body-2 text-gray-50"
+      class="text-body-2 text-gray-90"
     >
       {{ t("No data available") }}
     </p>
@@ -73,13 +73,13 @@
             </span>
             <span
               v-if="event.duration !== null && event.duration !== undefined"
-              class="text-body-2 text-gray-50"
+              class="text-body-2 text-gray-90"
             >
               {{ t("{0} min", [event.duration]) }}
             </span>
             <span
               v-if="event.effectiveRoom"
-              class="text-body-2 text-gray-50"
+              class="text-body-2 text-gray-90"
             >
               {{ t("Room") }}: {{ formatRoom(event.effectiveRoom) }}
             </span>

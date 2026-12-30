@@ -30,6 +30,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 /**
@@ -54,6 +55,7 @@ final class DocumentCollectionStateProvider implements ProviderInterface
         #[Autowire('%kernel.secret%')]
         private readonly string $appSecret,
         private readonly CidReqHelper $cidReqHelper,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     /**
@@ -403,8 +405,8 @@ final class DocumentCollectionStateProvider implements ProviderInterface
                                 'learning_path',
                                 'Learning paths',
                                 'Learning path',
-                                get_lang('Learning paths'),
-                                get_lang('Learning path'),
+                                $this->translator->trans('Learning paths'),
+                                $this->translator->trans('Learning path'),
                             ])));
 
                             $learningPathRootCondition = $qb->expr()->andX(
@@ -633,7 +635,7 @@ final class DocumentCollectionStateProvider implements ProviderInterface
                 continue;
             }
 
-            $translatedTitle = get_lang('Learning paths');
+            $translatedTitle = $this->translator->trans('Learning paths');
 
             $document->setTitle($translatedTitle);
 

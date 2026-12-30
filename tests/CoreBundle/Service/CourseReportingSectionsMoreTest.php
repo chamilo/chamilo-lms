@@ -12,6 +12,8 @@ use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingContext;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingSectionQueryService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
+use Doctrine\DBAL\Platforms\OraclePlatform;
+use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -507,7 +509,12 @@ final class CourseReportingSectionsMoreTest extends KernelTestCase
         $this->assertSame(100.0, round($first['score'], 2), 'the video counts toward time, not the grade');
         $this->assertSame('2001-09-09', $first['completionDate']);
         $this->assertSame('r3_lpu_a', $first['title']);
-        $this->assertSame($this->conn()->fetchOne('SELECT FROM_UNIXTIME(1000000000)'), $first['firstAccess'], 'earliest started item of the latest view');
+        $expectedFirstAccess = $this->conn()->getDatabasePlatform() instanceof OraclePlatform
+            ? $this->conn()->fetchOne("SELECT DATE '1970-01-01' + 1000000000 / 86400 FROM DUAL")
+            : $this->conn()->fetchOne($this->conn()->getDatabasePlatform() instanceof SQLServerPlatform
+                ? "SELECT DATEADD(SECOND, 1000000000, CAST('1970-01-01' AS DATETIME2(0)))"
+                : 'SELECT FROM_UNIXTIME(1000000000)');
+        $this->assertSame($expectedFirstAccess, $first['firstAccess'], 'earliest started item of the latest view');
         $this->assertSame(2, $result['total']);
         $this->assertSame('users', $result['meta']['mode']);
         $byUserName = $this->section('learning-paths', ['mode' => 'users', 'keyword' => 'rp_r3lp2b_']);

@@ -11,14 +11,14 @@
         <textarea
           v-model="comment"
           :placeholder="t('Write new comment')"
-          class="w-full min-h-[96px] resize-y rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
+          class="w-full min-h-[96px] resize-y rounded-xl border border-gray-25 bg-white px-3 py-2 text-body-2 text-gray-90 placeholder:text-gray-90 focus:outline-none focus:ring-2 focus:ring-primary"
           rows="4"
           @input="error = ''"
         />
 
         <p
           v-if="error"
-          class="mt-1 text-sm text-danger"
+          class="mt-1 text-body-2 text-danger"
         >
           {{ error }}
         </p>

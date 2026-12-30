@@ -6,7 +6,7 @@
     <div
       class="flex justify-center mb-6 space-x-4"
       role="tablist"
-      aria-label="Social wall filters"
+      :aria-label="t('Social wall filters')"
     >
       <button
         :class="tabClasses(null)"
@@ -216,7 +216,7 @@ function tabClasses(type) {
     "inline-flex items-center rounded-full border px-4 py-2 text-body-2 font-medium transition-colors duration-150",
     "focus:outline-none focus:ring-2 focus:ring-primary",
     isActive
-      ? "bg-primary border-primary text-white shadow-sm hover:bg-primary/90"
+      ? "bg-primary border-primary text-white shadow-sm "
       : "bg-white border-gray-25 text-gray-90 hover:bg-gray-15",
   ]
 }

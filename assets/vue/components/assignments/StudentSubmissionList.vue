@@ -14,7 +14,7 @@
       <Column :header="t('Type')">
         <template #body="{}">
           <div class="flex justify-center">
-            <i class="mdi mdi-file" />
+            <BaseIcon icon="file-generic" />
           </div>
         </template>
       </Column>
@@ -38,7 +38,11 @@
               class="table-link inline-flex items-center gap-2 max-w-[260px]"
               :title="data.correctionTitle"
             >
-              <i class="mdi mdi-check-circle shrink-0" />
+              <BaseIcon
+                class="shrink-0"
+                icon="check"
+                size="small"
+              />
               <span class="truncate">
                 {{ data.correctionTitle }}
               </span>
@@ -46,52 +50,43 @@
 
             <span
               v-else-if="data.correctionTitle"
-              class="inline-flex items-center gap-2 text-green-700 text-sm max-w-[260px]"
+              class="inline-flex max-w-[260px] items-center gap-2 text-body-2"
               :title="data.correctionTitle"
             >
-              <i class="mdi mdi-check-circle shrink-0" />
+              <BaseIcon
+                class="shrink-0"
+                icon="check"
+                size="small"
+              />
               <span class="truncate">
                 {{ data.correctionTitle }}
               </span>
             </span>
 
-            <span
+            <BaseButton
               v-if="data.comments && data.comments.length > 0"
-              class="inline-flex items-center gap-1 text-gray-600 text-sm cursor-pointer hover:underline"
+              :label="String(data.comments.length)"
+              :title="t('Comments')"
+              icon="comment"
+              size="small"
+              type="tertiary-text"
               @click="openCommentDialog(data)"
-            >
-              <i class="mdi mdi-comment"></i>
-              <span>{{ data.comments.length }}</span>
-            </span>
+            />
           </div>
 
-          <span
-            v-else
-            class="text-gray-400"
-          >
-            —
-          </span>
+          <span v-else>—</span>
         </template>
       </Column>
 
       <Column :header="t('Score')">
         <template #body="{ data }">
-          <template v-if="hasReceivedGrade(data) && data.publicationParent?.qualification">
-            <span
-              :class="{
-                'bg-success/10 text-success font-semibold text-sm px-2 py-1 rounded':
-                  Number(data.qualification) > Number(data.publicationParent.qualification) / 2,
-                'bg-danger/10 text-danger font-semibold text-sm px-2 py-1 rounded':
-                  Number(data.qualification) <= Number(data.publicationParent.qualification) / 2,
-              }"
-            >
-              {{ Number(data.qualification).toFixed(1) }} /
-              {{ Number(data.publicationParent.qualification).toFixed(1) }}
-            </span>
-          </template>
-          <template v-else>
-            <span class="text-gray-50">{{ t("Not graded yet") }}</span>
-          </template>
+          <BaseTag
+            v-if="hasReceivedGrade(data) && data.publicationParent?.qualification"
+            :label="`${Number(data.qualification).toFixed(1)} / ${Number(data.publicationParent.qualification).toFixed(1)}`"
+            :type="scoreType(data)"
+            class="whitespace-nowrap"
+          />
+          <span v-else>{{ t("Not graded yet") }}</span>
         </template>
       </Column>
 
@@ -137,11 +132,7 @@
               @click="deleteSubmission(data)"
               type="danger-text"
             />
-            <span
-              v-if="!flags.allowFile && !flags.allowText"
-              class="text-gray-400"
-              >—</span
-            >
+            <span v-if="!flags.allowFile && !flags.allowText">—</span>
           </div>
         </template>
       </Column>
@@ -162,10 +153,13 @@ import { nextTick, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import Column from "primevue/column"
 import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseIcon from "../basecomponents/BaseIcon.vue"
 import BaseTable from "../basecomponents/BaseTable.vue"
+import BaseTag from "../basecomponents/BaseTag.vue"
 import CorrectAndRateModal from "./CorrectAndRateModal.vue"
 import { useFormatDate } from "../../composables/formatDate"
 import { useNotification } from "../../composables/notification"
+import { useConfirmation } from "../../composables/useConfirmation"
 import assignmentService from "../../services/assignmentService"
 
 const props = defineProps({
@@ -181,6 +175,7 @@ const emit = defineEmits(["update:submissionCount"])
 const { t } = useI18n()
 const { abbreviatedDatetime } = useFormatDate()
 const notification = useNotification()
+const { requireConfirmation } = useConfirmation()
 
 const loading = ref(false)
 const submissions = ref([])
@@ -246,6 +241,18 @@ function hasVisibleFeedback(row) {
   return !!row?.correctionTitle || (row?.comments?.length ?? 0) > 0
 }
 
+/**
+ * Returns the BaseTag type of a score: success above half of the maximum, danger otherwise.
+ *
+ * @param {Object} submission
+ * @returns {string}
+ */
+function scoreType(submission) {
+  return Number(submission.qualification) > Number(submission.publicationParent.qualification) / 2
+    ? "success"
+    : "danger"
+}
+
 function canDeleteSubmission(row) {
   return !hasReceivedGrade(row)
 }
@@ -278,23 +285,29 @@ async function loadData() {
   }
 }
 
-async function deleteSubmission(item) {
+/**
+ * Asks for confirmation, then deletes a submission of the current user.
+ *
+ * @param {Object} item
+ */
+function deleteSubmission(item) {
   if (!item?.iid) {
     notification.showErrorNotification(t("Invalid submission"))
     return
   }
 
-  const confirmed = window.confirm(t("Are you sure you want to delete this submission?"))
-  if (!confirmed) return
-
-  try {
-    await assignmentService.deleteAssignmentSubmission(item.iid)
-    notification.showSuccessNotification(t("Submission deleted successfully!"))
-    await loadData()
-  } catch (e) {
-    console.warn("[Assignments][StudentSubmissionList] Failed to delete submission", e)
-    notification.showErrorNotification(e)
-  }
+  requireConfirmation({
+    message: t("Are you sure you want to delete this submission?"),
+    accept: async () => {
+      try {
+        await assignmentService.deleteAssignmentSubmission(item.iid)
+        notification.showSuccessNotification(t("Submission deleted successfully!"))
+        await loadData()
+      } catch (e) {
+        notification.showErrorNotification(e)
+      }
+    },
+  })
 }
 
 function onPage(event) {

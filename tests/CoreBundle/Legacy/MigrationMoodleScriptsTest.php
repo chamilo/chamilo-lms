@@ -45,6 +45,7 @@ final class MigrationMoodleScriptsTest extends AbstractApiTest
 
     public static function setUpBeforeClass(): void
     {
+        PluginTestDatabase::skipUnlessMySql();
         parent::setUpBeforeClass();
         $pdo = new PDO(
             \sprintf(

@@ -35,15 +35,22 @@ final class AccessUrlScopeHelper
      */
     private array $managedUrlIdsCache = [];
 
+    private ?bool $singleUrlCache = null;
+
     public function __construct(
         private readonly AccessUrlRepository $accessUrlRepository,
     ) {}
 
+    /**
+     * Only a ROLE_GLOBAL_ADMIN registered in a root URL spans other URLs. Anyone else, a plain
+     * ROLE_ADMIN included, is confined to their own URLs; with a single URL there is nothing to confine.
+     */
     public function isUnrestricted(User $user): bool
     {
         $userId = (int) $user->getId();
         if (!isset($this->unrestrictedCache[$userId])) {
-            $this->unrestrictedCache[$userId] = $this->accessUrlRepository->isUserInRootUrl($userId);
+            $this->unrestrictedCache[$userId] = $this->accessUrlRepository->isUserInRootUrl($userId)
+                && ($user->isSuperAdmin() || $this->isSingleUrl());
         }
 
         return $this->unrestrictedCache[$userId];
@@ -64,7 +71,15 @@ final class AccessUrlScopeHelper
             return $this->managedUrlIdsCache[$userId] = null;
         }
 
-        return $this->managedUrlIdsCache[$userId] = $this->accessUrlRepository->findSubtreeIdsOfUserUrls($userId);
+        // Only a ROLE_GLOBAL_ADMIN also manages the URLs below their own.
+        return $this->managedUrlIdsCache[$userId] = $user->isSuperAdmin()
+            ? $this->accessUrlRepository->findSubtreeIdsOfUserUrls($userId)
+            : $this->accessUrlRepository->findIdsOfUserUrls($userId);
+    }
+
+    private function isSingleUrl(): bool
+    {
+        return $this->singleUrlCache ??= 1 === $this->accessUrlRepository->count([]);
     }
 
     public function isUrlManaged(User $user, int $urlId): bool
@@ -173,7 +188,7 @@ final class AccessUrlScopeHelper
      * deleting them, see UserVoter::EDIT / UserVoter::DELETE -- is otherwise confined by
      * the actor's URL scope:
      *
-     * - unrestricted (registered at the topmost URL of a tree): may act on anyone, unchanged.
+     * - unrestricted (see isUnrestricted()): may act on anyone.
      * - ROLE_GLOBAL_ADMIN scoped to a subtree: may act on any user registered on that URL or
      *   any of its descendants (same rule as isUserManaged()).
      * - any other admin: confined to exactly the URL(s) they are directly registered to --
@@ -182,7 +197,7 @@ final class AccessUrlScopeHelper
      *   because the URLs happen to share a tree.
      *
      * Regardless of URL scope, another ROLE_GLOBAL_ADMIN may only be acted on by an
-     * unrestricted ROLE_GLOBAL_ADMIN (same rule as api_global_admin_can_edit_admin()).
+     * unrestricted ROLE_GLOBAL_ADMIN (same rule as canManageAccount()).
      */
     public function canEditUser(User $actor, User $target): bool
     {
@@ -239,5 +254,26 @@ final class AccessUrlScopeHelper
     public function getDescendantUrlIds(int $urlId): array
     {
         return $this->accessUrlRepository->findSubtreeIds($urlId);
+    }
+
+    /**
+     * Whether the roles of the actor let them manage the account of another user, wherever that user is: use
+     * canEditUser() too for the URLs. A global administrator is left to the unrestricted global administrators.
+     *
+     * @param bool $allowSessionAdmin let the session administrators manage the accounts that are not administrators
+     */
+    public function canManageAccount(User $actor, User $target, bool $allowSessionAdmin = false): bool
+    {
+        if ($actor->isSuperAdmin()) {
+            return !$target->isSuperAdmin()
+                || (int) $actor->getId() === (int) $target->getId()
+                || $this->isUnrestricted($actor);
+        }
+
+        if ($actor->isAdmin()) {
+            return !$target->isSuperAdmin();
+        }
+
+        return $allowSessionAdmin && $actor->isSessionAdmin() && !$target->isAdmin() && !$target->isSuperAdmin();
     }
 }

@@ -838,6 +838,10 @@ class SessionManagerCharacterizationTest extends AbstractApiTest
 
     public function testPromotionAndStatusUpdates(): void
     {
+        if ($this->isOracle()) {
+            self::markTestSkipped('The promotion id has no row: it needs SET FOREIGN_KEY_CHECKS = 0, which Oracle cannot do without DDL (its foreign keys stay enforced).');
+        }
+
         $s1 = $this->newSession('sm_promo_1');
         $s2 = $this->newSession('sm_promo_2');
         $promotionId = 987654;

@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Admin\UserImportFile;
@@ -28,6 +29,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
+use const FILTER_VALIDATE_BOOL;
 use const JSON_THROW_ON_ERROR;
 
 #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_SESSION_MANAGER")'))]
@@ -45,14 +47,15 @@ final class UserImportController extends AbstractController
         private readonly AuthenticationConfigHelper $auth,
         private readonly SettingsManager $settings,
         private readonly TranslatorInterface $translator,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     #[Route('/admin/user-import-data', name: 'admin_user_import_data', methods: ['GET'], priority: 10)]
     public function data(Request $request): JsonResponse
     {
         [$actor, $url, $key] = $this->scope($request);
-        $options = api_get_setting('profile.user_import_settings', true);
-        $sendMail = \is_array($options) && \is_array($options['options'] ?? null) && api_is_flag_enabled($options['options']['send_mail_default_option'] ?? false);
+        $options = $this->settings->getDecodedSetting('profile.user_import_settings');
+        $sendMail = \is_array($options) && \is_array($options['options'] ?? null) && filter_var($options['options']['send_mail_default_option'] ?? false, FILTER_VALIDATE_BOOL);
         $job = $this->load($request, $key, $actor, $url);
 
         return $this->response([
@@ -140,7 +143,7 @@ final class UserImportController extends AbstractController
         if ($job['cursor'] !== $request->request->getInt('cursor', -1) || [] === $job['pending']) {
             return $this->response(['job' => $this->summary($job)]);
         }
-        if (0 !== api_get_session_id()) {
+        if (0 !== (int) $this->cidReqHelper->getSessionId()) {
             throw new BadRequestHttpException('Unexpected course session context.');
         }
         $admin = $this->isGranted('ROLE_ADMIN');
@@ -216,13 +219,13 @@ final class UserImportController extends AbstractController
     {
         $actor = $this->getUser();
         $url = $this->accessUrlHelper->getCurrent();
-        if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId() || 1 !== $url->getActive() || $url->isLoginOnly() || !$this->urls->isUrlActiveForUser($url, $actor) || $actor->getId() !== (int) api_get_user_id()) {
+        if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId() || 1 !== $url->getActive() || $url->isLoginOnly() || !$this->urls->isUrlActiveForUser($url, $actor) || !$this->accessUrlHelper->isLegacyContextOf($actor, $url)) {
             throw $this->createAccessDeniedException();
         }
         if (!$this->isGranted('ROLE_ADMIN') && $this->import->enabled('session.limit_session_admin_role')) {
             throw $this->createAccessDeniedException();
         }
-        if ($this->accessUrlHelper->isMultiple() && ($url->getUrl() !== $request->getSchemeAndHttpHost().'/' || $url->getId() !== (int) api_get_current_access_url_id())) {
+        if ($this->accessUrlHelper->isMultiple() && $url->getUrl() !== $request->getSchemeAndHttpHost().'/') {
             throw $this->createAccessDeniedException();
         }
 

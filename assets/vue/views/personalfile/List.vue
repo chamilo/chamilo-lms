@@ -6,7 +6,7 @@
     <div class="border-b border-gray-25 bg-support-2 px-4 py-4">
       <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div class="min-w-0">
-          <div class="text-tiny font-semibold uppercase tracking-wide text-gray-50">
+          <div class="text-tiny font-semibold uppercase tracking-wide text-gray-90">
             {{ t("Location") }}
           </div>
           <div class="truncate text-body-1 font-semibold text-gray-90">
@@ -127,7 +127,7 @@
 
                       <span
                         v-if="getMimeType(slotProps.data)"
-                        class="truncate text-caption text-gray-50"
+                        class="truncate text-caption text-gray-90"
                       >
                         {{ getMimeType(slotProps.data) }}
                       </span>
@@ -196,11 +196,13 @@
                 @click="returnToEditor(slotProps.data)"
               />
 
-              <Button
+              <BaseButton
                 v-if="canDeleteEntry(slotProps.data)"
-                class="!rounded-xl !border-0 !bg-danger !px-3 !py-2 !text-danger-button-text hover:!bg-danger"
-                icon="mdi mdi-delete"
-                :aria-label="$t('Delete')"
+                :label="$t('Delete')"
+                icon="delete"
+                only-icon
+                size="small"
+                type="danger-text"
                 @click="confirmDeleteItem(slotProps.data)"
               />
             </div>
@@ -388,6 +390,7 @@ import { useFileManager } from "../../composables/useFileManager"
 import { useI18n } from "vue-i18n"
 import { useFormatDate } from "../../composables/formatDate"
 import prettyBytes from "pretty-bytes"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import Upload from "../filemanager/Upload.vue"
 

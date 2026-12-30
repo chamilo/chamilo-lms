@@ -1,13 +1,16 @@
 <template>
   <section class="space-y-6">
-    <div class="flex flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t('Students list report')"
+    >
       <BaseButton
         :label="t('Back')"
         :route="gradebookRoute"
         icon="back"
         only-icon
         size="normal"
-        type="primary-text"
+        type="tertiary-alternative-text"
       />
       <BaseButton
         v-if="report?.totalItems > 0"
@@ -18,51 +21,42 @@
         size="normal"
         type="primary-text"
       />
-    </div>
+    </SectionHeader>
 
-    <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <h1 class="text-xl font-semibold text-gray-90">
-            {{ t("Students list report") }}
-          </h1>
-          <p
-            v-if="categorySubtitle"
-            class="mt-1 text-sm text-gray-90"
-          >
-            {{ categorySubtitle }}
-          </p>
-        </div>
+    <p
+      v-if="categorySubtitle"
+      class="text-sm text-gray-90"
+    >
+      {{ categorySubtitle }}
+    </p>
 
-        <form
-          class="flex w-full flex-col gap-2 sm:flex-row sm:items-end md:w-auto [&_.field]:mb-0"
-          @submit.prevent="applySearch"
-        >
-          <BaseInputText
-            id="gradebook-students-report-search"
-            v-model="searchForm"
-            :label="t('Search')"
-            name="gradebook_students_report_search"
-          />
-          <div class="flex items-end gap-2">
-            <BaseButton
-              :is-loading="isLoading"
-              :label="t('Search')"
-              icon="search"
-              :is-submit="true"
-              type="primary"
-            />
-            <BaseButton
-              v-if="search"
-              :label="t('Clear search')"
-              icon="close"
-              type="secondary"
-              @click="clearSearch"
-            />
-          </div>
-        </form>
+    <form
+      class="flex w-full flex-col gap-2 sm:flex-row sm:items-end [&_.field]:mb-0"
+      @submit.prevent="applySearch"
+    >
+      <BaseInputText
+        id="gradebook-students-report-search"
+        v-model="searchForm"
+        :label="t('Search')"
+        name="gradebook_students_report_search"
+      />
+      <div class="flex items-end gap-2">
+        <BaseButton
+          :is-loading="isLoading"
+          :label="t('Search')"
+          icon="search"
+          :is-submit="true"
+          type="primary"
+        />
+        <BaseButton
+          v-if="search"
+          :label="t('Clear search')"
+          icon="close"
+          type="secondary"
+          @click="clearSearch"
+        />
       </div>
-    </div>
+    </form>
 
     <BaseTable
       v-model:rows="itemsPerPage"
@@ -176,6 +170,7 @@ import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()

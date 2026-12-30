@@ -40,9 +40,10 @@
           v-if="slotProps.data.feedbackCount > 0"
           class="flex items-center gap-2"
         >
-          <span class="bg-primary text-white text-tiny font-semibold px-2 py-0.5 rounded">
-            {{ slotProps.data.feedbackCount }} {{ t("Feedback") }}
-          </span>
+          <BaseTag
+            :label="`${slotProps.data.feedbackCount} ${t('Feedback')}`"
+            type="primary"
+          />
           <BaseButton
             :label="t('Feedback')"
             icon="comment"
@@ -79,16 +80,19 @@ import Column from "primevue/column"
 import { ref, onMounted, nextTick, computed } from "vue"
 import { useI18n } from "vue-i18n"
 import { useFormatDate } from "../../composables/formatDate"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import { getCourseContext } from "../../utils/courseContext"
 import assignmentService from "../../services/assignmentService"
 import BaseIcon from "../basecomponents/BaseIcon.vue"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseTable from "../basecomponents/BaseTable.vue"
+import BaseTag from "../basecomponents/BaseTag.vue"
 import CorrectAndRateModal from "./CorrectAndRateModal.vue"
 
 const { t, locale } = useI18n()
 const { abbreviatedDatetime } = useFormatDate()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const { cid, sid, gid } = getCourseContext()
 
@@ -123,7 +127,7 @@ async function loadAssignments() {
       id: item.iid,
     }))
   } catch (e) {
-    console.error("[Assignments] Error loading student assignments", e)
+    showErrorNotification(e)
   } finally {
     loading.value = false
   }

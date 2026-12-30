@@ -245,7 +245,7 @@ Display::display_header($tool_name);
             <h1 class="text-xl font-semibold text-gray-90">
                 <?php echo api_htmlentities(get_lang('Careers')); ?>
             </h1>
-            <p class="text-body-2 text-gray-50 mt-1">
+            <p class="text-body-2 text-gray-90 mt-1">
                 <?php echo api_htmlentities(get_lang('Careers and promotions')); ?>
             </p>
         </div>

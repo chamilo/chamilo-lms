@@ -17,8 +17,8 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Event\AbstractEvent;
 use Chamilo\CoreBundle\Event\CourseCreatedEvent;
 use Chamilo\CoreBundle\Event\Events;
+use Chamilo\CoreBundle\Helpers\CourseCodeHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
-use Chamilo\CoreBundle\Helpers\EventLoggerHelper;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookRootCategoryFactory;
@@ -28,13 +28,13 @@ use Chamilo\CourseBundle\Entity\CCourseSetting;
 use DateTime;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
+use Event;
 use InvalidArgumentException;
 use LogicException;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
-use URLify;
 
 /** Only accepts the server-side allowlist and relations authorized by CourseAddController. */
 final readonly class AdministrativeCourseCreator
@@ -46,7 +46,6 @@ final readonly class AdministrativeCourseCreator
         private CourseHelper $helper,
         private SettingsManager $settings,
         private EventDispatcherInterface $events,
-        private EventLoggerHelper $audit,
         private TranslatorInterface $translator,
         private GradebookRootCategoryFactory $gradebooks,
         private GradeModelApplier $models,
@@ -57,8 +56,7 @@ final readonly class AdministrativeCourseCreator
     {
         $code = $requested;
         if ('' === $code) {
-            $slug = URLify::filter(mb_substr($title, 0, CourseHelper::MAX_COURSE_LENGTH_CODE), 250, '', true, false, false);
-            $code = substr((string) preg_replace('/[^A-Z0-9]/', '', strtoupper($slug)), 0, CourseHelper::MAX_COURSE_LENGTH_CODE);
+            $code = CourseCodeHelper::normalize(mb_substr($title, 0, CourseHelper::MAX_COURSE_LENGTH_CODE));
         }
         if ('' === $code || '0' === $code) {
             throw new InvalidArgumentException('Invalid format');
@@ -72,9 +70,17 @@ final readonly class AdministrativeCourseCreator
 
     /**
      * @param array<string, mixed> $data
+     * @param User|null            $tutor     teacher in charge of the course; null for the actor
+     * @param bool                 $withTutor false to create the course only with the teachers of the data
      */
-    public function register(User $actor, AccessUrl $url, array $data, ?Room $room, ?User $tutor = null): Course
-    {
+    public function register(
+        User $actor,
+        AccessUrl $url,
+        array $data,
+        ?Room $room,
+        ?User $tutor = null,
+        bool $withTutor = true
+    ): Course {
         $language = $this->languages->findByIsoCode($data['course_language']);
         if (null === $language) {
             throw new LogicException('The selected course language is no longer available.');
@@ -110,26 +116,12 @@ final readonly class AdministrativeCourseCreator
         }
 
         $this->events->dispatch(new CourseCreatedEvent([], AbstractEvent::TYPE_PRE), Events::COURSE_CREATED);
-        $tutor ??= $actor;
+        $tutor = $withTutor ? $tutor ?? $actor : null;
         $this->em->wrapInTransaction(function () use ($course, $tutor, $data): void {
-            $sort = $this->em->createQueryBuilder()
-                ->select('MIN(r.sort)')
-                ->from(CourseRelUser::class, 'r')
-                ->where('r.user = :user AND r.userCourseCat = 0')
-                ->setParameter('user', (int) $tutor->getId())
-                ->getQuery()->getSingleScalarResult()
-            ;
-            if (null !== $sort) {
-                $this->em->createQueryBuilder()
-                    ->update(CourseRelUser::class, 'r')
-                    ->set('r.sort', 'r.sort + 1')
-                    ->where('r.user = :user AND r.userCourseCat = 0')
-                    ->setParameter('user', (int) $tutor->getId())
-                    ->getQuery()->execute()
-                ;
+            if (null !== $tutor) {
+                $this->subscribe($course, $tutor, true, $this->makeRoom($tutor));
             }
-            $this->subscribe($course, $tutor, true, (int) ($sort ?? 1));
-            $ids = array_values(array_diff($data['teachers'], [$tutor->getId()]));
+            $ids = array_values(array_diff($data['teachers'], [$tutor?->getId()]));
             if ([] !== $ids) {
                 $rows = $this->em->createQueryBuilder()
                     ->select('IDENTITY(r.user) AS teacherId', 'MAX(r.sort) AS lastSort')
@@ -155,7 +147,7 @@ final readonly class AdministrativeCourseCreator
      */
     public function initialize(Course $course, User $actor, array $data, bool $notifyAdmin = true): void
     {
-        $this->audit->addEvent('course_created', 'course_code', $course->getCode(), null, $actor->getId(), $course->getId(), 0);
+        Event::addEvent(LOG_COURSE_CREATE, LOG_COURSE_CODE, $course->getCode(), null, $actor->getId(), $course->getId());
         if ($notifyAdmin) {
             $this->notifyAdmin($course);
         }
@@ -198,6 +190,33 @@ final readonly class AdministrativeCourseCreator
                 $this->logger->warning('Course creation notification failed.', ['courseId' => $course->getId(), 'exception' => $error]);
             }
         }
+    }
+
+    /**
+     * Moves the courses of the teacher down, to show a new one first.
+     *
+     * @return int position of the new course
+     */
+    private function makeRoom(User $user): int
+    {
+        $sort = $this->em->createQueryBuilder()
+            ->select('MIN(r.sort)')
+            ->from(CourseRelUser::class, 'r')
+            ->where('r.user = :user AND r.userCourseCat = 0')
+            ->setParameter('user', (int) $user->getId())
+            ->getQuery()->getSingleScalarResult()
+        ;
+        if (null !== $sort) {
+            $this->em->createQueryBuilder()
+                ->update(CourseRelUser::class, 'r')
+                ->set('r.sort', 'r.sort + 1')
+                ->where('r.user = :user AND r.userCourseCat = 0')
+                ->setParameter('user', (int) $user->getId())
+                ->getQuery()->execute()
+            ;
+        }
+
+        return (int) ($sort ?? 1);
     }
 
     private function subscribe(Course $course, User $user, bool $tutor, int $sort): void

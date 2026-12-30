@@ -13,20 +13,24 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\CourseTimeSpentHelper;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
+use Chamilo\CoreBundle\Helpers\GridReportOptionsApplier;
+use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
+use Chamilo\CoreBundle\Helpers\TrackingStatsHelper;
+use Chamilo\CoreBundle\Repository\TrackECourseAccessRepository;
+use Chamilo\CoreBundle\Repository\TrackELoginRepository;
+use Chamilo\CoreBundle\Service\Reporting\AccessUrlReportScope;
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
+use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CLpItemView;
 use Chamilo\CourseBundle\Entity\CLpView;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CTool;
-use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
-use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
-use Chamilo\CoreBundle\Helpers\GridReportOptionsApplier;
-use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
-use Chamilo\CoreBundle\Service\Reporting\AccessUrlReportScope;
-use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
-use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use ChamiloSession as Session;
 use CpChart\Cache as pCache;
 use CpChart\Data as pData;
@@ -1336,7 +1340,7 @@ class Tracking
                                                 } else {
                                                     $output .= '<td>
                                                             <a
-                                                                href="../exercise/exercise_show.php?origin='.$origin.'&id='.$my_exe_id.'&cid='.$courseId.'"
+                                                                href="../exercise/exercise_show.php?origin='.$origin.'&id='.$my_exe_id.'&cid='.$courseId.'&sid='.$sessionId.'"
                                                                 target="_parent">
                                                             <img
                                                                 src="'.Display::returnIconPath('quiz.png').'"
@@ -1355,7 +1359,7 @@ class Tracking
                                                 } else {
                                                     $output .= '<td>
                                                                     <a
-                                                                        href="../exercise/exercise_show.php?cid='.$courseId.'&origin=correct_exercise_in_lp&id='.$my_exe_id.'"
+                                                                        href="../exercise/exercise_show.php?cid='.$courseId.'&sid='.$sessionId.'&origin=correct_exercise_in_lp&id='.$my_exe_id.'"
                                                                         target="_parent">
                                                                     <img
                                                                         src="'.Display::returnIconPath('quiz.gif').'"
@@ -1937,7 +1941,15 @@ class Tracking
             $qb->select('u.login_date', 'u.logout_date', self::loginDurationSql().' AS diff')
                 ->orderBy('u.login_date');
 
-            return $qb->executeQuery()->fetchAllAssociative();
+            // The difference of two dates is a bigint, which some drivers (SQL Server) hand over as a string.
+            return array_map(
+                static function (array $row): array {
+                    $row['diff'] = null === $row['diff'] ? null : (int) $row['diff'];
+
+                    return $row;
+                },
+                $qb->executeQuery()->fetchAllAssociative()
+            );
         }
 
         $qb->select('SUM('.self::loginDurationSql().') AS diff');
@@ -1996,28 +2008,7 @@ class Tracking
      */
     public static function minimumTimeAvailable($sessionId, $courseId)
     {
-        if ('true' !== api_get_setting('lp.lp_minimum_time')) {
-            return false;
-        }
-
-        if (!empty($sessionId)) {
-            $extraFieldValue = new ExtraFieldValue('session');
-            $value = $extraFieldValue->get_values_by_handler_and_field_variable($sessionId, 'new_tracking_system');
-
-            if ($value && isset($value['value']) && 1 == $value['value']) {
-                return true;
-            }
-        } else {
-            if ($courseId) {
-                $extraFieldValue = new ExtraFieldValue('course');
-                $value = $extraFieldValue->get_values_by_handler_and_field_variable($courseId, 'new_tracking_system');
-                if ($value && isset($value['value']) && 1 == $value['value']) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return Container::$container->get(CourseTimeSpentHelper::class)->usesDetailedTracking((int) $courseId, (int) $sessionId);
     }
 
     /**
@@ -2034,49 +2025,11 @@ class Tracking
         $courseId,
         $sessionId = 0
     ) {
-        $courseId = (int) $courseId;
-
-        if (empty($courseId) || empty($userId)) {
-            return 0;
-        }
-
-        if (self::minimumTimeAvailable($sessionId, $courseId)) {
-            $courseTime = self::getCalculateTime($userId, $courseId, $sessionId);
-
-            return isset($courseTime['total_time']) ? $courseTime['total_time'] : 0;
-        }
-
-        $sessionId = (int) $sessionId;
-        $maxSeconds = SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
-        $durationSql = SessionTimeLimit::sqlForSecondsWithDialect(
-            ReportSqlDialect::fromConnection(Container::getEntityManager()->getConnection()),
-            'login_course_date',
-            'logout_course_date',
-            $maxSeconds
+        return Container::$container->get(CourseTimeSpentHelper::class)->getRecordedSeconds(
+            is_array($userId) ? $userId : (int) $userId,
+            (int) $courseId,
+            (int) $sessionId
         );
-        $qb = self::dbalQueryBuilder()
-            ->select('SUM('.$durationSql.') AS nb_seconds')
-            ->from(Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS))
-            ->where('logout_course_date > login_course_date')
-            ->andWhere('c_id = :courseId')
-            ->setParameter('courseId', $courseId);
-
-        if (-1 != $sessionId) {
-            $qb->andWhere('session_id = :sessionId')
-                ->setParameter('sessionId', $sessionId);
-        }
-
-        if (is_array($userId)) {
-            $qb->andWhere('user_id IN (:userIds)')
-                ->setParameter('userIds', array_map('intval', $userId), ArrayParameterType::INTEGER);
-        } else {
-            $qb->andWhere('user_id = :userId')
-                ->setParameter('userId', (int) $userId);
-        }
-
-        $row = $qb->executeQuery()->fetchAssociative();
-
-        return (int) $row['nb_seconds'];
     }
 
     /**
@@ -2088,25 +2041,9 @@ class Tracking
      */
     public static function get_first_connection_date($student_id)
     {
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-        $first_login_date = self::dbalQueryBuilder()
-            ->select('login_date')
-            ->from($table)
-            ->where('login_user_id = :userId')
-            ->andWhere(self::getLoginAccessUrlCondition())
-            ->setParameter('userId', (int) $student_id)
-            ->orderBy('login_date', 'ASC')
-            ->setMaxResults(1)
-            ->executeQuery()
-            ->fetchOne();
-        if ($first_login_date) {
-            return api_convert_and_format_date(
-                $first_login_date,
-                DATE_FORMAT_SHORT
-            );
-        }
+        $date = Container::$container->get(TrackELoginRepository::class)->getFirstLoginDate((int) $student_id);
 
-        return false;
+        return null === $date ? false : api_convert_and_format_date($date, DATE_FORMAT_SHORT);
     }
 
     /**
@@ -2124,17 +2061,7 @@ class Tracking
         $warning_message = false,
         $return_timestamp = false
     ) {
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-        $last_login_date = self::dbalQueryBuilder()
-            ->select('login_date')
-            ->from($table)
-            ->where('login_user_id = :userId')
-            ->andWhere(self::getLoginAccessUrlCondition())
-            ->setParameter('userId', (int) $student_id)
-            ->orderBy('login_date', 'DESC')
-            ->setMaxResults(1)
-            ->executeQuery()
-            ->fetchOne();
+        $last_login_date = Container::$container->get(TrackELoginRepository::class)->getLastLoginDate((int) $student_id);
         if ($last_login_date) {
             $last_login_date = api_get_local_time($last_login_date);
             if ($return_timestamp) {
@@ -2831,127 +2758,21 @@ class Tracking
         $onlySeriousGame = false
     ) {
         // If there is at least one learning path and one student.
-        if (empty($studentId)) {
-            return false;
-        }
-        if (empty($course)) {
+        if (empty($studentId) || empty($course)) {
             return false;
         }
 
-        $repo = Container::getLpRepository();
-        $qb = $repo->findAllByCourse($course, $session);
-        $lps = $qb->getQuery()->getResult();
-        $filteredLP = [];
-
-        $sessionId = null !== $session ? $session->getId() : 0;
-
-        /** @var CLp $lp */
-        foreach ($lps as $lp) {
-            $filteredLP[] = $lp->getIid();
+        $total = Container::$container->get(TrackingStatsHelper::class)->getLpProgressTotal(
+            is_array($studentId) ? $studentId : (int) $studentId,
+            $course,
+            $session,
+            $lpIdList ?: []
+        );
+        if (null === $total || $returnArray) {
+            return $total ?? false;
         }
 
-        if (empty($filteredLP)) {
-            return false;
-        }
-
-        $lpViewTable = Database::get_course_table(TABLE_LP_VIEW);
-
-        $qbProgress = self::dbalQueryBuilder()
-            ->select('lp_id', 'user_id', 'view_count', 'progress')
-            ->from($lpViewTable, 'lp_view')
-            ->where('lp_view.lp_id IN (:lpIds)')
-            ->setParameter('lpIds', array_map('intval', $filteredLP), ArrayParameterType::INTEGER);
-
-        if (is_array($studentId)) {
-            $studentId = array_map('intval', $studentId);
-            $qbProgress->andWhere('lp_view.user_id IN (:studentIds)')
-                ->setParameter('studentIds', $studentId, ArrayParameterType::INTEGER);
-        } else {
-            $studentId = (int) $studentId;
-            $qbProgress->andWhere('lp_view.user_id = :studentId')
-                ->setParameter('studentId', $studentId);
-
-            if (empty($lpIdList)) {
-                $includeNotSubscribed =
-                    'true' === api_get_setting('lp.student_follow_page_include_not_subscribed_lp_students');
-
-                if ($includeNotSubscribed) {
-                    foreach ($filteredLP as $lpId) {
-                        $lpIdList[] = $lpId;
-                    }
-                } else {
-                    $lpList = new LearnpathList(
-                        $studentId,
-                        ['real_id' => $course->getId()],
-                        $sessionId,
-                        null,
-                        false,
-                        null,
-                        true
-                    );
-
-                    $lpList = $lpList->get_flat_list();
-
-                    if (!empty($lpList)) {
-                        /** @var $lp */
-                        foreach ($lpList as $lpId => $lp) {
-                            $lpIdList[] = $lp['lp_old_id'];
-                        }
-                    }
-                }
-            }
-        }
-
-        self::andSessionCondition($qbProgress, (int) $sessionId);
-        $qbProgress->orderBy('view_count', 'DESC')->addOrderBy('iid', 'ASC');
-
-        // Latest view of each (learning path, student): the first row of the ordered list.
-        $progress = [];
-        $seen = [];
-        foreach ($qbProgress->executeQuery()->fetchAllAssociative() as $row) {
-            $key = $row['lp_id'].'_'.$row['user_id'];
-            if (!isset($seen[$key])) {
-                $seen[$key] = true;
-                $progress[$row['lp_id']][] = $row['progress'];
-            }
-        }
-
-        // Fill with lp ids. With several students the progresses of all of them are summed (the caller divides
-        // by the number of students), the divisor stays the number of learning paths.
-        $newProgress = [];
-        if (!empty($lpIdList)) {
-            foreach ($lpIdList as $lpId) {
-                if (isset($progress[$lpId])) {
-                    foreach ($progress[$lpId] as $lpProgress) {
-                        $newProgress[] = $lpProgress;
-                    }
-                }
-            }
-            $total = count($lpIdList);
-        } else {
-            foreach ($progress as $lpProgressList) {
-                foreach ($lpProgressList as $lpProgress) {
-                    $newProgress[] = $lpProgress;
-                }
-            }
-            $total = count($progress);
-        }
-
-        $average = 0;
-        $sum = 0;
-        if (!empty($newProgress)) {
-            $sum = array_sum($newProgress);
-            $average = $sum / $total;
-        }
-
-        if ($returnArray) {
-            return [
-                $sum,
-                $total,
-            ];
-        }
-
-        return round($average, 1);
+        return round($total[1] > 0 ? $total[0] / $total[1] : 0, 1);
     }
 
     /**
@@ -2984,381 +2805,21 @@ class Tracking
         $get_only_latest_attempt_results = false,
         $getOnlyBestAttempt = false
     ) {
-        if (empty($student_id)) {
+        $total = Container::$container->get(TrackingStatsHelper::class)->getLpScoreTotal(
+            is_array($student_id) ? $student_id : (int) $student_id,
+            $course,
+            $session,
+            $lp_ids,
+            (bool) $get_only_latest_attempt_results
+        );
+        if (null === $total) {
             return null;
         }
-
-        $debug = false;
-        $tbl_stats_exercices = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-        $tbl_stats_attempts = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
-
-        // Get course tables names
-        $tbl_quiz_questions = Database::get_course_table(TABLE_QUIZ_QUESTION);
-        $lp_table = Database::get_course_table(TABLE_LP_MAIN);
-        $lp_item_table = Database::get_course_table(TABLE_LP_ITEM);
-        $lp_view_table = Database::get_course_table(TABLE_LP_VIEW);
-        $lp_item_view_table = Database::get_course_table(TABLE_LP_ITEM_VIEW);
-        $courseId = $course->getId();
-
-        // Compose a filter based on optional learning paths list given
-        $condition_lp = '';
-        if (count($lp_ids) > 0) {
-            $condition_lp = true;
+        if (0 === $total[1]) {
+            return '-';
         }
 
-        // Compose a filter based on optional session id
-        $sessionId = null;
-        if (null !== $session) {
-            $sessionId = $session->getId();
-        }
-
-        $lp_list = $use_max_score = [];
-        if (empty($condition_lp)) {
-            $repo = Container::getLpRepository();
-            $qb = $repo->findAllByCourse($course, $session);
-            $lps = $qb->getQuery()->getResult();
-            /** @var CLp $lp */
-            foreach ($lps as $lp) {
-                $lpId = $lp->getIid();
-                $lp_list[] = $lpId;
-                $use_max_score[$lpId] = $lp->getUseMaxScore();
-            }
-        } else {
-            $qbLp = self::dbalQueryBuilder()
-                ->select('DISTINCT(iid) AS iid', 'use_max_score')
-                ->from($lp_table)
-                ->where('iid IN (:lpIds)')
-                ->setParameter('lpIds', array_map('intval', $lp_ids), ArrayParameterType::INTEGER);
-            foreach ($qbLp->executeQuery()->fetchAllAssociative() as $row_lp) {
-                $lp_list[] = $row_lp['iid'];
-                $use_max_score[$row_lp['iid']] = $row_lp['use_max_score'];
-            }
-        }
-
-        if (empty($lp_list)) {
-            return null;
-        }
-
-        // prepare filter on users
-        // Getting latest LP result for a student
-        //@todo problem when a  course have more than 1500 users
-        $qbLastView = self::dbalQueryBuilder()
-            ->select('view_count AS vc', 'iid', 'progress', 'lp_id', 'user_id')
-            ->from($lp_view_table)
-            ->where('lp_id IN (:lpList)')
-            ->setParameter('lpList', array_map('intval', $lp_list), ArrayParameterType::INTEGER);
-        if (is_array($student_id)) {
-            $student_id = array_map('intval', $student_id);
-            $qbLastView->andWhere('user_id IN (:studentIds)')
-                ->setParameter('studentIds', $student_id, ArrayParameterType::INTEGER);
-        } else {
-            $qbLastView->andWhere('user_id = :studentId')
-                ->setParameter('studentId', (int) $student_id);
-        }
-        self::andSessionCondition($qbLastView, (int) $sessionId);
-        // The latest view of each (learning path, user): the row with the highest view_count. It is reduced here
-        // rather than with MAX() + GROUP BY, which selects iid and progress that are not in the GROUP BY (PostgreSQL refuses it).
-        $latestViews = [];
-        foreach ($qbLastView->orderBy('iid', 'ASC')->executeQuery()->fetchAllAssociative() as $viewRow) {
-            $viewKey = $viewRow['lp_id'].'-'.$viewRow['user_id'];
-            if (!isset($latestViews[$viewKey]) || (int) $viewRow['vc'] > (int) $latestViews[$viewKey]['vc']) {
-                $latestViews[$viewKey] = $viewRow;
-            }
-        }
-        $rowsLastLpView = array_values($latestViews);
-        $global_result = 0;
-        if (count($rowsLastLpView) > 0) {
-            // Cycle through each line of the results (grouped by lp_id, user_id)
-            foreach ($rowsLastLpView as $row_lp_view) {
-                $count_items = 0;
-                $lpPartialTotal = 0;
-                $list = [];
-                $lp_view_id = $row_lp_view['iid'];
-                $lp_id = $row_lp_view['lp_id'];
-                $user_id = $row_lp_view['user_id'];
-
-                if ($debug) {
-                    echo '<h2>LP id '.$lp_id.'</h2>';
-                    echo "get_only_latest_attempt_results: $get_only_latest_attempt_results <br />";
-                    echo "getOnlyBestAttempt: $getOnlyBestAttempt <br />";
-                }
-
-                // One attempt per item: the latest one when asked for, otherwise the BEST one (highest
-                // score/max_score ratio, ties go to the latest). Attempts are never averaged.
-                $getOnlyBestAttempt = !$get_only_latest_attempt_results;
-
-                // Getting lp_items done by the user
-                $rowsLpItem = self::dbalQueryBuilder()
-                    ->select('DISTINCT lp_item_id')
-                    ->from($lp_item_view_table)
-                    ->where('lp_view_id = :lpViewId')
-                    ->setParameter('lpViewId', (int) $lp_view_id)
-                    ->orderBy('lp_item_id')
-                    ->executeQuery()
-                    ->fetchAllAssociative();
-
-                foreach ($rowsLpItem as $row_lp_item) {
-                    $my_lp_item_id = (int) $row_lp_item['lp_item_id'];
-
-                    // All the attempts of the item, the most recent first
-                    $rowsAttempt = self::dbalQueryBuilder()
-                        ->select(
-                            'lp_iv.iid AS lp_item_view_id',
-                            'lp_iv.score AS score',
-                            'lp_i.max_score',
-                            'lp_iv.max_score AS max_score_item_view',
-                            'lp_i.path',
-                            'lp_i.item_type',
-                            'lp_i.iid'
-                        )
-                        ->from($lp_item_view_table, 'lp_iv')
-                        ->innerJoin('lp_iv', $lp_item_table, 'lp_i', 'lp_i.iid = lp_iv.lp_item_id')
-                        ->where('lp_item_id = :lpItemId')
-                        ->andWhere('lp_view_id = :lpViewId')
-                        ->andWhere("(lp_i.item_type = 'sco' OR lp_i.item_type = :quizType)")
-                        ->setParameter('lpItemId', $my_lp_item_id)
-                        ->setParameter('lpViewId', (int) $lp_view_id)
-                        ->setParameter('quizType', TOOL_QUIZ)
-                        ->orderBy('lp_iv.view_count', 'DESC')
-                        ->addOrderBy('lp_iv.iid', 'DESC')
-                        ->executeQuery()
-                        ->fetchAllAssociative();
-                    $bestRow = null;
-                    $bestRatio = null;
-                    foreach ($rowsAttempt as $row_attempt) {
-                        if (!$getOnlyBestAttempt) {
-                            $bestRow = $row_attempt;
-                            break;
-                        }
-                        $attemptMax = (float) $row_attempt['max_score'];
-                        if ($attemptMax <= 0) {
-                            $attemptMax = !empty($use_max_score[$lp_id]) && 'sco' === $row_attempt['item_type']
-                                ? 100.0
-                                : (float) $row_attempt['max_score_item_view'];
-                        }
-                        $ratio = $attemptMax > 0 ? (float) $row_attempt['score'] / $attemptMax : 0.0;
-                        // Strictly greater: on a tie the first row, i.e. the latest attempt, is kept.
-                        if (null === $bestRatio || $ratio > $bestRatio) {
-                            $bestRatio = $ratio;
-                            $bestRow = $row_attempt;
-                        }
-                    }
-                    if (null !== $bestRow) {
-                        $list[] = $bestRow;
-                    }
-                }
-
-                // Go through each scorable element of this view
-                $score_of_scorm_calculate = 0;
-                foreach ($list as $row_max_score) {
-                    // Came from the original lp_item
-                    $max_score = $row_max_score['max_score'];
-                    // Came from the lp_item_view
-                    $max_score_item_view = $row_max_score['max_score_item_view'];
-                    $score = $row_max_score['score'];
-                    if ($debug) {
-                        echo '<h3>Item Type: '.$row_max_score['item_type'].'</h3>';
-                    }
-
-                    if ('sco' === $row_max_score['item_type']) {
-                        /* Check if it is sco (easier to get max_score)
-                           when there's no max score, we assume 100 as the max score,
-                           as the SCORM 1.2 says that the value should always be between 0 and 100.
-                        */
-                        if (0 == $max_score || is_null($max_score) || '' == $max_score) {
-                            // Chamilo style
-                            if ($use_max_score[$lp_id]) {
-                                $max_score = 100;
-                            } else {
-                                // Overwrites max score = 100 to use the one that came in the lp_item_view see BT#1613
-                                $max_score = $max_score_item_view;
-                            }
-                        }
-                        // Avoid division by zero errors
-                        if (!empty($max_score)) {
-                            $lpPartialTotal += $score / $max_score;
-                        }
-                        if ($debug) {
-                            var_dump("lpPartialTotal: $lpPartialTotal");
-                            var_dump("score: $score");
-                            var_dump("max_score: $max_score");
-                        }
-                    } else {
-                        // Case of a TOOL_QUIZ element
-                        $item_id = $row_max_score['iid'];
-                        $item_path = $row_max_score['path'];
-                        $lp_item_view_id = (int) $row_max_score['lp_item_view_id'];
-
-                        // Get last attempt to this exercise through
-                        // the current lp for the current user
-                        $qbLastAttempt = self::dbalQueryBuilder()
-                            ->select('exe_id', 'score')
-                            ->from($tbl_stats_exercices)
-                            ->where('exe_exo_id = :exerciseId')
-                            ->andWhere('exe_user_id = :userId')
-                            ->andWhere('orig_lp_item_id = :itemId')
-                            ->andWhere('c_id = :courseId')
-                            ->andWhere("status IN ('', 'completed')")
-                            ->setParameter('exerciseId', (string) $item_path)
-                            ->setParameter('userId', (int) $user_id)
-                            ->setParameter('itemId', (int) $item_id)
-                            ->setParameter('courseId', (int) $courseId)
-                            ->orderBy('exe_date', 'DESC');
-                        if (empty($lp_item_view_id)) {
-                            $qbLastAttempt->andWhere('(orig_lp_item_view_id = 0 OR orig_lp_item_view_id IS NULL)');
-                        } else {
-                            $qbLastAttempt->andWhere('orig_lp_item_view_id = :lpItemViewId')
-                                ->setParameter('lpItemViewId', $lp_item_view_id);
-                        }
-                        self::andSessionCondition($qbLastAttempt, (int) $sessionId);
-                        if ($getOnlyBestAttempt) {
-                            // The best attempt is chosen below, by ratio: the latest ones come first for the ties.
-                            $qbLastAttempt->addOrderBy('exe_id', 'DESC');
-                        } else {
-                            $qbLastAttempt->setMaxResults(1);
-                        }
-
-                        $rowsLastAttempt = $qbLastAttempt->executeQuery()->fetchAllAssociative();
-                        $num = count($rowsLastAttempt);
-                        if ($num > 0) {
-                            // Within an attempt, the sum of the max_scores of all questions that it was made of
-                            // (this has to be dynamic because of random questions selection)
-                            $attemptMaxScore = static function ($exeId) use ($tbl_stats_attempts, $tbl_quiz_questions) {
-                                // The derived table is the DISTINCT (question, marks, ponderation) of the attempt.
-                                $inner = self::dbalQueryBuilder()
-                                    ->select('DISTINCT question_id', 'marks', 'ponderation')
-                                    ->from($tbl_stats_attempts, 'at')
-                                    ->innerJoin('at', $tbl_quiz_questions, 'q', 'q.iid = at.question_id')
-                                    ->where('exe_id = :exeId')
-                                    ->getSQL();
-                                $row = self::dbalQueryBuilder()
-                                    ->select('SUM(t.ponderation) AS maxscore')
-                                    ->from('('.$inner.')', 't')
-                                    ->setParameter('exeId', (string) $exeId)
-                                    ->executeQuery()
-                                    ->fetchAssociative();
-
-                                return $row['maxscore'] ?? null;
-                            };
-
-                            $attemptResult = null;
-                            $bestAttemptRatio = null;
-                            foreach ($rowsLastAttempt as $candidate) {
-                                if (!$getOnlyBestAttempt) {
-                                    $attemptResult = $candidate;
-                                    break;
-                                }
-                                $candidateMax = $attemptMaxScore($candidate['exe_id']);
-                                if (empty($candidateMax)) {
-                                    $candidateMax = $max_score;
-                                }
-                                $candidateRatio = !empty($candidateMax) && (float) $candidateMax > 0
-                                    ? (float) $candidate['score'] / (float) $candidateMax
-                                    : 0.0;
-                                // Strictly greater: the candidates come latest first, so a tie keeps the latest.
-                                if (null === $bestAttemptRatio || $candidateRatio > $bestAttemptRatio) {
-                                    $bestAttemptRatio = $candidateRatio;
-                                    $attemptResult = $candidate;
-                                }
-                            }
-                            $id_last_attempt = $attemptResult['exe_id'];
-                            // We overwrite the score with the one of the chosen attempt, not the one saved in the LP
-                            if ($getOnlyBestAttempt) {
-                                if ($debug) {
-                                    echo "Following score comes from the track_exercise table not in the LP because the score is the best<br />";
-                                }
-                                $score = $attemptResult['score'];
-                            }
-
-                            if ($debug) {
-                                echo "Attempt id: $id_last_attempt with score $score<br />";
-                            }
-
-                            $attemptMax = $attemptMaxScore($id_last_attempt);
-                            if (!empty($attemptMax)) {
-                                $max_score = $attemptMax;
-                            }
-                            if (!empty($max_score) && floatval($max_score) > 0) {
-                                $lpPartialTotal += $score / $max_score;
-                            }
-                            if ($debug) {
-                                var_dump("score: $score");
-                                var_dump("max_score: $max_score");
-                                var_dump("lpPartialTotal: $lpPartialTotal");
-                            }
-                        }
-                    }
-
-                    if (in_array($row_max_score['item_type'], ['quiz', 'sco'])) {
-                        // Normal way
-                        if ($use_max_score[$lp_id]) {
-                            $count_items++;
-                        } else {
-                            if ('' != $max_score) {
-                                $count_items++;
-                            }
-                        }
-                        if ($debug) {
-                            echo '$count_items: '.$count_items;
-                        }
-                    }
-                }
-
-                $score_of_scorm_calculate += $count_items ? (($lpPartialTotal / $count_items) * 100) : 0;
-                $global_result += $score_of_scorm_calculate;
-
-                if ($debug) {
-                    var_dump("count_items: $count_items");
-                    var_dump("score_of_scorm_calculate: $score_of_scorm_calculate");
-                    var_dump("global_result: $global_result");
-                }
-            }
-        }
-
-        $lp_with_quiz = 0;
-        foreach ($lp_list as $lp_id) {
-            // Check if LP have a score we assume that all SCO have an score
-            $row = self::dbalQueryBuilder()
-                ->select('COUNT(iid) AS count')
-                ->from($lp_item_table)
-                ->where("(item_type = 'quiz' OR item_type = 'sco')")
-                ->andWhere('lp_id = :lpId')
-                ->setParameter('lpId', (int) $lp_id)
-                ->executeQuery()
-                ->fetchAssociative();
-            if (is_numeric($row['count']) && 0 != $row['count']) {
-                $lp_with_quiz++;
-            }
-        }
-
-        if ($debug) {
-            echo '<h3>$lp_with_quiz '.$lp_with_quiz.' </h3>';
-            echo '<h3>Final return</h3>';
-        }
-
-        if (0 != $lp_with_quiz) {
-            if (!$return_array) {
-                $score_of_scorm_calculate = round(($global_result / $lp_with_quiz), 2);
-                if ($debug) {
-                    var_dump($score_of_scorm_calculate);
-                }
-                if (empty($lp_ids)) {
-                    if ($debug) {
-                        echo '<h2>All lps fix: '.$score_of_scorm_calculate.'</h2>';
-                    }
-                }
-
-                return $score_of_scorm_calculate;
-            }
-
-            if ($debug) {
-                var_dump($global_result, $lp_with_quiz);
-            }
-
-            return [$global_result, $lp_with_quiz];
-        }
-
-        return '-';
+        return $return_array ? $total : round($total[0] / $total[1], 2);
     }
 
     /**
@@ -4582,7 +4043,7 @@ class Tracking
     public static function getQuizToolVisibility(int $courseId, int $sessionId, bool $global): ?int
     {
         $qb = Database::getManager()->createQueryBuilder()
-            ->select('COALESCE(rl.visibility, :published) AS visibility')
+            ->select('COALESCE(rl.visibility, '.ResourceLink::VISIBILITY_PUBLISHED.') AS visibility')
             ->from(CTool::class, 'ct')
             ->leftJoin(
                 ResourceLink::class,
@@ -4596,7 +4057,6 @@ class Tracking
             )
             ->where('IDENTITY(ct.course) = :courseId')
             ->andWhere('ct.title = :title')
-            ->setParameter('published', ResourceLink::VISIBILITY_PUBLISHED)
             ->setParameter('courseId', $courseId)
             ->setParameter('title', 'quiz')
             ->setMaxResults(1);
@@ -4729,110 +4189,15 @@ class Tracking
         $since = 'never',
         $session_id = 0
     ) {
-        $tbl_track_login = Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS);
-        $tbl_session_course_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-        $table_course_rel_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-        $tableCourse = Database::get_main_table(TABLE_MAIN_COURSE);
-        $now = api_get_utc_datetime();
-        $courseId = (int) $courseId;
-        $session_id = (int) $session_id;
-
         if (empty($courseId)) {
             return false;
         }
 
-        $qb = self::dbalQueryBuilder();
-        if ('never' === $since) {
-            if (empty($session_id)) {
-                $qb->select('course_user.user_id')
-                    ->from($table_course_rel_user, 'course_user')
-                    ->leftJoin(
-                        'course_user',
-                        $tbl_track_login,
-                        'stats_login',
-                        'course_user.user_id = stats_login.user_id AND'
-                        .' stats_login.c_id = course_user.c_id AND'
-                        .' relation_type <> :rrhh'
-                    )
-                    ->innerJoin('course_user', $tableCourse, 'c', 'c.id = course_user.c_id')
-                    ->where('course_user.c_id = :courseId')
-                    ->andWhere('stats_login.login_course_date IS NULL')
-                    ->groupBy('course_user.user_id')
-                    ->setParameter('rrhh', COURSE_RELATION_TYPE_RRHH)
-                    ->setParameter('courseId', $courseId);
-            } else {
-                $qb->select('session_course_user.user_id')
-                    ->from($tbl_session_course_user, 'session_course_user')
-                    ->leftJoin(
-                        'session_course_user',
-                        $tbl_track_login,
-                        'stats_login',
-                        'session_course_user.user_id = stats_login.user_id AND'
-                        .' stats_login.c_id = session_course_user.c_id'
-                    )
-                    ->innerJoin('session_course_user', $tableCourse, 'c', 'c.id = session_course_user.c_id')
-                    ->where('session_course_user.c_id = :courseId')
-                    ->andWhere('session_course_user.session_id = :sessionId')
-                    ->andWhere('stats_login.login_course_date IS NULL')
-                    ->groupBy('session_course_user.user_id')
-                    ->setParameter('courseId', $courseId)
-                    ->setParameter('sessionId', $session_id);
-            }
-        } else {
-            $since = (int) $since;
-            $qb->select('stats_login.user_id', 'MAX(login_course_date) AS max_date')
-                ->from($tbl_track_login, 'stats_login')
-                ->innerJoin('stats_login', $tableCourse, 'c', 'c.id = stats_login.c_id');
-            if (empty($session_id)) {
-                $qb->innerJoin(
-                    'stats_login',
-                    $table_course_rel_user,
-                    'course_user',
-                    'course_user.user_id = stats_login.user_id AND course_user.c_id = c.id'
-                );
-            } else {
-                $qb->innerJoin(
-                    'stats_login',
-                    $tbl_session_course_user,
-                    'session_course_user',
-                    'c.id = session_course_user.c_id AND'
-                    .' session_course_user.session_id = :sessionId AND'
-                    .' session_course_user.user_id = stats_login.user_id'
-                )->setParameter('sessionId', $session_id);
-            }
-            // DATE_SUB($now, INTERVAL $since DAY) computed on the UTC date.
-            $limitDate = (new DateTimeImmutable($now, new DateTimeZone('UTC')))
-                ->modify('-'.$since.' days')
-                ->format('Y-m-d H:i:s');
-            $qb->where('c.id = :courseId')
-                ->groupBy('stats_login.user_id')
-                ->having(':limitDate > max_date')
-                ->setParameter('courseId', $courseId)
-                ->setParameter('limitDate', $limitDate);
-        }
-
-        $rows = $qb->executeQuery()->fetchAllAssociative();
-
-        $allow = PauseTraining::create()->isEnabled();
-        $allowPauseFormation = 'true' === api_get_plugin_setting('PauseTraining', 'allow_users_to_edit_pause_formation');
-
-        $extraFieldValue = new ExtraFieldValue('user');
-        $users = [];
-        foreach ($rows as $user) {
-            $userId = $user['user_id'];
-
-            if ($allow && $allowPauseFormation) {
-                $pause = $extraFieldValue->get_values_by_handler_and_field_variable($userId, 'pause_formation');
-                if (!empty($pause) && isset($pause['value']) && 1 == $pause['value']) {
-                    // Skip user because he paused his formation.
-                    continue;
-                }
-            }
-
-            $users[] = $userId;
-        }
-
-        return $users;
+        return Container::$container->get(TrackECourseAccessRepository::class)->findInactiveUserIds(
+            (int) $courseId,
+            (int) $session_id,
+            'never' === $since ? null : (int) $since
+        );
     }
 
     /**
@@ -4912,7 +4277,8 @@ class Tracking
             $qb->andWhere('l.session_id = :sessionId')
                 ->setParameter('sessionId', $session_id);
         }
-        $qb->groupBy('n.id')->orderBy('count_down', 'DESC');
+        // Documents downloaded as often come in the order of their first link: the database does not decide it.
+        $qb->groupBy('n.id')->orderBy('count_down', 'DESC')->addOrderBy('MIN(t.resource_link_id)', 'ASC');
         // A limit of 0 (the default) means "without limit".
         if ((int) $limit > 0) {
             $qb->setMaxResults((int) $limit);
@@ -7404,12 +6770,57 @@ class Tracking
      */
     public static function isAllowToTrack($sessionId)
     {
+        $actor = api_get_user_entity();
+        if (!$actor instanceof User) {
+            return false;
+        }
+
+        $sessionId = (int) $sessionId;
+        $session = $sessionId ? api_get_session_entity($sessionId) : null;
+
         return
-            api_is_platform_admin(true, true) ||
-            (!empty($sessionId) && api_get_session_entity($sessionId)->hasUserAsGeneralCoach(api_get_user_entity())) ||
-            api_is_allowed_to_create_course() ||
+            api_is_platform_admin() ||
+            // Without a course nor a session, the calling page narrows the data to what the HR manager follows.
+            (api_is_hrm() && ((0 === $sessionId && 0 === (int) api_get_course_int_id())
+                || api_is_hrm_of_course(null, $sessionId))) ||
+            (api_is_session_admin() && self::isSessionAdminAllowedForSession($session, $actor)) ||
+            (null !== $session && $session->hasUserAsGeneralCoach($actor)) ||
             api_is_course_tutor() ||
             api_is_course_admin();
+    }
+
+    /**
+     * By default (allow_session_admins_to_manage_all_sessions = 'false') a session admin may only
+     * track a session they actually manage, and that belongs to their own access URL when Multi
+     * URL is enabled. The platform setting can widen that to every session, consistent with the
+     * admin session list (SessionManager::getSessionsForAdmin()'s own use of the same setting).
+     *
+     * isAllowToTrack() used to also bypass through api_is_allowed_to_create_course(), a
+     * platform-wide "can create courses" permission unrelated to the course/session being
+     * viewed, letting any such teacher track a course/session they had no relation to.
+     */
+    private static function isSessionAdminAllowedForSession(?SessionEntity $session, User $actor): bool
+    {
+        if ('false' !== api_get_setting('allow_session_admins_to_manage_all_sessions')) {
+            return true;
+        }
+
+        if (null === $session || !$session->hasUserAsSessionAdmin($actor)) {
+            return false;
+        }
+
+        if (!api_is_multiple_url_enabled()) {
+            return true;
+        }
+
+        $currentUrlId = (int) api_get_current_access_url_id();
+        foreach ($session->getUrls() as $url) {
+            if ($currentUrlId === (int) $url->getId()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

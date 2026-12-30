@@ -198,6 +198,9 @@ if (!function_exists('customcertificate_save_course_settings_mode')) {
 $show_delete_watermark_text_message = false;
 if ('true' === api_get_setting('pdf_export_watermark_by_course')) {
     if (isset($_GET['delete_watermark'])) {
+        if (!Security::check_token('get', null, 'course')) {
+            api_not_allowed(true);
+        }
         PDF::delete_watermark($course_code);
         $show_delete_watermark_text_message = true;
     }
@@ -386,7 +389,7 @@ $form->addHtml('
                     class="min-h-24 rounded-2xl border border-dashed border-support-3 bg-white p-4"
                 >
                     <p class="m-0 mb-2 text-body-2 font-semibold text-gray-90">'.get_lang('Add image').'</p>
-                    <p class="m-0 mb-3 text-caption text-gray-50">
+                    <p class="m-0 mb-3 text-caption text-gray-90">
                         '.get_lang('Only PNG, JPG or GIF images allowed').' ('.implode(', ', $allowed_picture_types).')
                     </p>
 ');
@@ -398,7 +401,7 @@ $form->addFile(
     '',
     [
         'id' => 'picture',
-        'class' => 'picture-form block w-full cursor-pointer rounded-xl border border-gray-25 bg-white text-body-2 text-gray-90 file:me-4 file:border-0 file:bg-primary file:px-4 file:py-2 file:text-body-2 file:font-semibold file:text-white hover:file:bg-primary-gradient',
+        'class' => 'picture-form block w-full cursor-pointer rounded-xl border border-gray-25 bg-white text-body-2 text-gray-90 file:me-4 file:border-0 file:bg-primary file:px-4 file:py-2 file:text-body-2 file:font-semibold file:text-white hover:file:bg-primary-hover',
         'crop_image' => true,
         'accept' => $acceptedPictureTypes,
     ]
@@ -462,7 +465,7 @@ if ($canGenerateCoursePictureWithAi) {
     $form->addHtml('
     <div
         id="course-picture-ai-modal"
-        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-overlay p-4"
     >
         <div class="w-full max-w-lg rounded-2xl bg-white p-5 shadow-lg">
             <div class="mb-3 flex items-center justify-between gap-2">
@@ -501,7 +504,7 @@ if ($canGenerateCoursePictureWithAi) {
                 <button
                     type="button"
                     id="course-picture-ai-generate"
-                    class="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-body-2 font-semibold text-white hover:bg-primary-gradient disabled:cursor-not-allowed disabled:opacity-60"
+                    class="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-body-2 font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     <span id="course-picture-ai-generate-icon" class="mdi mdi-robot"></span>
                     <span id="course-picture-ai-generate-label">'.get_lang('Generate').'</span>
@@ -524,7 +527,7 @@ if ('true' === api_get_setting('pdf_export_watermark_by_course')) {
     $form->addText('pdf_export_watermark_text', get_lang('PDF watermark text'), false, ['size' => '60']);
     $form->addElement('file', 'pdf_export_watermark_path', get_lang('Upload a watermark image'));
     if (false != $url) {
-        $delete_url = '<a href="?delete_watermark">'.Display::getMdiIcon(
+        $delete_url = '<a href="?delete_watermark&course_sec_token='.Security::get_existing_token('course').'">'.Display::getMdiIcon(
                 ActionIcon::DELETE,
                 'ch-tool-icon',
                 null,

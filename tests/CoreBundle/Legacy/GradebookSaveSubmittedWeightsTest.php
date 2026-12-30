@@ -100,25 +100,6 @@ final class GradebookSaveSubmittedWeightsTest extends KernelTestCase
         $this->assertSame(3.0, $this->weight('gradebook_evaluation', $f['eval']));
     }
 
-    public function testThePageChecksTheTokenThroughTheMethodAndRendersIt(): void
-    {
-        $page = (string) file_get_contents(__DIR__.'/../../../public/main/gradebook/gradebook_edit_all.php');
-
-        $this->assertMatchesRegularExpression(
-            '/if \(!GradebookUtils::saveSubmittedWeights\(\$my_selectcat, \$_POST\)\) \{\s+api_not_allowed\(true\);/',
-            $page,
-            'a refused save ends the request'
-        );
-        $this->assertStringNotContainsString('updateLinkWeight($row', $page, 'the weights are not written while rendering');
-        $this->assertStringContainsString('name="sec_token"', $page, 'the hand-built form carries the token');
-        $this->assertStringContainsString('$form->protect();', $page, 'the automatic weight form is protected');
-        $this->assertLessThan(
-            (int) strpos($page, "\$output = '';"),
-            (int) strpos($page, 'saveSubmittedWeights('),
-            'the save runs before the rows are rendered'
-        );
-    }
-
     /**
      * @return array{cat: int, link: int, eval: int, foreignLink: int, foreignEval: int}
      */

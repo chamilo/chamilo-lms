@@ -1031,6 +1031,19 @@ When("I fill in {string} with a unique value prefixed {string}", async ({ page }
   await fillReliably(await resolveField(page, field), `${prefix}${Date.now() % 1_000_000}`)
 })
 
+// Not ported — new, for databaseBeta.feature's learner. The e-mail address of an account is unique, and the
+// soft-deleted accounts keep theirs reserved, so a fixed address collides on a second run against the same database.
+// Not ported — new, for installDatabaseBeta.feature. Step 4 of the web installer offers only the database systems whose
+// PHP extension is loaded, in a PrimeVue select; choosing one that is not offered fails here, which is the point.
+When("I choose the database system {string}", async ({ page }, system: string) => {
+  await page.locator("#dbDriverForm_alt").click()
+  await page.locator("[role=option]", { hasText: system }).first().click()
+})
+
+When("I fill in {string} with a unique email prefixed {string}", async ({ page }, field: string, prefix: string) => {
+  await fillReliably(await resolveField(page, field), `${prefix}${Date.now() % 1_000_000}@example.com`)
+})
+
 // Not ported — new. Submits a search/filter field by pressing Enter IN the
 // field, rather than hunting for a separate submit button.
 //
@@ -2891,10 +2904,7 @@ When("I search the inbox for {string}", async ({ page }, text: string) => {
 // (SurveyInvitationsView.vue) are BaseCheckbox inputs named survey_user_<id>, labelled with the
 // user's name: the name is the only thing a scenario knows.
 When("I select the survey recipient {string}", async ({ page }, name: string) => {
-  const recipient = page
-    .locator("input[type='checkbox'][name^='survey_user_']")
-    .and(page.getByLabel(name))
-    .first()
+  const recipient = page.locator("input[type='checkbox'][name^='survey_user_']").and(page.getByLabel(name)).first()
   await expect(recipient).toBeAttached({ timeout: 60000 })
   await recipient.check()
 })
@@ -3232,11 +3242,11 @@ Then(
 Then(
   "I click the {string} icon in the group category header for {string}",
   async ({ page }, selector: string, categoryText: string) => {
-    // CourseGroupListView.vue: each category is an <article> whose <header> holds its title and buttons.
+    // CourseGroupListView.vue: each category is an <article> whose SectionHeader holds its title and buttons.
     await page
       .locator("article")
-      .filter({ has: page.locator("header h2", { hasText: new RegExp(`^\\s*${escapeRegExp(categoryText)}\\s*$`) }) })
-      .locator("header")
+      .filter({ has: page.getByRole("heading", { name: categoryText, exact: true }) })
+      .locator(".section-header")
       .locator(selector)
       .first()
       .click()
@@ -3773,71 +3783,35 @@ Given("I have a friend named {string}", async ({ page }, friendUsername: string)
   }
 })
 
-// Not ported — new, for specialCase2TutorWorkflow.feature's "assign a learner
-// to a student's superior" action (My Space > Student's superior follow-up >
-// "Add learner"). Navigates straight to the legacy tc_report.php add_user
-// action instead of clicking through that reporting page's own UI: its
-// "Language" filter is a PrimeVue Select whose id (`pv_id_<n>`) is assigned
-// sequentially per page load and is NOT stable across runs — confirmed live
-// by reloading the page twice and diffing the id — so no fixed selector can
-// target it reliably, and the follow-up list already has 19+ real superiors
-// on this box, too many to scroll/guess through. The superior's numeric id is
-// resolved the same way "I have a friend named ..." resolves one above
-// (message.ajax.php's find_users, not a hardcoded literal — same reasoning:
-// ids are never stable across runs/boxes).
+// Not ported — new, for specialCase2TutorWorkflow.feature's "assign a learner to a student's superior" action.
+// Calls the endpoints of the "Student's superior follow up" report (/reporting/admin/student-bosses) instead of its
+// page: the superiors are paginated, and studentBossReport.feature already covers the page itself.
 When(
   "I assign the learner {string} to the student's superior {string}",
   async ({ page }, learnerUsername: string, bossUsername: string) => {
-    const searchResponse = await page.request.get(
+    const headers = { Accept: "application/json", "Sec-Fetch-Site": "same-origin" }
+    const bosses = await page.request.get(
       `/main/inc/ajax/message.ajax.php?a=find_users&q=${encodeURIComponent(bossUsername)}&page_limit=10`,
     )
-    const { items } = await searchResponse.json()
-    const bossId = items?.[0]?.id
+    const bossId = (await bosses.json()).items?.[0]?.id
     if (!bossId) {
       throw new Error(`find_users returned no match for username "${bossUsername}"`)
     }
-    const tcReportUrl = `/main/my_space/tc_report.php?a=add_user&boss_id=${encodeURIComponent(String(bossId))}`
-    const userSelect = page.locator("#add_user_user_id")
-    await gotoReliably(page, tcReportUrl)
-    await page.waitForLoadState("domcontentloaded")
-    if (!(await isSoonVisible(userSelect, 10_000))) {
+    const learners = await page.request.get(
+      `/global-reporting/student-bosses/learners-data?q=${encodeURIComponent(learnerUsername)}`,
+      { headers },
+    )
+    const found: { id: number; label: string }[] = await learners.json()
+    if (found.length !== 1) {
       throw new Error(
-        `${tcReportUrl} (superior "${bossUsername}") never rendered its "User" select — current URL: ${page.url()}`,
+        `Expected one learner matching "${learnerUsername}", found ${found.length}. Verify that self-registration completed and the account has the student role.`,
       )
     }
-    // This select2 is SINGLE-mode (select2-selection--single), unlike
-    // "courses"/the tag fields elsewhere in this suite (select2-selection--
-    // multiple) — confirmed live via a DOM dump after a real CI failure here.
-    // A multiple-mode select2 keeps its search `<input>` inline in the DOM at
-    // all times (which is what the generic "ajax select" step above relies
-    // on), but a single-mode one creates its search field only once you open
-    // the dropdown by clicking the visible selection box itself — looking for
-    // `.select2-search__field` beforehand just hangs waiting for an element
-    // that doesn't exist yet, no matter how long you wait.
-    const selectionBox = userSelect.locator("..").locator(".select2-selection")
-    await selectionBox.click()
-    const searchField = page.locator(".select2-search__field:visible")
-    await searchField.fill(learnerUsername)
-    const named = page.locator('[role="option"]', { hasText: learnerUsername })
-    if (await isSoonVisible(named, 3000)) {
-      await named.first().click()
-    } else {
-      // The AJAX search renders full names, not usernames. Only fall back to
-      // its sole selectable result; never assign an unrelated user or wait
-      // for the entire long-scenario timeout when registration failed.
-      const choices = page.locator('.select2-results__option[role="option"][aria-selected]')
-      if (!(await isSoonVisible(choices.first(), 10_000))) {
-        throw new Error(
-          `No selectable learner was returned for "${learnerUsername}". Verify that self-registration completed and the account has the student role.`,
-        )
-      }
-      const choiceCount = await choices.count()
-      if (choiceCount !== 1) {
-        throw new Error(`Expected one learner matching "${learnerUsername}", found ${choiceCount}.`)
-      }
-      await choices.first().click({ timeout: 10_000 })
-    }
-    await pressButton(page, "Add")
+    const assigned = await page.request.post(`/global-reporting/student-bosses/${bossId}/learners`, {
+      headers,
+      data: { learnerId: found[0].id },
+    })
+    expect(assigned.ok(), `Cannot assign "${learnerUsername}" to "${bossUsername}"`).toBeTruthy()
   },
 )
 
@@ -4468,6 +4442,16 @@ Then("the field {string} should contain {string}", async ({ page }, field: strin
   await expect(await resolveField(page, field)).toHaveValue(new RegExp(escaped))
 })
 
+// Not ported — new, for actionUserLogin.feature: PrimeVue sets aria-invalid with the error style.
+Then(/^the field "([^"]*)" should( not)? be marked as invalid$/, async ({ page }, field: string, negated?: string) => {
+  const input = await resolveField(page, field)
+  if (negated) {
+    await expect(input).not.toHaveAttribute("aria-invalid", "true")
+  } else {
+    await expect(input).toHaveAttribute("aria-invalid", "true")
+  }
+})
+
 // Not ported — new, for toolExerciseAccessConditions.feature: a field frozen while another
 // one is edited. Covers both disabled and read-only fields.
 Then(/^the field "([^"]*)" should( not)? be editable$/, async ({ page }, field: string, negated?: string) => {
@@ -4583,8 +4567,11 @@ When(
     )
     await expect(trigger.locator("[data-pc-section='loadingicon']")).toHaveCount(0, { timeout: 30_000 })
     await trigger.scrollIntoViewIfNeeded()
-    await trigger.click()
+    // The overlay of a previous select stays in the DOM while it fades out, and two overlays
+    // break the strict locator below.
     const overlay = page.locator(".p-select-overlay")
+    await expect(overlay).toHaveCount(0)
+    await trigger.click()
     await overlay.waitFor({ state: "visible" })
     await overlay.getByRole("option").filter({ hasText: optionText }).first().click()
   },
@@ -4706,12 +4693,36 @@ When("I fill in blank {int} with {string}", async ({ page }, blankNumber: number
   await page.locator(`input[name$="_blank_${blankNumber}"]`).fill(value)
 })
 
-// Not ported — new, for the Open question type's runtime answer field — a plain
-// <textarea> at runtime (ExercisePlayerView.vue), unlike the question-EDITOR's own
-// TinyMCE-based answer fields, with a dynamic `name="question_{id}_text"` and no
-// <label>. Only one such textarea is ever on screen (one-question-per-page runtime).
+// Not ported — new, for the Open question type's runtime answer field (ExercisePlayerView.vue), whose name or
+// editor id is `question_{id}_text`, only known at runtime. It is a TinyMCE editor, except for a question that asks
+// for a Scratch project URL, which stays a plain <textarea>. Only one is ever on screen (one-question-per-page).
 When("I fill in the open answer with {string}", async ({ page }, value: string) => {
-  await page.locator("textarea").first().fill(value)
+  const editorIdPattern = /^question_\d+_text$/
+  const field = page
+    .locator(
+      'textarea[id^="question_"][id$="_text"]:not([id$="_oral_text"]), textarea[name^="question_"][name$="_text"]:not([name$="_annotation_text"])',
+    )
+    .first()
+  await field.waitFor({ state: "attached" })
+  const fieldId = (await field.getAttribute("id")) ?? ""
+
+  if (!editorIdPattern.test(fieldId)) {
+    await field.fill(value)
+
+    return
+  }
+
+  await waitForTinymceEditor(page, fieldId, "filling the open answer")
+  await page.evaluate(
+    ({ id, content }) => {
+      const editor = (window as any).tinymce.get(id)
+      editor.setContent(content)
+      editor.fire("change")
+      editor.fire("input")
+      editor.save()
+    },
+    { id: fieldId, content: value },
+  )
 })
 
 // Not ported — new, for the True/False/Don't-know question types' runtime radios
@@ -6450,7 +6461,9 @@ Then("invalid course export requests should be rejected", async ({ page }) => {
   }
   const crossSite = await page.request.post("/admin/course-export-data", {
     form: { format: "csv", scope: "all", courseIds: "[]" },
-    headers: { "Sec-Fetch-Site": "cross-site", Origin: "https://other.example.org" },
+    // The request is rejected before authentication: only a JSON caller gets the 403 itself,
+    // a page request is redirected to the login form.
+    headers: { Accept: "application/json", "Sec-Fetch-Site": "cross-site", Origin: "https://other.example.org" },
     maxRedirects: 0,
   })
   expect(crossSite.status()).toBe(403)
@@ -6471,4 +6484,32 @@ Then("the course export endpoints should deny access", async ({ page }) => {
     expect([302, 303, 401, 403]).toContain(response.status())
     expect(response.headers()["content-disposition"]).toBeUndefined()
   }
+})
+
+// For the signed links of notification messages, which must work without a session: the href is read
+// from the open message, then the cookies are dropped before following it. The path is kept and the
+// host is not, since the message is written with the portal's configured URL.
+When(/^(?:|I )log out and open the link "([^"]*)" shown on the page$/, async ({ page }, fragment: string) => {
+  const href = await page.locator(`a[href*="${fragment}"]`).first().getAttribute("href")
+  const url = new URL(href as string, page.url())
+  await page.context().clearCookies()
+  await page.goto(`${url.pathname}${url.search}`)
+})
+
+When("I open the social group I just created", async ({ page }) => {
+  await gotoReliably(page, `/resources/usergroups/show/${lastCreatedGroupId}`)
+})
+
+When("I open the waiting list of the social group I just created", async ({ page }) => {
+  await gotoReliably(page, `/resources/usergroups/show/${lastCreatedGroupId}/waiting-list`)
+})
+
+// Social groups have no delete button of their own: call the administration's route, from the page so that the
+// session and its origin apply.
+Then("I delete the social group I just created", async ({ page }) => {
+  const status = await page.evaluate(
+    async (id) => (await fetch(`/admin/usergroups-data/${id}`, { method: "DELETE" })).status,
+    lastCreatedGroupId,
+  )
+  expect(status).toBe(200)
 })

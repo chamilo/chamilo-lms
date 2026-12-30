@@ -3,7 +3,7 @@
     <SectionHeader
       :show-student-view-button="false"
       :title="t('Pending assignments')"
-      icon="assignment"
+      icon="clipboard-check"
       size="3"
     >
       <BaseButton
@@ -15,7 +15,7 @@
       />
     </SectionHeader>
 
-    <p class="text-body-2 text-gray-50">
+    <p class="text-body-2 text-gray-90">
       {{
         t(
           "You will find below all the work that have been submitted by students in one of your course (it could be in the base course or in a course in a session). You can filter the list selecting a specific course or a work status.",
@@ -23,11 +23,8 @@
       }}
     </p>
 
-    <form
-      class="rounded-lg border border-gray-25 bg-white px-4 pt-4 shadow-sm"
-      @submit.prevent="applyFilters"
-    >
-      <div class="grid grid-cols-1 gap-x-4 md:grid-cols-[minmax(0,1fr)_16rem_auto]">
+    <form @submit.prevent="applyFilters">
+      <div class="grid grid-cols-1 gap-x-4 md:grid-cols-[minmax(0,1fr)_16rem_16rem_auto]">
         <BaseSelect
           id="pending-assignment-course"
           v-model="filters.course"
@@ -44,6 +41,16 @@
           :label="t('Status')"
           name="status"
           :options="statusOptions"
+          option-label="label"
+          option-value="value"
+        />
+
+        <BaseSelect
+          id="pending-assignment-highlight"
+          v-model="filters.highlight"
+          :label="t('Highlighted in the gradebook')"
+          name="highlight"
+          :options="highlightOptions"
           option-label="label"
           option-value="value"
         />
@@ -128,23 +135,21 @@
         sortable
       >
         <template #body="{ data }">
-          <span
-            :class="data.reviewed ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'"
-            class="inline-block whitespace-nowrap rounded-3xl px-4 py-1 text-tiny font-semibold"
-          >
-            {{ data.reviewed ? t("Reviewed") : t("Not reviewed") }}
-          </span>
+          <BaseTag
+            :label="data.reviewed ? t('Reviewed') : t('Not reviewed')"
+            :type="data.reviewed ? 'success' : 'info'"
+            class="whitespace-nowrap"
+          />
         </template>
       </Column>
 
       <Column :header="t('Correction')">
         <template #body="{ data }">
-          <span
+          <BaseTag
             v-if="data.hasCorrection"
-            class="inline-block whitespace-nowrap rounded-3xl bg-green-100 px-4 py-1 text-tiny font-semibold text-green-700"
-          >
-            {{ t("Correction") }}
-          </span>
+            :label="t('Correction')"
+            type="success"
+          />
         </template>
       </Column>
 
@@ -199,6 +204,7 @@ import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import CorrectAndRateModal from "../../components/assignments/CorrectAndRateModal.vue"
 import { useNotification } from "../../composables/notification"
@@ -209,6 +215,8 @@ import assignmentService from "../../services/assignmentService"
 const STATUS_ALL = 1
 const STATUS_NOT_REVIEWED = 2
 const STATUS_REVIEWED = 3
+// Colours of the rows of the gradebook list view, as the endpoint accepts them.
+const HIGHLIGHTS = ["yellow", "green"]
 
 const { t } = useI18n()
 const route = useRoute()
@@ -234,6 +242,7 @@ const COURSE_CONTEXT_KEYS = ["cid", "sid", "gid"]
 const filters = reactive({
   course: readQueryNumber("course", 0),
   status: readQueryNumber("status", STATUS_ALL),
+  highlight: readQueryHighlight(),
 })
 
 const statusOptions = computed(() => [
@@ -242,10 +251,22 @@ const statusOptions = computed(() => [
   { label: t("Reviewed"), value: STATUS_REVIEWED },
 ])
 
+const highlightOptions = computed(() => [
+  { label: t("None"), value: "" },
+  { label: t("Yellow"), value: "yellow" },
+  { label: t("Green"), value: "green" },
+])
+
 const courseSelectOptions = computed(() => [
   { label: t("All"), value: 0 },
   ...courseOptions.value.map((course) => ({ label: course.title, value: course.id })),
 ])
+
+function readQueryHighlight() {
+  const raw = Array.isArray(route.query.highlight) ? route.query.highlight[0] : route.query.highlight
+
+  return HIGHLIGHTS.includes(raw) ? raw : ""
+}
 
 function readQueryNumber(name, fallback) {
   const raw = Array.isArray(route.query[name]) ? route.query[name][0] : route.query[name]
@@ -328,6 +349,7 @@ async function loadSubmissions() {
     const data = await assignmentService.findPendingSubmissions({
       course: filters.course || undefined,
       status: filters.status,
+      highlight: filters.highlight || undefined,
       page: page.value,
       itemsPerPage: pageSize.value,
       sort: sort.field,
@@ -351,6 +373,7 @@ function applyFilters() {
   const query = {
     ...(filters.course > 0 ? { course: String(filters.course) } : {}),
     ...(filters.status !== STATUS_ALL ? { status: String(filters.status) } : {}),
+    ...(filters.highlight ? { highlight: filters.highlight } : {}),
   }
 
   // Same filters as in the URL: no navigation happens, so reload here.
@@ -380,10 +403,11 @@ function onSort(event) {
 
 watch(
   // A string, not an array: only a change of the filters reloads, not the course context of the dialog.
-  () => `${route.query.course ?? ""}|${route.query.status ?? ""}`,
+  () => `${route.query.course ?? ""}|${route.query.status ?? ""}|${route.query.highlight ?? ""}`,
   () => {
     filters.course = readQueryNumber("course", 0)
     filters.status = readQueryNumber("status", STATUS_ALL)
+    filters.highlight = readQueryHighlight()
     page.value = 1
     loadSubmissions()
   },

@@ -181,10 +181,9 @@ final class GradebookTier3CharacterizationTest extends KernelTestCase
         $this->assertEquals(1, $row['visible']);
         $this->assertNull($row['best_score']);
         $this->assertSame('2001-01-01 00:00:00', $row['created_at']);
-        $this->assertSame(
-            $this->conn->fetchAssociative('SELECT * FROM gradebook_link WHERE id = ?', [$link]),
-            $row
-        );
+        $expected = $this->conn->fetchAssociative('SELECT * FROM gradebook_link WHERE id = ?', [$link]);
+        // The decimal weight is a float from the mapped read and a string from the raw one; on Oracle the types differ.
+        $this->isOracle() ? $this->assertEquals($expected, $row) : $this->assertSame($expected, $row);
         // Another course, or another type: not in that gradebook.
         $this->assertSame([], GradebookUtils::isResourceInCourseGradebook(2, 1, 1, null));
         $this->assertSame([], GradebookUtils::isResourceInCourseGradebook(1, 2, 1, null));
@@ -421,7 +420,13 @@ final class GradebookTier3CharacterizationTest extends KernelTestCase
         $r2 = $this->resultRow($e1, $b, 2.0);
         $r3 = $this->resultRow($e2, $a, 3.0);
 
-        $ids = static fn (array $l): array => array_map(static fn (Result $r) => $r->get_id(), $l);
+        // The query has no ORDER BY: the rows come in the order the database gives them, which only MySQL makes the id's.
+        $ids = static function (array $l): array {
+            $ids = array_map(static fn (Result $r) => $r->get_id(), $l);
+            sort($ids);
+
+            return $ids;
+        };
         $this->assertSame([$r2], $ids(Result::load($r2)));
         $this->assertSame([$r1, $r3], $ids(Result::load(null, $a)));
         $this->assertSame([$r3], $ids(Result::load(null, $a, $e2)));

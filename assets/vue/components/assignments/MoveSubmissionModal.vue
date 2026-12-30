@@ -1,51 +1,38 @@
 <template>
-  <Dialog
-    v-model:visible="visible"
-    modal
-    :header="t('Move the file') + ' - ' + props.submission?.title"
+  <BaseDialog
+    v-model:is-visible="visible"
     :style="{ width: '450px' }"
-    @hide="onHide"
+    :title="`${t('Move the file')} - ${props.submission?.title}`"
   >
-    <div class="flex flex-col space-y-4">
-      <div>
-        <label class="font-semibold">{{ t("Select") }}</label>
-        <select
-          v-model="selectedTargetId"
-          class="border rounded p-2 w-full"
-          :disabled="assignments.length === 0"
-        >
-          <option
-            v-if="assignments.length === 0"
-            disabled
-            value=""
-          >
-            {{ t("No assignments available") }}
-          </option>
-          <option
-            v-for="assignment in assignments"
-            :key="assignment.iid"
-            :value="assignment.iid"
-          >
-            {{ assignment.title }}
-          </option>
-        </select>
+    <BaseSelect
+      id="move-submission-assignment"
+      v-model="selectedTargetId"
+      :disabled="assignments.length === 0"
+      :label="t('Assignment')"
+      :message-text="isLoading || assignments.length ? null : t('No assignments available')"
+      :options="assignments"
+      name="assignment"
+      option-label="title"
+      option-value="iid"
+    />
 
-        <Button
-          :label="t('Move the file')"
-          icon="mdi mdi-send"
-          @click="move"
-          severity="secondary"
-          :disabled="assignments.length === 0"
-        />
-      </div>
-    </div>
-  </Dialog>
+    <template #footer>
+      <BaseButton
+        :disabled="assignments.length === 0"
+        :label="t('Move the file')"
+        icon="folder-move"
+        type="secondary"
+        @click="move"
+      />
+    </template>
+  </BaseDialog>
 </template>
 <script setup>
 import { computed, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
-import Button from "primevue/button"
-import Dialog from "primevue/dialog"
+import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseDialog from "../basecomponents/BaseDialog.vue"
+import BaseSelect from "../basecomponents/BaseSelect.vue"
 import assignmentService from "../../services/assignmentService"
 import { useNotification } from "../../composables/notification"
 import { getCourseContext } from "../../utils/courseContext"
@@ -67,6 +54,7 @@ const visible = computed({
 })
 
 const assignments = ref([])
+const isLoading = ref(false)
 const selectedTargetId = ref(null)
 
 watch(
@@ -79,16 +67,13 @@ watch(
   },
 )
 
-function onHide() {
-  emit("update:modelValue", false)
-}
-
 function resetForm() {
   assignments.value = []
   selectedTargetId.value = null
 }
 
 async function loadAssignments() {
+  isLoading.value = true
   try {
     const response = await assignmentService.findAll({
       params: {
@@ -106,6 +91,8 @@ async function loadAssignments() {
     selectedTargetId.value = assignments.value.length ? assignments.value[0].iid : null
   } catch (error) {
     notification.showErrorNotification(error)
+  } finally {
+    isLoading.value = false
   }
 }
 

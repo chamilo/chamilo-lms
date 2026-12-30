@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -22,7 +23,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use UserManager;
 
 #[IsGranted('ROLE_HR')]
 #[Route('/social/student-linking-data')]
@@ -37,6 +37,7 @@ final class RequestStudentLinkingController extends AbstractController
         private readonly AccessUrlHelper $accessUrls,
         private readonly AccessUrlRepository $urls,
         private readonly UserRepository $users,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {}
 
     #[Route('', name: 'social_student_linking_data', methods: ['GET'], priority: 10)]
@@ -84,7 +85,7 @@ final class RequestStudentLinkingController extends AbstractController
         ;
         $items = [];
         foreach ($qb->getQuery()->getResult() as $user) {
-            $items[] = ['id' => $user->getId(), 'label' => UserManager::formatUserFullName($user, true)];
+            $items[] = ['id' => $user->getId(), 'label' => $this->nameConventionHelper->getCompleteName($user, true)];
         }
 
         return $this->reply(['items' => $items]);
@@ -178,7 +179,7 @@ final class RequestStudentLinkingController extends AbstractController
     {
         return [
             'id' => $user->getId(),
-            'name' => UserManager::formatUserFullName($user),
+            'name' => $this->nameConventionHelper->getCompleteName($user),
             'username' => $user->getUsername(),
             'avatar' => $this->users->getUserPicture($user->getId(), UserRepository::USER_IMAGE_SIZE_ORIGINAL, false),
         ];

@@ -8,7 +8,7 @@
     </div>
 
     <div v-else-if="items.length === 0">
-      <p class="text-gray-500 py-4">{{ t("No rooms have been created yet") }}</p>
+      <p class="text-gray-90 py-4">{{ t("No rooms have been created yet") }}</p>
     </div>
 
     <BaseTable
@@ -51,20 +51,28 @@
       <Column :exportable="false">
         <template #body="slotProps">
           <div class="text-end space-x-2 rtl:space-x-reverse">
-            <Button
-              v-tooltip.top="t('Occupation')"
-              class="p-button-icon-only p-button-plain p-button-outlined p-button-sm"
-              icon="mdi mdi-calendar-clock"
+            <BaseButton
+              :label="t('Occupation')"
+              icon="calendar-clock"
+              only-icon
+              size="small"
+              type="primary-text"
               @click="goToOccupation(slotProps.data)"
             />
-            <Button
-              class="p-button-icon-only p-button-plain p-button-outlined p-button-sm"
-              icon="mdi mdi-pencil"
+            <BaseButton
+              :label="t('Edit')"
+              icon="pencil"
+              only-icon
+              size="small"
+              type="secondary-text"
               @click="goToEdit(slotProps.data)"
             />
-            <Button
-              class="p-button-icon-only p-button-danger p-button-outlined p-button-sm"
-              icon="mdi mdi-delete"
+            <BaseButton
+              :label="t('Delete')"
+              icon="delete"
+              only-icon
+              size="small"
+              type="danger-text"
               @click="confirmDelete(slotProps.data)"
             />
           </div>
@@ -120,7 +128,7 @@
         <li
           v-for="course in coursesList"
           :key="course.id"
-          class="py-2 border-b border-gray-100 last:border-0"
+          class="py-2 border-b border-gray-25 last:border-0"
         >
           <BaseAppLink
             :to="{ name: 'CourseHome', params: { id: course.id } }"
@@ -129,8 +137,9 @@
             {{ course.title }}
             <span
               v-if="course.code"
-              class="text-gray-400 text-sm ms-1"
-            >({{ course.code }})</span>
+              class="text-gray-90 text-body-2 ms-1"
+              >({{ course.code }})</span
+            >
           </BaseAppLink>
         </li>
       </ul>

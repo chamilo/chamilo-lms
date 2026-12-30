@@ -6,9 +6,9 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller;
 
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
 use Chamilo\CoreBundle\Service\GlobalReporting\TeacherTimeQuery;
-use Mpdf\Mpdf;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -40,7 +40,7 @@ final class TeacherTimeExportController
         }
         $lines = [[$report->title], [$report->subtitle], $report->headers, ...$report->rows];
         if ('pdf' === $format) {
-            $pdf = new Mpdf(['format' => 'A4-L', 'mode' => 'utf-8', 'tempDir' => sys_get_temp_dir()]);
+            $pdf = new SafeMpdf(['format' => 'A4-L', 'mode' => 'utf-8', 'tempDir' => sys_get_temp_dir()]);
             $escape = static fn ($cell): string => htmlspecialchars((string) $cell, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             $pdf->WriteHTML('<h2>'.$escape($report->title).'</h2><p>'.$escape($report->subtitle).'</p>');
             foreach (array_chunk($report->rows ?: [[]], 100) as $chunk) {

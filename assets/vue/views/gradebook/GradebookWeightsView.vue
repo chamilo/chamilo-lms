@@ -1,5 +1,30 @@
 <template>
   <section class="space-y-6">
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t('Weight in Report')"
+    >
+      <BaseButton
+        :label="t('Back')"
+        :route="backRoute"
+        icon="back"
+        only-icon
+        size="normal"
+        type="tertiary-alternative-text"
+      />
+      <BaseButton
+        v-if="data?.canManage"
+        :disabled="isSaving || data.locked || data.category?.hasGradeModel || rows.length === 0"
+        :is-loading="isSaving"
+        :label="t('Distribution')"
+        icon="refresh"
+        only-icon
+        size="normal"
+        type="secondary-text"
+        @click="autoDistribute"
+      />
+    </SectionHeader>
+
     <div
       v-if="isLoading"
       class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
@@ -9,70 +34,22 @@
     </div>
 
     <template v-else-if="data">
-      <div class="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
-        <BaseButton
-          :label="t('Back')"
-          :route="backRoute"
-          icon="back"
-          only-icon
-          size="normal"
-          type="primary-text"
-        />
-        <BaseButton
-          v-if="data.canManage"
-          :disabled="isSaving || data.locked || data.category?.hasGradeModel || rows.length === 0"
-          :is-loading="isSaving"
-          :label="t('Distribution')"
-          icon="refresh"
-          only-icon
-          size="normal"
-          type="secondary-text"
-          @click="autoDistribute"
-        />
-        <BaseButton
-          v-if="data.canManage"
-          :disabled="isSaving || data.locked || data.category?.hasGradeModel"
-          :is-loading="isSaving"
-          :label="t('Save')"
-          icon="save"
-          only-icon
-          size="normal"
-          type="success"
-          @click="saveWeights"
-        />
-      </div>
+      <p
+        v-if="categorySubtitle"
+        class="text-sm text-gray-90"
+      >
+        {{ categorySubtitle }}
+      </p>
 
-      <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-        <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-          <div>
-            <div class="flex items-center gap-2">
-              <BaseIcon
-                icon="settings"
-                size="normal"
-              />
-              <h1 class="text-xl font-semibold text-gray-90">
-                {{ t("Weight in Report") }}
-              </h1>
-            </div>
-            <p
-              v-if="categorySubtitle"
-              class="mt-2 text-sm text-gray-90"
-            >
-              {{ categorySubtitle }}
-            </p>
-          </div>
-
-          <div class="flex flex-wrap gap-2 text-xs">
-            <BaseTag
-              :label="`${t('Total')}: ${formatNumber(data.expectedTotal)}`"
-              type="neutral"
-            />
-            <BaseTag
-              :label="`${t('Current')}: ${formatNumber(currentTotal)}`"
-              :type="weightTotalType"
-            />
-          </div>
-        </div>
+      <div class="flex flex-wrap gap-2">
+        <BaseTag
+          :label="`${t('Total')}: ${formatNumber(data.expectedTotal)}`"
+          type="neutral"
+        />
+        <BaseTag
+          :label="`${t('Current')}: ${formatNumber(currentTotal)}`"
+          :type="weightTotalType"
+        />
       </div>
 
       <BaseMessage
@@ -112,6 +89,20 @@
           </template>
         </Column>
       </BaseTable>
+
+      <div
+        v-if="data.canManage"
+        class="flex justify-end"
+      >
+        <BaseButton
+          :disabled="isSaving || data.locked || data.category?.hasGradeModel"
+          :is-loading="isSaving"
+          :label="t('Save')"
+          icon="save"
+          type="success"
+          @click="saveWeights"
+        />
+      </div>
     </template>
   </section>
 </template>
@@ -122,11 +113,11 @@ import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()

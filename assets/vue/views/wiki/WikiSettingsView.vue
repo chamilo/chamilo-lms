@@ -1,37 +1,24 @@
 <template>
   <section class="space-y-6">
-    <BaseToolbar class="border-b border-gray-25 bg-white">
-      <template #start>
-        <div class="flex items-center gap-2">
-          <BaseButton
-            icon="home"
-            :label="t('Home')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getWikiRoute()"
-          />
-        </div>
-      </template>
-    </BaseToolbar>
+    <SectionHeader :title="t('Wiki settings')">
+      <BaseButton
+        icon="home"
+        :label="t('Home')"
+        only-icon
+        type="primary-text"
+        :route="getWikiRoute()"
+      />
+    </SectionHeader>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
     <section v-else-if="!loadFailed">
-      <SectionHeader
-        :show-student-view-button="false"
-        :title="t('Wiki settings')"
-        icon="settings"
-        size="3"
-      />
-
       <div class="space-y-6">
         <BaseMessage type="info">
           {{
@@ -73,15 +60,22 @@
             id="wiki-html-strict-filtering"
             v-model="form.htmlStrictFiltering"
             name="wiki_html_strict_filtering"
-            :label="t('Wiki html strict filtering')"
+            :label="t('Wiki html permissive filtering')"
             :options="yesNoOptions"
           />
+          <p class="text-sm text-gray-90 md:col-span-2">
+            {{
+              t(
+                "Less secure: wiki content from all users, including learners, is displayed with the permissive trusted-teacher HTML filtering, which can allow scripts. Enable only if every wiki editor is trusted.",
+              )
+            }}
+          </p>
         </div>
       </div>
 
       <div class="flex flex-wrap justify-end gap-3">
         <BaseButton
-          icon="back"
+          icon="close"
           :label="t('Cancel')"
           type="tertiary-alternative"
           :disabled="isSaving"
@@ -101,25 +95,24 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from "vue";
-import { useI18n } from "vue-i18n";
-import SectionHeader from "../../components/layout/SectionHeader.vue";
-import { useRoute, useRouter } from "vue-router";
-import BaseButton from "../../components/basecomponents/BaseButton.vue";
-import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
-import BaseSelect from "../../components/basecomponents/BaseSelect.vue";
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
-import wikiService from "../../services/wikiService";
-import { useNotification } from "../../composables/notification";
+import { computed, onMounted, reactive, ref } from "vue"
+import { useI18n } from "vue-i18n"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useRoute, useRouter } from "vue-router"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import wikiService from "../../services/wikiService"
+import { useNotification } from "../../composables/notification"
 
-const { t } = useI18n();
-const { showErrorNotification, showSuccessNotification } = useNotification();
-const route = useRoute();
-const router = useRouter();
+const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
+const route = useRoute()
+const router = useRouter()
 
-const isLoading = ref(false);
-const isSaving = ref(false);
-const loadFailed = ref(false);
+const isLoading = ref(false)
+const isSaving = ref(false)
+const loadFailed = ref(false)
 const form = reactive({
   enabled: "1",
   categoriesEnabled: "0",

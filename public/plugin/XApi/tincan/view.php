@@ -217,7 +217,7 @@ if (!empty($stateDocument) && is_array($stateDocument)) {
     );
 }
 
-$topCard = '<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm" '
+$topCard = '<div class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm" '
     .'style="border:1px solid #e5e7eb;border-radius:18px;background:#fff;padding:24px;">'
     .'<div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px;">'
     .'<div style="display:flex;flex-direction:column;gap:10px;">'
@@ -238,7 +238,7 @@ $topCard = '<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-s
 $pageContent .= $topCard;
 
 if (!$originIsLearnpath) {
-    $pageContent .= '<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm" '
+    $pageContent .= '<div class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm" '
         .'style="border:1px solid #e5e7eb;border-radius:18px;background:#fff;padding:24px;margin-top:24px;">'
         .Display::tag('h3', get_lang('Preview'), [
             'style' => 'margin:0 0 6px 0;font-size:22px;font-weight:700;',

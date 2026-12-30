@@ -45,6 +45,14 @@ if (!$isAdmin) {
     $fullSessionList = SessionManager::getSessionsCoachedByUser($currentUserId);
 }
 
+// Only the sessions the user follows can be selected.
+if (!$isAdmin
+    && !empty($sessionId)
+    && !in_array($sessionId, array_map('intval', array_column($fullSessionList, 'id')), true)
+) {
+    api_not_allowed(true);
+}
+
 if (!empty($sessionId)) {
     $sessionUserList = SessionManager::get_users_by_session($sessionId);
     $userList = array_map('intval', array_column($sessionUserList, 'user_id'));
@@ -118,7 +126,7 @@ if ($totalItems > 1 && $pagesCount > 1) {
         }
 
         $pagination .= '<li>';
-        $pagination .= '<a class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg border border-gray-25 bg-white px-3 text-sm font-semibold text-primary shadow-sm hover:bg-primary/10" href="'.$pageUrl.'">'.$newPage.'</a>';
+        $pagination .= '<a class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg border border-gray-25 bg-white px-3 text-sm font-semibold text-primary shadow-sm hover:bg-support-1" href="'.$pageUrl.'">'.$newPage.'</a>';
         $pagination .= '</li>';
     }
 

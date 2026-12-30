@@ -15,7 +15,6 @@ use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
-use ExtraField;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -62,7 +61,7 @@ final readonly class CourseEditExtraFieldFormService
             $multipleRows = false;
             $rows = [];
             $isFile = self::isFile($type);
-            if (ExtraField::FIELD_TYPE_TAG === $type) {
+            if (CourseField::FIELD_TYPE_TAG === $type) {
                 $stored = [];
                 foreach ($relations[$id] ?? [] as $relation) {
                     $tag = $relation->getTag();
@@ -86,7 +85,7 @@ final readonly class CourseEditExtraFieldFormService
             $reason = null;
             if ($multipleRows) {
                 $reason = 'duplicate_rows';
-            } elseif (ExtraField::FIELD_TYPE_CHECKBOX === $type && [] !== $field['options']) {
+            } elseif (CourseField::FIELD_TYPE_CHECKBOX === $type && [] !== $field['options']) {
                 $reason = 'checkbox_options';
             }
             if ($isFile) {
@@ -101,15 +100,15 @@ final readonly class CourseEditExtraFieldFormService
                 // Compare stable database identifiers, not a generated asset URL or the legacy "1" marker.
                 $field['fileRevision'] = $this->fileRevision($rows);
             }
-            if (ExtraField::FIELD_TYPE_SELECT_MULTIPLE === $type && [] === $field['options']) {
+            if (CourseField::FIELD_TYPE_SELECT_MULTIPLE === $type && [] === $field['options']) {
                 $reason ??= 'missing_options';
             }
-            if (\in_array($type, [ExtraField::FIELD_TYPE_RADIO, ExtraField::FIELD_TYPE_SELECT, ExtraField::FIELD_TYPE_TIMEZONE], true)
+            if (\in_array($type, [CourseField::FIELD_TYPE_RADIO, CourseField::FIELD_TYPE_SELECT, CourseField::FIELD_TYPE_TIMEZONE], true)
                 && '' !== $field['initialValue'] && !\in_array($field['initialValue'], array_map('strval', array_column($field['options'], 'value')), true)
             ) {
                 $reason ??= 'unknown_option';
             }
-            if (ExtraField::FIELD_TYPE_SELECT_MULTIPLE === $type && [] !== array_diff($field['initialValue'], array_column($field['options'], 'value'))) {
+            if (CourseField::FIELD_TYPE_SELECT_MULTIPLE === $type && [] !== array_diff($field['initialValue'], array_column($field['options'], 'value'))) {
                 $reason ??= 'unknown_option';
             }
             $field['readOnly'] = null !== $reason;
@@ -145,10 +144,10 @@ final readonly class CourseEditExtraFieldFormService
         $uploads = $request->files->all();
         foreach ($variables as $variable) {
             $field = $definitions[$variable] ?? null;
-            if (!\is_array($field) || $field['readOnly'] || ExtraField::FIELD_TYPE_DIVIDER === $field['valueType']) {
+            if (!\is_array($field) || $field['readOnly'] || CourseField::FIELD_TYPE_DIVIDER === $field['valueType']) {
                 throw new InvalidArgumentException('Invalid format');
             }
-            if ($field['valueType'] < ExtraField::FIELD_TYPE_TEXT || $field['valueType'] > ExtraField::FIELD_TYPE_DURATION) {
+            if ($field['valueType'] < CourseField::FIELD_TYPE_TEXT || $field['valueType'] > CourseField::FIELD_TYPE_DURATION) {
                 throw new InvalidArgumentException('Invalid format');
             }
             $revision = $field['fileRevision'] ?? $field['initialValue'];
@@ -179,7 +178,7 @@ final readonly class CourseEditExtraFieldFormService
             } else {
                 $keys[] = $key;
             }
-            if (\in_array($field['valueType'], [ExtraField::FIELD_TYPE_GEOLOCALIZATION, ExtraField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES], true)) {
+            if (\in_array($field['valueType'], [CourseField::FIELD_TYPE_GEOLOCALIZATION, CourseField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES], true)) {
                 $keys[] = 'extra_'.$variable.'_coordinates';
             }
         }
@@ -224,7 +223,7 @@ final readonly class CourseEditExtraFieldFormService
                 if (!$file instanceof UploadedFile || !$this->safeFileContent($file)) {
                     throw new InvalidArgumentException('Invalid format');
                 }
-            } elseif (ExtraField::FIELD_TYPE_TAG === $type) {
+            } elseif (CourseField::FIELD_TYPE_TAG === $type) {
                 self::validateTags($params[$key]);
             } else {
                 self::storageValue($type, $key, $params);
@@ -322,7 +321,7 @@ final readonly class CourseEditExtraFieldFormService
             $key = 'extra_'.$variable;
             $type = $field['valueType'];
             $entity = $entities[$id];
-            if (ExtraField::FIELD_TYPE_TAG === $type) {
+            if (CourseField::FIELD_TYPE_TAG === $type) {
                 $this->syncTags($entity, $courseId, $relations[$id] ?? [], $params[$key] ?? []);
 
                 continue;
@@ -330,7 +329,7 @@ final readonly class CourseEditExtraFieldFormService
 
             $row = $values[$id][0] ?? null;
             if (\in_array($variable, $removeFiles, true)
-                || (!isset($params[$key]) && \in_array($type, [ExtraField::FIELD_TYPE_DATE, ExtraField::FIELD_TYPE_DATETIME], true))
+                || (!isset($params[$key]) && \in_array($type, [CourseField::FIELD_TYPE_DATE, CourseField::FIELD_TYPE_DATETIME], true))
             ) {
                 if (null !== $row) {
                     $this->em->remove($row);
@@ -367,10 +366,10 @@ final readonly class CourseEditExtraFieldFormService
     private static function storageValue(int $type, string $key, array $params): string
     {
         $value = $params[$key] ?? '';
-        if (ExtraField::FIELD_TYPE_CHECKBOX === $type) {
+        if (CourseField::FIELD_TYPE_CHECKBOX === $type) {
             return isset($value[$key]) ? '1' : '0';
         }
-        if (\in_array($type, [ExtraField::FIELD_TYPE_GEOLOCALIZATION, ExtraField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES], true)) {
+        if (\in_array($type, [CourseField::FIELD_TYPE_GEOLOCALIZATION, CourseField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES], true)) {
             if (str_contains($value, '::') || \strlen($params[$key.'_coordinates'] ?? '') > 255) {
                 throw new InvalidArgumentException('Invalid format');
             }
@@ -380,7 +379,7 @@ final readonly class CourseEditExtraFieldFormService
         if (!\is_array($value)) {
             return (string) $value;
         }
-        if (ExtraField::FIELD_TYPE_SELECT_MULTIPLE === $type) {
+        if (CourseField::FIELD_TYPE_SELECT_MULTIPLE === $type) {
             foreach ($value as $entry) {
                 if (str_contains($entry, ';')) {
                     throw new InvalidArgumentException('Invalid format');
@@ -394,7 +393,7 @@ final readonly class CourseEditExtraFieldFormService
             return $result;
         }
         $parts = [$value[$key] ?? '', $value[$key.'_second'] ?? ''];
-        if (ExtraField::FIELD_TYPE_TRIPLE_SELECT === $type) {
+        if (CourseField::FIELD_TYPE_TRIPLE_SELECT === $type) {
             $parts[] = $value[$key.'_third'] ?? '';
 
             return implode(';', $parts);
@@ -461,7 +460,7 @@ final readonly class CourseEditExtraFieldFormService
 
     private static function isFile(int $type): bool
     {
-        return \in_array($type, [ExtraField::FIELD_TYPE_FILE, ExtraField::FIELD_TYPE_FILE_IMAGE], true);
+        return \in_array($type, [CourseField::FIELD_TYPE_FILE, CourseField::FIELD_TYPE_FILE_IMAGE], true);
     }
 
     /**

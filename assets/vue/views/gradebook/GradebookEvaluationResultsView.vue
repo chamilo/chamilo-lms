@@ -1,33 +1,17 @@
 <template>
   <section class="space-y-6">
-    <div
-      v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
-      role="status"
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="data?.evaluation?.title || t('Assessment')"
     >
-      {{ t("Loading...") }}
-    </div>
-
-    <template v-else-if="data">
-      <div class="flex flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
+      <template v-if="data">
         <BaseButton
           :label="t('Back')"
           :route="backRoute"
           icon="back"
           only-icon
           size="normal"
-          type="primary-text"
-        />
-        <BaseButton
-          v-if="data.canManage"
-          :disabled="isSaving"
-          :is-loading="isSaving"
-          :label="t('Save')"
-          icon="save"
-          only-icon
-          size="normal"
-          type="success"
-          @click="saveAllScores"
+          type="tertiary-alternative-text"
         />
         <BaseButton
           v-if="data.canManage && hasStoredResults"
@@ -46,7 +30,7 @@
           icon="import"
           only-icon
           size="normal"
-          type="success"
+          type="success-text"
           @click="openImportDialog"
         />
         <BaseButton
@@ -93,50 +77,45 @@
           size="normal"
           type="primary-text"
         />
-      </div>
+      </template>
+    </SectionHeader>
 
-      <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-        <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <BaseIcon
-                icon="gradebook"
-                size="normal"
-              />
-              <h1 class="break-words text-xl font-semibold text-gray-90">
-                {{ data.evaluation?.title || t("Assessment") }}
-              </h1>
-            </div>
-            <p
-              v-if="data.evaluation?.description"
-              class="mt-2 whitespace-pre-line text-sm text-gray-90"
-            >
-              {{ data.evaluation.description }}
-            </p>
-          </div>
+    <div
+      v-if="isLoading"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
+      role="status"
+    >
+      {{ t("Loading...") }}
+    </div>
 
-          <div class="flex flex-wrap gap-2 text-xs">
-            <BaseTag
-              :label="`${t('Maximum score')}: ${formatNumber(data.evaluation?.maxScore)}`"
-              type="neutral"
-            />
-            <BaseTag
-              v-if="data.settings?.allowStats"
-              :label="`${t('Average')}: ${formatNumber(data.evaluation?.averageScore)}`"
-              type="neutral"
-            />
-            <BaseTag
-              v-if="data.settings?.allowStats"
-              :label="`${t('Best score')}: ${formatNumber(data.evaluation?.bestScore)}`"
-              type="neutral"
-            />
-            <BaseTag
-              v-if="data.evaluation?.locked"
-              :label="t('Locked')"
-              type="danger"
-            />
-          </div>
-        </div>
+    <template v-else-if="data">
+      <p
+        v-if="data.evaluation?.description"
+        class="whitespace-pre-line text-sm text-gray-90"
+      >
+        {{ data.evaluation.description }}
+      </p>
+
+      <div class="flex flex-wrap gap-2">
+        <BaseTag
+          :label="`${t('Maximum score')}: ${formatNumber(data.evaluation?.maxScore)}`"
+          type="neutral"
+        />
+        <BaseTag
+          v-if="data.settings?.allowStats"
+          :label="`${t('Average')}: ${formatNumber(data.evaluation?.averageScore)}`"
+          type="neutral"
+        />
+        <BaseTag
+          v-if="data.settings?.allowStats"
+          :label="`${t('Best score')}: ${formatNumber(data.evaluation?.bestScore)}`"
+          type="neutral"
+        />
+        <BaseTag
+          v-if="data.evaluation?.locked"
+          :label="t('Locked')"
+          type="danger"
+        />
       </div>
 
       <BaseTable
@@ -396,12 +375,12 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import gradebookService from "../../services/gradebookService"
 

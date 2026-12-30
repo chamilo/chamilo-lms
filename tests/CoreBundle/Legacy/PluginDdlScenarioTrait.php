@@ -27,6 +27,7 @@ trait PluginDdlScenarioTrait
      */
     protected static function runDdlScenario(string $scenario, string $argument = ''): array
     {
+        PluginTestDatabase::skipUnlessMySql();
         $script = __DIR__.'/PluginDdlScenario.php';
         exec('APP_ENV=test '.escapeshellarg(PHP_BINARY).' -d memory_limit=2G '.escapeshellarg($script).' '.escapeshellarg($scenario).('' !== $argument ? ' '.escapeshellarg($argument) : '').' 2>&1', $out, $status);
         $output = implode("\n", $out);
@@ -40,6 +41,10 @@ trait PluginDdlScenarioTrait
 
     protected static function dropPluginDdlTables(): void
     {
+        if (!PluginTestDatabase::isMySql()) {
+            return;
+        }
+
         // DAMA 8 (PHPUnit 12) rolls the transaction of a test back when the next one starts, not when it ends: the one of
         // the last test is still open here and its metadata locks would make the child's DROP TABLE wait forever.
         PHPUnitExtension::rollBack();

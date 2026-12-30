@@ -4,7 +4,11 @@
 
     <!-- Approval / e-mail confirmation: the account is not active yet, nobody is logged in -->
     <template v-if="'created' !== outcome.status">
-      <p class="mb-4 rounded bg-blue-100 p-3 text-blue-700">{{ outcome.message }}</p>
+      <BaseMessage
+        class="mb-4"
+        type="info"
+        >{{ outcome.message }}</BaseMessage
+      >
       <BaseButton
         :label="t('Sign in')"
         icon="account-key"
@@ -62,6 +66,7 @@
 import { computed } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseMessage from "../basecomponents/BaseMessage.vue"
 
 const props = defineProps({
   outcome: {

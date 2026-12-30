@@ -433,7 +433,7 @@ import surveyService from "../../services/surveyService"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
-const { showErrorNotification, showSuccessNotification } = useNotification()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -924,7 +924,6 @@ async function submitSurvey() {
       surveyId.value,
     )
     normalizeResponse(data)
-    showSuccessNotification(t("Survey completed"))
     if (isLearningPathContext.value && window.parent !== window) {
       window.parent.postMessage({ type: "chamilo:learning-path:refresh" }, window.location.origin)
     }

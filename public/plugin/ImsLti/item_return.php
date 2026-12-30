@@ -10,13 +10,17 @@ require_once __DIR__.'/OAuth1.php';
 api_protect_course_script(false);
 api_block_anonymous_users(false);
 
+$plugin = ImsLtiPlugin::create();
+
+if (!$plugin->isEnabled()) {
+    api_not_allowed(true);
+}
+
 if (empty($_POST['content_items']) || empty($_POST['data'])) {
     api_not_allowed(false);
 }
 
 $toolId = str_replace('tool:', '', $_POST['data']);
-
-$plugin = ImsLtiPlugin::create();
 $em = Database::getManager();
 /** @var Course $course */
 $course = $em->find('Chamilo\CoreBundle\Entity\Course', api_get_course_int_id());
@@ -24,6 +28,10 @@ $course = $em->find('Chamilo\CoreBundle\Entity\Course', api_get_course_int_id())
 $ltiTool = $em->find(ExternalTool::class, $toolId);
 
 if (!$ltiTool) {
+    api_not_allowed();
+}
+
+if (!api_is_allowed_to_edit() || !$course || !ImsLtiPlugin::existsToolInCourse($ltiTool->getId(), $course)) {
     api_not_allowed();
 }
 

@@ -89,11 +89,12 @@ final class CAssignmentReadSecurityTest extends AbstractApiTest
     public function testThePreviousFileLinksFollowTheSameRules(): void
     {
         $ctx = $this->bootstrapScenario('legacy_link', 1);
-        $uuid = $ctx['submission']->getResourceNode()->getUuid();
+        // This route takes the integer id: MySQL casts a uuid to its leading digits, so it may match another node
+        $nodeId = $ctx['submission']->getResourceNode()->getId();
 
         $teacherStatus = $peerStatus = [];
         foreach (['/r/assignment/assignments/', '/r/student_publication/student_publications/'] as $prefix) {
-            $path = $prefix.$uuid.'/link?cid='.$ctx['course']->getId();
+            $path = $prefix.$nodeId.'/link?cid='.$ctx['course']->getId();
 
             $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacher']));
             $client->request('GET', $path);
@@ -104,10 +105,9 @@ final class CAssignmentReadSecurityTest extends AbstractApiTest
             $peerStatus[] = $client->getResponse()->getStatusCode();
         }
 
-        $this->assertSame($teacherStatus[0], $teacherStatus[1]);
-        // The submission has no file here: found, not denied
-        $this->assertSame(404, $teacherStatus[1]);
-        $this->assertSame($peerStatus[0], $peerStatus[1]);
+        // Allowed, but a submission has no link to follow: not found, not denied
+        $this->assertSame([404, 404], $teacherStatus);
+        $this->assertSame([403, 403], $peerStatus);
     }
 
     public function testOwnerAndTeacherCanReadSubmission(): void

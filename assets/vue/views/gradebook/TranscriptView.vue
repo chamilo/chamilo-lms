@@ -41,19 +41,19 @@
         class="grid gap-4 rounded-xl border border-gray-20 bg-white p-4 text-sm shadow-sm sm:grid-cols-2 lg:grid-cols-4"
       >
         <div>
-          <dt class="text-xs font-semibold uppercase text-gray-50">{{ t("Student name") }}</dt>
+          <dt class="text-xs font-semibold uppercase text-gray-90">{{ t("Student name") }}</dt>
           <dd class="font-semibold text-gray-90">{{ transcript.student.fullName }}</dd>
         </div>
         <div>
-          <dt class="text-xs font-semibold uppercase text-gray-50">{{ t("Student number") }}</dt>
+          <dt class="text-xs font-semibold uppercase text-gray-90">{{ t("Student number") }}</dt>
           <dd class="font-semibold text-gray-90">{{ transcript.student.studentNumber || "-" }}</dd>
         </div>
         <div>
-          <dt class="text-xs font-semibold uppercase text-gray-50">{{ t("Address") }}</dt>
+          <dt class="text-xs font-semibold uppercase text-gray-90">{{ t("Address") }}</dt>
           <dd class="font-semibold text-gray-90">{{ transcript.student.address.join(", ") || "-" }}</dd>
         </div>
         <div>
-          <dt class="text-xs font-semibold uppercase text-gray-50">{{ t("Program title") }}</dt>
+          <dt class="text-xs font-semibold uppercase text-gray-90">{{ t("Program title") }}</dt>
           <dd class="font-semibold text-gray-90">{{ transcript.programTitle || "-" }}</dd>
         </div>
       </dl>
@@ -75,7 +75,7 @@
               <div class="font-semibold text-gray-90">{{ data.title }}</div>
               <div
                 v-if="data.sessionTitle"
-                class="text-xs text-gray-50"
+                class="text-xs text-gray-90"
               >
                 {{ data.sessionTitle }}
               </div>
@@ -105,25 +105,25 @@
 
       <div class="grid gap-4 md:grid-cols-3">
         <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-          <div class="text-xs font-semibold uppercase text-gray-50">{{ t("Final grade") }}</div>
+          <div class="text-xs font-semibold uppercase text-gray-90">{{ t("Final grade") }}</div>
           <div class="text-2xl font-semibold text-gray-90">
             {{ null === transcript.finalGrade ? "-" : `${transcript.finalGrade}%` }}
           </div>
         </div>
         <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-          <div class="text-xs font-semibold uppercase text-gray-50">GPA</div>
+          <div class="text-xs font-semibold uppercase text-gray-90">GPA</div>
           <div class="text-2xl font-semibold text-gray-90">
             {{ null === transcript.gpa ? "-" : formatNumber(transcript.gpa, 2, 2) }}
           </div>
           <p
             v-if="transcript.gpaNote"
-            class="mt-2 text-xs text-gray-50"
+            class="mt-2 text-xs text-gray-90"
           >
             {{ transcript.gpaNote }}
           </p>
         </div>
         <div class="rounded-xl border border-gray-20 bg-white p-4 text-sm shadow-sm">
-          <div class="mb-2 text-xs font-semibold uppercase text-gray-50">{{ t("Grading scale") }}</div>
+          <div class="mb-2 text-xs font-semibold uppercase text-gray-90">{{ t("Grading scale") }}</div>
           <ul class="space-y-1">
             <li
               v-for="grade in transcript.gradingScale"

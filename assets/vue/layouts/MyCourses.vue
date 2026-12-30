@@ -3,7 +3,7 @@
     <BaseButton
       v-if="showPendingAssignmentsLink"
       :label="t('Pending assignments')"
-      icon="assignment"
+      icon="clipboard-check"
       :route="{ name: 'AssignmentPendingList' }"
       type="primary"
     />

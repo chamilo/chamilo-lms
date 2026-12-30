@@ -221,7 +221,7 @@ echo '  <div class="rounded-lg border border-gray-30 bg-white p-4 shadow-sm">';
 echo '    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">';
 echo '      <div class="min-w-0">';
 echo '        <h1 class="text-xl font-semibold text-gray-90">'.api_htmlentities($toolName, ENT_QUOTES).'</h1>';
-echo '        <p class="mt-1 text-sm text-gray-50">'.api_htmlentities($sessionTitle.' — '.$courseTitle, ENT_QUOTES).'</p>';
+echo '        <p class="mt-1 text-sm text-gray-90">'.api_htmlentities($sessionTitle.' — '.$courseTitle, ENT_QUOTES).'</p>';
 echo '      </div>';
 echo        $toolbarActions;
 echo '    </div>';

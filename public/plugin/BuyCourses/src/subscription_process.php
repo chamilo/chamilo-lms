@@ -60,6 +60,13 @@ if ($buyingSession && !$includeSession) {
 
 $queryString = 'i='.$productId.'&t='.$productType;
 
+// Coupons are redeemed by their secret CODE only (see the "confirm_coupon" form below); the
+// resolved coupon id is then kept server-side, scoped to this exact product, rather than
+// trusted from a client-controlled "c" parameter (which would let anyone apply any coupon
+// linked to this product just by guessing its sequential database id).
+$couponSessionKey = 'buy_course_coupon_'.$productType.'_'.$productId;
+$couponId = null;
+
 if (isset($_REQUEST['c']) && '' !== trim((string) $_REQUEST['c'])) {
     $couponCode = trim((string) $_REQUEST['c']);
 
@@ -69,8 +76,24 @@ if (isset($_REQUEST['c']) && '' !== trim((string) $_REQUEST['c'])) {
         $coupon = $plugin->getCouponByCode($couponCode, BuyCoursesPlugin::PRODUCT_TYPE_SESSION, $productId);
     }
 
-    if (!empty($coupon) && !empty($coupon['code'])) {
+    if (!empty($coupon) && !empty($coupon['id'])) {
+        Session::write($couponSessionKey, (int) $coupon['id']);
         $queryString .= '&c='.urlencode((string) $coupon['code']);
+    }
+}
+
+$storedCouponId = (int) Session::read($couponSessionKey);
+
+if ($storedCouponId > 0) {
+    $coupon = $buyingCourse
+        ? $plugin->getCoupon($storedCouponId, BuyCoursesPlugin::PRODUCT_TYPE_COURSE, $productId, true)
+        : $plugin->getCoupon($storedCouponId, BuyCoursesPlugin::PRODUCT_TYPE_SESSION, $productId, true);
+
+    if (empty($coupon)) {
+        Session::erase($couponSessionKey);
+        $coupon = null;
+    } else {
+        $couponId = $storedCouponId;
     }
 }
 
@@ -126,7 +149,9 @@ if ($form->validate()) {
     $formValues = $form->getSubmitValues();
     $paymentType = isset($formValues['payment_type']) ? (int) $formValues['payment_type'] : 0;
     $selectedDuration = isset($formValues['d']) ? (int) $formValues['d'] : 0;
-    $submittedCouponId = isset($formValues['c']) ? (int) $formValues['c'] : null;
+    // The coupon id is never trusted from the submitted form: it is the one resolved
+    // server-side above, from the redeemed code kept in session.
+    $submittedCouponId = $couponId;
 
     if ($paymentType <= 0) {
         Display::addFlash(
@@ -161,11 +186,16 @@ if ($form->validate()) {
     if (false !== $saleId) {
         $_SESSION['bc_sale_id'] = $saleId;
 
-        if (null !== $submittedCouponId && $submittedCouponId > 0) {
-            $couponSaleId = $plugin->registerCouponSubscriptionSale($saleId, $submittedCouponId);
+        // The coupon actually applied (its usage slot already claimed inside
+        // registerSubscriptionSale(), in the same transaction as the sale): a submitted coupon is not
+        // necessarily the one applied, if its usage limit was reached by a concurrent sale meanwhile.
+        $appliedCouponId = $plugin->getLastAppliedCouponId();
+
+        if (null !== $appliedCouponId) {
+            $couponSaleId = $plugin->registerCouponSubscriptionSale($saleId, $appliedCouponId);
             if (false !== $couponSaleId) {
-                $plugin->updateCouponDelivered($submittedCouponId);
-                $_SESSION['bc_coupon_id'] = $submittedCouponId;
+                $_SESSION['bc_coupon_id'] = $appliedCouponId;
+                Session::erase($couponSessionKey);
             }
         }
 
@@ -202,7 +232,7 @@ if (0 === $count) {
 $form->addHtml(
     '<div class="mt-6 rounded-2xl border border-gray-20 bg-white p-4 shadow-sm">'.
     '<h3 class="mb-2 text-body-1 font-semibold text-gray-90">'.$plugin->get_lang('VATBuyerInformation').'</h3>'.
-    '<p class="mb-4 text-body-2 text-gray-60">'.$plugin->get_lang('VATBuyerInformationHelp').'</p>'.
+    '<p class="mb-4 text-body-2 text-gray-90">'.$plugin->get_lang('VATBuyerInformationHelp').'</p>'.
     '</div>'
 );
 
@@ -232,9 +262,6 @@ $form->setDefaults([
 $form->addHidden('t', $productType);
 $form->addHidden('i', $productId);
 $form->addHidden('d', (int) $subscriptionItem['duration']);
-if (null !== $coupon && isset($coupon['id'])) {
-    $form->addHidden('c', (int) $coupon['id']);
-}
 $form->addButton('submit', $plugin->get_lang('ConfirmOrder'), 'check', 'success', 'btn-lg pull-right');
 
 $formSubscription = new FormValidator('confirm_subscription');

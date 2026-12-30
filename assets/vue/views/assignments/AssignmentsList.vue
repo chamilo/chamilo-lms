@@ -1,28 +1,21 @@
 <template>
-  <SectionHeader :title="t('Assignments')" />
-
-  <BaseToolbar>
-    <template #start>
-      <BaseButton
-        v-if="isTeacherUI"
-        icon="folder-plus"
-        size="normal"
-        @click="goToNewAssignment"
-        type="tertiary-alternative"
-        :label="t('Create Assignment')"
-        :onlyIcon="true"
-      />
-      <BaseButton
-        v-if="isTeacherUI"
-        icon="account"
-        size="normal"
-        @click="openProgressDialog"
-        type="tertiary-alternative"
-        :label="t('Student progress')"
-        :onlyIcon="true"
-      />
-    </template>
-  </BaseToolbar>
+  <SectionHeader :title="t('Assignments')">
+    <BaseButton
+      v-if="isTeacherUI"
+      icon="folder-plus"
+      @click="goToNewAssignment"
+      type="success"
+      :label="t('Create Assignment')"
+    />
+    <BaseButton
+      v-if="isTeacherUI"
+      icon="account"
+      @click="openProgressDialog"
+      type="primary-text"
+      :label="t('Student progress')"
+      only-icon
+    />
+  </SectionHeader>
 
   <component
     :is="componentToShow"
@@ -33,46 +26,23 @@
   <BaseDialog
     v-model:is-visible="isDialogVisible"
     :title="t('Student progress')"
-    size="large"
+    :style="{ width: '40rem' }"
     :close-label="t('Close')"
   >
-    <div
-      v-if="loadingProgress"
-      class="text-center p-6"
+    <BaseTable
+      :is-loading="loadingProgress"
+      :text-for-empty="loadingProgress ? t('Loading...') : t('No data available')"
+      :total-items="studentProgress.length"
+      :values="studentProgress"
+      data-key="id"
     >
-      {{ t("Loading...") }}
-    </div>
-
-    <div
-      v-else-if="studentProgress.length === 0"
-      class="text-center p-6"
-    >
-      {{ t("No data available") }}
-    </div>
-
-    <div
-      v-else
-      class="overflow-x-auto p-4"
-    >
-      <table class="min-w-full text-start">
-        <thead>
-          <tr>
-            <th class="px-6 py-3 text-gray-700 font-bold">{{ t("Learners") }}</th>
-            <th class="px-6 py-3 text-gray-700 font-bold text-center">{{ t("Assignments") }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="student in studentProgress"
-            :key="student.id"
-            class="border-b last:border-b-0"
-          >
-            <td class="px-6 py-3">{{ student.firstname }} {{ student.lastname }}</td>
-            <td class="px-6 py-3 text-center">{{ student.submissions }} / {{ student.totalAssignments }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+      <Column :header="t('Learners')">
+        <template #body="{ data }">{{ data.firstname }} {{ data.lastname }}</template>
+      </Column>
+      <Column :header="t('Assignments')">
+        <template #body="{ data }">{{ data.submissions }} / {{ data.totalAssignments }}</template>
+      </Column>
+    </BaseTable>
   </BaseDialog>
 </template>
 
@@ -80,7 +50,7 @@
 import TeacherAssignmentList from "../../components/assignments/TeacherAssignmentList.vue"
 import StudentAssignmentList from "../../components/assignments/StudentAssignmentList.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
+import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useI18n } from "vue-i18n"
@@ -89,6 +59,7 @@ import { ref, computed } from "vue"
 import { useSecurityStore } from "../../store/securityStore"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { useIsAllowedToEdit } from "../../composables/userPermissions"
+import { useNotification } from "../../composables/notification"
 import assignmentService from "../../services/assignmentService"
 
 const { t } = useI18n()
@@ -96,6 +67,7 @@ const route = useRoute()
 const router = useRouter()
 const securityStore = useSecurityStore()
 const platformConfigStore = usePlatformConfig()
+const { showErrorNotification } = useNotification()
 
 const { isAllowedToEdit } = useIsAllowedToEdit({ tutor: true, coach: true, sessionCoach: true })
 
@@ -131,8 +103,8 @@ async function openProgressDialog() {
     const result = await assignmentService.getStudentProgress(route.query)
     studentProgress.value = Array.isArray(result["hydra:member"]) ? result["hydra:member"] : []
   } catch (error) {
-    console.warn("[Assignments] Failed to load student progress", error)
-    studentProgress.value = []
+    isDialogVisible.value = false
+    showErrorNotification(error)
   } finally {
     loadingProgress.value = false
   }

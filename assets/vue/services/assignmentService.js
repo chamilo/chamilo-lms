@@ -124,17 +124,12 @@ async function uploadComment(submissionId, parentResourceNodeId, formData, sendM
 }
 
 async function loadComments(submissionId) {
-  try {
-    const { items } = await baseService.getCollection(`/api/c_assignment_comments`, {
-      "publication.iid": submissionId,
-      ...buildCidParams(),
-    })
+  const { items } = await baseService.getCollection(`/api/c_assignment_comments`, {
+    "publication.iid": submissionId,
+    ...buildCidParams(),
+  })
 
-    return items || []
-  } catch (error) {
-    console.error("[Assignments] Failed to load comments", error)
-    return []
-  }
+  return items || []
 }
 
 async function deleteComment(commentIid) {

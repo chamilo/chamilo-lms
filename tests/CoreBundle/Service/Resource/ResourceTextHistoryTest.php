@@ -103,7 +103,8 @@ final class ResourceTextHistoryTest extends KernelTestCase
 
     public function testOtherChangesAndTheWorkOfLearnersAreNotKept(): void
     {
-        [, $forum] = $this->save((new CForum())->setTitle('Forum'));
+        $forum = (new CForum())->setTitle('Forum');
+        $this->save($forum);
         $forum->setLocked(1);
         $forum->setForumComment('');
         $this->em->flush();

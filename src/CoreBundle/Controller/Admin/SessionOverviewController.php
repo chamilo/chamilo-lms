@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ExtraField as ExtraFieldEntity;
 use Chamilo\CoreBundle\Entity\Room;
 use Chamilo\CoreBundle\Entity\SequenceResource;
 use Chamilo\CoreBundle\Entity\Session;
@@ -19,18 +20,32 @@ use Chamilo\CoreBundle\Entity\SkillRelCourse;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
+use Chamilo\CoreBundle\Helpers\CourseUsersUrlHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
+use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
+use Chamilo\CoreBundle\Helpers\UserExtraFieldFilterHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
+use Chamilo\CoreBundle\Repository\SessionRelCourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Admin\UserExportFile;
 use Chamilo\CoreBundle\Service\Admin\UserExportService;
-use CourseManager;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
+use Chamilo\CoreBundle\Service\Session\SessionWriter;
+use Chamilo\CoreBundle\Service\SessionSubscription\SessionSubscriptionWorkflow;
+use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestSettings;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -44,12 +59,10 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Throwable;
-use UserManager;
 
 use const DRH;
 use const JSON_THROW_ON_ERROR;
 use const PHP_SESSION_ACTIVE;
-use const SESSION_VISIBLE_READ_ONLY;
 use const SORT_NUMERIC;
 
 #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_SESSION_MANAGER")'))]
@@ -62,15 +75,30 @@ final class SessionOverviewController extends AbstractController
         private readonly SessionRepository $sessions,
         private readonly SequenceResourceRepository $sequences,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
+        private readonly NameConventionHelper $nameConventionHelper,
+        private readonly UserRepository $userRepository,
+        private readonly SessionAccessHelper $sessionAccessHelper,
+        private readonly SessionLabelHelper $sessionLabelHelper,
+        private readonly CourseUserLimitHelper $courseUserLimitHelper,
+        private readonly SessionRelCourseRelUserRepository $sessionCourseUserRepository,
+        private readonly SessionSubscriptionWriter $sessionSubscriptions,
+        private readonly SessionWriter $sessionWriter,
+        private readonly SubscriptionRequestSettings $subscriptionSettings,
+        private readonly SessionSubscriptionWorkflow $subscriptionWorkflow,
+        private readonly CourseUsersUrlHelper $courseUsersUrlHelper,
+        private readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
+        private readonly UserExtraFieldFilterHelper $userExtraFieldFilter,
     ) {}
 
     #[Route('/admin/session-overview-data/{id}', name: 'admin_session_overview_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
     public function data(int $id, Request $request): JsonResponse
     {
         [$url, $session] = $this->scope($id, $request);
-        $orderEnabled = SessionManager::orderCourseIsEnabled();
-        $theoreticalEnabled = 'true' === api_get_setting('tracking.display_theoretical_time');
-        $allowSkills = 'true' === api_get_setting('skill.allow_skill_rel_items');
+        $orderEnabled = 'true' === $this->settingsManager->getSetting('session.session_course_ordering', true);
+        $theoreticalEnabled = 'true' === $this->settingsManager->getSetting('tracking.display_theoretical_time', true);
+        $allowSkills = 'true' === $this->settingsManager->getSetting('skill.allow_skill_rel_items', true);
         $readOnly = 1 !== $session->getUrls()->count();
         $courses = [];
         $totalMinutes = 0;
@@ -82,18 +110,20 @@ final class SessionOverviewController extends AbstractController
                 continue;
             }
             $courseId = (int) $course->getId();
-            $code = $course->getCode();
             $coaches = [];
             foreach ($session->getSessionRelCourseRelUsersByStatus($course, Session::COURSE_COACH) as $subscription) {
                 if ($this->userInPortal($subscription->getUser(), $url)) {
-                    $coaches[] = UserManager::formatUserFullName($subscription->getUser(), true);
+                    $coaches[] = $this->nameConventionHelper->getCompleteName($subscription->getUser(), true);
                 }
             }
             $room = $relation->getRoom();
             $roomLabel = null === $room || $room->getBranch()?->getUrl()?->getId() !== $url->getId() ? '' : trim(($room->getBranch()?->getTitle() ? $room->getBranch()->getTitle().' — ' : '').$room->getTitle());
             $minutes = 0;
             if ($theoreticalEnabled) {
-                $value = CourseManager::get_course_extra_field_value('theoretical_time', $code);
+                $value = $this->extraFieldValuesRepository
+                    ->getValueByVariableAndItem('theoretical_time', $courseId, ExtraFieldEntity::COURSE_FIELD_TYPE)
+                    ?->getFieldValue()
+                ;
                 $minutes = is_numeric($value) ? (int) $value : 0;
                 $totalMinutes += $minutes;
             }
@@ -104,13 +134,13 @@ final class SessionOverviewController extends AbstractController
                 'position' => $relation->getPosition(),
                 'room' => $roomLabel,
                 'coaches' => $coaches,
-                'nbrUsers' => (int) SessionManager::getCountUsersInCourseSession($course, $session),
+                'nbrUsers' => $this->sessionCourseUserRepository->countUsersInUrl($id, $courseId, (int) $url->getId()),
                 'theoreticalTime' => $this->formatMinutes($minutes),
-                'homeUrl' => api_get_course_url($courseId, $id),
+                'homeUrl' => '/course/'.$courseId.'/home?sid='.$id.'&gid=0',
                 'skillsUrl' => $allowSkills ? '/admin/session-course-skills?'.$courseQuery : null,
                 'addUsersUrl' => '/admin/session-course-enroll?'.$courseQuery,
                 'usersUrl' => '/admin/session-course-users?'.$courseQuery,
-                'importUrl' => CourseManager::getCourseUsersUrl($courseId, $id, 'import'),
+                'importUrl' => $this->courseUsersUrlHelper->getUrl($course, $id, 'import'),
                 'exportUrl' => '/admin/session-course-export/'.$id.'/'.$courseId,
                 'reportingUrl' => '/resources/course-reporting/?'.http_build_query(['cid' => $courseId, 'sid' => $id, 'gid' => 0, 'returnTo' => 'admin-session-overview']),
                 'editUrl' => '/admin/session-course-edit?'.http_build_query(['id_session' => $id, 'course_id' => $courseId]),
@@ -121,7 +151,7 @@ final class SessionOverviewController extends AbstractController
         }
 
         $actor = $this->getUser();
-        $canEditUserCourses = $actor instanceof User && (api_is_platform_admin() || $session->hasUserAsSessionAdmin($actor));
+        $canEditUserCourses = $actor instanceof User && ($this->userHelper->isPlatformAdmin() || $session->hasUserAsSessionAdmin($actor));
         $users = [];
         foreach ($this->sessions->getUsersByAccessUrl($session, $url, [Session::STUDENT, Session::DRH]) as $relation) {
             $user = $relation->getUser();
@@ -132,16 +162,16 @@ final class SessionOverviewController extends AbstractController
             $users[] = [
                 'id' => (int) $relation->getId(),
                 'userId' => $userId,
-                'label' => UserManager::formatUserFullName($user, true),
+                'label' => $this->nameConventionHelper->getCompleteName($user, true),
                 'status' => $drh ? 'Human Resources Manager' : 'Learner',
-                'registeredAt' => api_get_local_time($relation->getRegisteredAt()->format('Y-m-d H:i:s')),
+                'registeredAt' => DateTimeHelper::localTimeYmdHis($relation->getRegisteredAt()->format('Y-m-d H:i:s')),
                 'profileUrl' => $this->profileUrl($user, $url, $id),
                 'reportingUrl' => '/reporting/learners/'.$userId.'?'.http_build_query(['returnTo' => 'admin-session-overview', 'returnOverviewSessionId' => $id]),
                 'coursesUrl' => !$drh && $this->canManageCourseUser($user, $url) && $canEditUserCourses && User::SOFT_DELETED !== $user->getActive()
                     ? '/admin/session-user-courses?'.http_build_query(['id_session' => $id, 'id_user' => $userId]) : null,
                 'isDrh' => $drh,
                 'drhUrl' => $drh && $user->isActive() && ($user->isHRM() || $user->isSessionAdmin() || $user->isAdmin() || $user->isSuperAdmin())
-                    && (api_is_platform_admin() || (!$user->isAdmin() && !$user->isSuperAdmin() && $this->canManageCourseUser($user, $url)))
+                    && ($this->userHelper->isPlatformAdmin() || (!$user->isAdmin() && !$user->isSuperAdmin() && $this->canManageCourseUser($user, $url)))
                     ? '/admin/session-hrm/'.$userId.'?'.http_build_query(['id_session' => $id]) : null,
                 // The legacy unsubscribe method removes all roles of a user. Never remove a tutor/admin by accident.
                 'canRemove' => !$drh && !$otherRole && !$otherCourseRole,
@@ -167,22 +197,23 @@ final class SessionOverviewController extends AbstractController
             'canManageCareers' => $this->isGranted('ROLE_ADMIN'),
             'category' => $session->getCategory()?->getTitle(),
             'duration' => $session->getDuration(),
-            'dates' => SessionManager::parseSessionDates($session, true),
-            'visibility' => SessionManager::getSessionVisibility($session),
+            'dates' => $this->sessionLabelHelper->getDates($session, true),
+            'visibility' => $this->sessionLabelHelper->getVisibility($session),
             'description' => $session->getDescription(),
             'career' => null === $career ? null : ['id' => $career->getId(), 'label' => $career->getTitle()],
             'promotion' => null === $promotion ? null : ['id' => $promotion->getId(), 'label' => $promotion->getTitle()],
-            'urls' => api_is_multiple_url_enabled() ? [$url->getUrl()] : [],
+            'urls' => $this->accessUrls->isMultiple() ? [$url->getUrl()] : [],
             'fields' => $fields,
             'requirements' => $this->relatedSessions($requirements['requirements'] ?? [], $url),
             'dependencies' => $this->relatedSessions($requirements['dependencies'] ?? [], $url),
-            'scheduledAnnouncements' => 'true' === api_get_setting('announcement.allow_scheduled_announcements'),
+            'scheduledAnnouncements' => 'true' === $this->settingsManager->getSetting('announcement.allow_scheduled_announcements', true),
             'courses' => $courses,
             'users' => $users,
             'readOnly' => $readOnly,
             'orderEnabled' => $orderEnabled,
             'theoreticalEnabled' => $theoreticalEnabled,
             'totalTheoreticalTime' => $this->formatMinutes($totalMinutes),
+            'subscriptionRequests' => $this->subscriptionProperties($session),
         ]);
     }
 
@@ -221,7 +252,7 @@ final class SessionOverviewController extends AbstractController
                 'title' => $row['title'],
                 'nbrUsers' => (int) $row['nbrUsers'],
                 'room' => (int) $row['roomPortal'] === $url->getId() && $row['roomTitle'] ? trim(($row['branchTitle'] ? $row['branchTitle'].' — ' : '').$row['roomTitle']) : '',
-                'homeUrl' => api_get_course_url($courseId, $id),
+                'homeUrl' => '/course/'.$courseId.'/home?sid='.$id.'&gid=0',
                 'usersUrl' => '/admin/session-course-users?'.http_build_query(['id_session' => $id, 'course_id' => $courseId, 'from' => 'course-list']),
             ];
         }
@@ -247,21 +278,13 @@ final class SessionOverviewController extends AbstractController
             $rooms[] = ['id' => (int) $room->getId(), 'label' => $room->getBranch()->getTitle().' — '.$room->getTitle()];
         }
         $options = [];
-        $restricted = !api_is_platform_admin() && api_is_teacher();
-        $rows = UserManager::getActiveTeacherRowsForTutorSelection((bool) api_sort_by_first_name(), (int) $url->getId());
-        // The legacy selector uses status 1, but tutor assignment also requires ROLE_TEACHER.
-        $teacherIds = [];
-        if ([] !== $rows) {
-            foreach ($this->em->getRepository(User::class)->findBy(['id' => array_column($rows, 'user_id')]) as $candidate) {
-                if ($candidate->isTeacher()) {
-                    $teacherIds[(int) $candidate->getId()] = true;
-                }
-            }
-        }
-        foreach ($rows as $row) {
-            $userId = (int) $row['user_id'];
-            if (isset($teacherIds[$userId]) && (!$restricted || $userId === api_get_user_id())) {
-                $options[$userId] = ['id' => $userId, 'label' => api_get_person_name($row['firstname'], $row['lastname']).' ('.$row['username'].')'];
+        $restricted = !$this->userHelper->isPlatformAdmin() && $this->userHelper->hasRole('ROLE_TEACHER');
+        $teachers = $this->userRepository->findActiveTeachers((int) $url->getId(), $this->nameConventionHelper->isSortedByFirstName());
+        foreach ($teachers as $teacher) {
+            $userId = (int) $teacher->getId();
+            // The legacy selector uses status 1, but tutor assignment also requires ROLE_TEACHER.
+            if ($teacher->isTeacher() && (!$restricted || $userId === $this->userHelper->getCurrentId())) {
+                $options[$userId] = ['id' => $userId, 'label' => $this->nameConventionHelper->getCompleteName($teacher).' ('.$teacher->getUsername().')'];
             }
         }
         foreach ($settings['protected'] as $user) {
@@ -275,7 +298,7 @@ final class SessionOverviewController extends AbstractController
         return $this->response([
             'sessionTitle' => $session->getTitle(),
             'courseTitle' => $relation->getCourse()->getTitle(),
-            'homeUrl' => api_get_course_url($courseId, $id),
+            'homeUrl' => '/course/'.$courseId.'/home?sid='.$id.'&gid=0',
             'rooms' => $rooms,
             'tutors' => array_values($options),
             'roomId' => $settings['foreignRoom'] ? 0 : $settings['roomId'],
@@ -337,8 +360,8 @@ final class SessionOverviewController extends AbstractController
                         }
                     }
                 }
-                $connection->transactional(static function () use ($id, $ids): void {
-                    SessionManager::removeCoursesFromSession($id, $ids);
+                $connection->transactional(function () use ($id, $ids): void {
+                    $this->sessionSubscriptions->removeCourses($id, $ids);
                 });
 
                 return $this->response(['success' => true]);
@@ -364,7 +387,8 @@ final class SessionOverviewController extends AbstractController
                         throw $this->createAccessDeniedException();
                     }
                 }
-                $success = SessionManager::unsubscribe_user_from_session($id, $target);
+                $this->sessionSubscriptions->unsubscribeUser($id, $target);
+                $success = true;
             } else {
                 $relation = $this->em->getRepository(SessionRelCourse::class)->findOneBy(['session' => $id, 'course' => $target]);
                 if (!$relation instanceof SessionRelCourse || !$this->courseInPortal($relation->getCourse(), $url)) {
@@ -376,12 +400,12 @@ final class SessionOverviewController extends AbstractController
                             return $this->response(['error' => 'A related user or course is outside the current portal.'], 409);
                         }
                     }
-                    $success = SessionManager::unsubscribe_course_from_session($id, $target);
+                    $success = $this->sessionSubscriptions->removeCourse($id, $target);
                 } else {
-                    if (!SessionManager::orderCourseIsEnabled()) {
+                    if ('true' !== $this->settingsManager->getSetting('session.session_course_ordering', true)) {
                         return $this->response(['error' => 'Invalid selection.'], 409);
                     }
-                    $success = 'move-up' === $action ? SessionManager::moveUp($id, $target) : SessionManager::moveDown($id, $target);
+                    $success = $this->sessionWriter->moveCourse($id, $target, 'move-up' === $action);
                 }
             }
             if (!$success) {
@@ -413,11 +437,43 @@ final class SessionOverviewController extends AbstractController
         return $this->response($this->userCourseSnapshot($session, $url, $user));
     }
 
+    /**
+     * Null when the platform does not use subscription requests.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function subscriptionProperties(Session $session): ?array
+    {
+        if (!$this->subscriptionSettings->isEnabled()) {
+            return null;
+        }
+
+        $induction = $session->getInductionSession();
+
+        return [
+            'mode' => $session->getSubscriptionRequestMode(),
+            'seats' => $session->getSeats(),
+            'takenSeats' => $this->subscriptionWorkflow->countTakenSeats($session),
+            'teachingHours' => $session->getTeachingHours(),
+            'cost' => $session->getCost(),
+            'requireInduction' => $this->subscriptionSettings->requiresInduction(),
+            'inductionSession' => null === $induction ? null : [
+                'id' => $induction->getId(),
+                'label' => $induction->getTitle(),
+            ],
+            'terms' => $this->subscriptionSettings->termsFor($session),
+            // Yearly limits of each learner, set for the whole platform. Zero means no limit.
+            'maxSessions' => $this->subscriptionSettings->maxSessions(),
+            'maxHours' => $this->subscriptionSettings->maxHours(),
+            'maxCost' => $this->subscriptionSettings->maxCost(),
+        ];
+    }
+
     private function sessionLearner(Session $session, AccessUrl $url, int $userId): User
     {
         $actor = $this->getUser();
         $user = $this->em->find(User::class, $userId);
-        if (!$actor instanceof User || (!api_is_platform_admin() && !$session->hasUserAsSessionAdmin($actor))
+        if (!$actor instanceof User || (!$this->userHelper->isPlatformAdmin() && !$session->hasUserAsSessionAdmin($actor))
             || !$user instanceof User || !$this->canManageCourseUser($user, $url)
             || User::SOFT_DELETED === $user->getActive()
             || !$session->hasUserInSession($user, Session::STUDENT)) {
@@ -468,7 +524,7 @@ final class SessionOverviewController extends AbstractController
 
         return [
             'sessionTitle' => $session->getTitle(),
-            'userLabel' => UserManager::formatUserFullName($user, true),
+            'userLabel' => $this->nameConventionHelper->getCompleteName($user, true),
             'courses' => $courses,
             'readOnly' => $readOnly,
             'revision' => hash('sha256', json_encode($revision, JSON_THROW_ON_ERROR)),
@@ -514,7 +570,7 @@ final class SessionOverviewController extends AbstractController
             $this->em->flush();
             // Remove only learner subscriptions, even if a non-participating legacy request assigns a tutor concurrently.
             foreach ($remove as $course) {
-                SessionManager::removeUsersFromCourseSession([(int) $user->getId()], (int) $session->getId(), (int) $course->getId(), Session::STUDENT, true);
+                $this->sessionSubscriptions->removeUsersFromCourse([(int) $user->getId()], (int) $course->getId(), (int) $session->getId(), Session::STUDENT);
             }
         });
 
@@ -529,7 +585,7 @@ final class SessionOverviewController extends AbstractController
         $base = [
             'sessionTitle' => $session->getTitle(),
             'courseTitle' => $relation->getCourse()->getTitle(),
-            'homeUrl' => api_get_course_url($courseId, $id),
+            'homeUrl' => '/course/'.$courseId.'/home?sid='.$id.'&gid=0',
             'readOnly' => 1 !== $session->getUrls()->count() || !$this->allCoursesInPortal($id, $url),
         ];
         $offset = max(0, min(500000, $request->query->getInt('offset', 0)));
@@ -563,7 +619,7 @@ final class SessionOverviewController extends AbstractController
             return $this->response($base + ['items' => $items, 'total' => $total, 'assigned' => array_values($assigned), 'revision' => $this->revision(array_keys($assigned))]);
         }
         if ('users' === $kind) {
-            $sort = $request->query->getString('sort') ?: (api_sort_by_first_name() ? 'firstname' : 'lastname');
+            $sort = $request->query->getString('sort') ?: ($this->nameConventionHelper->isSortedByFirstName() ? 'firstname' : 'lastname');
             $sort = \in_array($sort, ['firstname', 'lastname', 'username', 'status'], true) ? $sort : 'lastname';
             $qb = $this->em->createQueryBuilder()->select('COUNT(DISTINCT u.id)')->from(SessionRelCourseRelUser::class, 'r')
                 ->innerJoin('r.user', 'u')->innerJoin('u.portals', 'p')
@@ -572,7 +628,7 @@ final class SessionOverviewController extends AbstractController
                 ->setParameter('statuses', [Session::STUDENT, Session::COURSE_COACH])
             ;
             $total = (int) $qb->getQuery()->getSingleScalarResult();
-            $items = SessionManager::getCourseSessionUsersPage($id, $courseId, (int) $url->getId(), $sort, 'desc' === $request->query->getString('direction'), $limit, $offset);
+            $items = $this->sessionCourseUserRepository->getPageByUrl($id, $courseId, (int) $url->getId(), $sort, 'desc' === $request->query->getString('direction'), $limit, $offset);
             foreach ($items as &$item) {
                 $user = $this->em->find(User::class, $item['user_id']);
                 $item['id'] = $item['user_id'];
@@ -581,11 +637,11 @@ final class SessionOverviewController extends AbstractController
             }
             unset($item);
 
-            return $this->response($base + ['items' => $items, 'total' => $total, 'firstNameFirst' => (bool) api_is_western_name_order(), 'defaultSort' => api_sort_by_first_name() ? 'firstname' : 'lastname']);
+            return $this->response($base + ['items' => $items, 'total' => $total, 'firstNameFirst' => $this->nameConventionHelper->isFirstNameFirst(), 'defaultSort' => $this->nameConventionHelper->isSortedByFirstName() ? 'firstname' : 'lastname']);
         }
-        $current = SessionManager::getCourseStudentIdsOfSession($id, $courseId);
+        $current = $this->sessionCourseUserRepository->getUserIds($id, $courseId, Session::STUDENT);
         $assigned = [];
-        $official = 'true' === api_get_setting('display.order_user_list_by_official_code');
+        $official = 'true' === $this->settingsManager->getSetting('display.order_user_list_by_official_code', true);
         foreach ($current as $userId) {
             $user = $this->em->find(User::class, $userId);
             if (!$user instanceof User || !$this->userInPortal($user, $url)) {
@@ -593,14 +649,14 @@ final class SessionOverviewController extends AbstractController
             }
             $assigned[] = ['id' => $userId, 'label' => $this->pickerLabel($user, $official), 'protected' => !$this->canManageCourseUser($user, $url)];
         }
-        $limited = SessionManager::isCourseUserSubscriptionLimitedToSessionUsers();
+        $limited = 'true' === $this->settingsManager->getSetting('session.session_course_users_subscription_limited_to_session_users', true);
         $qb = $this->em->createQueryBuilder()->from(User::class, 'u')
             ->innerJoin('u.portals', 'p')->where('p.url = :portal AND u.status NOT IN (:excludedStatuses) AND u.active <> :deleted')
             ->setParameter('portal', $url->getId())->setParameter('excludedStatuses', [User::ANONYMOUS, User::ROLE_FALLBACK, DRH])
             ->setParameter('deleted', User::SOFT_DELETED)
         ;
         if ($this->restrictCourseUsers()) {
-            $qb->andWhere('u.creatorId = :creator')->setParameter('creator', api_get_user_id());
+            $qb->andWhere('u.creatorId = :creator')->setParameter('creator', $this->userHelper->getCurrentId());
         }
         if ($limited) {
             $qb->andWhere('EXISTS (SELECT sr.id FROM '.SessionRelUser::class.' sr WHERE sr.user = u AND sr.session = :session AND sr.relationType = :student)')
@@ -623,7 +679,7 @@ final class SessionOverviewController extends AbstractController
         if ($request->query->getBoolean('withoutSession')) {
             $qb->andWhere('NOT EXISTS (SELECT ns.id FROM '.SessionRelUser::class.' ns WHERE ns.user = u)');
         }
-        $filtered = UserManager::getPickerExtraFieldUserIds($request->query->all());
+        $filtered = $this->userExtraFieldFilter->getUserIds($request->query->all());
         if (null !== $filtered) {
             $qb->andWhere('u.id IN (:filtered)')->setParameter('filtered', $filtered ?: [0]);
         }
@@ -637,7 +693,7 @@ final class SessionOverviewController extends AbstractController
             $items[] = ['id' => (int) $user->getId(), 'label' => $this->pickerLabel($user, $official)];
         }
 
-        return $this->response($base + ['items' => $items, 'total' => $total, 'assigned' => $assigned, 'revision' => $this->revision($current), 'limited' => $limited, 'filters' => $this->courseUserFilters()]);
+        return $this->response($base + ['items' => $items, 'total' => $total, 'assigned' => $assigned, 'revision' => $this->revision($current), 'limited' => $limited, 'filters' => $this->courseUserFilters((int) $url->getId())]);
     }
 
     #[Route('/admin/session-course-export/{id}/{courseId}', name: 'admin_session_course_export', requirements: ['id' => '\d+', 'courseId' => '\d+'], methods: ['GET'], priority: 10)]
@@ -697,13 +753,13 @@ final class SessionOverviewController extends AbstractController
 
     private function restrictCourseUsers(): bool
     {
-        return !api_is_platform_admin() && api_is_session_admin()
-            && 'true' === api_get_setting('session.prevent_session_admins_to_manage_all_users');
+        return !$this->userHelper->isPlatformAdmin() && $this->userHelper->hasRole('ROLE_SESSION_MANAGER')
+            && 'true' === $this->settingsManager->getSetting('session.prevent_session_admins_to_manage_all_users', true);
     }
 
     private function canManageCourseUser(User $user, AccessUrl $url): bool
     {
-        return $this->userInPortal($user, $url) && (!$this->restrictCourseUsers() || $user->getCreatorId() === api_get_user_id());
+        return $this->userInPortal($user, $url) && (!$this->restrictCourseUsers() || $user->getCreatorId() === $this->userHelper->getCurrentId());
     }
 
     private function pickerLabel(User $user, bool $official): string
@@ -711,27 +767,19 @@ final class SessionOverviewController extends AbstractController
         return ($official ? ($user->getOfficialCode() ?: '?').' - ' : '').$user->getLastname().' '.$user->getFirstname().' ('.$user->getUsername().')';
     }
 
-    private function courseUserFilters(): array
+    /**
+     * @return list<array{name: string, label: string, options: list<array{value: string, label: string}>}>
+     */
+    private function courseUserFilters(int $accessUrlId): array
     {
-        $filters = [];
-        foreach (UserManager::get_extra_fields() ?: [] as $field) {
-            if (1 != $field[8] || !\in_array((int) $field[2], [ExtraField::FIELD_TYPE_SELECT, ExtraField::FIELD_TYPE_TAG], true)) {
-                continue;
-            }
-            $options = [];
-            if (ExtraField::FIELD_TYPE_TAG === (int) $field[2]) {
-                foreach (UserManager::get_extra_user_data_for_tags($field[1])['options'] ?? [] as $option) {
-                    $options[] = ['value' => (string) $option['tag'], 'label' => (string) $option['tag']];
-                }
-            } else {
-                foreach ($field[9] as $option) {
-                    $options[] = ['value' => (string) $option[1], 'label' => (string) $option[2]];
-                }
-            }
-            $filters[] = ['name' => 'field_'.$field[1], 'label' => $field[3], 'options' => $options];
-        }
-
-        return $filters;
+        return array_map(
+            fn (array $field): array => [
+                'name' => 'field_'.$field['variable'],
+                'label' => $field['label'],
+                'options' => $this->userExtraFieldFilter->getOptions($field, $accessUrlId),
+            ],
+            $this->userExtraFieldFilter->getFields()
+        );
     }
 
     private function revision(array $ids): string
@@ -744,7 +792,7 @@ final class SessionOverviewController extends AbstractController
 
     private function assertSkillsEnabled(): void
     {
-        if ('true' !== api_get_setting('skill.allow_skill_rel_items')) {
+        if ('true' !== $this->settingsManager->getSetting('skill.allow_skill_rel_items', true)) {
             throw $this->createAccessDeniedException();
         }
     }
@@ -790,23 +838,23 @@ final class SessionOverviewController extends AbstractController
         }
         if ('course-student-remove' === $action) {
             $userId = $payload['userId'] ?? null;
-            if (!\is_int($userId) || $userId <= 0 || !api_is_platform_admin()) {
+            if (!\is_int($userId) || $userId <= 0 || !$this->userHelper->isPlatformAdmin()) {
                 throw $this->createAccessDeniedException();
             }
             $user = $this->em->find(User::class, $userId);
             $actor = $this->getUser();
-            if (!$user instanceof User || !$this->canManageCourseUser($user, $url)
+            if (!$user instanceof User || !$actor instanceof User || !$this->canManageCourseUser($user, $url)
                 || \in_array($user->getStatus(), [User::ANONYMOUS, User::ROLE_FALLBACK], true)
                 || User::SOFT_DELETED === $user->getActive()
-                || !api_global_admin_can_edit_admin($userId)
-                || (api_is_student_boss() && !UserManager::userIsBossOfStudent(api_get_user_id(), $userId))
+                || !Container::getAccessUrlScopeHelper()->canManageAccount($actor, $user)
+                || ($this->userHelper->hasRole('ROLE_STUDENT_BOSS') && !$this->userRepository->isUserBossOfStudent($userId, $this->userHelper->getCurrentId()))
                 || (1 !== $user->getPortals()->count() && !($actor instanceof User && $actor->isSuperAdmin() && Container::getAccessUrlScopeHelper()->isUnrestricted($actor)))
-                || !\in_array(Session::STUDENT, SessionManager::getUserStatusesInCourseSession($id, $courseId, $userId), true)
+                || !\in_array(Session::STUDENT, $this->sessionCourseUserRepository->getUserStatuses($id, $courseId, $userId), true)
             ) {
                 throw $this->createAccessDeniedException();
             }
-            $this->em->getConnection()->transactional(static function () use ($id, $courseId, $userId): void {
-                SessionManager::removeUsersFromCourseSession([$userId], $id, $courseId, Session::STUDENT, true);
+            $this->em->getConnection()->transactional(function () use ($id, $courseId, $userId): void {
+                $this->sessionSubscriptions->removeUsersFromCourse([$userId], $courseId, $id, Session::STUDENT);
             });
 
             return $this->response(['success' => true]);
@@ -816,7 +864,7 @@ final class SessionOverviewController extends AbstractController
             $statuses = [];
             foreach ($ids as $userId) {
                 $user = $this->em->find(User::class, $userId);
-                $roles = SessionManager::getUserStatusesInCourseSession($id, $courseId, $userId);
+                $roles = $this->sessionCourseUserRepository->getUserStatuses($id, $courseId, $userId);
                 if (!$user instanceof User || !$this->canManageCourseUser($user, $url) || [] === $roles
                     || array_diff($roles, [Session::STUDENT, Session::COURSE_COACH])
                     || (\in_array(Session::COURSE_COACH, $roles, true) && !$user->isTeacher())) {
@@ -824,20 +872,20 @@ final class SessionOverviewController extends AbstractController
                 }
                 $statuses[$userId] = $roles;
             }
-            $this->em->getConnection()->transactional(static function () use ($statuses, $id, $courseId): void {
+            $this->em->getConnection()->transactional(function () use ($statuses, $id, $courseId): void {
                 foreach ($statuses as $userId => $roles) {
-                    if (\in_array(Session::COURSE_COACH, $roles, true) && !SessionManager::set_coach_to_course_session($userId, $id, $courseId, true)) {
+                    if (\in_array(Session::COURSE_COACH, $roles, true) && !$this->sessionSubscriptions->removeCourseCoach($userId, $courseId, $id)) {
                         throw new RuntimeException('Unable to remove the course tutor.');
                     }
                     if (\in_array(Session::STUDENT, $roles, true)) {
-                        SessionManager::removeUsersFromCourseSession([$userId], $id, $courseId, Session::STUDENT, true);
+                        $this->sessionSubscriptions->removeUsersFromCourse([$userId], $courseId, $id, Session::STUDENT);
                     }
                 }
             });
 
             return $this->response(['success' => true]);
         }
-        $current = SessionManager::getCourseStudentIdsOfSession($id, $courseId);
+        $current = $this->sessionCourseUserRepository->getUserIds($id, $courseId, Session::STUDENT);
         if (($payload['revision'] ?? null) !== $this->revision($current)) {
             return $this->response(['error' => 'The selection has changed. Reload before saving.'], 409);
         }
@@ -846,8 +894,8 @@ final class SessionOverviewController extends AbstractController
         if (array_intersect($added, $removed) || array_diff($removed, $current) || array_intersect($added, $current)) {
             throw new BadRequestHttpException('Invalid selection.');
         }
-        $limited = SessionManager::isCourseUserSubscriptionLimitedToSessionUsers();
-        $sessionStudents = SessionManager::getSessionStudentUserIds($id);
+        $limited = 'true' === $this->settingsManager->getSetting('session.session_course_users_subscription_limited_to_session_users', true);
+        $sessionStudents = array_fill_keys($this->sessions->getStudentIds($id), true);
         foreach (array_merge($added, $removed) as $userId) {
             $user = $this->em->find(User::class, $userId);
             if (!$user instanceof User || !$this->canManageCourseUser($user, $url)) {
@@ -858,30 +906,29 @@ final class SessionOverviewController extends AbstractController
                 throw $this->createAccessDeniedException();
             }
         }
-        if ([] !== $added && !api_is_platform_admin() && CourseManager::wouldOperationExceedUsersPerCourseLimit($courseId, $added)) {
-            return $this->response(['error' => CourseManager::getUsersPerCourseLimitCancelMessage($courseId)], 409);
+        if ([] !== $added && !$this->userHelper->isPlatformAdmin() && $this->courseUserLimitHelper->wouldExceed($courseId, $added)) {
+            return $this->response(['error' => $this->courseUserLimitHelper->getExceededMessage($courseId)], 409);
         }
-        $courseCode = $course->getCode();
-        // Do not use removeUsersNotInList=true with a delta: it would remove unrelated students.
+        // Do not replace the students with a delta: it would remove unrelated students.
         // Only new session students need the legacy session registration/notification process.
-        $this->em->getConnection()->transactional(function () use ($added, $removed, $sessionStudents, $limited, $id, $courseId, $courseCode): void {
+        $this->em->getConnection()->transactional(function () use ($added, $removed, $sessionStudents, $limited, $id, $courseId): void {
             if ([] !== $added) {
                 $newSessionStudents = array_values(array_diff($added, array_keys($sessionStudents)));
-                if (!$limited && [] !== $newSessionStudents && !SessionManager::subscribeUsersToSession($id, $newSessionStudents, null, false, false)) {
+                if (!$limited && [] !== $newSessionStudents && !$this->sessionSubscriptions->subscribeStudents($id, $newSessionStudents, inAllCourses: false)) {
                     throw new RuntimeException('Session subscription failed.');
                 }
                 // The legacy session registration writes through DBAL. Reload the identity map before ORM enrollment.
                 if (!$limited && [] !== $newSessionStudents) {
                     $this->em->clear();
                 }
-                if (!SessionManager::subscribe_users_to_session_course($added, $id, $courseCode, SESSION_VISIBLE_READ_ONLY, false)) {
+                if (null !== $this->sessionSubscriptions->subscribeStudentsToCourse($added, $courseId, $id)) {
                     throw new RuntimeException('Course subscription failed.');
                 }
             }
             if ([] !== $removed) {
-                SessionManager::removeUsersFromCourseSession($removed, $id, $courseId, Session::STUDENT, true);
+                $this->sessionSubscriptions->removeUsersFromCourse($removed, $courseId, $id, Session::STUDENT);
             }
-            $actual = SessionManager::getCourseStudentIdsOfSession($id, $courseId);
+            $actual = $this->sessionCourseUserRepository->getUserIds($id, $courseId, Session::STUDENT);
             if (array_diff($added, $actual) || array_intersect($removed, $actual)) {
                 throw new RuntimeException('The requested course subscriptions were not saved.');
             }
@@ -917,11 +964,11 @@ final class SessionOverviewController extends AbstractController
         $roomId = (int) ($room?->getId() ?? 0);
         $foreignRoom = null !== $room && $room->getBranch()?->getUrl()?->getId() !== $url->getId();
         $foreign = $foreignRoom;
-        $ids = array_map('intval', SessionManager::getCoachesByCourseSession($relation->getSession()->getId(), $relation->getCourse()->getId()));
+        $ids = $this->sessionCourseUserRepository->getUserIds((int) $relation->getSession()->getId(), (int) $relation->getCourse()->getId(), Session::COURSE_COACH);
         sort($ids, SORT_NUMERIC);
         $editable = [];
         $protected = [];
-        $restricted = !api_is_platform_admin() && api_is_teacher();
+        $restricted = !$this->userHelper->isPlatformAdmin() && $this->userHelper->hasRole('ROLE_TEACHER');
         foreach ($ids as $userId) {
             $user = $this->em->find(User::class, $userId);
             if (!$user instanceof User || !$this->userInPortal($user, $url)) {
@@ -929,8 +976,8 @@ final class SessionOverviewController extends AbstractController
 
                 continue;
             }
-            $entry = ['id' => $userId, 'label' => UserManager::formatUserFullName($user, true)];
-            if (!$user->isTeacher() || ($restricted && $userId !== api_get_user_id())) {
+            $entry = ['id' => $userId, 'label' => $this->nameConventionHelper->getCompleteName($user, true)];
+            if (!$user->isTeacher() || ($restricted && $userId !== $this->userHelper->getCurrentId())) {
                 $protected[] = $entry;
             } else {
                 $editable[] = $entry;
@@ -987,11 +1034,11 @@ final class SessionOverviewController extends AbstractController
         $ids = array_values(array_diff($ids, $protected));
         $added = array_diff($ids, $current);
         $removed = array_diff($current, $ids);
-        $restricted = !api_is_platform_admin() && api_is_teacher();
+        $restricted = !$this->userHelper->isPlatformAdmin() && $this->userHelper->hasRole('ROLE_TEACHER');
         foreach ($added as $userId) {
             $user = $this->em->find(User::class, $userId);
             if (!$user instanceof User || !$user->isActive() || 1 !== $user->getStatus() || !$user->isTeacher()
-                || !$this->userInPortal($user, $url) || ($restricted && $userId !== api_get_user_id())
+                || !$this->userInPortal($user, $url) || ($restricted && $userId !== $this->userHelper->getCurrentId())
             ) {
                 throw $this->createAccessDeniedException();
             }
@@ -1004,12 +1051,12 @@ final class SessionOverviewController extends AbstractController
         $portalId = (int) $url->getId();
         $this->em->getConnection()->transactional(function () use ($id, $courseId, $roomId, $portalId, $added, $removed): void {
             foreach ($added as $userId) {
-                if (!SessionManager::set_coach_to_course_session($userId, $id, $courseId)) {
+                if (!$this->sessionSubscriptions->assignCourseCoach($userId, $courseId, $id)) {
                     throw new RuntimeException('Course tutor assignment failed.');
                 }
             }
             foreach ($removed as $userId) {
-                if (!SessionManager::set_coach_to_course_session($userId, $id, $courseId, true)) {
+                if (!$this->sessionSubscriptions->removeCourseCoach($userId, $courseId, $id)) {
                     throw new RuntimeException('Course tutor removal failed.');
                 }
             }
@@ -1037,8 +1084,8 @@ final class SessionOverviewController extends AbstractController
         if (!$actor instanceof User || !$actor->isActive() || !$url instanceof AccessUrl || null === $url->getId()
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
-            || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || !SessionManager::canManageSessionId($id)
+            || !$this->accessUrls->isLegacyContextOf($actor, $url)
+            || !$this->sessionAccessHelper->canManageId($id)
         ) {
             throw $this->createAccessDeniedException();
         }
@@ -1063,11 +1110,11 @@ final class SessionOverviewController extends AbstractController
     private function profileUrl(User $user, AccessUrl $url, int $sessionId): ?string
     {
         $userId = (int) $user->getId();
-        $isBoss = api_is_student_boss();
-        if ($isBoss && !UserManager::userIsBossOfStudent((int) api_get_user_id(), $userId)) {
+        $isBoss = $this->userHelper->hasRole('ROLE_STUDENT_BOSS');
+        if ($isBoss && !$this->userRepository->isUserBossOfStudent($userId, $this->userHelper->getCurrentId())) {
             return null;
         }
-        if (api_is_platform_admin() && $this->userInPortal($user, $url)) {
+        if ($this->userHelper->isPlatformAdmin() && $this->userInPortal($user, $url)) {
             return '/admin/user-information/'.$userId.'?'.http_build_query(['id_session' => $sessionId]);
         }
 
@@ -1079,7 +1126,7 @@ final class SessionOverviewController extends AbstractController
         $result = [];
         foreach ($people as $user) {
             if ($this->userInPortal($user, $url)) {
-                $result[] = ['id' => (int) $user->getId(), 'label' => UserManager::formatUserFullName($user, true), 'profileUrl' => $this->profileUrl($user, $url, $sessionId)];
+                $result[] = ['id' => (int) $user->getId(), 'label' => $this->nameConventionHelper->getCompleteName($user, true), 'profileUrl' => $this->profileUrl($user, $url, $sessionId)];
             }
         }
 
@@ -1091,7 +1138,7 @@ final class SessionOverviewController extends AbstractController
         $result = [];
         foreach ($items as $item) {
             $id = (int) ($item['id'] ?? 0);
-            if ($id <= 0 || !SessionManager::canManageSessionId($id)) {
+            if ($id <= 0 || !$this->sessionAccessHelper->canManageId($id)) {
                 continue;
             }
             $session = $this->em->find(Session::class, $id);

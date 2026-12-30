@@ -1,54 +1,19 @@
 <template>
   <section class="space-y-6">
-    <SectionHeader :title="t('Classes')" />
+    <SectionHeader :title="t('Classes')">
+      <BaseButton
+        :label="isRegisteredView ? t('Browse available classes') : t('Back to linked classes')"
+        :icon="isRegisteredView ? 'plus' : 'back'"
+        only-icon
+        :type="isRegisteredView ? 'success' : 'tertiary-alternative-text'"
+        @click="toggleView"
+      />
+    </SectionHeader>
 
-    <BaseToolbar>
-      <template #start>
-        <div class="flex flex-wrap items-center gap-2">
-          <BaseButton
-            :label="t('Learners')"
-            :route="buildUsersRoute()"
-            icon="account"
-            type="primary-text"
-          />
-          <BaseButton
-            :label="t('Teachers')"
-            :route="buildTeachersRoute()"
-            icon="human-male-board"
-            type="primary-text"
-          />
-          <BaseButton
-            :label="t('Groups')"
-            :route="buildGroupsRoute()"
-            icon="join-group"
-            type="primary-text"
-          />
-          <BaseButton
-            :label="t('Classes')"
-            icon="sessions"
-            type="primary"
-          />
-        </div>
-      </template>
-
-      <template #end>
-        <div class="flex flex-wrap items-center gap-2">
-          <BaseButton
-            :label="isRegisteredView ? t('Browse available classes') : t('Back to linked classes')"
-            :icon="isRegisteredView ? 'plus' : 'back'"
-            only-icon
-            size="normal"
-            :tooltip="isRegisteredView ? t('Browse available classes') : t('Back to linked classes')"
-            :type="isRegisteredView ? 'success' : 'primary'"
-            @click="toggleView"
-          />
-        </div>
-      </template>
-    </BaseToolbar>
+    <CourseUserTabs active="classes" />
 
     <form
       v-if="!isRegisteredView"
-      class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
       @submit.prevent="applySearch"
     >
       <div class="flex flex-col gap-3 md:flex-row md:items-start">
@@ -59,13 +24,14 @@
           name="group_filter"
           :options="groupFilterOptions"
         />
-        <BaseInputText
-          id="course-class-search"
-          v-model="searchDraft"
-          class="flex-1"
-          :label="t('Search')"
-          name="keyword"
-        />
+        <div class="flex-1">
+          <BaseInputText
+            id="course-class-search"
+            v-model="searchDraft"
+            :label="t('Search')"
+            name="keyword"
+          />
+        </div>
         <div class="flex flex-wrap gap-2 md:pt-1">
           <BaseButton
             :is-loading="loading"
@@ -77,33 +43,19 @@
           <BaseButton
             :label="t('Clear search')"
             icon="close"
-            type="secondary"
+            type="tertiary-alternative"
             @click="clearSearch"
           />
         </div>
       </div>
     </form>
 
-    <div
+    <BaseMessage
       v-if="informationMessage"
-      class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800"
+      type="info"
     >
       {{ t(informationMessage) }}
-    </div>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-    >
-      {{ successMessage }}
-    </div>
+    </BaseMessage>
 
     <BaseTable
       v-model:rows="itemsPerPage"
@@ -159,12 +111,10 @@
         sortable
       >
         <template #body="{ data }">
-          <span
-            class="rounded-full px-2 py-1 text-xs"
-            :class="data.groupType === SOCIAL_GROUP ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'"
-          >
-            {{ t(data.groupTypeLabel) }}
-          </span>
+          <BaseTag
+            :label="t(data.groupTypeLabel)"
+            :type="data.groupType === SOCIAL_GROUP ? 'success' : 'info'"
+          />
         </template>
       </Column>
 
@@ -231,21 +181,23 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import courseClassService from "../../services/courseClassService"
 import { useRouteCourseContext } from "../../composables/useRouteCourseContext"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import CourseUserTabs from "../../components/courseUser/CourseUserTabs.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import { useNotification } from "../../composables/notification"
 
 const REGISTERED = "registered"
 const AVAILABLE = "not_registered"
 const CLASS_GROUP = 0
 const SOCIAL_GROUP = 1
-const STUDENT = 5
-const TEACHER = 1
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { requireConfirmation } = useConfirmation()
@@ -255,8 +207,6 @@ const classes = ref([])
 const totalItems = ref(0)
 const loading = ref(false)
 const saving = ref(false)
-const errorMessage = ref("")
-const successMessage = ref("")
 const informationMessage = ref("")
 const groupsUrl = ref("")
 const page = ref(1)
@@ -293,7 +243,6 @@ function requestParams() {
 
 async function loadClasses() {
   loading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await courseClassService.getList(requestParams())
@@ -303,29 +252,9 @@ async function loadClasses() {
     informationMessage.value = response.information || ""
   } catch (error) {
     console.error("[CourseClass] Failed to load classes", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     loading.value = false
-  }
-}
-
-function buildGroupsRoute() {
-  return { name: "CourseUserGroups", params: route.params, query: contextQuery.value }
-}
-
-function buildUsersRoute() {
-  return {
-    name: "CourseUserList",
-    params: route.params,
-    query: { ...contextQuery.value, view: undefined, type: STUDENT },
-  }
-}
-
-function buildTeachersRoute() {
-  return {
-    name: "CourseUserList",
-    params: route.params,
-    query: { ...contextQuery.value, view: undefined, type: TEACHER },
   }
 }
 
@@ -374,16 +303,14 @@ async function runAction(action, usergroup) {
   }
 
   saving.value = true
-  errorMessage.value = ""
-  successMessage.value = ""
 
   try {
     const response = await action(usergroup.id, requestParams())
-    successMessage.value = response.message ? t(response.message) : t("Updated")
+    showSuccessNotification(response.message ? t(response.message) : t("Updated"))
     await loadClasses()
   } catch (error) {
     console.error("[CourseClass] Failed to update class relation", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     saving.value = false
   }

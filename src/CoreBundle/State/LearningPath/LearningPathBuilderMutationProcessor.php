@@ -305,6 +305,10 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
                 if (null === $resourceNode || !$resourceNode->hasEditableTextContent()) {
                     throw new BadRequestHttpException('The document content cannot be edited.');
                 }
+                // The learning path right does not extend to the documents it points to
+                if (!$this->security->isGranted('EDIT', $resourceNode)) {
+                    throw new AccessDeniedHttpException('You are not allowed to edit this document.');
+                }
 
                 $document->setTitle($title);
                 $this->writeDocumentContent($document, $data->content);
@@ -521,9 +525,12 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
         if ($resource instanceof CQuiz) {
             $item->setMaxScore((float) $resource->getMaxScore());
             $link = $this->getContextResourceLink($resource, $course, $session, $group);
-            if ($link instanceof ResourceLink) {
+            if ($link instanceof ResourceLink && $link->getSession()?->getId() === $session?->getId()) {
                 $link->setVisibility(ResourceLink::VISIBILITY_DRAFT);
                 $this->entityManager->persist($link);
+            } elseif (null !== $session) {
+                // A base course link is shared with every session: hide the test in this session only
+                $this->entityManager->getRepository(CQuiz::class)->setVisibilityDraft($resource, $course, $session);
             }
         }
 
@@ -867,7 +874,7 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
                 ->select('extraFieldValue.itemId AS itemId')
                 ->from(ExtraFieldValues::class, 'extraFieldValue')
                 ->andWhere('IDENTITY(extraFieldValue.field) = :fieldId')
-                ->andWhere('extraFieldValue.fieldValue = :enabledValue')
+                ->andWhere('extraFieldValue.fieldValue LIKE :enabledValue')
                 ->andWhere('extraFieldValue.itemId IN (:authorIds)')
                 ->setParameter('fieldId', (int) $authorFlagField->getId(), Types::INTEGER)
                 ->setParameter('enabledValue', '1', Types::STRING)

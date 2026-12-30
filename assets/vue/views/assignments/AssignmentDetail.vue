@@ -1,182 +1,178 @@
 <template>
-  <SectionHeader :title="t('Assignment')" />
-
-  <div>
-    <div
-      v-if="!assignment"
-      class="p-4 text-center text-gray-600"
-    >
-      {{ t("Loading...") }}
-    </div>
-    <div
-      v-else
-      class="space-y-6"
-    >
-      <div class="flex items-center flex-wrap gap-2">
-        <!-- Back -->
+  <SectionHeader :title="t('Assignment')">
+    <template v-if="assignment">
+      <BaseButton
+        v-if="!fromLearnpath"
+        :label="t('Back')"
+        icon="back"
+        only-icon
+        size="small"
+        type="tertiary-alternative-text"
+        @click="goBack"
+      />
+      <template v-if="forceStudentView && !isAfterEndDate && canSubmitMore">
         <BaseButton
-          v-if="!fromLearnpath"
-          :label="t('Back')"
-          icon="back"
-          only-icon
-          size="small"
-          type="tertiary-alternative"
-          @click="goBack"
+          v-if="allowTextFlag && !allowFileFlag"
+          icon="edit"
+          :label="t('Write my submission')"
+          type="primary"
+          @click="goToSubmit({ text: true })"
         />
-        <template v-if="forceStudentView && !isAfterEndDate && canSubmitMore">
+        <BaseButton
+          v-else-if="allowFileFlag && !allowTextFlag"
+          icon="upload"
+          :label="t('Upload file')"
+          type="primary"
+          @click="goToSubmit({ file: true })"
+        />
+        <template v-else>
           <BaseButton
-            v-if="allowTextFlag && !allowFileFlag"
+            v-if="allowTextFlag"
             icon="edit"
             :label="t('Write my submission')"
             type="primary"
             @click="goToSubmit({ text: true })"
           />
           <BaseButton
-            v-else-if="allowFileFlag && !allowTextFlag"
+            v-if="allowFileFlag"
             icon="upload"
             :label="t('Upload file')"
             type="primary"
             @click="goToSubmit({ file: true })"
           />
-          <template v-else>
-            <BaseButton
-              v-if="allowTextFlag"
-              icon="edit"
-              :label="t('Write my submission')"
-              type="primary"
-              @click="goToSubmit({ text: true })"
-            />
-            <BaseButton
-              v-if="allowFileFlag"
-              icon="upload"
-              :label="t('Upload file')"
-              type="primary"
-              @click="goToSubmit({ file: true })"
-            />
-          </template>
         </template>
-        <template v-else-if="isTeacherUI && !forceStudentView">
-          <BaseButton
-            v-if="'users' === submissionView"
-            :label="t('List by documents')"
-            icon="file-text"
-            size="small"
-            type="primary"
-            data-testid="assignment-view-documents"
-            @click="switchSubmissionView('documents')"
-          />
-          <BaseButton
-            v-else
-            :label="t('List by users')"
-            icon="account-group"
-            size="small"
-            type="primary"
-            data-testid="assignment-view-users"
-            @click="switchSubmissionView('users')"
-          />
-          <BaseButton
-            v-if="following !== null"
-            :label="following ? t('Following') : t('Follow')"
-            :title="t('Get an e-mail when a learner comments on a submission of this assignment')"
-            :icon="following ? 'bell' : 'bell-off-outline'"
-            :type="following ? 'primary' : 'tertiary-alternative'"
-            size="small"
-            data-testid="assignment-follow-toggle"
-            :is-loading="followBusy"
-            @click="toggleFollow"
-          />
-          <BaseButton
-            :label="t('Add document')"
-            icon="file-add"
-            only-icon
-            size="small"
-            type="success"
-            @click="addDocument"
-          />
-          <BaseButton
-            :label="t('Assign users')"
-            icon="user-add"
-            only-icon
-            size="small"
-            type="success"
-            @click="addUsers"
-          />
-          <BaseButton
-            :label="t('Export to PDF')"
-            icon="file-pdf"
-            only-icon
-            size="small"
-            type="tertiary-alternative"
-            :is-loading="exportPdfBusy"
-            data-testid="assignment-export-pdf"
-            @click="exportPdf"
-          />
-          <BaseButton
-            :label="t('Edit assignment')"
-            icon="edit"
-            only-icon
-            size="small"
-            type="tertiary-alternative"
-            @click="editAssignment"
-          />
-          <BaseButton
-            :label="t('Users without submission')"
-            icon="list"
-            only-icon
-            size="small"
-            type="tertiary-alternative"
-            @click="showUnsubmittedUsers"
-          />
-          <BaseButton
-            :label="t('Download assignments package')"
-            icon="zip-pack"
-            type="primary"
-            @click="downloadAssignments"
-          />
-          <BaseButton
-            :label="t('Upload corrections package')"
-            :title="t('Each file name must match: YYYY-MM-DD_HH-MM_username_originalTitle.ext')"
-            icon="zip-unpack"
-            type="success"
-            @click="uploadCorrections"
-          />
-          <BaseButton
-            :label="t('Delete all corrections')"
-            icon="delete"
-            type="danger"
-            @click="deleteAllCorrections"
-          />
-        </template>
-      </div>
-      <div
+      </template>
+      <template v-else-if="isTeacherUI && !forceStudentView">
+        <BaseButton
+          v-if="'users' === submissionView"
+          :label="t('List by documents')"
+          icon="file-text"
+          size="small"
+          type="primary"
+          data-testid="assignment-view-documents"
+          @click="switchSubmissionView('documents')"
+        />
+        <BaseButton
+          v-else
+          :label="t('List by users')"
+          icon="account-group"
+          size="small"
+          type="primary"
+          data-testid="assignment-view-users"
+          @click="switchSubmissionView('users')"
+        />
+        <BaseButton
+          v-if="following !== null"
+          :label="following ? t('Following') : t('Follow')"
+          :title="t('Get an e-mail when a learner comments on a submission of this assignment')"
+          :icon="following ? 'bell' : 'bell-off-outline'"
+          :type="following ? 'primary' : 'tertiary-alternative'"
+          size="small"
+          data-testid="assignment-follow-toggle"
+          :is-loading="followBusy"
+          @click="toggleFollow"
+        />
+        <BaseButton
+          :label="t('Add document')"
+          icon="file-add"
+          only-icon
+          size="small"
+          type="success"
+          @click="addDocument"
+        />
+        <BaseButton
+          :label="t('Assign users')"
+          icon="user-add"
+          only-icon
+          size="small"
+          type="success"
+          @click="addUsers"
+        />
+        <BaseButton
+          :label="t('Export to PDF')"
+          icon="file-pdf"
+          only-icon
+          size="small"
+          type="tertiary-alternative"
+          :is-loading="exportPdfBusy"
+          data-testid="assignment-export-pdf"
+          @click="exportPdf"
+        />
+        <BaseButton
+          :label="t('Edit assignment')"
+          icon="edit"
+          only-icon
+          size="small"
+          type="tertiary-alternative"
+          @click="editAssignment"
+        />
+        <BaseButton
+          :label="t('Users without submission')"
+          icon="list"
+          only-icon
+          size="small"
+          type="tertiary-alternative"
+          @click="showUnsubmittedUsers"
+        />
+        <BaseButton
+          :label="t('Download assignments package')"
+          icon="zip-pack"
+          type="primary"
+          @click="downloadAssignments"
+        />
+        <BaseButton
+          :label="t('Upload corrections package')"
+          :title="t('Each file name must match: YYYY-MM-DD_HH-MM_username_originalTitle.ext')"
+          icon="zip-unpack"
+          type="success"
+          @click="uploadCorrections"
+        />
+        <BaseButton
+          :label="t('Delete all corrections')"
+          icon="delete"
+          type="danger"
+          @click="deleteAllCorrections"
+        />
+      </template>
+    </template>
+  </SectionHeader>
+
+  <div>
+    <p v-if="!assignment && !loadFailed">{{ t("Loading...") }}</p>
+    <div
+      v-else-if="assignment"
+      class="space-y-6"
+    >
+      <BaseMessage
         v-if="forceStudentView && isAfterEndDate"
-        class="text-red-600 border border-red-300 p-4 rounded bg-red-50"
+        type="warning"
       >
         {{ t("You can no longer submit. The deadline has passed.") }}
-      </div>
+      </BaseMessage>
 
-      <p
-        v-if="forceStudentView && maxSubmissions > 0 && studentSubmissionCount !== null"
-        class="text-gray-600"
-      >
+      <p v-if="forceStudentView && maxSubmissions > 0 && studentSubmissionCount !== null">
         {{ t("Submissions used: {0} of {1}", [studentSubmissionCount, maxSubmissions]) }}
         <span v-if="!canSubmitMore">{{ t("You have reached the maximum number of submissions.") }}</span>
       </p>
 
-      <h2 class="text-2xl font-bold">{{ assignment.title }}</h2>
-
-      <div class="bg-gray-10 border border-gray-25 rounded-lg shadow-sm">
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="assignment.title || ''"
+          size="3"
+        />
         <div
-          class="p-4 text-gray-800 prose max-w-none"
+          class="prose max-w-none text-gray-90"
           dir="auto"
           v-html="assignment.description"
         />
-      </div>
-      <div
-        v-if="addedDocuments.length"
-        class="bg-gray-10 border-t border-gray-25 p-4 mt-0"
-      >
-        <h3 class="font-bold text-gray-90 mb-2">{{ t("Documents") }}</h3>
+      </section>
+      <section v-if="addedDocuments.length">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Documents')"
+          size="3"
+        />
         <ul class="space-y-2">
           <li
             v-for="doc in addedDocuments"
@@ -191,7 +187,7 @@
             </a>
           </li>
         </ul>
-      </div>
+      </section>
       <div>
         <StudentSubmissionList
           v-if="forceStudentView"
@@ -243,9 +239,11 @@ import { useSecurityStore } from "../../store/securityStore"
 import { usePlatformConfig } from "../../store/platformConfig"
 import assignmentService from "../../services/assignmentService"
 import { useNotification } from "../../composables/notification"
+import { useConfirmation } from "../../composables/useConfirmation"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseDialogConfirmCancel from "../../components/basecomponents/BaseDialogConfirmCancel.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import StudentSubmissionList from "../../components/assignments/StudentSubmissionList.vue"
 import TeacherSubmissionGroupList from "../../components/assignments/TeacherSubmissionGroupList.vue"
@@ -262,6 +260,7 @@ const router = useRouter()
 const securityStore = useSecurityStore()
 const platformConfigStore = usePlatformConfig()
 const notification = useNotification()
+const { requireConfirmation } = useConfirmation()
 
 const assignmentId = parseInt(route.params.id, 10)
 const fromLearnpath = route.query.origin === "learnpath"
@@ -275,6 +274,7 @@ const forceStudentView = computed(
 )
 
 const assignment = ref(null)
+const loadFailed = ref(false)
 const addedDocuments = ref([])
 const submissionListKey = ref(0)
 // "users": one row per learner, their submissions on demand; "documents": every submission at once.
@@ -354,7 +354,7 @@ async function loadAddedDocuments() {
     })
     addedDocuments.value = items
   } catch (e) {
-    console.warn("[AssignmentDetail] Failed to load added documents", e)
+    notification.showErrorNotification(e)
   }
 }
 async function loadFollowStatus() {
@@ -363,11 +363,17 @@ async function loadFollowStatus() {
     const { following: isFollowing } = await assignmentService.getFollowStatus(assignmentId)
     following.value = Boolean(isFollowing)
   } catch (e) {
-    console.warn("[AssignmentDetail] Failed to load follow status", e)
+    notification.showErrorNotification(e)
   }
 }
 onMounted(async () => {
-  assignment.value = await assignmentService.getAssignmentMetadata(assignmentId, cid, sid, gid)
+  try {
+    assignment.value = await assignmentService.getAssignmentMetadata(assignmentId, cid, sid, gid)
+  } catch (e) {
+    loadFailed.value = true
+    notification.showErrorNotification(e)
+    return
+  }
   await Promise.all([loadAddedDocuments(), loadFollowStatus()])
 })
 
@@ -509,17 +515,24 @@ async function uploadCorrections() {
 
   input.click()
 }
-async function deleteAllCorrections() {
+/**
+ * Asks for confirmation, then deletes every correction of the assignment.
+ */
+function deleteAllCorrections() {
   if (!isTeacherUI.value) return
-  if (!confirm(t("Are you sure you want to delete all corrections?"))) return
 
-  try {
-    await assignmentService.deleteAllCorrections(assignmentId, cid, sid)
-    notification.showSuccessNotification(t("All corrections deleted"))
-    assignment.value = await assignmentService.getAssignmentMetadata(assignmentId, cid, sid, gid)
-    submissionListKey.value++
-  } catch {
-    notification.showErrorNotification(t("Failed to delete corrections"))
-  }
+  requireConfirmation({
+    message: t("Are you sure you want to delete all corrections?"),
+    accept: async () => {
+      try {
+        await assignmentService.deleteAllCorrections(assignmentId, cid, sid)
+        notification.showSuccessNotification(t("All corrections deleted"))
+        assignment.value = await assignmentService.getAssignmentMetadata(assignmentId, cid, sid, gid)
+        submissionListKey.value++
+      } catch {
+        notification.showErrorNotification(t("Failed to delete corrections"))
+      }
+    },
+  })
 }
 </script>

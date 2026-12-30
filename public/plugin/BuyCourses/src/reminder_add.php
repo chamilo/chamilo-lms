@@ -81,7 +81,7 @@ $form->addNumeric(
 $form->addCheckBox('active', '', $plugin->get_lang('PurchaseReminderActive'));
 
 $form->addHtml('<fieldset class="mt-4"><legend>'.$plugin->get_lang('PurchaseReminderProducts').'</legend>');
-$form->addHtml('<p class="text-sm text-gray-50">'.$plugin->get_lang('PurchaseReminderProductsHelp').'</p>');
+$form->addHtml('<p class="text-sm text-gray-90">'.$plugin->get_lang('PurchaseReminderProductsHelp').'</p>');
 
 $addProductCheckboxes = static function (FormValidator $form, string $field, array $items, array $selected, int $type, string $label): void {
     if ([] === $items) {

@@ -170,6 +170,33 @@ class GradebookUtils
     }
 
     /**
+     * Whether the current user may act on one specific gradebook category/evaluation/link, given the
+     * course, session and owner it actually belongs to.
+     *
+     * block_students() only checks the caller's ambient role, not a relationship to the item being acted
+     * on -- and gradebook.php runs with $cidReset set, so there is no ambient course/session at all there.
+     * A teacher anywhere, or (when session.session_admins_edit_courses_content is on) a session admin of
+     * ANY session, passes block_students() unconditionally. Every action that loads its target purely by
+     * id must also call this, scoped to that target, or it can act on a category/evaluation/link that
+     * belongs to a course/session it does not actually manage.
+     */
+    public static function canManageGradebookItem(?int $courseId, ?int $sessionId, ?int $ownerId = null): bool
+    {
+        if (api_is_platform_admin()) {
+            return true;
+        }
+        if (empty($courseId)) {
+            // No course to scope to at all: a personal item, manageable only by whoever created it.
+            return !empty($ownerId) && $ownerId === api_get_user_id();
+        }
+        if (!empty($sessionId)) {
+            return SessionManager::canManageSessionId($sessionId) || api_is_coach($sessionId, $courseId);
+        }
+
+        return CourseManager::isCourseTeacher(api_get_user_id(), $courseId);
+    }
+
+    /**
      * Dependencies of a gradebook category on other courses, as shown in the category edit form of
      * admin/gradebook_list.php.
      *
@@ -732,12 +759,12 @@ class GradebookUtils
                     if ($cat->is_locked() && !api_is_platform_admin()) {
                         $modify_icons .= Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon-disabled', null, ICON_SIZE_SMALL, get_lang('Edit'));
                     } else {
-                        $modify_icons .= '<a href="gradebook_edit_cat.php?editcat='.$cat->get_id().'&'.$courseParams.'">'.
+                        $modify_icons .= '<a href="/gradebook/redirect?view=overview&editcat='.$cat->get_id().'&'.$courseParams.'">'.
                             Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit')).'</a>';
                     }
                 }
 
-                $modify_icons .= '<a href="gradebook_edit_all.php?selectcat='.$cat->get_id().'&'.$courseParams.'">'.
+                $modify_icons .= '<a href="/gradebook/redirect?view=weights&selectcat='.$cat->get_id().'&'.$courseParams.'">'.
                     Display::getMdiIcon('percent-box', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Weight in Report')).'</a>';
 
                 $modify_icons .= '<a href="gradebook_flatview.php?selectcat='.$cat->get_id().'&'.$courseParams.'">'.
@@ -774,13 +801,13 @@ class GradebookUtils
             if ($is_locked && !api_is_platform_admin()) {
                 $modify_icons = Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon-disabled', null, ICON_SIZE_SMALL, get_lang('Edit'));
             } else {
-                $modify_icons = '<a href="gradebook_edit_eval.php?editeval='.$eval->get_id().'&'.$courseParams.'">'.
+                $modify_icons = '<a href="/gradebook/redirect?view=overview&editeval='.$eval->get_id().'&'.$courseParams.'">'.
                     Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit weight')).
                     '</a>';
             }
 
             if (api_is_allowed_to_edit(null, true)) {
-                $modify_icons .= '&nbsp;<a href="gradebook_showlog_eval.php?visiblelog='.$eval->get_id().'&selectcat='.$selectcat.' &'.$courseParams.'">'.
+                $modify_icons .= '&nbsp;<a href="/gradebook/redirect?view=history&kind=evaluation&visiblelog='.$eval->get_id().'&selectcat='.$selectcat.' &'.$courseParams.'">'.
                     Display::getMdiIcon(ActionIcon::VIEW_DETAILS, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Assessment history')).
                     '</a>';
 
@@ -830,12 +857,12 @@ class GradebookUtils
             if ($is_locked && !api_is_platform_admin()) {
                 $modify_icons = Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon-disabled', null, ICON_SIZE_SMALL, get_lang('Edit'));
             } else {
-                $modify_icons = '<a href="gradebook_edit_link.php?editlink='.$link->get_id().'&'.$courseParams.'">'.
+                $modify_icons = '<a href="/gradebook/redirect?view=overview&editlink='.$link->get_id().'&'.$courseParams.'">'.
                     Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit weight')).
                     '</a>';
             }
 
-            $modify_icons .= '&nbsp;<a href="gradebook_showlog_link.php?visiblelink='.$link->get_id().'&selectcat='.$selectcat.'&'.$courseParams.'">'.
+            $modify_icons .= '&nbsp;<a href="/gradebook/redirect?view=history&kind=link&visiblelink='.$link->get_id().'&selectcat='.$selectcat.'&'.$courseParams.'">'.
                 Display::getMdiIcon(
                     ActionIcon::VIEW_DETAILS,
                     'ch-tool-icon',

@@ -3,22 +3,22 @@
     v-model:isVisible="visible"
     :title="dialogTitleComputed"
     :header-icon="headerIconComputed"
-    :width="'560px'"
+    :style="{ width: '560px' }"
     @update:isVisible="(v) => !v && $emit('close')"
   >
-    <div class="space-y-3">
-      <textarea
-        v-model="text"
-        rows="5"
-        class="w-full border rounded p-2"
-        :placeholder="placeholderComputed"
-        @keydown.ctrl.enter.prevent="submit"
-      />
-      <span class="text-xs text-gray-500">{{ t('Press Ctrl+Enter to send') }}</span>
-    </div>
+    <BaseTextArea
+      id="blog-comment"
+      v-model="text"
+      :placeholder="placeholderComputed"
+      label="Comment"
+      name="comment"
+      rows="5"
+      @keydown.ctrl.enter.prevent="submit"
+    />
+    <small>{{ t("Press Ctrl+Enter to send") }}</small>
     <template #footer>
       <BaseButton
-        type="primary"
+        type="success"
         :icon="confirmIconComputed"
         :label="confirmLabelComputed"
         :disabled="!text.trim()"
@@ -33,6 +33,7 @@ import { ref, watch, computed } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseDialog from "../basecomponents/BaseDialog.vue"
 import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseTextArea from "../basecomponents/BaseTextArea.vue"
 
 const { t } = useI18n()
 const emit = defineEmits(["close","submitted"])
@@ -56,7 +57,7 @@ const dialogTitleComputed = computed(() => props.dialogTitle || t("Add comment")
 const confirmLabelComputed = computed(() => props.confirmLabel || t("Send"))
 const headerIconComputed = computed(() => props.headerIcon || "comment")
 const placeholderComputed = computed(() => props.placeholder || t("Write your comment here..."))
-const confirmIconComputed = computed(() => (props.confirmLabel ? "check" : "send"))
+const confirmIconComputed = computed(() => (props.confirmLabel ? "save" : "send"))
 
 function close(){ visible.value=false; emit("close") }
 function submit(){

@@ -121,6 +121,44 @@ final class UserSessionSubscriptionsApiTest extends AbstractApiTest
         }
     }
 
+    /**
+     * "Load more" asks for the next page until there is none: no session may be lost or repeated.
+     */
+    public function testTheSessionsAreListedByPages(): void
+    {
+        $learner = $this->createUser('b13_page_learner', '', '', 'ROLE_STUDENT');
+        $course = $this->createCourse('B13 page course');
+        $expected = [];
+        foreach (['past' => ['-5 days', '-3 days'], 'current' => ['-2 days', '+2 days'], 'upcoming' => ['+3 days', '+5 days']] as $type => [$start, $end]) {
+            foreach (range(1, 3) as $number) {
+                $session = $this->createSession('B13 page '.$type.' '.$number);
+                $this->setDateWindow($session, $start, $end);
+                $session->addCourse($course);
+                $session->addUserInSession(Session::STUDENT, $learner);
+                $session->addUserInCourse(Session::STUDENT, $learner, $course);
+                $this->getEntityManager()->flush();
+                $expected[$type][] = $session->getId();
+            }
+        }
+
+        $token = $this->getUserTokenFromUser($learner);
+        foreach ($expected as $type => $sessionIds) {
+            $listed = [];
+            $sizes = [];
+            $next = '/api/users/'.$learner->getId().'/session_subscriptions/'.$type.'?itemsPerPage=2';
+            while (null !== $next && \count($sizes) < 5) {
+                $data = $this->createClientWithCredentials($token)->request('GET', $next)->toArray();
+                $sizes[] = \count($data['hydra:member']);
+                $listed = [...$listed, ...array_column($data['hydra:member'], 'id')];
+                $next = $data['hydra:view']['hydra:next'] ?? null;
+            }
+
+            // The past sessions are not paginated.
+            self::assertSame('past' === $type ? [3] : [2, 1], $sizes, $type);
+            self::assertEqualsCanonicalizing($sessionIds, $listed, $type);
+        }
+    }
+
     private function setDateWindow(Session $session, string $start, string $end): void
     {
         $session

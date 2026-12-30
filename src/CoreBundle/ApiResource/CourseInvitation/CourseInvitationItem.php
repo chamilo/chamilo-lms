@@ -49,6 +49,7 @@ use const DATE_ATOM;
         ),
         new GetCollection(
             uriTemplate: '/course-invitations',
+            paginationEnabled: false,
             security: "is_granted('ROLE_USER')",
             name: 'get_course_invitations',
             parameters: [

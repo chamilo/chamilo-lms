@@ -78,6 +78,8 @@ class AssignmentController extends AbstractController
         private readonly AssignmentGroupCategoryResolver $assignmentGroupCategoryResolver,
         #[Autowire('%kernel.cache_dir%')]
         private readonly string $cacheDir,
+        #[Autowire('%api_platform.collection.pagination.maximum_items_per_page%')]
+        private readonly int $maximumItemsPerPage,
     ) {}
 
     #[Route('/student', name: 'chamilo_core_assignment_student_list', methods: ['GET'])]
@@ -257,7 +259,7 @@ class AssignmentController extends AbstractController
         }
 
         $page = (int) $request->query->get('page', '1');
-        $itemsPerPage = (int) $request->query->get('itemsPerPage', '10');
+        $itemsPerPage = min($this->maximumItemsPerPage, max(1, $request->query->getInt('itemsPerPage', 10)));
         $order = $request->query->all('order');
 
         [$submissions, $total] = $repo->findAssignmentSubmissionsPaginated(
@@ -343,7 +345,7 @@ class AssignmentController extends AbstractController
         $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
 
         $page = (int) $request->query->get('page', '1');
-        $itemsPerPage = (int) $request->query->get('itemsPerPage', '10');
+        $itemsPerPage = min($this->maximumItemsPerPage, max(1, $request->query->getInt('itemsPerPage', 10)));
         $order = $request->query->all('order');
 
         // Optional filter is only used after the existing teacher EDIT check.

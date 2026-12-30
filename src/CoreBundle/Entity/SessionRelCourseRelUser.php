@@ -49,7 +49,6 @@ use Symfony\Component\Validator\Constraints as Assert;
         ],
         'enable_max_depth' => true,
     ],
-    paginationClientEnabled: true,
     security: "is_granted('ROLE_USER')",
 )]
 #[ORM\Table(name: 'session_rel_course_rel_user')]

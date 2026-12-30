@@ -79,6 +79,7 @@ use Symfony\Component\Validator\Mapping\ClassMetadata;
         new Post(security: "is_granted('ROLE_ADMIN')", processor: UserRolesProcessor::class),
         new GetCollection(
             uriTemplate: '/users/{id}/skills',
+            paginationEnabled: false,
             controller: UserSkillsController::class,
             normalizationContext: ['groups' => ['user_skills:read']],
             security: "is_granted('ROLE_ADMIN') or user.getId() == request.attributes.get('id')",

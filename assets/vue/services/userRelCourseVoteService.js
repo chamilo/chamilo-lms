@@ -124,11 +124,7 @@ export async function toggleFavorite(courseId, userId) {
  * @returns {Promise<Array>} - List of courses
  */
 export async function listFavoriteCourses(userId) {
-  const { items } = await baseService.getCollection("/api/user_rel_course_votes", {
-    "user.id": userId,
-    vote: 1,
-    pagination: false,
-  })
+  const items = await baseService.getAllItems("/api/user_rel_course_votes", { "user.id": userId, vote: 1 })
 
   return items.map((vote) => vote.course)
 }

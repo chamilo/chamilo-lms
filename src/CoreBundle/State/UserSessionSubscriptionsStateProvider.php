@@ -7,9 +7,9 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\State;
 
 use ApiPlatform\Doctrine\Orm\Extension\PaginationExtension;
-use ApiPlatform\Doctrine\Orm\Paginator;
 use ApiPlatform\Doctrine\Orm\Util\QueryNameGenerator;
 use ApiPlatform\Metadata\Operation;
+use ApiPlatform\State\Pagination\Pagination;
 use ApiPlatform\State\Pagination\TraversablePaginator;
 use ApiPlatform\State\ProviderInterface;
 use ArrayIterator;
@@ -38,6 +38,7 @@ class UserSessionSubscriptionsStateProvider implements ProviderInterface
         private readonly UserRepository $userRepository,
         private readonly SessionRepository $sessionRepository,
         private readonly PaginationExtension $paginationExtension,
+        private readonly Pagination $pagination,
         private readonly CourseStudentInfoHelper $courseStudentInfoHelper,
     ) {}
 
@@ -81,7 +82,7 @@ class UserSessionSubscriptionsStateProvider implements ProviderInterface
         }
 
         if ('user_session_subscriptions_current' === $operation->getName()) {
-            return $this->getCurrentSessionsPagedAndFiltered($context, $user, $url);
+            return $this->getCurrentSessionsPagedAndFiltered($operation, $context, $user, $url);
         }
 
         $qb = $this->sessionRepository->getUpcomingSessionsOfUserInUrl($user, $url);
@@ -94,33 +95,14 @@ class UserSessionSubscriptionsStateProvider implements ProviderInterface
             $context
         );
 
-        $paginator = $this->paginationExtension->getResult($qb, Session::class, $operation, $context);
+        /** @var iterable<Session> $sessions */
+        $sessions = $this->paginationExtension->getResult($qb, Session::class, $operation, $context);
 
-        if ($paginator instanceof Paginator) {
-            $sessions = iterator_to_array($paginator);
-            foreach ($sessions as $session) {
-                $this->hydrateSessionForUser($session, $user);
-            }
-
-            return new TraversablePaginator(
-                new ArrayIterator($sessions),
-                (int) ($context['filters']['page'] ?? 1),
-                (int) ($context['filters']['itemsPerPage'] ?? $context['pagination_items_per_page'] ?? 10),
-                $paginator->getTotalItems()
-            );
+        foreach ($sessions as $session) {
+            $this->hydrateSessionForUser($session, $user);
         }
 
-        if (is_iterable($paginator)) {
-            /** @var array<int, Session> $sessions */
-            $sessions = \is_array($paginator) ? $paginator : iterator_to_array($paginator);
-            foreach ($sessions as $session) {
-                $this->hydrateSessionForUser($session, $user);
-            }
-
-            return $sessions;
-        }
-
-        return [];
+        return $sessions;
     }
 
     /**
@@ -130,25 +112,13 @@ class UserSessionSubscriptionsStateProvider implements ProviderInterface
      *
      * @psalm-suppress InvalidReturnType Psalm 7.29 infers never for a while (true) whose break precedes a foreach.
      */
-    private function getCurrentSessionsPagedAndFiltered(array $context, User $user, AccessUrl $url): TraversablePaginator
-    {
-        $filters = $context['filters'] ?? [];
-
-        $page = (int) ($filters['page'] ?? 1);
-        if ($page < 1) {
-            $page = 1;
-        }
-
-        $itemsPerPage = (int) (
-            $filters['itemsPerPage']
-            ?? $context['pagination_items_per_page']
-            ?? 10
-        );
-        if ($itemsPerPage < 1) {
-            $itemsPerPage = 10;
-        }
-
-        $wantedOffset = ($page - 1) * $itemsPerPage;
+    private function getCurrentSessionsPagedAndFiltered(
+        Operation $operation,
+        array $context,
+        User $user,
+        AccessUrl $url
+    ): TraversablePaginator {
+        [$page, $wantedOffset, $itemsPerPage] = $this->pagination->getPagination($operation, $context);
         $wantedEnd = $wantedOffset + $itemsPerPage;
 
         $baseQb = $this->sessionRepository->getCurrentSessionsOfUserInUrl($user, $url);

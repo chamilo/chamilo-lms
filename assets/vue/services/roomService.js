@@ -40,7 +40,7 @@ roomService.getOptions = async ({
   floorLabel = "Floor",
   capacityLabel = "Capacity",
 } = {}) => {
-  const { items } = await baseService.getCollection("/api/rooms", { itemsPerPage: 1000 })
+  const items = await baseService.getAllItems("/api/rooms")
 
   const options = items.map((room) => {
     const details = []

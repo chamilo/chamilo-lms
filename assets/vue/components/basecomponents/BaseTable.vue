@@ -2,6 +2,7 @@
 import { ref, useSlots, computed } from "vue"
 import DataTable from "primevue/datatable"
 import { usePlatformConfig } from "../../store/platformConfig"
+import { MAX_ITEMS_PER_PAGE } from "../../services/baseService"
 
 const platformConfigStore = usePlatformConfig()
 
@@ -113,7 +114,7 @@ const defaultRowSetting = computed(() => {
   const raw = getSetting("display.table_default_row", DEFAULT_FALLBACK_ROWS)
   const n = Number(raw)
   if (!Number.isFinite(n) || n <= 0) return DEFAULT_FALLBACK_ROWS
-  return n
+  return props.lazy ? Math.min(n, MAX_ITEMS_PER_PAGE) : n
 })
 
 const rowsPerPageOptions = computed(() => {
@@ -128,7 +129,10 @@ const rowsPerPageOptions = computed(() => {
       list.push(n)
     }
   }
-  return [...new Set(list)].sort((a, b) => a - b).slice(0, 10)
+  // A lazy table gets each page from the API, and a page larger than its maximum would skip rows.
+  const sizes = props.lazy ? list.map((n) => Math.min(n, MAX_ITEMS_PER_PAGE)) : list
+
+  return [...new Set(sizes)].sort((a, b) => a - b).slice(0, 10)
 })
 
 function initialRows() {

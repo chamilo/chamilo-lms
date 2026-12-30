@@ -185,7 +185,7 @@ final readonly class GlobalReportingSectionQueryService
                 false,
             ),
             'learner-access-details' => $this->getLearnerAccessDetails($context, $filters, $forExport),
-            'learners' => $this->getUsers($context, $filters, self::USER_STATUS_STUDENT, 'Learners', true),
+            'learners' => $this->getUsers($context, $filters, self::USER_STATUS_STUDENT, 'Learners', true, forExport: $forExport),
             'teachers' => $this->getUsers($context, $filters, self::USER_STATUS_TEACHER, 'Teachers', true),
             'student-bosses' => $this->getStudentBossesReport($context, $filters),
             'users' => $this->getUsers(
@@ -727,6 +727,7 @@ final readonly class GlobalReportingSectionQueryService
         string $title,
         bool $showDetails = false,
         bool $supportsUserStatus = false,
+        bool $forExport = false,
     ): array {
         $userIds = $this->dashboardQueryService->getScopedUserIds($context, $status);
         $meta = [
@@ -835,9 +836,9 @@ final readonly class GlobalReportingSectionQueryService
             ],
         );
 
-        // Only the list of learners offers to edit them, as my_space/user_edit.php does.
-        $editableUserIds = self::USER_STATUS_STUDENT === $status
-            ? $this->editableUserIds($context, array_map('intval', array_column($rows, 'id')))
+        // Only the list of learners offers to edit them, and only to who may use my_space/user_edit.php.
+        $editableUserIds = self::USER_STATUS_STUDENT === $status && $showDetails && !$forExport
+            ? UserManager::getUserIdsEditableFromReporting($context->currentUser, array_map('intval', array_column($rows, 'id')))
             : [];
         foreach ($rows as &$row) {
             $row['id'] = (int) $row['id'];
@@ -871,49 +872,12 @@ final readonly class GlobalReportingSectionQueryService
     }
 
     /**
-     * @param int[] $userIds
-     *
-     * @return int[]
-     */
-    private function editableUserIds(GlobalReportingContext $context, array $userIds): array
-    {
-        if ([] === $userIds || $context->isAdministrator) {
-            return $userIds;
-        }
-        if (!$context->isHumanResourcesManager) {
-            return [];
-        }
-        // The list only has the learners of their sessions and the followed ones, and user_edit.php accepts them all.
-        if ($context->humanResourcesCanAccessAllSessionContent) {
-            return $userIds;
-        }
-
-        return array_map('intval', $this->connection->fetchFirstColumn(
-            'SELECT user_id
-               FROM user_rel_user
-              WHERE friend_user_id = :managerId
-                AND relation_type = :relationType
-                AND user_id IN (:userIds)',
-            [
-                'managerId' => $context->currentUserId(),
-                'relationType' => UserRelUser::USER_RELATION_TYPE_HRM,
-                'userIds' => $userIds,
-            ],
-            [
-                'managerId' => Types::INTEGER,
-                'relationType' => Types::INTEGER,
-                'userIds' => ArrayParameterType::INTEGER,
-            ],
-        ));
-    }
-
-    /**
      * @return array<int, array<string, string|bool>>
      */
     private function userColumns(bool $showDetails, bool $showEmailAddresses = false): array
     {
         $columns = [
-            ['key' => 'officialCode', 'label' => 'Code', 'type' => 'text', 'sortable' => true],
+            ['key' => 'officialCode', 'label' => 'Official code', 'type' => 'text', 'sortable' => true],
             ['key' => 'lastname', 'label' => 'Last name', 'type' => 'text', 'sortable' => true],
             ['key' => 'firstname', 'label' => 'First name', 'type' => 'text', 'sortable' => true],
             ['key' => 'username', 'label' => 'Username', 'type' => 'text', 'sortable' => true],
@@ -921,7 +885,7 @@ final readonly class GlobalReportingSectionQueryService
             ['key' => 'active', 'label' => 'Active', 'type' => 'status'],
             ['key' => 'courseCount', 'label' => 'Courses', 'type' => 'number', 'sortable' => true],
             ['key' => 'sessionCount', 'label' => 'Sessions', 'type' => 'number', 'sortable' => true],
-            ['key' => 'timeSeconds', 'label' => 'Time', 'type' => 'duration'],
+            ['key' => 'timeSeconds', 'label' => 'Time spent', 'type' => 'duration'],
             ['key' => 'firstLogin', 'label' => 'First login in platform', 'type' => 'datetime'],
             ['key' => 'lastLogin', 'label' => 'Latest access', 'type' => 'datetime', 'sortable' => true],
         ];
@@ -1513,7 +1477,7 @@ final readonly class GlobalReportingSectionQueryService
         $columns = [
             ['key' => 'sessionTitle', 'label' => 'Session', 'type' => 'text'],
             ['key' => 'title', 'label' => 'Course', 'type' => 'text'],
-            ['key' => 'timeSeconds', 'label' => 'Time', 'type' => 'duration'],
+            ['key' => 'timeSeconds', 'label' => 'Time spent', 'type' => 'duration'],
             ['key' => 'learningPathProgress', 'label' => 'Progress', 'type' => 'percent'],
             ['key' => 'score', 'label' => 'Score', 'type' => 'percent'],
         ];
@@ -3172,7 +3136,7 @@ final readonly class GlobalReportingSectionQueryService
                 'title' => 'Learning paths',
                 'columns' => [
                     ['key' => 'title', 'label' => 'Learning paths', 'type' => 'text'],
-                    ['key' => 'timeSeconds', 'label' => 'Time', 'type' => 'duration'],
+                    ['key' => 'timeSeconds', 'label' => 'Time spent', 'type' => 'duration'],
                     ['key' => 'bestScore', 'label' => 'Best score', 'type' => 'nullable-percent'],
                     [
                         'key' => 'latestAttemptAverageScore',

@@ -24,53 +24,8 @@ if (empty($userInfo)) {
     api_not_allowed(true);
 }
 
-if (!api_is_platform_admin()) {
-    $targetUser = \Chamilo\CoreBundle\Framework\Container::getUserRepository()->find($userId);
-    if (
-        null === $targetUser
-        || $targetUser->isAdmin()
-        || $targetUser->isSuperAdmin()
-        || [] !== array_diff($targetUser->getRoles(), ['ROLE_USER', 'ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_INVITEE'])
-    ) {
-        api_not_allowed(true);
-    }
-}
-
-$userIsFollowed = UserManager::is_user_followed_by_drh($userId, api_get_user_id());
-
-if (api_drh_can_access_all_session_content()) {
-    $students = SessionManager::getAllUsersFromCoursesFromAllSessionFromStatus(
-        'drh_all',
-        api_get_user_id(),
-        false,
-        0, //$from,
-        null, //$limit,
-        null, //$column,
-        'desc', //$direction,
-        null, //$keyword,
-        null, //$active,
-        null, //$lastConnectionDate,
-        null,
-        null,
-        STUDENT
-    );
-
-    if (empty($students)) {
-        api_not_allowed(true);
-    }
-
-    $userIdList = [];
-    foreach ($students as $student) {
-        $userIdList[] = $student['user_id'];
-    }
-
-    if (!in_array($userId, $userIdList)) {
-        api_not_allowed(true);
-    }
-} else {
-    if (!api_is_platform_admin() && !$userIsFollowed) {
-        api_not_allowed(true);
-    }
+if ([] === UserManager::getUserIdsEditableFromReporting(api_get_user_entity(), [$userId])) {
+    api_not_allowed(true);
 }
 
 $url = api_get_self().'?user_id='.$userId;

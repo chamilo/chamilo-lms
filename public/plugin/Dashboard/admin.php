@@ -213,33 +213,42 @@ function dashboard_rows_table(string $title, array $headers, array $rows, callab
     return $html;
 }
 
-$totalUsers = dashboard_count_table($connection, 'user');
-$activeUsers = dashboard_count_table($connection, 'user', 'active = 1');
+// On a multi-URL platform, each access URL only sees its own users, courses, sessions and course content.
+$accessUrlId = api_is_multiple_url_enabled() ? api_get_current_access_url_id() : null;
+
+$totalUsers = dashboard_count_table($connection, 'user', '', $accessUrlId);
+$activeUsers = dashboard_count_table($connection, 'user', 'active = 1', $accessUrlId);
 $inactiveUsers = max(0, $totalUsers - $activeUsers);
-$totalCourses = dashboard_count_table($connection, 'course');
-$totalSessions = dashboard_count_table($connection, 'session');
-$totalLearningPaths = dashboard_count_table($connection, 'c_lp');
-$totalExercises = dashboard_count_table($connection, 'c_quiz');
-$totalResourceFiles = dashboard_count_table($connection, 'resource_file');
-$totalAssets = dashboard_count_table($connection, 'asset');
+$totalCourses = dashboard_count_table($connection, 'course', '', $accessUrlId);
+$totalSessions = dashboard_count_table($connection, 'session', '', $accessUrlId);
+$totalLearningPaths = dashboard_count_table($connection, 'c_lp', '', $accessUrlId);
+$totalExercises = dashboard_count_table($connection, 'c_quiz', '', $accessUrlId);
+$totalResourceFiles = dashboard_count_table($connection, 'resource_file', '', $accessUrlId);
+$totalAssets = dashboard_count_table($connection, 'asset', '', $accessUrlId);
 
 $recentUsers = dashboard_fetch_rows(
     $connection,
     'user',
     ['id', 'username', 'firstname', 'lastname', 'email', 'active', 'status'],
-    'id'
+    'id',
+    5,
+    $accessUrlId
 );
 $recentCourses = dashboard_fetch_rows(
     $connection,
     'course',
     ['id', 'title', 'code'],
-    'id'
+    'id',
+    5,
+    $accessUrlId
 );
 $recentSessions = dashboard_fetch_rows(
     $connection,
     'session',
     ['id', 'title', 'status'],
-    'id'
+    'id',
+    5,
+    $accessUrlId
 );
 
 $contentItems = [
@@ -266,12 +275,16 @@ $storageItems = [
         'value' => $totalResourceFiles,
         'description' => $plugin->get_lang('ResourceFilesDescription'),
     ],
-    [
+];
+
+// Assets belong to no access URL: their platform-wide count is only shown on a single-URL platform.
+if (null === $accessUrlId) {
+    $storageItems[] = [
         'label' => $plugin->get_lang('Assets'),
         'value' => $totalAssets,
         'description' => $plugin->get_lang('AssetsDescription'),
-    ],
-];
+    ];
+}
 
 $htmlHeadXtra[] = '<link rel="stylesheet" href="'.api_get_path(WEB_PLUGIN_PATH).'Dashboard/css/default.css">';
 
@@ -311,7 +324,9 @@ echo dashboard_card($plugin->get_lang('Sessions'), $totalSessions, 'mdi-calendar
 echo dashboard_card($plugin->get_lang('LearningPaths'), $totalLearningPaths, 'mdi-routes', '', 'learning-paths');
 echo dashboard_card($plugin->get_lang('Exercises'), $totalExercises, 'mdi-format-list-checks', '', 'exercises');
 echo dashboard_card($plugin->get_lang('ResourceFiles'), $totalResourceFiles, 'mdi-file-document-outline', '', 'resource-files');
-echo dashboard_card($plugin->get_lang('Assets'), $totalAssets, 'mdi-image-outline', '', 'assets');
+if (null === $accessUrlId) {
+    echo dashboard_card($plugin->get_lang('Assets'), $totalAssets, 'mdi-image-outline', '', 'assets');
+}
 echo dashboard_card($plugin->get_lang('InactiveUsers'), $inactiveUsers, 'mdi-account-off-outline', '', 'inactive-users');
 echo '</div>';
 

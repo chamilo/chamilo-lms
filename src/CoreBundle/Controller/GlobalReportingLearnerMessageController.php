@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Controller;
 use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\MessageRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\EventLoggerHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
@@ -50,6 +51,7 @@ class GlobalReportingLearnerMessageController extends BaseController
         private readonly UserHelper $userHelper,
         private readonly EventLoggerHelper $eventLoggerHelper,
         private readonly NameConventionHelper $nameConventionHelper,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     #[Route('/global-reporting/learners/{userId}/messages', name: 'global_reporting_learner_message_send', requirements: ['userId' => '\d+'], methods: ['POST'])]
@@ -77,7 +79,7 @@ class GlobalReportingLearnerMessageController extends BaseController
 
         // As in the legacy page, the learner's superiors are told a message was written about them.
         $learnerName = $this->nameConventionHelper->getCompleteName($learner);
-        $url = $request->getSchemeAndHttpHost().$request->getBasePath().'/reporting/learners/'.$learner->getId();
+        $url = $this->accessUrlHelper->getCurrentBaseUrl().'reporting/learners/'.$learner->getId();
         foreach ($this->userRepository->getStudentBossIds((int) $learner->getId()) as $bossId) {
             if ($bossId === $sender->getId()) {
                 continue;

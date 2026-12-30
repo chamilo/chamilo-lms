@@ -939,8 +939,8 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
             return false;
         }
 
-        if ($forum->isQuestionAnswer()
-            && (ForumQuestionAnswer::hasUnlocked($this->entityManager, $thread, $user) || !$this->isForumOpenForParticipation($forum))
+        if (!$this->isForumOpenForParticipation($forum)
+            || ($forum->isQuestionAnswer() && ForumQuestionAnswer::hasUnlocked($this->entityManager, $thread, $user))
         ) {
             return false;
         }

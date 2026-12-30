@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Sessions que dependisson d'aquesta session",
     "Delete from group": "Suprimir del grup",
     "Remove moderator": "Suprimir lo moderator",
-    "User updated to reader": "Utilizaire mesmatz en lector"
+    "User updated to reader": "Utilizaire mesmatz en lector",
+    "Recipient details": "Detalhs del destinatari",
+    "Skill acquired at": "Compet\u00e9ncia admesa lo",
+    "Change acquired level": "Cambiar lo niv\u00e8l obtengut",
+    "New comment": "Nov\u00e8l comentari",
+    "No level acquired yet": "Cap de niv\u00e8l pas encara obtengut",
+    "Export badge": "Exportar lo badge",
+    "Issued badge information": "Informacions sul badge em\u00e9s",
+    "Share with your friends": "Partejar amb v\u00f2stres amics",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Sus una escala de 1 a 10, quina bona observacion av\u00e8tz feta qu\u2019aquesta persona p\u00f2t met\u00e8 en practica aquesta compet\u00e9ncia ?"
 }

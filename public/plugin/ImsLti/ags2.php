@@ -4,6 +4,7 @@
 use Chamilo\CoreBundle\Framework\Container;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
@@ -45,6 +46,10 @@ $response = new JsonResponse(
 );
 
 try {
+    if (!ImsLtiPlugin::create()->isEnabled()) {
+        throw new AccessDeniedHttpException('Plugin is disabled.');
+    }
+
     if ('' === $servicePath || '/' === $servicePath) {
         throw new BadRequestHttpException('Path info is missing.');
     }

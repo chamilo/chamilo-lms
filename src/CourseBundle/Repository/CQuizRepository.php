@@ -145,6 +145,9 @@ final class CQuizRepository extends ResourceRepository implements ResourceWithLi
      * some ignore it, some demand a teacher, some accept an unpublished exercise reached from a
      * learning path. Only the query is shared; the rule stays with the caller.
      *
+     * In a session, a base course exercise that was shown or hidden there has a link of its own, and that link
+     * comes first: it says whether the exercise is visible in the session.
+     *
      * @param bool $sessionOnly exclude base course content when a session is given, as the
      *                          export and notification services do
      *
@@ -175,6 +178,10 @@ final class CQuizRepository extends ResourceRepository implements ResourceWithLi
             $this->addSessionOnlyQueryBuilder($session, $queryBuilder);
         } else {
             $this->addSessionAndBaseContentQueryBuilder($session, $queryBuilder);
+            $queryBuilder
+                ->addSelect('CASE WHEN links.session = :session THEN 0 ELSE 1 END AS HIDDEN linkRank')
+                ->orderBy('linkRank', 'ASC')
+            ;
         }
 
         $row = $queryBuilder->getQuery()->getOneOrNullResult();

@@ -587,6 +587,47 @@ class UsergroupRepository extends ResourceRepository
     }
 
     /**
+     * Same roles as isGroupMember(), but without its super-admin bypass: this checks whether
+     * ANOTHER user (e.g. a message receiver) genuinely belongs to the group, where that bypass
+     * would wrongly treat a non-member super-admin as a member.
+     */
+    public function isActualGroupMember(int $groupId, int $userId): bool
+    {
+        $userRole = $this->getUserGroupRole($groupId, $userId);
+
+        return \in_array($userRole, [
+            Usergroup::GROUP_USER_PERMISSION_ADMIN,
+            Usergroup::GROUP_USER_PERMISSION_MODERATOR,
+            Usergroup::GROUP_USER_PERMISSION_READER,
+            Usergroup::GROUP_USER_PERMISSION_HRM,
+        ], true);
+    }
+
+    /**
+     * Whether the group belongs to the current access URL, same join as findBySession()/
+     * findByCourse() above. On a single-URL platform every group is reachable, matching those
+     * methods' own guard.
+     */
+    public function isGroupInCurrentAccessUrl(int $groupId): bool
+    {
+        if (!$this->accessUrlHelper->isMultiple()) {
+            return true;
+        }
+
+        $accessUrl = $this->accessUrlHelper->getCurrent();
+
+        $qb = $this->createQueryBuilder('g')
+            ->innerJoin('g.urls', 'u')
+            ->where('g.id = :groupId')
+            ->andWhere('u.url = :urlId')
+            ->setParameter('groupId', $groupId)
+            ->setParameter('urlId', $accessUrl?->getId())
+        ;
+
+        return null !== $qb->getQuery()->getOneOrNullResult();
+    }
+
+    /**
      * Ids of the classes and social groups the user belongs to, without the pending invitations and requests.
      *
      * @return int[]

@@ -129,7 +129,13 @@ final readonly class MobileAssignmentSubmissionAccess
     ): array {
         $isOwner = $submission->getUser()->getId() === $user->getId();
         $inContext = $this->hasExactCourseSessionLink($submission, $course, $session);
-        $reviewed = $submission->getQualificatorId() > 0;
+        // getQualificatorId() alone misses a submission corrected through
+        // AssignmentController::uploadCorrectionsPackage() before it started setting it too --
+        // also treat a recorded qualification date or an uploaded correction file as reviewed, so
+        // an existing row stays locked even without a qualificator id.
+        $reviewed = $submission->getQualificatorId() > 0
+            || null !== $submission->getDateOfQualification()
+            || null !== $submission->getCorrection();
         $courseSettingEnabled = 1 === (int) $this->courseSettings->getSettingOfCourse((int) $course->getId(), 'student_delete_own_publication');
         $editionBlocked = 'true' === $this->settingsManager->getSetting(
             'work.block_assignment_edition',

@@ -9,6 +9,7 @@ import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import SequenceDiagram from "../../components/sequence/SequenceDiagram.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import baseService from "../../services/baseService"
 
@@ -258,54 +259,7 @@ watch(
   { immediate: true },
 )
 
-// Topological levels for a compact, read-only preview. Existing circular graphs
-// remain editable in the table; the preview must never hide their edges.
-const diagram = computed(() => {
-  const nodes = draft.value?.nodes || []
-  const edges = draft.value?.edges || []
-  const degrees = new Map(nodes.map((id) => [id, 0]))
-  const levels = new Map(nodes.map((id) => [id, 0]))
-  const adjacent = new Map(nodes.map((id) => [id, []]))
-  for (const [from, to] of edges) {
-    if (!degrees.has(from) || !degrees.has(to)) continue
-    degrees.set(to, degrees.get(to) + 1)
-    adjacent.get(from).push(to)
-  }
-  const ready = nodes.filter((id) => degrees.get(id) === 0)
-  let visited = 0
-  while (ready.length) {
-    const id = ready.pop()
-    visited++
-    for (const to of adjacent.get(id)) {
-      levels.set(to, Math.max(levels.get(to), levels.get(id) + 1))
-      degrees.set(to, degrees.get(to) - 1)
-      if (degrees.get(to) === 0) ready.push(to)
-    }
-  }
-  const positions = new Map()
-  const counts = new Map()
-  let width = 340
-  let height = 110
-  for (const id of nodes) {
-    const column = visited === nodes.length ? levels.get(id) : 0
-    const row = counts.get(column) || 0
-    counts.set(column, row + 1)
-    const x = 20 + column * 260
-    const y = 20 + row * 76
-    positions.set(id, { x, y })
-    width = Math.max(width, x + 240)
-    height = Math.max(height, y + 70)
-  }
-  return {
-    positions,
-    width,
-    height,
-    nodes: nodes.map((id) => ({ id, ...positions.get(id) })),
-    edges: edges
-      .filter(([from, to]) => positions.has(from) && positions.has(to))
-      .map(([from, to]) => ({ key: `${from}-${to}`, from: positions.get(from), to: positions.get(to) })),
-  }
-})
+const diagramNodes = computed(() => (draft.value?.nodes || []).map((id) => ({ id, label: resourceLabel(id) })))
 </script>
 
 <template>
@@ -528,64 +482,10 @@ const diagram = computed(() => {
         class="flex flex-col gap-3"
       >
         <h3 class="font-semibold">{{ t("Dependency tree graph") }}</h3>
-        <div class="max-h-96 overflow-auto rounded border p-2">
-          <svg
-            :width="diagram.width"
-            :height="diagram.height"
-            role="img"
-            :aria-label="t('Dependency tree graph')"
-          >
-            <defs>
-              <marker
-                id="sequence-arrow"
-                markerWidth="8"
-                markerHeight="8"
-                refX="7"
-                refY="4"
-                orient="auto"
-              >
-                <path
-                  d="M0 0 L8 4 L0 8 Z"
-                  fill="currentColor"
-                />
-              </marker>
-            </defs>
-            <path
-              v-for="edge in diagram.edges"
-              :key="edge.key"
-              :d="`M ${edge.from.x + 210} ${edge.from.y + 25} C ${edge.from.x + 240} ${edge.from.y + 25}, ${edge.to.x - 30} ${edge.to.y + 25}, ${edge.to.x - 2} ${edge.to.y + 25}`"
-              fill="none"
-              stroke="currentColor"
-              marker-end="url(#sequence-arrow)"
-            />
-            <g
-              v-for="node in diagram.nodes"
-              :key="node.id"
-              :transform="`translate(${node.x},${node.y})`"
-            >
-              <title>{{ resourceLabel(node.id) }}</title>
-              <rect
-                width="210"
-                height="50"
-                rx="6"
-                class="fill-white dark:fill-gray-90"
-                stroke="currentColor"
-              />
-              <text
-                x="105"
-                y="30"
-                text-anchor="middle"
-                class="fill-current text-xs"
-              >
-                {{
-                  resourceLabel(node.id).length > 28
-                    ? resourceLabel(node.id).slice(0, 25) + "…"
-                    : resourceLabel(node.id)
-                }}
-              </text>
-            </g>
-          </svg>
-        </div>
+        <SequenceDiagram
+          :nodes="diagramNodes"
+          :edges="draft.edges"
+        />
         <BaseTable
           :values="rows"
           data-key="key"

@@ -50014,7 +50014,7 @@ msgstr "J'accepte ces conditions"
 msgid "Waiting for an administrator"
 msgstr "En attente d'un administrateur"
 
-msgid "Rejected by the student boss"
+msgid "Rejected by superior"
 msgstr "Rejetée par le supérieur hiérarchique"
 
 msgid "Rejected by an administrator"
@@ -50062,6 +50062,12 @@ msgstr "Voir mes demandes"
 msgid "These session subscription requests are waiting for your decision."
 msgstr "Ces demandes d'inscription à des sessions attendent votre décision."
 
+msgid "Display users' online status"
+msgstr "Afficher le statut en ligne des utilisateurs"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Qui peut voir la liste des utilisateurs en ligne. Avec « Non », les utilisateurs ne voient que le statut en ligne de leurs amis et de leurs contacts de chat."
+
 msgid "See all pending requests"
 msgstr "Voir toutes les demandes en attente"
 
@@ -50097,3 +50103,60 @@ msgstr "Jaune"
 
 msgid "Green"
 msgstr "Vert"
+
+msgid "The assessments were not copied because the destination already has marks or certificates of its learners."
+msgstr "Les évaluations n'ont pas été copiées parce que la destination contient déjà des notes ou des certificats de ses apprenants."
+
+msgid "Please select the parent URL."
+msgstr "Veuillez sélectionner l'URL parente."
+
+msgid "The color themes are created and managed on the %s page."
+msgstr "Les thèmes de couleur se créent et se gèrent sur la page %s."
+
+msgid "Common files"
+msgstr "Fichiers communs"
+
+msgid "Delete the common file %s? The contents that use it will no longer show this image or this link."
+msgstr "Supprimer le fichier commun %s ? Les contenus qui l'utilisent n'afficheront plus cette image ou ce lien."
+
+msgid "Every file added here is public: anyone who knows its address can open it, even without logging in. No access right protects it. Do not put any confidential document or personal data here."
+msgstr "Tous les fichiers déposés ici sont publics : n'importe qui, même sans être connecté, peut les ouvrir s'il connaît leur adresse. Aucun droit d'accès ne les protège. N'y mettez aucun document confidentiel ni aucune donnée personnelle."
+
+msgid "No common file yet"
+msgstr "Aucun fichier commun pour l'instant"
+
+msgid "Please select a file."
+msgstr "Veuillez sélectionner un fichier."
+
+msgid "Public files of this site, managed by its administrators. Anyone who knows their address can open them."
+msgstr "Fichiers publics de ce site, gérés par ses administrateurs. Toute personne qui connaît leur adresse peut les ouvrir."
+
+msgid "The address has been copied"
+msgstr "L'adresse a été copiée"
+
+msgid "The file has been added"
+msgstr "Le fichier a été ajouté"
+
+msgid "The file has been replaced"
+msgstr "Le fichier a été remplacé"
+
+msgid "The new file keeps the same address, so every content that uses this file shows the new one."
+msgstr "Le nouveau fichier garde la même adresse : tous les contenus qui utilisent ce fichier afficheront le nouveau."
+
+msgid "This file will be public: anyone who knows its address can open it, even without logging in."
+msgstr "Ce fichier sera public : n'importe qui, même sans être connecté, pourra l'ouvrir s'il connaît son adresse."
+
+msgid "Add a file"
+msgstr "Ajouter un fichier"
+
+msgid "Allowed types: %s"
+msgstr "Types autorisés : %s"
+
+msgid "Copy the address"
+msgstr "Copier l'adresse"
+
+msgid "Replace the file"
+msgstr "Remplacer le fichier"
+
+msgid "These files are public"
+msgstr "Ces fichiers sont publics"

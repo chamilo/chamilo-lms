@@ -209,6 +209,45 @@ final class SurveyActionApiTest extends AbstractApiTest
         $this->assertCount(2, $em->getRepository(CSurveyInvitation::class)->findBy(['survey' => $survey->getIid()]), 'Only the invitation of this session was deleted.');
     }
 
+    public function testASessionCoachCannotDeleteTheSurveysOfTheBaseCourse(): void
+    {
+        $f = $this->context('coach_base');
+        $base = $this->survey($f, 'Base survey', 'BASE');
+        $own = $this->survey($f, 'Session survey', 'OWN');
+        $em = $this->getEntityManager();
+        $session = $this->createSession('Survey coach session');
+        $sessions = self::getContainer()->get(SessionRepository::class);
+        $course = $em->find(Course::class, $f['course']->getId());
+        // The contextual roles leave out the coaches of an open course.
+        $course->setVisibility(Course::REGISTERED);
+        $session->addCourse($course);
+        $session->addGeneralCoach($em->find(User::class, $f['teacher']->getId()));
+        $session->setVisibility(SessionEntity::AVAILABLE);
+        $sessions->update($session);
+        $coach = $this->createUser('sva_coach_base', '', '', 'ROLE_TEACHER');
+        $sessions->addUserInCourse(SessionEntity::COURSE_COACH, $coach, $course, $session);
+        $sessions->update($session);
+        $own->getResourceNode()->getResourceLinks()->first()->setSession($em->find(Session::class, $session->getId()));
+        $em->flush();
+        self::getContainer()->get(SettingsManager::class)->updateSetting('survey.show_surveys_base_in_sessions', 'true');
+        self::getContainer()->get(SettingsManager::class)->updateSetting('survey.extend_rights_for_coach_on_survey', 'true');
+        $query = '?cid='.$f['course']->getId().'&sid='.$session->getId();
+        // The collections of the session still ignore the coach.
+        $em->clear();
+        $delete = fn (CSurvey $survey, User $as): int => $this->raw($f, 'POST', '/api/survey/actions/'.$survey->getIid().'/delete'.$query, '{}', $as)['status'];
+        $bulk = $this->raw($f, 'POST', '/api/survey/actions/bulk-delete'.$query, json_encode(['surveyIds' => [$base->getIid()]], JSON_THROW_ON_ERROR), $coach);
+
+        $this->assertSame(
+            ['base, coach' => 403, 'base, coach, bulk' => 403, 'session, coach' => 201, 'base, teacher' => 201],
+            [
+                'base, coach' => $delete($base, $coach),
+                'base, coach, bulk' => $bulk['status'],
+                'session, coach' => $delete($own, $coach),
+                'base, teacher' => $delete($base, $f['teacher']),
+            ]
+        );
+    }
+
     public function testQuestionsWithClassAndStudentPlaceholdersAreMultipliedForEachGroupAndCanBeRemoved(): void
     {
         $f = $this->context('multi');

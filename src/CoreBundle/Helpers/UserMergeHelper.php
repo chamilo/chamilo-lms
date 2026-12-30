@@ -872,6 +872,8 @@ final class UserMergeHelper
             ['table' => 'c_attendance_sheet', 'userField' => 'user_id', 'matchColumns' => ['attendance_calendar_id'], 'deleteConflicts' => true],
             // resource_right rows hang from the link: the link keeps its id and a duplicate stays behind.
             ['table' => 'resource_link', 'userField' => 'user_id', 'matchColumns' => ['resource_node_id', 'c_id', 'session_id', 'group_id', 'usergroup_id'], 'deleteConflicts' => false],
+            // The survivor keeps his own request when both asked for the same session.
+            ['table' => 'session_subscription_request', 'userField' => 'user_id', 'matchColumns' => ['session_id', 'access_url_id', 'status'], 'deleteConflicts' => false],
             // One vote per learner and course: the survivor's vote wins.
             ['table' => 'user_rel_course_vote', 'userField' => 'user_id', 'matchColumns' => ['c_id', 'session_id', 'url_id'], 'deleteConflicts' => true],
         ];
@@ -1004,6 +1006,8 @@ final class UserMergeHelper
             ['table' => 'ai_requests', 'field' => 'user_id'],
             ['table' => 'student_success_learner_analysis', 'field' => 'user_id'],
             ['table' => 'welfare_report', 'field' => 'target_user_id'],
+            ['table' => 'session_subscription_request', 'field' => 'boss_decided_by_id'],
+            ['table' => 'session_subscription_request', 'field' => 'admin_decided_by_id'],
         ];
     }
 

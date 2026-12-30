@@ -47366,3 +47366,8 @@ msgstr "Mga termino"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Bumuo ng mga mungkahi sa glossary gamit ang AI, suriin/i-edit ang resulta, pagkatapos ay i-import ito sa glossary ng kurso."
 
+msgid "Display users' online status"
+msgstr "Ipakita ang online status ng mga user"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Kung sino ang makakakita ng listahan ng mga user na online. Sa \"Hindi\", online status lang ng kanilang mga kaibigan at chat contact ang makikita ng mga user."

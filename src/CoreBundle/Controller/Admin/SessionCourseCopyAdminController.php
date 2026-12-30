@@ -29,7 +29,6 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
-use SplObjectStorage;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Lock\LockFactory;
@@ -115,7 +114,7 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
 
         try {
             RuntimeLimitsHelper::raiseFor(1800, '256M');
-            $builder = $this->buildSource($origin, $source, $payload['onlySession']);
+            $builder = $this->buildSource($origin, $source, $payload['onlySession'], $target);
             $course = $builder->course;
 
             return $this->reply([
@@ -165,15 +164,11 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
             $this->em->refresh($target);
             [$origin, $source, $destination, $target] = $this->pair($payload, $url);
             RuntimeLimitsHelper::raiseFor(1800, '256M');
-            $builder = $this->buildSource($origin, $source, $payload['onlySession']);
+            $builder = $this->buildSource($origin, $source, $payload['onlySession'], $target);
             $course = $builder->course;
             if ('select_items' === $payload['mode']) {
                 $selection = $this->validateSelection($course, $payload['resources']);
-                $this->selectResources($course, $selection);
-                // Include documents referenced by the selected content, not by every resource in the source.
-                $builder->documentsAddedInText = [];
-                $this->collectDocumentReferences($builder, $course->resources, new SplObjectStorage());
-                $builder->restoreDocumentsFromList($source, $origin);
+                $this->selectResourcesWithDocuments($course, $selection);
             }
             if (!$course->has_resources() || !array_filter($course->resources)) {
                 return $this->reply(['error' => 'Source course has no resources.'], 422);
@@ -188,6 +183,9 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
             $writeStarted = true;
             // Do not enable respect_base_content: that option can create base-course links.
             $restorer->setDirectCopy();
+            if ($payload['replaceGradebook']) {
+                $restorer->replaceGradebookWithMarks();
+            }
             $result = $restorer->restore($target->getCode(), (int) $destination->getId());
             $failedTools = $restorer->getFailedTools();
             if (false === $result || $failedTools || $restorer->isScormImportDisabled()) {
@@ -328,13 +326,16 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
         return $data;
     }
 
-    private function buildSource(Session $session, Course $course, bool $onlySession): CourseBuilder
+    private function buildSource(Session $session, Course $course, bool $onlySession, Course $target): CourseBuilder
     {
         $info = api_get_course_info($course->getCode());
         // CourseBuilder recognizes constructor-provided info by official_code.
         $info['official_code'] = ($info['official_code'] ?? '') ?: $course->getCode();
         $builder = new CourseBuilder('partial', $info);
         $builder->build((int) $session->getId(), $course->getCode(), !$onlySession);
+        if ($onlySession && $target->getId() !== $course->getId()) {
+            $builder->addBaseContentInUse($course, $session);
+        }
         // The existing builder falls back to a base homepage introduction if the session has none.
         // That fallback contradicts the explicit session-only option in this administrative tool.
         if ($onlySession && $builder->course->has_resources(RESOURCE_TOOL_INTRO)) {
@@ -416,83 +417,6 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
         }
 
         return $selected;
-    }
-
-    private function selectResources(LegacyCourse $course, array $selected): void
-    {
-        $all = $course->resources;
-        // LP dependencies must be present before restoring linked content. Never inject the entire
-        // unfiltered snapshot into CourseRestorer: its fallback would copy unselected tools.
-        foreach (array_intersect_key($all[RESOURCE_LEARNPATH] ?? [], $selected['learnpath'] ?? []) as $lp) {
-            $data = $this->objectEntity($lp);
-            $category = (int) ($data->category_id ?? 0);
-            if (isset($all[RESOURCE_LEARNPATH_CATEGORY][$category])) {
-                $selected['learnpath_category'][$category] = true;
-            }
-            foreach ($data->linked_resources ?? $lp->linked_resources ?? [] as $type => $ids) {
-                $type = 'assignment' === $type ? 'work' : $type;
-                $bucket = $this->findBucket($all, $type);
-                foreach ($ids as $id) {
-                    if (isset($bucket[$id])) {
-                        $selected[$type][$id] = true;
-                        if ('forum' === $type) {
-                            foreach ($all[RESOURCE_FORUMTOPIC] ?? [] as $topicId => $topic) {
-                                if ((int) ($this->objectEntity($topic)->forum_id ?? 0) === (int) $id) {
-                                    $selected['forum_topic'][$topicId] = true;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        // Preserve the exact selected forum topics. The generic maintenance filter expands any
-        // selected forum to all topics and returns early, dropping other dependency handling.
-        $forumSelection = $selected['forum'] ?? [];
-        $topicSelection = $selected['forum_topic'] ?? [];
-        $categorySelection = $selected['forum_category'] ?? [];
-        foreach (array_intersect_key($all[RESOURCE_FORUMTOPIC] ?? [], $topicSelection) as $topic) {
-            $forumSelection[(int) ($this->objectEntity($topic)->forum_id ?? 0)] = true;
-        }
-        foreach (array_intersect_key($all[RESOURCE_FORUM] ?? [], $forumSelection) as $forum) {
-            $categorySelection[(int) ($this->objectEntity($forum)->forum_category ?? 0)] = true;
-        }
-        unset($selected['forum'], $selected['forum_topic'], $selected['forum_category']);
-        $this->filterLegacyCourseBySelection($course, $selected);
-        foreach ([RESOURCE_FORUM => $forumSelection, RESOURCE_FORUMCATEGORY => $categorySelection, RESOURCE_FORUMTOPIC => $topicSelection] as $type => $ids) {
-            $items = array_intersect_key($all[$type] ?? [], $ids);
-            if ($items) {
-                $course->resources[$type] = $items;
-            }
-        }
-        foreach ($all[RESOURCE_FORUMPOST] ?? [] as $id => $post) {
-            if (isset($topicSelection[(int) ($this->objectEntity($post)->thread_id ?? 0)])) {
-                $course->resources[RESOURCE_FORUMPOST][$id] = $post;
-            }
-        }
-        foreach ($all[RESOURCE_SCORM] ?? [] as $id => $scorm) {
-            if (isset($selected['learnpath'][(int) ($this->objectEntity($scorm)->source_lp_id ?? 0)])) {
-                $course->resources[RESOURCE_SCORM][$id] = $scorm;
-            }
-        }
-    }
-
-    private function collectDocumentReferences(CourseBuilder $builder, mixed $value, SplObjectStorage $seen): void
-    {
-        if (\is_object($value)) {
-            if ($seen->contains($value)) {
-                return;
-            }
-            $seen->attach($value);
-            $value = get_object_vars($value);
-        }
-        if (\is_array($value)) {
-            foreach ($value as $item) {
-                $this->collectDocumentReferences($builder, $item, $seen);
-            }
-        } elseif (\is_string($value) && str_contains($value, '<')) {
-            $builder->findAndSetDocumentsInText($value);
-        }
     }
 
     private function reply(array $data, int $status = 200): JsonResponse

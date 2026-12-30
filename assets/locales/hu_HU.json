@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Ez a foglalkozástól függő foglalkozások",
     "Delete from group": "Törlés a csoportból",
     "Remove moderator": "Moderátor eltávolítása",
-    "User updated to reader": "Felhasználó frissítve olvasóra"
+    "User updated to reader": "Felhasználó frissítve olvasóra",
+    "Recipient details": "C\u00edmzett r\u00e9szletei",
+    "Skill acquired at": "K\u00e9szs\u00e9g elsaj\u00e1t\u00edt\u00e1s\u00e1nak d\u00e1tuma",
+    "Change acquired level": "Elsaj\u00e1t\u00edtott szint m\u00f3dos\u00edt\u00e1sa",
+    "New comment": "\u00daj megjegyz\u00e9s",
+    "No level acquired yet": "M\u00e9g nincs elsaj\u00e1t\u00edtott szint",
+    "Export badge": "Jelv\u00e9ny export\u00e1l\u00e1sa",
+    "Issued badge information": "Kiadott jelv\u00e9ny inform\u00e1ci\u00f3i",
+    "Share with your friends": "Megoszt\u00e1s bar\u00e1taiddal",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "1-t\u0151l 10-ig terjed\u0151 sk\u00e1l\u00e1n mennyire figyelte meg j\u00f3l, hogy ez a szem\u00e9ly hogyan tudta ezt a k\u00e9szs\u00e9get gyakorlatba \u00fcltetni?"
 }

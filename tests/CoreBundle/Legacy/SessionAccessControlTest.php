@@ -431,7 +431,7 @@ final class SessionAccessControlTest extends AbstractApiTest
     public function testSessionReportsAndExportAreLimitedToManagedSessions(): void
     {
         $ajax = $this->page('inc/ajax/model.ajax.php');
-        foreach (['get_session_lp_progress', 'get_session_progress', 'get_exercise_progress', 'get_session_access_overview', 'get_survey_overview'] as $report) {
+        foreach (['get_session_lp_progress', 'get_session_progress', 'get_exercise_progress', 'get_session_access_overview', 'get_survey_overview', 'get_exercise_grade'] as $report) {
             $this->assertMatchesRegularExpression(
                 "/\\\$action, \\[[^\\]]*'".$report."'[^\\]]*\\], true\\)\\s*&& !api_is_platform_admin\\(\\)/",
                 $ajax,

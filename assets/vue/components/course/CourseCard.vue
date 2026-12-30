@@ -411,7 +411,7 @@
     <CatalogueRequirementModal
       v-model="showDependenciesModal"
       :course-id="courseNumericId"
-      :graph-image="graphImage"
+      :graph="graph"
       :requirements="requirementList"
       :session-id="sessionId"
     />
@@ -977,7 +977,7 @@ const isLocked = computed(() => props.disabled || isLockedByRequirements.value)
 
 const showDependenciesModal = ref(false)
 const requirementList = ref([])
-const graphImage = ref(null)
+const graph = ref(null)
 const requirementsLoading = ref(false)
 
 async function loadRequirementsDetails() {
@@ -990,10 +990,10 @@ async function loadRequirementsDetails() {
   try {
     const data = await courseService.getNextCourse(courseNumericId.value, props.sessionId || 0, false)
     requirementList.value = Array.isArray(data?.sequenceList) ? data.sequenceList : []
-    graphImage.value = data?.graph || null
+    graph.value = data?.graph || null
   } catch (e) {
     requirementList.value = []
-    graphImage.value = null
+    graph.value = null
     console.warn("[CourseCard] Failed to load requirements details.", e)
   } finally {
     requirementsLoading.value = false

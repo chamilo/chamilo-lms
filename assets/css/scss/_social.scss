@@ -221,26 +221,6 @@
   .action-button i {
     margin-inline-end: 5px;
   }
-
-  .invite-button {
-    background-color: rgb(var(--color-primary-base));
-    color: white;
-  }
-
-  .invite-button:hover {
-    background-color: theme("colors.primary.hover");
-    box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.24), 0 2px 10px 0 rgba(0, 0, 0, 0.19);
-  }
-
-  .message-button {
-    background-color: rgb(var(--color-warning-base));
-    color: theme("colors.gray.90");
-  }
-
-  .message-button:hover {
-    background-color: theme("colors.warning.hover");
-    box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.24), 0 2px 10px 0 rgba(0, 0, 0, 0.19);
-  }
 }
 
 .social-groups {
@@ -312,42 +292,6 @@
     font-weight: bold;
   }
 
-  .social-groups-container .header {
-    @apply flex items-center;
-    justify-content: space-between;
-    margin-bottom: 1rem;
-  }
-
-  .social-groups-container .create-group-button {
-    background-color: rgb(var(--color-primary-base));
-    color: white;
-    padding: 0.5rem 1rem;
-    border: none;
-    border-radius: 0.25rem;
-    cursor: pointer;
-    font-size: 1rem;
-    transition: background-color 0.3s;
-  }
-
-  .social-groups-container .create-group-button:hover {
-    background-color: theme("colors.primary.hover");
-  }
-
-  .social-group-tabs .p-tabview-nav {
-    margin-top: 1rem;
-    border: none;
-  }
-
-  .social-group-tabs .p-tabview-nav .p-tabview-selected {
-    @apply bg-white;
-    border-color: theme("colors.gray.25");
-    border-bottom: 2px solid theme("colors.primary.hover");
-  }
-
-  .social-group-tabs .p-tabview-nav .p-tabview-selected a {
-    font-weight: bold;
-  }
-
   .group-list .group-item {
     @apply flex items-center;
     padding: 1rem;
@@ -377,20 +321,6 @@
 
   .group-list .group-item .group-details .group-info .group-member-count {
     margin-inline-end: 1rem;
-  }
-
-  .social-group-tabs .p-tabview .p-tabview-nav {
-    border: none;
-    margin-bottom: 0;
-  }
-
-  .social-group-tabs .p-tabview-nav .p-tabview-selected .tab-header {
-    font-weight: bold;
-    border-bottom: 3px solid rgb(var(--color-primary-base));
-  }
-
-  .social-group-tabs .p-tabview-nav .p-tabview-selected {
-    background: none;
   }
 
   .tab {

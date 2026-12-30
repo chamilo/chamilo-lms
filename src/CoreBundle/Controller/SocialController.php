@@ -14,8 +14,10 @@ use Chamilo\CoreBundle\Entity\MessageAttachment;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UserRelUser;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
+use Chamilo\CoreBundle\Helpers\SocialContactLimitHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldOptionsRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
@@ -23,6 +25,7 @@ use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\LegalRepository;
 use Chamilo\CoreBundle\Repository\MessageRepository;
+use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\MessageAttachmentRepository;
@@ -90,6 +93,7 @@ class SocialController extends AbstractController
         private readonly DateTimeHelper $dateTimeHelper,
         private readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
         private readonly PrivacyRequestFields $privacyRequestFields,
+        private readonly AccessUrlHelper $accessUrlHelper,
         private readonly MessageHelper $messageHelper,
     ) {}
 
@@ -111,10 +115,18 @@ class SocialController extends AbstractController
         #[CurrentUser]
         User $currentUser,
         SettingsManager $settingsManager,
-        UserToJsonNormalizer $userToJsonNormalizer
+        UserToJsonNormalizer $userToJsonNormalizer,
+        UserRepository $userRepo
     ): JsonResponse {
-        if ($userId !== $currentUser->getId() && !$this->isGranted('ROLE_ADMIN')) {
-            throw $this->createAccessDeniedException();
+        if ($userId !== $currentUser->getId()) {
+            // Same rule as handlePrivacyRequest(): GdprAdministrationVoter::MANAGE_USER also
+            // refuses an admin target, a soft-deleted user, and (unless the actor is truly
+            // unrestricted) a user registered on more than one access URL -- not just the
+            // access-URL membership AccessUrlScopeHelper::canEditUser() alone would check.
+            $targetUser = $userRepo->find($userId);
+            if (!$targetUser || !$this->isGranted(GdprAdministrationVoter::MANAGE_USER, $targetUser)) {
+                throw $this->createAccessDeniedException();
+            }
         }
 
         $propertiesToJson = $userToJsonNormalizer->serializeUserData($userId);
@@ -336,6 +348,12 @@ class SocialController extends AbstractController
             if (!$user) {
                 return $this->json(['error' => 'User not found'], Response::HTTP_NOT_FOUND);
             }
+
+            // Same rule as handlePrivacyRequest(): an admin must not accept legal terms on
+            // behalf of a user of another access URL, an admin account, or a soft-deleted one.
+            if (!$this->isGranted(GdprAdministrationVoter::MANAGE_USER, $user)) {
+                return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
+            }
         }
 
         $isoCode = $user->getLocale();
@@ -379,7 +397,8 @@ class SocialController extends AbstractController
         #[CurrentUser]
         User $currentUser,
         Request $request,
-        TranslatorInterface $translator
+        TranslatorInterface $translator,
+        UserRepository $userRepo
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
         if (!\is_array($data)) {
@@ -397,6 +416,13 @@ class SocialController extends AbstractController
             $targetUserId = $requestedUserId > 0 ? $requestedUserId : 0;
             if (0 === $targetUserId) {
                 return $this->json(['error' => 'Missing or invalid userId'], Response::HTTP_BAD_REQUEST);
+            }
+
+            $targetUser = $userRepo->find($targetUserId);
+            // Same rule as handlePrivacyRequest(): an admin must not revoke the legal consent of
+            // a user of another access URL, an admin account, or a soft-deleted one.
+            if (!$targetUser || !$this->isGranted(GdprAdministrationVoter::MANAGE_USER, $targetUser)) {
+                return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
             }
         }
 
@@ -464,8 +490,7 @@ class SocialController extends AbstractController
             return $this->json(['success' => false, 'message' => 'Access denied.'], Response::HTTP_FORBIDDEN);
         }
 
-        $baseUrl = $request->getSchemeAndHttpHost().$request->getBasePath();
-        $link = $baseUrl.'/admin/gdpr/requests';
+        $link = $this->accessUrlHelper->getCurrentBaseUrl().'admin/gdpr/requests';
 
         $safeName = htmlspecialchars($user->getFullName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $safeExplanation = htmlspecialchars($explanation, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -885,11 +910,21 @@ class SocialController extends AbstractController
         RequestStack $requestStack,
         TrackEOnlineRepository $trackOnlineRepository,
         ExtraFieldRepository $extraFieldRepository,
-        ExtraFieldOptionsRepository $extraFieldOptionsRepository
+        ExtraFieldOptionsRepository $extraFieldOptionsRepository,
+        AccessUrlHelper $accessUrlHelper,
+        AccessUrlRepository $accessUrlRepository
     ): JsonResponse {
         $user = $userRepository->find($userId);
         if (!$user) {
             throw $this->createNotFoundException('User not found');
+        }
+
+        // With several access URLs, a profile of another one must not be disclosed.
+        if ($accessUrlHelper->isMultiple()) {
+            $currentUrl = $accessUrlHelper->getCurrent();
+            if (!$currentUrl || !$accessUrlRepository->isUrlActiveForUser($currentUrl, $user)) {
+                throw $this->createNotFoundException('User not found');
+            }
         }
 
         $baseUrl = $requestStack->getCurrentRequest()->getBaseUrl();
@@ -913,8 +948,9 @@ class SocialController extends AbstractController
             }
         }
 
-        $isUserOnline = $trackOnlineRepository->isUserOnline($userId);
-        $userOnlyInChat = $this->checkUserStatus($userId, $userRepository);
+        $canSeeStatus = [] !== whoIsOnlineFilterUserIds([$userId]);
+        $isUserOnline = $canSeeStatus && $trackOnlineRepository->isUserOnline($userId);
+        $userOnlyInChat = $canSeeStatus && $this->checkUserStatus($userId, $userRepository);
         $extraFields = $this->getExtraFieldBlock($userId, $userRepository, $settingsManager, $extraFieldRepository, $extraFieldOptionsRepository);
 
         $response = [
@@ -1103,14 +1139,17 @@ class SocialController extends AbstractController
         $query = $request->query->get('query', '');
         $type = $request->query->get('type', 'user');
         $from = $request->query->getInt('from', 0);
-        $numberOfItems = $request->query->getInt('number_of_items', 1000);
+        // Capped: an attacker-chosen number_of_items must never let a single request dump the
+        // platform's whole user (or group) list.
+        $numberOfItems = min($request->query->getInt('number_of_items', 1000), 100);
 
         $formattedResults = [];
         if ('user' === $type) {
             $user = $this->userHelper->getCurrent();
             $results = $userRepository->searchUsersByTags($query, $user->getId(), 0, $from, $numberOfItems);
+            $visibleIds = array_flip(whoIsOnlineFilterUserIds(array_column($results, 'id')));
             foreach ($results as $item) {
-                $isUserOnline = $trackOnlineRepository->isUserOnline($item['id']);
+                $isUserOnline = isset($visibleIds[$item['id']]) && $trackOnlineRepository->isUserOnline($item['id']);
                 $relation = $userRepository->getUserRelationWithType($user->getId(), $item['id'])
                     ?? $userRepository->getUserRelationWithType($item['id'], $user->getId());
                 $userReceiver = $userRepository->find($item['id']);
@@ -1368,7 +1407,8 @@ class SocialController extends AbstractController
         MessageRepository $messageRepository,
         EntityManagerInterface $em,
         TranslatorInterface $translator,
-        SettingsManager $settingsManager
+        SettingsManager $settingsManager,
+        SocialContactLimitHelper $contactLimit
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
 
@@ -1388,6 +1428,15 @@ class SocialController extends AbstractController
 
         if (null === $friendUser) {
             return $this->json(['error' => 'User not found']);
+        }
+
+        if (\in_array($action, ['send_friend_request_message', 'send_invitation', 'send_message'], true)
+            && !$contactLimit->consume($currentUser)
+        ) {
+            return $this->json(
+                ['error' => $translator->trans('Too many invitations or messages sent. Please try again later.')],
+                Response::HTTP_TOO_MANY_REQUESTS
+            );
         }
 
         try {
@@ -1468,6 +1517,8 @@ class SocialController extends AbstractController
                                 'messages',
                                 $receiverLocale
                             ).'</a>';
+                    } elseif (!$this->canSendSocialMessage($currentUser, $friendUser, $userRepository, $messageRepository)) {
+                        return $this->json(['error' => 'You cannot send a message to this user.'], Response::HTTP_FORBIDDEN);
                     }
 
                     $this->messageHelper->send(new OutgoingMessage(
@@ -1500,6 +1551,23 @@ class SocialController extends AbstractController
         } catch (Exception $e) {
             return $this->json(['error' => $e->getMessage()], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
+    }
+
+    /**
+     * The same recipients MessageVoter accepts for a message created through the API.
+     */
+    private function canSendSocialMessage(
+        User $sender,
+        User $receiver,
+        UserRepository $userRepository,
+        MessageRepository $messageRepository
+    ): bool {
+        $isPrivileged = $this->isGranted('ROLE_ADMIN')
+            || $this->isGranted('ROLE_TEACHER')
+            || $this->isGranted('ROLE_SESSION_MANAGER');
+
+        return $userRepository->isReachableAsMessageRecipient((int) $sender->getId(), (int) $receiver->getId(), $isPrivileged)
+            || $messageRepository->usersHaveSharedMessages($sender, $receiver);
     }
 
     private function canSendFriendInvitation(
@@ -1537,11 +1605,12 @@ class SocialController extends AbstractController
     public function getOnlineStatus(Request $request, TrackEOnlineRepository $trackOnlineRepository): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
-        $userIds = $data['userIds'] ?? [];
+        $userIds = \is_array($data['userIds'] ?? null) ? array_map('intval', $data['userIds']) : [];
+        $visibleIds = array_flip(whoIsOnlineFilterUserIds($userIds));
 
         $onlineStatuses = [];
         foreach ($userIds as $userId) {
-            $onlineStatuses[$userId] = $trackOnlineRepository->isUserOnline($userId);
+            $onlineStatuses[$userId] = isset($visibleIds[$userId]) && $trackOnlineRepository->isUserOnline($userId);
         }
 
         return $this->json($onlineStatuses);

@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Sessions na umaasa sa session na ito",
     "Delete from group": "Burahin mula sa grupo",
     "Remove moderator": "Alisin ang moderator",
-    "User updated to reader": "Gumagamit na na-update sa mambabasa"
+    "User updated to reader": "Gumagamit na na-update sa mambabasa",
+    "Recipient details": "Detalye ng tatanggap",
+    "Skill acquired at": "Nakuha ang skill sa",
+    "Change acquired level": "Palitan ang nakamit na antas",
+    "New comment": "Bagong komento",
+    "No level acquired yet": "Walang antas na nakamit pa",
+    "Export badge": "I-export ang badge",
+    "Issued badge information": "Impormasyon ng inilabas na badge",
+    "Share with your friends": "I-share sa iyong mga kaibigan",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Sa sukat na 1 hanggang 10, gaano kagandang napansin mo na mailapat ng taong ito ang skill na ito?"
 }

@@ -6,9 +6,13 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Component\Mpdf;
 
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\CommonFileHelper;
 use Mpdf\Config\FontVariables;
+use Mpdf\HTMLParserMode;
 use Mpdf\Mpdf;
 use ReflectionClass;
+use Throwable;
 
 /**
  * Hardened Mpdf wrapper. Mpdf keeps its inline objects as serialized text behind an
@@ -29,6 +33,20 @@ class SafeMpdf extends Mpdf
     public function __construct(array $config = [], $container = null)
     {
         parent::__construct($config + self::installedFontsConfig(), $container ?? SafeMpdfHttpClient::container());
+    }
+
+    /**
+     * The common files, of any URL, are public but served by this same platform, which the HTTP
+     * client refuses to call: they are read from the storage and embedded instead.
+     *
+     * @param string $html
+     * @param int    $mode
+     * @param bool   $init
+     * @param bool   $close
+     */
+    public function WriteHTML($html, $mode = HTMLParserMode::DEFAULT_MODE, $init = true, $close = true)
+    {
+        return parent::WriteHTML(self::inlineCommonFiles((string) $html), $mode, $init, $close);
     }
 
     /**
@@ -78,6 +96,26 @@ class SafeMpdf extends Mpdf
     public function _saveCellTextBuffer($t, $link = '', $intlink = ''): void
     {
         parent::_saveCellTextBuffer($this->removeMarkerFromCharacterCodes($t), $link, $intlink);
+    }
+
+    private static function inlineCommonFiles(string $html): string
+    {
+        if (null === Container::$container || !str_contains($html, '/assets/'.CommonFileHelper::CATEGORY.'/')) {
+            return $html;
+        }
+
+        try {
+            $helper = Container::$container->get(CommonFileHelper::class);
+            $hosts = $helper->getPlatformHosts();
+            $requestHost = Container::getRequest()?->getHost();
+            if (null !== $requestHost) {
+                $hosts[] = $requestHost;
+            }
+
+            return $helper->inlineForPdf($html, $hosts);
+        } catch (Throwable) {
+            return $html;
+        }
     }
 
     /**

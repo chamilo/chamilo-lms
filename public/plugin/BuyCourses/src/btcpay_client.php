@@ -261,11 +261,13 @@ final class BuyCoursesBtcPayClient
                 );
             }
 
-            if (!$plugin->completeSale((int) $freshSale['id'])) {
+            if (!$plugin->completeSale((int) $freshSale['id'], $newlyCompleted)) {
                 return false;
             }
 
-            $plugin->storePayouts((int) $freshSale['id']);
+            if ($newlyCompleted) {
+                $plugin->storePayouts((int) $freshSale['id']);
+            }
 
             return true;
         } finally {

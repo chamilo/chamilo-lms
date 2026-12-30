@@ -47372,3 +47372,8 @@ msgstr "Terimler"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Yapay zekâ ile sözlük önerileri oluşturun, sonucu gözden geçirip/düzenleyin, ardından ders sözlüğüne aktarın."
 
+msgid "Display users' online status"
+msgstr "Kullanıcıların çevrimiçi durumunu göster"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Çevrimiçi kullanıcı listesini kimlerin görebileceği. \"Hayır\" seçildiğinde kullanıcılar yalnızca arkadaşlarının ve sohbet kişilerinin çevrimiçi durumunu görür."

@@ -9,6 +9,10 @@ namespace Chamilo\Tests\CoreBundle\Api;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Repository\MessageRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CourseBundle\Entity\CGroup;
+use Chamilo\CourseBundle\Entity\CGroupRelUser;
+use Chamilo\CourseBundle\Repository\CGroupRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 
@@ -89,5 +93,51 @@ final class AnnouncementEmailPreviewApiTest extends AbstractApiTest
         self::assertSame($countBefore, (int) $connection->fetchOne('SELECT COUNT(*) FROM c_announcement'));
         self::assertSame($original, $connection->fetchAssociative('SELECT title, content, email_sent FROM c_announcement WHERE iid = ?', [$id]));
         self::assertSame($messagesBefore, self::getContainer()->get(MessageRepository::class)->count([]));
+    }
+
+    public function testOnlyTeachersReachTheUsersOfAllSessionsAndNeverFromAGroup(): void
+    {
+        $suffix = bin2hex(random_bytes(4));
+        $em = $this->getEntityManager();
+        $course = $this->createCourse('Announcement sessions '.$suffix);
+        $teacher = $this->createUser('announcement_owner_'.$suffix);
+        $member = $this->createUser('announcement_member_'.$suffix);
+        $course->addUserAsTeacher($teacher)->addSubscriptionForUser($member, 0, null, CourseRelUser::STUDENT);
+        self::getContainer()->get(CourseRepository::class)->update($course);
+        $sessions = self::getContainer()->get(SessionRepository::class);
+        $sessions->update($this->createSession('Announcement sessions '.$suffix)->addCourse($course));
+
+        $group = (new CGroup())->setTitle('Announcement group '.$suffix)->setParent($course)->setCreator($teacher)
+            ->setMaxStudent(100)->setAnnouncementsState(CGroup::TOOL_PRIVATE_BETWEEN_USERS)->addCourseLink($course)
+        ;
+        self::getContainer()->get(CGroupRepository::class)->create($group);
+        $em->persist((new CGroupRelUser())->setStatus(1)->setUser($member)->setGroup($group)->setRole('member')->setCId((int) $course->getId()));
+        $em->flush();
+
+        $url = '/api/announcement/preview?cid='.$course->getId();
+        $groupUrl = $url.'&gid='.$group->getIid();
+        $memberClient = $this->createClientWithCredentials($this->getUserTokenFromUser($member));
+        $teacherClient = $this->createClientWithCredentials($this->getUserTokenFromUser($teacher));
+        $status = static function (object $client, string $url, array $extra): int {
+            return $client->request('POST', $url, [
+                'json' => $extra + [
+                    'title' => 'Subject',
+                    'content' => '<p>Content</p>',
+                    'recipients' => ['everyone'],
+                    'sendByEmail' => true,
+                ],
+            ])->getStatusCode();
+        };
+
+        self::assertSame(
+            ['member' => 201, 'member, sessions' => 403, 'member, HR' => 403, 'teacher, group' => 403, 'teacher' => 201],
+            [
+                'member' => $status($memberClient, $groupUrl, []),
+                'member, sessions' => $status($memberClient, $groupUrl, ['sendToUsersInSessions' => true]),
+                'member, HR' => $status($memberClient, $groupUrl, ['sendToHrmUsers' => true]),
+                'teacher, group' => $status($teacherClient, $groupUrl, ['sendToUsersInSessions' => true]),
+                'teacher' => $status($teacherClient, $url, ['sendToUsersInSessions' => true]),
+            ]
+        );
     }
 }

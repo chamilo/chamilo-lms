@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Kalfadhyada ku tiirsan kalfadhigan",
     "Delete from group": "Ka tirtir kooxda",
     "Remove moderator": "Ka saar dabbaylaha",
-    "User updated to reader": "Isticmaalaha loo cusboonaysiiyay akhriste"
+    "User updated to reader": "Isticmaalaha loo cusboonaysiiyay akhriste",
+    "Recipient details": "Faahfaahinta qaataha",
+    "Skill acquired at": "Xirfadda lagu helay",
+    "Change acquired level": "Beddel heesta la helay",
+    "New comment": "Faallada cusub",
+    "No level acquired yet": "Heer la helin weli",
+    "Export badge": "Dhoofsiin calaamadda",
+    "Issued badge information": "Macluumaadka calaamadda la siiyay",
+    "Share with your friends": "La wadaag saaxiibadaa",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Qodobka 1 ilaa 10, sidee baad u aragtay qofkani inuu kartidiisa ku dhaqan gelin karo?"
 }

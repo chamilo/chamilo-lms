@@ -215,6 +215,7 @@ final class CourseCopyProcessor implements ProcessorInterface
 
         $data->status = 'copied';
         $data->created = $created;
+        $data->gradebookKept = $restorer->isGradebookKept();
         $data->targetId = $target->getId();
         $data->targetCode = $target->getCode();
 

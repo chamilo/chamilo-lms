@@ -30,7 +30,7 @@ final class ActivitiesAuditValue
 
     private const DISPLAY_ONLY_TYPES = ['path', 'new_path', 'plugin_upload', 'plugin_enable', 'plugin_settings_change'];
 
-    private const STRUCTURED_TYPES = ['user_object', 'user_id', 'soc_gr_user_array', 'work_data_array', 'security_file_integrity_scan_result_array', 'ticket_event'];
+    private const STRUCTURED_TYPES = ['user_object', 'user_id', 'soc_gr_user_array', 'work_data_array', 'security_file_integrity_scan_result_array', 'ticket_event', 'user_roles'];
 
     /**
      * Null means that the payload was deliberately withheld, rather than empty.

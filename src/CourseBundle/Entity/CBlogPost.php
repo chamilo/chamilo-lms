@@ -16,6 +16,7 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use Chamilo\CoreBundle\Controller\Api\CreateBlogPostWithAttachmentsAction;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\State\CBlogPostContentSanitizerProcessor;
 use Chamilo\CourseBundle\Repository\CBlogPostRepository;
 use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -36,7 +37,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
         ),
         new Patch(
             security: "object.getBlog() != null and (is_granted('EDIT', object.getBlog().resourceNode) or (object.getAuthor() != null and object.getAuthor() === user and is_granted('VIEW', object.getBlog().resourceNode)))",
-            securityPostDenormalize: 'object.getBlog() === previous_object.getBlog()'
+            securityPostDenormalize: 'object.getBlog() === previous_object.getBlog()',
+            processor: CBlogPostContentSanitizerProcessor::class
         ),
         new Delete(security: "object.getBlog() != null and (is_granted('DELETE', object.getBlog().resourceNode) or (object.getAuthor() != null and object.getAuthor() === user and is_granted('VIEW', object.getBlog().resourceNode)))"),
     ],

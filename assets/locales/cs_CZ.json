@@ -6699,5 +6699,14 @@
     "Sessions that depend on this session": "Sezení, která závisí na tomto sezení",
     "Delete from group": "Smazat ze skupiny",
     "Remove moderator": "Odebrat moderátora",
-    "User updated to reader": "Uživatel aktualizován na čtenáře"
+    "User updated to reader": "Uživatel aktualizován na čtenáře",
+    "Recipient details": "Podrobnosti p\u0159\u00edjemce",
+    "Skill acquired at": "Dovednost z\u00edsk\u00e1na v",
+    "Change acquired level": "Zm\u011bnit z\u00edskanou \u00farove\u0148",
+    "New comment": "Nov\u00fd koment\u00e1\u0159",
+    "No level acquired yet": "Zat\u00edm nebyla z\u00edsk\u00e1na \u017e\u00e1dn\u00e1 \u00farove\u0148",
+    "Export badge": "Exportovat odznak",
+    "Issued badge information": "Informace o vydan\u00e9m odznaku",
+    "Share with your friends": "Sd\u00edlet s p\u0159\u00e1teli",
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Na \u0161k\u00e1le od 1 do 10, jak dob\u0159e jste pozorovali, \u017ee tato osoba dok\u00e1\u017ee tuto dovednost aplikovat v praxi?"
 }

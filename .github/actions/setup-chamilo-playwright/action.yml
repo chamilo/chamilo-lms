@@ -168,6 +168,11 @@ runs:
                 -e 's#^</VirtualHost>#  SetEnv CHAMILO_INSTALLER_DEFAULT_ADMIN_PASSWORD admin\n&#' \
                 public/main/install/apache.dist.conf | sudo tee /etc/apache2/sites-available/000-default.conf
               sudo a2ensite 000-default.conf
+              # Since Ubuntu 26.04, the Apache service cannot write under /home
+              # (ProtectHome=read-only), whatever the permissions of the files.
+              sudo mkdir -p /etc/systemd/system/apache2.service.d
+              printf '[Service]\nReadWritePaths=%s\n' '${{ github.workspace }}' | sudo tee /etc/systemd/system/apache2.service.d/chamilo.conf
+              sudo systemctl daemon-reload
               sudo systemctl restart apache2
 
       -   name: Check apache is up

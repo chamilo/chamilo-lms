@@ -1011,7 +1011,7 @@ class UserManager
         $ids = array_map('intval', $ids);
         $ids = implode(',', $ids);
 
-        $sql = "UPDATE $table_user SET active = 0 WHERE id IN ($ids)";
+        $sql = "UPDATE $table_user SET active = 0, confirmation_token = CASE WHEN confirmation_token LIKE 'emailconfirm%' THEN NULL ELSE confirmation_token END WHERE id IN ($ids)";
         $r = Database::query($sql);
         if (false !== $r) {
             Event::addEvent(LOG_USER_DISABLE, LOG_USER_ID, $ids);
@@ -1047,7 +1047,7 @@ class UserManager
         $ids = array_map('intval', $ids);
         $ids = implode(',', $ids);
 
-        $sql = "UPDATE $table_user SET active = 1 WHERE id IN ($ids)";
+        $sql = "UPDATE $table_user SET active = 1, confirmation_token = CASE WHEN confirmation_token LIKE 'emailconfirm%' THEN NULL ELSE confirmation_token END WHERE id IN ($ids)";
         $r = Database::query($sql);
         if (false !== $r) {
             Event::addEvent(LOG_USER_ENABLE, LOG_USER_ID, $ids);
@@ -5690,7 +5690,7 @@ SQL;
      */
     public static function sendUserConfirmationMail(User $user)
     {
-        $uniqueId = api_generate_secure_token();
+        $uniqueId = 'emailconfirm'.api_generate_secure_token();
         $user->setConfirmationToken($uniqueId);
 
         Database::getManager()->persist($user);
@@ -6194,7 +6194,7 @@ SQL;
         }
 
         $table_user = Database::get_main_table(TABLE_MAIN_USER);
-        $sql = "UPDATE $table_user SET active = '$active' WHERE id = $user_id";
+        $sql = "UPDATE $table_user SET active = '$active', confirmation_token = CASE WHEN confirmation_token LIKE 'emailconfirm%' THEN NULL ELSE confirmation_token END WHERE id = $user_id";
         $r = Database::query($sql);
         $ev = LOG_USER_DISABLE;
         if (1 == $active) {

@@ -114,12 +114,13 @@
           v-model="form.allUsers"
         />
 
-        <BaseMultiSelect
+        <BaseAutocomplete
           v-show="!form.allUsers"
-          input-id="selectedUsers"
-          :label="t('Select users')"
+          id="selectedUsers"
           v-model="form.selectedUsers"
-          :options="users"
+          :label="t('Select users')"
+          :search="searchUsers"
+          is-multiple
         />
       </div>
     </BaseDialogConfirmCancel>
@@ -147,10 +148,11 @@ import BaseDialogConfirmCancel from "../../components/basecomponents/BaseDialogC
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
-import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
+import BaseAutocomplete from "../../components/basecomponents/BaseAutocomplete.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import { useNotification } from "../../composables/notification"
 import adminService from "../../services/adminService"
+import userService from "../../services/userService"
 
 const { t } = useI18n()
 const route = useRoute()
@@ -159,7 +161,6 @@ const { showSuccessNotification, showErrorNotification } = useNotification()
 
 const exchanges = ref([])
 const thirdParties = ref([])
-const users = ref([])
 
 const loading = ref(false)
 const exchangeUsersMap = ref({})
@@ -220,19 +221,22 @@ const fetchExchanges = async () => {
   }
 }
 
-const fetchUsers = async () => {
-  try {
-    const userList = await adminService.fetchUsers()
-    users.value = userList.map((u) => ({
-      id: u.id,
-      name: u.fullName || `${u.firstname} ${u.lastname}`,
-      firstname: u.firstname,
-      lastname: u.lastname,
-    }))
-  } catch (e) {
-    console.error("Error loading users", e)
-  }
+/**
+ * Finds the users to propose in the form.
+ * @param {string} query
+ * @returns {Promise<{id: number, name: string}[]>}
+ */
+const searchUsers = async (query) => {
+  const { items } = await userService.findBySearchTerm(query)
+
+  return items.map(toUserOption)
 }
+
+/**
+ * @param {{id: number, firstname: string, lastname: string}} user
+ * @returns {{id: number, name: string}}
+ */
+const toUserOption = (user) => ({ id: user.id, name: `${user.firstname} ${user.lastname}` })
 
 const fetchExchangeUsers = async () => {
   try {
@@ -241,11 +245,9 @@ const fetchExchangeUsers = async () => {
     all.forEach((item) => {
       const key = item.dataExchange
       if (!grouped[key]) grouped[key] = []
-      const fullUser = users.value.find((u) => `/api/users/${u.id}` === item.user)
       grouped[key].push({
-        ...(fullUser || { firstname: "?", lastname: "?", id: null, name: "?" }),
+        ...item.user,
         _relId: item.id || item["@id"],
-        _userIri: item.user,
       })
     })
     exchangeUsersMap.value = grouped
@@ -271,7 +273,7 @@ const openEdit = (row) => {
 
   if (!form.value.allUsers) {
     const assigned = exchangeUsersMap.value[editingExchangeIri.value] || []
-    form.value.selectedUsers = assigned.map((u) => u.id).filter((id) => id != null)
+    form.value.selectedUsers = assigned.map(toUserOption)
   } else {
     form.value.selectedUsers = []
   }
@@ -281,7 +283,8 @@ const openEdit = (row) => {
 
 const submitExchange = async () => {
   try {
-    const { thirdPartyId: tpId, sentAt, description, allUsers, selectedUsers } = form.value
+    const { thirdPartyId: tpId, sentAt, description, allUsers } = form.value
+    const selectedUsers = form.value.selectedUsers.map((user) => user.id)
 
     if (!allUsers && selectedUsers.length === 0) {
       showErrorNotification(t("Please select at least one user."))
@@ -299,7 +302,7 @@ const submitExchange = async () => {
       await adminService.updateExchange(editingExchangeIri.value, payload)
 
       const current = exchangeUsersMap.value[editingExchangeIri.value] || []
-      const currentIds = new Set(current.map((u) => u.id).filter((id) => id != null))
+      const currentIds = new Set(current.map((u) => u.id))
       const newIds = new Set(selectedUsers)
 
       const toAdd = [...newIds].filter((id) => !currentIds.has(id))
@@ -370,7 +373,6 @@ onMounted(async () => {
     return
   }
   await fetchThirdParties()
-  await fetchUsers()
   await fetchExchanges()
   await fetchExchangeUsers()
 })

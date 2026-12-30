@@ -228,6 +228,13 @@ class ResourceController extends AbstractResourceController implements CourseCon
         // tracking and the processing, which an unchanged file does not need.
         $isImage = $this->isImageForBrowserCache($resourceFile);
         if ($isImage) {
+            // Nothing writes the session while an image is served, and a page shows several images at
+            // once (the custom icons of the course tools, the pictures of a document): holding the
+            // session lock made the browser wait for each of them in turn. The session stays readable.
+            if (\function_exists('session_write_close')) {
+                session_write_close();
+            }
+
             $notModified = new Response();
             $this->applyImageBrowserCache($request, $resourceFile, $notModified);
             if ($notModified->isNotModified($request)) {

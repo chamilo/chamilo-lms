@@ -212,6 +212,11 @@ final class CourseRecycler
             return;
         }
 
+        // Folders first: their content then goes into the bin with them, not as separate entries.
+        uasort(
+            $deleted,
+            static fn (CDocument $left, CDocument $right): int => \strlen((string) $left->getResourceNode()?->getPath()) <=> \strlen((string) $right->getResourceNode()?->getPath())
+        );
         foreach ($deleted as $document) {
             $this->documentRecycleBin->archiveInCourse($document, $this->courseRef(), $this->actor);
         }

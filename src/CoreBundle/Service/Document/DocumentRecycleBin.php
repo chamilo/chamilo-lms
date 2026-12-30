@@ -114,19 +114,10 @@ final class DocumentRecycleBin
                 return;
             }
 
-            $linkIds = [];
-            $mergedNodes = $nodeIds;
-            $kept = null;
-            foreach ($this->entries->findOpenByNodes($courseId, $nodeIds) as $existing) {
-                $linkIds = array_merge($linkIds, $existing->getLinkIds());
-                $mergedNodes = array_merge($mergedNodes, $existing->getNodeIds());
-                if ((int) $existing->getResourceNodeId() === (int) $root->getId()) {
-                    $kept = $existing;
-
-                    continue;
-                }
-                $this->entityManager->remove($existing);
-            }
+            // What was deleted on its own before its folder keeps its own entry, so restoring the folder leaves it here.
+            $kept = $this->entries->findOpenByNodes($courseId, [(int) $root->getId()])[0] ?? null;
+            $linkIds = $kept?->getLinkIds() ?? [];
+            $mergedNodes = array_values(array_unique(array_merge($nodeIds, $kept?->getNodeIds() ?? [])));
 
             foreach ($this->softDeleteLinks($liveLinks) as $linkId) {
                 $linkIds[] = $linkId;
@@ -494,6 +485,11 @@ final class DocumentRecycleBin
             $parentId = (int) $node->getParent()?->getId();
             if ($parentId > 0 && isset($destroy[$parentId])) {
                 $this->reparentAwayFrom($node, $course);
+            }
+        }
+        foreach ($this->entries->findOpenByNodes((int) $course->getId(), array_keys($destroy)) as $other) {
+            if ($other !== $entry) {
+                $this->entityManager->remove($other);
             }
         }
         $this->entityManager->flush();

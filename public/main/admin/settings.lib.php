@@ -2681,7 +2681,7 @@ function generateSettingsForm($settings, $settings_by_access_list)
                 $url = PDF::get_watermark(null);
 
                 if (false != $url) {
-                    $delete_url = '<a href="?delete_watermark">'.get_lang('Remove picture').' '.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Remove picture')).'</a>';
+                    $delete_url = '<a href="?delete_watermark&admin_delete_sec_token='.Security::get_existing_token('admin_delete').'">'.get_lang('Remove picture').' '.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Remove picture')).'</a>';
                     $form->addElement('html', '<div style="max-height:100px; max-width:100px; margin-left:162px; margin-bottom:10px; clear:both;"><img src="'.$url.'" style="margin-bottom:10px;" />'.$delete_url.'</div>');
                 }
 

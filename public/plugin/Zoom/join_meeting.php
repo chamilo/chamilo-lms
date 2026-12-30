@@ -15,32 +15,35 @@ if (!function_exists('zoom_plugin_restore_course_context')) {
             return '';
         }
 
-        if (!isset($_REQUEST['cid']) || empty($_REQUEST['cid'])) {
-            $_GET['cid'] = $course->getId();
-            $_REQUEST['cid'] = $course->getId();
+        $expectedCourseId = (int) $course->getId();
+        if (isset($_REQUEST['cid']) && '' !== (string) $_REQUEST['cid'] && (int) $_REQUEST['cid'] !== $expectedCourseId) {
+            api_not_allowed(true);
         }
+        $_GET['cid'] = $expectedCourseId;
+        $_REQUEST['cid'] = $expectedCourseId;
 
         $session = $meeting->getSession();
-        if (!isset($_REQUEST['sid']) || '' === (string) $_REQUEST['sid']) {
-            $sessionId = null !== $session ? (int) $session->getId() : 0;
-            $_GET['sid'] = $sessionId;
-            $_REQUEST['sid'] = $sessionId;
+        $expectedSessionId = null !== $session ? (int) $session->getId() : 0;
+        if (isset($_REQUEST['sid']) && '' !== (string) $_REQUEST['sid'] && (int) $_REQUEST['sid'] !== $expectedSessionId) {
+            api_not_allowed(true);
         }
+        $_GET['sid'] = $expectedSessionId;
+        $_REQUEST['sid'] = $expectedSessionId;
 
         $group = $meeting->getGroup();
-        if (!isset($_REQUEST['gid']) || '' === (string) $_REQUEST['gid']) {
-            $groupId = 0;
-            if (null !== $group) {
-                if (method_exists($group, 'getIid')) {
-                    $groupId = (int) $group->getIid();
-                } elseif (method_exists($group, 'getId')) {
-                    $groupId = (int) $group->getId();
-                }
+        $expectedGroupId = 0;
+        if (null !== $group) {
+            if (method_exists($group, 'getIid')) {
+                $expectedGroupId = (int) $group->getIid();
+            } elseif (method_exists($group, 'getId')) {
+                $expectedGroupId = (int) $group->getId();
             }
-
-            $_GET['gid'] = $groupId;
-            $_REQUEST['gid'] = $groupId;
         }
+        if (isset($_REQUEST['gid']) && '' !== (string) $_REQUEST['gid'] && (int) $_REQUEST['gid'] !== $expectedGroupId) {
+            api_not_allowed(true);
+        }
+        $_GET['gid'] = $expectedGroupId;
+        $_REQUEST['gid'] = $expectedGroupId;
 
         return api_get_cidreq();
     }
@@ -79,6 +82,9 @@ if ($meeting->isCourseMeeting()) {
     }
 
     api_protect_course_script(true);
+    if (!$plugin->meetingMatchesCurrentCourseContext($meeting)) {
+        api_not_allowed(true);
+    }
 
     $group = $meeting->getGroup();
     if (api_is_in_group() && null !== $group) {

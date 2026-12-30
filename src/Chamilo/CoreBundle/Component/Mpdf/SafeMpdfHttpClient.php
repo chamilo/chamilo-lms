@@ -37,7 +37,10 @@ final class SafeMpdfHttpClient implements ClientInterface
      */
     public static function container(): SimpleContainer
     {
-        return new SimpleContainer(["httpClient" => new self()]);
+        return new SimpleContainer([
+            "httpClient" => new self(),
+            "localContentLoader" => new SafeMpdfLocalContentLoader(),
+        ]);
     }
 
     /**

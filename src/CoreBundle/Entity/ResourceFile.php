@@ -21,7 +21,6 @@ use Chamilo\CoreBundle\Controller\AddVariantResourceFileAction;
 use Chamilo\CoreBundle\Controller\CreateResourceFileAction;
 use Chamilo\CoreBundle\Repository\ResourceFileRepository;
 use DateTime;
-use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Mapping\Annotation as Gedmo;
 use Gedmo\Timestampable\Traits\TimestampableEntity;
@@ -186,7 +185,7 @@ class ResourceFile implements Stringable
     protected ?string $description = null;
 
     /**
-     * @var DateTime|DateTimeImmutable
+     * @var DateTime
      */
     #[Gedmo\Timestampable(on: 'update')]
     #[ORM\Column(type: 'datetime')]
@@ -421,7 +420,8 @@ class ResourceFile implements Stringable
         // each time the entity is loaded, and bumping the date then made every loaded resource file
         // dirty, so the next flush of the request rewrote its updated_at.
         if ($file instanceof UploadedFile || $file instanceof ReplacingFile) {
-            $this->updatedAt = new DateTimeImmutable();
+            // Not a DateTimeImmutable: this column type would save it without converting it to UTC.
+            $this->updatedAt = new DateTime();
         }
 
         return $this;

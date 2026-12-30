@@ -24,7 +24,6 @@ use Chamilo\CoreBundle\Service\User\ProfileNotificationPreferences;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Traits\ControllerTrait;
 use DateTime;
-use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Encoding\Encoding;
@@ -277,7 +276,7 @@ class AccountController extends BaseController
 
                         if ($passwordChangeRequested) {
                             $user->setPlainPassword($newPassword);
-                            $user->setPasswordUpdatedAt(new DateTimeImmutable());
+                            $user->setPasswordUpdatedAt(new DateTime());
                             $user->clearTemporaryPassword();
 
                             if ($isFirstLogin || $isPasswordRenewalRequested || $isTemporaryPassword) {

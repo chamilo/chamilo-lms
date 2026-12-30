@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useNotification } from "../../composables/notification"
 import supportBotService from "../../services/supportBotService"
 
@@ -66,32 +67,32 @@ onMounted(loadConversation)
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-25 bg-white p-6 text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}…
     </div>
 
     <template v-else-if="detail">
-      <div class="grid gap-4 rounded-xl border border-gray-20 bg-white p-5 shadow-sm md:grid-cols-2 lg:grid-cols-4">
+      <div class="grid gap-4 rounded-xl border border-gray-25 bg-white p-5 shadow-sm md:grid-cols-2 lg:grid-cols-4">
         <div>
-          <div class="text-xs uppercase text-gray-50">{{ t("User") }}</div>
-          <div class="font-medium">{{ detail.user?.name || detail.user?.username || "" }}</div>
+          <div class="text-caption uppercase text-gray-90">{{ t("User") }}</div>
+          <div class="font-semibold">{{ detail.user?.name || detail.user?.username || "" }}</div>
         </div>
         <div>
-          <div class="text-xs uppercase text-gray-50">{{ t("Outcome") }}</div>
-          <div class="font-medium">{{ detail.outcome }}</div>
+          <div class="text-caption uppercase text-gray-90">{{ t("Outcome") }}</div>
+          <div class="font-semibold">{{ detail.outcome }}</div>
         </div>
         <div>
-          <div class="text-xs uppercase text-gray-50">{{ t("Started at") }}</div>
-          <div class="font-medium">{{ formatDate(detail.startedAt) }}</div>
+          <div class="text-caption uppercase text-gray-90">{{ t("Started at") }}</div>
+          <div class="font-semibold">{{ formatDate(detail.startedAt) }}</div>
         </div>
         <div>
-          <div class="text-xs uppercase text-gray-50">{{ t("Version") }}</div>
-          <div class="font-medium">{{ detail.treeVersion }}</div>
+          <div class="text-caption uppercase text-gray-90">{{ t("Version") }}</div>
+          <div class="font-semibold">{{ detail.treeVersion }}</div>
         </div>
       </div>
 
-      <div class="rounded-xl border border-gray-20 bg-white p-5 shadow-sm">
+      <div class="rounded-xl border border-gray-25 bg-white p-5 shadow-sm">
         <h2 class="mb-5 text-lg font-semibold">{{ detail.treeTitle }}</h2>
         <div class="flex flex-col gap-4">
           <div
@@ -99,16 +100,16 @@ onMounted(loadConversation)
             :key="step.id || `${step.createdAt}-${step.nodeContent}`"
             class="flex flex-col gap-2"
           >
-            <div class="max-w-3xl self-start rounded-xl bg-gray-10 px-4 py-3 text-gray-900">
+            <div class="max-w-3xl self-start rounded-xl bg-gray-10 px-4 py-3 text-gray-90">
               <div class="whitespace-pre-wrap">{{ step.nodeContent }}</div>
-              <div class="mt-1 text-xs text-gray-50">{{ formatDate(step.createdAt) }}</div>
+              <div class="mt-1 text-caption text-gray-90">{{ formatDate(step.createdAt) }}</div>
             </div>
-            <div
+            <BaseMessage
               v-if="step.selectedOptionLabel"
-              class="max-w-3xl self-end rounded-xl bg-primary/10 px-4 py-3 text-gray-900"
+              type="info"
             >
               {{ step.selectedOptionLabel }}
-            </div>
+            </BaseMessage>
           </div>
         </div>
       </div>

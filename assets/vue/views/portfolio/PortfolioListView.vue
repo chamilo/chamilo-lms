@@ -1,77 +1,54 @@
 <template>
   <section class="space-y-6">
-    <SectionHeader :title="t('Portfolio')" />
+    <SectionHeader :title="t('Portfolio')">
+      <BaseButton
+        v-if="data.canCreate"
+        icon="plus"
+        :label="t('Add')"
+        type="success"
+        :route="formRoute()"
+      />
+      <BaseButton
+        v-if="data.canViewDetails"
+        icon="view-table"
+        :label="t('Details')"
+        only-icon
+        type="primary-text"
+        :route="detailsRoute"
+      />
+      <BaseButton
+        v-if="data.canManageCategories"
+        icon="folder-generic"
+        :label="t('Categories')"
+        only-icon
+        type="primary-text"
+        :route="managementRoute('Categories')"
+      />
+      <BaseButton
+        v-if="data.canManageTags"
+        icon="tag-outline"
+        :label="t('Tags')"
+        only-icon
+        type="primary-text"
+        :route="managementRoute('Tags')"
+      />
+      <BaseButton
+        icon="filter"
+        :label="t('Filter')"
+        only-icon
+        type="primary-text"
+        @click="filtersVisible = !filtersVisible"
+      />
+    </SectionHeader>
 
-    <BaseToolbar class="mb-4 border-b border-gray-25 bg-white">
-      <template #start>
-        <BaseButton
-          v-if="data.canCreate"
-          icon="plus"
-          :label="t('Add')"
-          only-icon
-          size="large"
-          type="success"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          :route="formRoute()"
-        />
-        <BaseButton
-          v-if="data.canViewDetails"
-          icon="view-table"
-          :label="t('Details')"
-          only-icon
-          size="large"
-          type="primary-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          :route="detailsRoute"
-        />
-        <BaseButton
-          v-if="data.canManageCategories"
-          icon="folder-generic"
-          :label="t('Categories')"
-          only-icon
-          size="large"
-          type="primary-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          :route="managementRoute('Categories')"
-        />
-        <BaseButton
-          v-if="data.canManageTags"
-          icon="tag-outline"
-          :label="t('Tags')"
-          only-icon
-          size="large"
-          type="primary-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          :route="managementRoute('Tags')"
-        />
-      </template>
-
-      <template #end>
-        <BaseButton
-          icon="filter"
-          :label="t('Filter')"
-          only-icon
-          size="large"
-          :type="filtersVisible ? 'primary' : 'primary-text'"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          @click="filtersVisible = !filtersVisible"
-        />
-      </template>
-    </BaseToolbar>
-
-    <BaseCard
-      v-if="filtersVisible"
-      plain
-    >
-      <template #title>
-        <div class="flex items-center gap-2">
-          <BaseIcon icon="filter" />
-          <span>{{ t("Filter") }}</span>
-        </div>
-      </template>
-
+    <div v-if="filtersVisible">
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Filter')"
+        size="3"
+      />
       <form
-        class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
+        class="grid grid-cols-1 gap-x-4 md:grid-cols-2 xl:grid-cols-3"
         @submit.prevent="applyFilters"
       >
         <BaseInputText
@@ -153,33 +130,32 @@
           <BaseButton
             icon="clear-all"
             :label="t('Clear')"
-            type="secondary"
+            type="tertiary-alternative"
             @click="clearFilters"
           />
         </div>
       </form>
-    </BaseCard>
+    </div>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
+      type="danger"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <template v-else>
       <div
         v-if="data.selectedUser"
-        class="flex items-center gap-3 rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
+        class="flex items-center gap-3"
       >
         <BaseUserAvatar
           :alt="data.selectedUser.fullName || t('User')"
@@ -190,7 +166,7 @@
           <div class="font-semibold text-gray-90">
             {{ data.selectedUser.fullName }}
           </div>
-          <div class="text-sm text-gray-500">{{ data.totalItems }} {{ t("Portfolio items") }}</div>
+          <div class="text-body-2 text-gray-90">{{ data.totalItems }} {{ t("Portfolio items") }}</div>
         </div>
       </div>
 
@@ -198,9 +174,11 @@
         v-if="data.commentMatches.length"
         class="space-y-3"
       >
-        <h2 class="text-lg font-semibold text-gray-90">
-          {{ t("Comments") }}
-        </h2>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Comments')"
+          size="3"
+        />
         <BaseCard
           v-for="comment in data.commentMatches"
           :key="`match-${comment.id}`"
@@ -214,26 +192,20 @@
               {{ comment.itemTitle }}
             </RouterLink>
           </template>
-          <p class="text-sm text-gray-700">
+          <p class="text-body-2 text-gray-90">
             {{ comment.excerpt }}
           </p>
-          <div class="mt-2 text-xs text-gray-500">{{ comment.author?.fullName }} · {{ formatDate(comment.date) }}</div>
+          <div class="mt-2 text-caption text-gray-90">
+            {{ comment.author?.fullName }} · {{ formatDate(comment.date) }}
+          </div>
         </BaseCard>
       </div>
 
-      <div
+      <EmptyState
         v-if="data.items.length === 0"
-        class="rounded-xl border border-gray-20 bg-white px-6 py-10 text-center shadow-sm"
-      >
-        <BaseIcon
-          class="mb-3 text-gray-500"
-          icon="information"
-          size="big"
-        />
-        <p class="text-sm italic text-gray-500">
-          {{ t("No data available") }}
-        </p>
-      </div>
+        :summary="t('No data available')"
+        icon="information"
+      />
 
       <div
         v-else
@@ -253,21 +225,19 @@
                 >
                   {{ item.title }}
                 </RouterLink>
-                <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500">
+                <div class="mt-1 flex flex-wrap items-center gap-2 text-caption text-gray-90">
                   <span>{{ item.author?.fullName }}</span>
                   <span>·</span>
                   <span>{{ formatDate(item.createdAt) }}</span>
-                  <span
+                  <BaseTag
                     v-if="item.category"
-                    class="rounded-full bg-gray-15 px-2 py-0.5"
-                  >
-                    {{ item.category.label }}
-                  </span>
+                    :label="item.category.label"
+                    type="neutral"
+                  />
                   <BaseIcon
                     v-if="item.isHighlighted"
                     icon="trophy"
                     size="small"
-                    :tooltip="t('Highlighted')"
                   />
                 </div>
               </div>
@@ -278,7 +248,7 @@
                   :label="t('View')"
                   only-icon
                   size="small"
-                  type="secondary-text"
+                  type="primary-text"
                   :route="itemRoute(item.id)"
                 />
                 <BaseButton
@@ -305,7 +275,7 @@
                   :label="t('Highlighted')"
                   only-icon
                   size="small"
-                  :type="item.isHighlighted ? 'primary' : 'secondary-text'"
+                  :type="item.isHighlighted ? 'success-text' : 'secondary-text'"
                   @click="runItemAction(item, 'toggle_highlight')"
                 />
                 <BaseButton
@@ -321,7 +291,7 @@
             </div>
           </template>
 
-          <div class="break-words text-gray-700">
+          <div class="break-words text-gray-90">
             {{ item.excerpt }}
           </div>
 
@@ -329,17 +299,13 @@
             v-if="item.tags?.length"
             class="mt-3 flex flex-wrap gap-2"
           >
-            <span
+            <BaseTag
               v-for="tag in item.tags"
               :key="tag.id"
-              class="inline-flex items-center gap-1 rounded-full bg-gray-15 px-2.5 py-1 text-xs text-gray-700"
-            >
-              <BaseIcon
-                icon="tag-outline"
-                size="small"
-              />
-              {{ tag.label }}
-            </span>
+              :label="tag.label"
+              icon="tag-outline"
+              type="neutral"
+            />
           </div>
 
           <div
@@ -350,7 +316,7 @@
               v-for="attachment in item.attachments"
               :key="attachment.id"
               :href="attachment.downloadUrl"
-              class="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+              class="inline-flex items-center gap-1 text-body-2 text-primary hover:underline"
             >
               <BaseIcon
                 icon="attachment"
@@ -362,23 +328,23 @@
 
           <div
             v-if="item.lastComments?.length"
-            class="mt-4 space-y-2 border-t border-gray-20 pt-3"
+            class="mt-4 space-y-2"
           >
             <div
               v-for="comment in item.lastComments"
               :key="comment.id"
-              class="rounded-lg bg-gray-10 p-3 text-sm"
+              class="rounded-lg bg-gray-10 p-3 text-body-2"
             >
-              <div class="font-medium text-gray-90">
+              <div class="font-semibold text-gray-90">
                 {{ comment.author?.fullName }}
               </div>
-              <div class="mt-1 text-gray-700">
+              <div class="mt-1 text-gray-90">
                 {{ comment.excerpt }}
               </div>
             </div>
           </div>
 
-          <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-gray-20 pt-3 text-xs text-gray-500">
+          <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-caption text-gray-90">
             <span class="inline-flex items-center gap-1.5">
               <BaseIcon
                 icon="comment"
@@ -401,6 +367,7 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import { useNotification } from "../../composables/notification"
 import { useConfirmation } from "../../composables/useConfirmation"
+import EmptyState from "../../components/EmptyState.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
 import BaseCard from "../../components/basecomponents/BaseCard.vue"
@@ -409,11 +376,12 @@ import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import portfolioService from "../../services/portfolioService"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 
 const { t } = useI18n()
 const { showSuccessNotification, showErrorNotification } = useNotification()

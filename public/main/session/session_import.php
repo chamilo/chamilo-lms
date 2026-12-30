@@ -425,7 +425,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>';
 ?>
-    <div id="csv-example" class="mt-6 rounded-lg border border-gray-300 bg-gray-100 p-4 overflow-auto">
+    <div id="csv-example" class="mt-6 rounded-lg border border-gray-30 bg-gray-15 p-4 overflow-auto">
         <h3 class="font-bold text-lg mb-2"><?php echo get_lang('Example CSV file'); ?>:</h3>
         <pre class="whitespace-pre text-sm">
 <strong>SessionName</strong>,Tutor,<strong>DateStart</strong>,<strong>DateEnd</strong>,Users,Courses,VisibilityAfterExpiration,DisplayStartDate,DisplayEndDate,TutorStartDate,TutorEndDate,Classes
@@ -434,7 +434,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <strong>Example 3</strong>,username,<strong>2025/04/01 08:00:00</strong>,<strong>2025/04/30 23:59:59</strong>,username1|username2,course1[tutor1][username1,...],not_accessible,2025/04/01 08:00:00,2025/04/30 23:59:59,2025/04/01 08:00:00,2025/04/30 23:59:59,class3
 </pre>
     </div>
-    <div id="xml-example" class="mt-6 rounded-lg border border-gray-300 bg-gray-100 p-4 overflow-auto hidden">
+    <div id="xml-example" class="mt-6 rounded-lg border border-gray-30 bg-gray-15 p-4 overflow-auto hidden">
         <h3 class="font-bold text-lg mb-2"><?php echo get_lang('Example XML file'); ?>:</h3>
         <pre class="whitespace-pre text-sm">
 &lt;?xml version="1.0" encoding="UTF-8"?&gt;

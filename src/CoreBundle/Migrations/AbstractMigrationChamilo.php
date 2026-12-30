@@ -278,7 +278,10 @@ SQL,
             return $_configuration[$variable];
         }
 
-        return false;
+        // The configuration.php of an older version uses the previous name of the assignments
+        $previousVariable = preg_replace('/^(block_|allow_only_one_|allow_my_)assignment_/', '$1student_publication_', (string) $variable);
+
+        return $_configuration[$previousVariable] ?? false;
     }
 
     public function getMailConfigurationValue(string $variable, array $configuration = []): mixed
@@ -746,6 +749,18 @@ SQL,
 
         $fs = new Filesystem();
         $fs->remove($fullFilename);
+    }
+
+    /**
+     * Title of the personal file migrated from a file of the 1.11 my_files folder, from its path inside that
+     * folder ("lms/devoirs.png" or "devoirs.png"), as on disk: a link must be URL-decoded first. Personal files
+     * have no folders, and a resource title cannot hold a "/" (ResourceNode::setTitle), so a file of a subfolder
+     * becomes "lms-devoirs.png": it never takes the place of a file of the same name elsewhere. The import of the
+     * files and the rewrite of the links to them must both use it.
+     */
+    protected function getLegacyPersonalFileTitle(string $pathInMyFiles): string
+    {
+        return str_replace('/', '-', $pathInMyFiles);
     }
 
     protected function getUpdateRootPath(): string

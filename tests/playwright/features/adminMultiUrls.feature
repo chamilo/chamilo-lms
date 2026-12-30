@@ -184,3 +184,84 @@ Feature: Multi URLs admin dashboard
     And I am on "/admin/urls/users/1"
     And wait for the page to be loaded
     Then I should not see "User details"
+
+  # The CSV import and removal pages (AccessUrlController, Twig) were only
+  # linked from the legacy user assignment page; the Vue page that replaced
+  # it must keep both entry points, or the batch tools become unreachable.
+  Scenario: The user assignment page leads to the CSV import of users to URLs
+    Given I am a platform administrator
+    And I am on "/admin/urls/assign-users"
+    And wait for the page to be loaded
+    When I follow "Assign users to URLs from CSV"
+    And wait for the page to be loaded
+    Then the URL should contain "/access-url/users/import"
+    And I should see "Select CSV file"
+    And I should see "Back to user assignment page"
+    And I should not see an error
+
+  Scenario: The user assignment page leads to the CSV removal of users from URLs
+    Given I am a platform administrator
+    And I am on "/admin/urls/assign-users"
+    And wait for the page to be loaded
+    When I follow "Remove users from URLs with a CSV file"
+    And wait for the page to be loaded
+    Then the URL should contain "/access-url/users/remove"
+    And I should see "Only existing assignments will be removed."
+    And I should not see an error
+
+  # Same batch tools for courses. The file names a course that does not exist,
+  # so both pages run their whole CSV processing and report it, without
+  # changing which URLs the shared courses belong to.
+  Scenario: The course assignment page leads to the CSV import of courses to URLs
+    Given I am a platform administrator
+    And I am on "/admin/urls/assign-courses"
+    And wait for the page to be loaded
+    When I follow "Assign courses to URLs from CSV"
+    And wait for the page to be loaded
+    Then the URL should contain "/access-url/courses/import"
+    And I should see "Back to course assignment page"
+    When I attach the file "tests/playwright/fixtures/access-url-courses-unknown.csv" to "csv_file"
+    And I press "Assign courses"
+    And wait for the page to be loaded
+    Then I should see "Line 2: course 'NO_SUCH_COURSE_CSV' not found."
+    And I should not see an error
+
+  Scenario: The course assignment page leads to the CSV removal of courses from URLs
+    Given I am a platform administrator
+    And I am on "/admin/urls/assign-courses"
+    And wait for the page to be loaded
+    When I follow "Remove courses from URLs with a CSV file"
+    And wait for the page to be loaded
+    Then the URL should contain "/access-url/courses/remove"
+    And I should see "Only existing assignments will be removed."
+    When I attach the file "tests/playwright/fixtures/access-url-courses-unknown.csv" to "csv_file"
+    And I click the "button[type='submit']" element
+    And wait for the page to be loaded
+    Then I should see "Line 2: course 'NO_SUCH_COURSE_CSV' not found."
+    And I should not see an error
+
+  # A new URL hangs from the parent chosen in the dialog, which starts on the
+  # URL 1 and cannot be left empty (the login-only URL is no longer imposed),
+  # and the dialog offers the color theme of the new URL, with a link to the
+  # page where themes are managed. The URL is deleted at the end.
+  Scenario: Create an access URL with its parent and color theme, then delete it
+    Given I am a platform administrator
+    And I am on "/admin/urls/manage"
+    And wait for the page to be loaded
+    When I press "Add URL"
+    And I wait up to 20 seconds for the element "#access-url-color-theme" to appear
+    Then I should see "Parent URL"
+    And I should see "Color theme"
+    And I should see "The color themes are created and managed on the Colors page."
+    And I should see the ".p-dialog a[href='/admin/configuration/colors']" element
+    When I fill in "url" with "https://playwright-new-url.example.org/"
+    And I press "Save"
+    Then I should see "The URL has been added"
+    And I should see "https://playwright-new-url.example.org/"
+    When I click the "a[href*='/delete'], button[aria-label='Delete']" icon in the row for "https://playwright-new-url.example.org/"
+    And wait for the page to be loaded
+    And I fill in "confirm-text" with "https://playwright-new-url.example.org/"
+    And I press "Delete"
+    And I click the ".p-dialog button:has-text('Delete')" element
+    And wait for the page to be loaded
+    Then I should not see "https://playwright-new-url.example.org/"

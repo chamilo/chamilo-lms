@@ -49,6 +49,21 @@ class CourseFromRequestHelper
     }
 
     /**
+     * Whether the course reference of the request comes from the legacy `cidReq`, which carries a
+     * course code. A code can be numeric, so it must be looked up as a code before as an id.
+     */
+    public function isCodeReference(Request $request): bool
+    {
+        foreach ([$request->attributes->get('cid'), $request->query->get('cid')] as $value) {
+            if (\is_scalar($value) && !\in_array(trim((string) $value), ['', '0'], true)) {
+                return false;
+            }
+        }
+
+        return null !== $this->getCourseReference($request);
+    }
+
+    /**
      * Returns the course id when the request references the course numerically,
      * null when absent or referenced by course code. Use resolveCourse() when a
      * code reference must be honored too — this getter is for callers that only
@@ -56,6 +71,11 @@ class CourseFromRequestHelper
      */
     public function getCourseId(Request $request): ?int
     {
+        $resolvedCourseId = $request->attributes->get(CidReqHelper::COURSE_ID_ATTRIBUTE);
+        if (\is_int($resolvedCourseId) && $resolvedCourseId > 0) {
+            return $resolvedCourseId;
+        }
+
         $reference = $this->getCourseReference($request);
 
         if (null !== $reference && ctype_digit($reference)) {
@@ -87,15 +107,24 @@ class CourseFromRequestHelper
     {
         $reference = $this->getCourseReference($request);
 
-        return null === $reference ? null : $this->resolveByReference($reference);
+        return null === $reference ? null : $this->resolveByReference($reference, $this->isCodeReference($request));
     }
 
     /**
      * Finds a course by numeric id or by course code. A numeric reference that
      * matches no id falls back to a code lookup — course codes can be numeric.
+     * With $codeFirst, the code lookup comes before the id lookup.
      */
-    public function resolveByReference(string $reference): ?Course
+    public function resolveByReference(string $reference, bool $codeFirst = false): ?Course
     {
+        if ($codeFirst) {
+            $course = $this->em->getRepository(Course::class)->findOneBy(['code' => $reference]);
+
+            if (null !== $course) {
+                return $course;
+            }
+        }
+
         if (ctype_digit($reference)) {
             $course = $this->em->getRepository(Course::class)->find((int) $reference);
 

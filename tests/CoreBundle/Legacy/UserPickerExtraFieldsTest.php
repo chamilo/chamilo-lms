@@ -137,10 +137,10 @@ class UserPickerExtraFieldsTest extends AbstractApiTest
         $tagId = (int) $this->conn()->fetchOne('SELECT id FROM tag WHERE field_id = ? AND tag = ?', [$this->f['t'], 'js']);
         $this->conn()->executeStatement('DELETE FROM user_rel_tag WHERE tag_id = ?', [$tagId]);
 
-        $this->assertSame(['u1'], $this->ids(['t' => 'js']), 'extra_field_rel_tag is the source, not user_rel_tag');
+        $this->assertSame(['u1'], $this->ids(['t' => 'js']), 'a tag of extra_field_rel_tag counts');
 
         $this->conn()->executeStatement('INSERT INTO user_rel_tag (user_id, tag_id) VALUES (?, ?)', [$this->u['u4'], $tagId]);
-        $this->assertSame(['u1'], $this->ids(['t' => 'js']), 'a row of user_rel_tag alone gives nothing');
+        $this->assertSame(['u1', 'u4'], $this->ids(['t' => 'js']), 'user_rel_tag is where the user forms and the import store the tags');
     }
 
     public function testATagMatchesAsASubstringAndAnArrayValueMatchesNobody(): void

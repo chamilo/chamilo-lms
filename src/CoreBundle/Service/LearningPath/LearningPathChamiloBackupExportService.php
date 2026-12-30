@@ -253,6 +253,7 @@ final class LearningPathChamiloBackupExportService
                 case 'readout_text':
                 case 'final_item':
                 case 'video':
+                case CLpItem::TYPE_MANUAL_VALIDATION:
                     $documents[$resourceId] = $resourceId;
 
                     break;
@@ -299,7 +300,7 @@ final class LearningPathChamiloBackupExportService
 
                     break;
 
-                case 'student_publication':
+                case 'assignment':
                 case 'work':
                     $works[$resourceId] = $resourceId;
 

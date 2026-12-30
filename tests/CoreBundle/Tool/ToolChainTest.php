@@ -10,8 +10,10 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\PersonalFile;
 use Chamilo\CoreBundle\Entity\Tool;
 use Chamilo\CoreBundle\Tool\AbstractTool;
+use Chamilo\CoreBundle\Tool\Assignment;
 use Chamilo\CoreBundle\Tool\GlobalTool;
 use Chamilo\CoreBundle\Tool\ToolChain;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 
@@ -29,6 +31,26 @@ class ToolChainTest extends AbstractApiTest
 
         $this->assertInstanceOf(AbstractTool::class, $tool);
         $this->assertInstanceOf(GlobalTool::class, $tool);
+    }
+
+    /**
+     * createTools() runs in migrations older than the renaming of the assignments: it must find the existing tool.
+     */
+    public function testTheMigrationsKeepThePreviousNamesOfTheAssignments(): void
+    {
+        self::bootKernel();
+        $toolChain = self::getContainer()->get(ToolChain::class);
+
+        try {
+            Assignment::useLegacyNames(true);
+            $this->assertSame('student_publications', $toolChain->getResourceTypeNameByEntity(CAssignment::class));
+            $this->assertSame('student_publication', $toolChain->getToolFromName('student_publication')->getTitle());
+        } finally {
+            Assignment::useLegacyNames(false);
+        }
+
+        $this->assertSame('assignments', $toolChain->getResourceTypeNameByEntity(CAssignment::class));
+        $this->assertSame('assignment', $toolChain->getCourseToolFromName('student_publication')->getTitle());
     }
 
     public function testResourceType(): void

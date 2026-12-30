@@ -14,8 +14,10 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Service\Ai\AiPdfProcessor;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
+use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -36,6 +38,8 @@ final readonly class ExerciseAiAikenGeneratorProvider implements ProviderInterfa
         private SettingsManager $settingsManager,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private AiProviderFactory $aiProviderFactory,
+        private AiPdfProcessor $aiPdfProcessor,
+        private SettingsCourseManager $courseSettings,
     ) {}
 
     /**
@@ -55,7 +59,7 @@ final readonly class ExerciseAiAikenGeneratorProvider implements ProviderInterfa
 
         $course = $this->cidReqHelper->requireDoctrineCourseEntity();
         $textProviders = $this->getTextProviderOptions();
-        $documentProviders = $this->getDocumentProviderOptions();
+        $documentProviders = $this->getDocumentTabProviderOptions($textProviders);
         $courseGeneratorEnabled = $this->isCourseSettingEnabled($course, 'exercise_generator');
         $aiHelpersEnabled = $this->isSettingEnabled('ai_helpers.enable_ai_helpers');
 
@@ -67,6 +71,10 @@ final readonly class ExerciseAiAikenGeneratorProvider implements ProviderInterfa
         $response->language = $this->getCourseLanguage($course);
         $response->textProviders = $this->toOptionList($textProviders);
         $response->documentProviders = $this->toOptionList($documentProviders);
+        $response->documentProviderMethods = [];
+        foreach (array_keys($documentProviders) as $providerKey) {
+            $response->documentProviderMethods[(string) $providerKey] = $this->aiPdfProcessor->getAvailableMethods((string) $providerKey)[0] ?? '';
+        }
         $response->questionTypes = [
             ['value' => 'multiple_choice', 'label' => 'Unique answer'],
         ];
@@ -83,29 +91,14 @@ final readonly class ExerciseAiAikenGeneratorProvider implements ProviderInterfa
 
     private function isCourseSettingEnabled(Course $course, string $settingName): bool
     {
-        if (!\function_exists('api_get_course_setting')) {
-            return false;
-        }
-
-        $value = api_get_course_setting($settingName, $course);
+        $value = $this->courseSettings->getSettingOfCourse((int) $course->getId(), $settingName);
 
         return \in_array(strtolower((string) $value), ['1', 'true', 'yes', 'on'], true);
     }
 
     private function getCourseLanguage(Course $course): string
     {
-        if (!\function_exists('api_get_course_info_by_id')) {
-            return 'en';
-        }
-
-        $courseInfo = api_get_course_info_by_id((int) $course->getId());
-        if (!\is_array($courseInfo)) {
-            return 'en';
-        }
-
-        $language = trim((string) ($courseInfo['language'] ?? ''));
-
-        return '' !== $language ? $language : 'en';
+        return trim((string) $course->getCourseLanguage()) ?: 'en';
     }
 
     /**
@@ -172,6 +165,19 @@ final readonly class ExerciseAiAikenGeneratorProvider implements ProviderInterfa
     }
 
     /**
+     * Providers offered by the "Test from document" tab: the ones with a document service plus the text providers,
+     * because a PDF can also go through the text service or be read locally (see AiPdfProcessor).
+     *
+     * @param array<string, string> $textProviders
+     *
+     * @return array<string, string>
+     */
+    private function getDocumentTabProviderOptions(array $textProviders): array
+    {
+        return $this->getDocumentProviderOptions() + $textProviders;
+    }
+
+    /**
      * @param array<string, string> $items
      *
      * @return array<int, array{value: string, label: string}>
@@ -204,7 +210,9 @@ final readonly class ExerciseAiAikenGeneratorProvider implements ProviderInterfa
             ->andWhere('IDENTITY(resourceLink.course) = :courseId')
             ->andWhere('resourceLink.deletedAt IS NULL')
             ->andWhere('resourceLink.endVisibilityAt IS NULL')
+            ->andWhere('(resourceLink.session IS NULL OR IDENTITY(resourceLink.session) = :sessionId)')
             ->setParameter('fileType', 'file', Types::STRING)
+            ->setParameter('sessionId', (int) $this->cidReqHelper->getSessionId(), Types::INTEGER)
             ->setParameter('courseId', (int) $course->getId(), Types::INTEGER)
             ->orderBy('document.iid', 'DESC')
         ;

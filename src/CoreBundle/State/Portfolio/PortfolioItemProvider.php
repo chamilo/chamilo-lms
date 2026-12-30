@@ -21,12 +21,13 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\PortfolioItemViewedEvent;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserListHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\PortfolioCommentRepository;
 use Chamilo\CoreBundle\Repository\Node\PortfolioRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
+use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -55,6 +56,8 @@ final readonly class PortfolioItemProvider implements ProviderInterface
         private SettingsManager $settingsManager,
         private EventDispatcherInterface $eventDispatcher,
         private CidReqHelper $cidReqHelper,
+        private CourseUserListHelper $courseUserList,
+        private SettingsCourseManager $courseSettings,
     ) {}
 
     /**
@@ -176,7 +179,10 @@ final readonly class PortfolioItemProvider implements ProviderInterface
         $result->item = [
             'id' => $itemId,
             'title' => trim(strip_tags($item->getTitle())),
-            'content' => $this->sanitizePortfolioHtml($item->getContent()),
+            'content' => $this->sanitizePortfolioHtml(
+                $item->getContent(),
+                $this->isPortfolioTeacherAuthor($creator, $course, $session),
+            ),
             'createdAt' => $this->formatPortfolioDate($node->getCreatedAt()),
             'updatedAt' => $node->getUpdatedAt() > $node->getCreatedAt()
                 ? $this->formatPortfolioDate($node->getUpdatedAt())
@@ -349,7 +355,10 @@ final readonly class PortfolioItemProvider implements ProviderInterface
             $rowsByNodeId[$nodeId] = [
                 'id' => (int) $comment->getId(),
                 'resourceNodeId' => $nodeId,
-                'content' => $this->sanitizePortfolioHtml($comment->getContent()),
+                'content' => $this->sanitizePortfolioHtml(
+                    $comment->getContent(),
+                    $this->isPortfolioTeacherAuthor($creator, $course, $session),
+                ),
                 'excerpt' => $this->portfolioExcerpt($comment->getContent(), 280),
                 'date' => $this->formatPortfolioDate($comment->getDate()),
                 'author' => $this->normalizePortfolioUser($creator),
@@ -404,30 +413,9 @@ final readonly class PortfolioItemProvider implements ProviderInterface
      */
     private function loadCourseUsers(Course $course, ?Session $session): array
     {
-        if (!class_exists(CourseManager::class)) {
-            return [];
-        }
-
-        $rows = CourseManager::get_user_list_from_course_code(
-            $course->getCode(),
-            $session?->getId() ?? 0,
-            null,
-            null,
-            null,
-            false,
-            false,
-            false,
-            [],
-            [],
-            [],
-            true,
-        );
+        $rows = $this->courseUserList->getRows($course, $session, null, true);
         $users = [];
-        foreach ($rows as $row) {
-            $id = (int) ($row['user_id'] ?? $row['id'] ?? 0);
-            if ($id <= 0) {
-                continue;
-            }
+        foreach (array_keys($rows) as $id) {
             $user = $this->entityManager->getRepository(User::class)->find($id);
             if ($user instanceof User) {
                 $users[] = $this->normalizePortfolioUser($user);
@@ -443,10 +431,6 @@ final readonly class PortfolioItemProvider implements ProviderInterface
 
     private function getCourseSettingInt(string $variable, Course $course): int
     {
-        if (!\function_exists('api_get_course_setting') || !\function_exists('api_get_course_info')) {
-            return 0;
-        }
-
-        return max(0, (int) api_get_course_setting($variable, api_get_course_info($course->getCode())));
+        return max(0, (int) $this->courseSettings->getSettingOfCourse((int) $course->getId(), $variable));
     }
 }

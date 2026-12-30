@@ -106,7 +106,7 @@
 
     <div
       v-if="canManage && activeSearch && !isSearchVisible"
-      class="flex flex-wrap items-center gap-2 rounded-xl border border-gray-20 bg-white px-4 py-3 text-sm text-gray-700 shadow-sm"
+      class="flex flex-wrap items-center gap-2 rounded-xl border border-gray-20 bg-white px-4 py-3 text-sm text-gray-90 shadow-sm"
     >
       <span>{{ t("Showing results for: {0}", [activeSearch]) }}</span>
       <BaseButton
@@ -170,20 +170,6 @@
       </div>
     </form>
 
-    <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-    >
-      {{ successMessage }}
-    </div>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-
     <template v-if="canManage">
       <BaseTable
         v-model:selected-items="selectedExercises"
@@ -230,36 +216,32 @@
               </div>
               <p
                 v-if="displayText(data.description)"
-                class="mt-1 text-xs text-gray-500"
+                class="mt-1 text-xs text-gray-90"
               >
                 {{ displayText(data.description) }}
               </p>
               <div class="mt-2 flex flex-wrap gap-2 text-xs">
-                <span
+                <BaseTag
                   v-if="!data.visible"
-                  class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700"
-                >
-                  {{ t("Hidden") }}
-                </span>
-                <span
+                  :label="t('Hidden')"
+                  type="neutral"
+                />
+                <BaseTag
                   v-if="data.isLinkedToLearningPath"
-                  class="rounded-full bg-yellow-100 px-2 py-0.5 text-yellow-800"
                   :title="t(data.learningPathReadOnlyMessage)"
-                >
-                  {{ t("Learning path") }}
-                </span>
-                <span
+                  :label="t('Learning path')"
+                  type="warning"
+                />
+                <BaseTag
                   v-if="data.duration"
-                  class="rounded-full bg-blue-100 px-2 py-0.5 text-blue-700"
-                >
-                  {{ t("Duration") }}: {{ formatDuration(data.duration) }}
-                </span>
-                <span
+                  :label="`${t('Duration')}: ${formatDuration(data.duration)}`"
+                  type="info"
+                />
+                <BaseTag
                   v-if="data.maxAttempt"
-                  class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700"
-                >
-                  {{ t("Attempts") }}: {{ data.maxAttempt }}
-                </span>
+                  :label="`${t('Attempts')}: ${data.maxAttempt}`"
+                  type="neutral"
+                />
               </div>
             </div>
           </template>
@@ -278,13 +260,13 @@
 
         <Column :header="t('Dates')">
           <template #body="{ data }">
-            <div class="space-y-1 text-xs text-gray-600">
+            <div class="space-y-1 text-xs text-gray-90">
               <div>
-                <span class="font-semibold text-gray-700">{{ t("Available from") }}:</span>
+                <span class="font-semibold text-gray-90">{{ t("Available from") }}:</span>
                 {{ formatDate(data.startTime) }}
               </div>
               <div>
-                <span class="font-semibold text-gray-700">{{ t("Until") }}:</span>
+                <span class="font-semibold text-gray-90">{{ t("Until") }}:</span>
                 {{ formatDate(data.endTime) }}
               </div>
             </div>
@@ -293,11 +275,10 @@
 
         <Column :header="t('Status')">
           <template #body="{ data }">
-            <span
-              :class="['rounded-full px-2 py-1 text-xs font-semibold', availabilityBadgeClass(data.availabilityStatus)]"
-            >
-              {{ availabilityLabel(data.availabilityStatus) }}
-            </span>
+            <BaseTag
+              :label="availabilityLabel(data.availabilityStatus)"
+              :type="availabilityTagType(data.availabilityStatus)"
+            />
           </template>
         </Column>
 
@@ -307,7 +288,7 @@
           sortable
         >
           <template #body="{ data }">
-            <span class="font-semibold text-gray-800">{{ data.questionCount ?? 0 }}</span>
+            <span class="font-semibold text-gray-90">{{ data.questionCount ?? 0 }}</span>
           </template>
         </Column>
 
@@ -318,7 +299,7 @@
           sortable
         >
           <template #body="{ data }">
-            <span class="font-semibold text-gray-800">{{ data.attemptCount ?? 0 }}</span>
+            <span class="font-semibold text-gray-90">{{ data.attemptCount ?? 0 }}</span>
           </template>
         </Column>
 
@@ -523,7 +504,7 @@
             @click="confirmBulkAction"
           />
         </div>
-        <span class="whitespace-nowrap text-sm text-gray-600">
+        <span class="whitespace-nowrap text-sm text-gray-90">
           {{ t("Selected exercises") }}: {{ selectedExercises.length }}
         </span>
       </div>
@@ -535,7 +516,7 @@
     >
       <div
         v-if="isLoading"
-        class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-600 shadow-sm"
+        class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90 shadow-sm"
       >
         {{ t("Loading") }}
       </div>
@@ -605,11 +586,13 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import exerciseService from "../../services/exerciseService"
@@ -617,6 +600,7 @@ import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification()
 const { requireConfirmation } = useConfirmation()
 const route = useRoute()
 const router = useRouter()
@@ -627,8 +611,6 @@ const settings = ref({})
 const canManage = ref(false)
 const canCreate = ref(false)
 const isLoading = ref(false)
-const successMessage = ref("")
-const errorMessage = ref("")
 const selectedExercises = ref([])
 const bulkAction = ref("")
 const searchTerm = ref(getSearchQuery())
@@ -813,7 +795,7 @@ function deselectAllExercises() {
 
 function confirmBulkAction() {
   if (!canApplyBulkAction.value) {
-    errorMessage.value = t("No exercises selected")
+    showWarningNotification(t("No exercises selected"))
 
     return
   }
@@ -827,8 +809,6 @@ function confirmBulkAction() {
 
 async function runBulkAction() {
   isLoading.value = true
-  successMessage.value = ""
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.saveExerciseListAction(
@@ -841,10 +821,10 @@ async function runBulkAction() {
     selectedExercises.value = []
     bulkAction.value = ""
     await loadExercises()
-    successMessage.value = displayText(response?.message, t("Bulk action completed"))
+    showSuccessNotification(displayText(response?.message, t("Bulk action completed")))
   } catch (error) {
     console.error("Error running exercise bulk action", error)
-    errorMessage.value = t("Could not update exercises")
+    showErrorNotification(t("Could not update exercises"))
   } finally {
     isLoading.value = false
   }
@@ -852,8 +832,6 @@ async function runBulkAction() {
 
 async function runExerciseAction(exercise, action) {
   isLoading.value = true
-  successMessage.value = ""
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.saveExerciseListAction(
@@ -864,10 +842,10 @@ async function runExerciseAction(exercise, action) {
       getContextParams(),
     )
     await loadExercises()
-    successMessage.value = displayText(response?.message, t("Saved"))
+    showSuccessNotification(displayText(response?.message, t("Saved")))
   } catch (error) {
     console.error("Error running exercise action", error)
-    errorMessage.value = t("Could not update exercise")
+    showErrorNotification(t("Could not update exercise"))
   } finally {
     isLoading.value = false
   }
@@ -925,7 +903,6 @@ function confirmCleanAllResults() {
 
 async function loadExercises() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseList(getListParams())
@@ -939,7 +916,7 @@ async function loadExercises() {
     canCreate.value = true === response.canCreate
   } catch (error) {
     console.error("Error loading exercises", error)
-    errorMessage.value = t("Could not load exercises")
+    showErrorNotification(t("Could not load exercises"))
   } finally {
     isLoading.value = false
   }
@@ -1002,14 +979,14 @@ function availabilityLabel(status) {
   }
 }
 
-function availabilityBadgeClass(status) {
+function availabilityTagType(status) {
   switch (status) {
     case "not_started":
-      return "bg-blue-100 text-blue-700"
+      return "info"
     case "closed":
-      return "bg-gray-100 text-gray-700"
+      return "neutral"
     default:
-      return "bg-green-100 text-green-700"
+      return "success"
   }
 }
 

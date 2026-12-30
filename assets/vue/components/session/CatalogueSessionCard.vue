@@ -1,8 +1,16 @@
 <script setup>
 import { computed, onMounted, ref, watchEffect } from "vue"
+import { useI18n } from "vue-i18n"
 import Rating from "primevue/rating"
 import Button from "primevue/button"
 import Dialog from "primevue/dialog"
+import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
+import BaseDialogConfirmCancel from "../basecomponents/BaseDialogConfirmCancel.vue"
+import BaseMessage from "../basecomponents/BaseMessage.vue"
+import BaseTag from "../basecomponents/BaseTag.vue"
+import sessionSubscriptionService from "../../services/sessionSubscriptionService"
+import { useSubscriptionRequestStatus } from "../../composables/useSubscriptionRequestStatus"
 import { useSecurityStore } from "../../store/securityStore"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { useLocale } from "../../composables/locale"
@@ -10,11 +18,13 @@ import CatalogueRequirementModal from "../course/CatalogueRequirementModal.vue"
 import { useSessionRequirementStatus } from "../../composables/session/useSessionRequirementStatus"
 import sessionRelUserService from "../../services/sessionRelUserService"
 import sessionRelCourseRelUserService from "../../services/sessionRelCourseRelUserService"
+import { sanitizeHtmlWithSafeLinks } from "../../utils/sanitizeHtml"
 
 const props = defineProps({
   session: Object,
 })
 
+const { t } = useI18n()
 const showDescriptionDialog = ref(false)
 const showCourseDialog = ref(false)
 const showRequirementModal = ref(false)
@@ -25,6 +35,12 @@ const allowDescription = computed(
   () => platformConfigStore.getSetting("catalog.show_courses_descriptions_in_catalog") !== "false",
 )
 const { getOriginalLanguageName } = useLocale()
+
+const safeDescription = computed(() =>
+  sanitizeHtmlWithSafeLinks(props.session.description, {
+    FORBID_TAGS: ["form", "input", "button", "iframe", "object", "embed"],
+  }),
+)
 
 const showGoDialog = ref(false)
 const isLoading = ref(false)
@@ -124,7 +140,7 @@ const isSessionLocked = computed(() => {
   return !requirementStatusLoading.value && !sessionRequirementStatus.allowSubscription.value
 })
 
-const emit = defineEmits(["rate", "subscribed"])
+const emit = defineEmits(["rate", "requested", "subscribed"])
 const emitRating = (event) => {
   emit("rate", { value: event.value, session: props.session })
 }
@@ -168,6 +184,43 @@ const subscribeToSession = async () => {
   }
 }
 
+const { statusLabel, statusType, isPending, requestError } = useSubscriptionRequestStatus()
+const showRequestDialog = ref(false)
+const termsAccepted = ref(false)
+const requestErrorMessage = ref("")
+
+function openRequestDialog() {
+  termsAccepted.value = false
+  requestErrorMessage.value = ""
+  showRequestDialog.value = true
+}
+
+async function sendRequest() {
+  isLoading.value = true
+  requestErrorMessage.value = ""
+  try {
+    await sessionSubscriptionService.create(props.session.id, termsAccepted.value)
+    showRequestDialog.value = false
+    emit("requested")
+  } catch (error) {
+    requestErrorMessage.value = requestError(error)
+  } finally {
+    isLoading.value = false
+  }
+}
+
+async function cancelRequest() {
+  isLoading.value = true
+  try {
+    await sessionSubscriptionService.cancel(props.session.requestState.requestId)
+    emit("requested")
+  } catch (error) {
+    requestErrorMessage.value = requestError(error)
+  } finally {
+    isLoading.value = false
+  }
+}
+
 function openSessionRequirementModal() {
   showRequirementModal.value = true
 }
@@ -175,13 +228,13 @@ function openSessionRequirementModal() {
 
 <template>
   <div
-    class="course-card relative hover:shadow-lg transition duration-300 rounded-2xl overflow-hidden border border-gray-300 bg-white flex flex-col"
+    class="course-card relative hover:shadow-lg transition duration-300 rounded-2xl overflow-hidden border border-gray-25 bg-white flex flex-col"
   >
     <div
       v-if="!hasThumbnail"
       class="w-full h-40 bg-gray-30 flex items-center justify-center"
     >
-      <i class="mdi mdi-calendar text-5xl text-gray-400" />
+      <i class="mdi mdi-calendar text-5xl text-gray-90" />
     </div>
     <img
       v-else
@@ -192,7 +245,7 @@ function openSessionRequirementModal() {
     />
     <Button
       v-if="allowDescription"
-      aria-label="Session info"
+      :aria-label="$t('Session info')"
       class="absolute top-2 start-2 z-20"
       icon="mdi mdi-information"
       size="small"
@@ -201,26 +254,26 @@ function openSessionRequirementModal() {
     />
     <span
       v-if="languages.length"
-      class="absolute top-0 end-0 bg-primary text-white text-xs px-2 py-1 font-semibold rounded-es-lg z-10"
+      class="absolute top-0 end-0 bg-primary text-white text-caption px-2 py-1 font-semibold rounded-es-lg z-10"
     >
       {{ languages.length === 1 ? languages[0] : $t("Multilingual") }}
     </span>
     <div class="p-4 flex flex-col flex-grow gap-2">
-      <h3 class="text-xl font-semibold text-gray-800">{{ session.title }}</h3>
-      <div class="text-sm text-gray-700">
+      <h3 class="text-xl font-semibold text-gray-90">{{ session.title }}</h3>
+      <div class="text-body-2 text-gray-90">
         <strong>{{ $t("Duration") }}:</strong> {{ duration }}
       </div>
 
-      <div class="text-sm text-gray-700">
+      <div class="text-body-2 text-gray-90">
         <strong>{{ $t("Start date") }}:</strong> {{ formattedStartDate }}
       </div>
 
-      <div class="text-sm text-gray-700">
+      <div class="text-body-2 text-gray-90">
         <strong>{{ $t("End date") }}:</strong> {{ formattedEndDate }}
       </div>
 
       <div
-        class="text-sm text-blue-600 cursor-pointer underline"
+        class="text-body-2 text-primary cursor-pointer underline"
         @click="showCourseDialog = true"
       >
         {{ courseCount }} {{ $t("Course") }}<span v-if="courseCount !== 1">s</span>
@@ -228,14 +281,14 @@ function openSessionRequirementModal() {
 
       <div
         v-if="session.category"
-        class="text-sm text-gray-700"
+        class="text-body-2 text-gray-90"
       >
         <strong>{{ $t("Category") }}:</strong> {{ session.category.title }}
       </div>
 
       <div
         v-if="teachers.length"
-        class="text-sm text-gray-700"
+        class="text-body-2 text-gray-90"
       >
         <strong>{{ $t("Teachers") }}:</strong> {{ teachers.join(", ") }}
       </div>
@@ -247,10 +300,10 @@ function openSessionRequirementModal() {
         class="mt-2"
         @change="emitRating"
       />
-      <div class="text-xs text-gray-600 mt-1">
-        {{ session.popularity || 0 }} Vote<span v-if="session.popularity !== 1">s</span>
+      <div class="text-caption text-gray-90 mt-1">
+        {{ $t("Votes") }}: {{ session.popularity || 0 }}
         |
-        {{ session.nbVisits || 0 }} Visite<span v-if="session.nbVisits !== 1">s</span>
+        {{ $t("Visits") }}: {{ session.nbVisits || 0 }}
         <span v-if="session.userVote?.vote">
           |
           {{ $t("Your vote") }} [{{ session.userVote.vote }}]
@@ -281,13 +334,48 @@ function openSessionRequirementModal() {
           />
         </template>
 
-        <Button
+        <BaseButton
           v-else-if="isSessionLocked"
           :label="$t('Check requirements')"
-          class="w-full p-button-warning"
-          icon="mdi mdi-shield-check"
+          class="w-full"
+          icon="shield-check"
+          type="primary"
           @click="openSessionRequirementModal"
         />
+
+        <div
+          v-else-if="session.requestState && !session.isSubscribed"
+          class="flex flex-col gap-2"
+        >
+          <template v-if="isPending(session.requestState.status)">
+            <BaseTag
+              :label="statusLabel(session.requestState.status)"
+              :type="statusType(session.requestState.status)"
+            />
+            <BaseButton
+              :label="t('Cancel request')"
+              icon="close"
+              type="tertiary-alternative"
+              :disabled="isLoading"
+              @click="cancelRequest"
+            />
+          </template>
+          <template v-else>
+            <BaseTag
+              v-if="session.requestState.status"
+              :label="statusLabel(session.requestState.status)"
+              :type="statusType(session.requestState.status)"
+            />
+            <BaseButton
+              :label="t('Request subscription')"
+              :name="`request_session_${session.id}`"
+              icon="send"
+              type="success"
+              :disabled="isLoading"
+              @click="openRequestDialog"
+            />
+          </template>
+        </div>
 
         <Button
           v-else-if="allowAutoSubscription && !session.isSubscribed"
@@ -324,13 +412,47 @@ function openSessionRequirementModal() {
       </div>
     </div>
 
+    <BaseDialogConfirmCancel
+      v-model:is-visible="showRequestDialog"
+      :title="t('Request subscription')"
+      :confirm-label="t('Send request')"
+      confirm-type="success"
+      @confirm-clicked="sendRequest"
+      @cancel-clicked="showRequestDialog = false"
+    >
+      <p class="mb-4 font-semibold">{{ session.title }}</p>
+      <BaseMessage
+        v-if="session.requestState?.full"
+        type="info"
+        class="mb-4"
+      >
+        {{ t("There is no free seat: your request will wait until one is available.") }}
+      </BaseMessage>
+      <BaseMessage
+        v-if="requestErrorMessage"
+        type="danger"
+        class="mb-4"
+      >
+        {{ requestErrorMessage }}
+      </BaseMessage>
+      <template v-if="session.requestState?.terms">
+        <p class="mb-4 whitespace-pre-line">{{ session.requestState.terms }}</p>
+        <BaseCheckbox
+          :id="`terms_${session.id}`"
+          v-model="termsAccepted"
+          name="terms_accepted"
+          :label="t('I accept these terms')"
+        />
+      </template>
+    </BaseDialogConfirmCancel>
+
     <Dialog
       v-model:visible="showCourseDialog"
       :header="$t('Courses')"
       class="w-96"
       modal
     >
-      <ul class="list-disc ps-5 text-sm text-gray-700">
+      <ul class="list-disc ps-5 text-body-2 text-gray-90">
         <template v-if="validCourses.length">
           <li
             v-for="item in validCourses"
@@ -340,7 +462,7 @@ function openSessionRequirementModal() {
           </li>
         </template>
         <template v-else>
-          <li class="text-gray-500 italic">{{ $t("No course available") }}</li>
+          <li class="text-gray-90 italic">{{ $t("No course available") }}</li>
         </template>
       </ul>
     </Dialog>
@@ -350,7 +472,7 @@ function openSessionRequirementModal() {
       class="w-96"
       modal
     >
-      <ul class="ps-2 text-sm text-gray-800 space-y-3">
+      <ul class="ps-2 text-body-2 text-gray-90 space-y-3">
         <template v-if="validCourses.length">
           <li
             v-for="item in validCourses"
@@ -372,7 +494,7 @@ function openSessionRequirementModal() {
           </li>
         </template>
         <template v-else>
-          <li class="text-gray-500 italic">{{ $t("No course available") }}</li>
+          <li class="text-gray-90 italic">{{ $t("No course available") }}</li>
         </template>
       </ul>
     </Dialog>
@@ -384,16 +506,16 @@ function openSessionRequirementModal() {
     modal
   >
     <p
-      class="text-sm text-gray-700 whitespace-pre-line"
+      class="text-body-2 text-gray-90 whitespace-pre-line"
       dir="auto"
-      v-html="session.description || $t('No description')"
+      v-html="session.description ? safeDescription : $t('No description')"
     />
   </Dialog>
   <CatalogueRequirementModal
     v-if="!requirementStatusLoading && isSessionLocked"
     v-model="showRequirementModal"
     :course-id="null"
-    :graph-image="sessionRequirementStatus.graphImage.value"
+    :graph="sessionRequirementStatus.graph.value"
     :requirements="[
       ...(sessionRequirementStatus.requirementList.value || []),
       ...(sessionRequirementStatus.dependencyList.value || []),

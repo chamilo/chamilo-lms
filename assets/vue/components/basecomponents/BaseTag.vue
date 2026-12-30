@@ -31,6 +31,10 @@ const normalizedType = computed(() => {
     return "warn"
   }
 
+  if ("neutral" === props.type) {
+    return "contrast"
+  }
+
   return props.type
 })
 </script>

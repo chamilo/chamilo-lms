@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\State;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
@@ -28,6 +29,7 @@ abstract class AbstractTrackingStateProvider
         protected readonly SessionRepository $sessionRepository,
         protected readonly RequestStack $requestStack,
         protected readonly Security $security,
+        protected readonly UserHelper $userHelper,
     ) {}
 
     protected function getCurrentRequest(): Request
@@ -116,7 +118,7 @@ abstract class AbstractTrackingStateProvider
         }
 
         if ($currentUser->getId() === $targetUser->getId()
-            || api_is_platform_admin()
+            || $this->userHelper->isPlatformAdmin()
             || $this->security->isGranted('ROLE_ADMIN')
         ) {
             return;
@@ -126,7 +128,10 @@ abstract class AbstractTrackingStateProvider
         $targetId = (int) $targetUser->getId();
 
         $isCourseTeacher = $course->hasUserAsTeacher($currentUser)
-            || (null !== $session && $session->hasCoachInCourseList($currentUser));
+            || (null !== $session && (
+                ($session->hasUserAsGeneralCoach($currentUser) && $session->hasCourse($course))
+                || $session->hasCourseCoachInCourse($currentUser, $course)
+            ));
 
         $userRepository = $this->entityManager->getRepository(User::class);
         \assert($userRepository instanceof UserRepository);

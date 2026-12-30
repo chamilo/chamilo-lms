@@ -93,15 +93,10 @@ final class XmlEscaperTest extends TestCase
     public function testTheExportsEscapeWhatTheyWrite(): void
     {
         $root = __DIR__.'/../../../public/main/';
-        $session = (string) file_get_contents($root.'session/session_export.php');
         $lib = (string) file_get_contents($root.'inc/lib/export.lib.inc.php');
 
-        $this->assertDoesNotMatchRegularExpression('/<(SessionName|Tutor|User|CourseCode)>\$/', $session);
         $this->assertStringNotContainsString("'<'.\$key.'>'.\$value", $lib);
         $this->assertStringContainsString('XmlEscaper::text($value)', $lib);
         $this->assertStringContainsString('XmlEscaper::tagName($key)', $lib);
-        $this->assertStringContainsString('XmlEscaper::text($row[\'title\'])', $session);
-        // The XML must carry the users and courses again: they were dropped when $add was overwritten.
-        $this->assertMatchesRegularExpression('/<SessionCategory>.*\.\$users\s*\.\$courses;/s', $session);
     }
 }

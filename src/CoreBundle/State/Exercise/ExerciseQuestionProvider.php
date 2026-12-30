@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Service\Exercise\SimpleTrueFalseQuestion;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
@@ -30,6 +31,7 @@ use Chamilo\CourseBundle\Repository\CQuizRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use OnlyofficePlugin;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -51,6 +53,9 @@ final readonly class ExerciseQuestionProvider implements ProviderInterface
         private CQuizQuestionRepository $questionRepository,
         private CQuizRepository $quizRepository,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
+        private SettingsManager $settingsManager,
+        #[Autowire('%kernel.project_dir%')]
+        private string $projectDir,
     ) {}
 
     /**
@@ -116,7 +121,7 @@ final readonly class ExerciseQuestionProvider implements ProviderInterface
 
     private function isSettingEnabled(string $settingName): bool
     {
-        $value = api_get_setting($settingName);
+        $value = $this->settingsManager->getSetting($settingName, true);
 
         return true === $value || 'true' === strtolower((string) $value) || '1' === (string) $value;
     }
@@ -772,7 +777,7 @@ final readonly class ExerciseQuestionProvider implements ProviderInterface
     {
         try {
             if (!class_exists('OnlyofficePlugin')) {
-                $pluginPath = api_get_path(SYS_PLUGIN_PATH).'Onlyoffice/lib/onlyofficePlugin.php';
+                $pluginPath = $this->projectDir.'/public/plugin/Onlyoffice/lib/onlyofficePlugin.php';
                 if (is_file($pluginPath)) {
                     require_once $pluginPath;
                 }

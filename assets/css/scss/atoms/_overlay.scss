@@ -1,5 +1,5 @@
 .p-component-overlay {
-  @apply fixed top-0 start-0 w-full h-full bg-gray-30 duration-200;
+  @apply fixed top-0 start-0 w-full h-full bg-overlay duration-200;
 }
 
 .p-component-overlay-enter {
@@ -15,12 +15,12 @@
     @apply bg-transparent;
   }
   to {
-    @apply bg-gray-30;
+    @apply bg-overlay;
   }
 }
 @keyframes p-component-overlay-leave-animation {
   from {
-    @apply bg-gray-30;
+    @apply bg-overlay;
   }
   to {
     @apply bg-transparent;

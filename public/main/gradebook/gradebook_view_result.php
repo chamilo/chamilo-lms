@@ -136,7 +136,7 @@ if (isset($_GET['action'])) {
                         <label class="form-label">{label}</label>
                         <div class="inline-flex items-center justify-start gap-1 whitespace-nowrap">
                             {element}
-                            <span class="text-sm text-gray-700">/ '.$evaluation->get_max().'</span>
+                            <span class="text-sm text-gray-90">/ '.$evaluation->get_max().'</span>
                         </div>
                         <!-- BEGIN error --><div class="mt-1 text-sm text-danger">{error}</div><!-- END error -->
                     </div>',

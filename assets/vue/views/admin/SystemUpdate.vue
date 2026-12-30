@@ -11,7 +11,7 @@
               <h1 class="text-2xl font-semibold tracking-tight text-gray-90">
                 {{ t("System update") }}
               </h1>
-              <p class="mt-1 max-w-3xl text-body-2 text-gray-50">
+              <p class="mt-1 max-w-3xl text-body-2 text-gray-90">
                 {{
                   t(
                     "Check for available Chamilo updates, verify packages, stage files and run controlled post-update steps.",
@@ -32,7 +32,7 @@
 
       <dl class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-50">
+          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-90">
             <i class="mdi mdi-tag-outline text-primary" />
             {{ t("Installed version") }}
           </dt>
@@ -42,7 +42,7 @@
         </div>
 
         <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-50">
+          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-90">
             <i class="mdi mdi-download-box-outline text-primary" />
             {{ t("Update directory") }}
           </dt>
@@ -52,7 +52,7 @@
         </div>
 
         <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-50">
+          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-90">
             <i class="mdi mdi-archive-arrow-up-outline text-primary" />
             {{ t("Staging directory") }}
           </dt>
@@ -62,7 +62,7 @@
         </div>
 
         <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-50">
+          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-90">
             <i class="mdi mdi-key-variant text-primary" />
             {{ t("Trusted signing key") }}
           </dt>
@@ -71,21 +71,21 @@
           </dd>
           <dd
             v-if="status.trustedPublicKeyFingerprint"
-            class="mt-1 break-all font-mono text-caption text-gray-50"
+            class="mt-1 break-all font-mono text-caption text-gray-90"
           >
             {{ status.trustedPublicKeyFingerprint }}
           </dd>
         </div>
 
         <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-50">
+          <dt class="flex items-center gap-2 text-caption font-semibold uppercase tracking-wide text-gray-90">
             <i class="mdi mdi-test-tube text-primary" />
             {{ t("Local test options") }}
           </dt>
           <dd class="mt-2 text-body-2 font-semibold text-gray-90">
             {{ status.allowLocalPaths ? t("Enabled") : t("Disabled") }}
           </dd>
-          <dd class="mt-1 text-caption text-gray-50">
+          <dd class="mt-1 text-caption text-gray-90">
             {{ status.productionMode ? t("Production mode") : t("Development mode") }}
           </dd>
         </div>
@@ -111,7 +111,7 @@
           <h2 class="text-body-1 font-semibold text-gray-90">
             {{ updateEntryNotice.title }}
           </h2>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{ updateEntryNotice.description }}
           </p>
           <p
@@ -136,7 +136,7 @@
           <h2 class="text-body-1 font-semibold text-gray-90">
             {{ t("Local test update notice link") }}
           </h2>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{ t("Use this link to simulate the future Chamilo.org update notice during development tests.") }}
           </p>
           <code
@@ -160,15 +160,15 @@
           <h2 class="text-body-1 font-semibold text-gray-90">
             {{ t("Update workflow restored after page refresh") }}
           </h2>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{ t("Last completed step") }}: <strong>{{ workflowResumeNotice.completed }}</strong>
           </p>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{ t("Next step") }}: <strong>{{ workflowResumeNotice.next }}</strong>
           </p>
           <p
             v-if="form.stagingPath"
-            class="mt-2 break-all font-mono text-caption text-gray-70"
+            class="mt-2 break-all font-mono text-caption text-gray-90"
           >
             {{ form.stagingPath }}
           </p>
@@ -192,38 +192,31 @@
       </div>
 
       <div class="mt-5 space-y-4">
-        <label class="block">
-          <span class="text-body-2 font-semibold text-gray-90">{{ t("Manifest source") }}</span>
-
-          <div
-            v-if="lockManifestOrigin"
-            class="mt-2 flex overflow-hidden rounded-xl border border-gray-25 bg-white shadow-sm focus-within:border-primary focus-within:ring-1 focus-within:ring-primary"
-          >
-            <span
-              class="flex shrink-0 items-center border-e border-gray-20 bg-support-2 px-3 font-mono text-caption text-gray-70"
-            >
-              {{ manifestSourceOrigin }}/
-            </span>
-            <input
+        <div>
+          <InputGroup v-if="lockManifestOrigin">
+            <InputGroupAddon class="font-mono text-caption">{{ manifestSourceOrigin }}/</InputGroupAddon>
+            <BaseInputText
+              id="system-update-manifest-path"
               v-model.trim="manifestSourcePath"
-              class="min-w-0 flex-1 border-0 px-3 py-2 text-body-2 text-gray-90 focus:ring-0"
+              :label="t('Manifest source')"
+              name="manifestSourcePath"
               placeholder="latest-stable.json"
-              type="text"
             />
-          </div>
+          </InputGroup>
 
-          <input
+          <BaseInputText
             v-else
+            id="system-update-manifest-source"
             v-model.trim="form.manifestSource"
-            class="mt-2 w-full rounded-xl border border-gray-25 px-3 py-2 text-body-2 text-gray-90 shadow-sm focus:border-primary focus:ring-primary"
+            :label="t('Manifest source')"
             :placeholder="manifestSourcePlaceholder"
-            type="text"
+            name="manifestSource"
           />
 
-          <span class="mt-2 block text-caption text-gray-50">
+          <p class="mt-1 text-caption text-gray-90">
             {{ manifestSourceHelp }}
-          </span>
-        </label>
+          </p>
+        </div>
 
         <BaseButton
           :disabled="isChecking || !form.manifestSource"
@@ -250,7 +243,7 @@
             :key="item.label"
             class="grid gap-1 px-4 py-3 md:grid-cols-4 md:gap-4"
           >
-            <dt class="text-body-2 font-semibold text-gray-50">
+            <dt class="text-body-2 font-semibold text-gray-90">
               {{ item.label }}
             </dt>
             <dd
@@ -308,7 +301,7 @@
           <h2 class="text-xl font-semibold text-gray-90">
             {{ t("Package verification") }}
           </h2>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{
               t(
                 "Leave package and signature paths empty to download them from the verified manifest URLs. Local paths are only available for development tests.",
@@ -322,46 +315,46 @@
         v-if="status.allowLocalPaths"
         class="mt-5 grid gap-4 md:grid-cols-2"
       >
-        <label class="block">
-          <span class="text-body-2 font-semibold text-gray-90">{{ t("Package path") }}</span>
-          <input
+        <div>
+          <BaseInputText
+            id="system-update-packagePath"
             v-model.trim="form.packagePath"
-            class="mt-2 w-full rounded-xl border border-gray-25 px-3 py-2 text-body-2 text-gray-90 shadow-sm focus:border-primary focus:ring-primary"
+            :label="t('Package path')"
+            name="packagePath"
             placeholder="/tmp/chamilo-update.zip"
-            type="text"
           />
-        </label>
+        </div>
 
-        <label class="block">
-          <span class="text-body-2 font-semibold text-gray-90">{{ t("Signature path") }}</span>
-          <input
+        <div>
+          <BaseInputText
+            id="system-update-signaturePath"
             v-model.trim="form.signaturePath"
-            class="mt-2 w-full rounded-xl border border-gray-25 px-3 py-2 text-body-2 text-gray-90 shadow-sm focus:border-primary focus:ring-primary"
+            :label="t('Signature path')"
+            name="signaturePath"
             placeholder="/tmp/chamilo-update.zip.minisig"
-            type="text"
           />
-        </label>
+        </div>
 
-        <label
+        <div
           v-if="showTrustedPublicKeyInput"
-          class="block md:col-span-2"
+          class="md:col-span-2"
         >
-          <span class="text-body-2 font-semibold text-gray-90">{{ t("Trusted public key") }}</span>
-          <input
+          <BaseInputText
+            id="system-update-trustedPublicKey"
             v-model.trim="form.trustedPublicKey"
-            class="mt-2 w-full rounded-xl border border-gray-25 px-3 py-2 text-body-2 text-gray-90 shadow-sm focus:border-primary focus:ring-primary"
+            :help-text="
+              t('Optional local development override. Production updates use the official Chamilo trusted key.')
+            "
+            :label="t('Trusted public key')"
+            name="trustedPublicKey"
             placeholder="RW..."
-            type="text"
           />
-          <span class="mt-2 block text-caption text-gray-50">
-            {{ t("Optional local development override. Production updates use the official Chamilo trusted key.") }}
-          </span>
-        </label>
+        </div>
       </div>
 
       <div
         v-else
-        class="mt-5 rounded-2xl border border-gray-20 bg-support-2 p-4 text-body-2 text-gray-50"
+        class="mt-5 rounded-2xl border border-gray-20 bg-support-2 p-4 text-body-2 text-gray-90"
       >
         <span class="mdi mdi-download-lock-outline me-2 text-primary" />
         {{
@@ -371,21 +364,18 @@
         }}
       </div>
 
-      <label
+      <BaseCheckbox
         v-if="status.allowSkipSignature"
-        class="mt-4 flex items-center gap-2 text-body-2 text-gray-90"
-      >
-        <input
-          v-model="form.skipSignature"
-          class="rounded border-gray-25 text-primary focus:ring-primary"
-          type="checkbox"
-        />
-        <span>{{ t("Skip signature verification for local development tests") }}</span>
-      </label>
+        id="system-update-skip-signature"
+        v-model="form.skipSignature"
+        :label="t('Skip signature verification for local development tests')"
+        class="mt-4"
+        name="skipSignature"
+      />
 
       <p
         v-else
-        class="mt-4 rounded-2xl border border-gray-20 bg-support-2 p-3 text-caption text-gray-50"
+        class="mt-4 rounded-2xl border border-gray-20 bg-support-2 p-3 text-caption text-gray-90"
       >
         <span class="mdi mdi-shield-lock-outline me-1 text-primary" />
         {{ t("Signature verification cannot be skipped in this environment.") }}
@@ -427,7 +417,7 @@
           <h2 class="text-xl font-semibold text-gray-90">
             {{ t("Preflight checks") }}
           </h2>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{
               t(
                 "Run environment checks before any future update application step. This does not modify files or the database.",
@@ -479,7 +469,7 @@
           <h2 class="text-xl font-semibold text-gray-90">
             {{ t("Staging extraction") }}
           </h2>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{
               t(
                 "Extract the verified update package into a staging directory for inspection. This does not replace files, run migrations, or modify the database.",
@@ -519,12 +509,12 @@
           class="mb-4 grid gap-3 text-body-2 md:grid-cols-2"
         >
           <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-            <dt class="font-semibold text-gray-50">{{ t("Staging directory") }}</dt>
+            <dt class="font-semibold text-gray-90">{{ t("Staging directory") }}</dt>
             <dd class="mt-1 break-all font-mono text-caption text-gray-90">{{ staging.staging.stagingPath }}</dd>
           </div>
 
           <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-            <dt class="font-semibold text-gray-50">{{ t("Application path") }}</dt>
+            <dt class="font-semibold text-gray-90">{{ t("Application path") }}</dt>
             <dd class="mt-1 break-all font-mono text-caption text-gray-90">{{ staging.staging.applicationPath }}</dd>
           </div>
         </dl>
@@ -547,7 +537,7 @@
           <h2 class="text-xl font-semibold text-gray-90">
             {{ t("Apply preparation") }}
           </h2>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{
               t(
                 "Build a safe apply plan from the staged package. This checks files to replace, add or remove, permissions, backup path and lock status. It does not modify the installation.",
@@ -557,26 +547,18 @@
         </div>
       </div>
 
-      <div class="mt-5 space-y-2">
-        <label
-          class="block text-body-2 font-semibold text-gray-90"
-          for="system-update-staging-path"
-        >
-          {{ t("Staging directory") }}
-        </label>
-        <input
+      <div class="mt-5">
+        <BaseInputText
           id="system-update-staging-path"
           v-model="form.stagingPath"
-          class="w-full rounded-2xl border border-gray-25 px-4 py-3 text-body-2 text-gray-90 shadow-sm focus:border-primary focus:outline-none"
-          type="text"
-        />
-        <p class="text-caption text-gray-50">
-          {{
+          :help-text="
             t(
-              "Use the staging directory generated by the previous step. The backend only accepts directories inside var/update/staging.",
+              'Use the staging directory generated by the previous step. The backend only accepts directories inside var/update/staging.',
             )
-          }}
-        </p>
+          "
+          :label="t('Staging directory')"
+          name="stagingPath"
+        />
       </div>
 
       <div class="mt-4 rounded-2xl border border-warning bg-support-2 p-3 text-caption text-warning">
@@ -618,27 +600,27 @@
           class="mb-4 grid gap-3 text-body-2 md:grid-cols-2 xl:grid-cols-5"
         >
           <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-            <dt class="font-semibold text-gray-50">{{ t("Files to replace") }}</dt>
+            <dt class="font-semibold text-gray-90">{{ t("Files to replace") }}</dt>
             <dd class="mt-1 font-mono text-caption text-gray-90">{{ applyPlanFilePlan.files_to_replace || 0 }}</dd>
           </div>
 
           <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-            <dt class="font-semibold text-gray-50">{{ t("New files") }}</dt>
+            <dt class="font-semibold text-gray-90">{{ t("New files") }}</dt>
             <dd class="mt-1 font-mono text-caption text-gray-90">{{ applyPlanFilePlan.files_new || 0 }}</dd>
           </div>
 
           <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-            <dt class="font-semibold text-gray-50">{{ t("Files to remove") }}</dt>
+            <dt class="font-semibold text-gray-90">{{ t("Files to remove") }}</dt>
             <dd class="mt-1 font-mono text-caption text-gray-90">{{ applyPlanFilePlan.files_to_remove || 0 }}</dd>
           </div>
 
           <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-            <dt class="font-semibold text-gray-50">{{ t("Planned backup path") }}</dt>
+            <dt class="font-semibold text-gray-90">{{ t("Planned backup path") }}</dt>
             <dd class="mt-1 break-all font-mono text-caption text-gray-90">{{ applyPlan.applyPlan.backupPath }}</dd>
           </div>
 
           <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-            <dt class="font-semibold text-gray-50">{{ t("Update lock path") }}</dt>
+            <dt class="font-semibold text-gray-90">{{ t("Update lock path") }}</dt>
             <dd class="mt-1 break-all font-mono text-caption text-gray-90">{{ applyPlan.applyPlan.lockPath }}</dd>
           </div>
         </dl>
@@ -704,7 +686,7 @@
           <h2 class="text-xl font-semibold text-gray-90">
             {{ t("Apply staged files") }}
           </h2>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{
               t(
                 "Replace Chamilo files from the staged package and remove obsolete files explicitly declared by the signed package metadata. This does not run database migrations, Composer, Yarn or cache commands.",
@@ -724,37 +706,34 @@
       </div>
 
       <div class="mt-5 space-y-4">
-        <label class="flex items-start gap-3 text-body-2 text-gray-90">
-          <input
-            v-model="form.confirmApply"
-            class="mt-1 rounded border-gray-25 text-danger focus:ring-danger"
-            type="checkbox"
-          />
-          <span>
-            {{
-              t(
-                "I understand this will replace files and remove package-declared obsolete files in the Chamilo installation.",
-              )
-            }}
-          </span>
-        </label>
+        <BaseCheckbox
+          id="system-update-confirm-apply"
+          v-model="form.confirmApply"
+          :label="
+            t(
+              'I understand this will replace files and remove package-declared obsolete files in the Chamilo installation.',
+            )
+          "
+          name="confirmApply"
+        />
 
-        <label class="block">
-          <span class="text-body-2 font-semibold text-gray-90">
+        <div>
+          <p class="text-body-2 font-semibold text-gray-90">
             {{ t("Type the exact text below to confirm") }}
-          </span>
+          </p>
           <code
             class="mt-2 block w-fit rounded-lg border border-gray-20 bg-support-2 px-3 py-2 font-mono text-caption text-gray-90"
           >
             {{ APPLY_FILES_CONFIRMATION_TEXT }}
           </code>
-          <input
+          <BaseInputText
+            id="system-update-confirmationText"
             v-model.trim="form.confirmationText"
-            :placeholder="APPLY_FILES_CONFIRMATION_TEXT"
-            class="mt-2 w-full rounded-xl border border-gray-25 px-3 py-2 font-mono text-body-2 text-gray-90 shadow-sm focus:border-danger focus:ring-danger"
-            type="text"
+            :label="APPLY_FILES_CONFIRMATION_TEXT"
+            class="font-mono"
+            name="confirmationText"
           />
-        </label>
+        </div>
 
         <BaseButton
           :disabled="isApplyingFiles || !canApplyFiles"
@@ -829,14 +808,14 @@
           class="mb-4 grid gap-3 text-body-2 md:grid-cols-2"
         >
           <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-            <dt class="font-semibold text-gray-50">{{ t("Backup directory") }}</dt>
+            <dt class="font-semibold text-gray-90">{{ t("Backup directory") }}</dt>
             <dd class="mt-1 break-all font-mono text-caption text-gray-90">
               {{ applyFilesResult.applyFiles.backupPath }}
             </dd>
           </div>
 
           <div class="rounded-2xl border border-gray-20 bg-support-2 p-4">
-            <dt class="font-semibold text-gray-50">{{ t("Audit file") }}</dt>
+            <dt class="font-semibold text-gray-90">{{ t("Audit file") }}</dt>
             <dd class="mt-1 break-all font-mono text-caption text-gray-90">
               {{ applyFilesResult.applyFiles.auditPath }}
             </dd>
@@ -861,7 +840,7 @@
           <h2 class="text-xl font-semibold text-gray-90">
             {{ t("Post-apply checks") }}
           </h2>
-          <p class="mt-1 text-body-2 text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{
               t(
                 "Review recommended manual commands after applying update files. This step does not run Composer, Yarn, migrations or cache commands.",
@@ -915,7 +894,7 @@
                 <h3 class="text-body-2 font-semibold text-gray-90">
                   {{ action.title }}
                 </h3>
-                <p class="mt-1 text-caption text-gray-50">
+                <p class="mt-1 text-caption text-gray-90">
                   {{ action.description }}
                 </p>
               </div>
@@ -1090,7 +1069,7 @@
 
             <div class="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
               <div class="rounded-xl border border-gray-20 bg-support-2 p-3">
-                <p class="text-caption font-semibold uppercase text-gray-50">
+                <p class="text-caption font-semibold uppercase text-gray-90">
                   {{ t("Current migration") }}
                 </p>
                 <p class="mt-1 break-all font-mono text-caption text-gray-90">
@@ -1098,7 +1077,7 @@
                 </p>
               </div>
               <div class="rounded-xl border border-gray-20 bg-support-2 p-3">
-                <p class="text-caption font-semibold uppercase text-gray-50">
+                <p class="text-caption font-semibold uppercase text-gray-90">
                   {{ t("Next migration") }}
                 </p>
                 <p class="mt-1 break-all font-mono text-caption text-gray-90">
@@ -1106,7 +1085,7 @@
                 </p>
               </div>
               <div class="rounded-xl border border-gray-20 bg-support-2 p-3">
-                <p class="text-caption font-semibold uppercase text-gray-50">
+                <p class="text-caption font-semibold uppercase text-gray-90">
                   {{ t("Latest migration") }}
                 </p>
                 <p class="mt-1 break-all font-mono text-caption text-gray-90">
@@ -1114,7 +1093,7 @@
                 </p>
               </div>
               <div class="rounded-xl border border-gray-20 bg-support-2 p-3">
-                <p class="text-caption font-semibold uppercase text-gray-50">
+                <p class="text-caption font-semibold uppercase text-gray-90">
                   {{ t("New migrations reported by Doctrine") }}
                 </p>
                 <p class="mt-1 font-mono text-caption text-gray-90">
@@ -1214,7 +1193,7 @@
             <h3 class="text-body-1 font-semibold text-gray-90">
               {{ t("Run post-apply actions") }}
             </h3>
-            <p class="mt-1 text-body-2 text-gray-50">
+            <p class="mt-1 text-body-2 text-gray-90">
               {{
                 t(
                   "Run selected post-apply commands from the server using a controlled allowlist. No custom shell commands are accepted.",
@@ -1246,32 +1225,32 @@
               <p class="text-body-2 font-semibold text-gray-90">
                 {{ t("Safe actions") }}
               </p>
-              <p class="mt-1 text-caption text-gray-50">
+              <p class="mt-1 text-caption text-gray-90">
                 {{ t("These actions are safe to run from the UI after reviewing the update result.") }}
               </p>
 
               <div class="mt-2 space-y-2">
-                <label
+                <div
                   v-for="action in postApplySafeExecutableActions"
                   :key="action.key"
-                  class="flex items-start gap-3 rounded-2xl border border-success bg-white p-3 text-body-2 text-gray-90"
+                  class="rounded-2xl border border-success bg-white p-3"
                 >
-                  <input
+                  <BaseCheckbox
+                    :id="`system-update-action-${action.key}`"
                     v-model="form.selectedPostApplyActionKeys"
+                    :label="action.title"
                     :value="action.key"
-                    class="mt-1 rounded border-gray-25 text-primary focus:ring-primary"
-                    type="checkbox"
+                    name="selectedPostApplyActionKeys"
                   />
-                  <span class="min-w-0">
-                    <span class="block font-semibold">{{ action.title }}</span>
-                    <span class="mt-1 block text-caption text-gray-50">{{ action.description }}</span>
+                  <div class="ms-8 min-w-0">
+                    <p class="text-caption text-gray-90">{{ action.description }}</p>
                     <code
                       class="mt-2 block break-all rounded-xl border border-gray-20 bg-support-2 px-3 py-2 font-mono text-caption text-gray-90"
                     >
                       {{ action.command }}
                     </code>
-                  </span>
-                </label>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -1291,86 +1270,79 @@
               </p>
 
               <div class="mt-3 space-y-2">
-                <label
+                <div
                   v-for="action in postApplyAdvancedExecutableActions"
                   :key="action.key"
-                  class="flex items-start gap-3 rounded-2xl border border-warning bg-support-2 p-3 text-body-2 text-gray-90"
+                  class="rounded-2xl border border-warning bg-support-2 p-3"
                 >
-                  <input
+                  <BaseCheckbox
+                    :id="`system-update-action-${action.key}`"
                     v-model="form.selectedPostApplyActionKeys"
+                    :label="action.title"
                     :value="action.key"
-                    class="mt-1 rounded border-gray-25 text-warning focus:ring-warning"
-                    type="checkbox"
+                    name="selectedPostApplyActionKeys"
                   />
-                  <span class="min-w-0">
-                    <span class="block font-semibold">{{ action.title }}</span>
-                    <span class="mt-1 block text-caption text-gray-90">{{ action.description }}</span>
+                  <div class="ms-8 min-w-0">
+                    <p class="text-caption text-gray-90">{{ action.description }}</p>
                     <code
                       class="mt-2 block break-all rounded-xl border border-gray-20 bg-white px-3 py-2 font-mono text-caption text-gray-90"
                     >
                       {{ action.command }}
                     </code>
-                  </span>
-                </label>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <label
+          <div
             v-if="hasSelectedAdvancedPostApplyActions"
-            class="flex items-start gap-3 rounded-2xl border border-warning bg-white p-3 text-body-2 text-gray-90"
+            class="rounded-2xl border border-warning bg-white p-3"
           >
-            <input
+            <BaseCheckbox
+              id="system-update-confirm-advanced"
               v-model="form.confirmAdvancedPostApplyRun"
-              class="mt-1 rounded border-gray-25 text-warning focus:ring-warning"
-              type="checkbox"
+              :label="t('I understand that database migrations can modify the database.')"
+              name="confirmAdvancedPostApplyRun"
             />
-            <span>
-              <span class="block font-semibold">
-                {{ t("I understand that database migrations can modify the database.") }}
-              </span>
-              <span class="mt-1 block text-caption text-gray-90">
-                {{ t("Do not enable this unless the update backup and server permissions were reviewed.") }}
-              </span>
-            </span>
-          </label>
+            <p class="ms-8 text-caption text-gray-90">
+              {{ t("Do not enable this unless the update backup and server permissions were reviewed.") }}
+            </p>
+          </div>
 
           <div
             v-if="hasSelectedDatabaseMigrationAction"
             class="space-y-3 rounded-2xl border border-danger bg-white p-3"
           >
-            <label class="flex items-start gap-3 text-body-2 text-gray-90">
-              <input
+            <div>
+              <BaseCheckbox
+                id="system-update-confirm-backup"
                 v-model="form.confirmDatabaseBackup"
-                class="mt-1 rounded border-gray-25 text-danger focus:ring-danger"
-                type="checkbox"
+                :label="t('I confirm that a database backup exists and was verified before running migrations.')"
+                name="confirmDatabaseBackup"
               />
-              <span>
-                <span class="block font-semibold">
-                  {{ t("I confirm that a database backup exists and was verified before running migrations.") }}
-                </span>
-                <span class="mt-1 block text-caption text-gray-90">
-                  {{ t("The updater does not create or restore database backups.") }}
-                </span>
-              </span>
-            </label>
+              <p class="ms-8 text-caption text-gray-90">
+                {{ t("The updater does not create or restore database backups.") }}
+              </p>
+            </div>
 
-            <label class="block">
-              <span class="text-body-2 font-semibold text-gray-90">
+            <div>
+              <p class="text-body-2 font-semibold text-gray-90">
                 {{ t("Type the exact text below to confirm") }}
-              </span>
+              </p>
               <code
                 class="mt-2 block w-fit rounded-lg border border-gray-20 bg-support-2 px-3 py-2 font-mono text-caption text-gray-90"
               >
                 {{ DATABASE_MIGRATIONS_CONFIRMATION_TEXT }}
               </code>
-              <input
+              <BaseInputText
+                id="system-update-databaseMigrationConfirmationText"
                 v-model.trim="form.databaseMigrationConfirmationText"
-                :placeholder="DATABASE_MIGRATIONS_CONFIRMATION_TEXT"
-                class="mt-2 w-full rounded-xl border border-gray-20 px-3 py-2 font-mono text-caption text-gray-90 focus:border-primary focus:ring-primary"
-                type="text"
+                :label="DATABASE_MIGRATIONS_CONFIRMATION_TEXT"
+                class="font-mono"
+                name="databaseMigrationConfirmationText"
               />
-            </label>
+            </div>
 
             <div
               v-if="!migrationSafety?.migrationSafety?.valid"
@@ -1381,33 +1353,30 @@
             </div>
           </div>
 
-          <label class="flex items-start gap-3 text-body-2 text-gray-90">
-            <input
-              v-model="form.confirmPostApplyRun"
-              class="mt-1 rounded border-gray-25 text-danger focus:ring-danger"
-              type="checkbox"
-            />
-            <span>
-              {{ t("I understand this will run update commands on the server.") }}
-            </span>
-          </label>
+          <BaseCheckbox
+            id="system-update-confirm-run"
+            v-model="form.confirmPostApplyRun"
+            :label="t('I understand this will run update commands on the server.')"
+            name="confirmPostApplyRun"
+          />
 
-          <label class="block">
-            <span class="text-body-2 font-semibold text-gray-90">
+          <div>
+            <p class="text-body-2 font-semibold text-gray-90">
               {{ t("Type the exact text below to confirm") }}
-            </span>
+            </p>
             <code
               class="mt-2 block w-fit rounded-lg border border-gray-20 bg-support-2 px-3 py-2 font-mono text-caption text-gray-90"
             >
               {{ POST_APPLY_CONFIRMATION_TEXT }}
             </code>
-            <input
+            <BaseInputText
+              id="system-update-postApplyRunConfirmationText"
               v-model.trim="form.postApplyRunConfirmationText"
-              :placeholder="POST_APPLY_CONFIRMATION_TEXT"
-              class="mt-2 w-full rounded-xl border border-gray-25 px-3 py-2 font-mono text-body-2 text-gray-90 shadow-sm focus:border-danger focus:ring-danger"
-              type="text"
+              :label="POST_APPLY_CONFIRMATION_TEXT"
+              class="font-mono"
+              name="postApplyRunConfirmationText"
             />
-          </label>
+          </div>
 
           <BaseButton
             :disabled="isRunningPostApplyActions || !canRunPostApplyActions"
@@ -1490,6 +1459,10 @@
 </template>
 
 <script setup>
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import InputGroup from "primevue/inputgroup"
+import InputGroupAddon from "primevue/inputgroupaddon"
 import { computed, defineComponent, h, onBeforeUnmount, onMounted, reactive, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -2023,9 +1996,9 @@ const CheckTable = defineComponent({
         h("table", { class: "min-w-full divide-y divide-gray-20 text-body-2" }, [
           h("thead", { class: "bg-support-2" }, [
             h("tr", [
-              h("th", { class: "px-4 py-3 text-start font-semibold text-gray-50" }, t("Status")),
-              h("th", { class: "px-4 py-3 text-start font-semibold text-gray-50" }, t("Check")),
-              h("th", { class: "px-4 py-3 text-start font-semibold text-gray-50" }, t("Message")),
+              h("th", { class: "px-4 py-3 text-start font-semibold text-gray-90" }, t("Status")),
+              h("th", { class: "px-4 py-3 text-start font-semibold text-gray-90" }, t("Check")),
+              h("th", { class: "px-4 py-3 text-start font-semibold text-gray-90" }, t("Message")),
             ]),
           ]),
           h(
@@ -2045,7 +2018,7 @@ const CheckTable = defineComponent({
                     [h("span", { class: ["mdi", props.statusIconClass(check.status)] }), check.status],
                   ),
                 ]),
-                h("td", { class: "px-4 py-3 font-mono text-caption text-gray-50" }, check.key),
+                h("td", { class: "px-4 py-3 font-mono text-caption text-gray-90" }, check.key),
                 h("td", { class: "px-4 py-3 text-gray-90" }, check.message),
               ]),
             ),

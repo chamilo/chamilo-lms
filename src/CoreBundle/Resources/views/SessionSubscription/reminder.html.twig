@@ -1,0 +1,12 @@
+<p>{{ 'These session subscription requests are waiting for your decision.'|trans }}</p>
+<ul>
+    {% for item in items %}
+        <li>
+            {{ item.request.user.fullName }} ({{ item.request.user.username }}): {{ item.request.session.title }}
+            {% if item.url %}
+                - <a href="{{ item.url }}">{{ 'Approve or reject this request'|trans }}</a>
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>
+<p><a href="{{ url }}">{{ 'See all pending requests'|trans }}</a></p>

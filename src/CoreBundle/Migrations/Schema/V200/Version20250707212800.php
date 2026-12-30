@@ -124,15 +124,32 @@ final class Version20250707212800 extends AbstractMigrationChamilo
         ];
     }
 
+    /**
+     * Inserts the rows that do not exist yet: on a migration from 1.11, only mailer_from_email and mailer_from_name
+     * do (Version20240506164100), and an UPDATE alone left the DSN to the null://null default that
+     * Version20250926174000 inserts later.
+     */
     private function updateEnvFiles(array $envSettings): void
     {
         foreach ($envSettings as $variable => $value) {
+            $value = (string) $value;
+            $exists = (int) $this->connection->fetchOne(
+                "SELECT COUNT(*) FROM settings WHERE variable = ? AND category = 'mail'",
+                [$variable]
+            );
+
+            if ($exists > 0) {
+                $this->addSql(
+                    "UPDATE settings SET selected_value = ? WHERE variable = ? AND category = 'mail'",
+                    [$value, $variable]
+                );
+
+                continue;
+            }
+
             $this->addSql(
-                \sprintf(
-                    "UPDATE settings SET selected_value = '%s' WHERE variable = '%s' AND category = 'mail'",
-                    $value,
-                    $variable
-                )
+                "INSERT INTO settings (variable, subkey, type, category, selected_value, title, comment, scope, subkeytext, access_url, access_url_changeable, access_url_locked) VALUES (?, null, null, 'mail', ?, ?, null, '', null, 1, 1, 1)",
+                [$variable, $value, $variable]
             );
         }
     }

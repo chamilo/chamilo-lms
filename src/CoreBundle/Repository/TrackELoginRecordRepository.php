@@ -85,7 +85,7 @@ final class TrackELoginRecordRepository extends ServiceEntityRepository
         return $stmt->executeQuery()->fetchAllAssociative();
     }
 
-    public function findFailedPaginated(int $page, int $pageSize, array $filters = []): array
+    public function findFailedPaginated(int $page, int $pageSize, array $filters = [], bool $hideIp = false): array
     {
         $where = ['success = 0'];
         $params = [];
@@ -94,7 +94,7 @@ final class TrackELoginRecordRepository extends ServiceEntityRepository
             $where[] = 'username = :u';
             $params['u'] = $filters['username'];
         }
-        if (!empty($filters['ip'])) {
+        if (!$hideIp && !empty($filters['ip'])) {
             $where[] = 'user_ip = :ip';
             $params['ip'] = $filters['ip'];
         }
@@ -114,11 +114,12 @@ final class TrackELoginRecordRepository extends ServiceEntityRepository
         $offset = ($page - 1) * $pageSize;
         $conn = $this->getEntityManager()->getConnection();
 
+        $ipColumn = $hideIp ? 'NULL AS user_ip' : 'user_ip';
         $rows = $conn->executeQuery(
-            "SELECT login_date, user_ip, username
+            "SELECT login_date, $ipColumn, username
            FROM track_e_login_record
            $whereSql
-          ORDER BY login_date DESC
+          ORDER BY login_date DESC, id DESC
           LIMIT :lim OFFSET :off",
             $params + ['lim' => $pageSize, 'off' => $offset],
             ['lim' => PDO::PARAM_INT, 'off' => PDO::PARAM_INT]

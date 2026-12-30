@@ -106,7 +106,7 @@ final class TrackingTier3C7CharacterizationTest extends KernelTestCase
         $records = Tracking::get_time_spent_on_the_platform($u, 'wide', '1999-03-01 00:00:00', '1999-03-31 00:00:00', true);
 
         // PINNED TYPES: the sums come back as numeric strings, the per-row durations as integers.
-        $this->assertSame('90', Tracking::get_time_spent_on_the_platform($u, 'wide', '1999-03-01 00:00:00', '1999-03-31 00:00:00'));
+        $this->assertSame($this->isOracle() ? 90 : '90', Tracking::get_time_spent_on_the_platform($u, 'wide', '1999-03-01 00:00:00', '1999-03-31 00:00:00'));
         $this->assertCount(3, $records);
         $this->assertSame(['1999-03-01 10:00:00', '1999-03-02 10:00:00', '1999-03-03 10:00:00'], array_column($records, 'login_date'));
         $this->assertSame(60, $records[0]['diff']);
@@ -185,7 +185,7 @@ final class TrackingTier3C7CharacterizationTest extends KernelTestCase
         // Open login: no duration.
         $this->login($a, '1998-06-03 10:00:00', null);
 
-        $this->assertSame('80', Tracking::getTotalTimeSpentOnThePlatform($from, $to));
+        $this->assertSame($this->isOracle() ? 80 : '80', Tracking::getTotalTimeSpentOnThePlatform($from, $to));
     }
 
     public function testTotalPlatformTimeDefaultCapAndNoDatesSpanEveryRow(): void

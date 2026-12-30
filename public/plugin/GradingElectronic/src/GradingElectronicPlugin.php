@@ -120,11 +120,11 @@ class GradingElectronicPlugin extends Plugin
             return true;
         }
 
-        if (function_exists('api_is_allowed_to_edit') && api_is_allowed_to_edit(null, true)) {
-            return true;
-        }
-
-        return api_is_teacher() || api_is_course_tutor();
+        // api_is_teacher()/api_is_course_tutor() check a global account status, not a right scoped to
+        // the CURRENT course: a teacher of course A who is merely a student in (or can simply open)
+        // course B must not be allowed here. api_is_allowed_to_edit(null, true) is the one check that
+        // is actually scoped to the current course/session (teacher, or coach where allowed).
+        return function_exists('api_is_allowed_to_edit') && api_is_allowed_to_edit(null, true);
     }
 
     /**
@@ -232,7 +232,7 @@ class GradingElectronicPlugin extends Plugin
                             <h3 class="m-0 text-xl font-semibold text-gray-90">
                                 <?php echo Security::remove_XSS($this->getPluginText('plugin_title', 'Grading Electronic')); ?>
                             </h3>
-                            <p class="m-0 mt-1 text-body-2 text-gray-50">
+                            <p class="m-0 mt-1 text-body-2 text-gray-90">
                                 <?php echo Security::remove_XSS($this->getPluginText('GenerateFile', 'Generate file')); ?>
                             </p>
                         </div>
@@ -702,7 +702,7 @@ class GradingElectronicPlugin extends Plugin
         $rowsHtml = '';
 
         foreach ($previewRows as $row) {
-            $statusClass = 'PASS' === $row['status'] ? 'text-success' : 'text-gray-50';
+            $statusClass = 'PASS' === $row['status'] ? 'text-success' : 'text-gray-90';
             $rowsHtml .= sprintf(
                 '<tr><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td class="%s">%s</td></tr>',
                 (int) $row['user_id'],

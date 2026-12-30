@@ -16,13 +16,13 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\CourseTimeSpentHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\TrackEDefaultRepository;
 use Chamilo\CoreBundle\Settings\CertificateSettingsSchema;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
-use Tracking;
 
 /**
  * Builds the academic transcript of a user from their gradebook certificates: one row per course
@@ -37,6 +37,7 @@ final readonly class TranscriptBuilder
         private SettingsManager $settingsManager,
         private ExtraFieldValuesRepository $extraFieldValuesRepository,
         private TrackEDefaultRepository $trackEDefaultRepository,
+        private CourseTimeSpentHelper $courseTimeSpentHelper,
     ) {}
 
     /**
@@ -228,7 +229,7 @@ final readonly class TranscriptBuilder
 
     private function getTimeSpentHours(User $user, Course $course, ?Session $session): float
     {
-        $seconds = (int) Tracking::get_time_spent_on_the_course((int) $user->getId(), (int) $course->getId(), (int) $session?->getId());
+        $seconds = $this->courseTimeSpentHelper->getRecordedSeconds((int) $user->getId(), (int) $course->getId(), (int) $session?->getId());
 
         return round(max(0, $seconds) / 3600, 2);
     }

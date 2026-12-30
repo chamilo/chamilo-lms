@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 require_once __DIR__.'/../../main/inc/global.inc.php';
 
+require_once __DIR__.'/0_dal/dal.save.php';
+
 use Chamilo\CoreBundle\Framework\Container;
 
 if (api_is_anonymous()) {
@@ -28,6 +30,13 @@ foreach (explode('/', $requestedPath) as $segment) {
 
         exit;
     }
+}
+
+// An export holds the whole project: only those who may edit it can download it.
+if (!oel_can_edit_project_folder(explode('/', $requestedPath)[0])) {
+    http_response_code(403);
+
+    exit;
 }
 
 $allowedExtensions = [

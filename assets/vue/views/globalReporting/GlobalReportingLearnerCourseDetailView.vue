@@ -73,12 +73,12 @@
           @click="downloadExport('xlsx')"
         />
         <BaseButton
-          v-if="course.actions?.accessDetailsUrl"
+          v-if="course.actions?.canViewAccessDetails"
           :label="t('Access details')"
           icon="tracking"
           only-icon
           type="primary-alternative"
-          :to-url="course.actions.accessDetailsUrl"
+          :route="accessDetailsRoute"
         />
         <BaseButton
           :label="t('Course tracking details')"
@@ -166,13 +166,13 @@
               </h2>
               <p
                 v-if="user.email"
-                class="mt-1 text-sm text-gray-50"
+                class="mt-1 text-body-2 text-gray-90"
               >
                 {{ user.email }}
               </p>
             </div>
 
-            <dl class="mt-5 grid grid-cols-[auto,1fr] gap-x-4 gap-y-2 border-t border-gray-25 pt-4 text-sm">
+            <dl class="mt-5 grid grid-cols-[auto,1fr] gap-x-4 gap-y-2 border-t border-gray-25 pt-4 text-body-2">
               <dt class="font-semibold text-gray-90">{{ t("Status") }}</dt>
               <dd>{{ t(user.status || "User") }}</dd>
               <dt class="font-semibold text-gray-90">{{ t("Official code") }}</dt>
@@ -263,8 +263,8 @@
                   class="mt-0.5 text-primary"
                 />
                 <div class="min-w-0 flex-1">
-                  <h2 class="text-sm font-semibold text-gray-90">{{ t("Legal accepted") }}</h2>
-                  <p class="mt-1 text-sm text-gray-50">
+                  <h2 class="text-body-2 font-semibold text-gray-90">{{ t("Legal accepted") }}</h2>
+                  <p class="mt-1 text-body-2 text-gray-90">
                     {{
                       report.meta.legal.accepted
                         ? formatDateTime(report.meta.legal.acceptedAt, t("Accepted"))
@@ -312,7 +312,7 @@
             <div class="font-semibold text-gray-90">{{ skill.title }}</div>
             <div
               v-if="skill.acquiredAt"
-              class="mt-1 text-xs text-gray-50"
+              class="mt-1 text-caption text-gray-90"
             >
               {{ formatDateTime(skill.acquiredAt) }}
             </div>
@@ -552,6 +552,7 @@ import ProgressSpinner from "primevue/progressspinner"
 import { computed, defineComponent, h, onMounted, reactive, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
+import { sessionReportingQuery } from "../../utils/sessionReportingNavigation"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
@@ -606,7 +607,7 @@ const ProgressRing = defineComponent({
             `${Number(value.toFixed(2))}%`,
           ),
         ]),
-        h("p", { class: "mt-2 text-sm text-gray-70" }, props.label),
+        h("p", { class: "mt-2 text-sm text-gray-90" }, props.label),
       ])
     }
   },
@@ -627,7 +628,7 @@ const MetricCard = defineComponent({
         ]),
         h("div", { class: "min-w-0" }, [
           h("div", { class: "font-semibold text-gray-90" }, String(props.value)),
-          h("div", { class: "truncate text-xs text-gray-50", title: props.label }, props.label),
+          h("div", { class: "truncate text-xs text-gray-90", title: props.label }, props.label),
         ]),
       ])
   },
@@ -647,7 +648,7 @@ const CompactInfoCard = defineComponent({
           h(BaseIcon, { icon: props.icon, class: "mt-0.5 text-primary" }),
           h("div", { class: "min-w-0" }, [
             h("h2", { class: "text-sm font-semibold text-gray-90" }, props.title),
-            h("p", { class: "mt-1 break-words text-sm text-gray-70" }, props.value),
+            h("p", { class: "mt-1 break-words text-sm text-gray-90" }, props.value),
           ]),
         ]),
       ])
@@ -670,7 +671,7 @@ const ReportSection = defineComponent({
         h(
           "div",
           { class: "overflow-x-auto p-4" },
-          props.isEmpty ? h("p", { class: "py-4 text-sm text-gray-50" }, props.emptyText) : slots.default?.(),
+          props.isEmpty ? h("p", { class: "py-4 text-sm text-gray-90" }, props.emptyText) : slots.default?.(),
         ),
       ])
   },
@@ -711,7 +712,24 @@ const courseTrackingDetailsRoute = computed(() => ({
   name: "CourseReportingLearnerDetail",
   params: { userId: userId.value },
   // In the course context, keep the list query so that page's back button returns to the same list.
-  query: isCourseContext.value ? route.query : { cid: courseId.value, sid: sessionId.value, gid: 0 },
+  query: isCourseContext.value
+    ? route.query
+    : {
+        cid: courseId.value,
+        sid: sessionId.value,
+        gid: 0,
+        ...(sessionReportingQuery(route.query).returnOverviewSessionId
+          ? {
+              returnTo: "global-reporting-learner-course-detail",
+              returnOverviewSessionId: sessionReportingQuery(route.query).returnOverviewSessionId,
+            }
+          : {}),
+      },
+}))
+const accessDetailsRoute = computed(() => ({
+  name: isCourseContext.value ? "CourseReportingLearnerAccessDetails" : "GlobalReportingLearnerAccessDetails",
+  params: route.params,
+  query: route.query,
 }))
 const backRoute = computed(() => {
   if (isCourseContext.value) {
@@ -724,6 +742,7 @@ const globalBackRoute = computed(() => ({
   name: "GlobalReportingLearnerDetail",
   params: { userId: userId.value },
   query: {
+    ...sessionReportingQuery(route.query),
     returnPage: route.query.returnPage || undefined,
     returnItemsPerPage: route.query.returnItemsPerPage || undefined,
     returnKeyword: route.query.returnKeyword || undefined,
@@ -787,6 +806,7 @@ function learningPathReportingRoute(learningPath) {
       returnActive: route.query.returnActive || undefined,
       returnSleepingDays: route.query.returnSleepingDays || undefined,
       returnParentTo: route.query.returnTo || undefined,
+      returnOverviewSessionId: sessionReportingQuery(route.query).returnOverviewSessionId,
       returnList: route.query.returnList || undefined,
       returnStatus: route.query.returnStatus || undefined,
     },

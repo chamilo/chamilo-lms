@@ -510,7 +510,7 @@ final readonly class SurveyInvitationProvider implements ProviderInterface
             'canRemindUnanswered' => !$anonymous || $anonymousShowAnswered,
             'hideReportingButton' => $this->isSettingEnabled('survey.hide_survey_reporting_button'),
             'externalEmailsSupported' => false,
-            'mailSendingSupported' => class_exists('MessageManager'),
+            'mailSendingSupported' => true,
         ];
     }
 

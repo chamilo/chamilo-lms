@@ -8,15 +8,15 @@ namespace Chamilo\CoreBundle\Event;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CGroup;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 
 /**
  * Dispatched once a teacher has created a new assignment (not a learner submission).
  */
 class AssignmentCreatedEvent extends AbstractEvent
 {
-    public function getAssignment(): ?CStudentPublication
+    public function getAssignment(): ?CAssignment
     {
         return $this->data['assignment'] ?? null;
     }

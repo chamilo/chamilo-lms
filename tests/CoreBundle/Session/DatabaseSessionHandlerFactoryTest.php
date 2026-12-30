@@ -55,6 +55,38 @@ final class DatabaseSessionHandlerFactoryTest extends TestCase
         self::assertSame('s3cr/t', self::property($handler, 'password'));
     }
 
+    public function testSqlServerUrlUsesItsServerPortAndCredentials(): void
+    {
+        $handler = DatabaseSessionHandlerFactory::create('pdo-sqlsrv://sa:s3cr%2Ft@db.example:1433/chamilo', 'x', '1', 'x', 'x', 'x', '_test');
+
+        self::assertSame('sqlsrv:Server=db.example,1433;Database=chamilo_test', self::dsnOf($handler));
+        self::assertSame('sa', self::property($handler, 'username'));
+        self::assertSame('s3cr/t', self::property($handler, 'password'));
+    }
+
+    public function testSqlServerUrlTrustsTheCertificateInEitherSpelling(): void
+    {
+        // The installer writes trustServerCertificate (what the ORM connection reads); a session connection that
+        // ignored it would be refused by a server with a self-signed certificate, and the installation would stop.
+        foreach (['trustServerCertificate', 'TrustServerCertificate'] as $key) {
+            $handler = DatabaseSessionHandlerFactory::create('pdo-sqlsrv://sa:x@db.example:1433/chamilo?'.$key.'=1', 'x', '1', 'x', 'x', 'x');
+
+            self::assertSame('sqlsrv:Server=db.example,1433;Database=chamilo;TrustServerCertificate=1', self::dsnOf($handler), $key);
+        }
+
+        $handler = DatabaseSessionHandlerFactory::create('pdo-sqlsrv://sa:x@db.example:1433/chamilo', 'x', '1', 'x', 'x', 'x');
+        self::assertStringNotContainsString('TrustServerCertificate', self::dsnOf($handler), 'the certificate is trusted only when asked');
+    }
+
+    public function testOracleUrlUsesTheServiceNameAndTheCredentials(): void
+    {
+        $handler = DatabaseSessionHandlerFactory::create('oci8://chamilo:s3cr%2Ft@db.example:1521/FREEPDB1?service=true', 'x', '1', 'x', 'x', 'x');
+
+        self::assertSame('oci:dbname=//db.example:1521/FREEPDB1;charset=AL32UTF8', self::dsnOf($handler));
+        self::assertSame('chamilo', self::property($handler, 'username'));
+        self::assertSame('s3cr/t', self::property($handler, 'password'));
+    }
+
     public function testMySqlUrlWinsOverTheDatabaseVariables(): void
     {
         $handler = DatabaseSessionHandlerFactory::create('mysql://urluser:urlpass@urlhost:3310/urldb', 'db.local', '3307', 'chamilo', 'u', 'p');

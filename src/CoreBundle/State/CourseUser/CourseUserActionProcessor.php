@@ -11,6 +11,7 @@ use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\ApiResource\CourseUser\CourseUserAction;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @implements ProcessorInterface<CourseUserAction, CourseUserAction>
@@ -21,6 +22,7 @@ final readonly class CourseUserActionProcessor implements ProcessorInterface
         private RequestStack $requestStack,
         private CourseUserManager $courseUserManager,
         private CourseUserWriteManager $writeManager,
+        private TranslatorInterface $translator,
     ) {}
 
     /**
@@ -48,8 +50,8 @@ final readonly class CourseUserActionProcessor implements ProcessorInterface
             $data->failed = $result['failed'];
             $data->success = [] !== $data->affectedIds;
             $data->message = [] === $data->failed
-                ? get_lang('The selected users have been subscribed to the course')
-                : get_lang('Some users could not be subscribed');
+                ? $this->translator->trans('The selected users have been subscribed to the course')
+                : $this->translator->trans('Some users could not be subscribed');
 
             return $data;
         }
@@ -57,7 +59,7 @@ final readonly class CourseUserActionProcessor implements ProcessorInterface
         if ('post_course_user_unsubscribe' === $operationName) {
             $data->affectedIds = $this->writeManager->unsubscribe($course, $session, $data->userIds, $type);
             $data->success = true;
-            $data->message = get_lang('The selected users have been unsubscribed from the course');
+            $data->message = $this->translator->trans('The selected users have been unsubscribed from the course');
 
             return $data;
         }
@@ -70,7 +72,7 @@ final readonly class CourseUserActionProcessor implements ProcessorInterface
 
             $data->success = $this->writeManager->setCourseAccess($course, $session, $userId, $data->accessEnabled);
             $data->affectedIds = $data->success ? [$userId] : [];
-            $data->message = get_lang('Update successful');
+            $data->message = $this->translator->trans('Update successful');
 
             return $data;
         }
@@ -83,7 +85,7 @@ final readonly class CourseUserActionProcessor implements ProcessorInterface
 
             $data->success = $this->writeManager->setTutor($course, $session, $userId, $data->tutor);
             $data->affectedIds = $data->success ? [$userId] : [];
-            $data->message = $data->success ? get_lang('Update successful') : get_lang('No change has been made');
+            $data->message = $data->success ? $this->translator->trans('Update successful') : $this->translator->trans('No change has been made');
 
             return $data;
         }

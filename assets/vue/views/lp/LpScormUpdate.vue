@@ -16,8 +16,8 @@
           :label="t('Choose file')"
           @file-selected="packageFile = $event"
         />
-        <small class="text-gray-50">{{ t("Upload") }} SCORM (.zip)</small>
-        <small class="text-gray-50">{{
+        <small class="text-gray-90">{{ t("Upload") }} SCORM (.zip)</small>
+        <small class="text-gray-90">{{
           t("You must upload a zip file with the same name as the original SCORM file.")
         }}</small>
       </div>

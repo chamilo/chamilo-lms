@@ -156,7 +156,7 @@
           class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
         >
           <div class="text-center text-2xl font-semibold text-gray-90">{{ metric.value }}</div>
-          <div class="mt-2 text-center text-sm text-gray-50">{{ t(metric.label) }}</div>
+          <div class="mt-2 text-center text-sm text-gray-90">{{ t(metric.label) }}</div>
         </article>
       </div>
     </section>
@@ -264,9 +264,7 @@ const scopeCards = computed(() => [
     icon: "account",
     color: "#30a5ff",
     route: { name: "GlobalReportingUsers", query: { returnTo: "global-reporting-overview" } },
-    manageUrl: dashboard.canManageFollowedScope
-      ? `/main/admin/dashboard_add_users_to_user.php?user=${dashboard.currentUserId}`
-      : null,
+    manageUrl: dashboard.canManageFollowedScope ? `/admin/hrm-users/${dashboard.currentUserId}?from=reporting` : null,
     manageLabel: "Assign users",
   },
   {
@@ -295,9 +293,7 @@ const scopeCards = computed(() => [
     icon: "sessions",
     color: "#f9243f",
     route: { name: "GlobalReportingSessions", query: { returnTo: "global-reporting-overview" } },
-    manageUrl: dashboard.canManageFollowedScope
-      ? `/main/admin/dashboard_add_sessions_to_user.php?user=${dashboard.currentUserId}`
-      : null,
+    manageUrl: dashboard.canManageFollowedScope ? `/admin/session-hrm/${dashboard.currentUserId}` : null,
     manageLabel: "Assign sessions",
   },
 ])

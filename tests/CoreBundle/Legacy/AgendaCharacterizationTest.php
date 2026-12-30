@@ -204,7 +204,7 @@ final class AgendaCharacterizationTest extends KernelTestCase
         $this->assertSame([], $agenda->events);
         $this->assertSame('red', $agenda->event_platform_color);
         $this->assertSame('#458B00', $agenda->event_course_color);
-        $this->assertSame('#FF8C00', $agenda->eventStudentPublicationColor);
+        $this->assertSame('#FF8C00', $agenda->eventAssignmentColor);
     }
 
     // ---------------------------------------------------------------- parseSendToArray
@@ -489,7 +489,7 @@ final class AgendaCharacterizationTest extends KernelTestCase
         $row = $this->row($id);
         $this->assertSame('ag_content_1', $row['content'], 'updateContent=false keeps the content');
         $this->assertSame('#112233', $row['color'], 'an empty color keeps the stored one');
-        $this->assertSame('', $row['comment'], 'the comment is always overwritten, even with an empty value');
+        $this->assertSame($this->rawEmpty(), $row['comment'], 'the comment is always overwritten, even with an empty value');
     }
 
     public function testEditEventRefusedWhenTheAgendaIsNotEditable(): void

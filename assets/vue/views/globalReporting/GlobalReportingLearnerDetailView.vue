@@ -102,6 +102,20 @@
     </SectionHeader>
 
     <div
+      v-if="sessionOrigin && user.id"
+      data-testid="learner-session-origin"
+      class="rounded-lg border border-gray-25 bg-white p-3 text-body-2"
+    >
+      <BaseAppLink
+        :to="sessionOrigin"
+        class="text-primary"
+      >
+        {{ t("Session overview") }}
+      </BaseAppLink>
+      <span v-if="originSession"> — {{ originSession.title }}</span>
+    </div>
+
+    <div
       v-if="loading"
       class="space-y-5"
       aria-busy="true"
@@ -135,14 +149,14 @@
               {{ user.fullName }}
               <span
                 v-if="user.username"
-                class="font-normal text-gray-50"
+                class="font-normal text-gray-90"
               >
                 ({{ user.username }})
               </span>
             </h1>
             <p
               v-if="user.email"
-              class="mt-1 max-w-full truncate text-body-2 text-gray-50"
+              class="mt-1 max-w-full truncate text-body-2 text-gray-90"
               :title="user.email"
             >
               {{ user.email }}
@@ -215,7 +229,7 @@
               </span>
               <div class="min-w-0 flex-1">
                 <h2 class="text-body-2 font-semibold text-gray-90">{{ t("Legal accepted") }}</h2>
-                <p class="mt-1 text-body-2 text-gray-50">
+                <p class="mt-1 text-body-2 text-gray-90">
                   {{
                     report.meta.legal.accepted
                       ? formatDateTime(report.meta.legal.acceptedAt, t("Accepted"))
@@ -270,7 +284,7 @@
         <div class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm">
           <p
             v-if="!skills.length"
-            class="text-body-2 text-gray-50"
+            class="text-body-2 text-gray-90"
           >
             {{ t("No acquired skill") }}
           </p>
@@ -303,7 +317,7 @@
                   <span class="block font-semibold underline">{{ skill.title }}</span>
                   <span
                     v-if="skill.shortCode"
-                    class="mt-1 block text-body-2 text-gray-50"
+                    class="mt-1 block text-body-2 text-gray-90"
                   >
                     {{ skill.shortCode }}
                   </span>
@@ -311,7 +325,7 @@
               </a>
               <div
                 v-if="skill.acquiredAt"
-                class="mt-2 text-caption text-gray-50"
+                class="mt-2 text-caption text-gray-90"
               >
                 {{ formatDateTime(skill.acquiredAt) }}
               </div>
@@ -386,7 +400,7 @@
           <!-- Aligned with the title, after the icon box of the section header. -->
           <p
             v-if="subscription.accessStartDate && subscription.accessEndDate"
-            class="mt-1 ps-14 text-body-2 text-gray-50"
+            class="mt-1 ps-14 text-body-2 text-gray-90"
           >
             {{ t("From") }} {{ formatDate(subscription.accessStartDate) }} {{ t("Until") }}
             {{ formatDate(subscription.accessEndDate) }}
@@ -549,6 +563,8 @@ import Skeleton from "primevue/skeleton"
 import { computed, defineComponent, h, onMounted, reactive, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
+import { sessionOverviewRoute, sessionReportingQuery } from "../../utils/sessionReportingNavigation"
+import BaseAppLink from "../../components/basecomponents/BaseAppLink.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
@@ -586,7 +602,7 @@ const InfoCard = defineComponent({
           ),
           h("div", { class: "min-w-0" }, [
             h("h2", { class: "text-body-2 font-semibold text-gray-90" }, props.title),
-            h("p", { class: "mt-1 break-words text-body-2 text-gray-50" }, props.value),
+            h("p", { class: "mt-1 break-words text-body-2 text-gray-90" }, props.value),
           ]),
         ]),
       ])
@@ -659,7 +675,13 @@ function skillDetailUrl(skill) {
   const origin = `/reporting/learners/${userId.value}`
   return `/badge/${Number(skill.id)}/user/${userId.value}?origin=${encodeURIComponent(origin)}`
 }
+const sessionOrigin = computed(() => sessionOverviewRoute(route.query))
+const originSession = computed(() =>
+  subscriptions.value.find((subscription) => String(subscription.sessionId) === sessionOrigin.value?.query.id_session),
+)
 const backRoute = computed(() => {
+  if (sessionOrigin.value) return sessionOrigin.value
+
   if (route.query.returnTo === "global-reporting-admin-users") {
     return {
       name: "GlobalReportingAdminUsers",
@@ -682,8 +704,10 @@ const backRoute = computed(() => {
     }
   }
 
+  const lists = { users: "GlobalReportingUsers", teachers: "GlobalReportingTeachers" }
+
   return {
-    name: route.query.returnList === "users" ? "GlobalReportingUsers" : "GlobalReportingLearners",
+    name: lists[route.query.returnList] || "GlobalReportingLearners",
     query: {
       page: route.query.returnPage || undefined,
       itemsPerPage: route.query.returnItemsPerPage || undefined,
@@ -732,6 +756,7 @@ function courseDetailRoute(course) {
     },
     query: {
       sid: course.sessionId || 0,
+      ...sessionReportingQuery(route.query),
       returnPage: route.query.returnPage || undefined,
       returnItemsPerPage: route.query.returnItemsPerPage || undefined,
       returnKeyword: route.query.returnKeyword || undefined,

@@ -106,6 +106,16 @@ class ScormApi
         // This functions sets the $this->db_item_view_id variable needed in get_status() see BT#5069
         $myLPI->set_lp_view($view_id);
 
+        // Only SCORM and AICC content reports its own results. Other items have no score to report,
+        // and the results of tests and HotPotatoes activities never come from the browser.
+        $itemType = $myLPI->get_type();
+        if (!in_array($itemType, ['sco', 'au'], true)) {
+            $score = $max = $min = null;
+        }
+        if (in_array($itemType, [TOOL_QUIZ, TOOL_HOTPOTATOES], true)) {
+            $status = '';
+        }
+
         // Launch the prerequisites check and set error if needed
         if (true !== $prerequisitesCheck) {
             // If prerequisites were not matched, don't update any item info
@@ -203,32 +213,7 @@ class ScormApi
             }
 
             $my_type = $myLPI->get_type();
-            // Set status to completed for hotpotatoes if score > 80%.
-            if ('hotpotatoes' === $my_type) {
-                if ((empty($status) || 'undefined' === $status || 'not attempted' === $status) && $max > 0) {
-                    if (($score / $max) > 0.8) {
-                        $myStatus = 'completed';
-                        if ($debug > 1) {
-                            error_log('Calling set_status('.$myStatus.') for hotpotatoes');
-                        }
-                        $myLPI->set_status($myStatus);
-                        $statusIsSet = true;
-                        if ($debug > 1) {
-                            error_log('Done calling set_status for hotpotatoes - now '.$myLPI->get_status(false));
-                        }
-                    }
-                } elseif ('completed' === $status && $max > 0 && ($score / $max) < 0.8) {
-                    $myStatus = 'failed';
-                    if ($debug > 1) {
-                        error_log('Calling set_status('.$myStatus.') for hotpotatoes');
-                    }
-                    $myLPI->set_status($myStatus);
-                    $statusIsSet = true;
-                    if ($debug > 1) {
-                        error_log('Done calling set_status for hotpotatoes - now '.$myLPI->get_status(false));
-                    }
-                }
-            } elseif ('sco' === $my_type) {
+            if ('sco' === $my_type) {
                 /*
                  * This is a specific implementation for SCORM 1.2, matching page 26 of SCORM 1.2's RTE
                  * "Normally the SCO determines its own status and passes it to the LMS.
@@ -653,6 +638,9 @@ class ScormApi
          * - a real item ID
          */
         $mylp = learnpath::getLpFromSession(api_get_course_int_id(), $lpId, $user_id);
+
+        // Use the view of the current user's learning path, not the requested one.
+        $view_id = (int) $mylp->get_view_id();
         $new_item_id = 0;
         switch ($next_item) {
             case 'next':

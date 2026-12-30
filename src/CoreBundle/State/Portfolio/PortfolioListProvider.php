@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Repository\Node\PortfolioRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\TagRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\ArrayParameterType;
@@ -56,6 +57,7 @@ final readonly class PortfolioListProvider implements ProviderInterface
         private UserHelper $userHelper,
         private SettingsManager $settingsManager,
         private CidReqHelper $cidReqHelper,
+        private SettingsCourseManager $courseSettings,
     ) {}
 
     /**
@@ -585,7 +587,10 @@ final readonly class PortfolioListProvider implements ProviderInterface
         return [
             'id' => $itemId,
             'title' => trim(strip_tags($item->getTitle())),
-            'content' => $this->sanitizePortfolioHtml($item->getContent()),
+            'content' => $this->sanitizePortfolioHtml(
+                $item->getContent(),
+                $this->isPortfolioTeacherAuthor($creator, $course, $session),
+            ),
             'excerpt' => $this->portfolioExcerpt($item->getContent()),
             'createdAt' => $this->formatPortfolioDate($node->getCreatedAt()),
             'updatedAt' => $node->getUpdatedAt() > $node->getCreatedAt()
@@ -784,10 +789,6 @@ final readonly class PortfolioListProvider implements ProviderInterface
 
     private function getCourseSettingInt(string $variable, Course $course): int
     {
-        if (!\function_exists('api_get_course_setting') || !\function_exists('api_get_course_info')) {
-            return 0;
-        }
-
-        return max(0, (int) api_get_course_setting($variable, api_get_course_info($course->getCode())));
+        return max(0, (int) $this->courseSettings->getSettingOfCourse((int) $course->getId(), $variable));
     }
 }

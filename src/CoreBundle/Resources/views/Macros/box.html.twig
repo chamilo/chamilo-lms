@@ -96,16 +96,16 @@
         <div class="card-body p-3">
             <div class="stat-widget-five flex items-start gap-3">
                 <div class="stat-icon shrink-0">
-                    <i class="mdi mdi-{{ icon }} text-2xl text-gray-500" aria-hidden="true"></i>
+                    <i class="mdi mdi-{{ icon }} text-2xl text-gray-90" aria-hidden="true"></i>
                     {% if extra %}
                         <span class="active-icon">{{ extra }}</span>
                     {% endif %}
                 </div>
                 <div class="stat-content min-w-0">
-                    <div class="stat-heading text-sm font-semibold text-gray-700">
+                    <div class="stat-heading text-sm font-semibold text-gray-90">
                         {{ name }}
                     </div>
-                    <div class="stat-text text-sm text-gray-900">
+                    <div class="stat-text text-sm text-gray-90">
                         {{ content }}
                     </div>
                 </div>
@@ -283,11 +283,11 @@
                 {# Status #}
                 {% if user.status is defined %}
                     <div class="flex items-start justify-between gap-4">
-                        <dt class="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                            <span class="mdi mdi-account-outline text-base text-gray-500"></span>
+                        <dt class="flex items-center gap-2 text-xs font-semibold text-gray-90">
+                            <span class="mdi mdi-account-outline text-base text-gray-90"></span>
                             {{ 'Status'|trans }}
                         </dt>
-                        <dd class="text-sm font-semibold text-gray-900 text-end">
+                        <dd class="text-sm font-semibold text-gray-90 text-end">
                             {% if user.status == 1 %}
                                 {{ 'Trainer'|trans }}
                             {% elseif user.status == 3 %}
@@ -309,11 +309,11 @@
 
                 {# Official code #}
                 <div class="flex items-start justify-between gap-4">
-                    <dt class="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                        <span class="mdi mdi-badge-account-outline text-base text-gray-500"></span>
+                    <dt class="flex items-center gap-2 text-xs font-semibold text-gray-90">
+                        <span class="mdi mdi-badge-account-outline text-base text-gray-90"></span>
                         {{ 'Official code'|trans }}
                     </dt>
-                    <dd class="text-sm font-semibold text-gray-900 text-end break-words">
+                    <dd class="text-sm font-semibold text-gray-90 text-end break-words">
                         {% set code = (user.officialCode is defined ? user.officialCode : '') %}
                         {{ code is not empty ? code|e : '—' }}
                     </dd>
@@ -321,22 +321,22 @@
 
                 {# Online (kept as placeholder to avoid empty row) #}
                 <div class="flex items-start justify-between gap-4">
-                    <dt class="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                        <span class="mdi mdi-access-point text-base text-gray-500"></span>
+                    <dt class="flex items-center gap-2 text-xs font-semibold text-gray-90">
+                        <span class="mdi mdi-access-point text-base text-gray-90"></span>
                         {{ 'Online'|trans }}
                     </dt>
-                    <dd class="text-sm font-semibold text-gray-900 text-end">
+                    <dd class="text-sm font-semibold text-gray-90 text-end">
                         —
                     </dd>
                 </div>
 
                 {# Tel #}
                 <div class="flex items-start justify-between gap-4">
-                    <dt class="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                        <span class="mdi mdi-phone-outline text-base text-gray-500"></span>
+                    <dt class="flex items-center gap-2 text-xs font-semibold text-gray-90">
+                        <span class="mdi mdi-phone-outline text-base text-gray-90"></span>
                         {{ 'Tel'|trans }}
                     </dt>
-                    <dd class="text-sm font-semibold text-gray-900 text-end break-words">
+                    <dd class="text-sm font-semibold text-gray-90 text-end break-words">
                         {% set phone = user.phone|default('') %}
                         {{ phone is empty ? 'No tel'|trans : phone|e }}
                     </dd>
@@ -345,11 +345,11 @@
                 {# Timezone #}
                 {% if user.timezone is defined %}
                     <div class="flex items-start justify-between gap-4">
-                        <dt class="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                            <span class="mdi mdi-clock-outline text-base text-gray-500"></span>
+                        <dt class="flex items-center gap-2 text-xs font-semibold text-gray-90">
+                            <span class="mdi mdi-clock-outline text-base text-gray-90"></span>
                             {{ 'Timezone'|trans }}
                         </dt>
-                        <dd class="text-sm font-semibold text-gray-900 text-end break-words">
+                        <dd class="text-sm font-semibold text-gray-90 text-end break-words">
                             {{ user.timezone|e }}
                         </dd>
                     </div>
@@ -358,11 +358,11 @@
                 {# Legal (if injected in user object) #}
                 {% if user.legal is defined %}
                     <div class="flex items-start justify-between gap-4">
-                        <dt class="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                            <span class="mdi mdi-shield-check-outline text-base text-gray-500"></span>
+                        <dt class="flex items-center gap-2 text-xs font-semibold text-gray-90">
+                            <span class="mdi mdi-shield-check-outline text-base text-gray-90"></span>
                             {{ 'Legal'|trans }}
                         </dt>
-                        <dd class="text-sm font-semibold text-gray-900 text-end">
+                        <dd class="text-sm font-semibold text-gray-90 text-end">
                             {{ user.legal.url_send }}
                         </dd>
                     </div>
@@ -392,14 +392,14 @@
                 </div>
 
                 <div class="name min-w-0 flex-1">
-                    <h3 class="text-lg font-semibold text-gray-900 leading-tight break-words">
+                    <h3 class="text-lg font-semibold text-gray-90 leading-tight break-words">
                         {% if user.complete_name_link is defined %}
                             {{ user.complete_name_link }}
                         {% else %}
                             {{ (user | user_complete_name)|e }}
                         {% endif %}
                     </h3>
-                    <p class="email mt-1 text-sm text-gray-600 break-all">
+                    <p class="email mt-1 text-sm text-gray-90 break-all">
                         {{ user.email|e }}
                     </p>
                 </div>

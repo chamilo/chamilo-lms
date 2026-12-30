@@ -41,7 +41,7 @@
   .social-buttons a {
     @apply flex items-center;
     padding: 8px 12px;
-    border: 1px solid #ccc;
+    border: 1px solid theme("colors.gray.25");
     border-radius: 4px;
     text-decoration: none;
   }

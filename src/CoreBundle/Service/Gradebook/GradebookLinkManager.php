@@ -399,7 +399,7 @@ final readonly class GradebookLinkManager
     ): void {
         $supportedTypes = [
             GradebookLinkResourceResolver::LINK_EXERCISE,
-            GradebookLinkResourceResolver::LINK_STUDENT_PUBLICATION,
+            GradebookLinkResourceResolver::LINK_ASSIGNMENT,
             GradebookLinkResourceResolver::LINK_LEARNING_PATH,
             GradebookLinkResourceResolver::LINK_FORUM_THREAD,
             GradebookLinkResourceResolver::LINK_ATTENDANCE,

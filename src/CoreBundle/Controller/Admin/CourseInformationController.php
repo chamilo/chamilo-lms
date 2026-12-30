@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -28,6 +29,7 @@ final class CourseInformationController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly AccessUrlHelper $accessUrls,
         private readonly IllustrationRepository $illustrations,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {}
 
     #[Route('/admin/course-information-data/{id}', name: 'admin_course_information_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -70,7 +72,7 @@ final class CourseInformationController extends AbstractController
             'title' => $course->getTitle(),
             'code' => $course->getCode(),
             'pictureUrl' => $this->illustrations->getIllustrationUrl($course, 'course_picture_medium'),
-            'westernNameOrder' => (bool) api_is_western_name_order(),
+            'westernNameOrder' => $this->nameConventionHelper->isFirstNameFirst(),
             'users' => $users,
             'sessions' => $sessions,
         ], 200, ['Cache-Control' => 'private, no-store']);

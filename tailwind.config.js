@@ -12,6 +12,16 @@ const colorWithOpacity = (variableName) => {
   }
 }
 
+// Fixed tints of a theme colour: the palette names them, so no class uses an opacity modifier.
+const colorTint = (variableName, alpha) => `rgb(var(${variableName}) / ${alpha})`
+
+// Darker shade of a theme colour, for the hover of its buttons. It always darkens, so white text stays readable.
+const colorShade = (variableName, percent) => `color-mix(in srgb, rgb(var(${variableName})) ${percent}%, black)`
+
+// The design uses these two support colours as the hover of primary and secondary.
+const primaryShade = `var(--color-support-4, ${colorShade("--color-primary-base", 70)})`
+const secondaryShade = `var(--color-support-5, ${colorShade("--color-secondary-base", 88)})`
+
 module.exports = {
   important: true,
   content: [
@@ -24,7 +34,10 @@ module.exports = {
     colors: {
       primary: {
         DEFAULT: colorWithOpacity("--color-primary-base"),
-        gradient: colorWithOpacity("--color-primary-gradient"),
+        border: colorTint("--color-primary-base", 0.3),
+        hover: primaryShade,
+        // End of the gradients that start in primary. Not a hover colour.
+        gradient: "color-mix(in srgb, rgb(var(--color-primary-base)) 54%, white)",
         bgdisabled: "#fafafa",
         borderdisabled: "#e4e9ed",
         "button-text": colorWithOpacity("--color-primary-button-text"),
@@ -32,14 +45,14 @@ module.exports = {
       },
       secondary: {
         DEFAULT: colorWithOpacity("--color-secondary-base"),
-        gradient: colorWithOpacity("--color-secondary-gradient"),
+        border: colorTint("--color-secondary-base", 0.3),
         bgdisabled: "#e4e9ed",
-        hover: "#d35e0f",
+        hover: secondaryShade,
         "button-text": colorWithOpacity("--color-secondary-button-text"),
       },
       tertiary: {
         DEFAULT: colorWithOpacity("--color-tertiary-base"),
-        gradient: colorWithOpacity("--color-tertiary-gradient"),
+        hover: colorShade("--color-tertiary-base", 70),
         "button-text": colorWithOpacity("--color-tertiary-button-text"),
       },
       gray: {
@@ -52,38 +65,49 @@ module.exports = {
         50: "#a2a6b0",
         90: "#333333",
       },
+      // Variants of primary (1 to 4) and secondary (5 to 8). The fallback serves the themes whose
+      // colors.css does not declare them: saving a theme in the administration rewrites that file.
       support: {
-        1: "rgba(46, 117, 163, 0.08)",
-        2: "#f5f8fa",
-        3: "rgba(46, 117, 163, 0.5)",
-        4: "#244d67",
-        5: "#e06410",
-        6: "#faf7f5",
+        1: "var(--color-support-1, rgb(var(--color-primary-base) / 0.08))",
+        2: "var(--color-support-2, color-mix(in srgb, rgb(var(--color-primary-base)) 5%, white))",
+        3: "var(--color-support-3, rgb(var(--color-primary-base) / 0.5))",
+        4: primaryShade,
+        5: secondaryShade,
+        6: "var(--color-support-6, color-mix(in srgb, rgb(var(--color-secondary-base)) 3%, white))",
+        7: "var(--color-support-7, rgb(var(--color-secondary-base) / 0.5))",
+        8: "var(--color-support-8, rgb(var(--color-secondary-base) / 0.08))",
       },
       success: {
         DEFAULT: colorWithOpacity("--color-success-base"),
-        gradient: colorWithOpacity("--color-success-gradient"),
+        border: colorTint("--color-success-base", 0.3),
+        hover: colorShade("--color-success-base", 88),
         "button-text": colorWithOpacity("--color-success-button-text"),
       },
       info: {
         DEFAULT: colorWithOpacity("--color-info-base"),
-        gradient: colorWithOpacity("--color-info-gradient"),
+        hover: colorShade("--color-info-base", 88),
         "button-text": colorWithOpacity("--color-info-button-text"),
       },
       warning: {
         DEFAULT: colorWithOpacity("--color-warning-base"),
-        gradient: colorWithOpacity("--color-warning-gradient"),
+        hover: colorShade("--color-warning-base", 88),
         "button-text": colorWithOpacity("--color-warning-button-text"),
       },
       danger: {
         DEFAULT: colorWithOpacity("--color-danger-base"),
-        gradient: colorWithOpacity("--color-danger-gradient"),
+        border: colorTint("--color-danger-base", 0.3),
+        // Background of a filled field with an error. Same fallback rule as the support colours.
+        field: "var(--color-danger-field, color-mix(in srgb, rgb(var(--color-danger-base)) 12%, white))",
+        hover: colorShade("--color-danger-base", 88),
         "button-text": colorWithOpacity("--color-danger-button-text"),
       },
       // error is used in some places in css to this is the same color as danger DEFAULT
       error: colorWithOpacity("--color-danger-base"),
 
       form: colorWithOpacity("--color-form-base"),
+
+      // Veil behind dialogs and over content that is not available.
+      overlay: "rgba(0, 0, 0, 0.12)",
 
       white: colors.white,
       black: colors.black,

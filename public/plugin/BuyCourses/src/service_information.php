@@ -26,7 +26,7 @@ $renderPageMessage = static function (string $title, string $message, int $statu
         <div class="mx-auto w-full max-w-screen-lg px-4 py-8 sm:px-6 lg:px-8">
             <div class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
                 <h1 class="text-xl font-semibold text-gray-90">'.$safeTitle.'</h1>
-                <p class="mt-3 text-sm leading-6 text-gray-50">'.$safeMessage.'</p>
+                <p class="mt-3 text-sm leading-6 text-gray-90">'.$safeMessage.'</p>
             </div>
         </div>
     ';

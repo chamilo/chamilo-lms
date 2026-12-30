@@ -1,12 +1,15 @@
 <template>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-    <div class="md:col-span-2 p-3 rounded-lg border border-blue-100 bg-blue-50 text-blue-900 text-xs mb-2">
+    <BaseMessage
+      type="info"
+      class="md:col-span-2 mb-2"
+    >
       {{ t("You are editing logos for visual theme") }} <code>{{ slug }}</code
       >.
-    </div>
+    </BaseMessage>
 
     <!-- Header logo -->
-    <div class="p-6 rounded-2xl shadow-sm border border-gray-100 bg-white space-y-6">
+    <div class="p-6 rounded-2xl shadow-sm border border-gray-20 bg-white space-y-6">
       <div>
         <h5 class="font-semibold text-base">{{ t("Header logo") }}</h5>
         <p class="text-xs opacity-70 mt-1">
@@ -16,7 +19,7 @@
         </p>
       </div>
 
-      <section class="rounded-xl border border-gray-100 bg-gray-20 p-4">
+      <section class="rounded-xl border border-gray-20 bg-gray-20 p-4">
         <div class="text-[11px] font-medium uppercase tracking-wide opacity-70 mb-3">
           {{ t("Effective preview") }}
         </div>
@@ -49,7 +52,7 @@
              v-show sits on a wrapper because Tailwind is configured with important: "flex" would win over display: none. -->
         <div v-show="isSvgEnabled || headerSvgExists === true">
           <div class="flex items-center justify-between gap-3">
-            <span class="inline-flex items-center rounded-full border border-gray-200 px-2 py-0.5 text-[11px] uppercase"
+            <span class="inline-flex items-center rounded-full border border-gray-25 px-2 py-0.5 text-[11px] uppercase"
               >SVG</span
             >
             <img
@@ -79,7 +82,7 @@
         </div>
 
         <div class="flex items-center justify-between gap-3">
-          <span class="inline-flex items-center rounded-full border border-gray-200 px-2 py-0.5 text-[11px] uppercase"
+          <span class="inline-flex items-center rounded-full border border-gray-25 px-2 py-0.5 text-[11px] uppercase"
             >PNG</span
           >
           <img
@@ -112,19 +115,25 @@
 
       <section class="grid grid-cols-1 gap-3">
         <div v-if="isSvgEnabled">
-          <label class="text-xs block mb-1">{{ t("Upload SVG logo to platform header") }}</label>
-          <input
-            type="file"
+          <BaseFileUpload
+            id="branding-headerSvg"
+            :ref="(el) => (uploadFields.headerSvg = el)"
             accept=".svg,image/svg+xml"
-            @change="onPick($event, 'headerSvg')"
+            :label="t('Upload SVG logo to platform header')"
+            name="headerSvg"
+            @file-selected="(file) => onPick(file, 'headerSvg')"
+            @file-removed="files.headerSvg = null"
           />
         </div>
         <div>
-          <label class="text-xs block mb-1">{{ t("Upload PNG logo to platform header ({0})", ["≤190×60"]) }}</label>
-          <input
-            type="file"
+          <BaseFileUpload
+            id="branding-headerPng"
+            :ref="(el) => (uploadFields.headerPng = el)"
             accept="image/png"
-            @change="onPick($event, 'headerPng', { maxW: 190, maxH: 60 })"
+            :label="t('Upload PNG logo to platform header ({0})', ['≤190×60'])"
+            name="headerPng"
+            @file-selected="(file) => onPick(file, 'headerPng', { maxW: 190, maxH: 60 })"
+            @file-removed="files.headerPng = null"
           />
         </div>
       </section>
@@ -141,7 +150,7 @@
     </div>
 
     <!-- Email logo -->
-    <div class="p-6 rounded-2xl shadow-sm border border-gray-100 bg-white space-y-6">
+    <div class="p-6 rounded-2xl shadow-sm border border-gray-20 bg-white space-y-6">
       <div>
         <h5 class="font-semibold text-base">{{ t("Email logo") }}</h5>
         <p class="text-xs opacity-70 mt-1">
@@ -153,7 +162,7 @@
         </p>
       </div>
 
-      <section class="rounded-xl border border-gray-100 bg-gray-20 p-4">
+      <section class="rounded-xl border border-gray-20 bg-gray-20 p-4">
         <div class="text-[11px] font-medium uppercase tracking-wide opacity-70 mb-3">
           {{ t("Effective preview") }}
         </div>
@@ -183,7 +192,7 @@
 
         <div v-show="isSvgEnabled || emailSvgExists === true">
           <div class="flex items-center justify-between gap-3">
-            <span class="inline-flex items-center rounded-full border border-gray-200 px-2 py-0.5 text-[11px] uppercase"
+            <span class="inline-flex items-center rounded-full border border-gray-25 px-2 py-0.5 text-[11px] uppercase"
               >SVG</span
             >
             <img
@@ -213,7 +222,7 @@
         </div>
 
         <div class="flex items-center justify-between gap-3">
-          <span class="inline-flex items-center rounded-full border border-gray-200 px-2 py-0.5 text-[11px] uppercase"
+          <span class="inline-flex items-center rounded-full border border-gray-25 px-2 py-0.5 text-[11px] uppercase"
             >PNG</span
           >
           <img
@@ -246,19 +255,25 @@
 
       <section class="grid grid-cols-1 gap-3">
         <div v-if="isSvgEnabled">
-          <label class="text-xs block mb-1">{{ t("Upload SVG logo for e-mails") }}</label>
-          <input
-            type="file"
+          <BaseFileUpload
+            id="branding-emailSvg"
+            :ref="(el) => (uploadFields.emailSvg = el)"
             accept=".svg,image/svg+xml"
-            @change="onPick($event, 'emailSvg')"
+            :label="t('Upload SVG logo for e-mails')"
+            name="emailSvg"
+            @file-selected="(file) => onPick(file, 'emailSvg')"
+            @file-removed="files.emailSvg = null"
           />
         </div>
         <div>
-          <label class="text-xs block mb-1">{{ t("Upload PNG logo for e-mails (~{0}px width)", ["540"]) }}</label>
-          <input
-            type="file"
+          <BaseFileUpload
+            id="branding-emailPng"
+            :ref="(el) => (uploadFields.emailPng = el)"
             accept="image/png"
-            @change="onPick($event, 'emailPng', { recommendW: 540 })"
+            :label="t('Upload PNG logo for e-mails (~{0}px width)', ['540'])"
+            name="emailPng"
+            @file-selected="(file) => onPick(file, 'emailPng', { recommendW: 540 })"
+            @file-removed="files.emailPng = null"
           />
         </div>
       </section>
@@ -277,11 +292,13 @@
 </template>
 
 <script setup>
+import BaseMessage from "../basecomponents/BaseMessage.vue"
 import { ref, computed, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseDivider from "../basecomponents/BaseDivider.vue"
 import themeLogoService from "../../services/themeLogoService"
 import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseFileUpload from "../basecomponents/BaseFileUpload.vue"
 import { usePlatformConfig } from "../../store/platformConfig"
 
 const platformConfigStore = usePlatformConfig()
@@ -377,17 +394,24 @@ function markExists(which, value) {
 const files = ref({ headerSvg: null, headerPng: null, emailSvg: null, emailPng: null })
 const isSaving = ref(false)
 
-function onPick(e, key, opts = {}) {
-  const f = e.target.files?.[0]
-  if (!f) return
+// The file fields, by key, to empty a field when its file is rejected.
+const uploadFields = {}
+
+/**
+ * Check a picked logo and keep it for the upload.
+ * @param {File} f - The picked file.
+ * @param {string} key - The logo: headerSvg, headerPng, emailSvg or emailPng.
+ * @param {Object} opts - Size limits of the PNG logos.
+ */
+function onPick(f, key, opts = {}) {
   if (key.endsWith("Png") && f.type !== "image/png") {
     alert(t("PNG format required"))
-    e.target.value = ""
+    uploadFields[key]?.clear()
     return
   }
   if (key.endsWith("Svg") && !(f.type === "image/svg+xml" || f.name.toLowerCase().endsWith(".svg"))) {
     alert(t("SVG format required"))
-    e.target.value = ""
+    uploadFields[key]?.clear()
     return
   }
   if (key === "headerPng" || key === "emailPng") {
@@ -395,7 +419,7 @@ function onPick(e, key, opts = {}) {
     img.onload = () => {
       if (key === "headerPng" && (img.width > 190 || img.height > 60)) {
         alert(t("Header PNG must be ≤ {0}px.", ["190×60"]))
-        e.target.value = ""
+        uploadFields[key]?.clear()
         return
       }
       if (key === "emailPng" && opts.recommendW && img.width !== opts.recommendW) {

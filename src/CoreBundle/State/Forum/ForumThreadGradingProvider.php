@@ -155,6 +155,11 @@ final class ForumThreadGradingProvider implements ProviderInterface
             return false;
         }
 
+        // Peer graders must be able to see the thread, including its group.
+        if (null === $thread->getResourceNode() || !$this->security->isGranted('VIEW', $thread->getResourceNode())) {
+            return false;
+        }
+
         if (!$this->isStudentSubscribed($currentUser, $course, $session)) {
             return false;
         }

@@ -1,19 +1,23 @@
 <?php
-/**
- * This script should be called by a properly set cron process on your server.
- * For more information, check the installation guide in the documentation
- * folder.
- * Add your own executable scripts below the inclusion of notification.php.
- */
-/**
- * Settings that will influence the execution of the cron tasks.
- */
-//ini_set('max_execution_time',300); //authorize execution for up to 5 minutes
-//ini_set('memory_limit','100M'); //authorize script to use up to 100M RAM
-/**
- * Included cron-ed tasks. You might want to turn error-logging off by
- * commenting the first and last line of this section.
- */
+
+/* For licensing terms, see /license.txt */
+
+declare(strict_types=1);
+
+// Legacy CLI entry point. Do not expose installation-wide jobs over HTTP.
+if ('cli' !== \PHP_SAPI) {
+    http_response_code(403);
+    exit;
+}
+
+// The core no longer ships this script. Preserve an explicitly installed local extension,
+// but do not start a different notification job automatically on existing cron schedules.
+$notificationScript = __DIR__.'/notification.php';
+if (!is_file($notificationScript)) {
+    fwrite(STDERR, "The legacy notification script is missing. Configure bin/console app:send-notifications instead.\n");
+    exit(1);
+}
+
 error_log('[chamilo][cronjob] Starting cron jobs as process '.getmypid());
-require_once 'notification.php';
+require_once $notificationScript;
 error_log('[chamilo][cronjob] Ending cron jobs of process '.getmypid());

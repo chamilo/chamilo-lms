@@ -74,11 +74,11 @@ class UserAvatar extends HTML_QuickForm_input
         $html .= '
             <div class="media">
                 <div class="media-left">
-                    <img src="'.$userPicture.'" alt="'.UserManager::formatUserFullName($this->user).'">
+                    <img src="'.$userPicture.'" alt="'.htmlspecialchars(UserManager::formatUserFullName($this->user), ENT_QUOTES, 'UTF-8').'">
                 </div>
                 <div class="media-body">
-                    <h4 class="media-heading">'.UserManager::formatUserFullName($this->user).'</h4>
-                    '.$this->subTitle.'
+                    <h4 class="media-heading">'.htmlspecialchars(UserManager::formatUserFullName($this->user), ENT_QUOTES, 'UTF-8').'</h4>
+                    '.htmlspecialchars((string) $this->subTitle, ENT_QUOTES, 'UTF-8').'
                 </div>
             </div>
         ';

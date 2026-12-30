@@ -1,33 +1,23 @@
 <template>
   <section class="space-y-6">
-    <BaseToolbar>
-      <template #start>
-        <BaseButton
-          :label="t('Back to group list')"
-          :route="listRoute"
-          icon="back"
-          only-icon
-          type="tertiary-alternative"
-        />
-      </template>
-    </BaseToolbar>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+    <SectionHeader
+      :title="!form.allowCategories ? t('Edit settings') : categoryId > 0 ? t('Edit category') : t('Add category')"
     >
-      {{ errorMessage }}
-    </div>
+      <BaseButton
+        :label="t('Back to group list')"
+        :route="listRoute"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+      />
+    </SectionHeader>
 
     <form
       v-if="!loading"
       class="space-y-6"
       @submit.prevent="saveCategory"
     >
-      <article class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm">
-        <h2 class="mb-5 text-lg font-semibold text-gray-90">
-          {{ !form.allowCategories ? t("Edit settings") : categoryId > 0 ? t("Edit category") : t("Add category") }}
-        </h2>
+      <article>
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           <BaseInputText
             id="group-category-title"
@@ -43,7 +33,7 @@
             name="groupsPerUser"
             :options="groupsPerUserOptions"
           />
-          <div class="space-y-3 rounded-lg border border-gray-20 bg-gray-10 p-4">
+          <div class="space-y-3">
             <BaseRadioButtons
               v-model="memberLimitMode"
               name="max_member_no_limit"
@@ -55,11 +45,13 @@
               id="group-category-max-student"
               v-model="form.maxStudent"
               :label="t('Maximum number of members')"
+              :error-text="t('Please enter a valid number for the maximum number of members.')"
+              :is-invalid="submitted && !(form.maxStudent > 0)"
               :min="1"
               name="maxStudent"
             />
           </div>
-          <div class="flex flex-col gap-3 rounded-lg border border-gray-20 bg-gray-10 p-4">
+          <div class="flex flex-col gap-3">
             <BaseCheckbox
               id="category-self-registration"
               v-model="form.selfRegistrationAllowed"
@@ -73,18 +65,24 @@
               name="selfUnregistrationAllowed"
             />
           </div>
-          <BaseTextArea
-            id="group-category-description"
-            v-model="form.description"
-            class="min-h-28 md:col-span-2"
-            :label="t('Description')"
-            name="description"
-          />
+          <div class="md:col-span-2">
+            <BaseTextArea
+              id="group-category-description"
+              v-model="form.description"
+              class="min-h-28"
+              :label="t('Description')"
+              name="description"
+            />
+          </div>
         </div>
       </article>
 
-      <article class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm">
-        <h2 class="mb-5 text-lg font-semibold text-gray-90">{{ t("Default settings for new groups") }}</h2>
+      <article>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Default settings for new groups')"
+          size="3"
+        />
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           <BaseSelect
             v-for="field in toolFields"
@@ -130,18 +128,20 @@ import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseRadioButtons from "../../components/basecomponents/BaseRadioButtons.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import courseGroupService from "../../services/courseGroupService"
 import { useRouteCourseContext } from "../../composables/useRouteCourseContext"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { cid, sid, contextQuery } = useRouteCourseContext()
 
 const loading = ref(false)
 const saving = ref(false)
-const errorMessage = ref("")
+const submitted = ref(false)
 const memberLimitMode = ref("unlimited")
 const form = reactive({
   title: "",
@@ -213,13 +213,12 @@ function parentParams() {
 
 async function loadCategory() {
   loading.value = true
-  errorMessage.value = ""
   try {
     Object.assign(form, await courseGroupService.getCategoryForm(categoryId.value, requestParams.value))
     memberLimitMode.value = Number(form.maxStudent) > 0 ? "limited" : "unlimited"
   } catch (error) {
     console.error("[CourseGroup] Failed to load category form", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     loading.value = false
   }
@@ -228,7 +227,6 @@ async function loadCategory() {
 async function saveCategory() {
   if (saving.value) return
   saving.value = true
-  errorMessage.value = ""
   try {
     const payload = {
       categoryId: Number(form.categoryId || categoryId.value || 0),
@@ -248,14 +246,14 @@ async function saveCategory() {
       documentAccess: Number(form.documentAccess),
     }
     if (memberLimitMode.value === "limited" && payload.maxStudent <= 0) {
-      errorMessage.value = t("Please enter a valid number for the maximum number of members.")
+      submitted.value = true
       return
     }
     await courseGroupService.saveCategoryForm(payload, categoryId.value, requestParams.value)
     await router.push(listRoute.value)
   } catch (error) {
     console.error("[CourseGroup] Failed to save category", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     saving.value = false
   }

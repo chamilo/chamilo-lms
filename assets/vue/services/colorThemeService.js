@@ -55,11 +55,22 @@ function exportUrl(id) {
   return `${packageUrl(id)}/export`
 }
 
-async function importPackage(archive, name) {
+async function importPackage(archive, name, trustCustomCss = false) {
   const data = new FormData()
   data.append("archive", archive)
   data.append("name", name)
+  if (trustCustomCss) {
+    data.append("trustCustomCss", "1")
+  }
   return await baseService.post("/api/color-theme-packages/import", data)
+}
+
+async function customCssStatus(id) {
+  return await baseService.get(`${packageUrl(id)}/custom-css`)
+}
+
+async function setCustomCssDisabled(id, disabled) {
+  return await baseService.patch(`${packageUrl(id)}/custom-css`, { disabled })
 }
 
 async function renamePackage(id, name) {
@@ -80,4 +91,6 @@ export default {
   importPackage,
   renamePackage,
   deletePackage,
+  customCssStatus,
+  setCustomCssDisabled,
 }

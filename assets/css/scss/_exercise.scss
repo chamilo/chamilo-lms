@@ -50,27 +50,27 @@
   display: inline-block;
   height: 34px;
   line-height: 1.42857;
-  border: 1px solid #CCCCCC;
+  border: 1px solid theme("colors.gray.25");
   border-radius: 4px;
   -moz-border-radius: 4px;
   -webkit-border-radius: 4px;
-  color: #555555;
+  color: theme("colors.gray.90");
   font-weight: bold;
-  background-color: #FCF8D6;
+  background-color: rgb(var(--color-warning-base) / 0.1);
 }
 
 .question_options input[type="text"]:focus {
-  border-color: #66AFE9;
+  border-color: rgb(var(--color-primary-base));
   @apply bg-white;
   outline: 0 none;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.075) inset, 0 0 8px rgba(102, 175, 233, 0.6);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.075) inset, 0 0 8px rgb(var(--color-primary-base) / 0.6);
 }
 
 .ui-state-highlight {
   height: 3.5em;
   line-height: 2.2em;
-  background-color: #fafafa;
-  border: 1px dashed #ccc;
+  background-color: theme("colors.gray.10");
+  border: 1px dashed theme("colors.gray.25");
   margin-top: 10px;
   margin-bottom: 10px;
   padding: 5px;
@@ -88,14 +88,14 @@
   }
 
   .btn-group .btn--plain {
-    background-color: #f8f9fa;
-    border: 1px solid #ccc;
+    background-color: theme("colors.gray.10");
+    border: 1px solid theme("colors.gray.25");
     padding: 6px 12px;
     font-size: 14px;
     line-height: 1.42857143;
     border-radius: 4px;
     cursor: pointer;
-    color: #333;
+    color: theme("colors.gray.90");
   }
 
   .btn-group .dropdown-toggle::after {
@@ -114,7 +114,7 @@
     z-index: 1000;
     display: none;
     @apply bg-white;
-    border: 1px solid #ccc;
+    border: 1px solid theme("colors.gray.25");
     border-radius: 4px;
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
     padding: 10px;
@@ -124,8 +124,8 @@
   .btn--plain:hover,
   .dropdown-menu > li > a:hover,
   .dropdown-menu > li > a:focus {
-    background-color: #e2e6ea;
-    color: #333;
+    background-color: theme("colors.gray.20");
+    color: theme("colors.gray.90");
   }
 
   .btn-group:hover .dropdown-menu {
@@ -167,20 +167,20 @@
   }
 
   .page-item a {
-    color: #007bff;
+    color: rgb(var(--color-primary-base));
     @apply bg-white;
-    border: 1px solid #dee2e6;
+    border: 1px solid theme("colors.gray.25");
     padding: 0.5rem 0.75rem;
     text-decoration: none;
   }
 
   .page-item.active a {
-    background-color: #007bff;
+    background-color: rgb(var(--color-primary-base));
     color: #fff;
   }
 
   .page-item a:hover {
-    background-color: #e9ecef;
+    background-color: theme("colors.gray.20");
   }
 }
 
@@ -225,8 +225,8 @@
 
   .row:first-child {
     font-weight: bold;
-    background-color: #f8f9fa;
-    border: 1px solid #ddd;
+    background-color: theme("colors.gray.10");
+    border: 1px solid theme("colors.gray.25");
     border-radius: 4px;
   }
 
@@ -250,7 +250,7 @@
 
 .question-header {
   @apply flex items-center justify-center border border-gray-30 rounded shadow-md mb-5;
-  background-color: #f8f9fa;
+  background-color: theme("colors.gray.10");
   padding: 2px;
   box-shadow: 0 2px 3px rgba(0, 0, 0, 0.1);
 
@@ -294,7 +294,7 @@
 
 .question-list-description-block {
   @apply bg-white;
-  border: 1px solid #ddd;
+  border: 1px solid theme("colors.gray.25");
   padding: 15px;
   margin-top: -1px;
   border-radius: 0 0 4px 4px;
@@ -307,14 +307,14 @@
 
   .question_options {
     padding: 10px;
-    background-color: #f8f9fa;
+    background-color: theme("colors.gray.10");
     border-radius: 4px;
 
     input[type="text"] {
       width: auto;
       margin: 0 5px;
       padding: 5px;
-      border: 1px solid #ccc;
+      border: 1px solid theme("colors.gray.25");
       border-radius: 4px;
     }
   }
@@ -354,7 +354,7 @@
         + .thumbnail {
           @apply p-2;
           box-sizing: border-box;
-          border: 2px solid #eeeeee;
+          border: 2px solid theme("colors.gray.25");
 
           p {
             @apply m-0;
@@ -367,8 +367,8 @@
 
         &:checked {
           + .thumbnail {
-            border: 2px solid #337AB7;
-            box-shadow: 0 4px 18px #C8C8C8;
+            border: 2px solid rgb(var(--color-primary-base));
+            box-shadow: 0 4px 18px theme("colors.gray.25");
           }
         }
       }

@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseList;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
@@ -24,6 +25,7 @@ use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizCategory;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
+use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\DBAL\ArrayParameterType;
@@ -54,6 +56,7 @@ final readonly class ExerciseListProvider implements ProviderInterface
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private UserHelper $userHelper,
         private ExerciseScoreVisibilityHelper $exerciseScoreVisibilityHelper,
+        private SettingsCourseManager $courseSettings,
     ) {}
 
     /**
@@ -120,6 +123,15 @@ final readonly class ExerciseListProvider implements ProviderInterface
         if (null !== $session) {
             $queryBuilder
                 ->andWhere('(IDENTITY(links.session) = :sessionId OR links.session IS NULL)')
+                // The link of the session replaces the one of the base course, as the runtime reads it
+                ->andWhere('links.session IS NOT NULL OR NOT EXISTS (
+                    SELECT 1 FROM '.ResourceLink::class.' ownLink
+                    WHERE ownLink.resourceNode = node
+                    AND IDENTITY(ownLink.course) = :courseId
+                    AND IDENTITY(ownLink.session) = :sessionId
+                    AND ownLink.deletedAt IS NULL
+                    AND ownLink.endVisibilityAt IS NULL
+                )')
                 ->setParameter('sessionId', (int) $session->getId(), Types::INTEGER)
             ;
         } else {
@@ -643,11 +655,7 @@ final readonly class ExerciseListProvider implements ProviderInterface
 
     private function isCourseSettingEnabled(Course $course, string $name): bool
     {
-        if (!\function_exists('api_get_course_setting')) {
-            return false;
-        }
-
-        $value = api_get_course_setting($name, $course);
+        $value = $this->courseSettings->getSettingOfCourse((int) $course->getId(), $name);
 
         return \in_array(strtolower((string) $value), ['1', 'true', 'yes', 'on'], true);
     }

@@ -43,12 +43,24 @@ $interbreadcrumb[] = ['url' => 'groups.php', 'name' => get_lang('Groups')];
 $interbreadcrumb[] = ['url' => 'group_view.php?id='.$group_id, 'name' => $group_info['name']];
 $interbreadcrumb[] = ['url' => '#', 'name' => get_lang('Members list')];
 
-//if i'm a moderator
+// Every action below changes another user's membership/role: it must carry a valid CSRF token (these
+// were plain, state-changing GETs). Beyond that:
+// - add confirms a PENDING invitation into real membership: the target's row must still be exactly
+//   that, or a moderator could use it to reset an already-settled peer (even another moderator) back
+//   to plain reader outside the intended invite workflow.
+// - delete removes an established member at any rank, so it instead relies on
+//   isGroupAdminOrOutranksTarget(): an admin may remove anyone, but a moderator may only remove a
+//   strictly lower-ranked member, never a peer moderator or an admin.
+// - set_moderator/delete_moderator already require the caller to be a group admin, who may act on
+//   anyone (including another admin), so no further target check is needed there.
 if (isset($_GET['action']) && 'add' === $_GET['action']) {
     // we add a user only if is a open group
     $user_join = intval($_GET['u']);
     //if i'm a moderator
-    if ($userGroup->isGroupModerator($group_id)) {
+    if ($userGroup->isGroupModerator($group_id)
+        && Security::check_token('get')
+        && GROUP_USER_PERMISSION_PENDING_INVITATION === $userGroup->get_user_group_role($user_join, $group_id)
+    ) {
         $userGroup->update_user_role($user_join, $group_id);
         Display::addFlash(Display::return_message(get_lang('The user has been added')));
     }
@@ -58,7 +70,9 @@ if (isset($_GET['action']) && 'delete' === $_GET['action']) {
     // we add a user only if is a open group
     $user_join = intval($_GET['u']);
     //if i'm a moderator
-    if ($userGroup->isGroupModerator($group_id)) {
+    if (Security::check_token('get')
+        && $userGroup->isGroupAdminOrOutranksTarget($group_id, $userGroup->get_user_group_role($user_join, $group_id))
+    ) {
         $userGroup->delete_user_rel_group($user_join, $group_id);
         Display::addFlash(Display::return_message(get_lang('The user has been deleted')));
     }
@@ -68,7 +82,9 @@ if (isset($_GET['action']) && 'set_moderator' === $_GET['action']) {
     // we add a user only if is a open group
     $user_moderator = intval($_GET['u']);
     //if i'm the admin
-    if ($userGroup->is_group_admin($group_id)) {
+    if ($userGroup->is_group_admin($group_id)
+        && Security::check_token('get')
+    ) {
         $userGroup->update_user_role(
             $user_moderator,
             $group_id,
@@ -82,7 +98,9 @@ if (isset($_GET['action']) && 'delete_moderator' === $_GET['action']) {
     // we add a user only if is a open group
     $user_moderator = intval($_GET['u']);
     //only group admins can do that
-    if ($userGroup->is_group_admin($group_id)) {
+    if ($userGroup->is_group_admin($group_id)
+        && Security::check_token('get')
+    ) {
         $userGroup->update_user_role(
             $user_moderator,
             $group_id,
@@ -91,6 +109,9 @@ if (isset($_GET['action']) && 'delete_moderator' === $_GET['action']) {
         Display::addFlash(Display::return_message(get_lang('User updated to reader')));
     }
 }
+
+// A fresh token for the links generated below (the one just checked above, if any, is now spent).
+$token = Security::get_token();
 
 $users = $userGroup->get_users_by_group(
     $group_id,
@@ -127,16 +148,16 @@ foreach ($users as $user) {
                 ]
             )
             ) {
-                $user['link'] = '<a href="group_members.php?id='.$group_id.'&u='.$user['id'].'&action=delete">'.
+                $user['link'] = '<a href="group_members.php?id='.$group_id.'&u='.$user['id'].'&action=delete&sec_token='.$token.'">'.
                     Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete from group')
                     ).'</a>'.
-                    '<a href="group_members.php?id='.$group_id.'&u='.$user['id'].'&action=set_moderator">'.
+                    '<a href="group_members.php?id='.$group_id.'&u='.$user['id'].'&action=set_moderator&sec_token='.$token.'">'.
                     Display::getMdiIcon(ActionIcon::ADD_USER, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Add as moderator')
                     ).'</a>';
             }
             break;
         case GROUP_USER_PERMISSION_PENDING_INVITATION:
-            $user['link'] = '<a href="group_members.php?id='.$group_id.'&u='.$user['id'].'&action=add">'.
+            $user['link'] = '<a href="group_members.php?id='.$group_id.'&u='.$user['id'].'&action=add&sec_token='.$token.'">'.
                 Display::getMdiIcon(ObjectIcon::PENDING_INVITATION, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Pending invitation')
                 ).'</a>';
             break;
@@ -145,7 +166,7 @@ foreach ($users as $user) {
             );
             //only group admin can manage moderators
             if (GROUP_USER_PERMISSION_ADMIN == $user_role) {
-                $user['link'] .= '<a href="group_members.php?id='.$group_id.'&u='.$user['id'].'&action=delete_moderator">'.
+                $user['link'] .= '<a href="group_members.php?id='.$group_id.'&u='.$user['id'].'&action=delete_moderator&sec_token='.$token.'">'.
                     Display::getMdiIcon('account-voice-off', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Remove moderator')
                     ).'</a>';
             }

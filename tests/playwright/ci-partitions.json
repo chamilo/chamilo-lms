@@ -28,6 +28,7 @@
     "hotPotatoesAttemptTracking.feature",
     "learnerReport.feature",
     "pendingAssignments.feature",
+    "pluginBbbCourseSettings.feature",
     "recycleBinLearningPathSmoke.feature",
     "relativeSessionAnnouncement.feature",
     "sessionManagement.feature",

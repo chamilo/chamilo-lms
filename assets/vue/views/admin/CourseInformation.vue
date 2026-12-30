@@ -125,7 +125,7 @@
             sortable
           >
             <template #body="{ data: session }">
-              <BaseAppLink :url="`/main/session/resume_session.php?id_session=${session.id}`">
+              <BaseAppLink :to="{ name: 'AdminSessionOverview', query: { id_session: session.id } }">
                 {{ session.title }}
               </BaseAppLink>
             </template>
@@ -141,6 +141,7 @@ import { computed, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import Message from "primevue/message"
+import BaseAppLink from "../../components/basecomponents/BaseAppLink.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"

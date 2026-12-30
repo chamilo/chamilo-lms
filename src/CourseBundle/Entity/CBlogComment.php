@@ -20,6 +20,8 @@ use Chamilo\CoreBundle\State\CBlogAssignAuthorProcessor;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ApiResource(
     operations: [
@@ -222,6 +224,27 @@ class CBlogComment
         $this->parentComment = $parentComment;
 
         return $this;
+    }
+
+    /**
+     * A comment is not its own ancestor: a loop in the replies would make the deletion of a thread, and any walk up to
+     * its first comment, never end.
+     */
+    #[Assert\Callback]
+    public function validateParentCommentIsNotADescendant(ExecutionContextInterface $context): void
+    {
+        $node = $this->parentComment;
+        for ($depth = 0; null !== $node && $depth < 10000; ++$depth) {
+            if ($node === $this || (null !== $this->iid && $node->getIid() === $this->iid)) {
+                $context->buildViolation('A comment cannot be its own parent or the parent of one of its ancestors.')
+                    ->atPath('parentComment')
+                    ->addViolation()
+                ;
+
+                return;
+            }
+            $node = $node->getParentComment();
+        }
     }
 
     #[Groups(['blog_comment:read'])]

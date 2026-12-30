@@ -25,6 +25,16 @@ final readonly class DelineationThresholds
      */
     public const DELINEATION_POSITION = 1;
 
+    /**
+     * What a delineation question starts with, and what is judged when it has no thresholds of its own: the
+     * learner's outline has to cover at least 80% of the reference, with at most 20% outside of it and 20% missing.
+     */
+    public const DEFAULT_MIN_OVERLAP = 80;
+
+    public const DEFAULT_MAX_EXCESS = 20;
+
+    public const DEFAULT_MAX_MISSING = 20;
+
     private const KEY = 'thresholds';
 
     public function __construct(

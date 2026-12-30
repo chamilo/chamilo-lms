@@ -224,12 +224,13 @@ async function getProject(id) {
    Posts (CBlogPost) + Ratings (CBlogRating)
    ========================= */
 
-/** Strip HTML and build a safe excerpt */
+/**
+ * Strip HTML and build a safe excerpt. Parsed in an inert document (DOMParser), never assigned to a live
+ * element's innerHTML, so handlers such as <img onerror> of a stored post never run.
+ */
 function stripHtml(html) {
   if (!html) return ""
-  const tmp = document.createElement("div")
-  tmp.innerHTML = html
-  return (tmp.textContent || tmp.innerText || "").trim()
+  return (new DOMParser().parseFromString(html, "text/html").body.textContent || "").trim()
 }
 function makeExcerpt(html, max = 160) {
   const text = stripHtml(html).replace(/\s+/g, " ").trim()

@@ -48,6 +48,11 @@ if (!api_is_allowed_to_edit(null, true)) {
     if ($trackExerciseInfo['exe_user_id'] != $userId) {
         api_not_allowed();
     }
+
+    // The question must be one of those the learner got in this attempt.
+    if (!ExerciseLib::questionBelongsToAttempt($questionId, $trackExerciseInfo)) {
+        api_not_allowed();
+    }
 }
 
 // The question (the solution is returned) must be one of the current course.
@@ -82,6 +87,18 @@ $objExercise->read($exerciseId);
 
 if (empty($objExercise)) {
     exit;
+}
+
+// Only the tests with immediate feedback show the solution before the learner finishes the attempt.
+if (!api_is_allowed_to_edit(null, true)
+    && 'incomplete' === ($trackExerciseInfo['status'] ?? '')
+    && !in_array(
+        (int) $objExercise->getFeedbackType(),
+        [EXERCISE_FEEDBACK_TYPE_DIRECT, EXERCISE_FEEDBACK_TYPE_POPUP],
+        true
+    )
+) {
+    api_not_allowed();
 }
 
 $em = Database::getManager();
@@ -133,6 +150,10 @@ $hideExpectedAnswer = false;
 if (0 == $objExercise->getFeedbackType() &&
     RESULT_DISABLE_SHOW_SCORE_ONLY == $resultDisable
 ) {
+    $hideExpectedAnswer = true;
+}
+
+if (RESULT_DISABLE_NO_SCORE_AND_EXPECTED_ANSWERS == $resultDisable && !api_is_allowed_to_edit(null, true)) {
     $hideExpectedAnswer = true;
 }
 

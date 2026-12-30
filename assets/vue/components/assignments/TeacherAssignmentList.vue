@@ -54,12 +54,9 @@
       field="title"
     >
       <template #body="slotProps">
-        <div
-          v-if="slotProps.data.isBaseCourseAssignment"
-          class="text-gray-500"
-        >
+        <div v-if="slotProps.data.isBaseCourseAssignment">
           <div>{{ slotProps.data.title }}</div>
-          <span class="text-xs">{{ t("Original assignment") }}</span>
+          <span class="text-caption">{{ t("Original assignment") }}</span>
         </div>
         <BaseAppLink
           v-else
@@ -77,19 +74,11 @@
       field="assignment.expiresOn"
     >
       <template #body="slotProps">
-        <span
-          v-if="slotProps.data.isBaseCourseAssignment"
-          class="text-gray-400"
-          >—</span
-        >
+        <span v-if="slotProps.data.isBaseCourseAssignment">—</span>
         <span v-else-if="slotProps.data.assignment?.expiresOn">
           {{ formatStored(slotProps.data.assignment.expiresOn) }}
         </span>
-        <span
-          v-else
-          class="text-gray-400 italic"
-          >No deadline</span
-        >
+        <span v-else>{{ t("No deadline") }}</span>
       </template>
     </Column>
 
@@ -102,21 +91,13 @@
         <span v-if="slotProps.data.assignment?.endsOn">
           {{ formatStored(slotProps.data.assignment.endsOn) }}
         </span>
-        <span
-          v-else
-          class="text-gray-400 italic"
-          >—</span
-        >
+        <span v-else>—</span>
       </template>
     </Column>
 
     <Column :header="t('Number submitted')">
       <template #body="slotProps">
-        <span
-          v-if="slotProps.data.isBaseCourseAssignment"
-          class="text-gray-400"
-          >—</span
-        >
+        <span v-if="slotProps.data.isBaseCourseAssignment">—</span>
         <BaseTag
           v-else
           :label="`${slotProps.data.uniqueStudentAttemptsTotal || 0} / ${slotProps.data.studentSubscribedToWork || 0}`"
@@ -182,7 +163,7 @@
             icon="edit"
             only-icon
             size="small"
-            type="tertiary-text"
+            type="secondary-text"
             @click="onClickEdit(slotProps.data)"
           />
         </div>
@@ -206,7 +187,7 @@
 import Column from "primevue/column"
 import { computed, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import { getCourseContext } from "../../utils/courseContext"
 import { useFormatDate } from "../../composables/formatDate"
 import BaseTag from "../basecomponents/BaseTag.vue"
@@ -282,7 +263,7 @@ function onClickDuplicate(assignment) {
     accept: async () => {
       duplicating.value = true
       try {
-        await cStudentPublicationService.duplicateToSession(assignment.id)
+        await assignmentService.duplicateToSession(assignment.id)
         notification.showSuccessNotification(t("Copy completed"))
         selected.value = []
         await loadData()
@@ -296,7 +277,7 @@ function onClickDuplicate(assignment) {
 }
 
 async function fetchAssignmentPage(params, page) {
-  const response = await cStudentPublicationService.findAll({
+  const response = await assignmentService.findAll({
     params: {
       ...params,
       page,
@@ -324,7 +305,7 @@ async function loadData() {
     const [initialPage, baseResult] = await Promise.all([
       fetchAssignmentPage(params, countOnly ? 1 : params.page),
       includeBase
-        ? cStudentPublicationService.findBaseCourseAssignments().then(
+        ? assignmentService.findBaseCourseAssignments().then(
             (response) => ({ items: response.items ?? [] }),
             (error) => ({ items: [], error }),
           )
@@ -392,7 +373,7 @@ function onClickMultipleDelete() {
       try {
         for (const assignment of selected.value) {
           if (!assignment.isBaseCourseAssignment && (!showBaseAssignments.value || canEdit(assignment))) {
-            await cStudentPublicationService.del(assignment)
+            await assignmentService.del(assignment)
           }
         }
       } catch (e) {
@@ -455,7 +436,7 @@ function onClickEdit(assignment) {
 async function downloadAssignments(assignment) {
   const assignmentId = parseInt(assignment["@id"].split("/").pop(), 10)
   try {
-    const blob = await cStudentPublicationService.downloadAssignments(assignmentId)
+    const blob = await assignmentService.downloadAssignments(assignmentId)
     const url = window.URL.createObjectURL(new Blob([blob]))
     const link = document.createElement("a")
     link.href = url
@@ -481,7 +462,7 @@ async function uploadCorrections(assignment) {
     if (!file) return
 
     try {
-      const result = await cStudentPublicationService.uploadCorrectionsPackage(assignmentId, file)
+      const result = await assignmentService.uploadCorrectionsPackage(assignmentId, file)
       const uploaded = result.uploaded ?? 0
       const skipped = result.skipped ?? 0
       notification.showSuccessNotification(t(`Corrections uploaded: ${uploaded}. Skipped: ${skipped}.`))

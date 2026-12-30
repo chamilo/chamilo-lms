@@ -42,7 +42,8 @@ Feature: Legal agreement sending
     And I resolve the user id for "legal_learner"
     When I am on "/main/admin/user_information.php?user_id=USER_ID" with the resolved user id
     And I wait for the page to be loaded
-    And I click the "form[action$='/send'] button" element
+    And I press "Send legal agreement"
+    And I press "Yes"
     And I wait for the page to be loaded
     Then I should not see an error
     And I should see "legal.learner@example.test"
@@ -68,6 +69,16 @@ Feature: Legal agreement sending
     And I wait for the page to be loaded
     And I press "Send legal agreement"
     Then I wait up to 30 seconds for the element "text=Sent" to appear
+
+  Scenario: Admin sends the legal agreement from the Vue user information page
+    Given I am a platform administrator
+    And I resolve the user id for "legal_learner"
+    When I am on "/admin/user-information/USER_ID" with the resolved user id
+    And I wait for the page to be loaded
+    And I press "Send legal agreement"
+    And I press "Yes"
+    Then I wait up to 30 seconds for the element "text=Sent" to appear
+    And I should see "legal.learner@example.test"
 
   @long-scenario
   Scenario: A learner cannot reach the user information page

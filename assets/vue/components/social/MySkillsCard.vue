@@ -37,7 +37,7 @@
             {{ skill.name }}
           </span>
 
-          <span class="mt-1 text-tiny text-gray-50 transition group-hover:text-gray-90">
+          <span class="mt-1 text-tiny text-gray-90">
             {{ t("View badge") }}
           </span>
         </a>
@@ -56,7 +56,7 @@
           ></i>
         </div>
 
-        <p class="mt-3 text-body-2 text-gray-50">
+        <p class="mt-3 text-body-2 text-gray-90">
           {{ t("Without achieved skills") }}
         </p>
       </div>
@@ -85,7 +85,7 @@
             <span class="block text-body-2 font-semibold leading-snug text-gray-90">
               {{ t("Skills wheel") }}
             </span>
-            <span class="mt-1 block text-tiny text-gray-50">
+            <span class="mt-1 block text-tiny text-gray-90">
               {{ t("Visual overview of your skills") }}
             </span>
           </span>
@@ -109,7 +109,7 @@
             <span class="block text-body-2 font-semibold leading-snug text-gray-90">
               {{ t("Your skill ranking") }}
             </span>
-            <span class="mt-1 block text-tiny text-gray-50">
+            <span class="mt-1 block text-tiny text-gray-90">
               {{ t("Compare your progress") }}
             </span>
           </span>
@@ -161,9 +161,7 @@ function issuedAllUrl(skillId) {
   const userId = user?.value?.id
   const origin = `${window.location.pathname}${window.location.search}`
 
-  return `/main/skills/issued_all.php?skill=${encodeURIComponent(skillId)}&user=${encodeURIComponent(
-    userId,
-  )}&origin=${encodeURIComponent(origin)}`
+  return `/badge/${Number(skillId)}/user/${Number(userId)}?origin=${encodeURIComponent(origin)}`
 }
 
 function normalizeImageUrl(url) {

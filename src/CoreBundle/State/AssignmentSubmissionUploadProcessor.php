@@ -9,12 +9,12 @@ namespace Chamilo\CoreBundle\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSubmissionLimit;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
- * @implements ProcessorInterface<CStudentPublication, CStudentPublication>
+ * @implements ProcessorInterface<CAssignment, CAssignment>
  */
 final readonly class AssignmentSubmissionUploadProcessor implements ProcessorInterface
 {
@@ -24,16 +24,16 @@ final readonly class AssignmentSubmissionUploadProcessor implements ProcessorInt
         private AssignmentSubmissionLimit $submissionLimit,
     ) {}
 
-    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): CStudentPublication
+    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): CAssignment
     {
-        if (!$data instanceof CStudentPublication || !$data->getPublicationParent() instanceof CStudentPublication) {
+        if (!$data instanceof CAssignment || !$data->getPublicationParent() instanceof CAssignment) {
             throw new AccessDeniedHttpException('Invalid assignment submission.');
         }
 
         return $this->submissionLimit->save(
             $data->getPublicationParent(),
             (int) $data->getUser()->getId(),
-            fn (): CStudentPublication => $this->persistProcessor->process($data, $operation, $uriVariables, $context),
+            fn (): CAssignment => $this->persistProcessor->process($data, $operation, $uriVariables, $context),
         );
     }
 }

@@ -297,6 +297,12 @@ const internalActions = computed(() => {
         route: { name: "GlobalReportingCertificates" },
       },
     )
+    if (["GlobalReportingCompany", "GlobalReportingCompanySummary"].includes(route.name)) {
+      actions.push(
+        { label: "Corporate report", icon: "tracking", route: { name: "GlobalReportingCompany" } },
+        { label: "Corporate report, short version", icon: "graph", route: { name: "GlobalReportingCompanySummary" } },
+      )
+    }
   }
 
   return actions

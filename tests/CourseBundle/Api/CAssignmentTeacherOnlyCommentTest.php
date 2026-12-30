@@ -55,11 +55,9 @@ final class CAssignmentTeacherOnlyCommentTest extends AbstractApiTest
         $this->assertResponseStatusCodeSame(201);
 
         $this->assertSame([self::PUBLIC_TEXT], $this->listedComments($ctx['student'], $query));
-        // Without a submission filter nobody gets private comments, the learner included.
-        $this->assertNotContains(
-            self::PRIVATE_TEXT,
-            $this->listedComments($ctx['student'], '?cid='.$ctx['course']->getId())
-        );
+        // Without a submission filter the list is empty, for the author and the teacher alike.
+        $this->assertSame([], $this->listedComments($ctx['student'], $ctx['cidReq']));
+        $this->assertSame([], $this->listedComments($ctx['teacher'], $ctx['cidReq']));
 
         $this->assertEqualsCanonicalizing(
             [self::PRIVATE_TEXT, self::PUBLIC_TEXT],
@@ -69,6 +67,33 @@ final class CAssignmentTeacherOnlyCommentTest extends AbstractApiTest
             [self::PRIVATE_TEXT, self::PUBLIC_TEXT],
             $this->listedComments($ctx['tutor'], $query)
         );
+    }
+
+    /**
+     * The feedback of a teacher is personal: a classmate reads it only when the course shows the submission itself.
+     */
+    public function testClassmateReadsTheCommentsOnlyWhenTheCourseShowsTheSubmission(): void
+    {
+        $ctx = $this->courseScenario('classmate');
+        $classmate = $this->createUser('pc_classmate');
+        $ctx['course']->addUserAsStudent($classmate);
+        $ctx['course']->setShowScore(1);
+        $this->getEntityManager()->flush();
+        $query = $ctx['cidReq'].'&publication.iid='.$ctx['submission']->getIid();
+        $this->postComment($ctx['teacher'], $ctx['submission'], self::PUBLIC_TEXT, $ctx['cidReq'], false);
+        $this->assertResponseStatusCodeSame(201);
+
+        $this->assertSame([], $this->listedComments($classmate, $query));
+        $this->assertSame([], $this->listedComments($classmate, $ctx['cidReq']));
+
+        $this->getEntityManager()
+            ->createQuery('UPDATE '.Course::class.' c SET c.showScore = 0 WHERE c.id = :id')
+            ->setParameter('id', (int) $ctx['course']->getId())
+            ->execute()
+        ;
+        $this->getEntityManager()->clear();
+
+        $this->assertSame([self::PUBLIC_TEXT], $this->listedComments($classmate, $query));
     }
 
     public function testTeacherOnlyCommentSendsNoMailEvenWhenAsked(): void

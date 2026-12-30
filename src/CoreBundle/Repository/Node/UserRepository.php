@@ -228,7 +228,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             } else {
                 // Soft delete the user
                 $connection->executeStatement(
-                    'UPDATE user SET active = :softDeleted WHERE id = :userId',
+                    'UPDATE user SET active = :softDeleted, confirmation_token = CASE WHEN confirmation_token LIKE \'emailconfirm%\' THEN NULL ELSE confirmation_token END WHERE id = :userId',
                     ['softDeleted' => User::SOFT_DELETED, 'userId' => $user->getId()]
                 );
             }

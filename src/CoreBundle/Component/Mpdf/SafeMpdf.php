@@ -8,7 +8,9 @@ namespace Chamilo\CoreBundle\Component\Mpdf;
 
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\CommonFileHelper;
+use Mpdf\Config\ConfigVariables;
 use Mpdf\Config\FontVariables;
+use Mpdf\Container\SimpleContainer;
 use Mpdf\HTMLParserMode;
 use Mpdf\Mpdf;
 use ReflectionClass;
@@ -26,13 +28,23 @@ class SafeMpdf extends Mpdf
     private const string MARKER_TEXT = "\u{BB}\u{A4}\u{AC}";
 
     /**
-     * Remote images always go through the HTTP client that refuses internal addresses.
+     * Remote images always go through the HTTP client that refuses internal addresses, and local ones through the
+     * loader that refuses the private files of the server.
      *
-     * @param mixed $container
+     * @param null|SimpleContainer $container
      */
     public function __construct(array $config = [], $container = null)
     {
-        parent::__construct($config + self::installedFontsConfig(), $container ?? SafeMpdfHttpClient::container());
+        $container ??= SafeMpdfHttpClient::container();
+        $httpClient = $container->get('httpClient');
+        $config['tempDir'] ??= (new ConfigVariables())->getDefaults()['tempDir'];
+        $files = new SafeMpdfLocalContentLoader($config['tempDir']);
+
+        parent::__construct($config + self::installedFontsConfig(), new SimpleContainer([
+            'httpClient' => $httpClient,
+            'localContentLoader' => $files,
+            'assetFetcher' => new SafeMpdfAssetFetcher($this, $files, $httpClient),
+        ]));
     }
 
     /**

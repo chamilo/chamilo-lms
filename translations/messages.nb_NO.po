@@ -15170,9 +15170,6 @@ msgstr "Konfigurer utvidelser"
 msgid "There are not questions for this survey"
 msgstr "Det er ingen spørsmål for denne undersøkelsen"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Tillat elever å slette sine egne publikasjoner"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Bekreft valget ditt. Dette vil slette alle filer uten mulighet for gjenoppretting"
 
@@ -39989,8 +39986,8 @@ msgstr "Aktiver juridisk merknad"
 msgid "Agreement content"
 msgstr "Avtaleinnhold"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Tillat deltakere å slette egne publikasjoner"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Tillat deltakere å redigere eller slette egne publikasjoner (inntil de er vurdert)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Tillat deltakere å redigere agenda"
@@ -47280,6 +47277,9 @@ msgstr "Linje %s: bruker '%s' ble ikke funnet."
 
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Linje %s: bruker '%s' fjernet fra '%s'."
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Redigering er begrenset til registrerte brukere. Vennligst sørg for at du først offisielt abonnerer på dette kurset fra kurskatalogen. Du bruker det for øyeblikket som gjest."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Linje %s: bruker '%s' ble tildelt '%s'."

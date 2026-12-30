@@ -15168,9 +15168,6 @@ msgstr "Konfigurasi sambungan"
 msgid "There are not questions for this survey"
 msgstr "Tiada soalan untuk tinjauan ini"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Benarkan pelajar memadam penerbitan mereka sendiri"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Sila sahkan pilihan anda. Ini akan memadam semua fail tanpa kemungkinan pemulihan"
 
@@ -39988,8 +39985,8 @@ msgstr "Aktifkan notis undang-undang"
 msgid "Agreement content"
 msgstr "Kandungan perjanjian"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Benarkan pelajar memadam penerbitan mereka sendiri"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Benarkan pelajar mengedit atau memadam penerbitan mereka sendiri (sehingga digred)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Benarkan pelajar mengedit agenda"
@@ -47279,6 +47276,9 @@ msgstr "Baris %s: pengguna '%s' tidak dijumpai."
 
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Baris %s: pengguna '%s' dialih keluar daripada '%s'."
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Pengeditan terhad kepada pengguna berdaftar. Sila pastikan anda melanggan kursus ini terlebih dahulu dari katalog kursus. Anda kini menggunakannya sebagai tetamu."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Baris %s: pengguna '%s' berjaya ditugaskan kepada '%s'."

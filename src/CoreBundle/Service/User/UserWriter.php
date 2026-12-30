@@ -201,6 +201,15 @@ final class UserWriter
     {
         $this->entityManager->createQueryBuilder()
             ->update(User::class, 'u')
+            ->set('u.confirmationToken', 'NULL')
+            ->where('u.id = :user')
+            ->setParameter('user', $userId)
+            ->andWhere("u.confirmationToken LIKE 'emailconfirm%'")
+            ->getQuery()
+            ->execute()
+        ;
+        $this->entityManager->createQueryBuilder()
+            ->update(User::class, 'u')
             ->set('u.active', ':active')
             ->where('u.id = :user')
             ->setParameter('active', $active)

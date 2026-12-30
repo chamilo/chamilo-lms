@@ -92,6 +92,9 @@ final readonly class NotebookListProvider implements ProviderInterface
         $list->courseId = (int) $course->getId();
         $list->sessionId = null !== $session ? (int) $session->getId() : null;
         $list->canWrite = $canWrite;
+        $list->isGuest = !$canWrite
+            && !$this->isRegisteredInCourse($user, $course, $session)
+            && !$this->security->isGranted('ROLE_ADMIN');
         $list->studentView = $studentView;
         $list->sort = $sort;
         $list->direction = $direction;

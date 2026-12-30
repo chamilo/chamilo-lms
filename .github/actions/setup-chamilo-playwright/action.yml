@@ -81,7 +81,7 @@ runs:
               max_execution_time=600
               memory_limit=4096M
               date.timezone=Europe/Paris
-              opcache.memory_consumption=64
+              opcache.memory_consumption=256
               EOF
               sudo phpenmod -v "$PHP_VERSION" chamilo-ci
               php -v

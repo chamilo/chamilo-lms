@@ -47,6 +47,7 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use TestCategory;
 use Throwable;
+use UserGroupModel;
 use UserManager;
 
 use const ENT_HTML5;
@@ -6034,6 +6035,9 @@ final readonly class GlobalReportingSectionQueryService
     }
 
     /**
+     * A row for each course that the learners follow, directly or, as the former my_space/company_reports.php did for
+     * the administrators and the student bosses, in a session.
+     *
      * @param array<string, mixed> $filters
      *
      * @return array<string, mixed>
@@ -6041,77 +6045,48 @@ final readonly class GlobalReportingSectionQueryService
     private function getCompanyReport(GlobalReportingContext $context, array $filters): array
     {
         $this->assertCompanyReportAccess($context);
-        $userIds = $context->isAdministrator
-            ? $this->allAccessUrlUserIds($context)
-            : $this->dashboardQueryService->getScopedUserIds($context, self::USER_STATUS_STUDENT);
-        if ([] === $userIds) {
-            return $this->emptyResult($filters, 'Corporate report', []);
-        }
-
-        $where = ['usr.id IN (:userIds)'];
-        $parameters = ['accessUrlId' => $context->accessUrlId, 'userIds' => $userIds];
-        $types = ['accessUrlId' => Types::INTEGER, 'userIds' => ArrayParameterType::INTEGER];
-        $keyword = trim((string) $filters['keyword']);
-        if ('' !== $keyword) {
-            $where[] = '(course.title LIKE :keyword OR course.code LIKE :keyword OR course.visual_code LIKE :keyword'
-                .' OR usr.firstname LIKE :keyword OR usr.lastname LIKE :keyword OR usr.username LIKE :keyword'
-                .' OR usr.official_code LIKE :keyword OR CONCAT(usr.firstname, \' \', usr.lastname) LIKE :keyword)';
-            $parameters['keyword'] = '%'.$keyword.'%';
-            $types['keyword'] = Types::STRING;
-        }
-
-        $rows = $this->connection->fetchAllAssociative(
-            'SELECT CONCAT(course.id, \'-\', usr.id) AS id,
-                    course.title AS course,
-                    usr.id AS userId,
-                    CONCAT(usr.firstname, \' \', usr.lastname) AS user,
-                    usr.email,
-                    COALESCE(access_metrics.timeSeconds, 0) AS timeSeconds,
-                    COALESCE(lp_metrics.progress, 0) AS progress,
-                    CASE WHEN EXISTS (
-                        SELECT 1
-                          FROM gradebook_certificate certificate
-                          INNER JOIN gradebook_category category ON category.id = certificate.cat_id
-                         WHERE category.c_id = course.id AND certificate.user_id = usr.id
-                    ) THEN \'Yes\' ELSE \'No\' END AS certificate,
-                    COALESCE(lp_metrics.completed, 0) AS completedLearningPaths
-               FROM user usr
-               INNER JOIN course_rel_user subscription ON subscription.user_id = usr.id
-               INNER JOIN course ON course.id = subscription.c_id
-               INNER JOIN access_url_rel_course access_course
-                   ON access_course.c_id = course.id AND access_course.access_url_id = :accessUrlId
-               LEFT JOIN (
-                    SELECT user_id, c_id,
-                           SUM('.$this->sessionTimeLimit->sql('login_course_date', 'COALESCE(logout_course_date, login_course_date)').') AS timeSeconds
-                      FROM track_e_course_access
-                  GROUP BY user_id, c_id
-               ) access_metrics ON access_metrics.user_id = usr.id AND access_metrics.c_id = course.id
-               LEFT JOIN (
-                    SELECT user_id, c_id,
-                           AVG(progress) AS progress,
-                           SUM(CASE WHEN progress >= 100 THEN 1 ELSE 0 END) AS completed
-                      FROM c_lp_view
-                  GROUP BY user_id, c_id
-               ) lp_metrics ON lp_metrics.user_id = usr.id AND lp_metrics.c_id = course.id
-              WHERE '.implode(' AND ', $where).'
-           GROUP BY course.id, course.title, usr.id, usr.firstname, usr.lastname, usr.email,
-                    access_metrics.timeSeconds, lp_metrics.progress, lp_metrics.completed
-           ORDER BY course.title ASC, usr.lastname ASC, usr.firstname ASC',
-            $parameters,
-            $types,
-        );
-        foreach ($rows as &$row) {
-            $row['userId'] = (int) $row['userId'];
-            $row['timeSeconds'] = (int) $row['timeSeconds'];
-            $row['progress'] = round((float) $row['progress'], 2);
-            $row['completedLearningPaths'] = (int) $row['completedLearningPaths'];
+        $userFields = $this->getFilterableUserFields();
+        $rows = $this->getCompanySubscriptions($context, $filters, $userFields);
+        $pageRows = \array_slice($rows, (int) $filters['offset'], (int) $filters['itemsPerPage']);
+        $values = $this->getUserFieldValues(array_column($pageRows, 'userId'), $userFields);
+        $showGroups = $context->isStudentBoss && !$context->isHumanResourcesManager;
+        $groups = [];
+        foreach ($pageRows as &$row) {
+            $userId = $row['userId'];
+            $course = $this->courseRepository->find($row['courseId']);
+            $session = $row['sessionId'] > 0 ? $this->sessionRepository->find($row['sessionId']) : null;
+            $progress = $course instanceof Course ? $this->trackingStatsHelper->getLpProgressTotal($userId, $course, $session) : null;
+            $row['progress'] = null !== $progress && $progress[1] > 0 ? (int) round($progress[0] / $progress[1], 1) : 0;
+            $row['completedLearningPaths'] = 100 === $row['progress'] ? 'Yes' : 'No';
+            foreach (array_keys($userFields) as $variable) {
+                $row['extra_'.$variable] = $values[$userId][$variable] ?? '';
+            }
+            if ($showGroups) {
+                $groups[$userId] ??= implode(', ', array_column((new UserGroupModel())->get_groups_by_user($userId), 'title'));
+                $row['group'] = $groups[$userId];
+            }
         }
         unset($row);
         if (!$context->showEmailAddresses) {
-            $this->removeEmailFromRows($rows);
+            $this->removeEmailFromRows($pageRows);
+        }
+
+        $columns = [
+            ['key' => 'course', 'label' => 'Course', 'type' => 'text', 'sortable' => true],
+            ['key' => 'user', 'label' => 'User', 'type' => 'text'],
+            ...($context->showEmailAddresses
+                ? [['key' => 'email', 'label' => 'E-mail', 'type' => 'text']]
+                : []),
+            ['key' => 'timeSeconds', 'label' => 'Man hours', 'type' => 'duration'],
+            ['key' => 'certificate', 'label' => 'Generated certificate', 'type' => 'status'],
+            ['key' => 'completedLearningPaths', 'label' => 'Completed learning paths', 'type' => 'status'],
+            ['key' => 'progress', 'label' => 'Progress', 'type' => 'percent'],
+            ...$this->userFieldColumns($userFields),
+        ];
+        if ($showGroups) {
+            $columns[] = ['key' => 'group', 'label' => 'Group', 'type' => 'text'];
         }
         $total = \count($rows);
-        $pageRows = \array_slice($rows, $filters['offset'], $filters['itemsPerPage']);
 
         return $this->result(
             $filters,
@@ -6121,21 +6096,191 @@ final readonly class GlobalReportingSectionQueryService
                 ['key' => 'subscriptions', 'label' => 'Subscriptions count', 'value' => $total],
                 ['key' => 'users', 'label' => 'Users count', 'value' => \count(array_unique(array_column($rows, 'userId')))],
             ],
-            [
-                ['key' => 'course', 'label' => 'Course', 'type' => 'text'],
-                ['key' => 'user', 'label' => 'User', 'type' => 'text'],
-                ...($context->showEmailAddresses
-                    ? [['key' => 'email', 'label' => 'E-mail', 'type' => 'text']]
-                    : []),
-                ['key' => 'timeSeconds', 'label' => 'Man hours', 'type' => 'duration'],
-                ['key' => 'certificate', 'label' => 'Generated certificate', 'type' => 'status'],
-                ['key' => 'completedLearningPaths', 'label' => 'Completed learning paths', 'type' => 'number'],
-                ['key' => 'progress', 'label' => 'Progress', 'type' => 'percent'],
-            ],
+            $columns,
             $pageRows,
             [],
-            ['canExportCsv' => true, 'canExportXlsx' => true],
+            ['canExportCsv' => true, 'canExportXlsx' => true, 'userFieldFilters' => $this->userFieldColumns($userFields)],
         );
+    }
+
+    /**
+     * @param array<string, mixed>  $filters
+     * @param array<string, string> $userFields
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function getCompanySubscriptions(GlobalReportingContext $context, array $filters, array $userFields): array
+    {
+        $userIds = $context->isAdministrator
+            ? $this->allAccessUrlUserIds($context)
+            : $this->dashboardQueryService->getScopedUserIds($context, self::USER_STATUS_STUDENT);
+        if ([] === $userIds) {
+            return [];
+        }
+
+        $where = ['usr.status = :learner'];
+        $parameters = [
+            'accessUrlId' => $context->accessUrlId,
+            'userIds' => $userIds,
+            'learner' => self::USER_STATUS_STUDENT,
+            'humanResources' => self::COURSE_RELATION_TYPE_HUMAN_RESOURCES,
+        ];
+        $types = [
+            'accessUrlId' => Types::INTEGER,
+            'userIds' => ArrayParameterType::INTEGER,
+            'learner' => Types::INTEGER,
+            'humanResources' => Types::INTEGER,
+        ];
+        $keyword = trim((string) $filters['keyword']);
+        if ('' !== $keyword) {
+            $where[] = '(course.title LIKE :keyword OR course.code LIKE :keyword OR course.visual_code LIKE :keyword'
+                .' OR usr.firstname LIKE :keyword OR usr.lastname LIKE :keyword OR usr.username LIKE :keyword'
+                .' OR usr.official_code LIKE :keyword OR CONCAT(usr.firstname, \' \', usr.lastname) LIKE :keyword)';
+            $parameters['keyword'] = '%'.$keyword.'%';
+            $types['keyword'] = Types::STRING;
+        }
+        $index = 0;
+        foreach (array_intersect_key($filters['userFields'], $userFields) as $variable => $value) {
+            $where[] = 'EXISTS (
+                SELECT 1
+                  FROM extra_field_values field_value
+                  INNER JOIN extra_field field ON field.id = field_value.field_id
+                 WHERE field_value.item_id = usr.id
+                   AND field.item_type = '.ExtraField::USER_FIELD_TYPE.'
+                   AND field.variable = :fieldVariable'.$index.'
+                   AND field_value.field_value LIKE :fieldValue'.$index.'
+            )';
+            $parameters['fieldVariable'.$index] = (string) $variable;
+            $parameters['fieldValue'.$index] = '%'.$value.'%';
+            $types['fieldVariable'.$index] = Types::STRING;
+            $types['fieldValue'.$index] = Types::STRING;
+            ++$index;
+        }
+
+        $subscriptions = 'SELECT user_id, c_id, 0 AS session_id
+                            FROM course_rel_user
+                           WHERE relation_type <> :humanResources AND user_id IN (:userIds)';
+        if ($context->isAdministrator || ($context->isStudentBoss && !$context->isHumanResourcesManager)) {
+            $subscriptions .= ' UNION
+                          SELECT session_subscription.user_id, session_subscription.c_id, session_subscription.session_id
+                            FROM session_rel_course_rel_user session_subscription
+                            INNER JOIN access_url_rel_session access_session
+                                ON access_session.session_id = session_subscription.session_id
+                               AND access_session.access_url_id = :accessUrlId
+                           WHERE session_subscription.user_id IN (:userIds)';
+        }
+
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT course.id AS courseId,
+                    course.title AS courseTitle,
+                    subscription.session_id AS sessionId,
+                    session.title AS sessionTitle,
+                    usr.id AS userId,
+                    CONCAT(usr.firstname, \' \', usr.lastname) AS user,
+                    usr.email,
+                    COALESCE(access_metrics.timeSeconds, 0) AS timeSeconds,
+                    CASE WHEN EXISTS (
+                        SELECT 1
+                          FROM gradebook_certificate certificate
+                          INNER JOIN gradebook_category category ON category.id = certificate.cat_id
+                         WHERE category.c_id = course.id
+                           AND COALESCE(category.session_id, 0) = subscription.session_id
+                           AND certificate.user_id = usr.id
+                    ) THEN \'Yes\' ELSE \'No\' END AS certificate
+               FROM ('.$subscriptions.') subscription
+               INNER JOIN user usr ON usr.id = subscription.user_id
+               INNER JOIN course ON course.id = subscription.c_id
+               INNER JOIN access_url_rel_course access_course
+                   ON access_course.c_id = course.id AND access_course.access_url_id = :accessUrlId
+               LEFT JOIN session ON session.id = subscription.session_id
+               LEFT JOIN (
+                    SELECT user_id, c_id, COALESCE(session_id, 0) AS session_id,
+                           SUM('.$this->sessionTimeLimit->sql('login_course_date', 'COALESCE(logout_course_date, login_course_date)').') AS timeSeconds
+                      FROM track_e_course_access
+                     WHERE user_id IN (:userIds)
+                  GROUP BY user_id, c_id, COALESCE(session_id, 0)
+               ) access_metrics
+                   ON access_metrics.user_id = usr.id
+                  AND access_metrics.c_id = course.id
+                  AND access_metrics.session_id = subscription.session_id
+              WHERE '.implode(' AND ', $where).'
+           ORDER BY course.title '.$this->direction((string) $filters['direction']).', usr.lastname ASC, usr.firstname ASC,
+                    usr.id ASC, course.id ASC, subscription.session_id ASC',
+            $parameters,
+            $types,
+        );
+
+        return array_map(static function (array $row): array {
+            $sessionId = (int) $row['sessionId'];
+
+            return [
+                'id' => $row['courseId'].'-'.$row['userId'].($sessionId > 0 ? '-'.$sessionId : ''),
+                'courseId' => (int) $row['courseId'],
+                'sessionId' => $sessionId,
+                'course' => $row['courseTitle'].($sessionId > 0 ? ' ('.$row['sessionTitle'].')' : ''),
+                'userId' => (int) $row['userId'],
+                'user' => (string) $row['user'],
+                'email' => (string) $row['email'],
+                'timeSeconds' => (int) $row['timeSeconds'],
+                'certificate' => (string) $row['certificate'],
+            ];
+        }, $rows);
+    }
+
+    /**
+     * The user fields that are filters, with their names: the ones of the corporate reports.
+     *
+     * @return array<string, string>
+     */
+    private function getFilterableUserFields(): array
+    {
+        return array_column(UserManager::get_extra_fields(0, 100, null, 'ASC', true, true), 3, 1);
+    }
+
+    /**
+     * @param array<string, string> $userFields
+     *
+     * @return array<int, array<string, string>>
+     */
+    private function userFieldColumns(array $userFields): array
+    {
+        $columns = [];
+        foreach ($userFields as $variable => $label) {
+            $columns[] = ['key' => 'extra_'.$variable, 'label' => $label, 'type' => 'text'];
+        }
+
+        return $columns;
+    }
+
+    /**
+     * @param int[]                 $userIds
+     * @param array<string, string> $userFields
+     *
+     * @return array<int, array<string, string>> values by user and field
+     */
+    private function getUserFieldValues(array $userIds, array $userFields): array
+    {
+        if ([] === $userIds || [] === $userFields) {
+            return [];
+        }
+
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT field_value.item_id AS userId, field.variable, field_value.field_value AS value
+               FROM extra_field_values field_value
+               INNER JOIN extra_field field ON field.id = field_value.field_id
+              WHERE field_value.item_id IN (:userIds)
+                AND field.item_type = :itemType
+                AND field.variable IN (:variables)
+           ORDER BY field_value.id ASC',
+            ['userIds' => array_values(array_unique($userIds)), 'itemType' => ExtraField::USER_FIELD_TYPE, 'variables' => array_map('strval', array_keys($userFields))],
+            ['userIds' => ArrayParameterType::INTEGER, 'itemType' => Types::INTEGER, 'variables' => ArrayParameterType::STRING],
+        );
+        $values = [];
+        foreach ($rows as $row) {
+            $values[(int) $row['userId']][(string) $row['variable']] ??= (string) $row['value'];
+        }
+
+        return $values;
     }
 
     /**
@@ -6146,13 +6291,16 @@ final readonly class GlobalReportingSectionQueryService
     private function getCompanySummary(GlobalReportingContext $context, array $filters): array
     {
         $this->assertCompanyReportAccess($context);
-        $detail = $this->getCompanyReport($context, [...$filters, 'itemsPerPage' => 100000, 'offset' => 0]);
-        $items = (array) $detail['items'];
+        // The company is the group of the rows, not one of their fields.
+        $filterFields = $this->getFilterableUserFields();
+        $userFields = array_diff_key($filterFields, ['company' => true, 'ruc' => true]);
+        $items = $this->getCompanySubscriptions($context, $filters, $filterFields);
         $userIds = array_values(array_unique(array_map(
             static fn (array $row): int => (int) $row['userId'],
             $items,
         )));
         $organizationByUser = $this->getOrganizationValues($userIds);
+        $values = $this->getUserFieldValues($userIds, $userFields);
         $summary = [];
         foreach ($items as $item) {
             $organization = $organizationByUser[(int) $item['userId']] ?? 'Without organization';
@@ -6164,8 +6312,14 @@ final readonly class GlobalReportingSectionQueryService
                     'subscriptions' => 0,
                     'users' => [],
                     'certificates' => 0,
+                    'fields' => [],
                 ];
             }
+            // As before, each field shows the first value found among the users of the company.
+            $summary[$organization]['fields'] += array_filter(
+                $values[(int) $item['userId']] ?? [],
+                static fn (string $value): bool => '' !== $value,
+            );
             $summary[$organization]['timeSeconds'] += (int) $item['timeSeconds'];
             ++$summary[$organization]['subscriptions'];
             $summary[$organization]['users'][(int) $item['userId']] = true;
@@ -6177,7 +6331,11 @@ final readonly class GlobalReportingSectionQueryService
         $rows = [];
         foreach ($summary as $row) {
             $userCount = \count($row['users']);
-            $rows[] = [
+            $fields = [];
+            foreach (array_keys($userFields) as $variable) {
+                $fields['extra_'.$variable] = $row['fields'][$variable] ?? '';
+            }
+            $rows[] = $fields + [
                 'id' => $row['id'],
                 'company' => $row['company'],
                 'timeSeconds' => $row['timeSeconds'],
@@ -6202,10 +6360,11 @@ final readonly class GlobalReportingSectionQueryService
                 ['key' => 'users', 'label' => 'Users count', 'type' => 'number'],
                 ['key' => 'averageTimeSeconds', 'label' => 'Avg hours/student', 'type' => 'duration'],
                 ['key' => 'certificates', 'label' => 'Certificates count', 'type' => 'number'],
+                ...$this->userFieldColumns($userFields),
             ],
             \array_slice($rows, $filters['offset'], $filters['itemsPerPage']),
             [],
-            ['canExportCsv' => true, 'canExportXlsx' => true],
+            ['canExportCsv' => true, 'canExportXlsx' => true, 'userFieldFilters' => $this->userFieldColumns($filterFields)],
         );
     }
 
@@ -7627,7 +7786,27 @@ final readonly class GlobalReportingSectionQueryService
             'mode' => (string) ($filters['mode'] ?? ''),
             'language' => trim((string) ($filters['language'] ?? '')),
             'timeReport' => '1' === (string) ($filters['timeReport'] ?? ''),
+            'userFields' => $this->userFieldFilters($filters),
         ];
+    }
+
+    /**
+     * The filters on user fields come as extra_<variable>.
+     *
+     * @param array<string, mixed> $filters
+     *
+     * @return array<string, string>
+     */
+    private function userFieldFilters(array $filters): array
+    {
+        $values = [];
+        foreach ($filters as $key => $value) {
+            if (str_starts_with((string) $key, 'extra_') && \is_string($value) && '' !== trim($value)) {
+                $values[substr((string) $key, 6)] = trim($value);
+            }
+        }
+
+        return $values;
     }
 
     private function dateFilter(mixed $value): ?DateTimeImmutable

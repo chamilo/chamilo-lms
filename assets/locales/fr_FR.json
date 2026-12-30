@@ -3994,7 +3994,7 @@
     "AI helpers": "Assistants IA",
     "Activate legal notice": "Activer la mention l\u00e9gale",
     "Agreement content": "Contenu de l'accord",
-    "Allow learners to delete their own publication": "Autoriser les apprenants \u00e0 supprimer leur propre publication",
+    "Allow learners to edit or delete their own submissions (until graded)": "Autoriser les apprenants \u00e0 modifier ou supprimer leurs propres travaux (jusqu'\u00e0 notation)",
     "Allow learners to edit agenda": "Autoriser les apprenants \u00e0 modifier l'agenda",
     "Allow learners to edit announcements": "Autoriser les utilisateurs \u00e0 \u00e9diter les annonces du cours",
     "Allow learners to validate their own attendance": "Autoriser les apprenants \u00e0 valider leur propre pr\u00e9sence",
@@ -6455,6 +6455,7 @@
     "Errors": "Erreurs",
     "Terms": "Termes",
     "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "G\u00e9n\u00e9rez des suggestions de glossaire avec l'IA, r\u00e9visez/modifiez le r\u00e9sultat, puis importez-le dans le glossaire du cours.",
+    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "L'\u00e9dition est limit\u00e9e aux utilisateurs enregistr\u00e9s. Veuillez vous assurer de vous inscrire officiellement \u00e0 ce cours d'abord depuis le catalogue des cours. Vous l'utilisez actuellement en tant qu'invit\u00e9.",
     "Add as simple user": "Ajouter comme simple utilisateur",
     "Add as moderator": "Ajouter comme modérateur",
     "Deny access": "Refuser l'accès",
@@ -6962,5 +6963,7 @@
     "Export badge": "Exporter ce badge",
     "Issued badge information": "Information du badge d\u00e9livr\u00e9",
     "Share with your friends": "Partager avec vos amis",
-    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Sur une \u00e9chelle de 1 \u00e0 10 o\u00f9 10 repr\u00e9sente le meilleur score, comment diriez-vous que cette personne est capable de mettre cette comp\u00e9tence en pratique\u202f?"
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Sur une \u00e9chelle de 1 \u00e0 10 o\u00f9 10 repr\u00e9sente le meilleur score, comment diriez-vous que cette personne est capable de mettre cette comp\u00e9tence en pratique\u202f?",
+    "completed": "compl\u00e9t\u00e9",
+    "incomplete": "Non compl\u00e9t\u00e9"
 }

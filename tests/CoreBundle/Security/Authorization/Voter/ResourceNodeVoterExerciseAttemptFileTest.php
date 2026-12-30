@@ -85,7 +85,25 @@ final class ResourceNodeVoterExerciseAttemptFileTest extends KernelTestCase
         $this->assertFalse($this->canView($outsider, $document, 'attempt_file'));
     }
 
+    /**
+     * An answer file is evidence of the attempt: its learner reads it, but only the exercise tool changes or
+     * removes it. Otherwise the learner could change an answer that is already submitted or corrected.
+     */
+    public function testTheLearnerNeitherChangesNorRemovesTheirAnswerFile(): void
+    {
+        $ctx = $this->bootstrapScenario();
+
+        $this->assertTrue($this->canView($ctx['learner'], $ctx['answerNode'], 'attempt_file'));
+        $this->assertFalse($this->isAllowed('EDIT', $ctx['learner'], $ctx['answerNode'], 'attempt_file'));
+        $this->assertFalse($this->isAllowed('DELETE', $ctx['learner'], $ctx['answerNode'], 'attempt_file'));
+    }
+
     private function canView(User $user, ResourceNode $node, string $urlType = 'attempt_feedback'): bool
+    {
+        return $this->isAllowed('VIEW', $user, $node, $urlType);
+    }
+
+    private function isAllowed(string $attribute, User $user, ResourceNode $node, string $urlType): bool
     {
         // The voter falls back to the legacy session, which reads the static container.
         Container::setContainer(self::getContainer());
@@ -100,7 +118,7 @@ final class ResourceNodeVoterExerciseAttemptFileTest extends KernelTestCase
         $tokenStorage->setToken($token);
 
         try {
-            return self::getContainer()->get('security.access.decision_manager')->decide($token, ['VIEW'], $node);
+            return self::getContainer()->get('security.access.decision_manager')->decide($token, [$attribute], $node);
         } finally {
             $tokenStorage->setToken(null);
             $requestStack->pop();

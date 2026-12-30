@@ -109,6 +109,18 @@ export default {
   },
 
   /**
+   * The attempts of a learner in a learning path of a course.
+   *
+   * @param {number|string} userId
+   * @param {number|string} lpId
+   * @param {{courseId: string, sessionId?: string}} params
+   * @returns {Promise<Object>} The report of LpReporting, with the detail of this learner only
+   */
+  async getLearnerLearningPath(userId, lpId, params) {
+    return await baseService.get(`/api/global-reporting/learners/${userId}/learning-paths/${lpId}`, cleanParams(params))
+  },
+
+  /**
    * Generates again the general certificate of a learner.
    *
    * @param {number|string} userId

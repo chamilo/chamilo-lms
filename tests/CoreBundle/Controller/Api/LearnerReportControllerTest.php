@@ -7,12 +7,18 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller\Api;
 
 use Chamilo\CoreBundle\Entity\Message;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CAttendanceCalendar;
 use Chamilo\CourseBundle\Entity\CAttendanceSheet;
+use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpItem;
+use Chamilo\CourseBundle\Entity\CLpItemView;
+use Chamilo\CourseBundle\Entity\CLpView;
+use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
 use DateTimeZone;
@@ -132,6 +138,85 @@ final class LearnerReportControllerTest extends WebTestCase
         $this->client->request('POST', $this->url('certificate'), server: ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
         self::assertResponseIsSuccessful();
         $this->assertStringStartsWith('%PDF', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testTheAttemptsOfALearningPathAreForWhoFollowsTheLearnerInTheCourse(): void
+    {
+        $em = $this->getEntityManager();
+        $suffix = bin2hex(random_bytes(4));
+        $teacher = $this->createUser('lrclpteacher'.$suffix, '', '', 'ROLE_TEACHER');
+        $coach = $this->createUser('lrclpcoach'.$suffix, '', '', 'ROLE_TEACHER');
+        $stranger = $this->createUser('lrclpstranger'.$suffix, '', '', 'ROLE_TEACHER');
+        $course = $this->createCourse('LRC lp '.$suffix);
+        $course->addUserAsTeacher($teacher);
+        $session = $this->createSession('LRC lp session '.$suffix);
+        $session->addCourse($course)->addGeneralCoach($coach);
+        $session->addUserInSession(Session::STUDENT, $this->learner);
+        $session->addUserInCourse(Session::STUDENT, $this->learner, $course);
+        $lp = (new CLp())->setTitle('LRC path')->setParent($course)->setCreator($this->getAdmin())->setLpType(CLp::LP_TYPE)->addCourseLink($course);
+        self::getContainer()->get(CLpRepository::class)->createLp($lp);
+        $item = (new CLpItem())->setTitle('Module')->setRef('ref')->setLp($lp)->setItemType('sco')->setPath('index.html')->setMaxScore(100.0);
+        $view = (new CLpView())->setLp($lp)->setUser($this->learner)->setCourse($course)->setSession($session)->setViewCount(1)->setLastItem(0)->setProgress(50);
+        $itemView = (new CLpItemView())->setItem($item)->setView($view)->setViewCount(1)->setStatus('incomplete')->setStartTime(1767225600)->setTotalTime(60)->setScore(50.0);
+        foreach ([$item, $view, $itemView] as $entity) {
+            $em->persist($entity);
+        }
+        $em->flush();
+        foreach ([['fill-in', 'Ana%20Uno', ''], ['fill-in', 'Capitals', ''], ['choice', 'Lima__|x__|1', 'correct'], ['choice', 'Quito', 'wrong']] as $order => [$type, $response, $result]) {
+            $em->getConnection()->insert('c_lp_iv_interaction', [
+                'c_id' => $course->getId(),
+                'order_id' => $order,
+                'lp_iv_id' => $itemView->getIid(),
+                'interaction_id' => 'q'.$order,
+                'interaction_type' => $type,
+                'weighting' => 1,
+                'completion_time' => '10:00:00',
+                'correct_responses' => '',
+                'student_response' => $response,
+                'result' => $result,
+                'latency' => '00:00:01',
+            ]);
+        }
+
+        $path = 'learning-paths/'.$lp->getIid();
+        $query = '?courseId='.$course->getId().'&sessionId=';
+        $pdf = $path.'/attempts/'.$itemView->getIid().'.pdf'.$query.$session->getId();
+
+        // The boss sees the attempts, without the results of the tests nor the PDF file.
+        $this->client->loginUser($this->boss);
+        $attempt = $this->json($this->url($path.$query.$session->getId()))['detail']['items'][0]['attempts'][0];
+        $this->assertSame('Lima, x', $attempt['interactions'][2]['response']);
+        $this->assertSame('', $attempt['pdfUrl']);
+        $this->client->request('GET', $this->url($pdf));
+        self::assertResponseStatusCodeSame(403);
+
+        foreach ([$teacher, $coach, $this->getAdmin()] as $user) {
+            $this->client->loginUser($user);
+            $this->assertNotSame('', $this->json($this->url($path.$query.$session->getId()))['detail']['items'][0]['attempts'][0]['pdfUrl']);
+            $this->client->request('GET', $this->url($pdf));
+            self::assertResponseIsSuccessful();
+        }
+
+        // A coach only sees the attempts of their session.
+        $this->client->loginUser($coach);
+        $this->client->request('GET', $this->url($path.$query.'0'));
+        self::assertResponseStatusCodeSame(403);
+
+        foreach ([$stranger, $this->learner, $this->peer] as $user) {
+            $this->client->loginUser($user);
+            foreach ([$path.$query.$session->getId(), $pdf] as $page) {
+                $this->client->request('GET', $this->url($page));
+                self::assertResponseStatusCodeSame(403, $user->getUsername());
+            }
+        }
+
+        // An attempt is only found in its own learning path, course and session, and a learning path in its course.
+        $this->client->loginUser($this->getAdmin());
+        $other = $this->createCourse('LRC other '.$suffix);
+        foreach ([$path.'/attempts/'.$itemView->getIid().'.pdf'.$query.'0', $path.'?courseId='.$other->getId()] as $page) {
+            $this->client->request('GET', $this->url($page));
+            self::assertResponseStatusCodeSame(404);
+        }
     }
 
     private function setTracking(string $value): void

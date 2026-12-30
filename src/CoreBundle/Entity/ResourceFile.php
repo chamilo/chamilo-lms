@@ -30,6 +30,7 @@ use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
+use Vich\UploaderBundle\FileAbstraction\ReplacingFile;
 use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
 //
@@ -414,9 +415,12 @@ class ResourceFile implements Stringable
     public function setFile(File|UploadedFile|null $file = null): self
     {
         $this->file = $file;
-        if (null !== $file) {
-            // It is required that at least one field changes if you are using doctrine
-            // otherwise the event listeners won't be called and the file is lost
+        // It is required that at least one field changes if you are using doctrine
+        // otherwise the event listeners won't be called and the file is lost.
+        // Only for a new file: VichUploader also calls this method with the stored file (a plain File)
+        // each time the entity is loaded, and bumping the date then made every loaded resource file
+        // dirty, so the next flush of the request rewrote its updated_at.
+        if ($file instanceof UploadedFile || $file instanceof ReplacingFile) {
             $this->updatedAt = new DateTimeImmutable();
         }
 

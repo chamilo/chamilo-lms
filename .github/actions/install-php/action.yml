@@ -1,0 +1,57 @@
+name: Install PHP from packages.sury.org
+description: >
+  Installs PHP with the extensions that Chamilo needs from packages.sury.org, and makes it the default of the
+  command line. Composer comes with the runner. Used by database_beta.yml; playwright.yml has its own setup
+  (setup-chamilo-playwright), which also installs Apache.
+
+inputs:
+  php-version:
+    description: PHP version to install, as in the package names of packages.sury.org (8.3, 8.4...).
+    required: true
+  packages:
+    description: Suffixes of the additional packages to install, separated by spaces (dev, sqlsrv...).
+    default: ''
+
+runs:
+  using: "composite"
+  steps:
+      -   name: Install PHP
+          shell: bash
+          env:
+              PHP_VERSION: ${{ inputs.php-version }}
+              EXTRA_PACKAGES: ${{ inputs.packages }}
+          run: |
+              # The steps of https://packages.sury.org/php/README.txt, plus a check of the keyring, which is installed
+              # as root. When it changes, review the new package before updating its hash here, in
+              # setup-chamilo-playwright and in CONTRIBUTING.md.
+              . /etc/os-release
+              curl -fsSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb
+              echo "7511384559c9ddf1d5ce5f60be429ae9d4e7d01d9480d6f1b7a30c0810cf8b60  /tmp/debsuryorg-archive-keyring.deb" | sha256sum -c -
+              sudo dpkg -i /tmp/debsuryorg-archive-keyring.deb
+              sudo tee /etc/apt/sources.list.d/php.sources > /dev/null <<EOF
+              Types: deb
+              URIs: https://packages.sury.org/php/
+              Suites: ${VERSION_CODENAME}
+              Components: main
+              Signed-By: /usr/share/keyrings/debsuryorg-archive-keyring.gpg
+              EOF
+              sudo apt-get update
+              PACKAGES=""
+              for name in cli bcmath curl gd intl ldap mbstring mysql opcache soap xml zip $EXTRA_PACKAGES; do
+                  PACKAGES="$PACKAGES php${PHP_VERSION}-$name"
+              done
+              sudo apt-get install -y $PACKAGES
+              # The runner has its own, newer PHP, which stays the default otherwise.
+              sudo update-alternatives --set php "/usr/bin/php${PHP_VERSION}"
+              sudo tee "/etc/php/${PHP_VERSION}/mods-available/chamilo-ci.ini" > /dev/null <<EOF
+              post_max_size=256M
+              max_execution_time=600
+              memory_limit=4096M
+              date.timezone=Europe/Paris
+              opcache.memory_consumption=256
+              opcache.interned_strings_buffer=32
+              opcache.max_accelerated_files=20000
+              EOF
+              sudo phpenmod -v "$PHP_VERSION" chamilo-ci
+              php -v
+              composer --version

@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Helpers\SystemTemplatePortalContext;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Asset\Packages;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
@@ -23,8 +24,24 @@ class SystemTemplateRepository extends ServiceEntityRepository
     public function __construct(
         ManagerRegistry $registry,
         private readonly SystemTemplatePortalContext $portalContext,
+        private readonly AssetRepository $assetRepository,
+        private readonly Packages $packages,
     ) {
         parent::__construct($registry, SystemTemplate::class);
+    }
+
+    /**
+     * The uploaded image or, without one, the preview bundled with the templates installed with Chamilo.
+     */
+    public function getImageUrl(SystemTemplate $template): ?string
+    {
+        if ($template->hasImage()) {
+            return $this->assetRepository->getAssetUrl($template->getImage());
+        }
+
+        $thumbnail = $template->getDefaultThumbnail();
+
+        return null === $thumbnail ? null : $this->packages->getUrl('img/template_thumb/'.$thumbnail);
     }
 
     public function createVisibleQueryBuilder(string $alias = 'template'): QueryBuilder

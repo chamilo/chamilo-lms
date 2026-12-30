@@ -18,6 +18,7 @@ use DateTimeZone;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 use const ENT_QUOTES;
@@ -28,6 +29,7 @@ final readonly class WikiNotificationService
         private EntityManagerInterface $entityManager,
         private MailHelper $mailHelper,
         private LoggerInterface $logger,
+        private TranslatorInterface $translator,
     ) {}
 
     public function notifyPageSaved(
@@ -211,10 +213,6 @@ final readonly class WikiNotificationService
 
     private function translate(string $message): string
     {
-        if (!\function_exists('get_lang')) {
-            return $message;
-        }
-
-        return (string) get_lang($message);
+        return $this->translator->trans($message);
     }
 }

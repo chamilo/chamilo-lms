@@ -1,6 +1,6 @@
 <template>
   <article class="flex flex-col gap-4 rounded-lg border border-gray-25 p-4">
-    <p class="text-sm text-gray-50">{{ new Date(item.completedAt).toLocaleString() }}</p>
+    <p class="text-sm text-gray-90">{{ new Date(item.completedAt).toLocaleString() }}</p>
     <p>{{ item.analysis.summary }}</p>
     <section v-if="item.analysis.strengths.length">
       <h3 class="mb-2 font-semibold">{{ t("What you're doing well") }}</h3>
@@ -31,7 +31,7 @@
       </ul>
     </section>
     <p v-if="item.analysis.encouragement">{{ item.analysis.encouragement }}</p>
-    <p class="text-sm text-gray-50">{{ t("Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher.") }}</p>
+    <p class="text-sm text-gray-90">{{ t("Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher.") }}</p>
   </article>
 </template>
 

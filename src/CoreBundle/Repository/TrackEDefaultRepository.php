@@ -130,9 +130,9 @@ class TrackEDefaultRepository extends ServiceEntityRepository
      * The latest logins made with a temporary password, most recent first, in the same shape as
      * the failed login attempts listed next to them (the date as stored).
      *
-     * @return array<int, array{login_date: string, user_ip: string, username: string}>
+     * @return array<int, array{login_date: string, user_ip: string|null, username: string}>
      */
-    public function findTemporaryLoginCodeLogins(int $limit = 100): array
+    public function findTemporaryLoginCodeLogins(int $limit = 100, bool $hideIp = false): array
     {
         /** @var TrackEDefault[] $events */
         $events = $this->createQueryBuilder('e')
@@ -149,7 +149,7 @@ class TrackEDefaultRepository extends ServiceEntityRepository
             $value = json_decode((string) $event->getDefaultValue(), true);
             $rows[] = [
                 'login_date' => $event->getDefaultDate()->format('Y-m-d H:i:s'),
-                'user_ip' => (string) ($value['ip'] ?? ''),
+                'user_ip' => $hideIp ? null : (string) ($value['ip'] ?? ''),
                 'username' => (string) ($value['username'] ?? ''),
             ];
         }

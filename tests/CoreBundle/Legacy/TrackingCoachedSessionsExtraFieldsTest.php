@@ -13,6 +13,7 @@ use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
@@ -378,6 +379,10 @@ class TrackingCoachedSessionsExtraFieldsTest extends AbstractApiTest
 
     public function testAZeroStartDateIsNull(): void
     {
+        if (!$this->conn()->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
+            self::markTestSkipped('A zero date (0000-00-00) exists only in MySQL.');
+        }
+
         $this->fixtures();
         $this->conn()->executeStatement('SET SESSION sql_mode = \'\'');
         $this->conn()->executeStatement('UPDATE session SET access_start_date = \'0000-00-00 00:00:00\' WHERE id = ?', [$this->s['a']]);

@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Tool;
 
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Plugin;
 
 final class LegacyPluginCourseTool extends AbstractPlugin
@@ -36,8 +38,8 @@ final class LegacyPluginCourseTool extends AbstractPlugin
             $titleToShow = $plugin->get_title() ?: $pluginName;
         }
 
-        $sysPluginPath = api_get_path(SYS_PLUGIN_PATH).$pluginName.'/';
-        $webPluginPath = self::normalizeWebPath(api_get_path(WEB_PLUGIN_PATH).$pluginName.'/');
+        $sysPluginPath = Container::getProjectDir().'public/plugin/'.$pluginName.'/';
+        $webPluginPath = self::normalizeWebPath(Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl().'plugin/'.$pluginName.'/');
 
         $link = '';
         foreach (['start.php', 'index.php', 'admin.php'] as $file) {

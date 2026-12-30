@@ -132,13 +132,15 @@ if ($form->validate()) {
 
     switch ($paymentStatus) {
         case 'Completed':
-            $saleIsCompleted = $plugin->completeSale((int) $sale['id']);
+            $saleIsCompleted = $plugin->completeSale((int) $sale['id'], $newlyCompleted);
 
             if ($saleIsCompleted) {
                 Display::addFlash(
                     $plugin->getSubscriptionSuccessMessage($sale)
                 );
-                $plugin->storePayouts((int) $sale['id']);
+                if ($newlyCompleted) {
+                    $plugin->storePayouts((int) $sale['id']);
+                }
 
                 $paypalTransactionId = trim((string) ($confirmPayments['PAYMENTINFO_0_TRANSACTIONID'] ?? ''));
                 if ('' !== $paypalTransactionId) {

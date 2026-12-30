@@ -28,6 +28,19 @@ if (!api_is_platform_admin() && !$session->hasUserAsSessionAdmin($currentUser)) 
     api_not_allowed(true);
 }
 
+// The administrative Vue form keeps the session context and protects non-learner subscriptions.
+if ($session->getUrls()->exists(
+    static fn ($key, $relation): bool => $relation->getUrl()?->getId() === (int) api_get_current_access_url_id()
+)) {
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+        http_response_code(405);
+        header('Allow: GET, HEAD');
+        exit;
+    }
+    header('Location: /admin/session-user-courses?'.http_build_query(['id_session' => $id_session, 'id_user' => $id_user]));
+    exit;
+}
+
 if (!$session->getCourses()->count()) {
     Display::addFlash(Display::return_message(get_lang('No course for this session'), 'warning'));
     header('Location: session_course_user.php?id_session='.$id_session.'&id_user='.$id_user);

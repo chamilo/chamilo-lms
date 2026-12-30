@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Link;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -79,6 +80,10 @@ final class LinkTier3CharacterizationTest extends KernelTestCase
 
     public function testGetLinkInfoKeepsTheCustomImageAsRawBinaryId(): void
     {
+        if (!$this->conn()->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
+            self::markTestSkipped('The uuid of an asset is the text of a uuid outside MySQL, not 16 raw bytes.');
+        }
+
         $assetId = str_repeat("\x01", 16);
         $this->conn()->executeStatement(
             "INSERT INTO asset (id, title, category, compressed, size, updated_at, created_at)

@@ -51,7 +51,7 @@ defineExpose({
   />
   <div
     v-if="!isLoading && !hasMatches"
-    class="rounded-xl border border-gray-20 bg-white p-6 text-center text-gray-60"
+    class="rounded-xl border border-gray-25 bg-white p-6 text-center text-gray-90"
   >
     {{ t("No results found") }}
   </div>

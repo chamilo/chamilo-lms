@@ -45,7 +45,11 @@
         class="mb-4"
         severity="warn"
       >
-        {{ t("Support for SQLite and PostgreSQL is experimental: do not use it in production.") }}
+        {{
+          t(
+            "Support for SQLite, PostgreSQL, SQL Server and Oracle is experimental: do not use it in production, and note that the plugins are not supported on them.",
+          )
+        }}
       </Message>
     </template>
 
@@ -63,7 +67,7 @@
       v-if="!isSqlite"
       id="dbPortForm"
       v-model="installerData.stepData.dbPortForm"
-      :help-text="isPostgresql ? t('ex. 5432') : t('ex. 3306')"
+      :help-text="t('ex. {0}', [defaultPorts[installerData.stepData.dbDriverForm] || '3306'])"
       :label="t('Port')"
       maxlength="25"
       name="dbPortForm"
@@ -74,7 +78,7 @@
       v-if="!isSqlite"
       id="dbUsernameForm"
       v-model="installerData.stepData.dbUsernameForm"
-      :help-text="t('ex. root')"
+      :help-text="isOracle ? t('The owner of the schema: this user must already exist.') : t('ex. root')"
       :label="t('Database user')"
       maxlength="25"
       name="dbUsernameForm"
@@ -100,6 +104,14 @@
       <small v-text="t('ex. {0}', [installerData.stepData.examplePassword])" />
     </div>
 
+    <BaseCheckbox
+      v-if="isSqlserver"
+      id="dbTrustServerCertificateForm"
+      v-model="trustServerCertificate"
+      :label="t('Trust the server certificate (needed when the server signs its own)')"
+      name="dbTrustServerCertificateForm"
+    />
+
     <BaseInputText
       v-if="isSqlite"
       id="dbSqlitePathForm"
@@ -119,19 +131,21 @@
       id="dbNameForm"
       v-model="installerData.stepData.dbNameForm"
       :help-text="
-        'update' !== installerData.installType
-          ? t(
-              'Only letters, digits and underscore (_) are allowed in the database name. Invalid characters will be removed automatically.',
-            ) +
-            (isPostgresql
-              ? ' ' +
-                t(
-                  'The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here.',
-                )
-              : '')
-          : ''
+        isOracle
+          ? t('The service name of the Oracle database (ex. FREEPDB1). It must already exist and be empty.')
+          : 'update' !== installerData.installType
+            ? t(
+                'Only letters, digits and underscore (_) are allowed in the database name. Invalid characters will be removed automatically.',
+              ) +
+              (isPostgresql || isSqlserver
+                ? ' ' +
+                  t(
+                    'The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here.',
+                  )
+                : '')
+            : ''
       "
-      :label="t('Database name')"
+      :label="isOracle ? t('Service name') : t('Database name')"
       maxlength="25"
       name="dbNameForm"
     />
@@ -153,7 +167,7 @@
     </div>
 
     <Message
-      v-if="installerData.stepData.dbExists && !isSqlite"
+      v-if="installerData.stepData.dbExists && !isSqlite && !requiresEmptyDatabase"
       :closable="false"
       severity="warn"
       class="mb-2"
@@ -165,6 +179,14 @@
           )
         "
       />
+    </Message>
+    <Message
+      v-if="requiresEmptyDatabase"
+      :closable="false"
+      severity="info"
+      class="mb-2"
+    >
+      {{ t("The database must be empty: the installation stops if it already contains tables.") }}
     </Message>
 
     <Message
@@ -265,25 +287,39 @@ import SectionHeader from "../layout/SectionHeader.vue"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseInputText from "../basecomponents/BaseInputText.vue"
 import BaseSelect from "../basecomponents/BaseSelect.vue"
+import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
 
 const { t } = useI18n()
 
 const installerData = inject("installerData")
 
-// MySQL/MariaDB is the default. SQLite and PostgreSQL are beta, for new installations only.
-const databaseSystems = [
+// MySQL/MariaDB is the default. The others are beta, for new installations only. Only the systems whose PHP
+// extension is loaded on the server are offered (the requirements step refuses to go on when there is none).
+const allDatabaseSystems = [
   { value: "mysql", label: t("MySQL / MariaDB") },
-  { value: "sqlite", label: t("SQLite (beta)") },
   { value: "postgresql", label: t("PostgreSQL (beta)") },
+  { value: "sqlserver", label: t("SQL Server (beta)") },
+  { value: "oracle", label: t("Oracle (beta)") },
+  { value: "sqlite", label: t("SQLite (beta)") },
 ]
+const availableTypes = installerData.value.availableDatabaseTypes || ["mysql"]
+const databaseSystems = allDatabaseSystems.filter((system) => availableTypes.includes(system.value))
+
+const defaultPorts = { mysql: "3306", postgresql: "5432", sqlserver: "1433", oracle: "1521" }
 
 if (!installerData.value.stepData.dbDriverForm) {
-  installerData.value.stepData.dbDriverForm = "mysql"
+  installerData.value.stepData.dbDriverForm = databaseSystems[0]?.value || "mysql"
 }
 
 const isSqlite = computed(() => "sqlite" === installerData.value.stepData.dbDriverForm)
 const isPostgresql = computed(() => "postgresql" === installerData.value.stepData.dbDriverForm)
-const isBeta = computed(() => isSqlite.value || isPostgresql.value)
+const isSqlserver = computed(() => "sqlserver" === installerData.value.stepData.dbDriverForm)
+const isOracle = computed(() => "oracle" === installerData.value.stepData.dbDriverForm)
+const isBeta = computed(() => "mysql" !== installerData.value.stepData.dbDriverForm)
+// SQL Server and Oracle never drop what a database holds: the installation is for an empty one.
+const requiresEmptyDatabase = computed(() => isSqlserver.value || isOracle.value)
+
+const trustServerCertificate = ref("1" === installerData.value.stepData.dbTrustServerCertificateForm)
 
 // The last connection check belongs to the system it was made with: after changing it, the check must be
 // run again, so the previous result is dropped instead of letting the user go on with a stale one.
@@ -300,10 +336,10 @@ watch(
     installerData.value.stepData.connParams = null
     installerData.value.stepData.dbConnError = ""
 
-    if ("postgresql" === newDriver && ["", "3306"].includes(String(installerData.value.stepData.dbPortForm))) {
-      installerData.value.stepData.dbPortForm = "5432"
-    } else if ("postgresql" !== newDriver && "5432" === String(installerData.value.stepData.dbPortForm)) {
-      installerData.value.stepData.dbPortForm = "3306"
+    // Follow the default port of the system, unless the user typed another one.
+    const currentPort = String(installerData.value.stepData.dbPortForm)
+    if ("" === currentPort || Object.values(defaultPorts).includes(currentPort)) {
+      installerData.value.stepData.dbPortForm = defaultPorts[newDriver] || "3306"
     }
   },
 )
@@ -317,6 +353,8 @@ if (null !== installerData.value.stepData.dbPortForm && undefined !== installerD
 // We only allow letters, digits and underscore. Other characters are stripped.
 if (installerData.value.installType !== "update") {
   const rawName = installerData.value.stepData?.dbNameForm || ""
-  installerData.value.stepData.dbNameForm = rawName.replace(/[^a-zA-Z0-9_]/g, "")
+  // An Oracle service name may hold dots and hyphens (orclpdb1.example.com).
+  const allowed = isOracle.value ? /[^a-zA-Z0-9_.-]/g : /[^a-zA-Z0-9_]/g
+  installerData.value.stepData.dbNameForm = rawName.replace(allowed, "")
 }
 </script>

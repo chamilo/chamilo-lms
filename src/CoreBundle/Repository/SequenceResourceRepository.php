@@ -13,12 +13,14 @@ use Chamilo\CoreBundle\Entity\SequenceResource;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Fhaculty\Graph\Set\Vertices;
 use Fhaculty\Graph\Vertex;
-use SessionManager;
+
+use const ENT_QUOTES;
 
 /**
  * @extends ServiceEntityRepository<SequenceResource>
@@ -27,7 +29,9 @@ class SequenceResourceRepository extends ServiceEntityRepository
 {
     public function __construct(
         ManagerRegistry $registry,
-        private readonly SettingsManager $settingsManager
+        private readonly SettingsManager $settingsManager,
+        private readonly SessionRepository $sessionRepository,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {
         parent::__construct($registry, SequenceResource::class);
     }
@@ -63,7 +67,7 @@ class SequenceResourceRepository extends ServiceEntityRepository
             foreach ($from as $subVertex) {
                 $vertexId = $subVertex->getId();
                 $sessionInfo = api_get_session_info($vertexId);
-                $sessionInfo['admin_link'] = '<a href="'.SessionManager::getAdminPath($vertexId).'">'.$sessionInfo['name'].'</a>';
+                $sessionInfo['admin_link'] = $this->getSessionLink($vertexId, (string) $sessionInfo['name']);
                 $result['requirements'][] = $sessionInfo;
             }
 
@@ -71,12 +75,22 @@ class SequenceResourceRepository extends ServiceEntityRepository
             foreach ($to as $subVertex) {
                 $vertexId = $subVertex->getId();
                 $sessionInfo = api_get_session_info($vertexId);
-                $sessionInfo['admin_link'] = '<a href="'.SessionManager::getAdminPath($vertexId).'">'.$sessionInfo['name'].'</a>';
+                $sessionInfo['admin_link'] = $this->getSessionLink($vertexId, (string) $sessionInfo['name']);
                 $result['dependencies'][] = $sessionInfo;
             }
         }
 
         return $result;
+    }
+
+    private function getSessionLink(int $sessionId, string $title): string
+    {
+        return \sprintf(
+            '<a href="%ssession/resume_session.php?id_session=%d">%s</a>',
+            $this->accessUrlHelper->getRequestBaseUrl().'main/',
+            $sessionId,
+            htmlspecialchars($title, ENT_QUOTES, 'UTF-8', false)
+        );
     }
 
     /**
@@ -288,10 +302,9 @@ class SequenceResourceRepository extends ServiceEntityRepository
                         $status = $this->checkCourseRequirements($userId, $resource, 0);
 
                         if (!$status) {
-                            $sessionsInCourse = SessionManager::get_session_by_course($id);
-                            foreach ($sessionsInCourse as $session) {
-                                if (\in_array($session['id'], $sessionUserList, true)) {
-                                    $status = $this->checkCourseRequirements($userId, $resource, $session['id']);
+                            foreach ($this->sessionRepository->getIdsByCourseInUrl((int) $id, $this->accessUrlHelper->getCurrentId()) as $courseSessionId) {
+                                if (\in_array($courseSessionId, $sessionUserList, true)) {
+                                    $status = $this->checkCourseRequirements($userId, $resource, $courseSessionId);
                                     if ($status) {
                                         break;
                                     }
@@ -563,9 +576,9 @@ class SequenceResourceRepository extends ServiceEntityRepository
                         $status = $this->checkCourseRequirements($userId, $prerequisiteCourse, $sessionId);
 
                         if (!$status) {
-                            foreach (SessionManager::get_session_by_course($prerequisiteCourseId) as $session) {
-                                if (\in_array($session['id'], $sessionUserList)) {
-                                    $status = $this->checkCourseRequirements($userId, $prerequisiteCourse, $session['id']);
+                            foreach ($this->sessionRepository->getIdsByCourseInUrl((int) $prerequisiteCourseId, $this->accessUrlHelper->getCurrentId()) as $courseSessionId) {
+                                if (\in_array($courseSessionId, $sessionUserList)) {
+                                    $status = $this->checkCourseRequirements($userId, $prerequisiteCourse, $courseSessionId);
                                     if ($status) {
                                         break;
                                     }

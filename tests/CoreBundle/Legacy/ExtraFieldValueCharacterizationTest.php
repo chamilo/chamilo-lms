@@ -337,6 +337,34 @@ class ExtraFieldValueCharacterizationTest extends AbstractApiTest
         $this->assertSame('12::34', $this->conn()->fetchOne('SELECT field_value FROM extra_field_values WHERE field_id = ?', [$f]));
     }
 
+    public function testSaveOfAnEmptyTagCreatesNoOptionAndNoValue(): void
+    {
+        // A user import with an empty tags column used to add an empty option on every line. A later import
+        // then matched the empty cell to the label of that option and crashed on its null value.
+        $f = $this->field(self::USER, 'emptytag', ExtraField::FIELD_TYPE_TAG);
+        $efv = new ExtraFieldValue('user');
+
+        $this->assertFalse($efv->save(['item_id' => self::ITEM, 'field_id' => $f, 'field_value' => '']));
+        $this->assertFalse($efv->save(['item_id' => self::ITEM, 'field_id' => $f, 'field_value' => '  ']));
+
+        $this->assertSame(0, (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM extra_field_options WHERE field_id = ?', [$f]));
+        $this->assertSame(0, $this->rows($f, self::ITEM));
+    }
+
+    public function testSaveOfTheSameTagForTwoItemsStoresTheSameOptionForBoth(): void
+    {
+        $f = $this->field(self::USER, 'sametag', ExtraField::FIELD_TYPE_TAG);
+        $efv = new ExtraFieldValue('user');
+
+        $efv->save(['item_id' => self::ITEM, 'field_id' => $f, 'field_value' => 'Sales team']);
+        $efv->save(['item_id' => self::ITEM + 1, 'field_id' => $f, 'field_value' => 'Sales team']);
+
+        $optionId = (string) $this->conn()->fetchOne('SELECT id FROM extra_field_options WHERE field_id = ?', [$f]);
+        $this->assertSame(1, (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM extra_field_options WHERE field_id = ?', [$f]));
+        $this->assertSame($optionId, $this->conn()->fetchOne('SELECT field_value FROM extra_field_values WHERE field_id = ? AND item_id = ?', [$f, self::ITEM]));
+        $this->assertSame($optionId, $this->conn()->fetchOne('SELECT field_value FROM extra_field_values WHERE field_id = ? AND item_id = ?', [$f, self::ITEM + 1]));
+    }
+
     public function testSaveOfAnUnknownFieldWritesNothing(): void
     {
         $before = (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM extra_field_values');
@@ -379,7 +407,7 @@ class ExtraFieldValueCharacterizationTest extends AbstractApiTest
 
         (new ExtraFieldValue('course'))->saveFieldValues(['item_id' => self::ITEM]);
 
-        $this->assertSame('', $this->conn()->fetchOne('SELECT field_value FROM extra_field_values WHERE field_id = ?', [$f]));
+        $this->assertSame($this->rawEmpty(), $this->conn()->fetchOne('SELECT field_value FROM extra_field_values WHERE field_id = ?', [$f]));
     }
 
     public function testSaveFieldValuesHonoursAvoidAndSaveOnlyLists(): void

@@ -6,7 +6,7 @@
     </p>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-      <div class="p-6 rounded-2xl shadow-sm border border-gray-200 bg-white space-y-6">
+      <div class="p-6 rounded-2xl shadow-sm border border-gray-25 bg-white space-y-6">
         <div>
           <h5 class="font-semibold text-base">{{ t('Header logo') }}</h5>
           <p class="text-xs opacity-70 mt-1">
@@ -32,7 +32,7 @@
           </div>
         </section>
 
-        <div class="border-t border-gray-200"></div>
+        <div class="border-t border-gray-25"></div>
 
         <section class="space-y-3">
           <div class="text-[11px] uppercase tracking-wide opacity-70 mb-1">
@@ -82,7 +82,7 @@
           </div>
         </section>
 
-        <div class="border-t border-gray-200"></div>
+        <div class="border-t border-gray-25"></div>
 
         <section class="grid grid-cols-1 gap-3">
           <div>
@@ -102,7 +102,7 @@
         </div>
       </div>
 
-      <div class="p-6 rounded-2xl shadow-sm border border-gray-200 bg-white space-y-6">
+      <div class="p-6 rounded-2xl shadow-sm border border-gray-25 bg-white space-y-6">
         <div>
           <h5 class="font-semibold text-base">{{ t('Email logo') }}</h5>
           <p class="text-xs opacity-70 mt-1">
@@ -128,7 +128,7 @@
           </div>
         </section>
 
-        <div class="border-t border-gray-200"></div>
+        <div class="border-t border-gray-25"></div>
 
         <section class="space-y-3">
           <div class="text-[11px] uppercase tracking-wide opacity-70 mb-1">
@@ -178,7 +178,7 @@
           </div>
         </section>
 
-        <div class="border-t border-gray-200"></div>
+        <div class="border-t border-gray-25"></div>
 
         <section class="grid grid-cols-1 gap-3">
           <div>

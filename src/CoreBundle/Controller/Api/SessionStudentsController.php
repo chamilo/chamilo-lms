@@ -11,9 +11,9 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityManagerInterface;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -40,6 +40,7 @@ final class SessionStudentsController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly SessionSubscriptionWriter $sessionSubscriptions,
     ) {}
 
     #[Route('', name: 'api_session_students', methods: ['GET'])]
@@ -70,9 +71,9 @@ final class SessionStudentsController extends AbstractController
         $toAdd = array_values(array_diff($eligible, $have));
 
         if ([] !== $toAdd) {
-            // empty_users is false: the other students of the session are kept. The students are subscribed to every
+            // The other students of the session are kept. The students are subscribed to every
             // course of the session, like the session screens do.
-            SessionManager::subscribeUsersToSession((int) $session->getId(), $toAdd, null, false, true);
+            $this->sessionSubscriptions->subscribeStudents((int) $session->getId(), $toAdd);
         }
 
         return $this->json([
@@ -98,7 +99,7 @@ final class SessionStudentsController extends AbstractController
         $have = $this->studentIds($session);
         $toRemove = array_values(array_intersect($requested, $have));
         foreach ($toRemove as $userId) {
-            SessionManager::unsubscribe_user_from_session((int) $session->getId(), $userId);
+            $this->sessionSubscriptions->unsubscribeUser((int) $session->getId(), $userId);
         }
 
         return $this->json([

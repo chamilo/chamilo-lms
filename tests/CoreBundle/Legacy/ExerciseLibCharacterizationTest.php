@@ -839,6 +839,34 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $this->assertSame($before, $this->cnt('track_e_exercises', '1 = 1'));
     }
 
+    public function testDeleteExerciseAttemptRefusesAnExerciseLockedByAClosedGradebook(): void
+    {
+        // legacy-tools-02 follow-up: exercise_report.php's delete_multiple guards $exerciseTokenIsValid and
+        // $canManageAttempts but, unlike its single-attempt delete, never re-checked the gradebook lock already
+        // enforced elsewhere on this page. Enforcing it here instead means every caller gets it, not just the
+        // ones that remember to check $locked first.
+        $this->ctx();
+        $quiz = $this->quiz();
+        $victim = $this->exe(['exe_exo_id' => $quiz]);
+        $this->attempt($victim, 1, $this->question('qs_lock_attempt'), 'v');
+        $this->setSetting('gradebook.gradebook_locking_enabled', 'true');
+        $nodeId = (int) $this->conn->fetchOne('SELECT resource_node_id FROM c_quiz WHERE iid = ?', [$quiz]);
+        $this->conn->executeStatement(
+            'INSERT INTO gradebook_link (ref_id, c_id, type, created_at, weight, visible, locked)
+             VALUES (?, 1, ?, NOW(), 1, 1, 1)',
+            [$nodeId, LINK_EXERCISE]
+        );
+        $teacher = Container::getEntityManager()->getRepository(User::class)->find($this->rawUser('gl_del'));
+        $this->setContext($teacher, $this->getCourse(1));
+
+        ExerciseLib::deleteExerciseAttempt($victim);
+        $this->assertSame(1, $this->cnt('track_e_exercises', 'exe_id = ?', [$victim]), 'a locked exercise must not lose its attempts, even for an otherwise-authorized teacher');
+
+        $this->ctx();
+        ExerciseLib::deleteExerciseAttempt($victim);
+        $this->assertSame(0, $this->cnt('track_e_exercises', 'exe_id = ?', [$victim]), 'a platform admin is never blocked by the lock');
+    }
+
     public function testUpdateAttemptDataTrackingRewritesOnlyWhenTheListChanged(): void
     {
         $this->ctx();

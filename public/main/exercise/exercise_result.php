@@ -7,6 +7,7 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\ExerciseEndedEvent;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use ChamiloSession as Session;
 
 /**
@@ -294,7 +295,39 @@ if ('embeddable' === $origin && !$isLtiEmbeddable) {
     );
 }
 
-$saveResults = true;
+// An attempt can only still be scored while it is the one currently in progress ('incomplete'),
+// belongs to the current user, and matches the exercise/course/session currently held in session:
+// revisiting this page for an attempt that is already finished (or that is someone else's, which a
+// teacher may legitimately be viewing) must replay the stored result, never save/rescore it again.
+// When it does qualify, the row is locked and re-checked under that lock for the rest of the
+// request, so a concurrent save of the same attempt (e.g. exercise.ajax.php) cannot race this one.
+$saveResults = false;
+$resultLockConnection = null;
+if (!empty($exercise_stat_info) && ExerciseLib::attemptCanBeSaved(
+    $exercise_stat_info,
+    (int) $objExercise->getId(),
+    (int) api_get_course_int_id(),
+    (int) api_get_session_id(),
+    $currentUserId
+)) {
+    $resultLockConnection = Container::getEntityManager()->getConnection();
+    $resultLockConnection->beginTransaction();
+    $lockedStatInfo = $resultLockConnection->fetchAssociative(
+        'SELECT exe_user_id, c_id, session_id, exe_exo_id, status, data_tracking FROM track_e_exercises WHERE exe_id = ?'.RowLock::forUpdate($resultLockConnection),
+        [$exeId]
+    );
+    $saveResults = false !== $lockedStatInfo && ExerciseLib::attemptCanBeSaved(
+        $lockedStatInfo,
+        (int) $objExercise->getId(),
+        (int) api_get_course_int_id(),
+        (int) api_get_session_id(),
+        $currentUserId
+    );
+    if (!$saveResults) {
+        $resultLockConnection->rollBack();
+        $resultLockConnection = null;
+    }
+}
 $feedbackType = $objExercise->getFeedbackType();
 
 ob_start();
@@ -309,6 +342,11 @@ $stats = ExerciseLib::displayQuestionListByAttempt(
 );
 $pageContent .= ob_get_contents();
 ob_end_clean();
+
+// Commit the lock taken above, now that the save (if any) completed.
+if (null !== $resultLockConnection) {
+    $resultLockConnection->commit();
+}
 
 if (is_array($stats)) {
     if (isset($stats['total_score'])) {
@@ -348,20 +386,25 @@ if (!empty($learnpath_id) && $saveResults) {
     Exercise::saveExerciseInLp($learnpath_item_id, $exeId);
 }
 
-ExerciseLib::sendNotification(
-    api_get_user_id(),
-    $objExercise,
-    $exercise_stat_info,
-    $courseInfo,
-    $attempt_count++,
-    $stats,
-    $statsTeacher
-);
+// These "exam finished" side effects (notification email, event dispatch) must only fire once, on
+// the save that actually finalizes/updates the attempt -- never on a plain revisit of an attempt
+// that is no longer modifiable (already finished, or someone else's being viewed by a teacher).
+if ($saveResults) {
+    ExerciseLib::sendNotification(
+        api_get_user_id(),
+        $objExercise,
+        $exercise_stat_info,
+        $courseInfo,
+        $attempt_count++,
+        $stats,
+        $statsTeacher
+    );
 
-Container::getEventDispatcher()->dispatch(
-    new ExerciseEndedEvent(['exe_id' => $exeId]),
-    Events::EXERCISE_ENDED
-);
+    Container::getEventDispatcher()->dispatch(
+        new ExerciseEndedEvent(['exe_id' => $exeId]),
+        Events::EXERCISE_ENDED
+    );
+}
 
 $courseCodeForLtiScore = $courseInfo['code'] ?? api_get_course_id();
 
@@ -437,8 +480,13 @@ if (!in_array($origin, ['learnpath', 'embeddable', 'mobileapp'])) {
     // Record the results in the learning path, using the SCORM interface (API)
     $pageBottom .= "<script>window.parent.API.void_save_asset('$total_score', '$maxScore', 0, 'completed');</script>";
 
-    $courseId = isset($_REQUEST['cid']) ? (int) $_REQUEST['cid'] : api_get_course_int_id();
-    Exercise::saveExerciseInLp($learnpath_item_id, $exeId, $courseId);
+    if ($saveResults) {
+        // Duplicate of the save above for the learnpath-embedded origin: must obey the same gate,
+        // or an attempt that was just rejected as no longer modifiable would still get its (unchanged)
+        // score re-written into the learning path item view.
+        $courseId = isset($_REQUEST['cid']) ? (int) $_REQUEST['cid'] : api_get_course_int_id();
+        Exercise::saveExerciseInLp($learnpath_item_id, $exeId, $courseId);
+    }
 
     // $pageBottom .= '<script type="text/javascript">'.$href.'</script>';
 

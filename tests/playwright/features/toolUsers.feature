@@ -148,7 +148,7 @@ Feature: Users tool
     # only because the subscribed-users list is tiny (4 users on TEMP), so
     # "amann" is visible whether or not the filter ever applied — not a reason
     # to trust it there either.
-    And I click the "[title='Add']" element
+    And I click the "a[href*='/resources/course-users/'][href*='/subscribe']" element
     And I wait for the page content to settle
     # Wait for a control that exists ONLY on the Subscribe view before touching
     # the search box. This is the actual fix for this scenario.
@@ -193,9 +193,9 @@ Feature: Users tool
     And I wait for the page to be loaded
     And I follow the course tool "Users"
     And I wait for the page to be loaded
-    And I press "Teachers"
+    And I click the "[role='tab']:has-text('Teachers')" element
     And I wait for the page to be loaded
-    And I click the "[title='Add']" element
+    And I click the "a[href*='/resources/course-users/'][href*='/subscribe']" element
     And I wait for the page to be loaded
     And I fill in the following:
       | search | ywarnier |
@@ -233,7 +233,7 @@ Feature: Users tool
     And I wait for the page to be loaded
     And I follow the course tool "Users"
     And I wait for the page to be loaded
-    And I press "Teachers"
+    And I click the "[role='tab']:has-text('Teachers')" element
     # NOT "I wait for the page to be loaded": the tab switch is a router.push,
     # which fires no navigation event at all, and both tabs render the same
     # toolbar, so domcontentloaded resolves against the tab we just left. The
@@ -268,7 +268,7 @@ Feature: Users tool
     And I wait for the page to be loaded
     And I follow the course tool "Users"
     And I wait for the page to be loaded
-    And I click the "[title='Add']" element
+    And I click the "a[href*='/resources/course-users/'][href*='/subscribe']" element
     And I wait for the URL to contain "subscribe"
     # Same Subscribe-view settle rules as Scenario 1's teardown — see the long
     # note there for why domcontentloaded guarantees nothing on this route.

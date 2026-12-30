@@ -7,14 +7,19 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\State\Wiki;
 
 use Security;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
-use const COURSEMANAGERLOWSECURITY;
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
 use const PREG_SPLIT_NO_EMPTY;
+use const STUDENT;
 
 final class WikiPageRenderer
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+    ) {}
+
     public function normalizeReflink(?string $raw): string
     {
         if (null === $raw || '' === trim($raw)) {
@@ -22,7 +27,7 @@ final class WikiPageRenderer
         }
 
         $normalized = $this->normalizeToken($raw);
-        $homeLabel = \function_exists('get_lang') ? (string) get_lang('Home') : 'Home';
+        $homeLabel = $this->translator->trans('Home');
         $aliases = array_filter([
             'index',
             $this->normalizeToken($homeLabel),
@@ -34,7 +39,7 @@ final class WikiPageRenderer
     public function displayTitle(string $reflink, ?string $storedTitle = null): string
     {
         if ('index' === $reflink) {
-            return \function_exists('get_lang') ? (string) get_lang('Home') : 'Home';
+            return $this->translator->trans('Home');
         }
 
         if (null !== $storedTitle && '' !== trim($storedTitle)) {
@@ -47,8 +52,8 @@ final class WikiPageRenderer
     public function sanitizeContent(string $content, bool $strictFiltering): string
     {
         if (class_exists(Security::class)) {
-            if ($strictFiltering && \defined('COURSEMANAGERLOWSECURITY')) {
-                return (string) Security::remove_XSS($content, COURSEMANAGERLOWSECURITY);
+            if ($strictFiltering && \defined('STUDENT')) {
+                return (string) Security::remove_XSS($content, STUDENT);
             }
 
             return (string) Security::remove_XSS($content);
@@ -116,7 +121,7 @@ final class WikiPageRenderer
                 $exists = isset($existing[$reflink]);
                 $class = $exists
                     ? 'wiki-internal-link text-primary hover:underline'
-                    : 'wiki-internal-link text-red-500 hover:underline';
+                    : 'wiki-internal-link text-danger hover:underline';
 
                 return \sprintf(
                     '<a class="%s" data-wiki-exists="%s" data-wiki-reflink="%s" href="%s">%s</a>',

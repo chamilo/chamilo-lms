@@ -15,7 +15,9 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\SurveyHelper;
+use Chamilo\CoreBundle\Service\Message\OutgoingMessage;
 use Chamilo\CoreBundle\Service\Survey\SurveyInvitationDelivery;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroup;
@@ -28,7 +30,6 @@ use Chamilo\CourseBundle\Repository\CGroupRepository;
 use DateTime;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
-use MessageManager;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -53,6 +54,7 @@ final readonly class SurveyInvitationProcessor implements ProcessorInterface
         private SurveyHelper $surveyHelper,
         private TranslatorInterface $translator,
         private SurveyInvitationDelivery $delivery,
+        private readonly MessageHelper $messageHelper,
     ) {}
 
     /**
@@ -513,10 +515,6 @@ final readonly class SurveyInvitationProcessor implements ProcessorInterface
         string $content,
         bool $hideLink,
     ): bool {
-        if (!class_exists(MessageManager::class)) {
-            return false;
-        }
-
         $user = $invitation->getUser();
         if (!$user instanceof User || null === $user->getId()) {
             return false;
@@ -527,9 +525,7 @@ final readonly class SurveyInvitationProcessor implements ProcessorInterface
         $link = $this->buildModernAnswerLink($survey, $invitation->getInvitationCode(), $course, $session);
         $body = $this->buildMailBody($content, $link, $hideLink);
 
-        $messageId = MessageManager::send_message_simple((int) $userId, $subject, $body);
-
-        return false !== $messageId && (int) $messageId > 0;
+        return 0 !== $this->messageHelper->send(new OutgoingMessage($userId, $subject, $body));
     }
 
     private function buildMailBody(string $content, string $link, bool $hideLink): string

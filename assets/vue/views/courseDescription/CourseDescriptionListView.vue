@@ -14,50 +14,45 @@
       </template>
     </SectionHeader>
 
-    <div
+    <BaseMessage
       v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-      role="status"
-      aria-live="polite"
+      type="success"
     >
       {{ successMessage }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="actionErrorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-      aria-live="assertive"
+      type="danger"
     >
       {{ actionErrorMessage }}
-    </div>
+    </BaseMessage>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-25 bg-white p-6 text-center text-body-2 text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
+      type="danger"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <div
       v-else-if="descriptions.length === 0"
-      class="rounded-xl border border-gray-20 bg-white px-6 py-10 text-center shadow-sm"
+      class="rounded-xl border border-gray-25 bg-white px-6 py-10 text-center shadow-sm"
     >
       <BaseIcon
-        class="mb-3 text-gray-500"
+        class="mb-3 text-gray-90"
         icon="information"
         size="big"
       />
-      <p class="text-sm italic text-gray-500">
+      <p class="text-body-2 italic text-gray-90">
         {{ t("No descriptions available yet.") }}
       </p>
     </div>
@@ -82,7 +77,6 @@
             ></div>
             <BaseIcon
               v-if="description.sessionId"
-              :tooltip="t('Session')"
               icon="sessions"
               size="small"
             />
@@ -116,7 +110,6 @@
               size="small"
               type="secondary-text"
               :route="getEditRoute(description)"
-              :tooltip="t('Edit')"
             />
             <BaseButton
               v-if="canManage && description.canDelete"
@@ -127,7 +120,6 @@
               only-icon
               size="small"
               type="danger-text"
-              :tooltip="t('Delete')"
               @click="confirmDelete(description)"
             />
           </div>
@@ -141,7 +133,7 @@
         ></div>
         <p
           v-else
-          class="text-sm italic text-gray-500"
+          class="text-body-2 italic text-gray-90"
         >
           {{ t("No content") }}
         </p>
@@ -168,6 +160,7 @@ import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import RoomFloorPlanViewer from "../../components/room/RoomFloorPlanViewer.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 
 const { t } = useI18n()
 const route = useRoute()

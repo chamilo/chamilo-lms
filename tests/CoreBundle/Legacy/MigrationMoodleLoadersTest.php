@@ -421,7 +421,7 @@ final class MigrationMoodleLoadersTest extends AbstractApiTest
         $this->assertSame($lp->getIid(), (int) $row['orig_lp_id']);
         $this->assertSame($item->getIid(), (int) $row['orig_lp_item_id']);
         $this->assertSame($itemView->getIid(), (int) $row['orig_lp_item_view_id']);
-        $this->assertSame('', $row['status']);
+        $this->assertSame($this->rawEmpty(), $row['status']);
         $this->assertSame(7.5, (float) $row['score']);
         $this->assertSame(10.0, (float) $row['max_score']);
         $this->assertSame('2021-03-04 10:00:00', $row['start_date']);

@@ -105,12 +105,12 @@ class LanguageRepository extends ServiceEntityRepository
 
     public function getPlatformDefaultIso(): ?string
     {
-        $iso = trim($this->settingsManager->getSetting('language.platform_language', true));
+        $iso = trim((string) $this->settingsManager->getSetting('language.platform_language', true));
         if ('' !== $iso) {
             return $iso;
         }
 
-        $englishName = trim($this->settingsManager->getSetting('language.platformLanguage'));
+        $englishName = trim((string) $this->settingsManager->getSetting('language.platformLanguage'));
         if ('' === $englishName) {
             return null;
         }
@@ -190,6 +190,14 @@ class LanguageRepository extends ServiceEntityRepository
         } catch (NonUniqueResultException|NoResultException) {
             return null;
         }
+    }
+
+    /**
+     * A language, available or not, by its isocode or else by its name in English.
+     */
+    public function findByIsoCodeOrEnglishName(string $value): ?Language
+    {
+        return '' === $value ? null : $this->findByIsoCode($value) ?? $this->findOneBy(['englishName' => $value]);
     }
 
     public function findFirstAvailableByIsoPrefix(string $prefix): ?Language

@@ -1,55 +1,36 @@
 <template>
   <section class="space-y-6">
-    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-90">{{ t("Survey template questions") }}</h1>
-        <p
-          v-if="templateTitle"
-          class="mt-1 text-sm text-gray-600"
-        >
-          {{ displayText(templateTitle, t("Untitled")) }}
-        </p>
-      </div>
+    <SectionHeader :title="t('Survey template questions')">
+      <BaseButton
+        :label="t('Back to survey templates')"
+        :route="{ name: 'SurveyTemplateList' }"
+        icon="back"
+        only-icon
+        type="tertiary-alternative"
+      />
+      <BaseButton
+        :label="t('Configure')"
+        :route="{ name: 'SurveyTemplateEdit', params: { id: templateId } }"
+        icon="settings"
+        only-icon
+        type="secondary"
+      />
+    </SectionHeader>
 
-      <div class="flex flex-wrap items-center justify-end gap-2">
-        <BaseButton
-          :label="t('Back to survey templates')"
-          :route="{ name: 'SurveyTemplateList' }"
-          icon="back"
-          only-icon
-          type="tertiary-alternative"
-        />
-        <BaseButton
-          :label="t('Configure')"
-          :route="{ name: 'SurveyTemplateEdit', params: { id: templateId } }"
-          icon="settings"
-          only-icon
-          type="secondary"
-        />
-      </div>
-    </div>
-
-    <div class="border-b border-gray-20" />
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+    <p
+      v-if="templateTitle"
+      class="text-sm text-gray-90"
     >
-      {{ errorMessage }}
-    </div>
+      {{ displayText(templateTitle, t("Untitled")) }}
+    </p>
 
-    <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-    >
-      {{ successMessage }}
-    </div>
-
-    <div class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
-      <div class="mb-4 flex flex-col gap-1">
-        <h2 class="text-lg font-semibold text-gray-90">{{ t("Questions") }}</h2>
-        <p class="text-sm text-gray-600">{{ t("Choose the type of question you want to add.") }}</p>
-      </div>
+    <section>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Questions')"
+        size="3"
+      />
+      <p class="mb-4 text-sm text-gray-90">{{ t("Choose the type of question you want to add.") }}</p>
 
       <div class="flex flex-wrap gap-4">
         <button
@@ -65,37 +46,33 @@
             size="big"
             zoom-trigger="group"
           />
-          <span class="text-xs font-semibold leading-tight text-gray-700 group-hover:text-primary">
+          <span class="text-xs font-semibold leading-tight text-gray-90 group-hover:text-primary">
             {{ questionType.label }}
           </span>
         </button>
       </div>
-    </div>
+    </section>
 
     <form
       v-if="isFormVisible"
       ref="formSection"
-      class="scroll-mt-6 space-y-6 rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
+      class="scroll-mt-6 space-y-6"
       novalidate
       @submit.prevent="submitQuestion"
     >
-      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div class="flex items-center gap-3">
-          <BaseIcon
-            icon="edit"
-            size="small"
-          />
-          <h2 class="text-lg font-semibold text-gray-90">
-            {{ isEditing ? t("Edit question") : t("Add a question") }}
-          </h2>
-        </div>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="isEditing ? t('Edit question') : t('Add a question')"
+        icon="edit"
+        size="3"
+      >
         <BaseButton
           :label="t('Cancel')"
           icon="close"
           type="tertiary-alternative"
           @click="cancelForm"
         />
-      </div>
+      </SectionHeader>
 
       <div class="grid gap-6 md:grid-cols-2">
         <BaseSelect
@@ -117,20 +94,28 @@
         />
       </div>
 
-      <div
+      <BaseMessage
         v-if="typeHelpText"
-        class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700"
+        type="info"
       >
         {{ typeHelpText }}
-      </div>
+      </BaseMessage>
 
-      <BaseTinyEditor
-        editor-id="survey_question_text"
-        v-model="form.question"
-        :editor-config="smallEditorConfig"
-        :full-page="false"
-        :title="t('Question')"
-      />
+      <div>
+        <BaseTinyEditor
+          editor-id="survey_question_text"
+          v-model="form.question"
+          :editor-config="smallEditorConfig"
+          :full-page="false"
+          :title="t('Question')"
+        />
+        <p
+          v-if="questionValidation.question.$error"
+          class="mt-1 text-error"
+        >
+          {{ questionValidation.question.$errors[0].$message }}
+        </p>
+      </div>
 
       <div
         v-if="allowsParent"
@@ -148,7 +133,9 @@
           v-if="Number(form.parentQuestionId || 0) > 0"
           id="survey_question_parent_option"
           v-model="form.parentOptionId"
+          :is-invalid="questionValidation.parentOptionId.$error"
           :label="t('Option')"
+          :message-text="questionValidation.parentOptionId.$errors[0]?.$message"
           :options="availableParentOptions"
           name="parent_option_id"
         />
@@ -167,6 +154,8 @@
           v-if="requiresMaxValue"
           id="survey_question_max_value"
           v-model="form.maxValue"
+          :error-text="questionValidation.maxValue.$errors[0]?.$message"
+          :is-invalid="questionValidation.maxValue.$error"
           :label="t('Maximum score')"
           :max="100"
           :min="1"
@@ -174,16 +163,13 @@
         />
       </div>
 
-      <div
-        v-if="needsOptions"
-        class="rounded-xl border border-gray-20 bg-gray-10 p-4"
-      >
+      <div v-if="needsOptions">
         <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
             <h3 class="font-semibold text-gray-90">{{ t("Answer options") }}</h3>
             <p
               v-if="form.type === 'multiplechoiceother'"
-              class="mt-1 text-xs text-gray-600"
+              class="mt-1 text-xs text-gray-90"
             >
               {{ t("The free text option is added automatically.") }}
             </p>
@@ -197,6 +183,13 @@
             @click="addOption"
           />
         </div>
+
+        <p
+          v-if="questionValidation.options.$error"
+          class="mb-4 text-error"
+        >
+          {{ questionValidation.options.$errors[0].$message }}
+        </p>
 
         <div class="space-y-3">
           <div
@@ -294,26 +287,25 @@
                 </p>
                 <p
                   v-if="displayText(data.comment)"
-                  class="mt-1 text-xs text-gray-500"
+                  class="mt-1 text-xs text-gray-90"
                 >
                   {{ displayText(data.comment) }}
                 </p>
                 <div class="mt-2 flex flex-wrap gap-2 text-xs">
-                  <span class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700">
-                    {{ t(data.typeLabel || data.type) }}
-                  </span>
-                  <span
+                  <BaseTag
+                    :label="t(data.typeLabel || data.type)"
+                    type="neutral"
+                  />
+                  <BaseTag
                     v-if="data.isRequired"
-                    class="rounded-full bg-red-100 px-2 py-0.5 text-red-700"
-                  >
-                    {{ t("Mandatory") }}
-                  </span>
-                  <span
+                    :label="t('Mandatory')"
+                    type="danger"
+                  />
+                  <BaseTag
                     v-if="!data.isSupported"
-                    class="rounded-full bg-blue-100 px-2 py-0.5 text-blue-700"
-                  >
-                    {{ t("Unsupported question type") }}
-                  </span>
+                    :label="t('Unsupported question type')"
+                    type="info"
+                  />
                 </div>
               </div>
             </div>
@@ -337,7 +329,7 @@
         sortable
       >
         <template #body="{ data }">
-          <span class="font-semibold text-gray-800">{{ data.optionCount || 0 }}</span>
+          <span class="font-semibold text-gray-90">{{ data.optionCount || 0 }}</span>
         </template>
       </Column>
 
@@ -347,7 +339,7 @@
         sortable
       >
         <template #body="{ data }">
-          <span class="font-mono text-xs text-gray-700">{{ data.sort }}</span>
+          <span class="font-mono text-xs text-gray-90">{{ data.sort }}</span>
         </template>
       </Column>
 
@@ -412,6 +404,8 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
@@ -419,13 +413,18 @@ import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyTemplateService from "../../services/surveyTemplateService"
+import useVuelidate from "@vuelidate/core"
+import { helpers } from "@vuelidate/validators"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const { displayTranslatedHtml } = useTranslatedHtml()
 const { requireConfirmation } = useConfirmation()
@@ -437,8 +436,6 @@ const isLoading = ref(false)
 const isSaving = ref(false)
 const isFormVisible = ref(false)
 const isEditing = ref(false)
-const errorMessage = ref("")
-const successMessage = ref("")
 const form = ref(createEmptyForm())
 const formSection = ref(null)
 
@@ -460,6 +457,36 @@ const allowsParent = computed(() => form.value.type !== "pagebreak")
 const showsMandatoryField = computed(() => ["yesno", "multiplechoice"].includes(form.value.type))
 const usesPlainOptionInput = computed(() => form.value.type === "dropdown")
 const editableOptions = computed(() => form.value.options.filter((option) => !option.isOther))
+
+const questionRules = computed(() => ({
+  question: {
+    notBlank: helpers.withMessage(t("The question text is required."), (value) => "" !== stripHtml(value).trim()),
+  },
+  maxValue: {
+    positive: helpers.withMessage(
+      t("The maximum score is required."),
+      (value) => "score" !== form.value.type || Number(value || 0) > 0,
+    ),
+  },
+  parentOptionId: {
+    selected: helpers.withMessage(
+      t("Please select a parent option."),
+      (value) => Number(form.value.parentQuestionId || 0) <= 0 || Number(value || 0) > 0,
+    ),
+  },
+  options: {
+    filled: helpers.withMessage(t("Please fill all answer options."), () => {
+      if (!needsOptions.value) {
+        return true
+      }
+
+      const filledOptions = editableOptions.value.filter((option) => stripHtml(option.text).trim())
+
+      return filledOptions.length >= ("score" === form.value.type ? 1 : 2)
+    }),
+  },
+}))
+const questionValidation = useVuelidate(questionRules, form)
 const canAddOptions = computed(() => !["yesno", "percentage", "selectivedisplay"].includes(form.value.type))
 const canRemoveOptions = computed(
   () => !["yesno", "percentage", "selectivedisplay"].includes(form.value.type) && editableOptions.value.length > 2,
@@ -547,20 +574,19 @@ async function loadTemplate() {
     templateTitle.value = data.title || ""
   } catch (error) {
     console.error("Error loading survey template", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not load survey template")
+    showErrorNotification(error?.response?.data?.detail || t("Could not load survey template"))
   }
 }
 
 async function loadQuestions() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const data = await surveyTemplateService.getQuestions(templateId.value)
     normalizeResponse(data)
   } catch (error) {
     console.error("Error loading survey template questions", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not load survey template questions")
+    showErrorNotification(error?.response?.data?.detail || t("Could not load survey template questions"))
   } finally {
     isLoading.value = false
   }
@@ -571,8 +597,6 @@ function startCreate(type = "open") {
   form.value = createEmptyForm()
   form.value.type = type
   applyTypeDefaults(form.value.type)
-  successMessage.value = ""
-  errorMessage.value = ""
   showForm()
 }
 
@@ -591,12 +615,11 @@ function startEdit(question) {
     sort: Number(question.sort || Number.MAX_SAFE_INTEGER),
     options: normalizeOptionsForForm(question.options || []),
   }
-  successMessage.value = ""
-  errorMessage.value = ""
   showForm()
 }
 
 function showForm() {
+  questionValidation.value.$reset()
   isFormVisible.value = true
   void focusFormStart()
 }
@@ -705,31 +728,6 @@ function displayText(value, fallback = "") {
   return plainValue || fallback
 }
 
-function validateForm() {
-  if (!stripHtml(form.value.question).trim()) {
-    errorMessage.value = t("The question text is required.")
-    return false
-  }
-  if (form.value.type === "score" && Number(form.value.maxValue || 0) <= 0) {
-    errorMessage.value = t("The maximum score is required.")
-    return false
-  }
-  if (Number(form.value.parentQuestionId || 0) > 0 && Number(form.value.parentOptionId || 0) <= 0) {
-    errorMessage.value = t("Please select a parent option.")
-    return false
-  }
-  if (needsOptions.value) {
-    const filledOptions = editableOptions.value.filter((option) => stripHtml(option.text).trim())
-    const minimumOptions = form.value.type === "score" ? 1 : 2
-    if (filledOptions.length < minimumOptions) {
-      errorMessage.value = t("Please fill all answer options.")
-      return false
-    }
-  }
-
-  return true
-}
-
 function buildPayload() {
   const payload = {
     question: form.value.question,
@@ -754,10 +752,7 @@ function buildPayload() {
 }
 
 async function submitQuestion() {
-  errorMessage.value = ""
-  successMessage.value = ""
-
-  if (!validateForm()) {
+  if (!(await questionValidation.value.$validate())) {
     return
   }
 
@@ -771,10 +766,10 @@ async function submitQuestion() {
     )
     normalizeResponse(data)
     cancelForm()
-    successMessage.value = wasEditing ? t("QuestionUpdated") : t("The question has been added.")
+    showSuccessNotification(wasEditing ? t("QuestionUpdated") : t("The question has been added."))
   } catch (error) {
     console.error("Error saving survey template question", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not save survey template question")
+    showErrorNotification(error?.response?.data?.detail || t("Could not save survey template question"))
   } finally {
     isSaving.value = false
   }
@@ -795,10 +790,10 @@ async function deleteQuestion(question) {
     } else {
       await loadQuestions()
     }
-    successMessage.value = t("Deleted")
+    showSuccessNotification(t("Deleted"))
   } catch (error) {
     console.error("Error deleting survey template question", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not delete survey template question")
+    showErrorNotification(error?.response?.data?.detail || t("Could not delete survey template question"))
   }
 }
 
@@ -806,10 +801,10 @@ async function moveQuestion(question, direction) {
   try {
     const data = await surveyTemplateService.moveQuestion(templateId.value, question.id, direction)
     normalizeResponse(data)
-    successMessage.value = t("The question has been moved")
+    showSuccessNotification(t("The question has been moved"))
   } catch (error) {
     console.error("Error moving survey template question", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not move survey template question")
+    showErrorNotification(error?.response?.data?.detail || t("Could not move survey template question"))
   }
 }
 
@@ -817,10 +812,10 @@ async function copyQuestion(question) {
   try {
     const data = await surveyTemplateService.copyQuestion(templateId.value, question.id)
     normalizeResponse(data)
-    successMessage.value = t("The question has been added.")
+    showSuccessNotification(t("The question has been added."))
   } catch (error) {
     console.error("Error copying survey template question", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not copy survey template question")
+    showErrorNotification(error?.response?.data?.detail || t("Could not copy survey template question"))
   }
 }
 

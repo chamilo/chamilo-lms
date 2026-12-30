@@ -116,6 +116,42 @@ class CGroupRepositoryTest extends AbstractApiTest
         // $this->assertSame(1, $categoryRepo->count([]));
     }
 
+    public function testTheGroupsOfACourseAreFoundWithAndWithoutCategory(): void
+    {
+        $em = $this->getEntityManager();
+        $repo = self::getContainer()->get(CGroupRepository::class);
+        $course = $this->createCourse('Groups by category');
+        $teacher = $this->createUser('teacher');
+        $category = (new CGroupCategory())
+            ->setTitle('Teams')
+            ->setParent($course)
+            ->setCreator($teacher)
+            ->setMaxStudent(100)
+        ;
+        $em->persist($category);
+        foreach (['In a category' => $category, 'Without category' => null] as $title => $groupCategory) {
+            $group = (new CGroup())
+                ->setTitle($title)
+                ->setParent($course)
+                ->setCreator($teacher)
+                ->setMaxStudent(100)
+                ->addCourseLink($course)
+            ;
+            if (null !== $groupCategory) {
+                $group->setCategory($groupCategory);
+            }
+            $em->persist($group);
+        }
+        $em->flush();
+        $titles = static fn (?int $categoryId): array => array_map(
+            static fn (CGroup $group): string => (string) $group->getTitle(),
+            $repo->findAllByCourse($course, null, null, null, $categoryId)->getQuery()->getResult()
+        );
+
+        $this->assertEqualsCanonicalizing(['In a category', 'Without category'], $titles(null));
+        $this->assertSame(['In a category'], $titles((int) $category->getIid()));
+    }
+
     public function testCreateAddUsers(): void
     {
         $em = $this->getEntityManager();

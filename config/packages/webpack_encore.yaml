@@ -2,3 +2,8 @@ webpack_encore:
     # The path where Encore is building the assets.
     # This should match Encore.setOutputPath() in webpack.config.js.
     output_path: '%kernel.project_dir%/public/build'
+
+    # Send a "Link: rel=preload" header for every script and stylesheet rendered
+    # through encore_entry_*_tags(), so the browser starts fetching them early.
+    # Requires symfony/web-link.
+    preload: true

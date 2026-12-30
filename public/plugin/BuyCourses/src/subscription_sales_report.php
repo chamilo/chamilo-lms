@@ -165,7 +165,7 @@ function styleBuyCoursesFormHtml(string $html): string
                     'h-4',
                     'w-4',
                     'rounded',
-                    'border-gray-25',
+                    'border-gray-50',
                     'text-primary',
                     'focus:ring-primary',
                 ]);
@@ -191,7 +191,7 @@ function styleBuyCoursesFormHtml(string $html): string
                     'hover:opacity-90',
                     'focus:outline-none',
                     'focus:ring-2',
-                    'focus:ring-primary/30',
+                    'focus:ring-primary-border',
                     'focus:ring-offset-2',
                 ]);
 
@@ -260,7 +260,7 @@ function styleBuyCoursesFormHtml(string $html): string
                 'hover:opacity-90',
                 'focus:outline-none',
                 'focus:ring-2',
-                'focus:ring-primary/30',
+                'focus:ring-primary-border',
                 'focus:ring-offset-2',
             ]);
         }
@@ -281,7 +281,7 @@ function styleBuyCoursesFormHtml(string $html): string
                 'mt-2',
                 'block',
                 'text-sm',
-                'text-gray-50',
+                'text-gray-90',
             ]);
         }
     }
@@ -318,8 +318,10 @@ if ($orderId = $httpRequest->query->getInt('order')) {
 
     switch ((string) $httpRequest->query->get('action')) {
         case 'confirm':
-            $plugin->completeSubscriptionSale($sale['id']);
-            $plugin->storeSubscriptionPayouts($sale['id']);
+            $plugin->completeSubscriptionSale($sale['id'], $newlyCompleted);
+            if ($newlyCompleted) {
+                $plugin->storeSubscriptionPayouts($sale['id']);
+            }
 
             Display::addFlash(
                 $plugin->getSubscriptionSuccessMessage($sale)

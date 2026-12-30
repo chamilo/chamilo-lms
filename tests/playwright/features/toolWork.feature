@@ -72,10 +72,10 @@
 # submitting the "Correct and grade" panel with a non-empty comment (with
 # or without a file attachment) ALWAYS fails with a 500 Internal Server
 # Error. Root cause confirmed by reading both sides: the frontend
-# (assets/vue/services/cstudentpublication.js's uploadComment(), ~line 80-90)
+# (assets/vue/services/assignmentService.js's uploadComment(), ~line 80-90)
 # sends `filetype`/`parentResourceNodeId`/`submissionId` as query-string
 # params only, but the backend
-# (src/CoreBundle/Controller/Api/CreateStudentPublicationCommentAction.php
+# (src/CoreBundle/Controller/Api/CreateAssignmentCommentAction.php
 # -> BaseResourceFileAction::handleCreateCommentRequest(), ~line 295-309)
 # reads those same three fields exclusively via `$request->request->get()`
 # (POST body only) — they're never seen, so `handleCreateCommentRequest()`
@@ -92,7 +92,7 @@
 # reproducible 3 times, not a one-off flake: when a STUDENT (not
 # admin/teacher) opens their own graded submission's Detail page, the
 # page's own submissions-list fetch (`GET /assignments/{id}/submissions`,
-# StudentPublicationController::getAssignmentSubmissions()) reproducibly
+# AssignmentController::getAssignmentSubmissions()) reproducibly
 # returns 404 ("Assignment not found."), shown as a visible red toast, and
 # the page's own submissions table is left permanently empty (0 rows) —
 # meaning a student can never see their own score anywhere in this tool.

@@ -6,8 +6,10 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle;
 
+use Chamilo\CoreBundle\Controller\Admin\BranchController;
 use Chamilo\CoreBundle\Controller\Admin\RoomController;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Service\Admin\SkillCsvImportService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -27,11 +29,15 @@ final class PostgreSqlPortabilityPinsTest extends TestCase
         self::assertStringNotContainsString("'WITH', '1 = 1'", $source, 'A cross join returned the subscriptions to the courses of other URLs.');
     }
 
-    public function testRoomCountsGroupByTheSelectedBranch(): void
+    public function testRoomAndBranchCountsAreSubqueriesNotAGroupByOnALongText(): void
     {
-        $source = $this->source(RoomController::class);
+        // The description is a long text: Oracle and SQL Server cannot group by it, so the counts are subqueries.
+        foreach ([RoomController::class, BranchController::class] as $class) {
+            $source = $this->source($class);
 
-        self::assertStringContainsString("->groupBy('r.id')\n            ->addGroupBy('b.id')", $source);
+            self::assertStringContainsString('(SELECT COUNT(', $source, $class);
+            self::assertDoesNotMatchRegularExpression('~->(?:groupBy|addGroupBy)\(~', $source, $class.' must not group by the selected columns.');
+        }
     }
 
     public function testWhoIsOnlineSelectsItsSortColumnWhenDistinct(): void
@@ -40,6 +46,19 @@ final class PostgreSqlPortabilityPinsTest extends TestCase
 
         self::assertStringContainsString("\$qb->getDQLPart('distinct')", $source);
         self::assertStringContainsString("\$columns[\$column].' AS HIDDEN sort_value'", $source);
+    }
+
+    /**
+     * CSV identifiers are never inserted as database IDs, including on PostgreSQL.
+     */
+    public function testSkillsImportLeavesTheIdToTheDatabase(): void
+    {
+        $source = $this->source(SkillCsvImportService::class);
+        self::assertStringContainsString('(new Skill())', $source);
+        self::assertStringContainsString('$created[$row[\'id\']] = $skill;', $source);
+        self::assertStringContainsString('$this->em->persist($skill);', $source);
+        self::assertStringNotContainsString('->setId(', $source);
+        self::assertStringContainsString('$created[$row[\'parentId\']]', $source);
     }
 
     private function source(string $class): string

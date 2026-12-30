@@ -45,7 +45,7 @@ class DisplayGradebook
                     .'</a>';
                 if ('view_result' === $page) {
                     if (!empty($evalobj->getCourseId()) && !$evalobj->has_results()) {
-                        $links[] = '<a href="gradebook_add_result.php?'.api_get_cidreq().'&selectcat='.$selectcat.'&selecteval='.$evalobj->get_id().'">'.
+                        $links[] = '<a href="/gradebook/redirect?view=evaluation-results&'.api_get_cidreq().'&selectcat='.$selectcat.'&selecteval='.$evalobj->get_id().'">'.
                             Display::getMdiIcon(ActionIcon::GRADE, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Grade learners')).
                             '</a>';
                     }
@@ -62,7 +62,7 @@ class DisplayGradebook
                             '</a>';
 
                         if (api_is_platform_admin() || false == $evalobj->is_locked()) {
-                            $links[] = '<a href="gradebook_edit_result.php?'.api_get_cidreq().'&selecteval='.$evalobj->get_id().'">'.
+                            $links[] = '<a href="/gradebook/redirect?view=evaluation-results&'.api_get_cidreq().'&selecteval='.$evalobj->get_id().'">'.
                                 Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Grade learners')).
                                 '</a>';
 
@@ -77,7 +77,7 @@ class DisplayGradebook
                         '</a>';
                 }
             } else {
-                $links[] = '<a href="gradebook_view_result.php?'.api_get_cidreq().'&selecteval='.Security::remove_XSS($_GET['selecteval']).'">'.
+                $links[] = '<a href="gradebook_view_result.php?'.api_get_cidreq().'&selecteval='.(int) $_GET['selecteval'].'">'.
                     Display::getMdiIcon(ActionIcon::BACK, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Assessment home')).
                     '</a>';
             }
@@ -86,7 +86,7 @@ class DisplayGradebook
         // Add "Graphical view" link (teacher only)
         if ('statistics' != $page) {
             if (api_is_allowed_to_edit(null, true)) {
-                $links[] = '<a href="gradebook_statistics.php?'.api_get_cidreq().'&selecteval='.Security::remove_XSS($_GET['selecteval']).'">'.
+                $links[] = '<a href="gradebook_statistics.php?'.api_get_cidreq().'&selecteval='.(int) $_GET['selecteval'].'">'.
                     Display::getMdiIcon('chart-box', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Graphical view')).
                     '</a>';
             }
@@ -109,7 +109,7 @@ class DisplayGradebook
                     $studentScoreHtml = Display::tag(
                         'div',
                         get_lang('Score').': '.$scoredisplay->display_score($student_score, SCORE_DIV_PERCENT),
-                        ['class' => 'mt-3 text-sm text-gray-700']
+                        ['class' => 'mt-3 text-sm text-gray-90']
                     );
 
                     $allowMultipleAttempts = ('true' === api_get_setting('gradebook.gradebook_multiple_evaluation_attempts'));
@@ -142,7 +142,7 @@ class DisplayGradebook
         $wrapEnd = '</div>';
 
         // Toolbar
-        $buttonClasses = 'inline-flex items-center justify-center w-10 h-10 rounded-xl border border-gray-25 bg-white text-gray-700 hover:bg-gray-10 shadow-sm';
+        $buttonClasses = 'inline-flex items-center justify-center w-10 h-10 rounded-xl border border-gray-25 bg-white text-gray-90 hover:bg-gray-10 shadow-sm';
         $linksStyled = [];
         foreach ($links as $linkHtml) {
             $linksStyled[] = $injectAnchorClasses($linkHtml, $buttonClasses);
@@ -156,25 +156,25 @@ class DisplayGradebook
         echo '  <div class="p-6">';
         echo '    <div class="flex items-start justify-between gap-4">';
         echo '      <div class="min-w-0">';
-        echo '        <h1 class="text-2xl font-semibold text-gray-900">'.Security::remove_XSS($evalobj->get_name()).'</h1>';
-        echo '        <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-sm text-gray-700">';
+        echo '        <h1 class="text-2xl font-semibold text-gray-90">'.Security::remove_XSS($evalobj->get_name()).'</h1>';
+        echo '        <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-sm text-gray-90">';
 
         if (!empty($descriptionValue)) {
-            echo '          <div><span class="font-medium text-gray-900">'.get_lang('Description').':</span> '.Security::remove_XSS($descriptionValue).'</div>';
+            echo '          <div><span class="font-medium text-gray-90">'.get_lang('Description').':</span> '.Security::remove_XSS($descriptionValue).'</div>';
         }
-        echo '          <div><span class="font-medium text-gray-900">'.get_lang('Course').':</span> '.Security::remove_XSS($courseTitle).'</div>';
+        echo '          <div><span class="font-medium text-gray-90">'.get_lang('Course').':</span> '.Security::remove_XSS($courseTitle).'</div>';
 
         if (empty($model)) {
-            echo '          <div><span class="font-medium text-gray-900">'.get_lang('Maximum score').':</span> '.Security::remove_XSS((string) $evalobj->get_max()).'</div>';
+            echo '          <div><span class="font-medium text-gray-90">'.get_lang('Maximum score').':</span> '.Security::remove_XSS((string) $evalobj->get_max()).'</div>';
             if (null !== $averageDisplay) {
-                echo '      <div><span class="font-medium text-gray-900">'.get_lang('Average').':</span> '.$averageDisplay.'</div>';
+                echo '      <div><span class="font-medium text-gray-90">'.get_lang('Average').':</span> '.$averageDisplay.'</div>';
             }
         }
 
         echo '        </div>';
 
         if (!$evalobj->has_results()) {
-            echo '      <div class="mt-3 text-sm text-gray-500 italic">'.get_lang('No results in evaluation for now').'</div>';
+            echo '      <div class="mt-3 text-sm text-gray-90 italic">'.get_lang('No results in evaluation for now').'</div>';
         }
 
         if (!api_is_allowed_to_edit()) {
@@ -563,21 +563,21 @@ JAVASCRIPT;
                     $my_api_cidreq = 'cid='.$my_category['c_id'];
                 }
                 if ($show_add_link && empty($messageResource)) {
-                    $actionsLeft .= '<a href="gradebook_add_eval.php?'.$my_api_cidreq.'&selectcat='.$catobj->get_id().'" >'.
+                    $actionsLeft .= '<a href="/gradebook/redirect?view=overview&'.$my_api_cidreq.'&selectcat='.$catobj->get_id().'" >'.
                         Display::getMdiIcon('table-plus', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Add classroom activity')).'</a>';
                     $cats = Category::load($selectcat);
 
                     if (isset($cats[0]) && !empty($cats[0]->getCourseId()) && empty($messageResource)) {
-                        $actionsLeft .= '<a href="gradebook_add_link.php?'.$my_api_cidreq.'&selectcat='.$catobj->get_id().'">'.
+                        $actionsLeft .= '<a href="/gradebook/redirect?view=overview&'.$my_api_cidreq.'&selectcat='.$catobj->get_id().'">'.
                             Display::getMdiIcon('link-plus', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Add online activity')).'</a>';
                     } else {
-                        $actionsLeft .= '<a href="gradebook_add_link_select_course.php?'.$my_api_cidreq.'&selectcat='.$catobj->get_id().'">'.
+                        $actionsLeft .= '<a href="/gradebook/redirect?view=overview&'.$my_api_cidreq.'&selectcat='.$catobj->get_id().'">'.
                             Display::getMdiIcon('link-plus', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Add online activity')).'</a>';
                     }
                 }
             }
             if ((empty($grade_model_id) || -1 == $grade_model_id) && $accessToEdit) {
-                $actionsLeft .= '<a href="gradebook_add_cat.php?'.api_get_cidreq().'&selectcat='.$catobj->get_id().'">'.
+                $actionsLeft .= '<a href="/gradebook/redirect?view=overview&'.api_get_cidreq().'&selectcat='.$catobj->get_id().'">'.
                     Display::getMdiIcon(ActionIcon::CREATE_FOLDER, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Add assessment')).'</a></td>';
             }
 
@@ -609,7 +609,7 @@ JAVASCRIPT;
 
                     // Right icons
                     if ($accessToEdit) {
-                        $actionsRight = '<a href="gradebook_edit_cat.php?editcat='.$catobj->get_id(
+                        $actionsRight = '<a href="/gradebook/redirect?view=overview&editcat='.$catobj->get_id(
                             ).'&cid='.$catobj->getCourseId().'&sid='.$catobj->get_session_id().'">'.
                             Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Edit')).'</a>';
 
@@ -636,7 +636,7 @@ JAVASCRIPT;
                         }
 
                         if (empty($categories)) {
-                            $actionsRight .= '<a href="gradebook_edit_all.php?id_session='.api_get_session_id(
+                            $actionsRight .= '<a href="/gradebook/redirect?view=weights&id_session='.api_get_session_id(
                                 ).'&'.$my_api_cidreq.'&selectcat='.$catobj->get_id().'">'.
                                 Display::getMdiIcon('percent-box', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Weight in Report')).'</a>';
                         }
@@ -644,7 +644,7 @@ JAVASCRIPT;
                         if ('true' == api_get_setting('teachers_can_change_score_settings') &&
                             'true' == $score_display_custom
                         ) {
-                            $actionsRight .= '<a href="gradebook_scoring_system.php?'.$my_api_cidreq.'&selectcat='.$catobj->get_id().'">'.
+                            $actionsRight .= '<a href="/gradebook/redirect?view=scoring&'.$my_api_cidreq.'&selectcat='.$catobj->get_id().'">'.
                                 Display::getMdiIcon('podium', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Skills ranking')).'</a>';
                         }
                     }
@@ -694,7 +694,7 @@ JAVASCRIPT;
             }
 
             $min_certification = get_lang('Minimum certification score').' : '.$min_certification;
-            $edit_icon = '<a href="gradebook_edit_cat.php?editcat='.$catobj->get_id().'&cid='.$catobj->getCourseId().'&sid='.$catobj->get_session_id().'">'.
+            $edit_icon = '<a href="/gradebook/redirect?view=overview&editcat='.$catobj->get_id().'&cid='.$catobj->getCourseId().'&sid='.$catobj->get_session_id().'">'.
                 Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Edit')).'</a>';
 
             $msg = $weight.' - '.$min_certification.$edit_icon;
@@ -747,7 +747,7 @@ JAVASCRIPT;
 
         if ($is_course_admin) {
             $header .= '<a href="gradebook_flatview.php?'.api_get_cidreq().'&selectcat='.$catobj->get_id().'">'.Display::getMdiIcon('chart-box', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('List View')).'</a>';
-            $header .= '<a href="gradebook_scoring_system.php?'.api_get_cidreq().'&selectcat='.$catobj->get_id().'">'.Display::getMdiIcon('cog', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Skills ranking')).'</a>';
+            $header .= '<a href="/gradebook/redirect?view=scoring&'.api_get_cidreq().'&selectcat='.$catobj->get_id().'">'.Display::getMdiIcon('cog', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Skills ranking')).'</a>';
         } elseif (!(isset($_GET['studentoverview']))) {
             $header .= '<a href="'.api_get_self().'?'.api_get_cidreq().'&studentoverview=&selectcat='.$catobj->get_id().'">'.Display::getMdiIcon('format-list-text', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('List View')).' '.get_lang('List View').'</a>';
         } else {

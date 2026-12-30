@@ -5,6 +5,7 @@
 use Chamilo\CoreBundle\Entity\ExtraFieldSavedSearch;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestSettings;
 use ChamiloSession as Session;
 
 $cidReset = true;
@@ -95,6 +96,14 @@ if (in_array($action, ['subscribe_user', 'unsubscribe_user'], true)) {
 switch ($action) {
     case 'subscribe_user':
         $sessionId = $httpRequest->query->getInt('session_id');
+        // A session that requires a subscription request is only filled by administrators.
+        $session = api_get_session_entity($sessionId);
+        if (!api_is_platform_admin()
+            && null !== $session
+            && Container::$container->get(SubscriptionRequestSettings::class)->requiresRequest($session)
+        ) {
+            api_not_allowed(true);
+        }
         SessionManager::subscribeUsersToSession(
             $sessionId,
             [$userToLoad],

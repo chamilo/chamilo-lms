@@ -54,7 +54,7 @@ final class InstallerDatabaseTest extends TestCase
 
         yield 'array' => [['sqlite'], InstallerDatabase::MYSQL];
 
-        yield 'unknown' => ['oracle', InstallerDatabase::MYSQL];
+        yield 'unknown' => ['db2', InstallerDatabase::MYSQL];
 
         yield 'mysql' => ['mysql', InstallerDatabase::MYSQL];
 
@@ -67,14 +67,25 @@ final class InstallerDatabaseTest extends TestCase
         yield 'postgres alias' => ['postgres', InstallerDatabase::POSTGRESQL];
 
         yield 'pgsql alias' => ['pgsql', InstallerDatabase::POSTGRESQL];
+
+        yield 'sqlserver' => ['sqlserver', InstallerDatabase::SQLSERVER];
+
+        yield 'mssql alias' => ['mssql', InstallerDatabase::SQLSERVER];
+
+        yield 'sqlsrv alias' => ['sqlsrv', InstallerDatabase::SQLSERVER];
+
+        yield 'oracle' => ['oracle', InstallerDatabase::ORACLE];
+
+        yield 'oci8 alias' => [' OCI8 ', InstallerDatabase::ORACLE];
     }
 
-    public function testOnlySqliteAndPostgresqlAreBeta(): void
+    public function testOnlyMysqlIsNotBeta(): void
     {
         $this->assertFalse(InstallerDatabase::isBeta(InstallerDatabase::MYSQL));
         $this->assertFalse(InstallerDatabase::isBeta('garbage'));
-        $this->assertTrue(InstallerDatabase::isBeta(InstallerDatabase::SQLITE));
-        $this->assertTrue(InstallerDatabase::isBeta(InstallerDatabase::POSTGRESQL));
+        foreach ([InstallerDatabase::SQLITE, InstallerDatabase::POSTGRESQL, InstallerDatabase::SQLSERVER, InstallerDatabase::ORACLE] as $type) {
+            $this->assertTrue(InstallerDatabase::isBeta($type), $type);
+        }
     }
 
     public function testDoctrineDriverAndExtensionPerType(): void
@@ -83,6 +94,59 @@ final class InstallerDatabaseTest extends TestCase
         $this->assertSame('pdo_sqlite', InstallerDatabase::doctrineDriver(InstallerDatabase::SQLITE));
         $this->assertSame('pdo_pgsql', InstallerDatabase::doctrineDriver(InstallerDatabase::POSTGRESQL));
         $this->assertSame('pdo_pgsql', InstallerDatabase::requiredExtension(InstallerDatabase::POSTGRESQL));
+        $this->assertSame('pdo_sqlsrv', InstallerDatabase::doctrineDriver(InstallerDatabase::SQLSERVER));
+        $this->assertSame('oci8', InstallerDatabase::doctrineDriver(InstallerDatabase::ORACLE));
+        $this->assertSame('oci8', InstallerDatabase::requiredExtension(InstallerDatabase::ORACLE));
+    }
+
+    public function testAvailableTypesAreTheSystemsWhoseExtensionIsLoaded(): void
+    {
+        // The database step only offers these: a system whose driver is missing could never connect.
+        $this->assertSame(
+            [InstallerDatabase::MYSQL, InstallerDatabase::ORACLE],
+            InstallerDatabase::availableTypes(static fn (string $extension): bool => \in_array($extension, ['pdo_mysql', 'oci8'], true))
+        );
+        $this->assertSame([], InstallerDatabase::availableTypes(static fn (string $extension): bool => false));
+        $this->assertSame(InstallerDatabase::TYPES, InstallerDatabase::availableTypes(static fn (string $extension): bool => true));
+    }
+
+    public function testTheTypeOfAFormIsOneOfTheAvailableOnes(): void
+    {
+        $available = [InstallerDatabase::POSTGRESQL, InstallerDatabase::SQLSERVER];
+
+        $this->assertSame(InstallerDatabase::SQLSERVER, InstallerDatabase::typeAmong('sqlserver', $available));
+        // A tampered form value cannot select a system whose driver is not loaded.
+        $this->assertSame(InstallerDatabase::POSTGRESQL, InstallerDatabase::typeAmong('oracle', $available));
+        $this->assertSame(InstallerDatabase::POSTGRESQL, InstallerDatabase::typeAmong('mysql', $available));
+        $this->assertSame(InstallerDatabase::POSTGRESQL, InstallerDatabase::typeAmong(['sqlserver'], $available));
+        // No driver at all: the requirements step has already stopped the installation.
+        $this->assertSame(InstallerDatabase::MYSQL, InstallerDatabase::typeAmong('oracle', []));
+    }
+
+    public function testTheInstallationIsRefusedWhenNoDatabaseDriverIsLoaded(): void
+    {
+        // A new installation needs at least one driver, whichever it is.
+        $this->assertTrue(InstallerDatabase::isDriverMissing('new', []));
+        $this->assertFalse(InstallerDatabase::isDriverMissing('new', [InstallerDatabase::ORACLE]));
+        $this->assertFalse(InstallerDatabase::isDriverMissing('new', [InstallerDatabase::SQLSERVER, InstallerDatabase::SQLITE]));
+        // An upgrade only exists for MySQL/MariaDB: the other drivers are of no use to it.
+        $this->assertTrue(InstallerDatabase::isDriverMissing('update', [InstallerDatabase::ORACLE]));
+        $this->assertFalse(InstallerDatabase::isDriverMissing('update', [InstallerDatabase::MYSQL, InstallerDatabase::ORACLE]));
+    }
+
+    public function testSqlServerAndOracleExtensionsComeFromPeclNotFromThePackages(): void
+    {
+        $never = static fn (string $extension): bool => false;
+
+        $sqlsrv = (string) InstallerDatabase::missingExtensionMessage(InstallerDatabase::SQLSERVER, $never, '8.3.7');
+        $this->assertStringContainsString('pdo_sqlsrv', $sqlsrv);
+        $this->assertStringContainsString('ODBC', $sqlsrv);
+        $this->assertStringNotContainsString('php8.3-', $sqlsrv);
+
+        $oci = (string) InstallerDatabase::missingExtensionMessage(InstallerDatabase::ORACLE, $never, '8.3.7');
+        $this->assertStringContainsString('oci8', $oci);
+        $this->assertStringContainsString('Instant Client', $oci);
+        $this->assertStringNotContainsString('php8.3-', $oci);
     }
 
     public function testMissingExtensionNamesTheExtensionAndThePackage(): void
@@ -217,6 +281,95 @@ final class InstallerDatabaseTest extends TestCase
         $this->assertSame('SELECT VERSION()', InstallerDatabase::versionQuery(InstallerDatabase::MYSQL));
         $this->assertSame('SELECT sqlite_version()', InstallerDatabase::versionQuery(InstallerDatabase::SQLITE));
         $this->assertSame('SHOW server_version', InstallerDatabase::versionQuery(InstallerDatabase::POSTGRESQL));
+        $this->assertStringContainsString('SERVERPROPERTY', InstallerDatabase::versionQuery(InstallerDatabase::SQLSERVER));
+        $this->assertStringContainsString('product_component_version', InstallerDatabase::versionQuery(InstallerDatabase::ORACLE));
+    }
+
+    public function testSqlServerUrlEncodesCredentialsAndTrustsTheCertificateOnlyWhenAsked(): void
+    {
+        $url = InstallerDatabase::buildUrl(InstallerDatabase::SQLSERVER, [
+            'host' => 'db.example.org',
+            'port' => 1433,
+            'user' => 'chamilo',
+            'password' => 'p@ss/w:rd?#',
+            'name' => 'chamilo',
+        ]);
+
+        $this->assertSame('pdo-sqlsrv://chamilo:p%40ss%2Fw%3Ard%3F%23@db.example.org:1433/chamilo', $url);
+
+        /** @var array<string, mixed> $parsed */
+        $parsed = (new DsnParser(['pdo-sqlsrv' => 'pdo_sqlsrv']))->parse((string) $url);
+        $this->assertSame('pdo_sqlsrv', $parsed['driver']);
+        $this->assertSame('p@ss/w:rd?#', $parsed['password']);
+        $this->assertSame('db.example.org', $parsed['host']);
+        $this->assertSame('chamilo', $parsed['dbname']);
+        $this->assertArrayNotHasKey('trustServerCertificate', $parsed);
+
+        $trusted = (string) InstallerDatabase::buildUrl(InstallerDatabase::SQLSERVER, [
+            'host' => 'db', 'user' => 'sa', 'name' => 'chamilo', 'trustServerCertificate' => true,
+        ]);
+        $this->assertStringEndsWith('/chamilo?trustServerCertificate=1', $trusted);
+        $this->assertStringContainsString(':1433/', $trusted, 'the port defaults to the one of SQL Server');
+    }
+
+    public function testOracleUrlNamesTheServiceAndTheCharset(): void
+    {
+        $url = (string) InstallerDatabase::buildUrl(InstallerDatabase::ORACLE, [
+            'host' => 'db', 'user' => 'chamilo', 'password' => 'x y', 'name' => 'orclpdb1.example.org',
+        ]);
+
+        $this->assertSame('oci8://chamilo:x%20y@db:1521/orclpdb1.example.org?service=true&charset=AL32UTF8', $url);
+
+        /** @var array<string, mixed> $parsed */
+        $parsed = (new DsnParser(['oci8' => 'oci8']))->parse($url);
+        $this->assertSame('oci8', $parsed['driver']);
+        $this->assertSame('orclpdb1.example.org', $parsed['dbname']);
+        $this->assertSame('x y', $parsed['password']);
+        $this->assertSame('true', $parsed['service']);
+        $this->assertSame('AL32UTF8', $parsed['charset']);
+    }
+
+    public function testSqlServerAndOracleUrlsRequireHostAndName(): void
+    {
+        foreach ([InstallerDatabase::SQLSERVER, InstallerDatabase::ORACLE] as $type) {
+            foreach ([['host' => '', 'name' => 'x'], ['host' => 'db', 'name' => '']] as $parameters) {
+                try {
+                    InstallerDatabase::buildUrl($type, $parameters);
+                    $this->fail('A URL without host or name must be refused for '.$type);
+                } catch (InvalidArgumentException) {
+                    $this->addToAssertionCount(1);
+                }
+            }
+        }
+    }
+
+    public function testDefaultPortPerSystem(): void
+    {
+        $this->assertSame(3306, InstallerDatabase::defaultPort(InstallerDatabase::MYSQL));
+        $this->assertSame(5432, InstallerDatabase::defaultPort(InstallerDatabase::POSTGRESQL));
+        $this->assertSame(1433, InstallerDatabase::defaultPort(InstallerDatabase::SQLSERVER));
+        $this->assertSame(1521, InstallerDatabase::defaultPort(InstallerDatabase::ORACLE));
+    }
+
+    public function testOnlyAnOracleServiceNameMayHoldDots(): void
+    {
+        $this->assertSame('orclpdb1.example-org_1', InstallerDatabase::sanitizeName(InstallerDatabase::ORACLE, 'orclpdb1.example-org_1;'));
+        $this->assertSame('chamilo_db-1', InstallerDatabase::sanitizeName(InstallerDatabase::SQLSERVER, 'chamilo_db-1.; '));
+        $this->assertSame('chamilo', InstallerDatabase::sanitizeName(InstallerDatabase::MYSQL, 'cha.milo'));
+    }
+
+    public function testOracleCannotCreateADatabaseAndTheTwoProprietarySystemsNeedAnEmptyOne(): void
+    {
+        $this->assertFalse(InstallerDatabase::canCreateDatabase(InstallerDatabase::ORACLE));
+        foreach ([InstallerDatabase::MYSQL, InstallerDatabase::POSTGRESQL, InstallerDatabase::SQLSERVER] as $type) {
+            $this->assertTrue(InstallerDatabase::canCreateDatabase($type), $type);
+        }
+
+        $this->assertTrue(InstallerDatabase::requiresEmptyDatabase(InstallerDatabase::SQLSERVER));
+        $this->assertTrue(InstallerDatabase::requiresEmptyDatabase(InstallerDatabase::ORACLE));
+        // The other systems keep dropping what an earlier installation left.
+        $this->assertFalse(InstallerDatabase::requiresEmptyDatabase(InstallerDatabase::MYSQL));
+        $this->assertFalse(InstallerDatabase::requiresEmptyDatabase(InstallerDatabase::POSTGRESQL));
     }
 
     public function testEmptyPathDefaultsUnderVar(): void

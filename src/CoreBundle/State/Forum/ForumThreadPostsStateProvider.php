@@ -648,7 +648,10 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
                 'filename' => $attachment->getFilename(),
                 'path' => $attachment->getPath(),
                 'size' => $attachment->getSize(),
-                'downloadUrl' => $this->attachmentRepository->getResourceFileDownloadUrl($attachment),
+                'downloadUrl' => $this->attachmentRepository->getResourceFileDownloadUrl(
+                    $attachment,
+                    array_filter(['cid' => $course->getId(), 'sid' => $session?->getId(), 'gid' => $group?->getIid()]),
+                ),
                 'canDelete' => $canEdit,
             ];
         }
@@ -936,8 +939,8 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
             return false;
         }
 
-        if ($forum->isQuestionAnswer()
-            && (ForumQuestionAnswer::hasUnlocked($this->entityManager, $thread, $user) || !$this->isForumOpenForParticipation($forum))
+        if (!$this->isForumOpenForParticipation($forum)
+            || ($forum->isQuestionAnswer() && ForumQuestionAnswer::hasUnlocked($this->entityManager, $thread, $user))
         ) {
             return false;
         }

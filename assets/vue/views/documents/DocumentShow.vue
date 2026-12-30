@@ -3,15 +3,27 @@
     v-if="item"
     class="document-show"
   >
-    <Toolbar
-      v-if="item && isCurrentTeacher"
-      :handle-delete="del"
-      :handle-edit="editHandler"
-    />
-
-    <div class="section-header section-header--h6">
-      <h6 v-text="item.title" />
-    </div>
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="item.title || ''"
+    >
+      <template v-if="isCurrentTeacher">
+        <BaseButton
+          :label="$t('Edit')"
+          icon="edit"
+          only-icon
+          type="secondary-text"
+          @click="editHandler"
+        />
+        <BaseButton
+          :label="$t('Delete')"
+          icon="delete"
+          only-icon
+          type="danger-text"
+          @click="confirmDelete"
+        />
+      </template>
+    </SectionHeader>
 
     <div class="document-show__section">
       <div class="document-show__content-side">
@@ -29,13 +41,12 @@
               class="block max-w-full"
             />
 
-            <span
+            <BaseTag
               v-if="shouldShowAiGeneratedMediaBadge"
-              class="absolute bottom-2 end-2 rounded px-2 py-1 text-xs font-semibold shadow"
-              style="background-color: rgba(15, 23, 42, 0.82); color: #fff"
-            >
-              {{ $t("AI generated") }}
-            </span>
+              :label="$t('AI generated')"
+              class="absolute bottom-2 end-2"
+              type="neutral"
+            />
           </div>
 
           <div
@@ -55,13 +66,12 @@
               @loadedmetadata="restorePlayback"
             />
 
-            <span
+            <BaseTag
               v-if="shouldShowAiGeneratedMediaBadge"
-              class="absolute bottom-2 end-2 rounded px-2 py-1 text-xs font-semibold shadow"
-              style="background-color: rgba(15, 23, 42, 0.82); color: #fff"
-            >
-              {{ $t("AI generated") }}
-            </span>
+              :label="$t('AI generated')"
+              class="absolute bottom-2 end-2"
+              type="neutral"
+            />
           </div>
 
           <audio
@@ -117,13 +127,12 @@
             <tr v-if="item.resourceNode.firstResourceFile && !hideDownloadIcon">
               <th v-text="$t('File')" />
               <td>
-                <a
-                  :href="selectedFormat?.downloadUrl || item['downloadUrl']"
-                  class="btn btn--primary"
-                >
-                  <BaseIcon icon="download" />
-                  {{ $t("Download file") }}
-                </a>
+                <BaseButton
+                  :label="$t('Download file')"
+                  :to-url="selectedFormat?.downloadUrl || item['downloadUrl']"
+                  icon="download"
+                  type="primary"
+                />
               </td>
             </tr>
           </tbody>
@@ -141,11 +150,14 @@ import { mapActions, mapGetters } from "vuex"
 import { mapFields } from "vuex-map-fields"
 import Loading from "../../components/Loading.vue"
 import ShowMixin from "../../mixins/ShowMixin"
-import Toolbar from "../../components/Toolbar.vue"
 import ShowLinks from "../../components/resource_links/ShowLinks.vue"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import DocumentAlternativeFormats from "../../components/documents/DocumentAlternativeFormats.vue"
 import { useFormatDate } from "../../composables/formatDate"
+import { useConfirmation } from "../../composables/useConfirmation"
 import { useSecurityStore } from "../../store/securityStore"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { storeToRefs } from "pinia"
@@ -157,18 +169,22 @@ const servicePrefix = "Documents"
 export default {
   name: "DocumentsShow",
   components: {
+    BaseButton,
     BaseIcon,
+    BaseTag,
     DocumentAlternativeFormats,
     Loading,
-    Toolbar,
+    SectionHeader,
     ShowLinks,
   },
   mixins: [ShowMixin],
   setup() {
     const platformConfigStore = usePlatformConfig()
+    const { requireConfirmation } = useConfirmation()
 
     return {
       platformConfigStore,
+      requireConfirmation,
     }
   },
   data() {
@@ -230,6 +246,15 @@ export default {
     },
   },
   methods: {
+    /**
+     * Asks for confirmation before the document is deleted.
+     */
+    confirmDelete() {
+      this.requireConfirmation({
+        message: this.$t("Are you sure you want to delete this item?"),
+        accept: () => this.del(),
+      })
+    },
     handleHtmlDocumentLoad(event) {
       makeEmbeddedVideosResponsive(event.currentTarget)
     },

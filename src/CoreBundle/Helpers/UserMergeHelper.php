@@ -13,6 +13,7 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -51,6 +52,8 @@ final class UserMergeHelper
      *    user_api_key, user_two_factor_requirement;
      *  - private conversations, preferences and templates of the merged account: ai_tutor_conversation,
      *    support_bot_conversation, block, templates, extra_field_saved_search;
+     *  - AI document recommendations: ai_document_recommendation, whose history is bound to its author (the author id
+     *    is part of the hash in AiDocumentRecommendation::snapshotScope(), so a moved row could not be read);
      *  - subscriptions to notification events: notification_event_rel_user.
      * They stay on the soft-deleted account and are deleted with it on a hard delete.
      */
@@ -65,6 +68,7 @@ final class UserMergeHelper
         'mobile_push_installation.user_id',
         'user_api_key.user_id',
         'user_two_factor_requirement.user_id',
+        'ai_document_recommendation.author_id',
         'ai_tutor_conversation.user_id',
         'support_bot_conversation.user_id',
         'block.user_id',
@@ -530,7 +534,7 @@ final class UserMergeHelper
             // The standard form: no UPDATE ... JOIN and no <=>, and the same rows (no target row matches the source row).
             $standardPairs = ["t.{$userField} = :targetId"];
             foreach ($matchColumns as $mc) {
-                $standardPairs[] = "t.{$mc} IS NOT DISTINCT FROM {$table}.{$mc}";
+                $standardPairs[] = "(t.{$mc} = {$table}.{$mc} OR (t.{$mc} IS NULL AND {$table}.{$mc} IS NULL))";
             }
             $sql = "UPDATE {$table}
              SET {$userField} = :targetId
@@ -568,7 +572,7 @@ final class UserMergeHelper
             throw new RuntimeException(self::LOG_PREFIX." Unable to list columns for table '{$table}'.");
         }
 
-        $insertCols = $this->getInsertableColumns($colsMeta);
+        $insertCols = $this->getInsertableColumns($conn, $colsMeta);
 
         if (!\in_array($userField, $insertCols, true)) {
             throw new RuntimeException(self::LOG_PREFIX." Column '{$userField}' not found in '{$table}'.");
@@ -649,7 +653,7 @@ final class UserMergeHelper
             throw new RuntimeException(self::LOG_PREFIX." Unable to list columns for table '{$table}'.");
         }
 
-        $insertCols = $this->getInsertableColumns($colsMeta);
+        $insertCols = $this->getInsertableColumns($conn, $colsMeta);
 
         $itemCol = $this->pickColumn($insertCols, ['item_id', 'user_id']);
         $fieldCol = $this->pickColumn($insertCols, ['field_id']);
@@ -721,7 +725,7 @@ final class UserMergeHelper
             return;
         }
 
-        $insertCols = $this->getInsertableColumns($colsMeta);
+        $insertCols = $this->getInsertableColumns($conn, $colsMeta);
 
         $itemCol = $this->pickColumn($insertCols, ['item_id', 'user_id']);
         $fieldCol = $this->pickColumn($insertCols, ['field_id']);
@@ -786,12 +790,22 @@ final class UserMergeHelper
             'targetId' => $targetId,
         ]);
 
+        // Oracle (beta) has no LEFT() and its CONCAT() takes two values only.
+        $platform = $conn->getDatabasePlatform();
+        $name = ["'merged_'", 'id', "'_into_'", (string) $targetId];
+        $username = $platform->getSubstringExpression($platform->getConcatExpression(...$name), '1', '50');
+        $email = $platform->getSubstringExpression(
+            $platform->getConcatExpression(...[...$name, "'@invalid.local'"]),
+            '1',
+            '190'
+        );
+
         $affected = $conn->executeStatement(
             "
             UPDATE user
             SET active = :softDeleted,
-                username = LEFT(CONCAT('merged_', id, '_into_', {$targetId}), 50),
-                email = LEFT(CONCAT('merged_', id, '_into_', {$targetId}, '@invalid.local'), 190)
+                username = {$username},
+                email = {$email}
             WHERE id = :sourceId
             ",
             [
@@ -833,8 +847,8 @@ final class UserMergeHelper
             ['table' => 'c_lp_rel_user', 'userField' => 'user_id', 'matchColumns' => ['lp_id', 'session_id']],
             ['table' => 'c_lp_user_access', 'userField' => 'user_id', 'matchColumns' => ['lp_id']],
             ['table' => 'c_lp_category_rel_user', 'userField' => 'user_id', 'matchColumns' => ['category_id']],
-            ['table' => 'c_student_publication_rel_user', 'userField' => 'user_id', 'matchColumns' => ['work_id']],
-            ['table' => 'c_student_publication_follow', 'userField' => 'user_id', 'matchColumns' => ['publication_id']],
+            ['table' => 'c_assignment_rel_user', 'userField' => 'user_id', 'matchColumns' => ['work_id']],
+            ['table' => 'c_assignment_follow', 'userField' => 'user_id', 'matchColumns' => ['publication_id']],
             ['table' => 'ticket_rel_user', 'userField' => 'user_id', 'matchColumns' => ['ticket_id']],
             ['table' => 'ticket_category_rel_user', 'userField' => 'user_id', 'matchColumns' => ['category_id']],
             // Unique on (action_id, user_id): a recipient the target already received keeps the target's row.
@@ -858,6 +872,8 @@ final class UserMergeHelper
             ['table' => 'c_attendance_sheet', 'userField' => 'user_id', 'matchColumns' => ['attendance_calendar_id'], 'deleteConflicts' => true],
             // resource_right rows hang from the link: the link keeps its id and a duplicate stays behind.
             ['table' => 'resource_link', 'userField' => 'user_id', 'matchColumns' => ['resource_node_id', 'c_id', 'session_id', 'group_id', 'usergroup_id'], 'deleteConflicts' => false],
+            // The survivor keeps his own request when both asked for the same session.
+            ['table' => 'session_subscription_request', 'userField' => 'user_id', 'matchColumns' => ['session_id', 'access_url_id', 'status'], 'deleteConflicts' => false],
             // One vote per learner and course: the survivor's vote wins.
             ['table' => 'user_rel_course_vote', 'userField' => 'user_id', 'matchColumns' => ['c_id', 'session_id', 'url_id'], 'deleteConflicts' => true],
         ];
@@ -899,8 +915,8 @@ final class UserMergeHelper
             ['table' => 'c_lp_rel_user', 'field' => 'creator_id'],
             ['table' => 'c_notebook', 'field' => 'user_id'],
             ['table' => 'c_quiz_destination_result', 'field' => 'user_id'],
-            ['table' => 'c_student_publication', 'field' => 'user_id'],
-            ['table' => 'c_student_publication_comment', 'field' => 'user_id'],
+            ['table' => 'c_assignment', 'field' => 'user_id'],
+            ['table' => 'c_assignment_comment', 'field' => 'user_id'],
             ['table' => 'ticket_ticket', 'field' => 'assigned_last_user'],
             ['table' => 'user_course_category', 'field' => 'user_id'],
             ['table' => 'portfolio_category', 'field' => 'user_id'],
@@ -963,7 +979,7 @@ final class UserMergeHelper
             ['table' => 'user_activity_status_archive', 'field' => 'user_id'],
             ['table' => 'third_party_data_exchange_user', 'field' => 'user_id'],
             ['table' => 'c_peer_assessment_log', 'field' => 'user_id'],
-            ['table' => 'c_peer_autogroup_rel_student_publication', 'field' => 'user_id'],
+            ['table' => 'c_peer_autogroup_rel_assignment', 'field' => 'user_id'],
             ['table' => 'c_attendance_result_comment', 'field' => 'user_id'],
             ['table' => 'c_attendance_result_comment', 'field' => 'author_user_id'],
             ['table' => 'c_dropbox_category', 'field' => 'user_id'],
@@ -990,6 +1006,8 @@ final class UserMergeHelper
             ['table' => 'ai_requests', 'field' => 'user_id'],
             ['table' => 'student_success_learner_analysis', 'field' => 'user_id'],
             ['table' => 'welfare_report', 'field' => 'target_user_id'],
+            ['table' => 'session_subscription_request', 'field' => 'boss_decided_by_id'],
+            ['table' => 'session_subscription_request', 'field' => 'admin_decided_by_id'],
         ];
     }
 
@@ -1029,7 +1047,7 @@ final class UserMergeHelper
              WHERE '.$user.' = :sourceId
                AND NOT EXISTS (
                    SELECT 1 FROM c_survey_answer t
-                   WHERE t.'.$user.' = :targetId AND t.survey_id IS NOT DISTINCT FROM c_survey_answer.survey_id
+                   WHERE t.'.$user.' = :targetId AND (t.survey_id = c_survey_answer.survey_id OR (t.survey_id IS NULL AND c_survey_answer.survey_id IS NULL))
                )';
         }
         $affected = $conn->executeStatement($sql, ['targetId' => (string) $targetId, 'sourceId' => (string) $sourceId]);
@@ -1076,11 +1094,14 @@ final class UserMergeHelper
      *
      * @return string[]
      */
-    private function getInsertableColumns(array $colsMeta): array
+    private function getInsertableColumns(Connection $conn, array $colsMeta): array
     {
+        // Oracle (beta) fills the key from a sequence and a trigger, which the schema does not report.
+        $hiddenKeys = $conn->getDatabasePlatform() instanceof OraclePlatform ? ['id', 'iid'] : [];
+
         $cols = [];
         foreach ($colsMeta as $name => $col) {
-            if ($col->getAutoincrement()) {
+            if ($col->getAutoincrement() || \in_array((string) $name, $hiddenKeys, true)) {
                 continue;
             }
             $cols[] = (string) $name;

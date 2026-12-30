@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller;
 
+use Chamilo\CoreBundle\Component\Mpdf\CertificatePdfLayout;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookCertificate;
@@ -13,14 +15,15 @@ use Chamilo\CoreBundle\Entity\GradebookCertificateCredential;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\GradebookCertificateRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookCertificateGenerator;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use League\Flysystem\FilesystemException;
-use Mpdf\Mpdf;
 use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 use RuntimeException;
@@ -51,6 +54,9 @@ class CertificateController extends AbstractController
         private readonly EntityManagerInterface $entityManager,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
+        private readonly AccessUrlHelper $accessUrlHelper,
+        #[Autowire('%kernel.cache_dir%')]
+        private readonly string $cacheDir,
     ) {}
 
     #[Route('/index.php', name: 'chamilo_certificate_legacy_public_view', methods: ['GET'])]
@@ -208,7 +214,7 @@ SQL,
         $html = $this->localizePublicAssetsForPdf($html, $request);
 
         try {
-            $mpdf = new Mpdf([
+            $mpdf = new SafeMpdf([
                 'format' => 'A4-L',
                 'margin_left' => 0,
                 'margin_right' => 0,
@@ -216,10 +222,10 @@ SQL,
                 'margin_bottom' => 0,
                 'margin_header' => 0,
                 'margin_footer' => 0,
-                'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',
+                'tempDir' => $this->cacheDir.'/mpdf/',
             ], SafeMpdfHttpClient::container());
 
-            $mpdf->WriteHTML($html);
+            $mpdf->WriteHTML(CertificatePdfLayout::prepare($html));
             $pdfBinary = $mpdf->Output('', Destination::STRING_RETURN);
 
             return new Response(
@@ -249,7 +255,7 @@ SQL,
         }
 
         $allowedHosts = [strtolower($request->getHost()) => true];
-        $configuredHost = parse_url((string) api_get_path(WEB_PATH), PHP_URL_HOST);
+        $configuredHost = parse_url($this->accessUrlHelper->getRequestBaseUrl(), PHP_URL_HOST);
 
         if (\is_string($configuredHost) && '' !== $configuredHost) {
             $allowedHosts[strtolower($configuredHost)] = true;
@@ -257,12 +263,14 @@ SQL,
 
         $requestBasePath = rtrim($request->getBaseUrl(), '/');
         $publicPrefix = $publicPath.DIRECTORY_SEPARATOR;
+        $resourceImageDataUri = $this->getResourceImageDataUri(...);
 
         $localizeUrl = static function (array $matches) use (
             $allowedHosts,
             $publicPath,
             $publicPrefix,
             $requestBasePath,
+            $resourceImageDataUri,
         ): string {
             $url = html_entity_decode($matches['url'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
             $urlPath = $url;
@@ -287,6 +295,12 @@ SQL,
                 $urlPath = substr($urlPath, \strlen($requestBasePath));
             }
 
+            // An image of a resource (a personal file, a document) needs the session, which mPDF does not have.
+            $dataUri = $resourceImageDataUri($urlPath);
+            if (null !== $dataUri) {
+                return $matches['prefix'].$dataUri.$matches['suffix'];
+            }
+
             $localPath = realpath($publicPath.'/'.ltrim($urlPath, '/'));
 
             if (false === $localPath || !is_file($localPath) || !str_starts_with($localPath, $publicPrefix)) {
@@ -309,6 +323,36 @@ SQL,
             $localizeUrl,
             $localizedHtml,
         ) ?? $localizedHtml;
+    }
+
+    /**
+     * The image behind a resource address (/r/{tool}/{type}/{uuid}/view) as a data URI, when the
+     * current user may view it; null otherwise, so that the address is left as it is.
+     */
+    private function getResourceImageDataUri(string $urlPath): ?string
+    {
+        if (!preg_match('~^/r/[^/]+/[^/]+/([0-9a-fA-F-]{32,36})/view/?$~', $urlPath, $matches)) {
+            return null;
+        }
+
+        try {
+            $resourceNode = $this->resourceNodeRepository->findOneBy(['uuid' => $matches[1]]);
+            if (null === $resourceNode || !$this->isGranted(ResourceNodeVoter::VIEW, $resourceNode)) {
+                return null;
+            }
+
+            $resourceFile = $resourceNode->getResourceFiles()->first();
+            $mimeType = $resourceFile ? (string) $resourceFile->getMimeType() : '';
+            if (!str_starts_with($mimeType, 'image/') || str_contains($mimeType, 'svg')) {
+                return null;
+            }
+
+            $content = $this->resourceNodeRepository->getResourceNodeFileContent($resourceNode, $resourceFile);
+        } catch (Throwable) {
+            return null;
+        }
+
+        return '' === $content ? null : 'data:'.$mimeType.';base64,'.base64_encode($content);
     }
 
     /**
@@ -415,27 +459,20 @@ SQL,
     }
 
     /**
-     * Same rules as certificates/index.php in 1.11.x, which archived certificates come from:
-     * anonymous visitors only when the platform and the course allow public certificates
-     * (there is no publish flag); other users only as owner, admin, course teacher or
-     * staff of the certificate session.
+     * Archived certificates come from 1.11.x and are addressed by a sequential id, without any publish flag,
+     * so anonymous visitors never get them: only the owner, admins, course teachers and staff of the
+     * certificate session do.
      */
     private function assertArchivedCertificateAccess(int $ownerId, int $categoryId): void
     {
-        $category = $categoryId > 0 ? $this->entityManager->find(GradebookCategory::class, $categoryId) : null;
-        $course = $category instanceof GradebookCategory ? $category->getCourse() : null;
         $currentUser = $this->userHelper->getCurrent();
 
         if (!$currentUser instanceof User) {
-            if (null !== $course
-                && $this->isSettingEnabled('certificate.allow_public_certificates')
-                && $this->certificateGenerator->isPublicCertificateEnabledForCourse($course)
-            ) {
-                return;
-            }
-
             throw new AccessDeniedHttpException('The requested certificate is not accessible.');
         }
+
+        $category = $categoryId > 0 ? $this->entityManager->find(GradebookCategory::class, $categoryId) : null;
+        $course = $category instanceof GradebookCategory ? $category->getCourse() : null;
 
         if ((int) $currentUser->getId() === $ownerId || $this->isGranted('ROLE_ADMIN')) {
             return;

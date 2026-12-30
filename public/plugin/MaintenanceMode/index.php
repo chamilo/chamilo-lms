@@ -26,7 +26,7 @@ $message = 'The platform is temporarily unavailable due to maintenance. Please t
             <h1 class="mb-4 text-3xl font-bold text-gray-90">
                 <?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>
             </h1>
-            <p class="text-base text-gray-70">
+            <p class="text-base text-gray-90">
                 <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?>
             </p>
         </section>

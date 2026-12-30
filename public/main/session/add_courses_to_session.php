@@ -113,7 +113,7 @@ echo '  <div class="rounded-lg border border-gray-30 bg-white p-4 shadow-sm">';
 echo '    <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">';
 echo '      <div class="min-w-0">';
 echo '        <h1 class="text-lg font-semibold text-gray-90">'.htmlspecialchars($tool_name, ENT_QUOTES, api_get_system_encoding()).'</h1>';
-echo '        <p class="text-sm text-gray-50">'.htmlspecialchars($sessionTitle, ENT_QUOTES, api_get_system_encoding()).'</p>';
+echo '        <p class="text-sm text-gray-90">'.htmlspecialchars($sessionTitle, ENT_QUOTES, api_get_system_encoding()).'</p>';
 echo '      </div>';
 echo '      <div class="flex items-center gap-3">';
 echo '        <a href="'.$backUrl.'" class="inline-flex items-center" aria-label="'.api_htmlentities(get_lang('Back'), ENT_QUOTES).'">';
@@ -127,7 +127,7 @@ echo '    </div>';
 echo '  </div>';
 
 echo '  <div class="rounded-lg border border-gray-30 bg-gray-10 p-4">';
-echo '    <p class="text-sm text-gray-70 leading-relaxed">';
+echo '    <p class="text-sm text-gray-90 leading-relaxed">';
 echo '      <span class="font-semibold text-gray-90">'.get_lang('Tip').':</span> '.get_lang('You can select multiple items').'. ';
 echo        get_lang('Use the search box to find courses quickly').'.';
 echo '    </p>';

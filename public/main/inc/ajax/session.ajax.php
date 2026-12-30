@@ -5,6 +5,7 @@
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 
 /**
  * Responses to AJAX calls.
@@ -17,7 +18,23 @@ switch ($action) {
     case 'get_user_sessions':
         if (api_is_platform_admin() || api_is_session_admin()) {
             $user_id = (int) $_POST['user_id'];
+            // Keep this scoped to the sessions/URLs the admin actually manages: a subtree or
+            // single-URL admin must not be able to probe a user outside their own portal(s), nor
+            // see sessions they don't manage there. Mirrors the scope canManageSessionId() already
+            // applies per-session below.
+            $currentUserEntity = api_get_user_entity(api_get_user_id());
+            if ($currentUserEntity
+                && !Container::$container->get(AccessUrlScopeHelper::class)->isUserManaged($currentUserEntity, $user_id)
+            ) {
+                break;
+            }
             $list_sessions = SessionManager::get_sessions_by_user($user_id, true);
+            if (!api_is_platform_admin()) {
+                $list_sessions = array_filter(
+                    $list_sessions,
+                    fn (array $session_item) => SessionManager::canManageSessionId((int) $session_item['session_id'])
+                );
+            }
             if (!empty($list_sessions)) {
                 foreach ($list_sessions as $session_item) {
                     echo $session_item['session_name'].'<br />';
@@ -146,6 +163,9 @@ switch ($action) {
         SessionManager::protectSession(null, false);
         api_protect_limit_for_session_admin();
         $sessionId = $_GET['session_id'] ?? '';
+        if (!SessionManager::canManageSessionId((int) $sessionId)) {
+            api_not_allowed(true);
+        }
         $sessionInfo = api_get_session_info($sessionId);
         // Close the session as we don't need it any further
         session_write_close();
@@ -257,7 +277,6 @@ switch ($action) {
         echo json_encode($courseListToSelect);
         break;
     case 'get_basic_course_documents_list':
-    case 'get_basic_course_documents_form':
         $courseId = isset($_GET['course']) ? (int) $_GET['course'] : 0;
         $sessionId = isset($_GET['session']) ? (int) $_GET['session'] : 0;
         $currentUser = api_get_user_entity();
@@ -374,17 +393,6 @@ switch ($action) {
             $table->display();
         }
 
-        if ('get_basic_course_documents_form' === $action) {
-            $form = new FormValidator('get_basic_course_documents_form_'.$session->getId());
-            $form->addMultipleUpload(
-                api_get_path(WEB_AJAX_PATH).'document.ajax.php?'
-                    .api_get_cidreq_params($course->getId(), $session->getId())
-                    .'&a=upload_file&curdirpath='.$folderName,
-                ''
-            );
-
-            $form->display();
-        }
         break;
     case 'delete_basic_course_documents':
         $curdirpath = isset($_GET['curdirpath']) ? Security::remove_XSS($_GET['curdirpath']) : null;

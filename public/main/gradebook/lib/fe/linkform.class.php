@@ -141,7 +141,7 @@ class LinkForm extends FormValidator
      * @param int  $link
      * @param ?int $courseId
      *
-     * @return AttendanceLink|DropboxLink|ExerciseLink|ForumThreadLink|LearnpathLink|StudentPublicationLink|SurveyLink|null
+     * @return AttendanceLink|DropboxLink|ExerciseLink|ForumThreadLink|LearnpathLink|AssignmentLink|SurveyLink|null
      */
     private function createLink(int $link, ?int $courseId = null)
     {

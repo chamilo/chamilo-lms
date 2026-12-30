@@ -1,6 +1,9 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
+
 $_dont_save_user_course_access = true;
 
 require_once __DIR__.'/../global.inc.php';
@@ -16,9 +19,16 @@ switch ($action) {
         echo returnNotificationMenu();
         break;
     case 'load_online_user':
-        $access = accessToWhoIsOnline();
+        // CidReqListener only checks "cid", so the course of "cidReq" needs its own check.
+        $courseCode = is_string($_GET['cidReq'] ?? null) ? $_GET['cidReq'] : '';
+        if ('' !== $courseCode) {
+            $course = Container::getCourseRepository()->findOneBy(['code' => $courseCode]);
+            if (null === $course || !Container::getAuthorizationChecker()->isGranted(CourseVoter::VIEW, $course)) {
+                exit;
+            }
+        }
 
-        if (!$access) {
+        if (!accessToWhoIsOnline('' !== $courseCode)) {
             exit;
         }
         $images_to_show = MAX_ONLINE_USERS;
@@ -26,13 +36,13 @@ switch ($action) {
         $max_page = ceil(who_is_online_count() / $images_to_show);
         $page_rows = ($page - 1) * MAX_ONLINE_USERS;
         if (!empty($max_page) && $page <= $max_page) {
-            if (isset($_GET['cidReq']) && strlen($_GET['cidReq']) > 0) {
+            if ('' !== $courseCode) {
                 $user_list = who_is_online_in_this_course(
                     $page_rows,
                     $images_to_show,
                     api_get_user_id(),
                     api_get_setting('time_limit_whosonline'),
-                    $_GET['cidReq']
+                    $courseCode
                 );
             } else {
                 $user_list = who_is_online($page_rows, $images_to_show);

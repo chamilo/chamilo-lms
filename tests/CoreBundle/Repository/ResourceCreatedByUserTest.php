@@ -9,9 +9,10 @@ namespace Chamilo\Tests\CoreBundle\Repository;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use Chamilo\CourseBundle\Repository\CForumPostRepository;
-use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -117,9 +118,9 @@ final class ResourceCreatedByUserTest extends KernelTestCase
         return Container::getForumPostRepository();
     }
 
-    private function publications(): CStudentPublicationRepository
+    private function publications(): CAssignmentRepository
     {
-        return Container::getStudentPublicationRepository();
+        return Container::getAssignmentRepository();
     }
 
     private function course(): Course
@@ -140,6 +141,16 @@ final class ResourceCreatedByUserTest extends KernelTestCase
         return self::getContainer()->get('doctrine')->getManager()->find(\Chamilo\CoreBundle\Entity\Session::class, $id);
     }
 
+    /**
+     * MySQL keeps a uuid as 16 bytes; Oracle (CHAR(36)) keeps its text form.
+     */
+    private function uuid(): string
+    {
+        $uuid = UuidV4::v4();
+
+        return $this->conn->getDatabasePlatform() instanceof OraclePlatform ? $uuid->toRfc4122() : $uuid->toBinary();
+    }
+
     private function user(): int
     {
         $name = 'sw_u'.(++$this->seq).'_'.substr(md5((string) microtime(true)), 0, 6);
@@ -149,7 +160,7 @@ final class ResourceCreatedByUserTest extends KernelTestCase
                 firstname, lastname)
              VALUES (?, ?, 'en_US', 'x', 'UTC', ?, ?, 0, 0, 0, 'x', '[]', 5, 1, ?,
                 '2001-01-01 00:00:00', '2001-01-01 00:00:00', ?, 'sw')",
-            [$name, $name, $name.'@example.com', $name.'@example.com', UuidV4::v4()->toBinary(), $name]
+            [$name, $name, $name.'@example.com', $name.'@example.com', $this->uuid(), $name]
         );
 
         return (int) $this->conn->lastInsertId();
@@ -171,7 +182,7 @@ final class ResourceCreatedByUserTest extends KernelTestCase
         $this->conn->executeStatement(
             "INSERT INTO resource_node (resource_type_id, creator_id, title, slug, level, path, created_at, updated_at, public, uuid)
              VALUES (?, ?, 'sw_node', ?, 0, ?, '2001-01-01 00:00:00', '2001-01-01 00:00:00', 0, ?)",
-            [$type, $creator, 'sw-'.$n.'-'.substr(md5((string) microtime(true)), 0, 6), 'sw-'.$n.'/', UuidV4::v4()->toBinary()]
+            [$type, $creator, 'sw-'.$n.'-'.substr(md5((string) microtime(true)), 0, 6), 'sw-'.$n.'/', $this->uuid()]
         );
 
         return (int) $this->conn->lastInsertId();
@@ -218,7 +229,7 @@ final class ResourceCreatedByUserTest extends KernelTestCase
     private function work(int $author, ?int $parent): int
     {
         $this->conn->executeStatement(
-            "INSERT INTO c_student_publication (parent_id, user_id, title, active, post_group_id, filetype,
+            "INSERT INTO c_assignment (parent_id, user_id, title, active, post_group_id, filetype,
                 has_properties, qualification, qualificator_id, weight, allow_text_assignment, contains_file, document_id, resource_node_id)
              VALUES (?, ?, 'sw_work', 1, 0, 'file', 0, 0, 0, 0, 0, 0, 0, ?)",
             [$parent, $author, $node = $this->node(self::RT_WORK, $author)]

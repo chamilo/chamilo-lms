@@ -1,111 +1,106 @@
 <template>
   <div class="w-full">
-    <BaseToolbar>
-      <template #start>
-        <div class="flex items-center gap-2">
-          <h3 class="font-semibold text-lg">{{ t("Share a new file") }}</h3>
-          <span class="text-gray-400">·</span>
-          <span class="text-sm text-gray-500">{{ t("Upload first, organize later") }}</span>
-        </div>
-      </template>
-      <template #end>
-        <BaseAppLink :to="returnRoute">
-          <BaseButton
-            type="tertiary-alternative"
-            icon="arrow-left"
-            :label="t('Back')"
-          />
-        </BaseAppLink>
-      </template>
-    </BaseToolbar>
-
-    <div
-      class="grid mt-5 gap-6"
-      style="grid-template-columns: 1.6fr 1fr"
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t('Share a new file')"
+      size="3"
     >
+      <BaseButton
+        :label="t('Back')"
+        :route="returnRoute"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+      />
+    </SectionHeader>
+
+    <div class="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
       <!-- LEFT: files -->
       <div>
-        <div class="rounded-lg border border-gray-50 bg-white shadow-sm">
-          <div class="px-4 py-3 border-b text-sm font-medium">{{ t("Files") }}</div>
-          <div class="p-4">
-            <div class="uppy-wrap">
-              <Dashboard
-                v-if="uppy"
-                :uppy="uppy"
-                class="w-full"
-                :props="{
-                  proudlyDisplayPoweredByUppy: false,
-                  showProgressDetails: true,
-                  hideUploadButton: true,
-                  height: 360,
-                  width: '100%',
-                  note: t('Drag & drop or browse to add files'),
-                }"
-              />
-            </div>
-
-            <div
-              v-if="pickedFiles.length"
-              class="mt-3"
-            >
-              <div class="text-sm text-gray-600 mb-1">{{ t("Selected files") }}</div>
-              <ul class="text-sm space-y-1">
-                <li
-                  v-for="f in pickedFiles"
-                  :key="f.name + ':' + f.size"
-                  class="flex items-center justify-between gap-3 rounded border px-2 py-1.5"
-                >
-                  <div class="truncate">
-                    <span class="font-medium">{{ f.name }}</span>
-                    <span class="text-gray-500 ms-2">({{ humanSize(f.size) }})</span>
-                  </div>
-                  <button
-                    class="text-gray-400 hover:text-red-600"
-                    :title="t('Remove')"
-                    @click="removePicked(f)"
-                  >
-                    ✕
-                  </button>
-                </li>
-              </ul>
-            </div>
-
-            <div
-              v-else
-              class="mt-3 text-sm text-gray-500"
-            >
-              {{ t("No file selected.") }}
-            </div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Files')"
+          size="4"
+        />
+        <div>
+          <div class="uppy-wrap">
+            <Dashboard
+              v-if="uppy"
+              :uppy="uppy"
+              class="w-full"
+              :props="{
+                proudlyDisplayPoweredByUppy: false,
+                showProgressDetails: true,
+                hideUploadButton: true,
+                height: 360,
+                width: '100%',
+                note: t('Drag & drop or browse to add files'),
+              }"
+            />
           </div>
+
+          <div
+            v-if="pickedFiles.length"
+            class="mt-3"
+          >
+            <div class="mb-1 text-body-2 text-gray-90">{{ t("Selected files") }}</div>
+            <ul class="divide-y divide-gray-25 text-body-2">
+              <li
+                v-for="f in pickedFiles"
+                :key="f.name + ':' + f.size"
+                class="flex items-center justify-between gap-3 py-1"
+              >
+                <div class="truncate">
+                  <span class="font-medium">{{ f.name }}</span>
+                  <span class="ms-2 text-gray-90">({{ humanSize(f.size) }})</span>
+                </div>
+                <BaseButton
+                  :label="t('Remove')"
+                  icon="delete"
+                  only-icon
+                  size="small"
+                  type="danger-text"
+                  @click="removePicked(f)"
+                />
+              </li>
+            </ul>
+          </div>
+
+          <small
+            v-else
+            :class="{ 'p-error': submitted }"
+            class="mt-3 block"
+          >
+            {{ t("No file selected.") }}
+          </small>
         </div>
 
-        <div class="rounded-lg border border-gray-50 bg-white shadow-sm mt-6">
-          <div class="px-4 py-3 border-b text-sm font-medium">{{ t("Details") }}</div>
-          <div class="p-4">
+        <div class="mt-6">
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Details')"
+            size="4"
+          />
+          <div>
             <BaseInputText
               id="dbx-desc"
               :label="t('Description')"
               v-model="description"
-              :form-submitted="submitted"
-              :is-invalid="false"
+              name="description"
             />
 
             <BaseAdvancedSettingsButton v-model="showAdvancedSettings">
-              <div class="flex flex-col gap-4">
-                <ResourceLanguageSelector
-                  id="dropbox-language"
-                  v-model="selectedLanguage"
-                />
+              <ResourceLanguageSelector
+                id="dropbox-language"
+                v-model="selectedLanguage"
+              />
 
-                <label class="inline-flex items-center gap-3">
-                  <input
-                    id="overwrite"
-                    v-model="overwrite"
-                    type="checkbox"
-                  />
-                  <span class="text-sm">{{ t("Overwrite previous versions of same document?") }}</span>
-                </label>
-              </div>
+              <BaseCheckbox
+                id="overwrite"
+                v-model="overwrite"
+                :label="t('Overwrite previous versions of same document?')"
+                name="overwrite"
+              />
             </BaseAdvancedSettingsButton>
           </div>
         </div>
@@ -113,59 +108,45 @@
 
       <!-- RIGHT: recipients + submit -->
       <div>
-        <div class="rounded-lg border border-gray-50 bg-white shadow-sm">
-          <div class="px-4 py-3 border-b text-sm font-medium">{{ t("Sharing") }}</div>
-          <div class="p-4">
-            <label class="block text-sm mb-1"> {{ t("Recipients") }} <span class="text-red-600">*</span> </label>
-            <BaseSelect
-              v-model="recipients"
-              :options="recipientOptions"
-              optionLabel="label"
-              optionValue="value"
-              multiple
-              :placeholder="t('Choose recipients')"
-              style="width: 100%"
-              label=""
-              :class="{ 'ring-1 ring-red-500 rounded-md': submitted && !hasValidRecipientSelection }"
-            />
-            <small class="text-gray-500 block mt-1">
-              {{ t("Tip: choose “— Just upload —” to store without sending to anyone.") }}
-            </small>
-            <div
-              v-if="submitted && !hasSelectedRecipient"
-              class="text-sm text-red-600 mt-1"
-            >
-              {{ t("Please select at least one recipient (“— Just upload —” or any user)") }}
-            </div>
-
-            <div
-              v-else-if="submitted && hasMixedMailingRecipients"
-              class="text-sm text-red-600 mt-1"
-            >
-              {{ t("Mailing cannot be combined with other recipients.") }}
-            </div>
-            <div class="flex justify-end gap-2 mt-2">
-              <BaseAppLink :to="returnRoute">
-                <BaseButton
-                  type="tertiary-alternative"
-                  icon="xmark"
-                  :label="t('Cancel')"
-                />
-              </BaseAppLink>
-              <BaseButton
-                type="primary"
-                icon="check"
-                :label="t('Upload')"
-                :disabled="!canSubmit || isUploading"
-                @click="submit"
-              />
-            </div>
-          </div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Sharing')"
+          size="4"
+        />
+        <BaseMultiSelect
+          v-model="recipients"
+          :error-text="recipientsError"
+          :help-text="t('Tip: choose “— Just upload —” to store without sending to anyone.')"
+          :is-invalid="'' !== recipientsError"
+          :label="t('Recipients')"
+          :options="recipientOptions"
+          filter
+          input-id="dbx-recipients"
+          name="recipients"
+          option-label="label"
+          option-value="value"
+          :show-toggle-all="false"
+          show-required-marker
+        />
+        <div class="flex justify-end gap-2">
+          <BaseButton
+            :label="t('Cancel')"
+            :route="returnRoute"
+            icon="close"
+            type="tertiary-alternative"
+          />
+          <BaseButton
+            :is-loading="isUploading"
+            :label="t('Upload')"
+            icon="upload"
+            type="success"
+            @click="submit"
+          />
         </div>
 
         <div
           v-if="isUploading"
-          class="text-xs text-gray-500 mt-2 text-end"
+          class="mt-2 text-end text-caption text-gray-90"
         >
           {{ t("Uploading... please keep this tab open.") }}
         </div>
@@ -183,12 +164,13 @@ import { Dashboard } from "@uppy/vue"
 import "@uppy/core/dist/style.css"
 import "@uppy/dashboard/dist/style.css"
 
-import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
 import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 
 import service from "../../services/dropbox"
 import { useUppyLocale } from "../../composables/uppyLocale"
@@ -303,6 +285,15 @@ const hasSelectedRecipient = computed(() => normalizedRecipientTokens.value.leng
 const hasMailingSelected = computed(() => normalizedRecipientTokens.value.includes("mailing"))
 const hasMixedMailingRecipients = computed(() => hasMailingSelected.value && normalizedRecipientTokens.value.length > 1)
 const hasValidRecipientSelection = computed(() => hasSelectedRecipient.value && !hasMixedMailingRecipients.value)
+const recipientsError = computed(() => {
+  if (!submitted.value || hasValidRecipientSelection.value) {
+    return ""
+  }
+
+  return hasMixedMailingRecipients.value
+    ? t("Mailing cannot be combined with other recipients.")
+    : t("Please select at least one recipient (“— Just upload —” or any user)")
+})
 const canSubmit = computed(() => pickedFiles.value.length > 0 && hasValidRecipientSelection.value)
 
 // Show actionable explanations for known quota failures instead of an HTTP status.

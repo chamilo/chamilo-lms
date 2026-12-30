@@ -59,7 +59,7 @@ if (!BuyCoursesPlugin::gatewayAmountMatchesSale(trim((string) $_POST['Importe'])
     api_not_allowed(true);
 }
 
-$saleIsCompleted = $plugin->completeSale($sale['id']);
-if ($saleIsCompleted) {
+$plugin->completeSale($sale['id'], $newlyCompleted);
+if ($newlyCompleted) {
     $plugin->storePayouts($sale['id']);
 }

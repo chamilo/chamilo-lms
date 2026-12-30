@@ -15,11 +15,28 @@ require_once __DIR__.'/../inc/global.inc.php';
 // setting the section (for the tabs)
 $this_section = SECTION_PLATFORM_ADMIN;
 
-$id = (int) $_GET['id'];
+$id = (int) ($_GET['id'] ?? 0);
 $currentView = $_GET['view'] ?? 'general';
 
 $session = api_get_session_entity($id);
+if (!$session instanceof Session) {
+    api_not_allowed(true);
+}
 SessionManager::protectSession($session);
+
+// Keep the original editor for unsupported extra-field configurations and legacy-only roles.
+if (\in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)
+    && '1' !== ($_GET['legacy'] ?? '')
+    && (api_is_platform_admin() || api_is_session_admin())
+    && SessionManager::canManageSessionId($id)
+) {
+    $query = ['id_session' => $id];
+    if ('catalogue_access' === $currentView) {
+        $query['view'] = 'catalogue_access';
+    }
+    header('Location: /admin/session-edit?'.http_build_query($query));
+    exit;
+}
 
 $tool_name = get_lang('Edit this session');
 
@@ -38,13 +55,15 @@ if (false != $categoriesList) {
     }
 }
 
+$legacyEditor = '1' === ($_GET['legacy'] ?? '') ? '&legacy=1' : '';
+
 $tabs = [
     'general' => [
-        'url' => 'session_edit.php?id='.$id,
+        'url' => 'session_edit.php?id='.$id.$legacyEditor,
         'content' => get_lang('Edit this session'),
     ],
     'catalogue_access' => [
-        'url' => 'session_edit.php?id='.$id.'&view=catalogue_access',
+        'url' => 'session_edit.php?id='.$id.'&view=catalogue_access'.$legacyEditor,
         'content' => get_lang('Catalogue access'),
     ],
 ];
@@ -72,7 +91,7 @@ if ('catalogue_access' === $currentView) {
     $formCatalogue = new FormValidator(
         'form_catalogue_access',
         'post',
-        api_get_self().'?id='.$id.'&view=catalogue_access'
+        api_get_self().'?id='.$id.'&view=catalogue_access'.$legacyEditor
     );
 
     $formCatalogue->addElement('header', $session->getTitle());
@@ -119,10 +138,15 @@ if ('catalogue_access' === $currentView) {
 
     if ($formCatalogue->validate()) {
         $data = $formCatalogue->getSubmitValues();
-        $newGroups = $data['selected_usergroups'] ?? [];
+        $newGroups = array_values(array_unique(array_map('intval', $data['selected_usergroups'] ?? [])));
+        if (array_diff($newGroups, array_keys($groups))) {
+            api_not_allowed(true);
+        }
 
         foreach ($existing as $old) {
-            $em->remove($old);
+            if (!$old->getUsergroup() || isset($groups[$old->getUsergroup()->getId()])) {
+                $em->remove($old);
+            }
         }
         $em->flush();
 
@@ -140,7 +164,7 @@ if ('catalogue_access' === $currentView) {
         $em->flush();
 
         Display::addFlash(Display::return_message(get_lang('Saved.'), 'confirmation'));
-        header('Location: '.api_get_self().'?id='.$id.'&view=catalogue_access');
+        header('Location: '.api_get_self().'?id='.$id.'&view=catalogue_access'.$legacyEditor);
         exit();
     }
     $formCatalogue->display();
@@ -149,6 +173,7 @@ if ('catalogue_access' === $currentView) {
     $formAction .= http_build_query([
         'page' => Security::remove_XSS($_GET['page'] ?? ''),
         'id' => $id,
+        'legacy' => $_GET['legacy'] ?? '',
     ]);
 
     $form = new FormValidator('edit_session', 'post', $formAction);
@@ -237,10 +262,6 @@ $(function() {
             if (0 === strpos($key, 'extra_')) {
                 $extraFields[$key] = $value;
             }
-        }
-
-        if (isset($extraFields['extra_image']) && $isThisImageCropped) {
-            $extraFields['extra_image']['crop_parameters'] = $params['picture_crop_result'];
         }
 
         $status = $params['status'] ?? 0;
@@ -365,7 +386,7 @@ document.addEventListener("DOMContentLoaded", function () {
             "file:text-body-2",
             "file:font-semibold",
             "file:text-white",
-            "hover:file:bg-primary-gradient"
+            "hover:file:bg-primary-hover"
         ].forEach(function (className) {
             input.classList.add(className);
         });
@@ -436,7 +457,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     "</div>" +
                     "<div id=\"session-picture-input-target\" class=\"min-h-24 rounded-2xl border border-dashed border-support-3 bg-white p-4\">" +
                         "<p class=\"m-0 mb-2 text-body-2 font-semibold text-gray-90\">" + addImageLabel + "</p>" +
-                        "<p class=\"m-0 mb-3 text-caption text-gray-50\">" + allowedTypesLabel + "</p>" +
+                        "<p class=\"m-0 mb-3 text-caption text-gray-90\">" + allowedTypesLabel + "</p>" +
                     "</div>" +
                     "<p id=\"session-picture-selected-file\" class=\"mt-3 hidden text-body-2 font-semibold text-primary\"></p>" +
                 "</div>" +
@@ -452,7 +473,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         (
                             hasImage
                                 ? "<img id=\"session-picture-preview-image\" class=\"block h-full w-full object-cover\" src=\"" + existingImageUrl + "\" alt=\"" + sessionPictureLabel + "\" />"
-                                : "<div id=\"session-picture-empty-preview\" class=\"flex h-full w-full items-center justify-center bg-gray-20 text-caption font-semibold text-gray-50\">" + noImageLabel + "</div>"
+                                : "<div id=\"session-picture-empty-preview\" class=\"flex h-full w-full items-center justify-center bg-gray-20 text-caption font-semibold text-gray-90\">" + noImageLabel + "</div>"
                         ) +
                     "</div>" +
                 "</div>" +

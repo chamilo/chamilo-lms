@@ -5,7 +5,7 @@
       plain
     >
       <template #header>
-        <div class="px-4 py-2 bg-gray-100 border-b border-gray-300">
+        <div class="px-4 py-2 bg-gray-15 border-b border-gray-25">
           <h2 class="text-xl font-semibold">{{ title }}</h2>
         </div>
       </template>
@@ -21,20 +21,24 @@
         >
           <img
             :src="invitation.itemPicture"
-            alt="Item picture"
+            :alt="t('Item picture')"
             class="w-16 h-16 rounded-full"
           />
           <div class="ms-4 flex-grow">
             <h4 class="text-lg font-semibold">
               <BaseAppLink
-                :url="'profile.php?u=' + invitation.itemId"
+                :to="
+                  isGroup
+                    ? { name: 'UserGroupShow', params: { group_id: invitation.itemId } }
+                    : { name: 'SocialWall', query: { uid: invitation.itemId } }
+                "
                 class="text-primary hover:underline"
               >
                 {{ invitation.itemName }}
               </BaseAppLink>
             </h4>
-            <p class="text-gray-600">{{ invitation.content }}</p>
-            <span class="text-sm text-gray-500">{{ invitation.date }}</span>
+            <p class="text-gray-90">{{ invitation.content }}</p>
+            <span class="text-body-2 text-gray-90">{{ invitation.date }}</span>
           </div>
           <div class="flex space-x-2">
             <BaseButton
@@ -48,7 +52,7 @@
             <BaseButton
               v-if="invitation.canDeny"
               class="ms-2"
-              icon="times"
+              icon="close"
               :label="t('Deny')"
               type="danger"
               @click="emitEvent('deny', invitation.itemId)"
@@ -58,7 +62,7 @@
       </div>
       <div
         v-else
-        class="p-4 text-center text-gray-500"
+        class="p-4 text-center text-gray-90"
       >
         <p>{{ t("No invitations or records found") }}</p>
       </div>
@@ -75,6 +79,7 @@ const { t } = useI18n()
 const props = defineProps({
   invitations: Array,
   title: String,
+  isGroup: Boolean,
 })
 const emit = defineEmits(["accept", "deny"])
 

@@ -31,6 +31,23 @@ $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 $session = api_get_session_entity($id);
 SessionManager::protectSession($session);
 
+// Administrative copy operations now use the Symfony endpoint and its origin checks.
+// Keep the legacy page for the other roles supported by the original workflow.
+if (api_is_platform_admin() || api_is_session_admin()) {
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+        http_response_code(405);
+        header('Allow: GET, HEAD');
+        exit;
+    }
+    $url = '/admin/session-add-users?id_session='.$id.'&method=students';
+    if (in_array($_GET['add'] ?? '', ['1', 'true'], true)) {
+        $url .= '&add=1';
+    }
+    header('Location: '.$url);
+    exit;
+}
+
+
 // Extra breadcrumbs for consistency with session flow
 $interbreadcrumb[] = [
     'url' => 'resume_session.php?id_session='.$id,
@@ -91,7 +108,7 @@ echo '  <div class="rounded-lg border border-gray-30 bg-white p-4 shadow-sm">';
 echo '    <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">';
 echo '      <div class="min-w-0">';
 echo '        <h1 class="text-lg font-semibold text-gray-90">'.htmlspecialchars($tool_name, ENT_QUOTES, api_get_system_encoding()).'</h1>';
-echo '        <p class="text-sm text-gray-50">'.htmlspecialchars($sessionTitle, ENT_QUOTES, api_get_system_encoding()).'</p>';
+echo '        <p class="text-sm text-gray-90">'.htmlspecialchars($sessionTitle, ENT_QUOTES, api_get_system_encoding()).'</p>';
 echo '      </div>';
 echo '      <div class="flex items-center gap-2">';
 echo '        <a href="'.$backUrl.'" class="inline-flex items-center gap-2 rounded-md border border-gray-30 bg-white px-3 py-1.5 text-sm font-medium text-gray-90 shadow-sm hover:bg-gray-10">';
@@ -137,7 +154,7 @@ if (!empty($htmlResult)) {
     echo '      </div>';
 }
 
-echo '      <div class="rounded-md border border-gray-20 bg-gray-10 p-3 text-sm text-gray-70">';
+echo '      <div class="rounded-md border border-gray-20 bg-gray-10 p-3 text-sm text-gray-90">';
 echo '        <span class="font-semibold text-gray-90">'.get_lang('Tip').':</span> ';
 echo          get_lang('Select one or more source sessions and one or more destination sessions to copy students').'.';
 echo '      </div>';
@@ -160,7 +177,7 @@ echo              Display::select(
     ],
     false
 );
-echo '            <p class="text-xs text-gray-60">'.get_lang('Hold Ctrl (or Cmd) to select multiple items').'.</p>';
+echo '            <p class="text-xs text-gray-90">'.get_lang('Hold Ctrl (or Cmd) to select multiple items').'.</p>';
 echo '          </div>';
 
 echo '          <div class="space-y-2">';
@@ -177,7 +194,7 @@ echo              Display::select(
     ],
     false
 );
-echo '            <p class="text-xs text-gray-60">'.get_lang('Select destination sessions').'.</p>';
+echo '            <p class="text-xs text-gray-90">'.get_lang('Select destination sessions').'.</p>';
 echo '          </div>';
 echo '        </div>';
 

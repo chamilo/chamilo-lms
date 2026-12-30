@@ -5,6 +5,7 @@ import Column from "primevue/column"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
+import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
@@ -84,7 +85,7 @@ async function upload() {
     const response = await baseService.post("/admin/user-anonymize-import-data", data, {}, options)
     job.value = response.job
     renameSessions.value = false
-    if (fileInput.value) fileInput.value.value = ""
+    fileInput.value?.clear()
   } catch (exception) {
     showError(exception)
   } finally {
@@ -278,19 +279,15 @@ onBeforeUnmount(() => {
         class="flex flex-col gap-4"
         @submit.prevent="upload"
       >
-        <div class="flex flex-col gap-1">
-          <label for="import_file">{{ t("Username list") }}</label>
-          <input
-            id="import_file"
-            ref="fileInput"
-            name="import_file"
-            type="file"
-            accept=".txt,text/plain"
-            class="border border-gray-300 rounded px-3 py-2"
-            :disabled="busy || !!job"
-            required
-          />
-        </div>
+        <BaseFileUpload
+          id="import_file"
+          ref="fileInput"
+          name="import_file"
+          accept=".txt,text/plain"
+          :disabled="busy || !!job"
+          :label="t('Username list')"
+          required
+        />
         <div class="flex flex-wrap justify-end gap-4">
           <BaseButton
             :label="t('Preview')"

@@ -8,16 +8,15 @@ namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Builder;
 
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\ActivityExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\AnnouncementsForumExport;
-use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\AssignExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\AttendanceMetaExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\CourseCalendarExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\CourseMetaExport;
-use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\FeedbackExport;
-use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\ForumExport;
-use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\GlossaryExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\GradebookMetaExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\LabelExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\LearnpathMetaExport;
@@ -29,12 +28,17 @@ use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\SurveyMetaExport
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\ThematicMetaExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\UrlExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\WikiExport;
+use Countable;
 use DocumentManager;
 use Exception;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use Throwable;
 use ZipArchive;
 
+use const JSON_PRETTY_PRINT;
+use const JSON_UNESCAPED_SLASHES;
+use const JSON_UNESCAPED_UNICODE;
 use const PATHINFO_EXTENSION;
 use const PHP_EOL;
 
@@ -48,10 +52,7 @@ use const PHP_EOL;
  */
 class MoodleExport
 {
-    /**
-     * @var object
-     */
-    private $course;
+    private object $course;
 
     /**
      * @var array<string,mixed>
@@ -89,7 +90,7 @@ class MoodleExport
     /**
      * Constructor to initialize the course object.
      *
-     * @param object $course filtered legacy course (may be full or selected-only)
+     * @param object $course        filtered legacy course (may be full or selected-only)
      * @param bool   $selectionMode when true, do not re-hydrate from complete snapshot
      */
     public function __construct(object $course, bool $selectionMode = false)
@@ -116,23 +117,25 @@ class MoodleExport
     public function export(string $courseId, string $exportDir, int $version): string
     {
         FileIndex::reset();
-        $tempDir = api_get_path(SYS_ARCHIVE_PATH).$exportDir;
+        $tempDir = Container::getCacheDir().$exportDir;
 
         if (!is_dir($tempDir)) {
-            if (!mkdir($tempDir, api_get_permissions_for_new_directories(), true)) {
+            if (!mkdir($tempDir, CourseArchiver::getDirectoryPermissions(), true)) {
                 @error_log('[MoodleExport::export] ERROR cannot create tempDir='.$tempDir);
-                throw new Exception(get_lang('Unable to create the folder.'));
+
+                throw new Exception(Container::getTranslator()->trans('Unable to create the folder.'));
             }
             @error_log('[MoodleExport::export] Created tempDir='.$tempDir);
         }
 
-        $courseInfo = api_get_course_info($courseId);
-        if (!$courseInfo) {
+        $courseEntity = Container::getCourseRepository()->findOneByCode($courseId);
+        if (null === $courseEntity) {
             @error_log('[MoodleExport::export] ERROR CourseNotFound id='.$courseId);
-            throw new Exception(get_lang('Course not found'));
+
+            throw new Exception(Container::getTranslator()->trans('Course not found'));
         }
 
-        $backupCourseId = (int) ($courseInfo['real_id'] ?? 0);
+        $backupCourseId = (int) $courseEntity->getId();
         $backupCourseContextId = $this->buildBackupCourseContextId($backupCourseId);
         self::setBackupCourseContext($backupCourseId, $backupCourseContextId);
 
@@ -279,7 +282,7 @@ class MoodleExport
         }
 
         foreach ($questionsData as $quiz) {
-            if (empty($quiz['questions']) || !is_array($quiz['questions'])) {
+            if (empty($quiz['questions']) || !\is_array($quiz['questions'])) {
                 continue;
             }
 
@@ -451,7 +454,7 @@ class MoodleExport
     /**
      * Robustly checks if a resource type matches a constant or any string aliases.
      *
-     * @param mixed         $resourceType numeric constant or string like "quiz", "document", etc.
+     * @param mixed         $resourceType numeric constant or string like "quiz", "document", etc
      * @param string        $constName    constant name, e.g. "RESOURCE_QUIZ"
      * @param array<string> $aliases      accepted string aliases
      */
@@ -504,11 +507,13 @@ class MoodleExport
                 foreach ($aliases as $alias) {
                     if ($this->isType($key, 'RESOURCE_'.strtoupper($alias), [$alias])) {
                         $matched = true;
+
                         break;
                     }
 
                     if (\is_string($key) && mb_strtolower((string) $key) === mb_strtolower($alias)) {
                         $matched = true;
+
                         break;
                     }
                 }
@@ -519,7 +524,7 @@ class MoodleExport
 
                 if (\is_array($bag)) {
                     $count += \count($bag);
-                } elseif ($bag instanceof \Countable) {
+                } elseif ($bag instanceof Countable) {
                     $count += \count($bag);
                 } elseif (null !== $bag) {
                     $count++;
@@ -670,13 +675,13 @@ class MoodleExport
      */
     private function createMoodleBackupXml(string $destinationDir, int $version, array $activities, array $sections): void
     {
-        $courseInfo = api_get_course_info((string) ($this->course->code ?? ''));
+        $courseEntity = Container::getCourseRepository()->findOneByCode((string) ($this->course->code ?? ''));
         $backupId = md5(bin2hex(random_bytes(16)));
         $siteHash = md5(bin2hex(random_bytes(16)));
-        $wwwRoot = api_get_path(WEB_PATH);
+        $wwwRoot = Container::$container->get(AccessUrlHelper::class)->getRequestBaseUrl();
 
-        $courseStartDate = !empty($courseInfo['creation_date'])
-            ? strtotime((string) $courseInfo['creation_date'])
+        $courseStartDate = null !== $courseEntity
+            ? strtotime($courseEntity->getCreationDate()->format('Y-m-d H:i:s'))
             : time();
 
         $courseEndDate = $courseStartDate + (365 * 24 * 60 * 60);
@@ -740,7 +745,7 @@ class MoodleExport
         $xmlContent .= '<moodle_backup>'.PHP_EOL;
         $xmlContent .= '  <information>'.PHP_EOL;
 
-        $xmlContent .= '    <name>backup-'.htmlspecialchars((string) ($courseInfo['code'] ?? 'course')).'.mbz</name>'.PHP_EOL;
+        $xmlContent .= '    <name>backup-'.htmlspecialchars($courseEntity?->getCode() ?? 'course').'.mbz</name>'.PHP_EOL;
         $xmlContent .= '    <moodle_version>'.(3 === $version ? '2021051718' : '2022041900').'</moodle_version>'.PHP_EOL;
         $xmlContent .= '    <moodle_release>'.(3 === $version ? '3.11.18 (Build: 20231211)' : '4.x version here').'</moodle_release>'.PHP_EOL;
         $xmlContent .= '    <backup_version>'.(3 === $version ? '2021051700' : '2022041900').'</backup_version>'.PHP_EOL;
@@ -751,10 +756,10 @@ class MoodleExport
         $xmlContent .= '    <include_file_references_to_external_content>0</include_file_references_to_external_content>'.PHP_EOL;
         $xmlContent .= '    <original_wwwroot>'.$wwwRoot.'</original_wwwroot>'.PHP_EOL;
         $xmlContent .= '    <original_site_identifier_hash>'.$siteHash.'</original_site_identifier_hash>'.PHP_EOL;
-        $xmlContent .= '    <original_course_id>'.htmlspecialchars((string) ($courseInfo['real_id'] ?? 0)).'</original_course_id>'.PHP_EOL;
-        $xmlContent .= '    <original_course_format>'.get_lang('Topics').'</original_course_format>'.PHP_EOL;
-        $xmlContent .= '    <original_course_fullname>'.htmlspecialchars((string) ($courseInfo['title'] ?? '')).'</original_course_fullname>'.PHP_EOL;
-        $xmlContent .= '    <original_course_shortname>'.htmlspecialchars((string) ($courseInfo['code'] ?? '')).'</original_course_shortname>'.PHP_EOL;
+        $xmlContent .= '    <original_course_id>'.htmlspecialchars((string) ($courseEntity?->getId() ?? 0)).'</original_course_id>'.PHP_EOL;
+        $xmlContent .= '    <original_course_format>'.Container::getTranslator()->trans('Topics').'</original_course_format>'.PHP_EOL;
+        $xmlContent .= '    <original_course_fullname>'.htmlspecialchars((string) $courseEntity?->getTitle()).'</original_course_fullname>'.PHP_EOL;
+        $xmlContent .= '    <original_course_shortname>'.htmlspecialchars((string) $courseEntity?->getCode()).'</original_course_shortname>'.PHP_EOL;
         $xmlContent .= '    <original_course_startdate>'.$courseStartDate.'</original_course_startdate>'.PHP_EOL;
         $xmlContent .= '    <original_course_enddate>'.$courseEndDate.'</original_course_enddate>'.PHP_EOL;
         $xmlContent .= '    <original_course_contextid>'.self::getBackupCourseContextId().'</original_course_contextid>'.PHP_EOL;
@@ -808,8 +813,8 @@ class MoodleExport
         }
 
         $xmlContent .= '      <course>'.PHP_EOL;
-        $xmlContent .= '        <courseid>'.($courseInfo['real_id'] ?? 0).'</courseid>'.PHP_EOL;
-        $xmlContent .= '        <title>'.htmlspecialchars((string) ($courseInfo['title'] ?? '')).'</title>'.PHP_EOL;
+        $xmlContent .= '        <courseid>'.($courseEntity?->getId() ?? 0).'</courseid>'.PHP_EOL;
+        $xmlContent .= '        <title>'.htmlspecialchars((string) $courseEntity?->getTitle()).'</title>'.PHP_EOL;
         $xmlContent .= '        <directory>course</directory>'.PHP_EOL;
         $xmlContent .= '      </course>'.PHP_EOL;
 
@@ -842,6 +847,7 @@ class MoodleExport
      * Builds the sections array for moodle_backup.xml and sections/* export.
      *
      * @param array<int,array<string,mixed>>|null $activities
+     *
      * @return array<int,array<string,mixed>>
      */
     private function getSections(?array $activities = null): array
@@ -864,7 +870,7 @@ class MoodleExport
         foreach ($learnpaths as $learnpath) {
             $lp = $this->unwrapLearnpath($learnpath);
 
-            if ((int) ($lp->lp_type ?? 0) !== 1) {
+            if (1 !== (int) ($lp->lp_type ?? 0)) {
                 continue;
             }
 
@@ -888,8 +894,8 @@ class MoodleExport
             $sections[] = [
                 'id' => 0,
                 'number' => 0,
-                'name' => get_lang('General'),
-                'summary' => get_lang('GeneralResourcesCourse'),
+                'name' => Container::getTranslator()->trans('General'),
+                'summary' => Container::getTranslator()->trans('GeneralResourcesCourse'),
                 'sequence' => 0,
                 'visible' => 1,
                 'timemodified' => time(),
@@ -936,7 +942,7 @@ class MoodleExport
         foreach ($learnpaths as $learnpath) {
             $lp = $this->unwrapLearnpath($learnpath);
 
-            if ((int) ($lp->lp_type ?? 0) !== 1) {
+            if (1 !== (int) ($lp->lp_type ?? 0)) {
                 continue;
             }
 
@@ -947,7 +953,7 @@ class MoodleExport
 
             $items = (array) ($lp->items ?? []);
             foreach ($items as $item) {
-                if (!is_array($item)) {
+                if (!\is_array($item)) {
                     continue;
                 }
 
@@ -966,7 +972,7 @@ class MoodleExport
                 } elseif ('link' === $itemType) {
                     $moduleName = 'url';
                     $instanceId = is_numeric($path) ? (int) $path : null;
-                } elseif ('student_publication' === $itemType || 'work' === $itemType) {
+                } elseif (\in_array($itemType, ['assignment', 'student_publication', 'work'], true)) {
                     $moduleName = 'assign';
                     $instanceId = is_numeric($path) ? (int) $path : null;
                 } elseif ('survey' === $itemType) {
@@ -979,7 +985,7 @@ class MoodleExport
                     $moduleName = 'glossary';
                     $instanceId = 1;
                     if ('' === $title) {
-                        $title = get_lang('Glossary');
+                        $title = Container::getTranslator()->trans('Glossary');
                     }
                     self::flagActivityUserinfo('glossary', 1, true);
                 } elseif (\in_array($itemType, ['document', 'video'], true)) {
@@ -995,13 +1001,13 @@ class MoodleExport
                             $extension = strtolower((string) pathinfo($documentPath, PATHINFO_EXTENSION));
                             $fileType = strtolower((string) ($document['filetype'] ?? ''));
 
-                            if ('document' === $itemType && in_array($extension, ['html', 'htm'], true)) {
+                            if ('document' === $itemType && \in_array($extension, ['html', 'htm'], true)) {
                                 $moduleName = 'page';
                                 $instanceId = $documentId;
                                 if ('' === $title) {
                                     $title = (string) ($document['title'] ?? '');
                                 }
-                            } elseif (\in_array($fileType, ['file', 'video'], true)) {
+                            } elseif (\in_array($fileType, ['file', 'html', 'video'], true)) {
                                 $moduleName = 'resource';
                                 $instanceId = $documentId;
                                 if ('' === $title) {
@@ -1039,13 +1045,13 @@ class MoodleExport
             ?? $this->course->resources['tool_intro']
             ?? [];
 
-        if (is_array($toolIntroBucket) && isset($toolIntroBucket['course_homepage'])) {
+        if (\is_array($toolIntroBucket) && isset($toolIntroBucket['course_homepage'])) {
             $activities[] = [
                 'id' => 0,
                 'sectionid' => 0,
                 'modulename' => 'page',
                 'moduleid' => ActivityExport::INTRO_PAGE_MODULE_ID,
-                'title' => get_lang('Introduction'),
+                'title' => Container::getTranslator()->trans('Introduction'),
                 'order' => 0,
             ];
         }
@@ -1076,6 +1082,7 @@ class MoodleExport
                             'order' => 0,
                         ];
                     }
+
                     continue;
                 }
 
@@ -1091,6 +1098,7 @@ class MoodleExport
                             'order' => 0,
                         ];
                     }
+
                     continue;
                 }
 
@@ -1112,6 +1120,7 @@ class MoodleExport
                             '__from' => 'work',
                         ];
                     }
+
                     continue;
                 }
 
@@ -1127,6 +1136,7 @@ class MoodleExport
                             'order' => 0,
                         ];
                     }
+
                     continue;
                 }
 
@@ -1143,6 +1153,7 @@ class MoodleExport
                         ];
                         self::flagActivityUserinfo('forum', $forumId, true);
                     }
+
                     continue;
                 }
 
@@ -1154,12 +1165,13 @@ class MoodleExport
                             'sectionid' => 0,
                             'modulename' => 'glossary',
                             'moduleid' => 1,
-                            'title' => get_lang('Glossary'),
+                            'title' => Container::getTranslator()->trans('Glossary'),
                             'order' => 0,
                         ];
                         self::flagActivityUserinfo('glossary', 1, true);
                         $glossaryAdded = true;
                     }
+
                     continue;
                 }
 
@@ -1175,7 +1187,7 @@ class MoodleExport
                     // Standalone HTML documents become general pages.
                     if (
                         !$this->isActivityInLearnpath('document', $documentId, $documentPath)
-                        && in_array($extension, ['html', 'htm'], true)
+                        && \in_array($extension, ['html', 'htm'], true)
                     ) {
                         $activities[] = [
                             'id' => $documentId,
@@ -1186,6 +1198,7 @@ class MoodleExport
                             'order' => 0,
                         ];
                     }
+
                     continue;
                 }
 
@@ -1201,6 +1214,7 @@ class MoodleExport
                             'order' => 0,
                         ];
                     }
+
                     continue;
                 }
 
@@ -1211,12 +1225,13 @@ class MoodleExport
                             'sectionid' => 0,
                             'modulename' => 'wiki',
                             'moduleid' => self::WIKI_MODULE_ID,
-                            'title' => get_lang('Wiki') ?: 'Wiki',
+                            'title' => Container::getTranslator()->trans('Wiki') ?: 'Wiki',
                             'order' => 0,
                         ];
                         self::flagActivityUserinfo('wiki', self::WIKI_MODULE_ID, true);
                         $wikiAdded = true;
                     }
+
                     continue;
                 }
 
@@ -1233,13 +1248,13 @@ class MoodleExport
                     }
 
                     $id = 0;
-                    if (isset($params['id']) && \is_numeric($params['id'])) {
+                    if (isset($params['id']) && is_numeric($params['id'])) {
                         $id = (int) $params['id'];
-                    } elseif (isset($attendanceObj->iid) && \is_numeric($attendanceObj->iid)) {
+                    } elseif (isset($attendanceObj->iid) && is_numeric($attendanceObj->iid)) {
                         $id = (int) $attendanceObj->iid;
-                    } elseif (isset($attendanceObj->id) && \is_numeric($attendanceObj->id)) {
+                    } elseif (isset($attendanceObj->id) && is_numeric($attendanceObj->id)) {
                         $id = (int) $attendanceObj->id;
-                    } elseif (isset($resource->source_id) && \is_numeric($resource->source_id)) {
+                    } elseif (isset($resource->source_id) && is_numeric($resource->source_id)) {
                         $id = (int) $resource->source_id;
                     }
 
@@ -1249,6 +1264,7 @@ class MoodleExport
                             $value = trim((string) $params[$key]);
                             if ('' !== $value) {
                                 $title = $value;
+
                                 break;
                             }
                         }
@@ -1257,6 +1273,7 @@ class MoodleExport
                             $value = trim((string) $attendanceObj->{$key});
                             if ('' !== $value) {
                                 $title = $value;
+
                                 break;
                             }
                         }
@@ -1265,6 +1282,7 @@ class MoodleExport
                             $value = trim((string) $resource->{$key});
                             if ('' !== $value) {
                                 $title = $value;
+
                                 break;
                             }
                         }
@@ -1283,6 +1301,7 @@ class MoodleExport
                         '__from' => 'attendance',
                         'order' => 0,
                     ];
+
                     continue;
                 }
 
@@ -1293,10 +1312,12 @@ class MoodleExport
                         foreach (['title', 'name'] as $key) {
                             if (!empty($resource->obj->{$key})) {
                                 $title = trim((string) $resource->obj->{$key});
+
                                 break;
                             }
                             if (!empty($resource->{$key})) {
                                 $title = trim((string) $resource->{$key});
+
                                 break;
                             }
                         }
@@ -1314,6 +1335,7 @@ class MoodleExport
                             'order' => 0,
                         ];
                     }
+
                     continue;
                 }
 
@@ -1327,6 +1349,7 @@ class MoodleExport
                         '__from' => 'gradebook',
                         'order' => 0,
                     ];
+
                     continue;
                 }
             }
@@ -1347,14 +1370,14 @@ class MoodleExport
                     'sectionid' => 0,
                     'modulename' => 'forum',
                     'moduleid' => self::ANNOUNCEMENTS_MODULE_ID,
-                    'title' => get_lang('Announcements'),
+                    'title' => Container::getTranslator()->trans('Announcements'),
                     '__from' => 'announcements',
                     'order' => 0,
                 ];
 
                 self::flagActivityUserinfo('forum', self::ANNOUNCEMENTS_MODULE_ID, true);
             }
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             @error_log('[MoodleExport::getActivities][WARN] announcements detection: '.$e->getMessage());
         }
 
@@ -1418,6 +1441,7 @@ class MoodleExport
             foreach (['title', 'name'] as $key) {
                 if (!empty($category->{$key}) && \is_string($category->{$key})) {
                     $label = trim((string) $category->{$key});
+
                     break;
                 }
             }
@@ -1442,6 +1466,7 @@ class MoodleExport
             foreach (['title', 'name'] as $key) {
                 if (!empty($link->{$key}) && \is_string($link->{$key})) {
                     $title = trim((string) $link->{$key});
+
                     break;
                 }
             }
@@ -1474,6 +1499,7 @@ class MoodleExport
 
         if (empty($urls)) {
             @error_log('[MoodleExport] No URL activities to enqueue');
+
             return;
         }
 
@@ -1481,7 +1507,8 @@ class MoodleExport
             foreach ($urls as $activity) {
                 $this->queueActivity($activity);
             }
-            @error_log('[MoodleExport] URL activities enqueued via queueActivity(): '.count($urls));
+            @error_log('[MoodleExport] URL activities enqueued via queueActivity(): '.\count($urls));
+
             return;
         }
 
@@ -1489,13 +1516,15 @@ class MoodleExport
             foreach ($urls as $activity) {
                 $this->addActivity($activity);
             }
-            @error_log('[MoodleExport] URL activities appended via addActivity(): '.count($urls));
+            @error_log('[MoodleExport] URL activities appended via addActivity(): '.\count($urls));
+
             return;
         }
 
         if (property_exists($this, 'activities') && \is_array($this->activities)) {
             array_push($this->activities, ...$urls);
-            @error_log('[MoodleExport] URL activities appended to $this->activities: '.count($urls));
+            @error_log('[MoodleExport] URL activities appended to $this->activities: '.\count($urls));
+
             return;
         }
 
@@ -1522,6 +1551,7 @@ class MoodleExport
      * Group only real Moodle activities by section.
      *
      * @param array<int,array<string,mixed>> $activities
+     *
      * @return array<int,array<int,array<string,mixed>>>
      */
     private function groupActivitiesBySection(array $activities): array
@@ -1554,7 +1584,7 @@ class MoodleExport
      */
     private function isRealMoodleActivity(string $moduleName): bool
     {
-        return in_array(
+        return \in_array(
             $moduleName,
             ['folder', 'quiz', 'glossary', 'url', 'assign', 'forum', 'page', 'resource', 'feedback', 'label', 'wiki'],
             true
@@ -1635,13 +1665,13 @@ class MoodleExport
         }
 
         $matchedIds = array_map('intval', array_keys($titleMatches));
-        if (1 === count($matchedIds)) {
+        if (1 === \count($matchedIds)) {
             return $matchedIds[0];
         }
 
         if ($logFailure) {
-            if (count($matchedIds) > 1) {
-                @error_log(sprintf(
+            if (\count($matchedIds) > 1) {
+                @error_log(\sprintf(
                     '[MoodleExport] Ambiguous LP %s reference: path=%s title=%s matches=%s',
                     $normalizedType,
                     (string) $path,
@@ -1649,7 +1679,7 @@ class MoodleExport
                     implode(',', $matchedIds)
                 ));
             } elseif ($candidateId > 0 || '' !== $normalizedTitle) {
-                @error_log(sprintf(
+                @error_log(\sprintf(
                     '[MoodleExport] Unresolved LP %s reference: path=%s title=%s',
                     $normalizedType,
                     (string) $path,
@@ -1676,7 +1706,7 @@ class MoodleExport
         foreach ($learnpaths as $learnpath) {
             $lp = $this->unwrapLearnpath($learnpath);
 
-            if (empty($lp->items) || !is_array($lp->items)) {
+            if (empty($lp->items) || !\is_array($lp->items)) {
                 continue;
             }
 
@@ -1725,7 +1755,7 @@ class MoodleExport
     private function normalizeItemTypeForLpComparison(string $type): string
     {
         return match ($type) {
-            'student_publication', 'work', 'assign' => 'work',
+            'assignment', 'student_publication', 'work', 'assign' => 'work',
             'link', 'url' => 'link',
             'survey', 'feedback' => 'survey',
             'page', 'resource' => 'document',
@@ -1742,7 +1772,7 @@ class MoodleExport
             return $fallback;
         }
 
-        if (in_array($moduleName, ['folder', 'glossary'], true)) {
+        if (\in_array($moduleName, ['folder', 'glossary'], true)) {
             return $fallback;
         }
 
@@ -1761,7 +1791,7 @@ class MoodleExport
             ?? $this->course->resources['learnpath']
             ?? [];
 
-        return is_array($learnpaths) ? $learnpaths : [];
+        return \is_array($learnpaths) ? $learnpaths : [];
     }
 
     /**
@@ -1776,9 +1806,8 @@ class MoodleExport
             ?? $this->course->resources['document']
             ?? [];
 
-        return is_array($documents) ? $documents : [];
+        return \is_array($documents) ? $documents : [];
     }
-
 
     private function exportDocumentIndex(string $exportDir): void
     {
@@ -1790,7 +1819,7 @@ class MoodleExport
         $hashById = $this->buildExportedDocumentHashMap($exportDir);
 
         $indexDir = rtrim($exportDir, '/').'/chamilo/document';
-        if (!is_dir($indexDir) && !@mkdir($indexDir, api_get_permissions_for_new_directories(), true) && !is_dir($indexDir)) {
+        if (!is_dir($indexDir) && !@mkdir($indexDir, CourseArchiver::getDirectoryPermissions(), true) && !is_dir($indexDir)) {
             @error_log('[MoodleExport::exportDocumentIndex] ERROR cannot create '.$indexDir);
 
             return;
@@ -1814,7 +1843,7 @@ class MoodleExport
             $fileType = strtolower((string) ($doc->file_type ?? $doc->filetype ?? $wrap->file_type ?? $wrap->filetype ?? ''));
             $isFolder = 'folder' === $fileType || '/' === substr($rawPath, -1);
 
-            $relativePath = $this->normalizeDocumentIndexRelativePath($rawPath);
+            $relativePath = $this->normalizeDocumentIndexRelativePath($rawPath, $isFolder);
             if ('' === $relativePath) {
                 continue;
             }
@@ -1835,7 +1864,7 @@ class MoodleExport
                 $title = basename($cleanPath);
             }
 
-            $parentPath = trim((string) dirname($cleanPath), '.');
+            $parentPath = trim((string) \dirname($cleanPath), '.');
             if ('.' === $parentPath) {
                 $parentPath = '';
             }
@@ -1879,6 +1908,9 @@ class MoodleExport
                 }
 
                 $entry['contenthash'] = $contentHash;
+                if (\in_array($fileType, ['html', 'video', 'certificate'], true)) {
+                    $entry['filetype'] = $fileType;
+                }
             }
 
             $entries[] = $entry;
@@ -1993,7 +2025,7 @@ class MoodleExport
         return trim((string) ($doc->path ?? ''));
     }
 
-    private function normalizeDocumentIndexRelativePath(string $rawPath): string
+    private function normalizeDocumentIndexRelativePath(string $rawPath, bool $isFolder): string
     {
         $path = trim(str_replace('\\', '/', $rawPath));
         $path = preg_replace('#/+#', '/', $path);
@@ -2016,19 +2048,23 @@ class MoodleExport
             array_shift($segments);
         }
 
+        // The last segment of a file is its name, never a prefix: "report.pdf" looks like a host,
+        // and "CODE-guide.pdf" like the folder of the course.
+        $minimum = $isFolder ? 1 : 2;
+
         if (
-            !empty($segments) &&
-            preg_match('~^(localhost(?:-\d+)?|127(?:\.\d+){3}|[a-z0-9.-]+\.[a-z]{2,})$~i', (string) $segments[0])
+            \count($segments) >= $minimum
+            && preg_match('~^(localhost(?:-\d+)?|127(?:\.\d+){3}|[a-z0-9.-]+\.[a-z]{2,})$~i', (string) $segments[0])
         ) {
             array_shift($segments);
         }
 
         $courseCode = (string) ($this->course->code ?? '');
-        if ('' !== $courseCode && !empty($segments)) {
+        if ('' !== $courseCode && \count($segments) >= $minimum) {
             $first = (string) $segments[0];
             if (
-                0 === strcasecmp($first, $courseCode) ||
-                str_starts_with(strtolower($first), strtolower($courseCode).'-')
+                0 === strcasecmp($first, $courseCode)
+                || str_starts_with(strtolower($first), strtolower($courseCode).'-')
             ) {
                 array_shift($segments);
             }
@@ -2139,6 +2175,8 @@ class MoodleExport
 
     /**
      * Unwrap a learnpath wrapper into the effective learnpath object.
+     *
+     * @param mixed $learnpath
      */
     private function unwrapLearnpath($learnpath): object
     {
@@ -2151,6 +2189,8 @@ class MoodleExport
 
     /**
      * Resolve the display order of a learnpath, wrapper-safe.
+     *
+     * @param mixed $learnpath
      */
     private function getLearnpathSortOrder($learnpath): int
     {
@@ -2186,7 +2226,7 @@ class MoodleExport
         $zipFile = $sourceDir.'.mbz';
 
         if (true !== $zip->open($zipFile, ZipArchive::CREATE | ZipArchive::OVERWRITE)) {
-            throw new Exception(get_lang('Error creating zip file'));
+            throw new Exception(Container::getTranslator()->trans('Error creating zip file'));
         }
 
         $files = new RecursiveIteratorIterator(
@@ -2200,13 +2240,13 @@ class MoodleExport
                 $relativePath = substr((string) $filePath, \strlen($sourceDir) + 1);
 
                 if (!$zip->addFile((string) $filePath, $relativePath)) {
-                    throw new Exception(get_lang('Error adding file to zip').": $relativePath");
+                    throw new Exception(Container::getTranslator()->trans('Error adding file to zip').": $relativePath");
                 }
             }
         }
 
         if (!$zip->close()) {
-            throw new Exception(get_lang('Error closing zip file'));
+            throw new Exception(Container::getTranslator()->trans('Error closing zip file'));
         }
 
         return $zipFile;
@@ -2241,7 +2281,7 @@ class MoodleExport
         try {
             $meta = new CourseMetaExport($this->course);
             $meta->export($exportDir, !$this->selectionMode);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             @error_log('[MoodleExport::exportCourseMeta][ERROR] '.$e->getMessage());
         }
     }
@@ -2266,7 +2306,7 @@ class MoodleExport
 
                 self::flagActivityUserinfo('gradebook', $moduleId, false);
                 $count++;
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 @error_log('[MoodleExport::exportGradebookActivities][ERROR] '.$e->getMessage());
             }
         }
@@ -2280,7 +2320,7 @@ class MoodleExport
         try {
             $meta = new LearnpathMetaExport($this->course);
             $count = $meta->exportAll($exportDir);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             @error_log('[MoodleExport::exportLearnpathMeta][ERROR] '.$e->getMessage());
         }
     }
@@ -2309,7 +2349,7 @@ class MoodleExport
                 $meta = new QuizMetaExport($this->course);
                 $meta->export($activityId, $exportDir, $moduleId, $sectionId);
                 $count++;
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 @error_log('[MoodleExport::exportQuizMetaActivities][ERROR] '.$e->getMessage());
             }
         }
@@ -2321,7 +2361,7 @@ class MoodleExport
     private function exportSurveyMetaActivities(array $activities, string $exportDir): void
     {
         foreach ($activities as $activity) {
-            if (!\in_array(($activity['modulename'] ?? ''), ['feedback', 'survey'], true)) {
+            if (!\in_array($activity['modulename'] ?? '', ['feedback', 'survey'], true)) {
                 continue;
             }
 
@@ -2336,7 +2376,7 @@ class MoodleExport
             try {
                 $meta = new SurveyMetaExport($this->course);
                 $meta->export($activityId, $exportDir, $moduleId, $sectionId);
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 @error_log('[MoodleExport::exportSurveyMetaActivities][ERROR] '.$e->getMessage());
             }
         }
@@ -2368,7 +2408,7 @@ class MoodleExport
 
                 self::flagActivityUserinfo('attendance', $moduleId, false);
                 $count++;
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 @error_log('[MoodleExport::exportAttendanceActivities][ERROR] '.$e->getMessage());
             }
         }
@@ -2391,7 +2431,7 @@ class MoodleExport
             try {
                 $label = new LabelExport($this->course);
                 $label->export($activityId, $exportDir, $moduleId, $sectionId);
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 @error_log('[MoodleExport::exportLabelActivities][ERROR] '.$e->getMessage());
             }
         }
@@ -2423,7 +2463,7 @@ class MoodleExport
 
                 self::flagActivityUserinfo('thematic', $moduleId, false);
                 $count++;
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 @error_log('[MoodleExport::exportThematicActivities][ERROR] '.$e->getMessage());
             }
         }
@@ -2450,7 +2490,7 @@ class MoodleExport
             try {
                 $wiki = new WikiExport($this->course);
                 $wiki->export($activityId, $exportDir, $moduleId, $sectionId);
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 @error_log('[MoodleExport::exportWikiActivities][ERROR] '.$e->getMessage());
             }
         }
@@ -2476,7 +2516,7 @@ class MoodleExport
             try {
                 $forum = new AnnouncementsForumExport($this->course);
                 $forum->export($activityId, $exportDir, $moduleId, $sectionId);
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 @error_log('[MoodleExport::exportAnnouncementsForum][ERROR] '.$e->getMessage());
             }
         }
@@ -2490,7 +2530,7 @@ class MoodleExport
         try {
             $calendar = new CourseCalendarExport($this->course);
             $count = $calendar->export($exportDir);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             @error_log('[MoodleExport::exportCourseCalendar][ERROR] '.$e->getMessage());
         }
     }
@@ -2698,6 +2738,7 @@ class MoodleExport
      *
      * @param array<int,array<string,mixed>> $sections
      * @param array<int,array<string,mixed>> $activities
+     *
      * @return array<int,array<string,string|int>>
      */
     private function exportBackupSettings(array $sections, array $activities): array

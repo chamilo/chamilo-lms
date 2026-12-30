@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\GradebookEvaluation;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CourseBundle\Controller\ToolBaseController;
 use Chamilo\CourseBundle\Repository\CShortcutRepository;
@@ -27,7 +28,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use UserManager;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 // Disabled until the ImsLti plugin integration is completed. The course-level LTI screens are
 // served by public/plugin/ImsLti/ instead. Restore the #[Route] attributes (class prefix
@@ -38,6 +39,8 @@ class CourseController extends ToolBaseController
         private readonly CShortcutRepository $shortcutRepository,
         private readonly ManagerRegistry $managerRegistry,
         private readonly UserHelper $userHelper,
+        private readonly TranslatorInterface $translator,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     public function edit(int $id, Request $request): Response
@@ -159,7 +162,7 @@ class CourseController extends ToolBaseController
                         'lt' => time(),
                     ]
                 );
-                $params['lis_outcome_service_url'] = api_get_path(WEB_PATH).'lti/os';
+                $params['lis_outcome_service_url'] = $this->accessUrlHelper->getRequestBaseUrl().'lti/os';
                 $params['lis_person_sourcedid'] = "{$institutionDomain}:{$toolUserId}";
                 $params['lis_course_section_sourcedid'] = "{$institutionDomain}:".$course->getId();
 
@@ -172,7 +175,7 @@ class CourseController extends ToolBaseController
         $params['user_id'] = $toolUserId;
 
         if ($tool->isSharingPicture()) {
-            $params['user_image'] = UserManager::getUserPicture($user->getId());
+            $params['user_image'] = $this->managerRegistry->getRepository(User::class)->getUserPicture($user->getId());
         }
 
         $params['roles'] = Utils::generateUserRoles($user);
@@ -560,7 +563,7 @@ class CourseController extends ToolBaseController
         );
 
         $form->insertElementBefore($slcLtiTools, 'hid_category_id');
-        $form->addRule('name', get_lang('Required field'), 'required');
+        $form->addRule('name', $this->translator->trans('Required field'), 'required');
 
         /** @var ExternalTool[] $allTools */
         $allTools = $toolRepo->findAll();
@@ -909,10 +912,10 @@ class CourseController extends ToolBaseController
         if (null === $nodeId) {
             $params['view'] = 'overview';
 
-            return api_get_path(WEB_PATH).'gradebook/redirect?'.http_build_query($params);
+            return $this->accessUrlHelper->getRequestBaseUrl().'gradebook/redirect?'.http_build_query($params);
         }
 
-        return api_get_path(WEB_PATH).'resources/gradebook/'.$nodeId.'/?'.http_build_query($params);
+        return $this->accessUrlHelper->getRequestBaseUrl().'resources/gradebook/'.$nodeId.'/?'.http_build_query($params);
     }
 
     private function getLegacyContextParams(Request $request, Course $course): array

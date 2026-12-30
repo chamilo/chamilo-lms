@@ -263,19 +263,19 @@ class GoogleMapsPlugin extends Plugin
                     <p class="text-muted">'.$this->get_lang('GoogleMapsAdminIntro').'</p>
                     <div class="grid gap-4 md:grid-cols-4">
                         <div class="rounded-lg border p-4">
-                            <div class="text-xs font-semibold uppercase text-gray-400">'.$this->get_lang('MapProvider').'</div>
+                            <div class="text-xs font-semibold uppercase text-gray-90">'.$this->get_lang('MapProvider').'</div>
                             <div class="font-semibold">'.$provider.'</div>
                         </div>
                         <div class="rounded-lg border p-4">
-                            <div class="text-xs font-semibold uppercase text-gray-400">'.$this->get_lang('MapProviderConfiguration').'</div>
+                            <div class="text-xs font-semibold uppercase text-gray-90">'.$this->get_lang('MapProviderConfiguration').'</div>
                             <div class="font-semibold">'.htmlspecialchars($apiStatus).'</div>
                         </div>
                         <div class="rounded-lg border p-4">
-                            <div class="text-xs font-semibold uppercase text-gray-400">'.$this->get_lang('ExtraFields').'</div>
+                            <div class="text-xs font-semibold uppercase text-gray-90">'.$this->get_lang('ExtraFields').'</div>
                             <div class="font-semibold">'.$fieldsLabel.'</div>
                         </div>
                         <div class="rounded-lg border p-4">
-                            <div class="text-xs font-semibold uppercase text-gray-400">'.$this->get_lang('Access').'</div>
+                            <div class="text-xs font-semibold uppercase text-gray-90">'.$this->get_lang('Access').'</div>
                             <div class="font-semibold">'.$this->get_lang('AdministratorsOnly').'</div>
                         </div>
                     </div>

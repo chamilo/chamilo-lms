@@ -52,6 +52,10 @@ export function useFormatDate() {
       month: "long",
     })
 
+  // Digits only, for table columns: the 24-hour clock avoids the AM/PM letters.
+  const numericDatetime = (datetime) =>
+    getDateTimeObject(datetime)?.toLocaleString({ ...DateTime.DATETIME_SHORT, hourCycle: "h23" })
+
   const relativeDatetime = (datetime) => getDateTimeObject(datetime)?.toRelative()
 
   const abbreviatedDate = (datetime) =>
@@ -59,6 +63,7 @@ export function useFormatDate() {
 
   return {
     abbreviatedDatetime,
+    numericDatetime,
     relativeDatetime,
     getCurrentTimezone,
     abbreviatedDate,

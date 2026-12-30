@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\UsergroupRelCourse;
 use Chamilo\CoreBundle\Entity\UsergroupRelSession;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
+use DateTime;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -122,6 +123,8 @@ final class UsergroupMembersControllerTest extends WebTestCase
         [, $course] = $this->courseWithTeacher('ugm_teacher_session');
         $coach = $this->createUser('ugm_session_coach', '', '', 'ROLE_TEACHER');
         $session = $this->createSession('ugm_session')->addCourse($course);
+        // A new session ends at once by default, which makes it read-only for its coaches.
+        $session->setAccessEndDate(new DateTime('+1 day'))->setCoachAccessEndDate(new DateTime('+1 day'));
         $session->addUserInCourse(Session::COURSE_COACH, $coach, $course);
         $em = $this->getEntityManager();
         $em->flush();
@@ -137,6 +140,16 @@ final class UsergroupMembersControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
 
         $this->members($courseClass, ['cid' => $course->getId(), 'sid' => $session->getId()]);
+        $this->assertResponseStatusCodeSame(403);
+
+        // Once the session has ended it is read-only for the coach, who no longer manages its classes.
+        $em = $this->getEntityManager();
+        $em->find(Session::class, $session->getId())
+            ->setAccessEndDate(new DateTime('-1 day'))
+            ->setCoachAccessEndDate(new DateTime('-1 day'))
+        ;
+        $em->flush();
+        $this->members($sessionClass, ['cid' => $course->getId(), 'sid' => $session->getId()]);
         $this->assertResponseStatusCodeSame(403);
     }
 

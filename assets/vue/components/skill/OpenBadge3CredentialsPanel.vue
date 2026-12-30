@@ -1,7 +1,7 @@
 <template>
   <section
     v-if="showPanel || errorMessage"
-    class="space-y-3 rounded-xl border border-gray-20 bg-white p-4"
+    class="space-y-3 rounded-xl border border-gray-25 bg-white p-4"
     :aria-busy="isLoading"
     data-testid="open-badge3-credentials"
   >
@@ -19,31 +19,31 @@
     </div>
     <p
       v-if="errorMessage"
-      class="text-sm text-danger"
+      class="text-body-2 text-danger"
       role="alert"
     >
       {{ errorMessage }}
     </p>
     <p
       v-else-if="isLoading"
-      class="text-sm"
+      class="text-body-2"
       role="status"
     >
       {{ t("Loading...") }}
     </p>
     <template v-else-if="data?.available">
-      <p class="text-sm text-gray-90">{{ data.issuerName }}</p>
-      <p class="text-sm">{{ t("Issuer status only. Independent verification is required.") }}</p>
+      <p class="text-body-2 text-gray-90">{{ data.issuerName }}</p>
+      <p class="text-body-2">{{ t("Issuer status only. Independent verification is required.") }}</p>
       <p
         v-if="!visibleItems.length"
-        class="text-sm text-gray-50"
+        class="text-body-2 text-gray-90"
       >
         {{ t("No results found") }}
       </p>
       <article
         v-for="item in visibleItems"
         :key="item.token"
-        class="space-y-2 rounded-lg border border-gray-20 p-3"
+        class="space-y-2 rounded-lg border border-gray-25 p-3"
         data-testid="open-badge3-credential"
       >
         <div class="flex items-start gap-2">
@@ -56,19 +56,17 @@
           />
           <div class="min-w-0 flex-1 space-y-1">
             <h3 class="break-words text-body-2 font-semibold leading-snug text-gray-90">{{ item.title }}</h3>
-            <p class="text-sm">
+            <p class="text-body-2">
               {{ t("Issued") }}: <time :datetime="item.issuedAt">{{ formatDate(item.issuedAt) }}</time>
             </p>
-            <span
-              class="inline-block rounded-full px-2 py-1 text-xs font-medium"
-              :class="item.status === 'revoked' ? 'bg-danger/10 text-danger' : 'bg-gray-15 text-gray-90'"
+            <BaseTag
               :data-testid="`ob3-status-${item.status}`"
-            >
-              {{ statusLabel(item.status) }}
-            </span>
+              :label="statusLabel(item.status)"
+              :type="item.status === 'revoked' ? 'danger' : 'neutral'"
+            />
             <p
               v-if="item.revokedAt"
-              class="text-sm"
+              class="text-body-2"
             >
               {{ t("Revoked") }}: <time :datetime="item.revokedAt">{{ formatDate(item.revokedAt) }}</time>
             </p>
@@ -88,7 +86,7 @@
           size="small"
           @click="load(page - 1)"
         />
-        <span class="text-sm">{{ t("Page") }} {{ page }}</span>
+        <span class="text-body-2">{{ t("Page") }} {{ page }}</span>
         <BaseButton
           :label="t('Next')"
           :disabled="!data.hasMore"
@@ -107,6 +105,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BadgeExportVersions from "./BadgeExportVersions.vue"
+import BaseTag from "../basecomponents/BaseTag.vue"
 import { useSecurityStore } from "../../store/securityStore"
 
 const props = defineProps({

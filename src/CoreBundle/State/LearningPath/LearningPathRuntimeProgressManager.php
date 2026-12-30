@@ -278,7 +278,8 @@ final readonly class LearningPathRuntimeProgressManager
             ->setParameter('courseId', (int) $view->getCourse()->getId(), Types::INTEGER)
             ->setParameter('userId', (int) $view->getUser()->getId(), Types::INTEGER)
             ->setParameter('exerciseStatus', '', Types::STRING)
-            ->orderBy('exercise.exeDate', 'DESC')
+            // Not by exeDate: opening the result page of an old attempt updates it.
+            ->orderBy('exercise.exeId', 'DESC')
         ;
 
         $session = $view->getSession();

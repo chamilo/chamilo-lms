@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\TrackingStatsHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -33,13 +34,15 @@ final class UserTrackingMetricStateProvider extends AbstractTrackingStateProvide
         RequestStack $requestStack,
         Security $security,
         private readonly TrackingStatsHelper $trackingStatsHelper,
+        UserHelper $userHelper,
     ) {
         parent::__construct(
             $entityManager,
             $courseRepository,
             $sessionRepository,
             $requestStack,
-            $security
+            $security,
+            $userHelper,
         );
     }
 

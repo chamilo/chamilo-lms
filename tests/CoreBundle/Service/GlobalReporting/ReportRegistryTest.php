@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Service\GlobalReporting;
 
+use Chamilo\CoreBundle\Service\GlobalReporting\ReportDefinitions;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -18,10 +19,7 @@ final class ReportRegistryTest extends TestCase
 {
     public function testRegistryIdentifiersAreUnique(): void
     {
-        $entries = $this->registrySource();
-        preg_match_all("/'id'\\s*=>\\s*'([^']+)'/", $entries, $matches);
-
-        $ids = $matches[1];
+        $ids = array_column($this->reports(), 'id');
 
         self::assertNotEmpty($ids);
         self::assertSame($ids, array_values(array_unique($ids)), 'Every registered report must have a distinct, stable ID.');
@@ -29,13 +27,14 @@ final class ReportRegistryTest extends TestCase
 
     public function testEachStandaloneVueReportingRouteIsRegistered(): void
     {
-        $entries = $this->registrySource();
-        preg_match_all("/'(?:url|entry_url)'\\s*=>\\s*'([^']+)'/", $entries, $matches);
-
-        $registeredPaths = array_unique(array_map(
-            static fn (string $url): string => rtrim(explode('?', $url, 2)[0], '/'),
-            $matches[1],
-        ));
+        $registeredPaths = [];
+        foreach ($this->reports() as $report) {
+            foreach (['url', 'entry_url'] as $key) {
+                if (isset($report[$key])) {
+                    $registeredPaths[] = rtrim(explode('?', $report[$key], 2)[0], '/');
+                }
+            }
+        }
 
         foreach ([
             'globalReporting.js' => '/reporting',
@@ -47,8 +46,8 @@ final class ReportRegistryTest extends TestCase
             self::assertNotEmpty($paths[1], 'Cannot extract reporting routes from '.$routerFile);
 
             foreach ($paths[1] as $relativePath) {
-                // Detail views require user/course IDs and are not standalone reports.
-                if (str_contains($relativePath, ':')) {
+                // Career diagrams require a career_id query parameter supplied by My progress.
+                if (str_contains($relativePath, ':') || ('/reporting' === $basePath && \in_array($relativePath, ['career-diagram', 'career-diagram/compact'], true))) {
                     continue;
                 }
 
@@ -62,14 +61,30 @@ final class ReportRegistryTest extends TestCase
         }
     }
 
-    private function registrySource(): string
+    public function testReportPermissionsAndContextRequirements(): void
     {
-        $source = $this->readFile('public/main/inc/lib/reports.lib.php');
-        $found = preg_match('/public static function getReports\(\): array(.*?)public static function findReport/s', $source, $matches);
+        $translate = static fn (string $key): string => $key;
+        $roles = ReportDefinitions::getRoles($translate);
+        $categories = ReportDefinitions::getCategories($translate);
+        $permissions = ReportDefinitions::getPermissionCategories($translate);
+        foreach (ReportDefinitions::getReports($translate) as $report) {
+            self::assertArrayHasKey($report['category'], $categories);
+            self::assertArrayHasKey($report['permission'], $permissions);
+            self::assertSame([], array_diff($report['roles'], array_keys($roles)));
+            $requirements = $report['context_requirements'] ?? [];
+            if ($requirements) {
+                self::assertTrue($report['requires_course_context']);
+                self::assertSame([], array_diff($requirements, ['exercise', 'attempt', 'user', 'learning_path']));
+            }
+            if (\in_array('attempt', $requirements, true)) {
+                self::assertContains('exercise', $requirements);
+            }
+        }
+    }
 
-        self::assertSame(1, $found, 'The reports registry could not be located.');
-
-        return $matches[1];
+    private function reports(): array
+    {
+        return ReportDefinitions::getReports(static fn (string $key): string => $key);
     }
 
     private function readFile(string $path): string

@@ -23,6 +23,7 @@ use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UsergroupRelUser;
 use Chamilo\CoreBundle\Entity\UserRelTag;
 use Chamilo\CoreBundle\Entity\UserRelUser;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\QueryCacheHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
@@ -62,6 +63,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         private readonly IllustrationRepository $illustrationRepository,
         private readonly TranslatorInterface $translator,
         private readonly QueryCacheHelper $queryCacheHelper,
+        private readonly AccessUrlHelper $accessUrlHelper,
         private readonly ?LoggerInterface $logger = null,
     ) {
         parent::__construct($registry, User::class);
@@ -1294,6 +1296,13 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ->leftJoin(Tag::class, 'ut', Join::ON, 'uv.tag = ut')
         ;
 
+        // With several access URLs, a social search must never disclose the users of another one.
+        if ($this->accessUrlHelper->isMultiple()) {
+            $qb->andWhere('urlRelUser.url = :currentUrl')
+                ->setParameter('currentUrl', (int) $this->accessUrlHelper->getCurrent()?->getId())
+            ;
+        }
+
         if (0 !== $fieldId) {
             $qb->andWhere('ut.field = :fieldId')
                 ->setParameter('fieldId', $fieldId)
@@ -1312,14 +1321,8 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
                 $qb->expr()->like('u.firstname', ':likeTag'),
                 $qb->expr()->like('u.lastname', ':likeTag'),
                 $qb->expr()->like('u.username', ':likeTag'),
-                $qb->expr()->like(
-                    $qb->expr()->concat('u.firstname', $qb->expr()->literal(' '), 'u.lastname'),
-                    ':likeTag'
-                ),
-                $qb->expr()->like(
-                    $qb->expr()->concat('u.lastname', $qb->expr()->literal(' '), 'u.firstname'),
-                    ':likeTag'
-                )
+                "CONCAT(u.firstname, ' ', u.lastname) LIKE :likeTag",
+                "CONCAT(u.lastname, ' ', u.firstname) LIKE :likeTag"
             )
         )
             ->setParameter('tag', $tag.'%')

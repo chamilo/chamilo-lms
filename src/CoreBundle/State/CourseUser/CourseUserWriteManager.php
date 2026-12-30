@@ -36,6 +36,11 @@ final readonly class CourseUserWriteManager
             throw new AccessDeniedHttpException('Course user subscription is disabled for the current manager.');
         }
 
+        $currentUser = $this->security->getUser();
+        if ($currentUser instanceof User && !$this->security->isGranted('ROLE_ADMIN')) {
+            $userIds = array_values(array_diff(array_map('intval', $userIds), [(int) $currentUser->getId()]));
+        }
+
         $userIds = $this->filterEligibleUserIds($course, $session, $userIds, $type, true);
         if ([] === $userIds) {
             throw new BadRequestHttpException('No valid users were selected.');

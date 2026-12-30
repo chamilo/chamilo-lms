@@ -68,6 +68,10 @@ final readonly class McpTestReadCourseContext
                 throw new InvalidArgumentException('The course was not found.');
             }
 
+            if ($course->isHidden() && !$this->security->isGranted('ROLE_ADMIN')) {
+                throw new AccessDeniedException('The course was not found or is not managed by the authenticated teacher.');
+            }
+
             return ['course' => $course, 'user' => $user];
         }
 
@@ -78,6 +82,10 @@ final readonly class McpTestReadCourseContext
         );
         if (!$course instanceof Course) {
             throw new AccessDeniedException('The course was not found, is not managed by the authenticated teacher, and the user does not hold a question manager or administrator role.');
+        }
+
+        if ($course->isHidden() && !$this->security->isGranted('ROLE_ADMIN')) {
+            throw new AccessDeniedException('The course was not found or is not managed by the authenticated teacher.');
         }
 
         return ['course' => $course, 'user' => $user];

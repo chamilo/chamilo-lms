@@ -11,7 +11,6 @@ use Chamilo\Tests\ChamiloTestTrait;
 use Database;
 use Doctrine\DBAL\Connection;
 use learnpath;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -114,8 +113,9 @@ final class LpAccessControlTest extends KernelTestCase
     /**
      * The subscription pages load the path or category by the id of the request: the course guard has to deny the
      * request before the first write.
+     *
+     * @dataProvider subscriptionPages
      */
-    #[DataProvider('subscriptionPages')]
     public function testSubscriptionPagesOnlyChangeResourcesOfTheCurrentCourse(string $path, string $guard): void
     {
         $code = $this->source($path);
@@ -137,8 +137,9 @@ final class LpAccessControlTest extends KernelTestCase
     /**
      * api_protect_course_script() checks the course of the query string; a cid or sid of the body would make the
      * course check of the learning path run against a course the user was never checked for.
+     *
+     * @dataProvider pagesBoundToTheCheckedCourse
      */
-    #[DataProvider('pagesBoundToTheCheckedCourse')]
     public function testCourseAndSessionComeFromTheCheckedContext(string $path): void
     {
         $code = $this->source($path);

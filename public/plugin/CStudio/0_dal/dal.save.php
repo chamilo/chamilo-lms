@@ -193,6 +193,55 @@ function get_top_page_id($idPage)
     return $VDB->get_value_by_query($sqlNS, 'id_parent');
 }
 
+/**
+ * Whether the current user may edit the project of this page in the course that owns it.
+ */
+function oel_can_edit_page_project($idPage): bool
+{
+    $idPage = (int) $idPage;
+    if (0 === $idPage) {
+        return false;
+    }
+
+    if (api_is_platform_admin()) {
+        return true;
+    }
+
+    $idProject = (int) get_top_page_id($idPage);
+    if (0 === $idProject) {
+        $idProject = $idPage;
+    }
+
+    $connection = Database::getManager()->getConnection();
+    $idLp = (int) $connection->fetchOne(
+        'SELECT lp_id FROM plugin_oel_tools_teachdoc WHERE id = :id',
+        ['id' => $idProject]
+    );
+    if (0 === $idLp) {
+        return false;
+    }
+
+    $userId = api_get_user_id();
+    $links = $connection->fetchAllAssociative(
+        'SELECT rl.c_id, rl.session_id FROM c_lp lp
+        INNER JOIN resource_link rl ON rl.resource_node_id = lp.resource_node_id
+        WHERE lp.iid = :lp AND rl.deleted_at IS NULL',
+        ['lp' => $idLp]
+    );
+
+    foreach ($links as $link) {
+        $courseId = (int) $link['c_id'];
+        $sessionId = (int) ($link['session_id'] ?? 0);
+        if (CourseManager::isCourseTeacher($userId, $courseId)
+            || ($sessionId > 0 && api_is_coach($sessionId, $courseId, false, $userId))
+        ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 function get_top_page_by_lpid($idLudiLP)
 {
     $idLudiLP = (int) $idLudiLP;
@@ -666,4 +715,29 @@ function update_collection_oel_tools_logs($idLog): void
     $sqlU .= " WHERE id = $idLog ";
     $VDB = new VirtualDatabase();
     $VDB->query($sqlU);
+}
+
+/**
+ * Whether a page of this project was opened in the editor during the current session.
+ */
+function oel_ctr_rights_project($idPage): bool
+{
+    $idPage = (int) $idPage;
+    if ($idPage <= 0 || empty($_SESSION['idsessionedition'])) {
+        return false;
+    }
+
+    $idProject = (int) get_top_page_id($idPage);
+    if (0 === $idProject) {
+        $idProject = $idPage;
+    }
+
+    foreach (explode(';', (string) $_SESSION['idsessionedition']) as $id) {
+        $id = (int) $id;
+        if ($id > 0 && ($id === $idProject || (int) get_top_page_id($id) === $idProject)) {
+            return true;
+        }
+    }
+
+    return false;
 }

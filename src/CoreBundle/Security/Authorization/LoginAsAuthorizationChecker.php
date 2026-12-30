@@ -6,9 +6,12 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Security\Authorization;
 
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
 
 use const COURSEMANAGER;
@@ -26,7 +29,8 @@ use const STUDENT;
  *  3. Impersonator is a platform admin (non-global) -> may impersonate any non-admin.
  *  4. Impersonator is a session administrator (ROLE_SESSION_MANAGER) -> may impersonate
  *     only users with status STUDENT, plus COURSEMANAGER when the setting
- *     session.allow_session_admin_login_as_teacher is enabled.
+ *     session.allow_session_admin_login_as_teacher is enabled, and only when the target is
+ *     assigned to the current access URL (nobody else can log in there).
  *  5. Impersonator is a HR manager (ROLE_HR / DRH) -> may impersonate ONLY users they
  *     follow directly via the UserRelUser RRHH relation, and only when the target holds no
  *     privilege the DRH itself lacks. Merely belonging to a session the DRH coaches does
@@ -37,9 +41,11 @@ use const STUDENT;
 final class LoginAsAuthorizationChecker
 {
     public function __construct(
+        private readonly AccessUrlScopeHelper $accessUrlScope,
         private readonly SettingsManager $settingsManager,
         private readonly UserRepository $userRepository,
         private readonly RoleHierarchyInterface $roleHierarchy,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -54,17 +60,19 @@ final class LoginAsAuthorizationChecker
 
         // Rule 2: target is a platform admin -> require global-admin-edits-admin policy.
         if ($this->isPlatformAdmin($target)) {
-            return $this->globalAdminCanEditAdmin($impersonator, $target);
+            return $this->globalAdminCanEditAdmin($impersonator, $target)
+                && $this->isInAdminUrlScope($impersonator, $target);
         }
 
-        // Rule 3: impersonator is a platform admin -> may impersonate any non-admin target.
+        // Rule 3: impersonator is a platform admin -> may impersonate any non-admin target
+        // of the access URLs they manage.
         if ($this->isPlatformAdmin($impersonator)) {
-            return true;
+            return $this->isInAdminUrlScope($impersonator, $target);
         }
 
         // Rule 4: session administrator path.
         if ($impersonator->isSessionAdmin()) {
-            return $this->canSessionAdminLoginAs($target);
+            return $this->canSessionAdminLoginAs($impersonator, $target);
         }
 
         // Rule 5: HR manager (DRH) path.
@@ -122,10 +130,18 @@ final class LoginAsAuthorizationChecker
     }
 
     /**
+     * With several access URLs, an administrator may only log in as the users they may edit.
+     */
+    private function isInAdminUrlScope(User $impersonator, User $target): bool
+    {
+        return !$this->accessUrlHelper->isMultiple() || $this->accessUrlScope->canEditUser($impersonator, $target);
+    }
+
+    /**
      * Session admin (ROLE_SESSION_MANAGER) may login as users with status STUDENT,
      * extended to COURSEMANAGER (teacher) when the platform setting allows it.
      */
-    private function canSessionAdminLoginAs(User $target): bool
+    private function canSessionAdminLoginAs(User $impersonator, User $target): bool
     {
         $allowed = [STUDENT];
 
@@ -133,7 +149,33 @@ final class LoginAsAuthorizationChecker
             $allowed[] = COURSEMANAGER;
         }
 
-        return \in_array((int) $target->getStatus(), $allowed, true);
+        if (!\in_array((int) $target->getStatus(), $allowed, true)) {
+            return false;
+        }
+
+        if (!$this->isAssignedToCurrentUrl($target)) {
+            return false;
+        }
+
+        // The setting accepts the teacher role itself, but no other role that the session admin lacks.
+        return !$this->targetHasHigherPrivileges(
+            $impersonator,
+            $target,
+            \in_array(COURSEMANAGER, $allowed, true) ? ['ROLE_TEACHER'] : [],
+        );
+    }
+
+    private function isAssignedToCurrentUrl(User $user): bool
+    {
+        if (!$this->accessUrlHelper->isMultiple()) {
+            return true;
+        }
+
+        $currentUrlId = $this->accessUrlHelper->getCurrent()?->getId();
+
+        return $user->getPortals()->exists(
+            static fn (int $key, AccessUrlRelUser $portal): bool => $portal->getUrl()?->getId() === $currentUrlId
+        );
     }
 
     /**
@@ -159,10 +201,12 @@ final class LoginAsAuthorizationChecker
     /**
      * Whether $target holds at least one (hierarchy-expanded) role that $impersonator does
      * not have. Used as a privilege-escalation guard for non-admin impersonators.
+     *
+     * @param string[] $acceptedRoles roles that $target may hold even when $impersonator does not
      */
-    private function targetHasHigherPrivileges(User $impersonator, User $target): bool
+    private function targetHasHigherPrivileges(User $impersonator, User $target, array $acceptedRoles = []): bool
     {
-        $impersonatorRoles = $this->roleHierarchy->getReachableRoleNames($impersonator->getRoles());
+        $impersonatorRoles = $this->roleHierarchy->getReachableRoleNames([...$impersonator->getRoles(), ...$acceptedRoles]);
         $targetRoles = $this->roleHierarchy->getReachableRoleNames($target->getRoles());
 
         return [] !== array_diff($targetRoles, $impersonatorRoles);

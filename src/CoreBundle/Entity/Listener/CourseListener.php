@@ -7,9 +7,11 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Entity\Listener;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\Portfolio;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Tool\ToolChain;
 use Doctrine\ORM\Event\PrePersistEventArgs;
+use Doctrine\ORM\Event\PreRemoveEventArgs;
 
 /**
  * Class CourseListener.
@@ -28,6 +30,11 @@ class CourseListener
     {
         // /$this->checkLimit($repo, $course, $url);
         $this->toolChain->addToolsInCourse($course);
+    }
+
+    public function preRemove(Course $course, PreRemoveEventArgs $args): void
+    {
+        $args->getObjectManager()->getRepository(Portfolio::class)->hideVisibleItemsOnlyIn($course);
     }
 
     /*protected function checkLimit(CourseRepository $repo, Course $course, AccessUrl $url): void

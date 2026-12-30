@@ -15155,9 +15155,6 @@ msgstr "插件配置"
 msgid "There are not questions for this survey"
 msgstr "此调查没相关的题目"
 
-msgid "Allow learners to delete their own publications"
-msgstr "允许学习者删除自己的发布内容"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "请确认您的选择。此操作将删除所有文件，无法恢复"
 
@@ -39960,8 +39957,8 @@ msgstr "启用法律声明"
 msgid "Agreement content"
 msgstr "协议内容"
 
-msgid "Allow learners to delete their own publication"
-msgstr "允许学员删除自己的发布内容"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "允许学员编辑或删除自己的发布内容（直到评分前）"
 
 msgid "Allow learners to edit agenda"
 msgstr "允许学员编辑日程"

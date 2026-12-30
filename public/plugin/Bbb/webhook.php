@@ -100,7 +100,7 @@ try {
     $hashAlgo = $plugin->webhooksHashAlgo(); // 'sha256' | 'sha1'
     $salt     = (string) $plugin->get('salt');
 
-    if (!$salt || !$hashAlgo) {
+    if (!$salt || 'abc123' === $salt || !$hashAlgo) {
         dbg('plugin not configured (missing salt/hashAlgo)');
         http_json(500, ['ok'=>false,'error'=>'plugin_not_configured']);
     }

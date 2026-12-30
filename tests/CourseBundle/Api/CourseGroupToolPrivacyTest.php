@@ -134,7 +134,7 @@ final class CourseGroupToolPrivacyTest extends AbstractApiTest
     }
 
     /**
-     * @param array{course: Course, group: CGroup} $ctx
+     * @param array{course: Course, group: CGroup, ...} $ctx
      */
     private function groupQuery(array $ctx): string
     {

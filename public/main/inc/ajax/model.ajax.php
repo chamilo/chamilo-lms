@@ -450,9 +450,10 @@ switch ($action) {
         $count = $object->get_count();
         break;
     case 'get_group_reporting':
-        $course_id = isset($_REQUEST['course_id']) ? $_REQUEST['course_id'] : null;
+        // The access check above was made for the current course and session.
+        $course_id = api_get_course_int_id();
         $group_id = isset($_REQUEST['gidReq']) ? $_REQUEST['gidReq'] : null;
-        $sessionId = isset($_REQUEST['session_id']) ? $_REQUEST['session_id'] : null;
+        $sessionId = api_get_session_id();
         $count = Tracking::get_group_reporting(
             $course_id,
             $sessionId,
@@ -489,10 +490,7 @@ switch ($action) {
                     }
                 }
 
-                $courseList = SessionManager::getAllCoursesFollowedByUser(
-                    api_get_user_id(),
-                    null
-                );
+                $courseList = SessionManager::getAllCoursesFollowedByDrh(api_get_user_id());
                 if (!empty($courseList)) {
                     foreach ($courseList as $course) {
                         $courseCodeList[] = $course['code'];
@@ -898,7 +896,7 @@ switch ($action) {
             $description = $keyword;
         }
 
-        if (api_is_drh() || api_is_session_admin()) {
+        if (api_is_drh()) {
             $count = SessionManager::get_sessions_followed_by_drh(
                 api_get_user_id(),
                 null,
@@ -1183,10 +1181,6 @@ if ($start < 0) {
     $start = 0;
 }
 
-//4. Deleting an element if the user wants to
-if (isset($_REQUEST['oper']) && 'del' == $_REQUEST['oper']) {
-    $obj->delete($_REQUEST['id']);
-}
 
 $is_allowedToEdit = api_is_allowed_to_edit(null, true) || api_is_allowed_to_edit(true) || api_is_drh();
 

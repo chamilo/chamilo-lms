@@ -57,6 +57,11 @@ final class ResourceAccessResolver
             return true;
         }
 
+        // A hidden course is not visible to anyone except admins, who are granted earlier.
+        if ($linkCourse->isHidden()) {
+            return $user instanceof User && $this->mayReadThroughOtherCourse($link, $user);
+        }
+
         if ($linkCourse->isPublic()) {
             return true;
         }
@@ -115,6 +120,9 @@ final class ResourceAccessResolver
                 || Course::CLOSED === $otherCourse->getVisibility()
                 || $otherCourse->isHidden()
                 || ResourceLink::VISIBILITY_PUBLISHED !== $other->getVisibility()
+                || null !== $other->getGroup()
+                || null !== $other->getUserGroup()
+                || null !== $other->getUser()
             ) {
                 continue;
             }
@@ -148,13 +156,18 @@ final class ResourceAccessResolver
      */
     public function belongsToLink(ResourceLink $link, User $user): bool
     {
+        // A hidden course is closed to everyone but the admins, who are granted earlier.
+        $linkCourse = $link->getCourse();
+        if ($linkCourse instanceof Course && $linkCourse->isHidden()) {
+            return false;
+        }
+
         // Corrections and feedback are linked to the student they were sent to.
         $linkUser = $link->getUser();
         if ($linkUser instanceof User && $linkUser->getId() === $user->getId()) {
             return true;
         }
 
-        $linkCourse = $link->getCourse();
         if (!$linkCourse instanceof Course) {
             return false;
         }
@@ -184,7 +197,7 @@ final class ResourceAccessResolver
     {
         foreach ($resourceNode->getResourceLinks() as $link) {
             $linkCourse = $link->getCourse();
-            if (!$linkCourse instanceof Course) {
+            if (!$linkCourse instanceof Course || $linkCourse->isHidden()) {
                 continue;
             }
 

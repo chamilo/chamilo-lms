@@ -214,6 +214,11 @@ class UserListActionController extends AbstractController
             return false;
         }
 
+        // Global administrator accounts are left to global administrators.
+        if ($target->isSuperAdmin() && !$actor->isSuperAdmin()) {
+            return false;
+        }
+
         if (!$this->accessUrlHelper->isMultiple()) {
             return true;
         }

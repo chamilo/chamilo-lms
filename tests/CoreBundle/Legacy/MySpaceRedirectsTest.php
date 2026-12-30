@@ -39,6 +39,12 @@ final class MySpaceRedirectsTest extends TestCase
 
         yield ['access_details.php', ['student' => '5', 'cid' => '3', 'from' => '2026-01-01', 'to' => '2026-02-01', 'type' => 'month'], '/reporting/learners/5/courses/3/access-details?startDate=2026-01-01&endDate=2026-02-01&mode=month'];
 
+        yield ['admin.php', [], '/reporting/admin/administrators'];
+
+        yield ['exercise_category_report.php', [], '/reporting/admin/exercise-categories'];
+
+        yield ['exercise_category_report.php', ['start_date' => '2026-01-02', 'course_id' => '3', 'exercise_id' => '4'], '/reporting/admin/exercise-categories?courseId=3&exerciseId=4&startDate=2026-01-02'];
+
         yield ['index.php', [], '/reporting'];
 
         // The Dashboard plugin links with view=admin for the human resources managers too.

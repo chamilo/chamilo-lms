@@ -51,6 +51,8 @@ final class GlobalReportingSectionsAccessTest extends WebTestCase
 
         yield 'company_reports_resumed.php' => ['company-summary', ['ROLE_ADMIN', 'ROLE_HR', 'ROLE_STUDENT_BOSS']];
 
+        yield 'admin.php' => ['administrators', ['ROLE_ADMIN']];
+
         yield 'exercise_category_report.php' => ['exercise-categories', ['ROLE_ADMIN']];
     }
 
@@ -153,6 +155,23 @@ final class GlobalReportingSectionsAccessTest extends WebTestCase
         self::assertSame(30, $this->getReport($client, $manager, ['section' => 'learners'])['itemsPerPage']);
         self::assertSame(50, $this->getReport($client, $manager, ['section' => 'learners', 'itemsPerPage' => 50])['itemsPerPage']);
         self::assertSame(20, $this->getReport($client, $manager, ['section' => 'teachers'])['itemsPerPage']);
+    }
+
+    public function testTheAdministratorsAreListedWithTheirEmail(): void
+    {
+        $client = self::createClient();
+        $administrator = $this->createUser('global_reports_admin', role: 'ROLE_ADMIN');
+        $teacher = $this->createUser('global_reports_teacher', role: 'ROLE_TEACHER');
+
+        $report = $this->getReport($client, $administrator, ['section' => 'administrators', 'itemsPerPage' => 100]);
+
+        $rows = array_column($report['items'], null, 'id');
+        self::assertSame('mailto:global_reports_admin@example.com', $rows[$administrator->getId()]['emailUrl']);
+        self::assertArrayNotHasKey($teacher->getId(), $rows);
+        self::assertSame(['firstname', 'lastname', 'email'], array_column($report['columns'], 'key'));
+
+        $client->request('GET', '/api/global-reporting/export/administrators.csv');
+        self::assertResponseIsSuccessful();
     }
 
     private function getReport(KernelBrowser $client, User $user, array $query): array

@@ -76,7 +76,8 @@ parameters:
                     client_secret: ''
                     auth_server_url: ''
                     realm: ''
-                    #version: ''
+                    # Version of your Keycloak server. Optional, '20.0.0' by default.
+                    #version: '20.0.0'
 
                 azure:
                     enabled: false

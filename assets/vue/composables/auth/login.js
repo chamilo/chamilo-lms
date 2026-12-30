@@ -219,9 +219,9 @@ export function useLogin() {
         }
       }
 
-      // Default platform redirect after login
+      // Default platform redirect after login: the home page of a signed-in user, not the public home page
       const setting = platformConfigurationStore.getSetting("registration.redirect_after_login")
-      let target = "/"
+      let target = "/home"
 
       if (setting && typeof setting === "string") {
         try {
@@ -252,7 +252,7 @@ export function useLogin() {
               break
             case "":
             case null:
-              target = "/"
+              target = "/home"
               break
             default:
               target = `/${String(value).replace(/^\/+/, "")}`

@@ -91,7 +91,9 @@ abstract class AbstractAuthenticator extends OAuth2Authenticator implements Auth
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
-        $response = new RedirectResponse($this->router->generate('index'));
+        // The home page of a signed-in user, as after the login form: the public home page shows the pages of the
+        // "index" category, meant for anonymous visitors.
+        $response = new RedirectResponse($this->router->generate('home'));
 
         if ($request->cookies->has($this->getStateRetryCookieName())) {
             $response->headers->clearCookie($this->getStateRetryCookieName());

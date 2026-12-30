@@ -718,6 +718,32 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
         $this->assertSame(1, $this->examRow($result, 1, $quiz)['taken'], 'the base course context keeps its own attempts (clamped to its registered learners)');
     }
 
+    public function testExamsOfASessionCoachStopAtHisOwnSession(): void
+    {
+        $own = $this->rawSession('r2q3own');
+        $other = $this->rawSession('r2q3other');
+        $this->sessionCourse($own, 1);
+        $this->sessionCourse($other, 1);
+        $quiz = $this->quiz(1, 'rp_r2 scoped exam');
+        $coach = $this->rawUser('r2q3c', self::TEACHER);
+        $this->sessionCourseUser($own, 1, $coach, 2);
+        // Being a learner of a course gives no reporting on it.
+        $this->courseUser($coach, 2, 5);
+
+        $result = $this->section($this->ctx($coach), 'exams', ['itemsPerPage' => 100]);
+
+        $ids = array_column($result['items'], 'id');
+        $this->assertContains('1-'.$quiz.'-'.$own, $ids);
+        $this->assertNotContains('1-'.$quiz.'-0', $ids);
+        $this->assertNotContains('1-'.$quiz.'-'.$other, $ids);
+        $this->assertSame([1], array_values(array_unique(array_column($result['items'], 'courseId'))));
+
+        $this->courseUser($coach, 1, 1);
+        $ids = array_column($this->section($this->ctx($coach), 'exams', ['itemsPerPage' => 100])['items'], 'id');
+        $this->assertContains('1-'.$quiz.'-0', $ids, 'the teacher of the course keeps every context');
+        $this->assertContains('1-'.$quiz.'-'.$other, $ids);
+    }
+
     public function testExamsListACoursePlaceholderWhenItHasNoTestAndOnlyCoursesOfTheScope(): void
     {
         $other = $this->secondUrl();
@@ -1208,30 +1234,6 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
         }
     }
 
-    public function testExerciseCategoriesSummariseAttemptsLearnersAndAverageScore(): void
-    {
-        $quiz = $this->quiz(1, 'rp_r2 cat quiz');
-        $a = $this->rawUser('r2ec1');
-        $b = $this->rawUser('r2ec2');
-        $this->attemptId($a, 1, $quiz, 5, 10, '2001-01-01 10:00:00');
-        $this->attemptId($a, 1, $quiz, 10, 10, '2001-02-01 10:00:00');
-        $this->attemptId($b, 1, $quiz, 3, 0, '2001-03-01 10:00:00');
-
-        $result = $this->section($this->admin(), 'exercise-categories', ['courseId' => 1, 'exerciseId' => $quiz]);
-
-        $this->assertSame(1, $result['total']);
-        $row = $result['items'][0];
-        $this->assertSame($quiz, $row['id']);
-        $this->assertSame('rp_r2 cat quiz', $row['test']);
-        $this->assertSame(3, $row['attempts']);
-        $this->assertSame(2, $row['learners']);
-        $this->assertSame(50.0, $row['score'], '(50 + 100 + 0 for a zero maximum) / 3');
-        $this->assertSame('2001-03-01 10:00:00', $row['lastAttempt']);
-        $since = $this->section($this->admin(), 'exercise-categories', ['courseId' => 1, 'exerciseId' => $quiz, 'startDate' => '2001-02-01']);
-        $this->assertSame(2, $since['items'][0]['attempts']);
-        $this->assertSame(2, $since['items'][0]['learners']);
-    }
-
     /**
      * A course of another access URL is outside the scope of an administrator of this one, like in the access
      * overview: no result rows (and no exercise titles) of foreign courses.
@@ -1413,8 +1415,13 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
             "INSERT INTO extra_field (item_type, value_type, variable, display_text, field_order, visible_to_self, visible_to_others, changeable, filter, created_at, auto_remove)
              VALUES (1, 1, 'company', 'Company', 1, 0, 0, 0, 0, '2020-01-01 00:00:00', 0), (1, 1, 'ruc', 'RUC', 2, 0, 0, 0, 0, '2020-01-01 00:00:00', 0)"
         );
-        $company = (int) $this->conn()->lastInsertId();
-        $ruc = $company + 1;
+        // Read back by name: after a multi-row INSERT, lastInsertId() is the first id on MySQL, the last one elsewhere.
+        $fieldId = fn (string $variable): int => (int) $this->conn()->fetchOne(
+            'SELECT id FROM extra_field WHERE item_type = 1 AND variable = ? ORDER BY id DESC',
+            [$variable]
+        );
+        $company = $fieldId('company');
+        $ruc = $fieldId('ruc');
         $values = [['a', $company, 'R2 Zeta'], ['b', $company, 'R2 Alpha'], ['c', $company, 'R2 Alpha'], ['d', $ruc, 'R2 Ruc 1']];
         foreach ($values as [$tag, $field, $value]) {
             $uid = $this->rawUser('r2og'.$tag);

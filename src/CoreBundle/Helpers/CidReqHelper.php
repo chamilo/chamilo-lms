@@ -31,6 +31,16 @@ class CidReqHelper
      */
     public const COURSE_ID_ATTRIBUTE = '_chamilo_course_id';
 
+    /**
+     * Request attributes holding the session/group id CidReqListener authorized for THIS request,
+     * 0 when there is none. Same reliability reasoning as COURSE_ID_ATTRIBUTE: the PHP session is
+     * not locked, so getSessionId()/getGroupId() must prefer these over the session-stored 'sid'/
+     * 'gid', which a concurrent request can overwrite between this request setting them and a
+     * later read reloading a stale copy.
+     */
+    public const SESSION_ID_ATTRIBUTE = '_chamilo_session_id';
+    public const GROUP_ID_ATTRIBUTE = '_chamilo_group_id';
+
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly EntityManagerInterface $em,
@@ -45,11 +55,24 @@ class CidReqHelper
     {
         $request = $this->getRequest();
 
-        return $request?->getSession();
+        return true === $request?->hasSession() ? $request->getSession() : null;
+    }
+
+    /**
+     * Whether the request works in a course, a session or a group.
+     */
+    public function hasContext(): bool
+    {
+        return (int) $this->getCourseId() > 0 || (int) $this->getSessionId() > 0 || (int) $this->getGroupId() > 0;
     }
 
     public function getSessionId(): ?int
     {
+        $fromRequest = $this->getRequest()?->attributes->get(self::SESSION_ID_ATTRIBUTE);
+        if (null !== $fromRequest) {
+            return (int) $fromRequest;
+        }
+
         $session = $this->getSessionHandler();
 
         return $session?->get('sid');
@@ -83,6 +106,11 @@ class CidReqHelper
 
     public function getGroupId(): ?int
     {
+        $fromRequest = $this->getRequest()?->attributes->get(self::GROUP_ID_ATTRIBUTE);
+        if (null !== $fromRequest) {
+            return (int) $fromRequest;
+        }
+
         $session = $this->getSessionHandler();
 
         return $session?->get('gid');

@@ -757,7 +757,7 @@ final class EventCharacterizationTest extends KernelTestCase
         $this->assertSame('2022-02-02 02:02:02', $row['exe_date']);
         $this->assertSame('ev_status', $row['status']);
         $this->assertSame('4,5', $row['questions_to_check'], 'zero ids are filtered out of the remind list');
-        $this->assertSame('', $row['data_tracking']);
+        $this->assertSame($this->rawEmpty(), $row['data_tracking']);
         $this->assertSame('127.0.0.1', $row['user_ip']);
         // Untouched columns.
         $this->assertSame($user->getId(), (int) $row['exe_user_id']);
@@ -774,8 +774,8 @@ final class EventCharacterizationTest extends KernelTestCase
 
         $row = $this->rows('track_e_exercises', 'exe_id = ?', [$exe])[0];
         $this->assertNowish($row['exe_date']);
-        $this->assertSame('', $row['status']);
-        $this->assertSame('', $row['questions_to_check']);
+        $this->assertSame($this->rawEmpty(), $row['status']);
+        $this->assertSame($this->rawEmpty(), $row['questions_to_check']);
     }
 
     public function testSaveQuestionAttemptInsertsThenRefusesDuplicatesUnlessUpdating(): void
@@ -798,7 +798,7 @@ final class EventCharacterizationTest extends KernelTestCase
         $this->assertEquals(2.5, $rows[0]['marks']);
         $this->assertSame(3, (int) $rows[0]['position']);
         $this->assertSame('audio.wav', $rows[0]['filename'], 'only the basename is stored');
-        $this->assertSame('', $rows[0]['teacher_comment']);
+        $this->assertSame($this->rawEmpty(), $rows[0]['teacher_comment']);
         $this->assertSame(12, (int) $rows[0]['seconds_spent']);
         $this->assertNowish($rows[0]['tms']);
 
@@ -861,7 +861,7 @@ final class EventCharacterizationTest extends KernelTestCase
         // The user defaults to the one of the current context.
         $this->assertGreaterThan(0, Event::saveQuestionAttempt($exercise, 1.0, null, 7, $exe, 1));
         $row = $this->rows('track_e_attempt', 'exe_id = ? AND question_id = 7', [$exe])[0];
-        $this->assertSame('', $row['answer']);
+        $this->assertSame($this->rawEmpty(), $row['answer']);
         $this->assertSame($user->getId(), (int) $row['user_id']);
         $this->assertNull($row['filename']);
     }

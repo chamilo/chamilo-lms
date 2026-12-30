@@ -709,14 +709,14 @@ if ($hasEditableFields && '' !== trim($styledFormHtml)) {
 } else {
     $content .= '
     <section class="rounded-lg border border-gray-30 bg-white p-6 shadow-sm">
-        <div class="rounded-lg border border-info-border bg-support-2 px-4 py-4 text-sm text-gray-90">
+        <div class="alert alert-info mb-0">
             <div class="flex items-start gap-3">
-                <div class="mt-0.5 text-primary">
+                <div class="mt-0.5">
                     <em class="fa fa-info-circle text-lg"></em>
                 </div>
                 <div>
-                    <p class="font-semibold text-gray-90">'.htmlspecialchars(get_lang('Information'), ENT_QUOTES, 'UTF-8').'</p>
-                    <p class="mt-1 leading-6 text-gray-90">
+                    <p class="font-semibold">'.htmlspecialchars(get_lang('Information'), ENT_QUOTES, 'UTF-8').'</p>
+                    <p class="mt-1 leading-6">
                         '.htmlspecialchars(get_lang('This plugin has no configurable settings. Activation is managed from the plugins list.'), ENT_QUOTES, 'UTF-8').'
                     </p>
                 </div>

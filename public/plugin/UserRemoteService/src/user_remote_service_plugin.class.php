@@ -501,7 +501,7 @@ class UserRemoteServicePlugin extends Plugin
 
         $userInfo = api_get_user_info();
 
-        return $service->getCustomUserRedirectURL($userInfo['id'], $this->salt());
+        return $service->getCustomUserRedirectURL($userInfo['id'], $userInfo['username'], $this->salt());
     }
 
     public function handleAdminPost()
@@ -652,6 +652,7 @@ class UserRemoteServicePlugin extends Plugin
         $html .= '<th class="px-4 py-3">'.$this->escape($this->get_lang('ServiceURL')).'</th>';
         $html .= '<th class="px-4 py-3">'.$this->escape($this->get_lang('Roles')).'</th>';
         $html .= '<th class="px-4 py-3">'.$this->escape($this->get_lang('RedirectAccessURL')).'</th>';
+        $html .= '<th class="px-4 py-3">'.$this->escape($this->get_lang('VerificationKey')).'</th>';
         $html .= '<th class="px-4 py-3 text-end">'.$this->escape($this->get_lang('Actions')).'</th>';
         $html .= '</tr>';
         $html .= '</thead>';
@@ -674,11 +675,19 @@ class UserRemoteServicePlugin extends Plugin
             $html .= '<td class="px-4 py-3">';
             $html .= '<a class="text-primary hover:underline" href="'.$this->escape($service->getURL()).'" target="_blank" rel="noopener noreferrer">'.$this->escape($service->getURL()).'</a>';
             if ($invalidUrl) {
-                $html .= '<div class="mt-1 inline-flex rounded-full bg-danger-light px-2 py-1 text-xs font-semibold text-gray-90">'.$this->escape($this->get_lang('InvalidServiceUrl')).'</div>';
+                $html .= '<div class="badge badge--error mt-1">'.$this->escape($this->get_lang('InvalidServiceUrl')).'</div>';
             }
             $html .= '</td>';
             $html .= '<td class="px-4 py-3">'.$this->getServiceRolesCellHtml($service, $roleOptions).'</td>';
             $html .= '<td class="px-4 py-3"><code class="break-all rounded bg-gray-10 px-2 py-1 text-xs text-gray-90">'.$this->escape($redirectUrl).'</code></td>';
+            $html .= '<td class="px-4 py-3">';
+            if ($this->isConfigured()) {
+                $html .= '<code class="break-all rounded bg-gray-10 px-2 py-1 text-xs text-gray-90">'.$this->escape($service->getVerificationKey($this->salt())).'</code>';
+                $html .= '<p class="mt-1 text-xs text-gray-90">'.$this->escape($this->get_lang('VerificationKeyHelp')).'</p>';
+            } else {
+                $html .= '<p class="text-xs text-gray-90">'.$this->escape($this->get_lang('ConfigureSaltFirst')).'</p>';
+            }
+            $html .= '</td>';
             $html .= '<td class="px-4 py-3 text-end">';
             $html .= '<div class="inline-flex items-center gap-2">';
             $html .= '<a class="ch-tool-icon-button" href="'.$this->escape($iframeUrl).'" title="'.$this->escape($this->get_lang('OpenInIframe')).'">'.
@@ -794,7 +803,7 @@ class UserRemoteServicePlugin extends Plugin
             $html .= '<label class="cursor-pointer" for="'.$this->escape($id).'" title="'.$this->escape($icon).'">';
             $html .= '<input class="peer sr-only" type="radio" name="icon" id="'.$this->escape($id).'" value="'.$this->escape($icon).'"'.
                 ($icon === $selectedIcon ? ' checked' : '').'>';
-            $html .= '<span class="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-25 text-xl text-gray-90 hover:bg-gray-10 peer-checked:border-primary peer-checked:bg-primary-light peer-checked:text-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary">';
+            $html .= '<span class="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-25 text-xl text-gray-90 hover:bg-gray-10 peer-checked:border-primary peer-checked:bg-support-1 peer-checked:text-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary">';
             $html .= '<span class="mdi '.$this->escape($icon).'" aria-hidden="true"></span><span class="sr-only">'.$this->escape($icon).'</span></span>';
             $html .= '</label>';
         }
@@ -834,7 +843,7 @@ class UserRemoteServicePlugin extends Plugin
         }
 
         foreach ($roles as $role) {
-            $html .= '<span class="rounded-full bg-info-light px-2 py-1 text-xs font-semibold text-gray-90">'.$this->escape($roleOptions[$role] ?? $role).'</span>';
+            $html .= '<span class="rounded-full bg-support-1 px-2 py-1 text-xs font-semibold text-gray-90">'.$this->escape($roleOptions[$role] ?? $role).'</span>';
         }
 
         $html .= '</div>';

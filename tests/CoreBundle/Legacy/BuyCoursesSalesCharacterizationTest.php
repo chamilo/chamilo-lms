@@ -8,6 +8,8 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use BuyCoursesPlugin;
 
+use const PREG_OFFSET_CAPTURE;
+
 /**
  * Characterization of the course/session sale flow of BuyCoursesPlugin: registration with tax and coupons,
  * status transitions, sale listings, invoices (fixtures prefix bc_).
@@ -156,6 +158,41 @@ final class BuyCoursesSalesCharacterizationTest extends BuyCoursesCharacterizati
         $this->assertSame('0.00', $sale['discount_amount']);
     }
 
+    public function testRegisterSaleEnforcesCouponUsageLimitNotJustThePreviewPage(): void
+    {
+        // Fixed: registerSale() looked the coupon up with checkUsageLimit defaulting to false, so a single-use
+        // coupon already fully delivered (the GET preview page refuses it, but that check never reached here) still
+        // discounted every subsequent sale.
+        $c = $this->makeCoupon('BC_MAXED', 2, 30, timesApplied: 1);
+        $this->conn->insert('plugin_buycourses_coupon_rel_item', ['coupon_id' => $c, 'product_type' => 1, 'product_id' => 1]);
+        $this->assertTrue($this->plugin->updateCouponDelivered($c), 'first delivery reaches the cap of 1');
+
+        $sale = $this->saleRow((int) $this->plugin->registerSale($this->item, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER, $c));
+
+        $this->assertSame('100.00', $sale['price'], 'an exhausted coupon must not discount a new sale');
+        $this->assertSame('0.00', $sale['discount_amount']);
+    }
+
+    public function testRegisterSaleClaimsTheCouponSlotAsPartOfTheSaleNotAfterwards(): void
+    {
+        // Fixed: the usage slot used to be claimed (updateCouponDelivered()) by the CALLER, after
+        // registerSale() had already returned a sale discounted at the coupon's price - so two
+        // near-simultaneous sales could both get the discount before either claimed the slot. The
+        // claim now happens inside registerSale() itself, atomically, before the discount is granted.
+        $c = $this->makeCoupon('BC_RACE', 2, 30, timesApplied: 1);
+        $this->conn->insert('plugin_buycourses_coupon_rel_item', ['coupon_id' => $c, 'product_type' => 1, 'product_id' => 1]);
+
+        $firstSale = $this->saleRow((int) $this->plugin->registerSale($this->item, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER, $c));
+        $this->assertSame('70.00', $firstSale['price'], 'the first sale claims the only slot and gets the discount');
+        $this->assertSame($c, $this->plugin->getLastAppliedCouponId(), 'registerSale() reports which coupon it actually applied');
+
+        $secondSale = $this->saleRow((int) $this->plugin->registerSale($this->item, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER, $c));
+        $this->assertSame('100.00', $secondSale['price'], 'the slot is already claimed: the second sale gets no discount');
+        $this->assertNull($this->plugin->getLastAppliedCouponId(), 'no coupon was actually applied to the second sale');
+
+        $this->assertSame(1, (int) $this->conn->fetchOne('SELECT delivered FROM plugin_buycourses_coupon WHERE id = ?', [$c]), 'delivered is incremented exactly once, not twice');
+    }
+
     public function testReferenceLookupAndUpdate(): void
     {
         $saleId = (int) $this->plugin->registerSale($this->item, BuyCoursesPlugin::PAYMENT_TYPE_TRANSFER);
@@ -178,6 +215,39 @@ final class BuyCoursesSalesCharacterizationTest extends BuyCoursesCharacterizati
 
         $this->assertTrue($this->plugin->completeSale($saleId), 'second call is a no-op');
         $this->assertSame($before + 1, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM course_rel_user WHERE user_id = 2 AND c_id = 1'));
+    }
+
+    public function testOnlyTheCallThatCompletesASaleReportsItAsNewlyCompleted(): void
+    {
+        $saleId = $this->makeSale(['user_id' => 2, 'product_id' => 1]);
+
+        $this->assertTrue($this->plugin->completeSale($saleId, $first));
+        $this->assertTrue($first);
+
+        $this->assertTrue($this->plugin->completeSale($saleId, $replayed));
+        $this->assertFalse($replayed, 'a replayed notification must not pay the beneficiaries again');
+
+        $this->plugin->cancelSale($saleId);
+        $this->assertSame(1, (int) $this->saleRow($saleId)['status'], 'a completed sale cannot be cancelled');
+    }
+
+    public function testEveryCallerRegistersPayoutsOnlyForANewlyCompletedSale(): void
+    {
+        $files = glob(api_get_path(SYS_PLUGIN_PATH).'BuyCourses/src/*.php') ?: [];
+        $calls = 0;
+        foreach ($files as $file) {
+            $source = (string) file_get_contents($file);
+            preg_match_all('/^[ \t]*\$plugin->store(Subscription)?Payouts\(/m', $source, $matches, PREG_OFFSET_CAPTURE);
+            foreach ($matches[0] as [, $offset]) {
+                ++$calls;
+                $this->assertStringContainsString(
+                    'if ($newlyCompleted) {',
+                    substr($source, max(0, $offset - 120), 120),
+                    basename($file)
+                );
+            }
+        }
+        $this->assertGreaterThanOrEqual(8, $calls);
     }
 
     public function testCompleteSaleOfUnknownCourseStaysPending(): void

@@ -34,7 +34,7 @@ const repoRoot = path.resolve(playwrightDir, "../..")
 const featuresDir = path.join(playwrightDir, "features")
 
 const GREP_INVERT =
-  "Installation process|Create tests users successfully|Create a course before testing|Create a private course before testing|Enable group categories before testing|@specialcases"
+  "Installation process|Create tests users successfully|Create a course before testing|Create a private course before testing|Enable group categories before testing|@specialcases|@databasebeta|@installbeta"
 const USES_TEMP = /\bTEMP\b|cid=3\b/
 
 function featureFiles(dir, prefix = "") {

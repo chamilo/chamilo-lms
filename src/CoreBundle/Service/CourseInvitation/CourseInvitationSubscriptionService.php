@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseInvitation;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use RuntimeException;
@@ -24,6 +25,7 @@ final class CourseInvitationSubscriptionService
     public function __construct(
         private readonly SessionSubscriptionWriter $sessionSubscriptions,
         private readonly CourseSubscriptionWriter $courseSubscriptions,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     public function subscribe(User $user, CourseInvitation $invitation): void
@@ -92,7 +94,7 @@ final class CourseInvitationSubscriptionService
         $sessionId = (int) ($invitation->getSession()?->getId() ?? 0);
 
         if ($courseId <= 0) {
-            return api_get_path(WEB_PATH);
+            return $this->accessUrlHelper->getRequestBaseUrl();
         }
 
         $query = http_build_query(array_filter([
@@ -100,6 +102,6 @@ final class CourseInvitationSubscriptionService
             'sid' => $sessionId > 0 ? $sessionId : null,
         ]));
 
-        return api_get_path(WEB_PATH).'course/'.$courseId.'/home'.($query ? '?'.$query : '');
+        return $this->accessUrlHelper->getRequestBaseUrl().'course/'.$courseId.'/home'.($query ? '?'.$query : '');
     }
 }

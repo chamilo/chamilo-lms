@@ -27,6 +27,18 @@
       </div>
     </section>
 
+    <div
+      v-if="report.meta.importUsersUrl"
+      class="no-print"
+    >
+      <BaseButton
+        :label="t('Import users list')"
+        icon="import"
+        type="success"
+        :to-url="report.meta.importUsersUrl"
+      />
+    </div>
+
     <section
       v-if="showFilters"
       class="no-print"
@@ -436,15 +448,28 @@
                   },
                 }"
               />
-              <BaseButton
+              <div
                 v-else-if="column.type === 'learner-detail'"
-                :label="t('Details')"
-                icon="eye-on"
-                only-icon
-                size="small"
-                type="primary-alternative"
-                :route="learnerDetailRoute(data)"
-              />
+                class="flex items-center gap-1"
+              >
+                <BaseButton
+                  v-if="data.editUrl"
+                  :label="t('Edit')"
+                  icon="edit"
+                  only-icon
+                  size="small"
+                  type="secondary-text"
+                  :to-url="data.editUrl"
+                />
+                <BaseButton
+                  :label="t('Details')"
+                  icon="eye-on"
+                  only-icon
+                  size="small"
+                  type="primary-alternative"
+                  :route="learnerDetailRoute(data)"
+                />
+              </div>
               <BaseButton
                 v-else-if="column.type === 'course-detail'"
                 :label="t('Details')"
@@ -820,8 +845,12 @@ const adminReportActions = [
   { label: "Works in session report", icon: "file-text", route: { name: "GlobalReportingWorksInSession" } },
 ]
 
+// The list of learners follows profile.my_space_users_items_per_page until the user picks another size.
+const hasChosenPageSize = ref(true)
+
 function hydrateFromRoute() {
   filters.page = Math.max(1, Number(route.query.page || 1))
+  hasChosenPageSize.value = props.section !== "learners" || Boolean(route.query.itemsPerPage)
   filters.itemsPerPage = Math.min(100, Math.max(10, Number(route.query.itemsPerPage || 20)))
   filters.keyword = String(route.query.keyword || "")
   filters.status = route.query.status ? Number(route.query.status) : 0
@@ -844,7 +873,7 @@ function hydrateFromRoute() {
 function requestParams() {
   return {
     page: filters.page,
-    itemsPerPage: filters.itemsPerPage,
+    itemsPerPage: hasChosenPageSize.value ? filters.itemsPerPage : undefined,
     keyword: filters.keyword.trim(),
     sort: filters.sort,
     direction: filters.direction,
@@ -876,6 +905,7 @@ async function loadReport() {
       sections: response.sections || [],
       meta: response.meta || {},
     })
+    filters.itemsPerPage = report.itemsPerPage
   } catch (error) {
     showErrorNotification(error)
   } finally {
@@ -928,6 +958,7 @@ async function resetFilters() {
 
 async function onPage(event) {
   filters.page = Number(event.page || 0) + 1
+  hasChosenPageSize.value ||= Number(event.rows) !== report.itemsPerPage
   filters.itemsPerPage = Number(event.rows || filters.itemsPerPage)
   await syncRouteAndLoad()
 }
@@ -950,7 +981,7 @@ function learnerDetailRoute(data) {
       returnActive: filters.active ?? undefined,
       returnSleepingDays: filters.sleepingDays ?? undefined,
       returnTo: route.query.returnTo || undefined,
-      returnList: isUserList.value ? "users" : "learners",
+      returnList: props.section,
       returnStatus: filters.status || undefined,
     },
   }
@@ -987,7 +1018,7 @@ function isSelectedCourse(data) {
 }
 
 function reportRowClass(data) {
-  return isSelectedCourse(data) ? "!bg-warning-light" : ""
+  return isSelectedCourse(data) ? "!bg-support-1" : ""
 }
 
 async function selectCourse(data) {

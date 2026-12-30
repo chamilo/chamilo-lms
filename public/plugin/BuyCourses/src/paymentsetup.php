@@ -511,7 +511,7 @@ foreach ($currencies as $currency) {
 
 $escapedSelectedCurrencyLabel = htmlspecialchars($selectedCurrencyLabel, ENT_QUOTES, 'UTF-8');
 $globalSettingForm->addHtml(
-    '<div class="mb-4 rounded-2xl border border-info-border bg-support-2 p-4 text-sm text-gray-90">'
+    '<div class="mb-4 rounded-2xl border border-info bg-support-2 p-4 text-sm text-gray-90">'
     .'<div class="font-semibold">'.$plugin->get_lang('ActiveCurrencyForPayments').'</div>'
     .'<div class="mt-1">'.$escapedSelectedCurrencyLabel.'</div>'
     .'<p class="mt-2 text-gray-90">'.$plugin->get_lang('ActiveCurrencyVatHelp').'</p>'

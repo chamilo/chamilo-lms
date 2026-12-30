@@ -31,6 +31,11 @@ const props = defineProps({
     type: Boolean,
     required: true,
   },
+  // Names the folded section when it holds something else than advanced settings.
+  label: {
+    type: String,
+    default: "",
+  },
 })
 
 defineEmits(["update:modelValue"])
@@ -41,6 +46,10 @@ const slots = useSlots()
 const hasDefaultSlot = computed(() => !!slots.default)
 
 const showAdvancedSettingsLabel = computed(() => {
+  if (props.label) {
+    return props.label
+  }
+
   if (props.modelValue) {
     return t("Hide advanced settings")
   }

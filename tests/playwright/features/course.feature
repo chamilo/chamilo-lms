@@ -274,8 +274,9 @@ Feature: Course tools basic testing
     And I wait up to 30 seconds for the element "button[aria-label='More actions']" to appear
     And I click the "button[aria-label='More actions']" element
     And I follow "Course maintenance"
-    And I wait up to 30 seconds for the element ".cm-root" to appear
-    Then I should not see an error
+    And I wait up to 30 seconds for the element "[role='tablist']" to appear
+    Then I should see "Create a backup"
+    And I should not see an error
 
   # Ported from tests/behat/features/course.feature — rewritten, not
   # verbatim, to match a REAL behavior fix that landed alongside the Behat

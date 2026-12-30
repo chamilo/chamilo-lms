@@ -40,6 +40,7 @@ abstract class BuyCoursesCharacterizationTestCase extends KernelTestCase
 
     public static function setUpBeforeClass(): void
     {
+        PluginTestDatabase::skipUnlessMySql();
         parent::setUpBeforeClass();
         if (self::$schemaChecked) {
             return;

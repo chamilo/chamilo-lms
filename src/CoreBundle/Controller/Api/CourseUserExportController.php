@@ -6,16 +6,18 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller\Api;
 
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\State\CourseUser\CourseUserManager;
-use Mpdf\Mpdf;
 use Mpdf\Output\Destination;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,6 +36,9 @@ final class CourseUserExportController extends AbstractController
     public function __construct(
         private readonly CourseUserManager $courseUserManager,
         private readonly TranslatorInterface $translator,
+        #[Autowire('%kernel.cache_dir%')]
+        private readonly string $cacheDir,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {}
 
     #[Route(
@@ -102,7 +107,7 @@ final class CourseUserExportController extends AbstractController
     {
         $showEmail = !empty($data['showEmail']);
         $extraFields = \is_array($data['extraFields'] ?? null) ? $data['extraFields'] : [];
-        $sortByFirstName = api_sort_by_first_name();
+        $sortByFirstName = $this->nameConventionHelper->isSortedByFirstName();
         $headers = ['ID'];
         if ($sortByFirstName) {
             $headers[] = $this->translator->trans('First name');
@@ -288,10 +293,10 @@ final class CourseUserExportController extends AbstractController
             session_write_close();
         }
 
-        $mpdf = new Mpdf([
+        $mpdf = new SafeMpdf([
             'format' => 'A4',
             'orientation' => 'L',
-            'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',
+            'tempDir' => $this->cacheDir.'/mpdf/',
         ], SafeMpdfHttpClient::container());
         $mpdf->SetTitle($this->translator->trans('Users'));
         $mpdf->WriteHTML($html);

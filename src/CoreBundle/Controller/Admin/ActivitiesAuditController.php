@@ -10,6 +10,8 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\Reporting\ActivitiesAuditQuery;
@@ -35,6 +37,7 @@ final class ActivitiesAuditController extends AbstractController
         private readonly ActivitiesAuditQuery $audit,
         private readonly ReportIpVisibility $ipVisibility,
         private readonly UserHelper $userHelper,
+        private readonly StudentViewHelper $studentView,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -49,7 +52,7 @@ final class ActivitiesAuditController extends AbstractController
         $page = min(1000000, max(1, $request->query->getInt('page', 1)));
         $size = min(100, max(1, $request->query->getInt('size', 50)));
         $hideIp = $this->ipVisibility->isHidden();
-        $timezone = api_get_timezone();
+        $timezone = DateTimeHelper::resolveTimezone();
         $sort = $request->query->getString('sort', 'date');
         $direction = $request->query->getString('direction', 'desc');
         $group = $request->query->getString('group', 'all');
@@ -89,8 +92,8 @@ final class ActivitiesAuditController extends AbstractController
         if (!$actor instanceof User || !$actor->isActive() || $actor->getLocked() || $actor->getExpired()
             || !$url instanceof AccessUrl || null === $url->getId() || 1 !== $url->getActive() || $url->isLoginOnly()
             || ($multiple && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
-            || (int) api_get_user_id() !== $actor->getId() || ($multiple && api_get_current_access_url_id() !== $url->getId())
-            || !$this->userHelper->isPlatformAdmin() || api_is_student_view_active()
+            || !$this->accessUrls->isLegacyContextOf($actor, $url)
+            || !$this->userHelper->isPlatformAdmin() || $this->studentView->isActive()
             || null === $report || !ReportRegistry::currentUserCanAccessReport($report)) {
             throw $this->createAccessDeniedException();
         }
@@ -103,7 +106,7 @@ final class ActivitiesAuditController extends AbstractController
         $restricted = $multiple && !($actor->isSuperAdmin() && $this->scope->isUnrestricted($actor));
 
         // SessionOverviewController also requires active membership and a matching legacy portal ID.
-        $overviewPortalId = $isPortalMember && (int) api_get_current_access_url_id() === $portalId ? $portalId : null;
+        $overviewPortalId = $isPortalMember && $this->accessUrls->getCurrentId() === $portalId ? $portalId : null;
 
         return [$multiple ? $portalId : null, $restricted, $overviewPortalId];
     }

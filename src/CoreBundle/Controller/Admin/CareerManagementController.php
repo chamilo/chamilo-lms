@@ -17,12 +17,14 @@ use Chamilo\CoreBundle\Entity\SysAnnouncement;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserCareer;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\Admin\CareerDiagramData;
 use Chamilo\CoreBundle\Service\Admin\CareerExtraFieldFormService;
+use Chamilo\CoreBundle\Service\Session\SessionDuplicator;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Database;
 use Doctrine\DBAL\LockMode;
@@ -31,7 +33,6 @@ use Doctrine\ORM\Query;
 use Event;
 use RuntimeException;
 use Security;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -64,6 +65,7 @@ final class CareerManagementController extends AbstractController
         private readonly CareerExtraFieldFormService $extraFields,
         private readonly TranslatorInterface $translator,
         private readonly UserHelper $userHelper,
+        private readonly SessionDuplicator $sessionDuplicator,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -249,7 +251,7 @@ final class CareerManagementController extends AbstractController
                     $promotion ? LOG_PROMOTION_CREATE : LOG_CAREER_CREATE,
                     $promotion ? LOG_PROMOTION_ID : LOG_CAREER_ID,
                     $entity->getId(),
-                    api_get_utc_datetime(),
+                    DateTimeHelper::nowUtc(),
                     (int) $actor->getId(),
                 );
             }
@@ -486,8 +488,7 @@ final class CareerManagementController extends AbstractController
 
             // The legacy copy is synchronous and uses the current legacy user and portal.
             // Reject inconsistent contexts before creating anything.
-            if ([] !== $graph['sessions'] && ((int) api_get_user_id() !== (int) $actor->getId()
-                || api_get_current_access_url_id() !== $portalId
+            if ([] !== $graph['sessions'] && (!$this->accessUrls->isLegacyContextOf($actor, $this->accessUrls->getCurrent())
                 || Database::getManager()->getConnection() !== $this->em->getConnection())) {
                 return $this->reply(['error' => 'Access denied.'], 403);
             }
@@ -533,15 +534,11 @@ final class CareerManagementController extends AbstractController
                 $this->logStructure($copy, $actor);
             }
             foreach ($graph['sessions'] as $sessionId => $session) {
-                // Match Promotion::copy(): copy base-course associations and general coaches,
-                // not new base courses, course coaches, learners or session-specific content.
-                $copyId = SessionManager::copy($sessionId, true, false, false, true, false);
-                if (!$copyId || (int) $copyId === $sessionId) {
-                    throw new RuntimeException('The session could not be duplicated.');
-                }
-                $copy = $this->em->find(Session::class, (int) $copyId);
-                if (!$copy instanceof Session || !$this->exclusiveSession((int) $copyId, $portalId, true)
-                    || $this->sessionCourseIds((int) $copyId) !== $courseIds[$sessionId]) {
+                // Copy the general coaches and the courses, not their tutors, learners or content in the session.
+                $copyId = $this->sessionDuplicator->duplicate($session);
+                $copy = $this->em->find(Session::class, $copyId);
+                if (!$copy instanceof Session || !$this->exclusiveSession($copyId, $portalId, true)
+                    || $this->sessionCourseIds($copyId) !== $courseIds[$sessionId]) {
                     throw new RuntimeException('The duplicated session could not be verified.');
                 }
                 $this->em->refresh($copy);
@@ -588,7 +585,7 @@ final class CareerManagementController extends AbstractController
             $promotion ? LOG_PROMOTION_DELETE : LOG_CAREER_DELETE,
             $promotion ? LOG_PROMOTION_ID : LOG_CAREER_ID,
             $id,
-            api_get_utc_datetime(),
+            DateTimeHelper::nowUtc(),
             (int) $actor->getId(),
         );
 
@@ -602,7 +599,7 @@ final class CareerManagementController extends AbstractController
             $promotion ? LOG_PROMOTION_CREATE : LOG_CAREER_CREATE,
             $promotion ? LOG_PROMOTION_ID : LOG_CAREER_ID,
             $entity->getId(),
-            api_get_utc_datetime(),
+            DateTimeHelper::nowUtc(),
             (int) $actor->getId(),
         );
     }

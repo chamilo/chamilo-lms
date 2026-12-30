@@ -84,7 +84,7 @@
 
                         <div class="mt-5 flex flex-wrap items-center gap-2">
                             <a
-                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary-border"
+                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-support-1 focus:outline-none focus:ring-2 focus:ring-primary-border"
                                 href="{{ calendar.view_url }}"
                                 title="{{ 'View'|get_lang }}"
                                 aria-label="{{ 'View'|get_lang }}: {{ calendar.title|striptags }}"
@@ -93,7 +93,7 @@
                                 <span class="sr-only">{{ 'View'|get_lang }}</span>
                             </a>
                             <a
-                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary-border"
+                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-support-1 focus:outline-none focus:ring-2 focus:ring-primary-border"
                                 href="{{ calendar.users_url }}"
                                 title="{{ 'Users'|get_lang }}"
                                 aria-label="{{ 'Users'|get_lang }}: {{ calendar.title|striptags }}"
@@ -102,7 +102,7 @@
                                 <span class="sr-only">{{ 'Users'|get_lang }}</span>
                             </a>
                             <a
-                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-secondary-border bg-white text-secondary shadow-sm transition hover:bg-secondary-light focus:outline-none focus:ring-2 focus:ring-secondary-border"
+                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-secondary-border bg-white text-secondary shadow-sm transition hover:bg-support-6 focus:outline-none focus:ring-2 focus:ring-secondary-border"
                                 href="{{ calendar.edit_url }}"
                                 title="{{ 'Edit'|get_lang }}"
                                 aria-label="{{ 'Edit'|get_lang }}: {{ calendar.title|striptags }}"
@@ -111,7 +111,7 @@
                                 <span class="sr-only">{{ 'Edit'|get_lang }}</span>
                             </a>
                             <a
-                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary-border"
+                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-support-1 focus:outline-none focus:ring-2 focus:ring-primary-border"
                                 href="{{ calendar.copy_url }}"
                                 title="{{ 'Copy'|get_lang }}"
                                 aria-label="{{ 'Copy'|get_lang }}: {{ calendar.title|striptags }}"
@@ -120,7 +120,7 @@
                                 <span class="sr-only">{{ 'Copy'|get_lang }}</span>
                             </a>
                             <a
-                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-danger-border bg-white text-danger shadow-sm transition hover:bg-danger-light focus:outline-none focus:ring-2 focus:ring-danger-border"
+                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-danger-border bg-white text-danger shadow-sm transition hover:bg-support-1 focus:outline-none focus:ring-2 focus:ring-danger-border"
                                 href="{{ calendar.delete_url }}"
                                 title="{{ 'Delete'|get_lang }}"
                                 aria-label="{{ 'Delete'|get_lang }}: {{ calendar.title|striptags }}"

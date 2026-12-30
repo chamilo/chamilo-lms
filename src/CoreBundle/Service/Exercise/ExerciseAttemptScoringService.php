@@ -22,6 +22,8 @@ use DateTime;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use FillBlanks;
+use QuestionOptionsEvaluationPlugin;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 use const ENT_QUOTES;
@@ -154,6 +156,10 @@ final readonly class ExerciseAttemptScoringService
             $totalWeight = (float) $attempt->getMaxScore();
         }
 
+        $attempt->setMaxScore($totalWeight);
+        $this->entityManager->flush();
+        $totalScore = $this->applyQuestionOptionsEvaluation($quiz, $attempt, $totalScore, $totalWeight);
+
         $attempt
             ->setScore($totalScore)
             ->setMaxScore($totalWeight)
@@ -167,6 +173,24 @@ final readonly class ExerciseAttemptScoringService
             'maxScore' => $totalWeight,
             'questionsToCheck' => $questionsToCheck,
         ];
+    }
+
+    private function applyQuestionOptionsEvaluation(
+        CQuiz $quiz,
+        TrackEExercise $attempt,
+        float $nativeScore,
+        float $maxScore,
+    ): float {
+        if (!class_exists(QuestionOptionsEvaluationPlugin::class)) {
+            return $nativeScore;
+        }
+
+        return QuestionOptionsEvaluationPlugin::create()->applyFormulaToNativeScore(
+            (int) $quiz->getIid(),
+            (int) $attempt->getExeId(),
+            $nativeScore,
+            $maxScore,
+        );
     }
 
     private function syncLearningPathScore(TrackEExercise $attempt, float $score): void
@@ -767,7 +791,7 @@ final readonly class ExerciseAttemptScoringService
                 $baseWordsWithBracket[] = $wordsWithBracket[$index] ?? '';
                 $baseWords[] = $words[$index] ?? '';
                 ++$index;
-                $studentAnswer[] = $words[$index] ?? '';
+                $studentAnswer[] = FillBlanks::decodeStudentAnswerSeparators($words[$index] ?? '');
                 ++$index;
                 $studentScore[] = $words[$index] ?? '0';
             }
@@ -814,7 +838,7 @@ final readonly class ExerciseAttemptScoringService
         for ($index = 0; $index < $count; ++$index) {
             $result .= (string) ($commonWords[$index] ?? '');
             $result .= (string) ($teacherInfo['words_with_bracket'][$index] ?? '');
-            $result .= $start.(string) ($studentAnswers[$index] ?? '').$end;
+            $result .= $start.FillBlanks::encodeStudentAnswerSeparators((string) ($studentAnswers[$index] ?? '')).$end;
             $result .= $start.(string) ($studentScores[$index] ?? '0').$end;
         }
 

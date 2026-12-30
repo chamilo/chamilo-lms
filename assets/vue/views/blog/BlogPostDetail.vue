@@ -52,7 +52,7 @@
                 size="small"
               />
               <a
-                :href="safeAttachmentHref(a.path)"
+                :href="toLocalPath(a.path) || undefined"
                 target="_blank"
                 rel="noopener"
                 class="text-primary hover:underline"
@@ -101,8 +101,8 @@
                 v-for="n in ratingScaleMax"
                 :key="n"
                 type="button"
-                class="h-9 rounded-lg border border-gray-25 text-body-2 transition hover:border-warning-border hover:bg-warning-light focus:outline-none focus:ring-2 focus:ring-warning"
-                :class="{ 'border-warning-border bg-warning-light': hoverScore >= n }"
+                class="h-9 rounded-lg border border-gray-25 text-body-2 transition hover:border-primary hover:bg-support-1 focus:outline-none focus:ring-2 focus:ring-primary"
+                :class="{ 'border-primary bg-support-1': hoverScore >= n }"
                 :aria-label="`${t('Rate')} ${n}`"
                 :disabled="sendingRating"
                 @mouseenter="hoverScore = n"
@@ -222,6 +222,7 @@
 
 <script setup>
 import { sanitizeHtml } from "../../utils/sanitizeHtml"
+import { toLocalPath } from "../../utils/localPath"
 import Skeleton from "primevue/skeleton"
 import { onMounted, onBeforeUnmount, ref, computed } from "vue"
 import { useRoute, useRouter } from "vue-router"
@@ -314,16 +315,6 @@ function humanSize(bytes) {
   let i = 0, n = bytes
   while (n > 1024 && i < u.length - 1) { n /= 1024; i++ }
   return `${n.toFixed(1)} ${u[i]}`
-}
-/**
- * Return the attachment path only when it is a same-origin absolute path, so a stored
- * "javascript:" or external URL is never used as a link.
- * @param {string} path
- * @returns {string|undefined}
- */
-function safeAttachmentHref(path) {
-  // Browsers read "/\host" like "//host", so both are protocol-relative.
-  return typeof path === "string" && /^\/(?![/\\])/.test(path) ? path : undefined
 }
 function formatDate(d){
   try { return new Date(d).toLocaleString() } catch { return d }

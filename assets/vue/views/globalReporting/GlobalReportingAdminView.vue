@@ -811,6 +811,7 @@ const routeNameBySection = {
   "session-results": "GlobalReportingSessionResults",
   "access-overview": "GlobalReportingAccessOverview",
   "exercise-categories": "GlobalReportingExerciseCategories",
+  administrators: "GlobalReportingAdministrators",
   surveys: "GlobalReportingSurveys",
   "student-bosses": "GlobalReportingStudentBosses",
   "tutor-planning": "GlobalReportingTutorPlanning",
@@ -891,7 +892,7 @@ function adminReportClass(section) {
   ]
   const stateClasses =
     section === activeAdminSection.value
-      ? "border-primary bg-info-light text-gray-90"
+      ? "border-primary bg-support-1 text-gray-90"
       : [
           "border-gray-25 bg-gray-10 text-gray-90",
           "hover:border-primary hover:bg-white hover:text-primary hover:shadow-sm",

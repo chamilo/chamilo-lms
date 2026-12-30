@@ -403,8 +403,11 @@ onUpdated(() => {
 // (SessionReloginDialog) and carries on. A login that leaves the page (CAS, OAuth2 or any other forced
 // method) cannot be done in a dialog: warn, drop the stale user and go to the login page, which brings
 // the user back here afterwards. Every other status stays with the caller's catch.
-const canReloginInPlace = computed(() =>
-  [null, undefined, "ldap"].includes(platformConfigurationStore.forcedLoginMethod),
+const canReloginInPlace = computed(
+  () =>
+    "ldap" === platformConfigurationStore.forcedLoginMethod ||
+    ([null, undefined, "platform"].includes(platformConfigurationStore.forcedLoginMethod) &&
+      platformConfigurationStore.localLoginOffered),
 )
 
 watch(

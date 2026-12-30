@@ -372,6 +372,12 @@ class Event
      * Update the TRACK_E_EXERCICES exercises.
      * Record result of user when an exercise was done.
      *
+     * The UPDATE only takes effect while the attempt is still 'incomplete' at the moment it runs
+     * (not merely at the moment the caller last read it): this closes the race where a concurrent
+     * request could finalize the same attempt between the caller's read and this write, which would
+     * otherwise let a just-finished attempt be silently re-opened and rescored. Returns false (no
+     * row touched) when that happens, same as for an unknown exeId.
+     *
      * @param int    $exeId
      * @param int    $exoId
      * @param float  $score
@@ -448,7 +454,7 @@ class Event
         }
         $questions = implode(',', $questionsList);
 
-        Container::getEntityManager()->createQueryBuilder()
+        $affectedRows = Container::getEntityManager()->createQueryBuilder()
             ->update(TrackEExercise::class, 'e')
             ->set('e.quiz', ':exoId')
             ->set('e.score', ':score')
@@ -463,6 +469,7 @@ class Event
             ->set('e.dataTracking', ':questions')
             ->set('e.userIp', ':userIp')
             ->where('e.exeId = :exeId')
+            ->andWhere("e.status = 'incomplete'")
             ->setParameter('exoId', (int) $exoId)
             ->setParameter('score', $score)
             ->setParameter('weighting', $weighting)
@@ -480,7 +487,7 @@ class Event
             ->execute()
         ;
 
-        return true;
+        return $affectedRows > 0;
     }
 
     /**
@@ -1440,14 +1447,17 @@ class Event
      */
     public static function get_exercise_results_by_attempt(int $exe_id, ?string $status = null): array
     {
-        $rows = self::exerciseRowsQueryBuilder()
-            ->where('e.status = :status')
+        $queryBuilder = self::exerciseRowsQueryBuilder()
             ->andWhere('e.exeId = :exeId')
-            ->setParameter('status', (string) $status)
             ->setParameter('exeId', (int) $exe_id)
-            ->getQuery()
-            ->getArrayResult()
         ;
+        if ('' === (string) $status) {
+            // A literal: a bound '' is NULL on Oracle, which no comparison matches (the rewriter reads a literal one).
+            $queryBuilder->andWhere("e.status = ''");
+        } else {
+            $queryBuilder->andWhere('e.status = :status')->setParameter('status', (string) $status);
+        }
+        $rows = $queryBuilder->getQuery()->getArrayResult();
         $list = [];
         if ([] !== $rows) {
             $row = self::toLegacyRow($rows[0]);

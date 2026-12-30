@@ -103,7 +103,7 @@ class SysAnnouncementRepository extends ServiceEntityRepository
                     'readMore' => null,
                 ];
 
-                if (api_strlen(strip_tags($announcement->getContent())) > $cutSize) {
+                if (\strlen(strip_tags($announcement->getContent())) > $cutSize) {
                     $announcementData['content'] = cut($announcement->getContent(), $cutSize);
                     $announcementData['readMore'] = true;
                 }

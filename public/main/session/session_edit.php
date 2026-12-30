@@ -264,10 +264,6 @@ $(function() {
             }
         }
 
-        if (isset($extraFields['extra_image']) && $isThisImageCropped) {
-            $extraFields['extra_image']['crop_parameters'] = $params['picture_crop_result'];
-        }
-
         $status = $params['status'] ?? 0;
         $notifyBoss = isset($params['notify_boss']) ? 1 : 0;
 
@@ -390,7 +386,7 @@ document.addEventListener("DOMContentLoaded", function () {
             "file:text-body-2",
             "file:font-semibold",
             "file:text-white",
-            "hover:file:bg-primary-gradient"
+            "hover:file:bg-primary-hover"
         ].forEach(function (className) {
             input.classList.add(className);
         });

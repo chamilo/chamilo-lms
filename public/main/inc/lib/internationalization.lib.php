@@ -1454,7 +1454,7 @@ function api_strstr($haystack, $needle, $before_needle = false, $encoding = null
  */
 function api_strtolower($string, $encoding = null)
 {
-    return strtolower($string);
+    return mb_strtolower($string, $encoding);
 }
 
 /**
@@ -1767,7 +1767,8 @@ function api_strcasecmp($string1, $string2, $language = null, $encoding = null)
  */
 function api_strcmp($string1, $string2, $language = null, $encoding = null)
 {
-    return strcmp($string1, $string2);
+    // compare() gives false when a string is not valid UTF-8
+    return (int) _api_get_collator($language)->compare($string1, $string2);
 }
 
 /**
@@ -1790,7 +1791,10 @@ function api_strcmp($string1, $string2, $language = null, $encoding = null)
  */
 function api_strnatcmp($string1, $string2, $language = null, $encoding = null)
 {
-    return strnatcmp($string1, $string2);
+    return (int) _api_get_collator($language, true)->compare(
+        _api_get_natural_sort_key($string1),
+        _api_get_natural_sort_key($string2)
+    );
 }
 
 /**
@@ -1813,7 +1817,7 @@ function api_strnatcmp($string1, $string2, $language = null, $encoding = null)
  */
 function api_natsort(&$array, $language = null, $encoding = null)
 {
-    return natsort($array);
+    return uasort($array, static fn ($a, $b): int => api_strnatcmp($a, $b, $language, $encoding));
 }
 
 /**
@@ -1829,7 +1833,7 @@ function api_natsort(&$array, $language = null, $encoding = null)
  */
 function api_natrsort(&$array, $language = null, $encoding = null)
 {
-    return uasort($array, '_api_strnatrcmp');
+    return uasort($array, static fn ($a, $b): int => api_strnatcmp($b, $a, $language, $encoding));
 }
 
 /**
@@ -2060,17 +2064,43 @@ function _api_clean_person_name($person_name)
 }
 
 /**
- * A reverse function from php-core function strnatcmp(),
- * performs string comparison in reverse natural (alpha-numerical) order.
+ * Gets the collator of a language, which compares strings by the rules of that language.
  *
- * @param string $string1 the first string
- * @param string $string2 the second string
- *
- * @return int returns 0 if $string1 = $string2; >0 if $string1 < $string2; <0 if $string1 > $string2
+ * @param string|null $language iso code, the language of the user by default
+ * @param bool        $natural  whether "9" comes before "10"
  */
-function _api_strnatrcmp($string1, $string2)
+function _api_get_collator(?string $language = null, bool $natural = false): Collator
 {
-    return strnatcmp($string2, $string1);
+    static $collators = [];
+
+    $language = $language ?: api_get_language_isocode();
+    $key = $language.($natural ? '#natural' : '');
+
+    if (!isset($collators[$key])) {
+        $collators[$key] = new Collator($language);
+        if ($natural) {
+            $collators[$key]->setAttribute(Collator::NUMERIC_COLLATION, Collator::ON);
+        }
+    }
+
+    return $collators[$key];
+}
+
+/**
+ * Prepares a string for the natural order of a collator, to keep two rules of strnatcmp().
+ *
+ * The spaces around the string don't count. The zeros that start the decimals do: a collator reads
+ * "7.05" as 7 and 5, after "7.4", so they become a character that sorts before any digit.
+ *
+ * @param string $string
+ */
+function _api_get_natural_sort_key($string): string
+{
+    return (string) preg_replace_callback(
+        '/(?<=\d[.,])0+/',
+        static fn (array $zeros): string => str_repeat('_', strlen($zeros[0])),
+        trim((string) $string)
+    );
 }
 
 /**

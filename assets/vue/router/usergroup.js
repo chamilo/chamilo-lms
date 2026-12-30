@@ -32,6 +32,13 @@ export default {
       props: true,
     },
     {
+      name: "UserGroupWaitingList",
+      path: "show/:group_id/waiting-list",
+      meta: { showBreadcrumb: true, breadcrumb: "Waiting list" },
+      component: () => import("../views/usergroup/WaitingList.vue"),
+      props: true,
+    },
+    {
       name: "UserGroupDiscussions",
       path: "show/:group_id/discussions/:discussion_id",
       meta: { breadcrumb: "Discussions" },

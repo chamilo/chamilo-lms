@@ -41,7 +41,7 @@
               <span
                 v-else
                 class="text-gray-50 cursor-not-allowed"
-                title="Certificate not accessible."
+                :title="t('Certificate not accessible.')"
               >
                 <i class="mdi mdi-download" />
               </span>

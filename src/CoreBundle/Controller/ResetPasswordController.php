@@ -10,6 +10,8 @@ use Chamilo\CoreBundle\Form\ResetPasswordRequestFormType;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\MailHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -39,6 +41,8 @@ class ResetPasswordController extends AbstractController
         private UserRepository $userRepository,
         private MailHelper $mailHelper,
         private AccessUrlHelper $accessUrlHelper,
+        private PasswordPolicyValidator $passwordPolicyValidator,
+        private SettingsManager $settingsManager,
     ) {
         $this->resetPasswordHelper = $resetPasswordHelper;
     }
@@ -119,6 +123,13 @@ class ResetPasswordController extends AbstractController
             && $user->mustChangePassword()
             && $passwordHasher->isPasswordValid($user, $form->get('plainPassword')->getData())) {
             $form->get('plainPassword')->addError(new FormError($translator->trans('Choose a password different from your temporary password.')));
+        }
+
+        if ($form->isSubmitted() && $form->isValid()
+            && 'true' === $this->settingsManager->getSetting('security.check_password', true)) {
+            foreach ($this->passwordPolicyValidator->validate((string) $form->get('plainPassword')->getData()) as $error) {
+                $form->get('plainPassword')->addError(new FormError($error));
+            }
         }
 
         if ($form->isSubmitted() && $form->isValid()) {

@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Service;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\LanguageHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Symfony\Polyfill\Intl\Normalizer\Normalizer;
 
 class StandardizationService
@@ -33,10 +35,10 @@ class StandardizationService
     public static function sortByNameByCountryAndStandardizeName(array $users, bool $addEmail = false, ?string $countryCode = null): array
     {
         if (null === $countryCode) {
-            $countryCode = api_get_language_isocode();
+            $countryCode = LanguageHelper::getRequestLocale();
         }
 
-        if (_api_get_person_name_convention($countryCode, 'sort_by')) {
+        if (NameConventionHelper::getLanguageConvention($countryCode)['sort_by_first_name']) {
             usort($users, function ($a, $b) {
                 return strcmp(self::standardizeString($a->getLastName()), self::standardizeString($b->getLastName()));
             });
@@ -66,10 +68,10 @@ class StandardizationService
     public static function standardizeName(User $user, ?string $countryCode = null): string
     {
         if (null === $countryCode) {
-            $countryCode = api_get_language_isocode();
+            $countryCode = LanguageHelper::getRequestLocale();
         }
 
-        return ucwords(api_get_person_name($user->getFirstName(), $user->getLastName(), null, null, $countryCode));
+        return ucwords(NameConventionHelper::formatName($user->getFirstName(), $user->getLastName(), $countryCode));
     }
 
     public static function standardizeString(string $string): string

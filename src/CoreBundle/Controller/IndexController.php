@@ -26,6 +26,7 @@ class IndexController extends BaseController
     #[Route('/faq', name: 'faq', methods: ['GET', 'POST'])]
     #[Route('/demo', name: 'demo', methods: ['GET', 'POST'])]
     #[Route('/course/{cid}/home', name: 'chamilo_core_course_home')]
+    #[Route('/session-subscription/{vueRouting}', name: 'session_subscription_vue_entrypoint', requirements: ['vueRouting' => 'mine|approvals|queue|decide/\d+'], methods: ['GET'])]
     #[Route('/courses', name: 'courses', methods: ['GET', 'POST'])]
     #[Route('/courses/{vueRouting}', name: 'courses_vue_entrypoint', requirements: ['vueRouting' => '.+'], methods: ['GET'])]
     #[Route('/catalogue/{slug}', name: 'catalogue', methods: ['GET', 'POST'])]
@@ -88,6 +89,7 @@ class IndexController extends BaseController
     #[Route('/p/{slug}', name: 'public_page')]
     #[Route('/skill/wheel', name: 'skill_wheel')]
     #[Route('/skill/ranking', name: 'skill_ranking')]
+    #[Route('/skill/my-skills', name: 'my_skills_vue_entrypoint', methods: ['GET'])]
     #[Route('/skill/assign/{userId}', name: 'skill_assign_vue_entrypoint', requirements: ['userId' => '\d+'], methods: ['GET'])]
     #[Route('/access-url/auth-sources', methods: ['GET'])]
     public function index(Request $request, PageHelper $pageHelper): Response

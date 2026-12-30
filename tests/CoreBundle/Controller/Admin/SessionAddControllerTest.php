@@ -100,6 +100,21 @@ final class SessionAddControllerTest extends WebTestCase
         }
     }
 
+    public function testTheExtraFieldsOfTheFormAreExplainedAndTheRetiredOnesAreGone(): void
+    {
+        $client = self::createClient();
+        $client->loginUser($this->getAdmin());
+
+        $client->request('GET', '/admin/session-add-data');
+
+        self::assertResponseIsSuccessful();
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
+        $fields = array_column($data['extraFields']['fields'], null, 'variable');
+        self::assertSame('Show this session folded by default in the classic course list.', $fields['collapsed']['helperText']);
+        self::assertArrayNotHasKey('image', $fields);
+        self::assertArrayNotHasKey('session_career', $fields);
+    }
+
     public function testCreationWithPictureKeepsAuthenticatedSession(): void
     {
         $client = self::createClient();

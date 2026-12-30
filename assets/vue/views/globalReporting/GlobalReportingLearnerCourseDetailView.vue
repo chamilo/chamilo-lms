@@ -73,12 +73,12 @@
           @click="downloadExport('xlsx')"
         />
         <BaseButton
-          v-if="course.actions?.accessDetailsUrl"
+          v-if="course.actions?.canViewAccessDetails"
           :label="t('Access details')"
           icon="tracking"
           only-icon
           type="primary-alternative"
-          :to-url="course.actions.accessDetailsUrl"
+          :route="accessDetailsRoute"
         />
         <BaseButton
           :label="t('Course tracking details')"
@@ -725,6 +725,11 @@ const courseTrackingDetailsRoute = computed(() => ({
             }
           : {}),
       },
+}))
+const accessDetailsRoute = computed(() => ({
+  name: isCourseContext.value ? "CourseReportingLearnerAccessDetails" : "GlobalReportingLearnerAccessDetails",
+  params: route.params,
+  query: route.query,
 }))
 const backRoute = computed(() => {
   if (isCourseContext.value) {

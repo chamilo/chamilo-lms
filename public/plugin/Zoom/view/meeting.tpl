@@ -23,7 +23,7 @@
                     </span>
                 {% endif %}
                 {% if meeting_status %}
-                    <span class="inline-flex rounded-full bg-info-light px-3 py-1 font-semibold text-gray-90">
+                    <span class="badge badge--info">
                         {{ meeting_status }}
                     </span>
                 {% endif %}

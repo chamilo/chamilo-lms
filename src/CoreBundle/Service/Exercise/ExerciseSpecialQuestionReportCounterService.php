@@ -13,6 +13,7 @@ use Chamilo\CourseBundle\Entity\CQuiz;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use FillBlanks;
 
 use const ENT_HTML5;
 use const ENT_QUOTES;
@@ -522,7 +523,7 @@ final readonly class ExerciseSpecialQuestionReportCounterService
                 $baseWordsWithBracket[] = $wordsWithBracket[$index] ?? '';
                 $baseWords[] = $words[$index] ?? '';
                 ++$index;
-                $studentAnswer[] = $words[$index] ?? '';
+                $studentAnswer[] = FillBlanks::decodeStudentAnswerSeparators($words[$index] ?? '');
                 ++$index;
                 $studentScore[] = $words[$index] ?? '';
             }

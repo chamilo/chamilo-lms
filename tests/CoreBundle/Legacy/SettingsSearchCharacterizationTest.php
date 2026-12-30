@@ -114,6 +114,12 @@ final class SettingsSearchCharacterizationTest extends KernelTestCase
         // The column order differs between a schema built from the entities and a migrated one.
         $this->assertEqualsCanonicalizing(array_keys($expected), array_keys($rows[0]));
         foreach ($expected as $key => $value) {
+            if (null === $value && $this->isOracle()) {
+                // A NULL text column is '' through the mapped read on Oracle, and a NULL one stays NULL.
+                $this->assertContains($rows[0][$key], [null, ''], $key);
+
+                continue;
+            }
             $this->assertSame($value, $rows[0][$key], $key);
         }
     }

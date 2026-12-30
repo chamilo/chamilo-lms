@@ -68,7 +68,9 @@ final class W22SessionCategoryEditRowTest extends AbstractApiTest
 
         $this->assertSame('w22cat-dates', $old['title']);
         foreach (['title', 'date_start', 'date_end'] as $key) {
-            $this->assertSame($old[$key], $new[$key], $key);
+            // A raw read of an Oracle DATE has a time ('2030-02-03 00:00:00'): the day is what the page shows.
+            $expected = 'title' === $key ? $old[$key] : substr((string) $old[$key], 0, 10);
+            $this->assertSame($expected, $new[$key], $key);
         }
         $this->assertSame('2030-02-03', $new['date_start']);
         $this->assertSame('2030-04-05', $new['date_end']);

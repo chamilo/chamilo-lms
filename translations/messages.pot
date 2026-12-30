@@ -46263,6 +46263,38 @@ msgstr ""
 msgid "This level is in use."
 msgstr ""
 
+msgid "Support for SQLite, PostgreSQL, SQL Server and Oracle is experimental: do not use it in production, and note that the plugins are not supported on them."
+msgstr ""
+
+msgid "The owner of the schema: this user must already exist."
+msgstr ""
+
+msgid "Trust the server certificate (needed when the server signs its own)"
+msgstr ""
+
+msgid "The service name of the Oracle database (ex. FREEPDB1). It must already exist and be empty."
+msgstr ""
+
+msgid "Service name"
+msgstr ""
+
+msgid "SQL Server (beta)"
+msgstr ""
+
+msgid "Oracle (beta)"
+msgstr ""
+
+msgid "The database must be empty: the installation stops if it already contains tables."
+msgstr ""
+
+msgid "PHP extensions for the database (at least one is required)"
+msgstr ""
+
+msgid "None of the PHP extensions of a supported database system is available. Install at least one of them, restart the web server and reload this page."
+msgstr ""
+
+msgid "The installation stops if the database already contains tables: nothing is erased."
+
 msgid "Disabling a skill also disables its direct child skills."
 msgstr ""
 
@@ -47327,4 +47359,907 @@ msgid "Terms"
 msgstr ""
 
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr ""
+
+msgid "Too many invitations or messages sent. Please try again later."
+msgstr ""
+
+msgid "Submissions"
+msgstr ""
+
+msgid "Are you sure you want to unsubscribe from this course?"
+msgstr ""
+
+msgid "You have been unsubscribed from the course"
+msgstr ""
+
+msgid "Unable to unsubscribe from this course"
+msgstr ""
+
+msgid "Course request details"
+msgstr ""
+
+msgid "Open to platform"
+msgstr ""
+
+msgid "Insert graph"
+msgstr ""
+
+msgid "Function"
+msgstr ""
+
+msgid "Portal registration enabled"
+msgstr ""
+
+msgid "Above the tools"
+msgstr ""
+
+msgid "Below the tools"
+msgstr ""
+
+msgid "Left of the tools"
+msgstr ""
+
+msgid "Right of the tools"
+msgstr ""
+
+msgid "Portal registration"
+msgstr ""
+
+msgid "Register your portal with Chamilo to share installation information and aggregated statistics. Registration is independent of update checks."
+msgstr ""
+
+msgid "Register portal"
+msgstr ""
+
+msgid "Automatic update notices can be enabled independently under Administration settings."
+msgstr ""
+
+msgid "Administration settings"
+msgstr ""
+
+msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
+msgstr ""
+
+msgid "Course lifecycle"
+msgstr ""
+
+msgid "Review the courses linked to expired BuyCourses subscriptions before taking action."
+msgstr ""
+
+msgid "Back to services"
+msgstr ""
+
+msgid "Lifecycle simulation"
+msgstr ""
+
+msgid "Simulation shows planned actions without changing course or subscription data."
+msgstr ""
+
+msgid "Run simulation"
+msgstr ""
+
+msgid "Command output"
+msgstr ""
+
+msgid "Tracked hidden subscription courses"
+msgstr ""
+
+msgid "Only courses marked for deletion are eligible; other courses remain untouched."
+msgstr ""
+
+msgid "Blocked"
+msgstr ""
+
+msgid "No hidden subscription courses to review."
+msgstr ""
+
+msgid "Sale ID"
+msgstr ""
+
+msgid "Hidden since (UTC)"
+msgstr ""
+
+msgid "Due (UTC)"
+msgstr ""
+
+msgid "Manual execution"
+msgstr ""
+
+msgid "Permanent course deletion cannot be undone. Only one eligible course can be deleted per execution."
+msgstr ""
+
+msgid "There are currently no eligible courses to delete."
+msgstr ""
+
+msgid "Type DELETE EXPIRED COURSES to proceed"
+msgstr ""
+
+msgid "Delete eligible course"
+msgstr ""
+
+msgid "Scheduled deletion requires the explicit --delete-expired command option."
+msgstr ""
+
+msgid "Unable to process the request."
+msgstr ""
+
+msgid "Unable to load course lifecycle data."
+msgstr ""
+
+msgid "Simulation completed without changing data."
+msgstr ""
+
+msgid "Unable to run the simulation."
+msgstr ""
+
+msgid "This permanently deletes an eligible course. Do you want to continue?"
+msgstr ""
+
+msgid "Lifecycle execution completed. Review the command output."
+msgstr ""
+
+msgid "Unable to execute the lifecycle."
+msgstr ""
+
+msgid "Introduction position"
+msgstr ""
+
+msgid "Unable to load the course allowance. Course creation remains subject to server validation."
+msgstr ""
+
+msgid "Course creation allowance"
+msgstr ""
+
+msgid "Your current course creation allowance."
+msgstr ""
+
+msgid "Your course request has been submitted for approval."
+msgstr ""
+
+msgid "Subscription date"
+msgstr ""
+
+msgid "Mode: HTML (text processing)"
+msgstr ""
+
+msgid "Tip: keep the requested format (term line, definition next line, blank line between items) for best imports."
+msgstr ""
+
+msgid "Certificates generated: %s"
+msgstr ""
+
+msgid "Make private"
+msgstr ""
+
+msgid "Make public"
+msgstr ""
+
+msgid "Anyone with the link will be able to open this certificate without logging in. It may also appear in the public certificate search. Continue?"
+msgstr ""
+
+msgid "Make this certificate private? Its public link will stop working."
+msgstr ""
+
+msgid "The certificate is now public"
+msgstr ""
+
+msgid "The certificate is now private"
+msgstr ""
+
+msgid "Link copied"
+msgstr ""
+
+msgid "Import Hot Potatoes"
+msgstr ""
+
+msgid "Activity"
+msgstr ""
+
+msgid "Unable to load activities"
+msgstr ""
+
+msgid "Imported successfully"
+msgstr ""
+
+msgid "Import failed"
+msgstr ""
+
+msgid "Unable to update the activity"
+msgstr ""
+
+msgid "Students will no longer be able to open this activity."
+msgstr ""
+
+msgid "Students will be able to open this activity."
+msgstr ""
+
+msgid "Unable to delete the activity"
+msgstr ""
+
+msgid "Mark as completed"
+msgstr ""
+
+msgid "No score"
+msgstr ""
+
+msgid "Activity not found"
+msgstr ""
+
+msgid "Are you sure you want to restore the learner's progress?"
+msgstr ""
+
+msgid "Learning path tracking restored"
+msgstr ""
+
+msgid "No deleted results"
+msgstr ""
+
+msgid "Download or send your personal data"
+msgstr ""
+
+msgid "You can download a JSON-LD or XML copy of the personal data we keep about you, or send it to another service. For your security, you will be asked to type your current password."
+msgstr ""
+
+msgid "Download as JSON-LD"
+msgstr ""
+
+msgid "Download as XML"
+msgstr ""
+
+msgid "Send to a URL"
+msgstr ""
+
+msgid "For your security, please type your current password to continue."
+msgstr ""
+
+msgid "Destination HTTPS URL"
+msgstr ""
+
+msgid "The address must use HTTPS. Private and internal addresses are not allowed."
+msgstr ""
+
+msgid "Please wait..."
+msgstr ""
+
+msgid "Send your personal data to a URL"
+msgstr ""
+
+msgid "Download your personal data as XML"
+msgstr ""
+
+msgid "Download your personal data as JSON-LD"
+msgstr ""
+
+msgid "Please type your current password."
+msgstr ""
+
+msgid "Please enter an HTTPS URL."
+msgstr ""
+
+msgid "Your personal data was sent to the destination URL."
+msgstr ""
+
+msgid "Your personal data file has been downloaded."
+msgstr ""
+
+msgid "The export could not be completed."
+msgstr ""
+
+msgid "Value is required"
+msgstr ""
+
+msgid "Post detail"
+msgstr ""
+
+msgid "Exercises"
+msgstr ""
+
+msgid "Import exercises QTI2"
+msgstr ""
+
+msgid "Exercise overview"
+msgstr ""
+
+msgid "Edit exercise"
+msgstr ""
+
+msgid "Exercise player"
+msgstr ""
+
+msgid "Exercise result"
+msgstr ""
+
+msgid "Session report"
+msgstr ""
+
+msgid "Message report"
+msgstr ""
+
+msgid "Sheet list"
+msgstr ""
+
+msgid "Add calendar"
+msgstr ""
+
+msgid "Tablet view"
+msgstr ""
+
+msgid "Course invitations"
+msgstr ""
+
+msgid "Confidential reporting"
+msgstr ""
+
+msgid "Sent files"
+msgstr ""
+
+msgid "Edit folder"
+msgstr ""
+
+msgid "Advanced access"
+msgstr ""
+
+msgid "Wiki reports"
+msgstr ""
+
+msgid "Left logo"
+msgstr ""
+
+msgid "Center logo"
+msgstr ""
+
+msgid "Right logo"
+msgstr ""
+
+msgid "Seal"
+msgstr ""
+
+msgid "Signature 1"
+msgstr ""
+
+msgid "Signature 2"
+msgstr ""
+
+msgid "Signature 3"
+msgstr ""
+
+msgid "Signature 4"
+msgstr ""
+
+msgid "Score - Only best attempts"
+msgstr ""
+
+msgid "Login captcha"
+msgstr ""
+
+msgid "Invalid suggested score from AI."
+msgstr ""
+
+msgid "No deadline"
+msgstr ""
+
+msgid "Responsive"
+msgstr ""
+
+msgid "Open chat"
+msgstr ""
+
+msgid "Chat dock"
+msgstr ""
+
+msgid "You must be logged in to subscribe to a course."
+msgstr ""
+
+msgid "You have successfully subscribed to this course."
+msgstr ""
+
+msgid "Graph"
+msgstr ""
+
+msgid "Certificate available"
+msgstr ""
+
+msgid "Notifications panel"
+msgstr ""
+
+msgid "Course tool shortcuts"
+msgstr ""
+
+msgid "Only letters (a-z) and numbers (0-9) are allowed."
+msgstr ""
+
+msgid "Graph Dependency Tree"
+msgstr ""
+
+msgid "Generated preview"
+msgstr ""
+
+msgid "Custom Image"
+msgstr ""
+
+msgid "Session info"
+msgstr ""
+
+msgid "Wall is still loading. Please try again."
+msgstr ""
+
+msgid "There was an error creating the post"
+msgstr ""
+
+msgid "Preference bar chart"
+msgstr ""
+
+msgid "Preference radar chart"
+msgstr ""
+
+msgid "Author avatar"
+msgstr ""
+
+msgid "Item picture"
+msgstr ""
+
+msgid "Missing third party context."
+msgstr ""
+
+msgid "No valid terms detected. Ensure each term is followed by its definition."
+msgstr ""
+
+msgid "Glossary terms imported."
+msgstr ""
+
+msgid "No terms were imported."
+msgstr ""
+
+msgid "Upload a Hot Potatoes ZIP or standalone HTML export. Include linked media files in a ZIP."
+msgstr ""
+
+msgid "HTML activities"
+msgstr ""
+
+msgid "Linked learning path items"
+msgstr ""
+
+msgid "Activity attempts and teacher-assessed scores (latest 100). Scores are not automatically sent to Gradebook."
+msgstr ""
+
+msgid "Reviewed by user #%s"
+msgstr ""
+
+msgid "The reviewed score must be a whole number from 0 to 100."
+msgstr ""
+
+msgid "Remove this archive from the current course? This cannot be undone from this screen."
+msgstr ""
+
+msgid "Hot Potatoes activity"
+msgstr ""
+
+msgid "You must add at least one recipient."
+msgstr ""
+
+msgid "Are you sure you want to delete it?"
+msgstr ""
+
+msgid "Copy JSON"
+msgstr ""
+
+msgid "Certificate not accessible."
+msgstr ""
+
+msgid "Click"
+msgstr ""
+
+msgid "Explore a branch or open the selected skill."
+msgstr ""
+
+msgid "Center"
+msgstr ""
+
+msgid "Use the center of the wheel to return to the parent branch."
+msgstr ""
+
+msgid "Open the skill search from anywhere in the explorer."
+msgstr ""
+
+msgid "Move the pointer across the wheel to inspect depth and hierarchy."
+msgstr ""
+
+msgid "User avatar"
+msgstr ""
+
+msgid "No user selected."
+msgstr ""
+
+msgid "Invitation sent successfully."
+msgstr ""
+
+msgid "An error occurred while sending the invitation."
+msgstr ""
+
+msgid "Failed to send message."
+msgstr ""
+
+msgid "An error occurred while sending the message."
+msgstr ""
+
+msgid "Social wall filters"
+msgstr ""
+
+msgid "Error fetching personal data."
+msgstr ""
+
+msgid "User ID is not available."
+msgstr ""
+
+msgid "Explanation is required."
+msgstr ""
+
+msgid "Error submitting privacy request."
+msgstr ""
+
+msgid "Error accepting the term."
+msgstr ""
+
+msgid "Error updating user data."
+msgstr ""
+
+msgid "Search term ..."
+msgstr ""
+
+msgid "Late < 15 min"
+msgstr ""
+
+msgid "Late > 15 min"
+msgstr ""
+
+msgid "Absent, justified"
+msgstr ""
+
+msgid "Text Block"
+msgstr ""
+
+msgid "Image Block"
+msgstr ""
+
+msgid "Button Block"
+msgstr ""
+
+msgid "Not imported"
+msgstr ""
+
+msgid "The file is missing from the package or is damaged."
+msgstr ""
+
+msgid "The web address is not valid."
+msgstr ""
+
+msgid "It has no questions that can be imported."
+msgstr ""
+
+msgid "This type of question cannot be imported, or it has no right answer."
+msgstr ""
+
+msgid "This type of content cannot be imported."
+msgstr ""
+
+msgid "Nothing was imported."
+msgstr ""
+
+msgid "Documents, links, forums and tests are exported. Forum threads and some types of questions are not exported."
+msgstr ""
+
+msgid "Not exported"
+msgstr ""
+
+msgid "It has no questions that can be exported."
+msgstr ""
+
+msgid "This type of question cannot be exported, or it has no right answer."
+msgstr ""
+
+msgid "Enable session subscription requests"
+msgstr "Enable session subscription requests"
+
+msgid "Learners request their subscription to sessions that require it, and their student boss and/or an administrator approve it. Each session chooses its own mode."
+msgstr "Learners request their subscription to sessions that require it, and their student boss and/or an administrator approve it. Each session chooses its own mode."
+
+msgid "Requests of learners without a student boss"
+msgstr "Requests of learners without a student boss"
+
+msgid "What happens when a session requires the approval of a student boss and the learner has none."
+msgstr "What happens when a session requires the approval of a student boss and the learner has none."
+
+msgid "Maximum sessions per year"
+msgstr "Maximum sessions per year"
+
+msgid "Sessions a learner can take in a year, pending requests included. 0 means no limit."
+msgstr "Sessions a learner can take in a year, pending requests included. 0 means no limit."
+
+msgid "Maximum teaching hours per year"
+msgstr "Maximum teaching hours per year"
+
+msgid "Teaching hours a learner can take in a year, pending requests included. 0 means no limit."
+msgstr "Teaching hours a learner can take in a year, pending requests included. 0 means no limit."
+
+msgid "Maximum cost per year"
+msgstr "Maximum cost per year"
+
+msgid "Total cost of the sessions a learner can take in a year, pending requests included. 0 means no limit."
+msgstr "Total cost of the sessions a learner can take in a year, pending requests included. 0 means no limit."
+
+msgid "First day of the year for yearly limits"
+msgstr "First day of the year for yearly limits"
+
+msgid "Month and day (MM-DD) on which the yearly limits start again."
+msgstr "Month and day (MM-DD) on which the yearly limits start again."
+
+msgid "Require the induction session"
+msgstr "Require the induction session"
+
+msgid "A learner can only request a session after completing the induction session it names."
+msgstr "A learner can only request a session after completing the induction session it names."
+
+msgid "Validity of the approval link sent by email, in days"
+msgstr "Validity of the approval link sent by email, in days"
+
+msgid "A student boss can decide on a request from the link in the email during this number of days."
+msgstr "A student boss can decide on a request from the link in the email during this number of days."
+
+msgid "Default terms for subscription requests"
+msgstr "Default terms for subscription requests"
+
+msgid "Text learners accept when requesting a session that has no terms of its own. Leave empty to ask for no acceptance."
+msgstr "Text learners accept when requesting a session that has no terms of its own. Leave empty to ask for no acceptance."
+
+msgid "Send the request to the administrators"
+msgstr "Send the request to the administrators"
+
+msgid "Refuse the request"
+msgstr "Refuse the request"
+
+msgid "This session cannot be requested."
+msgstr "This session cannot be requested."
+
+msgid "This session is over."
+msgstr "This session is over."
+
+msgid "You have to accept the terms first."
+msgstr "You have to accept the terms first."
+
+msgid "You are already subscribed to this session."
+msgstr "You are already subscribed to this session."
+
+msgid "You already have a pending request for this session."
+msgstr "You already have a pending request for this session."
+
+msgid "This request cannot be cancelled."
+msgstr "This request cannot be cancelled."
+
+msgid "You cannot decide on this request."
+msgstr "You cannot decide on this request."
+
+msgid "There is no free seat in this session."
+msgstr "There is no free seat in this session."
+
+msgid "The user could not be subscribed to the session."
+msgstr "The user could not be subscribed to the session."
+
+msgid "You have no student boss to approve your request."
+msgstr "You have no student boss to approve your request."
+
+msgid "You cannot take more than %s sessions per year."
+msgstr "You cannot take more than %s sessions per year."
+
+msgid "You cannot take more than %s teaching hours per year."
+msgstr "You cannot take more than %s teaching hours per year."
+
+msgid "The cost of your sessions cannot be more than %s per year."
+msgstr "The cost of your sessions cannot be more than %s per year."
+
+msgid "You have to complete the session \"%s\" first."
+msgstr "You have to complete the session \"%s\" first."
+
+msgid "No request: learners are subscribed as usual"
+msgstr "No request: learners are subscribed as usual"
+
+msgid "Request approved by an administrator"
+msgstr "Request approved by an administrator"
+
+msgid "Request approved by the student boss, then by an administrator"
+msgstr "Request approved by the student boss, then by an administrator"
+
+msgid "Subscription requests"
+msgstr "Subscription requests"
+
+msgid "Subscription request"
+msgstr "Subscription request"
+
+msgid "Seats"
+msgstr "Seats"
+
+msgid "Teaching hours"
+msgstr "Teaching hours"
+
+msgid "Induction session"
+msgstr "Induction session"
+
+msgid "Terms the learner has to accept"
+msgstr "Terms the learner has to accept"
+
+msgid "Requests to approve"
+msgstr "Requests to approve"
+
+msgid "Session subscription requests"
+msgstr "Session subscription requests"
+
+msgid "My session requests"
+msgstr "My session requests"
+
+msgid "Requested on"
+msgstr "Requested on"
+
+msgid "Approve"
+msgstr "Approve"
+
+msgid "Send request"
+msgstr "Send request"
+
+msgid "There is no free seat: your request will wait until one is available."
+msgstr "There is no free seat: your request will wait until one is available."
+
+msgid "I accept these terms"
+msgstr "I accept these terms"
+
+msgid "Waiting for an administrator"
+msgstr "Waiting for an administrator"
+
+msgid "Rejected by superior"
+msgstr "Rejected by superior"
+
+msgid "Rejected by an administrator"
+msgstr "Rejected by an administrator"
+
+msgid "Session requests"
+msgstr "Session requests"
+
+msgid "Your session subscription request was received"
+msgstr "Your session subscription request was received"
+
+msgid "Your session subscription request was approved"
+msgstr "Your session subscription request was approved"
+
+msgid "Your session subscription request was rejected"
+msgstr "Your session subscription request was rejected"
+
+msgid "Session subscription requests are waiting for your decision"
+msgstr "Session subscription requests are waiting for your decision"
+
+msgid "A session subscription request needs your approval"
+msgstr "A session subscription request needs your approval"
+
+msgid "A session subscription request is waiting for confirmation"
+msgstr "A session subscription request is waiting for confirmation"
+
+msgid "One of your learners asks to be subscribed to a session."
+msgstr "One of your learners asks to be subscribed to a session."
+
+msgid "Approve or reject this request"
+msgstr "Approve or reject this request"
+
+msgid "A session subscription request is waiting for confirmation."
+msgstr "A session subscription request is waiting for confirmation."
+
+msgid "Open the queue"
+msgstr "Open the queue"
+
+msgid "Your request was approved: you are now subscribed to the session."
+msgstr "Your request was approved: you are now subscribed to the session."
+
+msgid "See my requests"
+msgstr "See my requests"
+
+msgid "These session subscription requests are waiting for your decision."
+msgstr "These session subscription requests are waiting for your decision."
+
+msgid "See all pending requests"
+msgstr "See all pending requests"
+
+msgid "Your request was received. You will be told when it is decided on."
+msgstr "Your request was received. You will be told when it is decided on."
+
+msgid "Display users' online status"
+msgstr ""
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr ""
+
+msgid "Your request was rejected."
+msgstr "Your request was rejected."
+
+msgid "Session subscription request"
+msgstr "Session subscription request"
+
+msgid "This link is not valid or has expired."
+msgstr "This link is not valid or has expired."
+
+msgid "Waiting for superior"
+msgstr ""
+
+msgid "Seats occupation"
+msgstr ""
+
+msgid "View session details"
+msgstr ""
+
+msgid "View queue for this session"
+msgstr ""
+
+msgid "Highlighted in the gradebook"
+msgstr ""
+
+msgid "Yellow"
+msgstr ""
+
+msgid "Green"
+msgstr ""
+
+msgid "Show this session folded by default in the classic course list."
+msgstr ""
+
+msgid "The assessments were not copied because the destination already has marks or certificates of its learners."
+msgstr ""
+
+msgid "Please select the parent URL."
+msgstr ""
+
+msgid "The color themes are created and managed on the %s page."
+msgstr ""
+
+msgid "Common files"
+msgstr ""
+
+msgid "Delete the common file %s? The contents that use it will no longer show this image or this link."
+msgstr ""
+
+msgid "Every file added here is public: anyone who knows its address can open it, even without logging in. No access right protects it. Do not put any confidential document or personal data here."
+msgstr ""
+
+msgid "No common file yet"
+msgstr ""
+
+msgid "Please select a file."
+msgstr ""
+
+msgid "Public files of this site, managed by its administrators. Anyone who knows their address can open them."
+msgstr ""
+
+msgid "The address has been copied"
+msgstr ""
+
+msgid "The file has been added"
+msgstr ""
+
+msgid "The file has been replaced"
+msgstr ""
+
+msgid "The new file keeps the same address, so every content that uses this file shows the new one."
+msgstr ""
+
+msgid "This file will be public: anyone who knows its address can open it, even without logging in."
+msgstr ""
+
+msgid "Add a file"
+msgstr ""
+
+msgid "Allowed types: %s"
+msgstr ""
+
+msgid "Copy the address"
+msgstr ""
+
+msgid "Replace the file"
+msgstr ""
+
+msgid "These files are public"
 msgstr ""

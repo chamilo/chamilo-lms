@@ -127,6 +127,7 @@ class SessionRepetitionCommand extends Command
             ->setDaysToNewRepetition($session->getDaysToNewRepetition())
             ->setParentId($session->getId())
             ->setLastRepetition(false)
+            ->copySubscriptionRequestSettings($session)
         ;
 
         // Copy the AccessUrls from the original session

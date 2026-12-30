@@ -9,6 +9,8 @@ namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 use Chamilo\CoreBundle\Entity\AttemptFeedback;
 use Chamilo\CoreBundle\Entity\AttemptFile;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\GradebookCertificate;
+use Chamilo\CoreBundle\Entity\PersonalFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\ResourceRight;
@@ -26,6 +28,9 @@ use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
 use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Security\ResourceAccessResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
+use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
+use Chamilo\CoreBundle\Service\Forum\ForumGroupAccess;
+use Chamilo\CoreBundle\Service\Forum\ForumPostVisibility;
 use Chamilo\CoreBundle\Service\Forum\ForumReplyVisibility;
 use Chamilo\CoreBundle\Service\LearningPath\LearningPathAccessChecker;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -86,10 +91,13 @@ class ResourceNodeVoter extends Voter
         private readonly CourseStudentAccessChecker $studentAccessChecker,
         private readonly ResourceAccessResolver $resourceAccessResolver,
         private readonly ForumReplyVisibility $forumReplyVisibility,
+        private readonly ForumGroupAccess $forumGroupAccess,
+        private readonly ForumPostVisibility $forumPostVisibility,
         private readonly CourseToolAccessPolicy $toolAccessPolicy,
         private readonly LearningPathAccessChecker $learningPathAccessChecker,
         private readonly CourseGroupToolAccessHelper $groupToolAccess,
         private readonly CidReqHelper $cidReqHelper,
+        private readonly MobileAssignmentSubmissionAccess $mobileAssignmentSubmissionAccess,
     ) {}
 
     public static function getReaderMask(): int
@@ -146,6 +154,14 @@ class ResourceNodeVoter extends Voter
             return false;
         }
 
+        if (!$isAdmin && !$this->forumGroupAccess->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {
+            return false;
+        }
+
+        if (!$isAdmin && !$this->forumPostVisibility->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {
+            return false;
+        }
+
         // Do not let the generic resource routes expose answers hidden by the forum setting.
         // Run before the public-file shortcuts, and keep every existing ACL check afterwards.
         if (\in_array($attribute, [self::VIEW, self::EXPORT], true)
@@ -175,6 +191,10 @@ class ResourceNodeVoter extends Voter
         // Checking admin role.
         if ($isAdmin) {
             return true;
+        }
+
+        if ('files' === $resourceTypeName && $this->isDeletedFile($resourceNode)) {
+            return false;
         }
 
         if ($token->getUser() instanceof User
@@ -243,6 +263,47 @@ class ResourceNodeVoter extends Voter
         }
 
         $user = $token->getUser();
+
+        // A submission's own creator (the student) is also its ResourceNode's creator, so the
+        // shortcut below would otherwise let them EDIT/DELETE it directly through the generic
+        // ResourceNode operations, bypassing every student-only rule
+        // MobileAssignmentSubmissionAccess::capabilities() enforces (course setting, already
+        // reviewed, locked session) -- the same rule CAssignmentDeleteProcessor applies on the
+        // CAssignment entity's own Delete operation. Must run before the creator shortcut, and
+        // only for an actual submission file: a student is never the creator of the assignment
+        // folder itself.
+        if (\in_array($attribute, [self::EDIT, self::DELETE], true)
+            && 'assignments' === $resourceTypeName
+            && $user instanceof User
+        ) {
+            $submission = $this->entityManager->getRepository(CAssignment::class)->findOneBy(['resourceNode' => $resourceNode]);
+
+            if ($submission instanceof CAssignment
+                && 'file' === $submission->getFiletype()
+                && !$this->resourceAccessResolver->teachesResourceCourse($resourceNode, $user)
+            ) {
+                $resourceLink = $submission->getFirstResourceLink();
+                $course = $resourceLink?->getCourse();
+                if (null === $course) {
+                    return false;
+                }
+
+                $capabilities = $this->mobileAssignmentSubmissionAccess->capabilities(
+                    $submission,
+                    $user,
+                    $course,
+                    $resourceLink->getSession(),
+                );
+
+                return self::DELETE === $attribute ? $capabilities['canDelete'] : $capabilities['canEdit'];
+            }
+        }
+
+        // The learner creates the files of their attempt, but only the exercise tool may change or remove them.
+        if (\in_array($attribute, [self::EDIT, self::DELETE], true) && 'attempt_file' === $resourceTypeName) {
+            return false;
+        }
+
         // Check if I'm the owner.
         $creator = $resourceNode->getCreator();
 
@@ -556,9 +617,14 @@ class ResourceNodeVoter extends Voter
         }
 
         if (!empty($sessionId)) {
+            // A base-course link (no session) is shared by every session, so matching it here only
+            // means the coach may read it like their own students do; editing it belongs to a
+            // teacher of the base course, not to a coach who merely opened it from a session.
+            $linkBelongsToSession = $link->getSession() instanceof Session && $link->getSession()->getId() === $sessionId;
+
             if ($this->hasContextRole(self::ROLE_CURRENT_COURSE_SESSION_TEACHER)) {
                 $resourceRight = (new ResourceRight())
-                    ->setMask($editorMask)
+                    ->setMask($linkBelongsToSession ? $editorMask : $readerMask)
                     ->setRole(self::ROLE_CURRENT_COURSE_SESSION_TEACHER)
                 ;
                 $rights[] = $resourceRight;
@@ -829,6 +895,24 @@ class ResourceNodeVoter extends Voter
     }
 
     /**
+     * Deleting a document or a personal file keeps its node and its file, which then belong to no resource.
+     */
+    private function isDeletedFile(ResourceNode $resourceNode): bool
+    {
+        if (null === $resourceNode->getId() || !$resourceNode->hasResourceFile()) {
+            return false;
+        }
+
+        foreach ([CDocument::class, PersonalFile::class, GradebookCertificate::class] as $owner) {
+            if ($this->entityManager->getRepository($owner)->count(['resourceNode' => $resourceNode->getId()]) > 0) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Avoid public-resource fallbacks bypassing a direct-course suspension.
      * A resource shared with another accessible course or a valid session stays available.
      */
@@ -848,6 +932,11 @@ class ResourceNodeVoter extends Voter
             $course = $link->getCourse();
             if (!$course instanceof Course) {
                 return false;
+            }
+
+            // Only the admins enter a hidden course.
+            if ($course->isHidden()) {
+                continue;
             }
 
             $foundCourseLink = true;

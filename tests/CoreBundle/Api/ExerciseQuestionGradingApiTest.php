@@ -240,6 +240,8 @@ final class ExerciseQuestionGradingApiTest extends AbstractApiTest
         $learner = $this->createUser('gbq_insession_learner')->setLastname('Sessionlearner');
 
         $session = $this->createSession('Grade by question session');
+        // A new session ends at once by default, which makes it read-only for its coaches.
+        $session->setAccessEndDate(new DateTime('+1 day'))->setCoachAccessEndDate(new DateTime('+1 day'));
         $session->addCourse($course);
         $session->addUserInCourse(Session::COURSE_COACH, $coach, $course);
         $session->addUserInCourse(Session::STUDENT, $learner, $course);
@@ -266,6 +268,18 @@ final class ExerciseQuestionGradingApiTest extends AbstractApiTest
         ;
         $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
         $this->assertMarksUnchanged($ctx['attempts']['adams'], $ctx['openQuestionId']);
+
+        // Once the session has ended it is read-only for the coach.
+        $em = $this->getEntityManager();
+        $em->find(Session::class, $session->getId())
+            ->setAccessEndDate(new DateTime('-1 day'))
+            ->setCoachAccessEndDate(new DateTime('-1 day'))
+        ;
+        $em->flush();
+        $this->createClientWithCredentials($this->getUserTokenFromUser($coach))
+            ->request('POST', \sprintf($url, $sessionAttemptId), ['json' => ['questionId' => $ctx['openQuestionId'], 'marks' => 9]])
+        ;
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
     }
 
     private function assertMarksUnchanged(int $attemptId, int $questionId): void

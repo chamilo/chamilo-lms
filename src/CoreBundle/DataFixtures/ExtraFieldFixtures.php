@@ -90,14 +90,6 @@ class ExtraFieldFixtures extends Fixture implements FixtureGroupInterface
                 'changeable' => true,
             ],
             [
-                'variable' => 'image',
-                'display_text' => 'Image',
-                'item_type' => ExtraField::SESSION_FIELD_TYPE,
-                'value_type' => ExtraField::FIELD_TYPE_FILE_IMAGE,
-                'visible_to_self' => true,
-                'changeable' => true,
-            ],
-            [
                 'variable' => 'mail_notify_invitation',
                 'display_text' => 'Notify of invitations by email',
                 'item_type' => ExtraField::USER_FIELD_TYPE,
@@ -325,6 +317,7 @@ class ExtraFieldFixtures extends Fixture implements FixtureGroupInterface
                 'display_text' => 'Collapsed',
                 'item_type' => ExtraField::SESSION_FIELD_TYPE,
                 'value_type' => ExtraField::FIELD_TYPE_CHECKBOX,
+                'helper_text' => 'Show this session folded by default in the classic course list.',
             ],
             [
                 'variable' => 'created_by',
@@ -548,12 +541,6 @@ class ExtraFieldFixtures extends Fixture implements FixtureGroupInterface
                 'value_type' => ExtraField::FIELD_TYPE_TEXT,
             ],
             [
-                'variable' => 'session_career',
-                'display_text' => 'Session career link',
-                'item_type' => ExtraField::SESSION_FIELD_TYPE,
-                'value_type' => ExtraField::FIELD_TYPE_INTEGER,
-            ],
-            [
                 'variable' => 'successful_AuthenticationHandlers',
                 'display_text' => 'Successful authentication handlers',
                 'item_type' => ExtraField::USER_FIELD_TYPE,
@@ -669,6 +656,10 @@ class ExtraFieldFixtures extends Fixture implements FixtureGroupInterface
                 ->setVisibleToOthers($data['visible_to_others'] ?? false)
                 ->setFilter($data['filter'] ?? false)
             ;
+
+            if (isset($data['helper_text'])) {
+                $extraField->setHelperText($data['helper_text']);
+            }
 
             if (isset($data['default_value'])) {
                 $extraField->setDefaultValue((string) $data['default_value']);

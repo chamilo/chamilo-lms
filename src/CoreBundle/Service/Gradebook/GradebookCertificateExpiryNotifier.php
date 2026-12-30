@@ -20,6 +20,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
+use const FILTER_VALIDATE_EMAIL;
+
 /**
  * The single unit that decides whether a certificate is due a reminder, sends
  * it (email + in-app message), and records that it was sent. Both the
@@ -68,7 +70,7 @@ final readonly class GradebookCertificateExpiryNotifier
         }
 
         $learner = $certificate->getUser();
-        if (!api_valid_email((string) $learner->getEmail())) {
+        if (!filter_var((string) $learner->getEmail(), FILTER_VALIDATE_EMAIL)) {
             return ['sent' => false, 'reason' => 'invalid_email', 'type' => $type];
         }
 

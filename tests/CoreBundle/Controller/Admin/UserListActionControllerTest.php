@@ -6,7 +6,9 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Controller\Admin;
 
+use Chamilo\CoreBundle\Entity\MessageRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -107,6 +109,49 @@ class UserListActionControllerTest extends WebTestCase
         $this->assertSame(User::INACTIVE, $this->reload($otherGlobalAdmin)->getActive());
     }
 
+    public function testAnAdministratorLocksAndUnlocksAnAccount(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUser('ula_admin_active', '', '', 'ROLE_ADMIN'));
+        $student = $this->createUser('ula_student_active', '', '', 'ROLE_STUDENT');
+
+        $data = $this->post($client, ['action' => 'set_active', 'user_id' => $student->getId(), 'active' => 0]);
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(User::INACTIVE, $data['active']);
+        $this->assertSame(User::INACTIVE, $this->reload($student)->getActive());
+        $this->assertSame(0, $this->countMessages($student));
+
+        $data = $this->post($client, ['action' => 'set_active', 'user_id' => $student->getId(), 'active' => 1]);
+        $this->assertSame(User::ACTIVE, $data['active']);
+        $this->assertSame(User::ACTIVE, $this->reload($student)->getActive());
+        $this->assertSame(1, $this->countMessages($student), 'The user is told that the account is enabled.');
+
+        $this->post($client, ['action' => 'set_active', 'user_id' => $student->getId(), 'active' => 7]);
+        $this->assertResponseStatusCodeSame(400);
+    }
+
+    public function testASessionAdministratorOnlyLocksAnAccountWhenTheSettingAllowsIt(): void
+    {
+        $client = static::createClient();
+        $client->disableReboot();
+        $client->loginUser($this->createUser('ula_sm_active', '', '', 'ROLE_SESSION_MANAGER'));
+        $student = $this->createUser('ula_student_sm_active', '', '', 'ROLE_STUDENT');
+        $admin = $this->createUser('ula_admin_sm_active', '', '', 'ROLE_ADMIN');
+
+        $this->post($client, ['action' => 'set_active', 'user_id' => $student->getId(), 'active' => 0]);
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame(User::ACTIVE, $this->reload($student)->getActive());
+
+        self::getContainer()->get(SettingsManager::class)->updateSetting('session.allow_disable_user_for_session_admin', 'true');
+        $this->post($client, ['action' => 'set_active', 'user_id' => $student->getId(), 'active' => 0]);
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(User::INACTIVE, $this->reload($student)->getActive());
+
+        $this->post($client, ['action' => 'set_active', 'user_id' => $admin->getId(), 'active' => 0]);
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame(User::ACTIVE, $this->reload($admin)->getActive());
+    }
+
     public function testBulkActionsNeverTouchTheCurrentAccount(): void
     {
         $client = static::createClient();
@@ -124,6 +169,14 @@ class UserListActionControllerTest extends WebTestCase
         $client->request('POST', '/admin/user-list-action', $parameters, [], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
 
         return json_decode((string) $client->getResponse()->getContent(), true);
+    }
+
+    private function countMessages(User $user): int
+    {
+        return $this->getEntityManager()->getRepository(MessageRelUser::class)->count([
+            'receiver' => $user->getId(),
+            'receiverType' => MessageRelUser::TYPE_TO,
+        ]);
     }
 
     private function reload(User $user): ?User

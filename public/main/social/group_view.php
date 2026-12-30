@@ -6,8 +6,10 @@
  * @author Julio Montoya <gugli100@gmail.com>
  */
 
+use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
+use Chamilo\CoreBundle\Framework\Container;
 
 $cidReset = true;
 require_once __DIR__.'/../inc/global.inc.php';
@@ -113,6 +115,12 @@ $role = 0;
 $usergroup = new UserGroupModel();
 if (0 != $group_id) {
     $groupInfo = $usergroup->get($group_id);
+    // Same rules as the Vue page: only the groups of the current portal, and a class only for its members.
+    if (null === Container::getUsergroupRepository()->findGroupById($group_id)
+        || (Usergroup::SOCIAL_CLASS !== (int) $groupInfo['group_type'] && !$usergroup->is_group_member($group_id))
+    ) {
+        api_not_allowed(true);
+    }
     $groupInfo['title'] = Security::remove_XSS($groupInfo['title']);
     $groupInfo['description'] = Security::remove_XSS($groupInfo['description']);
     $interbreadcrumb[] = ['url' => '#', 'name' => $groupInfo['title']];
@@ -134,8 +142,15 @@ if (0 != $group_id) {
     if (isset($_GET['action']) && 'join' === $_GET['action']) {
         // we add a user only if is a open group
         $user_join = intval($_GET['u']);
-        if (api_get_user_id() == $user_join && !empty($group_id)) {
-            if (GROUP_PERMISSION_OPEN == $groupInfo['visibility']) {
+        // Administrators manage the members of a class.
+        if (api_get_user_id() == $user_join
+            && !empty($group_id)
+            && Usergroup::SOCIAL_CLASS === (int) $groupInfo['group_type']
+        ) {
+            // A closed group is entered with an invitation, or after a moderator accepts the request.
+            if (GROUP_PERMISSION_OPEN == $groupInfo['visibility']
+                || GROUP_USER_PERMISSION_PENDING_INVITATION == $usergroup->get_user_group_role($user_join, $group_id)
+            ) {
                 $usergroup->add_user_to_group($user_join, $group_id);
                 Display::addFlash(
                     Display::return_message(get_lang('User is subscribed to this group'), 'confirmation', false)

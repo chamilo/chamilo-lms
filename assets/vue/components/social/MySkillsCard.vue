@@ -161,9 +161,7 @@ function issuedAllUrl(skillId) {
   const userId = user?.value?.id
   const origin = `${window.location.pathname}${window.location.search}`
 
-  return `/main/skills/issued_all.php?skill=${encodeURIComponent(skillId)}&user=${encodeURIComponent(
-    userId,
-  )}&origin=${encodeURIComponent(origin)}`
+  return `/badge/${Number(skillId)}/user/${Number(userId)}?origin=${encodeURIComponent(origin)}`
 }
 
 function normalizeImageUrl(url) {

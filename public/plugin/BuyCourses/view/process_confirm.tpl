@@ -196,7 +196,7 @@
                             </div>
                         {% endif %}
 
-                        <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
+                        <div class="alert alert-info mb-0">
                             {{ 'OnceItIsConfirmedYouWillReceiveAnEmailWithTheBankInformationAndAnOrderReference'|get_plugin_lang('BuyCoursesPlugin') }}
                         </div>
                     </div>
@@ -235,7 +235,7 @@
 
                     <div class="space-y-3">
                         {% if service_item.is_upgrade|default(false) %}
-                            <div class="rounded-2xl border border-info-border bg-support-2 p-4">
+                            <div class="rounded-2xl border border-info bg-support-2 p-4">
                                 <div class="text-sm font-semibold text-primary">{{ 'Upgrade'|get_plugin_lang('BuyCoursesPlugin') }}</div>
                                 <div class="mt-1 text-sm text-gray-90">{{ 'UpgradeFromService'|get_plugin_lang('BuyCoursesPlugin')|format(service_item.upgrade_source_service_name|e) }}</div>
                             </div>
@@ -336,15 +336,15 @@
                         {% endif %}
 
                         {% if is_bank_transfer %}
-                            <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
+                            <div class="alert alert-info mb-0">
                                 {{ 'BankTransferPendingNotice'|get_plugin_lang('BuyCoursesPlugin') }}
                             </div>
                         {% elseif is_culqi_payment %}
-                            <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
+                            <div class="alert alert-info mb-0">
                                 {{ 'CardPaymentNextStepNotice'|get_plugin_lang('BuyCoursesPlugin') }}
                             </div>
                         {% elseif is_cecabank_payment %}
-                            <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
+                            <div class="alert alert-info mb-0">
                                 {{ 'CecabankRedirectNotice'|get_plugin_lang('BuyCoursesPlugin') }}
                             </div>
                         {% endif %}

@@ -438,7 +438,7 @@ final class UserInformationController extends AbstractController
             $actions = array_values(array_filter($actions, static fn (array $action): bool => 'Add Human Resources Manager to user' !== $action['label']));
         }
         if ($canManageAccount && SkillModel::isAllowed($id, false)) {
-            $actions[] = ['label' => 'Add skill', 'icon' => 'shield-star', 'url' => '/main/skills/assign.php?user='.$id];
+            $actions[] = ['label' => 'Add skill', 'icon' => 'shield-star', 'url' => '/skill/assign/'.$id];
         }
         $portals = [];
         if ($this->accessUrls->isMultiple()) {

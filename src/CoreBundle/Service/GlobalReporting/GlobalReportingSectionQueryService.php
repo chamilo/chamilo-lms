@@ -849,7 +849,11 @@ final readonly class GlobalReportingSectionQueryService
             ],
         );
 
-        // Only the list of learners offers to edit them, and only to who may use my_space/user_edit.php.
+        // Only the list of learners offers to edit them: an administrator edits the user, and a human resources manager
+        // only resets the password.
+        $editUrl = $context->currentUser->isAdmin() || $context->currentUser->isSuperAdmin()
+            ? '/admin/user-edit/'
+            : '/main/my_space/user_edit.php?user_id=';
         $editableUserIds = self::USER_STATUS_STUDENT === $status && $showDetails && !$forExport
             ? UserManager::getUserIdsEditableFromReporting($context->currentUser, array_map('intval', array_column($rows, 'id')))
             : [];
@@ -861,7 +865,7 @@ final readonly class GlobalReportingSectionQueryService
             $row['sessionCount'] = (int) $row['sessionCount'];
             $row['timeSeconds'] = (int) $row['timeSeconds'];
             $row['editUrl'] = \in_array($row['id'], $editableUserIds, true)
-                ? '/main/my_space/user_edit.php?user_id='.$row['id']
+                ? $editUrl.$row['id']
                 : null;
         }
         unset($row);

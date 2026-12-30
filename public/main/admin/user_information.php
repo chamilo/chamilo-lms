@@ -202,7 +202,7 @@ if (api_is_platform_admin()) {
                 ICON_SIZE_MEDIUM,
                 get_lang('Add skill')
             ),
-            api_get_path(WEB_CODE_PATH).'skills/assign.php?user='.$userId
+            '/skill/assign/'.$userId
         );
     }
 }

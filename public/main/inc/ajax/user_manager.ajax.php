@@ -239,7 +239,7 @@ switch ($action) {
             if (!empty($user_id)) {
                 $user_table = Database::get_main_table(TABLE_MAIN_USER);
                 $sql = "UPDATE $user_table
-                        SET active = '".$status."'
+                        SET active = '".$status."', confirmation_token = CASE WHEN confirmation_token LIKE 'emailconfirm%' THEN NULL ELSE confirmation_token END
                         WHERE id = '".$user_id."'";
                 $result = Database::query($sql);
 

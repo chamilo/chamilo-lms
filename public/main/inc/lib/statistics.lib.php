@@ -3224,7 +3224,7 @@ class Statistics
             return true;
         }
 
-        $updateSql = "UPDATE $userTable SET active = $active WHERE id = $userId LIMIT 1";
+        $updateSql = "UPDATE $userTable SET active = $active, confirmation_token = CASE WHEN confirmation_token LIKE 'emailconfirm%' THEN NULL ELSE confirmation_token END WHERE id = $userId LIMIT 1";
         $updateResult = Database::query($updateSql);
 
         if (false === $updateResult) {

@@ -24,6 +24,11 @@ on:
       - '.claude/**'
       - '.agents/**'
   workflow_dispatch:
+    inputs:
+      all_databases:
+        description: 'Also test on MariaDB 11.8 and MySQL 8.4'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -40,7 +45,7 @@ concurrency:
 
 jobs:
     build:
-        name: PHP ${{ matrix.php-versions }} Test on ${{ matrix.operating-system }}
+        name: PHP ${{ matrix.php-versions }} Test on ${{ matrix.operating-system }} (${{ matrix.database.name }})
         if: github.event.action != 'closed'
         runs-on: ${{ matrix.operating-system }}
 
@@ -49,6 +54,15 @@ jobs:
             matrix:
                 operating-system: [ubuntu-latest]
                 php-versions: ['8.3']
+                # MariaDB 10.11 is the oldest version of the install requirements. The other
+                # databases are only tested when the workflow is started by hand with
+                # 'all_databases' checked.
+                database: >-
+                    ${{ fromJSON(inputs.all_databases
+                    && '[{"name":"MariaDB 10.11","image":"mariadb:10.11","version":"10.11.0-MariaDB"},
+                    {"name":"MariaDB 11.8","image":"mariadb:11.8","version":"11.8.0-MariaDB"},
+                    {"name":"MySQL 8.4","image":"mysql:8.4","version":"8.4.0"}]'
+                    || '[{"name":"MariaDB 10.11","image":"mariadb:10.11","version":"10.11.0-MariaDB"}]') }}
 
         # Set explicitly so a locally modified .env.test can never point CI at
         # another database.
@@ -60,7 +74,7 @@ jobs:
             DATABASE_PASSWORD: 'root'
             # Must match the image of the service container below: without it, Doctrine
             # assumes the default version of config/packages/doctrine.yaml.
-            DATABASE_SERVER_VERSION: '8.4.0'
+            DATABASE_SERVER_VERSION: ${{ matrix.database.version }}
 
         # The runner image stopped shipping MySQL with ubuntu-26.04, so the old
         # `sudo /etc/init.d/mysql start` step now fails with "command not found".
@@ -70,7 +84,7 @@ jobs:
         # the container only publishes a TCP port.
         services:
             mysql:
-                image: mysql:8.4
+                image: ${{ matrix.database.image }}
                 env:
                     MYSQL_ROOT_PASSWORD: root
                 ports:
@@ -161,7 +175,7 @@ jobs:
               run: php bin/phpunit --testdox ${{ github.event_name != 'pull_request' && '--coverage-clover clover.xml' || '' }}
 
             - name: Coverage
-              if: github.event_name != 'pull_request'
+              if: github.event_name != 'pull_request' && matrix.database.name == 'MariaDB 10.11'
               uses: codecov/codecov-action@v7
               with:
                   token: ${{ secrets.CODECOV_TOKEN }} # not required for public repos

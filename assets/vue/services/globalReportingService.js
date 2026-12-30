@@ -69,6 +69,60 @@ export default {
     })
   },
 
+  /**
+   * The learner and the dates that the form of their activity report proposes.
+   *
+   * @param {number|string} userId
+   * @param {{cid?: string, sid?: string}} scope
+   * @returns {Promise<{user: string, from: string, to: string}>}
+   */
+  async getLearnerActivityReport(userId, scope) {
+    return await baseService.get(`/api/global-reporting/learners/${userId}/activity-report`, cleanParams(scope))
+  },
+
+  getLearnerActivityReportUrl(userId, params) {
+    return `/api/global-reporting/learners/${userId}/activity-report.pdf?${new URLSearchParams(cleanParams(params))}`
+  },
+
+  /**
+   * @param {number|string} userId
+   * @param {{from?: string, to?: string}} period Dates and times as "YYYY-MM-DD HH:mm"
+   * @returns {Promise<{user: string, from: string, to: string, items: Array}>}
+   */
+  async getLearnerAttendances(userId, period) {
+    return await baseService.get(`/api/global-reporting/learners/${userId}/attendances`, cleanParams(period))
+  },
+
+  /**
+   * The messages between a learner and another user.
+   *
+   * @param {number|string} userId
+   * @param {number|string} contactId
+   * @param {{sid?: string}} params
+   * @returns {Promise<{user: string, contact: string, messages: Array}>}
+   */
+  async getLearnerConversation(userId, contactId, params) {
+    return await baseService.get(
+      `/api/global-reporting/learners/${userId}/conversations/${contactId}`,
+      cleanParams(params),
+    )
+  },
+
+  /**
+   * Generates again the general certificate of a learner.
+   *
+   * @param {number|string} userId
+   * @returns {Promise<Blob>}
+   */
+  async generateLearnerCertificate(userId) {
+    return await baseService.post(
+      `/api/global-reporting/learners/${userId}/certificate`,
+      {},
+      {},
+      { responseType: "blob" },
+    )
+  },
+
   async downloadSection(section, format, params = {}) {
     return await baseService.getRaw(`/api/global-reporting/export/${section}.${format}`, {
       params: cleanParams(params),

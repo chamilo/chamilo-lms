@@ -14,6 +14,7 @@ use Chamilo\Tests\ChamiloTestTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use UserManager;
 
 /**
  * The reports that replace the pages of main/my_space are open to who could open those pages.
@@ -50,6 +51,8 @@ final class GlobalReportingSectionsAccessTest extends WebTestCase
         yield 'company_reports.php' => ['company', ['ROLE_ADMIN', 'ROLE_HR', 'ROLE_STUDENT_BOSS']];
 
         yield 'company_reports_resumed.php' => ['company-summary', ['ROLE_ADMIN', 'ROLE_HR', 'ROLE_STUDENT_BOSS']];
+
+        yield 'admin.php' => ['administrators', ['ROLE_ADMIN']];
 
         yield 'exercise_category_report.php' => ['exercise-categories', ['ROLE_ADMIN']];
     }
@@ -93,6 +96,8 @@ final class GlobalReportingSectionsAccessTest extends WebTestCase
         $sessionCourse = $this->createCourse('Course of the session');
         $session->addCourse($sessionCourse)->addUserInSession(Session::DRH, $manager)->addUserInSession(Session::STUDENT, $taught);
         $session->addUserInCourse(Session::STUDENT, $taught, $sessionCourse);
+        $sessionManager = $this->createUser('global_reports_session_hr', role: 'ROLE_HR');
+        $session->addUserInSession(Session::DRH, $sessionManager);
         $administrator = $this->createUser('global_reports_admin', role: 'ROLE_ADMIN');
         $em->persist((new UserRelUser())->setUser($taught)->setFriend($administrator)->setRelationType(UserRelUser::USER_RELATION_TYPE_HRM));
         $em->flush();
@@ -113,11 +118,28 @@ final class GlobalReportingSectionsAccessTest extends WebTestCase
         self::assertNull($rows[$taught->getId()]['editUrl'], 'the manager does not follow this learner');
 
         $this->setSetting('hrm_can_access_all_session_content', 'true');
-        $rows = array_column($this->getReport($client, $manager, ['section' => 'learners'])['items'], null, 'id');
+        $rows = array_column($this->getReport($client, $sessionManager, ['section' => 'learners'])['items'], null, 'id');
         self::assertNotNull($rows[$taught->getId()]['editUrl'], 'a learner of the sessions of the manager');
+        $rows = array_column($this->getReport($client, $manager, ['section' => 'learners'])['items'], null, 'id');
+        self::assertNotNull($rows[$followed->getId()]['editUrl']);
+        self::assertNull($rows[$taught->getId()]['editUrl'], 'a manager who follows users only manages those');
 
         $rows = array_column($this->getReport($client, $administrator, ['section' => 'learners'])['items'], null, 'id');
         self::assertNotNull($rows[$taught->getId()]['editUrl']);
+
+        // The page has the same rule. A global administrator is only for another one.
+        $editor = $this->getEntityManager()->find(User::class, $administrator->getId());
+        $ids = [$followed->getId(), $taught->getId(), $this->getUser('admin')->getId()];
+        self::assertEqualsCanonicalizing(
+            [$followed->getId(), $taught->getId()],
+            UserManager::getUserIdsEditableFromReporting($editor, $ids)
+        );
+        $learner = $this->getEntityManager()->find(User::class, $taught->getId());
+        self::assertSame([], UserManager::getUserIdsEditableFromReporting($learner, $ids));
+        self::assertStringContainsString(
+            'UserManager::getUserIdsEditableFromReporting(api_get_user_entity(), [$userId])',
+            (string) file_get_contents(__DIR__.'/../../../public/main/my_space/user_edit.php')
+        );
     }
 
     public function testTheGeneralCoachImportsUsersIntoTheSessionWhenTheSettingAllowsIt(): void
@@ -153,6 +175,23 @@ final class GlobalReportingSectionsAccessTest extends WebTestCase
         self::assertSame(30, $this->getReport($client, $manager, ['section' => 'learners'])['itemsPerPage']);
         self::assertSame(50, $this->getReport($client, $manager, ['section' => 'learners', 'itemsPerPage' => 50])['itemsPerPage']);
         self::assertSame(20, $this->getReport($client, $manager, ['section' => 'teachers'])['itemsPerPage']);
+    }
+
+    public function testTheAdministratorsAreListedWithTheirEmail(): void
+    {
+        $client = self::createClient();
+        $administrator = $this->createUser('global_reports_admin', role: 'ROLE_ADMIN');
+        $teacher = $this->createUser('global_reports_teacher', role: 'ROLE_TEACHER');
+
+        $report = $this->getReport($client, $administrator, ['section' => 'administrators', 'itemsPerPage' => 100]);
+
+        $rows = array_column($report['items'], null, 'id');
+        self::assertSame('mailto:global_reports_admin@example.com', $rows[$administrator->getId()]['emailUrl']);
+        self::assertArrayNotHasKey($teacher->getId(), $rows);
+        self::assertSame(['firstname', 'lastname', 'email'], array_column($report['columns'], 'key'));
+
+        $client->request('GET', '/api/global-reporting/export/administrators.csv');
+        self::assertResponseIsSuccessful();
     }
 
     private function getReport(KernelBrowser $client, User $user, array $query): array

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\UserAnonymizationHelper;
 use Chamilo\CoreBundle\Service\User\UserAccountNotifier;
@@ -21,7 +22,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const ENT_QUOTES;
@@ -33,13 +33,12 @@ class UserListActionController extends AbstractController
         .'course, or user deletion is disabled on this platform.';
 
     public function __construct(
-        private readonly AccessUrlHelper $urlScopeAccessUrlHelper,
-        private readonly \Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper $urlScopeChecker,
         private readonly EntityManagerInterface $em,
         private readonly UserDeleter $userDeleter,
         private readonly UserWriter $userWriter,
         private readonly UserAnonymizationHelper $userAnonymization,
         private readonly TranslatorInterface $translator,
+        private readonly AccessUrlHelper $accessUrlHelper,
         private readonly AccessUrlScopeHelper $accessUrlScope,
         private readonly SettingsManager $settingsManager,
         private readonly UserAccountNotifier $accountNotifier,
@@ -49,23 +48,6 @@ class UserListActionController extends AbstractController
     public function handleAction(Request $request): JsonResponse
     {
         $action = (string) $request->request->get('action');
-
-        // Enforce the same user scope when this branch is merged with the newer set_active action.
-        if ('set_active' === $action) {
-            $scopeActor = $this->getUser();
-            $scopeUser = $this->em->find(User::class, $request->request->getInt('user_id'));
-            if ($scopeActor instanceof User && null !== $scopeUser
-                && $scopeActor->getId() !== $scopeUser->getId()
-                && \in_array($request->request->getInt('active', -1), [User::ACTIVE, User::INACTIVE], true)
-                && \in_array($scopeUser->getActive(), [User::ACTIVE, User::INACTIVE], true)
-                && !$this->isInUrlScope($scopeActor, $scopeUser)
-            ) {
-                return $this->json(
-                    ['error' => $this->translator->trans('Not allowed')],
-                    Response::HTTP_FORBIDDEN
-                );
-            }
-        }
 
         $bulkActions = ['delete_users', 'disable_users', 'enable_users', 'restore_users', 'destroy_users'];
         if (\in_array($action, $bulkActions, true)) {
@@ -96,7 +78,10 @@ class UserListActionController extends AbstractController
 
         $isAllowed = $this->isGranted('ROLE_ADMIN')
             || 'true' === $this->settingsManager->getSetting('session.allow_disable_user_for_session_admin', true);
-        if (!$isAllowed || !$this->accessUrlScope->canManageAccount($actor, $user, true)) {
+        if (!$isAllowed
+            || !$this->accessUrlScope->canManageAccount($actor, $user, true)
+            || !$this->isInUrlScope($actor, $user)
+        ) {
             return $this->json(
                 ['error' => $this->translator->trans('Not allowed')],
                 Response::HTTP_FORBIDDEN
@@ -142,10 +127,7 @@ class UserListActionController extends AbstractController
                 continue;
             }
 
-            if (!$this->canManageUser($userId, (int) $currentUserId)
-                || !($currentUser instanceof User)
-                || !$this->isInUrlScope($currentUser, $user)
-            ) {
+            if (!$this->canManageUser($userId, (int) $currentUserId)) {
                 $deniedIds[] = $userId;
 
                 continue;
@@ -237,10 +219,7 @@ class UserListActionController extends AbstractController
             return $this->json(['error' => 'User not found.'], Response::HTTP_NOT_FOUND);
         }
 
-        if (!$this->canManageUser($userId, (int) $currentUserId)
-            || !($currentUser instanceof User)
-            || !$this->isInUrlScope($currentUser, $user)
-        ) {
+        if (!$this->canManageUser($userId, (int) $currentUserId)) {
             return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
         }
 
@@ -298,20 +277,26 @@ class UserListActionController extends AbstractController
         return $this->json(['success' => true]);
     }
 
+    /**
+     * With several access URLs, an administrator only acts on the users they may edit.
+     */
     private function isInUrlScope(User $actor, User $target): bool
     {
-        return !$this->urlScopeAccessUrlHelper->isMultiple() || $this->urlScopeChecker->canEditUser($actor, $target);
+        return !$this->accessUrlHelper->isMultiple() || $this->accessUrlScope->canEditUser($actor, $target);
     }
 
     /**
      * Same rule as the other admin user pages: global administrator accounts are left to
-     * global administrators.
+     * global administrators, and the users of other access URLs to the administrators of those.
      */
     private function canManageUser(int $targetId, int $currentUserId): bool
     {
         $target = $this->em->find(User::class, $targetId);
         $actor = $this->em->find(User::class, $currentUserId);
 
-        return null !== $target && null !== $actor && $this->accessUrlScope->canManageAccount($actor, $target);
+        return null !== $target
+            && null !== $actor
+            && $this->accessUrlScope->canManageAccount($actor, $target)
+            && $this->isInUrlScope($actor, $target);
     }
 }

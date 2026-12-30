@@ -566,6 +566,15 @@ class UserManager
 
         Container::getEntityManager()->createQueryBuilder()
             ->update(User::class, 'u')
+            ->set('u.confirmationToken', 'NULL')
+            ->where('u.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->andWhere("u.confirmationToken LIKE 'emailconfirm%'")
+            ->getQuery()
+            ->execute()
+        ;
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(User::class, 'u')
             ->set('u.active', 0)
             ->where('u.id IN (:ids)')
             ->setParameter('ids', $ids)
@@ -602,6 +611,15 @@ class UserManager
         $ids = is_array($ids) ? $ids : func_get_args();
         $ids = array_map('intval', $ids);
 
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(User::class, 'u')
+            ->set('u.confirmationToken', 'NULL')
+            ->where('u.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->andWhere("u.confirmationToken LIKE 'emailconfirm%'")
+            ->getQuery()
+            ->execute()
+        ;
         Container::getEntityManager()->createQueryBuilder()
             ->update(User::class, 'u')
             ->set('u.active', 1)
@@ -4357,6 +4375,53 @@ class UserManager
     }
 
     /**
+     * The users, among the given ones, whose password the user may reset from the reports (my_space/user_edit.php):
+     * the accounts that an administrator may edit, or the ones that a human resources manager follows, or that are in
+     * his sessions and courses with session.hrm_can_access_all_session_content.
+     *
+     * @param int[] $userIds
+     *
+     * @return int[]
+     */
+    public static function getUserIdsEditableFromReporting(User $editor, array $userIds): array
+    {
+        $isAdministrator = $editor->isAdmin() || $editor->isSuperAdmin();
+        if ([] === $userIds || (!$isAdministrator && !$editor->isHRM())) {
+            return [];
+        }
+
+        $editorId = (int) $editor->getId();
+        $managedIds = null;
+        if (!$isAdministrator && api_drh_can_access_all_session_content()) {
+            $managedIds = array_map('intval', array_column(
+                SessionManager::getAllUsersFromCoursesFromAllSessionFromStatus('drh_all', $editorId, filterByStatus: STUDENT),
+                'user_id'
+            ));
+        }
+
+        $scope = Container::getAccessUrlScopeHelper();
+        $editableIds = [];
+        foreach (Container::getUserRepository()->findBy(['id' => $userIds]) as $user) {
+            $userId = (int) $user->getId();
+            if ($isAdministrator) {
+                $isEditable = $scope->canManageAccount($editor, $user) && $scope->canEditUser($editor, $user);
+            } else {
+                $isEditable = !$user->isAdmin()
+                    && !$user->isSuperAdmin()
+                    && [] === array_diff($user->getRoles(), ['ROLE_USER', 'ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_INVITEE'])
+                    && (null === $managedIds
+                        ? self::is_user_followed_by_drh($userId, $editorId)
+                        : in_array($userId, $managedIds, true));
+            }
+            if ($isEditable) {
+                $editableIds[] = $userId;
+            }
+        }
+
+        return $editableIds;
+    }
+
+    /**
      * @deprecated use is_user_followed_by_hrm()
      */
     public static function is_user_followed_by_drh(int $user_id, int $hr_dept_id): bool
@@ -5430,6 +5495,15 @@ class UserManager
      */
     public static function setActiveColumn(int $userId, int $status): void
     {
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(User::class, 'u')
+            ->set('u.confirmationToken', 'NULL')
+            ->where('u.id = :userId')
+            ->setParameter('userId', $userId)
+            ->andWhere("u.confirmationToken LIKE 'emailconfirm%'")
+            ->getQuery()
+            ->execute()
+        ;
         Container::getEntityManager()->createQueryBuilder()
             ->update(User::class, 'u')
             ->set('u.active', ':active')

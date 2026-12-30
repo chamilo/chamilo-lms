@@ -197,6 +197,40 @@ final class AuthenticationConfigHelperTest extends TestCase
     }
 
     /**
+     * The Keycloak library ignores a version that is not a string, and YAML reads "version: 25" as
+     * a number. An empty one must not replace the default of knpu_oauth2_client.yaml.
+     */
+    #[DataProvider('keycloakVersionProvider')]
+    public function testKeycloakVersionIsAStringOrLeftToTheDefault(mixed $configured, ?string $expected): void
+    {
+        $options = $this->createHelperWithoutDependencies()->getOAuthProviderOptions('keycloak', [
+            'client_id' => 'client-id',
+            'client_secret' => 'client-secret',
+            'auth_server_url' => 'https://keycloak.example.test',
+            'realm' => 'demo',
+            'version' => $configured,
+        ]);
+
+        $this->assertSame($expected, $options['version'] ?? null);
+    }
+
+    /**
+     * @psalm-return Generator<string, list{mixed, null|string}, mixed, void>
+     */
+    public static function keycloakVersionProvider(): Generator
+    {
+        yield 'string' => ['18.0.2', '18.0.2'];
+
+        yield 'integer' => [25, '25'];
+
+        yield 'float' => [25.1, '25.1'];
+
+        yield 'empty string' => ['', null];
+
+        yield 'null value' => [null, null];
+    }
+
+    /**
      * getOAuthProviderOptions() is a pure mapper: it touches neither the parameter
      * bag nor the access URL helper, and the latter is a readonly class PHPUnit 9
      * cannot double.

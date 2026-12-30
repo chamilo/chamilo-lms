@@ -194,9 +194,48 @@
       </article>
     </section>
 
+    <section
+      v-if="section === 'total-time'"
+      class="grid gap-4 lg:grid-cols-3"
+    >
+      <article
+        v-for="people in teams"
+        :key="people.label"
+        class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
+      >
+        <h2 class="mb-2 text-lg font-semibold">{{ t(people.label) }}</h2>
+        <p class="text-body-2">{{ people.users.map((user) => user.fullName).join(", ") }}</p>
+      </article>
+      <article
+        v-if="configuration.sessions?.length"
+        class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
+      >
+        <h2 class="mb-2 text-lg font-semibold">{{ t("Session list") }}</h2>
+        <ul class="space-y-1 text-body-2">
+          <li
+            v-for="session in configuration.sessions"
+            :key="session.id"
+          >
+            <BaseAppLink
+              :to="sessionRoute(session.id)"
+              class="text-primary hover:underline"
+            >
+              {{ session.title }}
+            </BaseAppLink>
+          </li>
+        </ul>
+      </article>
+    </section>
+
     <section class="rounded-xl border border-gray-25 bg-white shadow-sm">
       <header class="border-b border-gray-25 p-4">
         <h1 class="text-xl font-semibold">{{ t(report.title || title) }}</h1>
+        <p
+          v-if="report.meta?.description"
+          class="mt-1 text-body-2 text-gray-90"
+        >
+          {{ t(report.meta.description) }}
+        </p>
       </header>
 
       <div class="overflow-x-auto p-4">
@@ -217,7 +256,7 @@
             v-for="column in report.columns || []"
             :key="column.key"
             :field="column.key"
-            :header="t(column.label)"
+            :header="columnHeader(column)"
             :sortable="isSortableColumn(column)"
           >
             <template #body="{ data }">
@@ -244,9 +283,11 @@
                 :label="t(String(data[column.key] || ''))"
                 :type="statusType(data[column.key])"
               />
-              <span v-else>
-                {{ formatValue(data[column.key], column.type) }}
-              </span>
+              <CourseReportingSectionCell
+                v-else
+                :column="column"
+                :row="data"
+              />
             </template>
           </Column>
         </BaseTable>
@@ -264,7 +305,7 @@
           v-if="extraSection.description"
           class="mt-1 text-body-2 text-gray-90"
         >
-          {{ t(extraSection.description) }}
+          {{ t(extraSection.description.replace("%s", "{0}"), extraSection.descriptionParameters || []) }}
         </p>
       </header>
       <div class="overflow-x-auto p-4">
@@ -282,7 +323,10 @@
             :header="t(column.label)"
           >
             <template #body="{ data }">
-              {{ formatValue(data[column.key], column.type) }}
+              <CourseReportingSectionCell
+                :column="column"
+                :row="data"
+              />
             </template>
           </Column>
         </BaseTable>
@@ -297,12 +341,15 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import Column from "primevue/column"
 import Message from "primevue/message"
+import BaseAppLink from "../../components/basecomponents/BaseAppLink.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import { useReportingCellFormat } from "../../composables/courseReporting/reportingCellFormat"
 import courseReportingService from "../../services/courseReportingService"
+import CourseReportingSectionCell from "./CourseReportingSectionCell.vue"
 import CourseReportingTabs from "./CourseReportingTabs.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 
@@ -320,6 +367,8 @@ const props = defineProps({
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
+
+const { formatDuration, formatValue } = useReportingCellFormat()
 
 const loading = ref(false)
 const exportFormat = ref("")
@@ -341,7 +390,7 @@ const filters = reactive({
   page: 1,
   itemsPerPage: 20,
   startDate: "",
-  mode: "paths",
+  mode: "learners",
   userId: null,
   peerUserId: null,
   score: "70",
@@ -359,7 +408,7 @@ const canPrint = computed(() => {
     return true
   }
 
-  return props.section === "learning-paths" && ["users", "questions"].includes(filters.mode)
+  return props.section === "learning-paths" && ["learners", "users", "questions"].includes(filters.mode)
 })
 const canCsvExport = computed(() => {
   if (["resources", "tools", "total-time"].includes(props.section)) {
@@ -373,7 +422,7 @@ const canXlsxExport = computed(() => {
     return true
   }
 
-  return props.section === "learning-paths" && ["paths", "users"].includes(filters.mode)
+  return props.section === "learning-paths" && ["learners", "paths", "users"].includes(filters.mode)
 })
 const hasFilterControls = computed(
   () =>
@@ -388,10 +437,17 @@ const activityDatePresets = [
   { key: "today", label: "Today", days: 0 },
 ]
 const learningPathModes = computed(() => [
+  { label: t("Results by learner"), value: "learners" },
   { label: t("Learning paths"), value: "paths" },
-  { label: t("Results by learner"), value: "users" },
+  { label: t("Learning path progress"), value: "users" },
   { label: t("Questions"), value: "questions" },
 ])
+const teams = computed(() =>
+  [
+    { label: "Trainers", users: configuration.courseTeachers || [] },
+    { label: "Tutors", users: Number(route.query.sid || 0) > 0 ? configuration.teachers || [] : [] },
+  ].filter((people) => people.users.length),
+)
 const messageUsers = computed(() => report.meta?.users || [])
 const exerciseOptions = computed(() => [{ label: t("All"), value: 0 }, ...(report.meta?.exercises || [])])
 
@@ -430,6 +486,9 @@ async function loadReport() {
   errorMessage.value = ""
   try {
     Object.assign(report, await courseReportingService.getSection(props.section, requestParams()))
+    if (supportsStartDate.value && report.meta?.startDate) {
+      startDateValue.value = new Date(`${report.meta.startDate}T00:00:00`)
+    }
     if (props.section === "exams") {
       filters.score = String(report.meta?.score ?? filters.score)
       filters.exerciseId = Number(report.meta?.exerciseId ?? filters.exerciseId)
@@ -447,7 +506,7 @@ function hydrateFromRoute() {
   filters.page = Math.max(1, Number(route.query.page || 1))
   filters.itemsPerPage = Math.max(1, Number(route.query.itemsPerPage || 20))
   filters.startDate = String(route.query.startDate || "")
-  filters.mode = String(route.query.mode || "paths")
+  filters.mode = String(route.query.mode || "learners")
   filters.userId = route.query.userId ? Number(route.query.userId) : null
   filters.peerUserId = route.query.peerUserId ? Number(route.query.peerUserId) : null
   filters.score = String(route.query.score || "70")
@@ -468,7 +527,7 @@ async function syncRoute() {
       page: filters.page > 1 ? filters.page : undefined,
       itemsPerPage: filters.itemsPerPage,
       startDate: supportsStartDate.value ? filters.startDate || undefined : undefined,
-      mode: props.section === "learning-paths" && filters.mode !== "paths" ? filters.mode : undefined,
+      mode: props.section === "learning-paths" && filters.mode !== "learners" ? filters.mode : undefined,
       userId: props.section === "messages" ? filters.userId || undefined : undefined,
       peerUserId: props.section === "messages" ? filters.peerUserId || undefined : undefined,
       score: props.section === "exams" && Number(filters.score || 70) !== 70 ? filters.score : undefined,
@@ -535,6 +594,14 @@ function learnerDetailRoute(data) {
   }
 }
 
+function sessionRoute(sessionId) {
+  return { name: "CourseReportingLearners", query: contextParams({ sid: sessionId, gid: 0 }) }
+}
+
+function columnHeader(column) {
+  return column.suffix ? `${t(column.label)}: ${column.suffix}` : t(column.label)
+}
+
 function isSortableColumn(column) {
   return column.sortable === true
 }
@@ -547,36 +614,6 @@ function statusType(status) {
     return "danger"
   }
   return "neutral"
-}
-
-function formatDuration(value) {
-  const seconds = Math.max(0, Number(value || 0))
-  const hours = Math.floor(seconds / 3600)
-  const minutes = Math.floor((seconds % 3600) / 60)
-  const remaining = seconds % 60
-  return [hours, minutes, remaining].map((part) => String(part).padStart(2, "0")).join(":")
-}
-
-function formatValue(value, type) {
-  if (value === undefined || value === null || value === "") {
-    return "-"
-  }
-  if (type === "duration") {
-    return formatDuration(value)
-  }
-  if (type === "percent") {
-    return `${Number(value || 0)
-      .toFixed(2)
-      .replace(/\.00$/, "")}%`
-  }
-  if (type === "datetime") {
-    const parsed = new Date(String(value).replace(" ", "T"))
-    return Number.isNaN(parsed.getTime()) ? String(value) : parsed.toLocaleString()
-  }
-  if (Array.isArray(value)) {
-    return value.join(", ")
-  }
-  return String(value)
 }
 
 function formatSummary(card) {

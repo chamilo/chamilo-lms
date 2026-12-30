@@ -81,10 +81,10 @@ final class SessionGeneralCoachTrackingAccessTest extends TestCase
     public static function trackingPages(): array
     {
         return [
-            'access_details_session.php allows a coach of that student' => [
-                'public/main/my_space/access_details_session.php',
+            'the activity report allows a coach of that student' => [
+                'src/CoreBundle/Service/GlobalReporting/LearnerActivityReport.php',
                 [
-                    'Tracking::is_allowed_to_coach_student($currentUserId, $userId)',
+                    'Tracking::is_allowed_to_coach_student($viewerId, $userId)',
                 ],
             ],
             'myspace.ajax.php prefers the requested session id' => [

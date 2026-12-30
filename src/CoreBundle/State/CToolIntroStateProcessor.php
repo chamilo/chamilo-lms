@@ -74,6 +74,10 @@ final class CToolIntroStateProcessor implements ProcessorInterface
             }
         }
 
+        if ($data instanceof CToolIntro) {
+            $data->setIntroText((string) \Security::remove_XSS((string) $data->getIntroText(), \COURSEMANAGERLOWSECURITY));
+        }
+
         return $this->persistProcessor->process($data, $operation, $uriVariables, $context);
     }
 }

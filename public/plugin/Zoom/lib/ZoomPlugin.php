@@ -487,7 +487,13 @@ class ZoomPlugin extends Plugin
     public function getDeleteMeetingForm($meeting, $returnURL)
     {
         $id   = $meeting->getMeetingId();
-        $form = new FormValidator('delete', 'post', api_get_self() . '?meetingId=' . $id);
+        $contextQuery = $this->getMeetingContextQuery($meeting);
+        $form = new FormValidator(
+            'delete',
+            'post',
+            api_get_self().'?meetingId='.$id.('' !== $contextQuery ? '&'.$contextQuery : '')
+        );
+        $form->protect();
         $form->addButtonDelete($this->get_lang('DeleteMeeting'));
 
         if ($form->validate()) {

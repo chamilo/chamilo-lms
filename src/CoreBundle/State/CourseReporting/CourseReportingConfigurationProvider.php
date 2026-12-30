@@ -47,6 +47,7 @@ final readonly class CourseReportingConfigurationProvider implements ProviderInt
         $resource->groups = $data['groups'];
         $resource->classes = $data['classes'];
         $resource->teachers = $data['teachers'];
+        $resource->courseTeachers = $data['courseTeachers'];
         $resource->sessions = $data['sessions'];
         $resource->extraFields = $data['extraFields'];
         $resource->configuredExercises = $data['configuredExercises'];

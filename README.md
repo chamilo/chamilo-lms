@@ -58,6 +58,9 @@ You can try out Chamilo at https://campus.chamilo.net/ (use the "Teach courses" 
 
 ## Quick install
 
+The full list of requirements is in the
+[Administration Guide](https://docs.chamilo.org/administration-guide/admin-guide/installation/server-requirements).
+
 ### Minimum hardware requirements
 
 #### Server
@@ -107,8 +110,8 @@ sudo apt install -y apache2 libapache2-mod-php mariadb-client mariadb-server php
 sudo mysql -e "CREATE USER chamilo@localhost IDENTIFIED BY 'chamilo';"
 sudo mysql -e "GRANT ALL PRIVILEGES ON chamilo.* TO chamilo@localhost;"
 cd /var/www
-sudo wget https://github.com/chamilo/chamilo-lms/releases/download/v2.0.3/chamilo-2.0.3.tar.gz
-sudo tar zxf chamilo-2.0.3.tar.gz
+sudo wget https://github.com/chamilo/chamilo-lms/releases/download/v3.0.2/chamilo-3.0.2.zip
+sudo unzip -q chamilo-3.0.2.zip -d chamilo
 cd chamilo
 sudo cp public/main/install/apache.dist.conf /etc/apache2/sites-available/my.chamilo.net.conf
 # Edit /etc/apache2/sites-available/my.chamilo.net.conf to match your domain name
@@ -155,9 +158,16 @@ environment). This will improve maintainability through different Chamilo upgrad
 
 ## Documentation
 
-For more information on Chamilo, visit https://campus.chamilo.net/documentation/index.html
-For Chamilo usage documentation, most of the documentation at
-https://docs.chamilo.org/ is up to date.
+The guides are at https://docs.chamilo.org/:
+- [Teacher Guide](https://docs.chamilo.org/teacher-guide/): create courses, add content, assess learners
+- [Student Guide](https://docs.chamilo.org/student-guide/): follow courses, take tests, track your progress
+- [Administration Guide](https://docs.chamilo.org/administration-guide/): install, configure and maintain Chamilo
+- [Developer Guide](https://docs.chamilo.org/developer-guide/): architecture, plugins, API
+
+To correct or improve them, see [chamilo/docs](https://github.com/chamilo/docs).
+
+The installation guide, changelog and other technical documents of each version are in
+[public/documentation/](public/documentation/), and under `/documentation/` on your own Chamilo site.
 
 ## JWT Authentication
 

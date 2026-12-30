@@ -64,6 +64,12 @@
   > * {
     @apply my-0;
   }
+
+  // prose gives bold text a colour of its own, which hid the colour chosen in the editor around it
+  // (<span style="color: …"><strong>…</strong></span>): bold text keeps the colour of its text instead.
+  strong {
+    color: inherit;
+  }
 }
 
 @mixin button-text-style($color) {

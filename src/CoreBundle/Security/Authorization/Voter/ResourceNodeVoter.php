@@ -299,6 +299,11 @@ class ResourceNodeVoter extends Voter
             }
         }
 
+        // The learner creates the files of their attempt, but only the exercise tool may change or remove them.
+        if (\in_array($attribute, [self::EDIT, self::DELETE], true) && 'attempt_file' === $resourceTypeName) {
+            return false;
+        }
+
         // Check if I'm the owner.
         $creator = $resourceNode->getCreator();
 
@@ -311,23 +316,14 @@ class ResourceNodeVoter extends Voter
 
         $resourceTypeTitle = $resourceNode->getResourceType()->getTitle();
 
-        // A shared group assignment keeps one course/session ResourceLink and is
-        // exposed to a learner only while they are inside one of the groups that
-        // belongs to the assignment's selected group category. Without this guard,
-        // the generic assignment rule below would allow any subscribed
-        // course learner to open the assignment directly by its resource id.
         if (self::VIEW === $attribute && 'assignments' === $resourceTypeTitle && $user instanceof User) {
             $publication = $this->entityManager
                 ->getRepository(CAssignment::class)
                 ->findOneBy(['resourceNode' => $resourceNode])
             ;
 
-            if (
-                $publication instanceof CAssignment
-                && 'folder' === $publication->getFiletype()
-                && 0 !== $publication->getGroupCategoryWorkId()
-            ) {
-                return $this->canViewSharedGroupAssignment($publication, $user);
+            if ($publication instanceof CAssignment && 'folder' === $publication->getFiletype()) {
+                return $this->canViewAssignment($publication, $resourceNode, $user);
             }
         }
 
@@ -1098,9 +1094,44 @@ class ResourceNodeVoter extends Voter
         return $this->groupToolAccess->isCoachInSession($user, $course, $session);
     }
 
-    private function belongsToResourceCourseAndGroup(ResourceNode $resourceNode, User $user): bool
+    /**
+     * A hidden assignment is only for the teachers of its course and the coaches of the session of the request.
+     */
+    private function canViewAssignment(CAssignment $assignment, ResourceNode $resourceNode, User $user): bool
+    {
+        if ($this->resourceAccessResolver->teachesResourceCourse($resourceNode, $user)) {
+            return true;
+        }
+
+        $isPublished = false;
+        foreach ($resourceNode->getResourceLinks() as $link) {
+            if ($this->isCoachOfLinkInRequestSession($link, $user)) {
+                return true;
+            }
+
+            $isPublished = $isPublished || $link->isPublished();
+        }
+
+        if (!$isPublished) {
+            return false;
+        }
+
+        // A shared group assignment keeps one course/session link without a group, and is exposed to a learner only
+        // inside one of the groups of its category. The rule below would open it to every learner of the course.
+        if (0 !== $assignment->getGroupCategoryWorkId()) {
+            return $this->canViewSharedGroupAssignment($assignment, $user);
+        }
+
+        return $this->belongsToResourceCourseAndGroup($resourceNode, $user, true);
+    }
+
+    private function belongsToResourceCourseAndGroup(ResourceNode $resourceNode, User $user, bool $publishedOnly = false): bool
     {
         foreach ($resourceNode->getResourceLinks() as $link) {
+            if ($publishedOnly && !$link->isPublished()) {
+                continue;
+            }
+
             if ($this->resourceAccessResolver->belongsToLink($link, $user)
                 && $this->isGroupToolOfLinkOpenTo($link, $resourceNode, $user)
             ) {

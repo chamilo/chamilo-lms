@@ -803,7 +803,7 @@ final class UserMergeHelper
         $affected = $conn->executeStatement(
             "
             UPDATE user
-            SET active = :softDeleted,
+            SET active = :softDeleted, confirmation_token = CASE WHEN confirmation_token LIKE 'emailconfirm%' THEN NULL ELSE confirmation_token END,
                 username = {$username},
                 email = {$email}
             WHERE id = :sourceId

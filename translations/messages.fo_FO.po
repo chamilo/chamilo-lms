@@ -15165,9 +15165,6 @@ msgstr "Stilla viðføst"
 msgid "There are not questions for this survey"
 msgstr "Tað eru ongir spurningar til henda kanningin"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Leyp lernarunum at sletta tey teirra egnu útgávur"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Vinarliga staðfest títt val. Hetta slettur allar fílur uttan møguleika til endurheimting"
 
@@ -39984,8 +39981,8 @@ msgstr "Aktivera løgfrøðiliga kunngerð"
 msgid "Agreement content"
 msgstr "Innihald av sáttmála"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Lat næmingar strika egnar útgávur"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Lat næmingar broyta ella strika egnar útgávur (til tær eru mett)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Lat næmingar rætta dagskrá"
@@ -47275,6 +47272,9 @@ msgstr "Linja %s: brúkari '%s' ikki funnin."
 
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Linja %s: brúkari '%s' tikin burtur frá '%s'."
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Ritstýring er avmarkað til skrásettar brúkarar. Vinaliga tryggjað tær, at tú skrivar tær alment til hesa lærugrein fyrst frá lærugreinalistanum. Tú brúkar hana sum gestur í løtuni."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Linja %s: brúkari '%s' væleydnað tillutaður '%s'."

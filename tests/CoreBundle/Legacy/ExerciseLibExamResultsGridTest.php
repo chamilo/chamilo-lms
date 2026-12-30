@@ -10,6 +10,8 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\GridFilter;
+use Chamilo\CoreBundle\Service\GlobalReporting\GlobalReportingContextResolver;
+use Chamilo\CoreBundle\Service\GlobalReporting\GlobalReportingSectionQueryService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
@@ -880,5 +882,101 @@ final class ExerciseLibExamResultsGridTest extends KernelTestCase
         self::assertSame('10.0.0.9', $row['user_ip']);
         self::assertArrayHasKey('actions', $row);
         self::assertArrayHasKey('lp', $row);
+    }
+
+    // ---------------------------------------------------------------- the report of /reporting/admin/exercise-categories
+
+    public function testTheReportOnTheCategoriesListsEachAttemptWithTheScoreOfEachCategory(): void
+    {
+        $this->ctx();
+        $this->setSetting('exercise.exercise_category_report_user_extra_fields', '{"fields":["skype","eg_unknown"]}');
+        $quiz = $this->quiz(['title' => 'eg_categories']);
+        $questions = [];
+        foreach (['eg_first', 'eg_second'] as $position => $title) {
+            $this->conn->insert('c_quiz_question_category', ['title' => $title, 'description' => '']);
+            $category = (int) $this->conn->lastInsertId();
+            $this->conn->insert('c_quiz_question', ['question' => $title, 'ponderation' => 5, 'position' => 0, 'type' => 1, 'level' => 0, 'mandatory' => 0]);
+            $question = (int) $this->conn->lastInsertId();
+            $this->conn->insert('c_quiz_rel_question', ['quiz_id' => $quiz, 'question_id' => $question, 'question_order' => $position]);
+            $this->conn->insert('c_quiz_question_rel_category', ['question_id' => $question, 'category_id' => $category]);
+            $answers = [];
+            foreach ([1 => 5, 0 => 0] as $correct => $points) {
+                $this->conn->insert('c_quiz_answer', ['question_id' => $question, 'answer' => 'a', 'correct' => $correct, 'ponderation' => $points, 'position' => 1]);
+                $answers[] = (int) $this->conn->lastInsertId();
+            }
+            $questions[$question] = ['category_'.$category, $answers];
+        }
+        $first = $this->rawUser('cat1', 'Bea');
+        $second = $this->rawUser('cat2', 'Ada');
+        $session = $this->rawSession('without dates');
+        $attempts = [
+            // The first question right, the second one wrong; and the other way round in a session.
+            $this->exe(['exe_user_id' => $first, 'exe_exo_id' => $quiz, 'score' => 5, 'max_score' => 10, 'data_tracking' => implode(',', array_keys($questions))]),
+            $this->exe(['exe_user_id' => $second, 'exe_exo_id' => $quiz, 'score' => 5, 'max_score' => 10, 'data_tracking' => implode(',', array_keys($questions)), 'session_id' => $session, 'exe_date' => '2020-03-01 10:00:00']),
+        ];
+        foreach ($attempts as $index => $attempt) {
+            foreach (array_keys($questions) as $position => $question) {
+                $right = $index === $position;
+                $this->conn->insert('track_e_attempt', [
+                    'exe_id' => $attempt,
+                    'user_id' => 0 === $index ? $first : $second,
+                    'question_id' => $question,
+                    'answer' => (string) $questions[$question][1][$right ? 0 : 1],
+                    'teacher_comment' => '',
+                    'marks' => $right ? 5 : 0,
+                    'position' => 0,
+                    'tms' => '2020-01-01 10:00:00',
+                    'seconds_spent' => 1,
+                ]);
+            }
+        }
+        $this->exe(['exe_user_id' => $first, 'exe_exo_id' => $quiz, 'status' => 'incomplete']);
+        [$firstKey, $secondKey] = array_column($questions, 0);
+        // The report does not depend on the student view that an administrator may have left on.
+        ChamiloSession::write('studentview', 'studentview');
+
+        $report = $this->categoryReport(['courseId' => 1, 'exerciseId' => $quiz]);
+
+        $this->assertSame('studentview', ChamiloSession::read('studentview'));
+        $this->assertSame(2, $report['total'], 'the unfinished attempt is not listed');
+        $this->assertSame(
+            ['firstname', 'lastname', 'username', 'skype', 'session', 'session_access_start_date', 'exe_date', 'score', $firstKey, $secondKey],
+            array_column($report['columns'], 'key')
+        );
+        $this->assertSame(['eg_first', 'eg_second'], \array_slice(array_column($report['columns'], 'label'), -2));
+        $this->assertSame(['Ada', 'Bea'], array_column($report['items'], 'firstname'));
+        $this->assertSame(['eg_without dates', ''], array_column($report['items'], 'session'));
+        $this->assertSame(['', ''], array_column($report['items'], 'session_access_start_date'));
+        $this->assertStringStartsWith('0 %', $report['items'][0][$firstKey]);
+        $this->assertStringStartsWith('100 %', $report['items'][0][$secondKey]);
+        $this->assertStringStartsWith('100 %', $report['items'][1][$firstKey]);
+        $this->assertStringStartsWith('50 %', $report['items'][1]['score']);
+
+        $this->assertSame(['Bea', 'Ada'], array_column($this->categoryReport(['courseId' => 1, 'exerciseId' => $quiz, 'sort' => 'firstname', 'direction' => 'DESC'])['items'], 'firstname'));
+        $this->assertSame(['Ada'], array_column($this->categoryReport(['courseId' => 1, 'exerciseId' => $quiz, 'startDate' => '2020-02-01'])['items'], 'firstname'));
+
+        $file = $this->categoryReport(['courseId' => 1, 'exerciseId' => $quiz], true);
+        $this->assertSame(
+            ['score_percentage', 'only_score', 'total', $firstKey.'_score_percentage', $firstKey.'_only_score', $firstKey.'_total'],
+            \array_slice(array_column($file['columns'], 'key'), 7, 6)
+        );
+        $this->assertSame(['0', '0', '5'], [$file['items'][0][$firstKey.'_score_percentage'], $file['items'][0][$firstKey.'_only_score'], $file['items'][0][$firstKey.'_total']]);
+    }
+
+    /**
+     * @param array<string, int|string> $filters
+     *
+     * @return array<string, mixed>
+     */
+    private function categoryReport(array $filters, bool $forExport = false): array
+    {
+        $container = self::getContainer();
+
+        return $container->get(GlobalReportingSectionQueryService::class)->getSection(
+            $container->get(GlobalReportingContextResolver::class)->resolve(),
+            'exercise-categories',
+            $filters,
+            $forExport,
+        );
     }
 }

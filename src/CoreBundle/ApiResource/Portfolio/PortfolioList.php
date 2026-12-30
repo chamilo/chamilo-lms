@@ -134,6 +134,9 @@ final class PortfolioList
     public bool $canCreate = false;
 
     #[Groups(['portfolio_list:read'])]
+    public bool $isGuest = false;
+
+    #[Groups(['portfolio_list:read'])]
     public bool $canViewDetails = false;
 
     #[Groups(['portfolio_list:read'])]

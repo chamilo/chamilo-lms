@@ -77,9 +77,14 @@ class GradebookCategoryVoter extends Voter
         if (self::VIEW === $attribute) {
             $session = $category->getSession();
 
-            // As in CourseAccessResolver, a Closed course stays open to the members of its sessions only.
+            // As in CourseAccessResolver, only the teachers and the coaches enter a Closed course.
+            if (Course::CLOSED === $course->getVisibility()) {
+                return null !== $session
+                    && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course));
+            }
+
             if (null === $session) {
-                return Course::CLOSED !== $course->getVisibility() && $course->hasSubscriptionByUser($user);
+                return $course->hasSubscriptionByUser($user);
             }
 
             return $session->hasUserInCourse($user, $course) || $session->hasUserAsGeneralCoach($user);

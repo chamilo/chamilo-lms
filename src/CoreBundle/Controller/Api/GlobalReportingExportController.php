@@ -25,7 +25,7 @@ use Symfony\Component\Routing\Attribute\Route;
     '/api/global-reporting/export/{section}.{format}',
     name: 'global_reporting_export',
     requirements: [
-        'section' => 'my-progress|learners|learner-detail|learner-access-details|teachers|users|courses|sessions|admin-users|admin-courses|admin-sessions|admin-coaches|access-overview|exams|current-courses|certificates|company|company-summary|learning-results|session-results|exercise-categories|surveys|student-bosses|tutor-planning|question-stats|question-stats-detail|organization|learning-path-authors|learning-path-item-authors|works-in-session',
+        'section' => 'my-progress|learners|learner-detail|learner-access-details|teachers|users|courses|sessions|admin-users|administrators|admin-courses|admin-sessions|admin-coaches|access-overview|exams|current-courses|certificates|company|company-summary|learning-results|session-results|exercise-categories|surveys|student-bosses|tutor-planning|question-stats|question-stats-detail|organization|learning-path-authors|learning-path-item-authors|works-in-session',
         'format' => 'csv|xlsx',
     ],
     methods: ['GET']
@@ -434,7 +434,10 @@ final readonly class GlobalReportingExportController
      */
     private function columnHeader(array $column): string
     {
-        $label = (string) ($column['label'] ?? $column['key'] ?? '');
+        $label = get_lang((string) ($column['label'] ?? $column['key'] ?? ''));
+        if (isset($column['labelParameters'])) {
+            $label = vsprintf($label, $column['labelParameters']).'%';
+        }
         $prefix = (string) ($column['prefix'] ?? '');
 
         return '' === $prefix ? $label : $prefix.' ('.$label.')';

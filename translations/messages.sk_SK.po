@@ -15178,9 +15178,6 @@ msgstr "Konfigurovať rozšírenia"
 msgid "There are not questions for this survey"
 msgstr "Nie sú otázky pre tento prieskum"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Povoliť študentom odstrániť svoje vlastné publikácie"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Prosím potvrďte svoju voľbu. Tým dôjde k vymazaniu všetkých súborov bez možnosti ich obnovy"
 
@@ -40003,8 +40000,8 @@ msgstr "Aktivovať právne oznámenie"
 msgid "Agreement content"
 msgstr "Obsah súhlasu"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Povoliť študentom odstrániť vlastnú publikáciu"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Povoliť študentom upravovať alebo odstrániť vlastnú publikáciu (kým nie je ohodnotená)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Povoliť študentom upravovať agendu"
@@ -47294,6 +47291,9 @@ msgstr "Riadok %s: používateľ '%s' nebol nájdený."
 
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Riadok %s: používateľ '%s' bol odstránený z '%s'."
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Úpravy sú obmedzené na registrovaných používateľov. Najprv sa oficiálne prihláste na tento kurz z katalógu kurzov. Momentálne ho používate ako hosť."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Riadok %s: používateľ '%s' bol úspešne priradený k '%s'."

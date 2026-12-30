@@ -377,7 +377,7 @@ final class UserInformationController extends AbstractController
                 'id' => $sid,
                 'title' => $session->getTitle(),
                 'dates' => strip_tags($this->sessionLabelHelper->getDates($session)['access']),
-                'certificateUrl' => '/main/my_space/session.php?'.http_build_query(['action' => 'export_to_pdf', 'type' => 'achievement', 'session_to_export' => $sid, 'student' => $id]),
+                'certificateUrl' => '/api/global-reporting/sessions/'.$sid.'/learner-report.pdf?type=achievement&userId='.$id,
                 'courses' => $sessionCourses,
             ];
         }

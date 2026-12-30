@@ -11,6 +11,8 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Security\CourseAccessResolver;
+use Chamilo\CourseBundle\Entity\CGroupRelTutor;
+use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\Tests\ChamiloTestTrait;
 use Doctrine\ORM\Exception\ORMException;
 use Doctrine\ORM\OptimisticLockException;
@@ -57,6 +59,45 @@ class CourseAccessResolverTest extends WebTestCase
             $resolver->resolveCourseRoles($student, $course),
             'A closed course must not be reachable by a merely subscribed student, only its teacher(s).'
         );
+    }
+
+    /**
+     * A learner does not enter a Closed course through their group either, as a member or as its tutor.
+     */
+    public function testClosedCourseGivesNoGroupRoleToItsLearners(): void
+    {
+        static::createClient();
+        $em = $this->getEntityManager();
+        $resolver = static::getContainer()->get(CourseAccessResolver::class);
+
+        $teacher = $this->createUser('closed_group_teacher');
+        $member = $this->createUser('closed_group_member');
+        $tutor = $this->createUser('closed_group_tutor');
+        $course = $this->createCourse('closed_group_course');
+        $course->setVisibility(Course::REGISTERED);
+        $course->addSubscriptionForUser($teacher, 0, null, CourseRelUser::TEACHER);
+        $course->addSubscriptionForUser($member, 0, null, CourseRelUser::STUDENT);
+        $course->addSubscriptionForUser($tutor, 0, null, CourseRelUser::STUDENT);
+        $em->flush();
+
+        $group = $this->createGroup('Closed group', $course);
+        $memberRelation = (new CGroupRelUser())->setStatus(1)->setUser($member)->setGroup($group)->setRole('')->setCId($course->getId());
+        $tutorRelation = (new CGroupRelTutor())->setUser($tutor)->setGroup($group)->setCId($course->getId());
+        $em->persist($memberRelation);
+        $em->persist($tutorRelation);
+        $group->getMembers()->add($memberRelation);
+        $group->getTutors()->add($tutorRelation);
+        $em->flush();
+
+        $this->assertSame([ResourceNodeVoter::ROLE_CURRENT_COURSE_GROUP_STUDENT], $resolver->resolveGroupRoles($member, $course, $group));
+        $this->assertSame([ResourceNodeVoter::ROLE_CURRENT_COURSE_GROUP_TEACHER], $resolver->resolveGroupRoles($tutor, $course, $group));
+
+        $course->setVisibility(Course::CLOSED);
+        $em->flush();
+
+        $this->assertSame([], $resolver->resolveGroupRoles($member, $course, $group));
+        $this->assertSame([], $resolver->resolveGroupRoles($tutor, $course, $group));
+        $this->assertSame([ResourceNodeVoter::ROLE_CURRENT_COURSE_GROUP_TEACHER], $resolver->resolveGroupRoles($teacher, $course, $group));
     }
 
     /**

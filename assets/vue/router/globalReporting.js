@@ -62,6 +62,24 @@ export default {
       component: () => import("../views/globalReporting/GlobalReportingLearnerDetailView.vue"),
     },
     {
+      path: "learners/:userId(\\d+)/activity-report",
+      name: "GlobalReportingLearnerActivityReport",
+      meta: { breadcrumb: "Access details", breadcrumbParents: (route) => sessionReportingCrumbs(route, true) },
+      component: () => import("../views/globalReporting/GlobalReportingLearnerActivityReportView.vue"),
+    },
+    {
+      path: "learners/:userId(\\d+)/attendances",
+      name: "GlobalReportingLearnerAttendances",
+      meta: { breadcrumb: "Attendances", breadcrumbParents: (route) => sessionReportingCrumbs(route, true) },
+      component: () => import("../views/globalReporting/GlobalReportingLearnerAttendancesView.vue"),
+    },
+    {
+      path: "learners/:userId(\\d+)/conversations/:contactId(\\d+)",
+      name: "GlobalReportingLearnerConversation",
+      meta: { breadcrumb: "Message tracking", breadcrumbParents: (route) => sessionReportingCrumbs(route, true) },
+      component: () => import("../views/globalReporting/GlobalReportingLearnerConversationView.vue"),
+    },
+    {
       path: "learners/:userId(\\d+)/courses/:courseId(\\d+)",
       name: "GlobalReportingLearnerCourseDetail",
       meta: {
@@ -219,6 +237,12 @@ export default {
       name: "GlobalReportingExerciseCategories",
       meta: { breadcrumb: "Exercise report by category for all sessions" },
       ...adminView("exercise-categories"),
+    },
+    {
+      path: "admin/administrators",
+      name: "GlobalReportingAdministrators",
+      meta: { breadcrumb: "Administrators" },
+      ...adminView("administrators"),
     },
     {
       path: "admin/surveys",

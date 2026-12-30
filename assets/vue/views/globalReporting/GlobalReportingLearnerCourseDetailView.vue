@@ -112,12 +112,12 @@
           :to-url="report.meta.actions.assignSkillUrl"
         />
         <BaseButton
-          v-if="course.actions?.attendanceUrl"
+          v-if="report.meta.actions?.canViewAttendances"
           :label="t('# attended')"
           icon="tracking"
           only-icon
           type="primary-alternative"
-          :to-url="course.actions.attendanceUrl"
+          :route="{ name: 'GlobalReportingLearnerAttendances', params: { userId }, query: learnerPageQuery }"
         />
         <BaseButton
           v-if="report.meta.actions?.blogUrl"
@@ -284,6 +284,10 @@
                 </div>
               </div>
             </article>
+            <GlobalReportingLearnerCertificate
+              v-if="report.meta.canGenerateCertificate"
+              :user-id="userId"
+            />
           </aside>
         </div>
       </section>
@@ -541,6 +545,13 @@
         :messages="messages"
         @changed="loadReport(false)"
       />
+
+      <GlobalReportingLearnerContacts
+        v-if="report.meta.messageContacts"
+        :user-id="userId"
+        :contacts="report.meta.messageContacts"
+        :query="learnerPageQuery"
+      />
     </template>
   </div>
 </template>
@@ -559,6 +570,8 @@ import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import globalReportingService from "../../services/globalReportingService"
 import GlobalReportingLearnerClasses from "./GlobalReportingLearnerClasses.vue"
+import GlobalReportingLearnerCertificate from "./GlobalReportingLearnerCertificate.vue"
+import GlobalReportingLearnerContacts from "./GlobalReportingLearnerContacts.vue"
 import GlobalReportingLearnerMessages from "./GlobalReportingLearnerMessages.vue"
 import GlobalReportingLearnerSkillTree from "./GlobalReportingLearnerSkillTree.vue"
 import legalAgreementService from "../../services/legalAgreementService"
@@ -725,6 +738,12 @@ const courseTrackingDetailsRoute = computed(() => ({
             }
           : {}),
       },
+}))
+// The attendances and the conversations of the learner come back to this course.
+const learnerPageQuery = computed(() => ({
+  ...sessionReportingQuery(route.query),
+  courseId: String(courseId.value),
+  sessionId: route.query.sid || "0",
 }))
 const accessDetailsRoute = computed(() => ({
   name: isCourseContext.value ? "CourseReportingLearnerAccessDetails" : "GlobalReportingLearnerAccessDetails",

@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Doctrine\Common\Collections\Criteria;
@@ -27,6 +28,8 @@ final class ResourceAccessResolver
 {
     public function __construct(
         private readonly SettingsManager $settingsManager,
+        private readonly CourseStudentAccessChecker $studentAccessChecker,
+        private readonly SessionVisibilityHelper $sessionVisibility,
     ) {}
 
     /**
@@ -66,6 +69,13 @@ final class ResourceAccessResolver
             return true;
         }
 
+        // A Closed course is only read by its teachers and coaches, unless the resource is also
+        // published in another course that is not closed and that the user can read.
+        if (Course::CLOSED === $linkCourse->getVisibility()) {
+            return $user instanceof User
+                && ($this->belongsToLink($link, $user) || $this->mayReadThroughOtherCourse($link, $user));
+        }
+
         // An OPEN_PLATFORM course opens its contents to every registered user, unless the
         // administrator requires a subscription first. CourseVoter reads the same pair.
         if ($user instanceof User
@@ -81,33 +91,6 @@ final class ResourceAccessResolver
         // The subscription must be to this link's course or session: a member of another course
         // the resource is shared with does not read it through this link.
         return $user instanceof User && $this->belongsToLink($link, $user);
-    }
-
-    /**
-     * A resource of a hidden course stays readable through another course that also shares it with all
-     * its members. A link to a group, a class or a user is read in its own context only.
-     */
-    private function mayReadThroughOtherCourse(ResourceLink $link, User $user): bool
-    {
-        foreach ($link->getResourceNode()->getResourceLinks() as $other) {
-            $otherCourse = $other->getCourse();
-            if ($other === $link
-                || !$otherCourse instanceof Course
-                || $otherCourse->isHidden()
-                || ResourceLink::VISIBILITY_PUBLISHED !== $other->getVisibility()
-                || null !== $other->getGroup()
-                || null !== $other->getUserGroup()
-                || null !== $other->getUser()
-            ) {
-                continue;
-            }
-
-            if ($this->mayReadPublishedLink($other, $user)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**
@@ -145,6 +128,11 @@ final class ResourceAccessResolver
 
         if (!$linkCourse instanceof Course) {
             return false;
+        }
+
+        // Only the teachers and coaches take part in a Closed course.
+        if (Course::CLOSED === $linkCourse->getVisibility()) {
+            return $this->isTeacherOrCoachOfLink($link, $linkCourse, $user);
         }
 
         $linkSession = $link->getSession();
@@ -211,6 +199,84 @@ final class ResourceAccessResolver
 
         foreach ($sessions as $session) {
             if ($session->hasCourse($course)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The coaches of the sessions of the course read its base content too, as every session shares it,
+     * while their session is open to them.
+     */
+    private function isTeacherOrCoachOfLink(ResourceLink $link, Course $course, User $user): bool
+    {
+        $session = $link->getSession();
+        if ($session instanceof Session) {
+            return $session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course);
+        }
+
+        if ($course->hasUserAsTeacher($user)) {
+            return true;
+        }
+
+        $criteria = Criteria::create()
+            ->where(Criteria::expr()->eq('course', $course))
+            ->andWhere(Criteria::expr()->eq('status', Session::COURSE_COACH))
+        ;
+
+        foreach ($user->getSessionRelCourseRelUsers()->matching($criteria) as $subscription) {
+            if ($this->isSessionOpenTo($subscription->getSession(), $user)) {
+                return true;
+            }
+        }
+
+        foreach ($user->getSessionsAsGeneralCoach() as $coachedSession) {
+            if ($coachedSession->hasCourse($course) && $this->isSessionOpenTo($coachedSession, $user)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function isSessionOpenTo(Session $session, User $user): bool
+    {
+        return !\in_array(
+            $this->sessionVisibility->getSessionVisibility($session, $user),
+            [Session::INVISIBLE, Session::LIST_ONLY],
+            true
+        );
+    }
+
+    /**
+     * A resource of a hidden or Closed course stays readable through another course that also shares it with
+     * all its members. A link to a group, a class or a user is read in its own context only, a link to a
+     * session needs a subscription to it, a Closed course is only open to its teachers and coaches, and a
+     * suspended learner reads nothing through that course.
+     */
+    private function mayReadThroughOtherCourse(ResourceLink $link, User $user): bool
+    {
+        foreach ($link->getResourceNode()->getResourceLinks() as $other) {
+            $otherCourse = $other->getCourse();
+            if ($other === $link
+                || !$otherCourse instanceof Course
+                || $otherCourse->isHidden()
+                || ResourceLink::VISIBILITY_PUBLISHED !== $other->getVisibility()
+                || null !== $other->getGroup()
+                || null !== $other->getUserGroup()
+                || null !== $other->getUser()
+                || $this->studentAccessChecker->isDisabled($user, $otherCourse, $other->getSession())
+            ) {
+                continue;
+            }
+
+            // belongsToLink() does not come back here, so two Closed courses do not call each other.
+            $mayRead = $other->getSession() instanceof Session || Course::CLOSED === $otherCourse->getVisibility()
+                ? $this->belongsToLink($other, $user)
+                : $this->mayReadPublishedLink($other, $user);
+            if ($mayRead) {
                 return true;
             }
         }

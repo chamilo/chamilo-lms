@@ -2151,7 +2151,7 @@ HOTSPOT;
      *
      * @param int    $from
      * @param int    $number_of_items
-     * @param int    $column
+     * @param string|null $column
      * @param string $direction
      * @param int    $exercise_id
      * @param array  $extra_where_conditions structured conditions (filters, group_operator, search_filter, user_id,
@@ -2653,7 +2653,10 @@ HOTSPOT;
                             $sessionInfo = api_get_session_info($results[$i]['session_id']);
                             if (!empty($sessionInfo)) {
                                 $sessionName = $sessionInfo['title'];
-                                $sessionStartAccessDate = api_get_local_time($sessionInfo['access_start_date']);
+                                // Without a date, api_get_local_time() is the current time.
+                                $sessionStartAccessDate = empty($sessionInfo['access_start_date'])
+                                    ? ''
+                                    : api_get_local_time($sessionInfo['access_start_date']);
                             }
                         }
 

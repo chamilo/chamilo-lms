@@ -15165,9 +15165,6 @@ msgstr "I-konpigure ang mga extension"
 msgid "There are not questions for this survey"
 msgstr "Walang mga tanong para sa survey na ito"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Payagan ang mga mag-aaral na tanggalin ang kanilang sariing mga lathalain"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Mangyaring kumpirmahin ang iyong pagpili. Ito ay magbibigay ng pagbura ng lahat ng mga file nang walang posibilidad ng pagbawi"
 
@@ -39984,8 +39981,8 @@ msgstr "I-activate ang legal notice"
 msgid "Agreement content"
 msgstr "Nilalaman ng kasunduan"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Payagan ang mga mag-aaral na tanggalin ang kanilang sariling publikasyon"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Payagan ang mga mag-aaral na i-edit o tanggalin ang kanilang sariling publikasyon (hanggang hindi pa ito binibigyan ng grado)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Payagan ang mga mag-aaral na i-edit ang agenda"
@@ -47275,6 +47272,9 @@ msgstr "Linya %s: hindi nahanap ang user '%s'."
 
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Linya %s: inalis ang user '%s' mula sa '%s'."
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Ang pag-edit ay limitado sa mga rehistradong user. Mangyaring tiyaking opisyal muna kayong mag-subscribe sa kursong ito mula sa katalogo ng mga kurso. Kasalukuyan ninyong ginagamit ito bilang isang bisita."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Linya %s: matagumpay na na-assign ang user '%s' sa '%s'."

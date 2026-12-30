@@ -39,9 +39,4 @@ class CommonFileRepository extends ServiceEntityRepository
     {
         return $this->findOneBy(['id' => $id, 'url' => $url]);
     }
-
-    public function fileNameExists(AccessUrl $url, string $fileName): bool
-    {
-        return null !== $this->findOneBy(['url' => $url, 'fileName' => $fileName]);
-    }
 }

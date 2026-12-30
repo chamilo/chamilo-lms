@@ -41,6 +41,10 @@ final class MySpaceRedirectsTest extends TestCase
 
         yield ['admin.php', [], '/reporting/admin/administrators'];
 
+        yield ['company_reports.php', [], '/reporting/company'];
+
+        yield ['company_reports_resumed.php', [], '/reporting/company/summary'];
+
         yield ['exercise_category_report.php', [], '/reporting/admin/exercise-categories'];
 
         yield ['exercise_category_report.php', ['start_date' => '2026-01-02', 'course_id' => '3', 'exercise_id' => '4'], '/reporting/admin/exercise-categories?courseId=3&exerciseId=4&startDate=2026-01-02'];

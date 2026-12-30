@@ -39,6 +39,7 @@ on:
         paths:
             - '.github/workflows/database_beta.yml'
             - '.github/ci-router.php'
+            - 'config/packages/doctrine.yaml'
             - 'src/CoreBundle/Doctrine/**'
             - 'src/CoreBundle/Installer/**'
             - 'src/CoreBundle/Session/**'

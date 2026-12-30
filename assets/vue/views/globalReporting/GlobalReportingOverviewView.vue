@@ -293,9 +293,7 @@ const scopeCards = computed(() => [
     icon: "sessions",
     color: "#f9243f",
     route: { name: "GlobalReportingSessions", query: { returnTo: "global-reporting-overview" } },
-    manageUrl: dashboard.canManageFollowedScope
-      ? `/main/admin/dashboard_add_sessions_to_user.php?user=${dashboard.currentUserId}`
-      : null,
+    manageUrl: dashboard.canManageFollowedScope ? `/admin/session-hrm/${dashboard.currentUserId}` : null,
     manageLabel: "Assign sessions",
   },
 ])

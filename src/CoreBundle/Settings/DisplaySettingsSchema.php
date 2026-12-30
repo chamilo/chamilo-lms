@@ -48,7 +48,6 @@ class DisplaySettingsSchema extends AbstractSettingsSchema
         $builder->setDefaults(
             [
                 'enable_help_link' => 'true',
-                'showonline' => 'world',
                 'time_limit_whosonline' => '30',
                 'show_email_addresses' => 'false',
                 'show_number_of_courses' => 'false',
@@ -85,17 +84,6 @@ class DisplaySettingsSchema extends AbstractSettingsSchema
     {
         $builder
             ->add('enable_help_link', YesNoType::class)
-            ->add(
-                'showonline',
-                ChoiceType::class,
-                [
-                    'choices' => [
-                        'Course' => 'course',
-                        'Users' => 'users',
-                        'World' => 'world',
-                    ],
-                ]
-            )
             ->add('time_limit_whosonline')
             ->add('show_email_addresses', YesNoType::class)
             ->add('show_number_of_courses', YesNoType::class)

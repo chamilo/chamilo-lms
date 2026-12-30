@@ -159,7 +159,7 @@ async function sendPost() {
 
   if (!meIri || !wallIri) {
     console.warn("Post creation blocked: wall user is not ready yet.")
-    showErrorNotification("Wall is still loading. Please try again.")
+    showErrorNotification(t("Wall is still loading. Please try again."))
     return
   }
 
@@ -197,7 +197,7 @@ async function sendPost() {
     emit("post-created")
   } catch (error) {
     console.error("There was an error creating the post:", error)
-    showErrorNotification("There was an error creating the post")
+    showErrorNotification(t("There was an error creating the post"))
   }
 }
 

@@ -334,6 +334,13 @@ class AiController extends AbstractController
             return new JsonResponse(['prompt' => ''], 404);
         }
 
+        // The prompt includes course information, so only for a course the teacher can edit.
+        try {
+            $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course);
+        } catch (AccessDeniedException) {
+            return new JsonResponse(['prompt' => ''], 403);
+        }
+
         if (!$this->isAiFeatureEnabledForCourse('glossary_terms_generator', $cid)) {
             return new JsonResponse(['prompt' => ''], 403);
         }
@@ -1285,6 +1292,10 @@ class AiController extends AbstractController
             $cid = $this->resolveCourseIdFromRequest($request, $data);
             $sid = $this->resolveSessionIdFromRequest($request, $data);
 
+            if (!$this->mayGenerateForCourse($cid, $sid)) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
+
             if (!$this->isAiFeatureEnabledForCourse('learning_path_generator', $cid)) {
                 return $this->buildAiFeatureDisabledResponse();
             }
@@ -1415,6 +1426,10 @@ class AiController extends AbstractController
             $aiProvider = $this->normalizeProviderNameFromPayload($data['ai_provider'] ?? null);
             $cid = (int) ($data['cid'] ?? 0);
             $sid = (int) ($data['sid'] ?? 0);
+
+            if (!$this->mayGenerateForCourse($cid, $sid)) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
 
             if (!$this->isAiFeatureEnabledForCourse('exercise_generator', $cid)) {
                 return $this->buildAiFeatureDisabledResponse();
@@ -2057,6 +2072,10 @@ class AiController extends AbstractController
             $cid = (int) ($data['cid'] ?? 0);
             $sid = (int) ($data['sid'] ?? 0);
 
+            if (!$this->mayGenerateForCourse($cid, $sid)) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
+
             if (!$this->isAiFeatureEnabledForCourse('image_generator', $cid)) {
                 return $this->buildAiFeatureDisabledResponse();
             }
@@ -2603,6 +2622,10 @@ class AiController extends AbstractController
             $cid = (int) ($data['cid'] ?? 0);
             $sid = (int) ($data['sid'] ?? 0);
 
+            if (!$this->mayGenerateForCourse($cid, $sid)) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
+
             if (!$this->isAiFeatureEnabledForCourse('video_generator', $cid)) {
                 return $this->buildAiFeatureDisabledResponse();
             }
@@ -2861,6 +2884,10 @@ class AiController extends AbstractController
             }
 
             $cid = (int) $request->query->get('cid', '0');
+
+            if (!$this->mayGenerateForCourse($cid, (int) $request->query->get('sid', '0'))) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
 
             if ($cid > 0 && !$this->isAiFeatureEnabledForCourse('video_generator', $cid)) {
                 return $this->buildAiFeatureDisabledResponse();
@@ -3970,6 +3997,35 @@ class AiController extends AbstractController
         ], 403);
     }
 
+    /**
+     * The course of these requests comes from their body, which the course context of the request
+     * does not cover: check the user against that course itself. Without a course, the feature check
+     * that follows refuses the request.
+     */
+    private function mayGenerateForCourse(int $courseId, int $sessionId): bool
+    {
+        $course = $courseId > 0 ? $this->em->getRepository(Course::class)->find($courseId) : null;
+        if (!$course instanceof Course || $this->isGranted(CourseVoter::EDIT, $course)) {
+            return true;
+        }
+
+        $user = $this->getUser();
+        $session = $sessionId > 0 ? $this->em->getRepository(Session::class)->find($sessionId) : null;
+
+        return $user instanceof User
+            && $session instanceof Session
+            && $session->hasCourse($course)
+            && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course));
+    }
+
+    private function buildCourseAccessDeniedResponse(): JsonResponse
+    {
+        return new JsonResponse([
+            'success' => false,
+            'text' => 'Access denied.',
+        ], 403);
+    }
+
     private function denyIfNotTeacher(): void
     {
         if (
@@ -4891,19 +4947,6 @@ class AiController extends AbstractController
         // 4) course_code from payload -> resolve to real_id
         $courseCode = trim((string) ($data['course_code'] ?? ''));
         if ('' !== $courseCode) {
-            // Prefer legacy helper if available in this runtime.
-            try {
-                if (\function_exists('api_get_course_info')) {
-                    $info = api_get_course_info($courseCode);
-                    if (\is_array($info) && !empty($info['real_id'])) {
-                        return (int) $info['real_id'];
-                    }
-                }
-            } catch (Throwable) {
-                // Ignore.
-            }
-
-            // Fallback to Doctrine lookup (best-effort).
             try {
                 $course = $this->em->getRepository(Course::class)->findOneBy(['code' => $courseCode]);
                 if ($course instanceof Course && (int) $course->getId() > 0) {
@@ -4919,15 +4962,6 @@ class AiController extends AbstractController
             $cid = (int) $this->cidReqHelper->getCourseId();
             if ($cid > 0) {
                 return $cid;
-            }
-        } catch (Throwable) {
-            // Ignore.
-        }
-
-        try {
-            $info = api_get_course_info();
-            if (\is_array($info) && !empty($info['real_id'])) {
-                return (int) $info['real_id'];
             }
         } catch (Throwable) {
             // Ignore.

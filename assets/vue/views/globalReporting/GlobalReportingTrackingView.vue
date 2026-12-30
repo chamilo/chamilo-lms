@@ -94,7 +94,7 @@
               v-for="column in report.columns"
               :key="column.key"
               :field="column.key"
-              :body-class="column.type === 'pass-threshold' ? 'bg-warning-light' : ''"
+              :body-class="column.type === 'pass-threshold' ? 'bg-support-1' : ''"
             >
               <template #header>
                 <span v-if="column.type === 'pass-threshold'"> {{ t(column.label, [scoreThreshold]) }}% </span>

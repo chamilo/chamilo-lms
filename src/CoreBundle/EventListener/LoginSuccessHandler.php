@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\TrackELogin;
 use Chamilo\CoreBundle\Entity\TrackELoginRecord;
 use Chamilo\CoreBundle\Entity\TrackEOnline;
 use Chamilo\CoreBundle\Exception\ActiveSessionException;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\LoginAttemptLoggerHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\TrackELoginRecordRepository;
@@ -68,7 +69,7 @@ class LoginSuccessHandler
             $requestSession->set('is_allowedCreateCourse', true);
         }
 
-        $requestSession->set('user_last_login_datetime', api_get_utc_datetime());
+        $requestSession->set('user_last_login_datetime', DateTimeHelper::nowUtc());
         $requestSession->set('_uid', $userId);
 
         if (!$requestSession->get('login_records_created')) {

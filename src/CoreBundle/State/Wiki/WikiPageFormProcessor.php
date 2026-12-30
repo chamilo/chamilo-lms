@@ -39,6 +39,7 @@ use Throwable;
 use const COURSEMANAGERLOWSECURITY;
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
+use const STUDENT;
 
 /**
  * @implements ProcessorInterface<WikiPageForm, WikiPageForm>
@@ -207,7 +208,7 @@ final readonly class WikiPageFormProcessor implements ProcessorInterface
         }
 
         $progress = $this->normalizeProgress($data->progress);
-        $content = $this->sanitizeContent($data->content);
+        $content = $this->sanitizeContent($data->content, $canManage);
         $comment = trim(strip_tags($data->comment));
         $this->prepareAssignmentConfiguration($data, $canManage, $reflink);
         $categoriesEnabled = $this->wikiHelper->isCourseSettingEnabled(
@@ -462,7 +463,7 @@ final readonly class WikiPageFormProcessor implements ProcessorInterface
             return;
         }
 
-        $data->task = $this->sanitizeOptionalContent($data->task);
+        $data->task = $this->sanitizeOptionalContent($data->task, $canManage);
         $data->feedback1 = trim(strip_tags($data->feedback1));
         $data->feedback2 = trim(strip_tags($data->feedback2));
         $data->feedback3 = trim(strip_tags($data->feedback3));
@@ -541,12 +542,19 @@ final readonly class WikiPageFormProcessor implements ProcessorInterface
         return $progress;
     }
 
-    private function sanitizeOptionalContent(string $content): string
+    private function sanitizeOptionalContent(string $content, bool $canManage): string
     {
-        return '' === trim($content) ? '' : $this->sanitizeContent($content);
+        return '' === trim($content) ? '' : $this->sanitizeContent($content, $canManage);
     }
 
-    private function sanitizeContent(string $content): string
+    /**
+     * $canManage must be the real, request-scoped "is this author a teacher/coach of this
+     * course/session/group" check (WikiHelper::canManage()), never a course-wide setting: the
+     * COURSEMANAGERLOWSECURITY status below is a no-filtering pass-through meant to let a
+     * trusted teacher author JS/HTML, and must never be applied to a student's own content just
+     * because a platform setting happens to be off.
+     */
+    private function sanitizeContent(string $content, bool $canManage): string
     {
         if ('' === trim($content)) {
             $content = '<p>&nbsp;</p>';
@@ -560,11 +568,11 @@ final readonly class WikiPageFormProcessor implements ProcessorInterface
             return (string) LegacySecurity::remove_XSS($content);
         }
 
-        if (\defined('COURSEMANAGERLOWSECURITY')) {
+        if ($canManage && \defined('COURSEMANAGERLOWSECURITY')) {
             return (string) LegacySecurity::remove_XSS($content, COURSEMANAGERLOWSECURITY);
         }
 
-        return (string) LegacySecurity::remove_XSS($content);
+        return (string) LegacySecurity::remove_XSS($content, STUDENT);
     }
 
     private function applyResourceLanguage(CWiki $wiki, string $languageCode): void

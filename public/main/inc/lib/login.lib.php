@@ -286,6 +286,9 @@ class Login
         $user['password'] = api_generate_password();
         UserManager::updatePassword($userEntity->getId(), $user['password']);
 
+        // The password travels by e-mail: it must be replaced at the next login.
+        $userEntity->markTemporaryPassword(null);
+
         // Invalidate the token so it cannot be reused.
         $userEntity->setConfirmationToken(null);
         $userEntity->setPasswordRequestedAt(null);

@@ -268,12 +268,12 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                                     <td class="px-3 py-2">{{ row.label|raw }}</td>
                                     <td class="px-3 py-2">
                                         {% if row.ok %}
-                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-success-light text-gray-90">
+                                            <span class="badge badge--success">
                                                 <i class="mdi mdi-check-circle-outline me-1"></i>
                                                 {{ 'OK'|trans }}
                                             </span>
                                         {% else %}
-                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-danger-light text-gray-90">
+                                            <span class="badge badge--error">
                                                 <i class="mdi mdi-close-circle-outline me-1"></i>
                                                 {{ 'Missing'|trans }}
                                             </span>
@@ -312,12 +312,12 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                                         <td class="px-3 py-2">{{ tool.path }}</td>
                                         <td class="px-3 py-2">
                                             {% if tool.ok %}
-                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-success-light text-gray-90">
+                                                <span class="badge badge--success">
                                                     <i class="mdi mdi-check-circle-outline me-1"></i>
                                                     {{ 'Installed'|trans }}
                                                 </span>
                                             {% else %}
-                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-danger-light text-gray-90">
+                                                <span class="badge badge--error">
                                                     <i class="mdi mdi-alert-circle-outline me-1"></i>
                                                     {{ 'Not installed'|trans }}
                                                 </span>

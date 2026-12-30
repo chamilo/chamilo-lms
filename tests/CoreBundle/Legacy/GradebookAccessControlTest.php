@@ -7,8 +7,10 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use AbstractLink;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Doctrine\DBAL\Connection;
@@ -149,6 +151,19 @@ final class GradebookAccessControlTest extends KernelTestCase
              VALUES (?, ?, ?, 0, 0, 0, 0, 0)',
             [$userId, $courseId, $status]
         );
+    }
+
+    /**
+     * Switches the current user for both identity sources canManageGradebookItem() relies on: the legacy
+     * session (api_get_user_id(), read by api_is_coach() and CourseManager::isCourseTeacher()) and the
+     * security token (api_is_platform_admin(), read by SessionManager::canManageSessionId()).
+     */
+    private function actAs(User $user): void
+    {
+        self::getContainer()->get('security.token_storage')->setToken(
+            new UsernamePasswordToken($user, 'main', $user->getRoles())
+        );
+        ChamiloSession::write('_user', ['id' => $user->getId(), 'user_id' => $user->getId()]);
     }
 
     public function testProtectElementInCurrentCourseStopsTheRequestForElementsOfAnotherCourse(): void
@@ -463,5 +478,81 @@ final class GradebookAccessControlTest extends KernelTestCase
     {
         $this->assertStringContainsString('sec_token=', (string) file_get_contents(self::GRADEBOOK_DIR.'lib/fe/resulttable.class.php'));
         $this->assertStringContainsString('sec_token=', (string) file_get_contents(self::GRADEBOOK_DIR.'lib/fe/displaygradebook.php'));
+    }
+
+    /**
+     * gradebook.php ("my personal gradebook") runs with $cidReset set, so it has no ambient course/session
+     * at all and protectElementInCurrentCourse() does not apply there. GradebookUtils::canManageGradebookItem()
+     * is the guard its own actions use instead, scoped to the course/session/owner of the loaded object itself.
+     */
+    public function testCanManageGradebookItemAllowsAnAdminRegardlessOfCourseSessionOrOwner(): void
+    {
+        $admin = $this->getUser('admin');
+        self::getContainer()->get('security.token_storage')->setToken(
+            new UsernamePasswordToken($admin, 'main', $admin->getRoles())
+        );
+
+        $this->assertTrue(GradebookUtils::canManageGradebookItem(2, 0, 999999));
+        $this->assertTrue(GradebookUtils::canManageGradebookItem(null, null, 999999), 'a personal item of another user');
+    }
+
+    public function testCanManageGradebookItemRequiresBeingATeacherOfTheSpecificCourse(): void
+    {
+        $teacher = $this->createUser('gb_teacher');
+        $this->subscribe((int) $teacher->getId(), 1, 1);
+        $this->actAs($teacher);
+
+        $this->assertTrue(GradebookUtils::canManageGradebookItem(1, 0, null));
+        $this->assertFalse(GradebookUtils::canManageGradebookItem(2, 0, null), 'not a teacher of course 2');
+
+        $student = $this->createUser('gb_student');
+        $this->subscribe((int) $student->getId(), 1, 5);
+        $this->actAs($student);
+
+        $this->assertFalse(GradebookUtils::canManageGradebookItem(1, 0, null), 'subscribed as a student, not a teacher');
+    }
+
+    public function testCanManageGradebookItemAllowsTheCourseCoachOfTheSpecificSessionOnly(): void
+    {
+        $coach = $this->createUser('gb_coach');
+        $sessionA = $this->session();
+        $sessionB = $this->session();
+        $this->conn->executeStatement(
+            'INSERT INTO session_rel_course_rel_user (session_id, c_id, user_id, status, visibility, legal_agreement, progress)
+             VALUES (?, 1, ?, 2, 1, 0, 0)',
+            [$sessionA, $coach->getId()]
+        );
+        $this->actAs($coach);
+
+        $this->assertTrue(GradebookUtils::canManageGradebookItem(1, $sessionA, null));
+        $this->assertFalse(GradebookUtils::canManageGradebookItem(1, $sessionB, null), 'not a coach of session B');
+    }
+
+    public function testCanManageGradebookItemScopesASessionAdminToTheSessionsTheyManage(): void
+    {
+        $sessionAdmin = $this->createUser('gb_session_admin', '', '', 'ROLE_SESSION_MANAGER');
+        $sessionA = $this->createSession('gb_session_a');
+        $sessionB = $this->createSession('gb_session_b');
+        $sessionA->addSessionAdmin($sessionAdmin);
+        self::getContainer()->get(SessionRepository::class)->update($sessionA);
+        $this->actAs($sessionAdmin);
+
+        $this->assertTrue(GradebookUtils::canManageGradebookItem(1, (int) $sessionA->getId(), null));
+        $this->assertFalse(
+            GradebookUtils::canManageGradebookItem(1, (int) $sessionB->getId(), null),
+            'a session admin of session A must not manage session B'
+        );
+    }
+
+    public function testCanManageGradebookItemOnlyTheOwnerMayManageAPersonalItemWithNoCourse(): void
+    {
+        $owner = $this->createUser('gb_owner');
+        $stranger = $this->createUser('gb_stranger');
+
+        $this->actAs($owner);
+        $this->assertTrue(GradebookUtils::canManageGradebookItem(null, null, (int) $owner->getId()));
+
+        $this->actAs($stranger);
+        $this->assertFalse(GradebookUtils::canManageGradebookItem(null, null, (int) $owner->getId()));
     }
 }

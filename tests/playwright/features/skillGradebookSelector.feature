@@ -1,31 +1,25 @@
-# Regression coverage for the shared legacy Skills form.
-# Read-only checks: no Skill or Gradebook records are created or updated.
-# Resolve an existing editable skill from the list instead of assuming fixed IDs.
+# Read-only checks: no skill or gradebook record is created or updated.
 Feature: Searchable gradebook categories in skill forms
   As a platform administrator
   I need to search gradebook categories without changing their stored IDs
 
   Scenario: Search gradebook categories in create and edit forms
     Given I am a platform administrator
-    And I am on "main/skills/skill_create.php"
-    And wait very long for the page to be loaded
-    Then I should see the "#gradebook_id + .select2-container" element
-    When I click the "#gradebook_id + .select2-container .select2-selection--multiple" element
-    Then I should see the "#gradebook_id + .select2-container .select2-search__field" element
-    When I type "Default" into the "#gradebook_id + .select2-container .select2-search__field" element
-    Then I should see the ".select2-container--open .select2-results" element
+    And I am on "/admin/skill-definitions/create"
+    Then I wait for the element "#skill-definition-gradebooks" to appear
+    When I click the ".p-multiselect:has(#skill-definition-gradebooks)" element
+    Then I wait for the element ".p-multiselect-overlay .p-multiselect-filter" to appear
+    When I type "Default" into the ".p-multiselect-overlay .p-multiselect-filter" element
+    Then I should see the ".p-multiselect-overlay" element
     And I should not see an error
 
-    # Open the first real skill from the list; skill id 1 is the structural root
-    # and is not guaranteed to be a valid editable item in every installation.
-    And I am on "main/skills/skill_list.php"
-    And wait very long for the page to be loaded
-    Then I should see the "a[href^='/main/skills/skill_edit.php?id=']" element
-    When I click the "a[href^='/main/skills/skill_edit.php?id=']" element
-    And wait very long for the page to be loaded
-    Then I should see the "#gradebook_id + .select2-container" element
-    When I click the "#gradebook_id + .select2-container .select2-selection--multiple" element
-    Then I should see the "#gradebook_id + .select2-container .select2-search__field" element
-    When I type "Default" into the "#gradebook_id + .select2-container .select2-search__field" element
-    Then I should see the ".select2-container--open .select2-results" element
+    # The first editable skill of the list, whatever its id.
+    When I am on "/admin/skill-definitions"
+    And I wait for the element "a[href^='/admin/skill-definitions/'][href$='/edit']" to appear
+    And I click the "a[href^='/admin/skill-definitions/'][href$='/edit']" element
+    Then I wait for the element "#skill-definition-gradebooks" to appear
+    When I click the ".p-multiselect:has(#skill-definition-gradebooks)" element
+    Then I wait for the element ".p-multiselect-overlay .p-multiselect-filter" to appear
+    When I type "Default" into the ".p-multiselect-overlay .p-multiselect-filter" element
+    Then I should see the ".p-multiselect-overlay" element
     And I should not see an error

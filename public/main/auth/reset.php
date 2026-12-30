@@ -33,6 +33,7 @@ $form->addElement(
 $form->addRule('pass1', get_lang('Required field'), 'required');
 $form->addRule('pass2', get_lang('Required field'), 'required');
 $form->addRule(['pass1', 'pass2'], get_lang('You have typed two different passwords'), 'compare');
+$form->addPasswordRule('pass1');
 $form->addButtonSave(get_lang('Update'));
 
 $ttl = api_get_setting('user_reset_password_token_limit');

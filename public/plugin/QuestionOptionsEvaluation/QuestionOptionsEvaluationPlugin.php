@@ -124,8 +124,12 @@ class QuestionOptionsEvaluationPlugin extends Plugin
         return parent::isEnabled();
     }
 
-    public function shouldApplyFormula(int $formula): bool
+    public function shouldApplyFormula(?int $formula): bool
     {
+        if (null === $formula) {
+            return false;
+        }
+
         return \in_array(
             $formula,
             [
@@ -135,6 +139,60 @@ class QuestionOptionsEvaluationPlugin extends Plugin
             ],
             true
         );
+    }
+
+    /**
+     * Convert successes and failures into a penalized score.
+     * Negative results are stored as 0, matching the historical plugin rule.
+     */
+    public static function computeFormulaScore(
+        int $formula,
+        int $correct,
+        int $incorrect,
+        int $totalQuestions,
+        float $maxScore
+    ): float {
+        if ($totalQuestions <= 0 || $maxScore <= 0) {
+            return 0.0;
+        }
+
+        $result = $correct;
+        switch ($formula) {
+            case self::FORMULA_SUCCESS_MINUS_FAILURES:
+                $result = $correct - $incorrect;
+                break;
+            case self::FORMULA_SUCCESS_MINUS_HALF_FAILURES:
+                $result = $correct - $incorrect / 2;
+                break;
+            case self::FORMULA_SUCCESS_MINUS_THIRD_FAILURES:
+                $result = $correct - $incorrect / 3;
+                break;
+            default:
+                break;
+        }
+
+        $score = ($result / $totalQuestions) * $maxScore;
+
+        return $score >= 0 ? (float) $score : 0.0;
+    }
+
+    /**
+     * Replace the native exercise score with the stored penalty formula when one is active.
+     * The exercise maximum is kept so the percentage matches (successes - penalty) / questions.
+     */
+    public function applyFormulaToNativeScore($exerciseId, $trackId, $nativeScore, $maxScore = null): float
+    {
+        $nativeScore = (float) $nativeScore;
+        if (!$this->isEnabled()) {
+            return $nativeScore;
+        }
+
+        $formula = $this->getFormulaForExercise($exerciseId);
+        if (null === $formula) {
+            return $nativeScore;
+        }
+
+        return (float) $this->getResultWithFormula($trackId, $formula, $maxScore);
     }
 
     private function normalizeFormula($formula): int
@@ -259,8 +317,9 @@ class QuestionOptionsEvaluationPlugin extends Plugin
     /**
      * Compute result using negative marking formulas.
      *
-     * @param int $trackId
-     * @param int $formula
+     * @param int        $trackId
+     * @param int        $formula
+     * @param float|null $maxScore When given, scale the formula to this exercise maximum
      *
      * @throws \Doctrine\ORM\ORMException
      * @throws \Doctrine\ORM\OptimisticLockException
@@ -268,7 +327,7 @@ class QuestionOptionsEvaluationPlugin extends Plugin
      *
      * @return float|int
      */
-    public function getResultWithFormula($trackId, $formula)
+    public function getResultWithFormula($trackId, $formula, $maxScore = null)
     {
         $formula = $this->normalizeFormula($formula);
         if (!$this->shouldApplyFormula($formula)) {
@@ -287,65 +346,83 @@ class QuestionOptionsEvaluationPlugin extends Plugin
             array_filter(
                 array_map(
                     'trim',
-                    explode(',', $eTrack->getDataTracking())
+                    explode(',', (string) $eTrack->getDataTracking())
                 ),
                 'strlen'
             )
         );
 
-        $totalQuestions = count($questionIds);
-        if (0 === $totalQuestions) {
-            $totalQuestions = $eTrack->getAttempts()->count();
+        // Query the current attempt rows so Vue finish/recalculate see marks updated in this request.
+        $attemptRows = $em->createQueryBuilder()
+            ->select('attemptRow')
+            ->from(TrackEAttempt::class, 'attemptRow')
+            ->where('IDENTITY(attemptRow.trackExercise) = :trackId')
+            ->setParameter('trackId', (int) $trackId)
+            ->getQuery()
+            ->getResult()
+        ;
+
+        $rowsByQuestion = [];
+        /** @var TrackEAttempt $qTrack */
+        foreach ($attemptRows as $qTrack) {
+            $questionId = (int) $qTrack->getQuestionId();
+            if ($questionId <= 0) {
+                continue;
+            }
+
+            $rowsByQuestion[$questionId][] = $qTrack;
         }
 
+        if ([] === $questionIds) {
+            $questionIds = array_map('strval', array_keys($rowsByQuestion));
+        }
+
+        $totalQuestions = count($questionIds);
         if (0 === $totalQuestions) {
             return 0;
         }
 
         $counts = ['correct' => 0, 'incorrect' => 0];
 
-        /** @var TrackEAttempt $qTrack */
-        foreach ($eTrack->getAttempts() as $qTrack) {
-            if ($qTrack->getMarks() > 0) {
+        foreach ($questionIds as $questionId) {
+            $rows = $rowsByQuestion[(int) $questionId] ?? [];
+            $marks = 0.0;
+            $answered = false;
+
+            foreach ($rows as $qTrack) {
+                $marks = max($marks, (float) $qTrack->getMarks());
+                if ('' !== trim((string) $qTrack->getAnswer())) {
+                    $answered = true;
+                }
+            }
+
+            if ($marks > 0) {
                 $counts['correct']++;
 
                 continue;
             }
 
-            if ('' === trim($qTrack->getAnswer())) {
+            if (!$answered) {
                 continue;
             }
 
             // In Chamilo's default scoring, a wrong single-choice answer is usually stored as 0.
-            // Count non-positive answered attempts as failures without changing the original answer weights.
+            // Count non-positive answered questions as failures without changing the original answer weights.
             $counts['incorrect']++;
         }
 
-        $result = $counts['correct'];
-
-        switch ($formula) {
-            case self::FORMULA_SUCCESS_MINUS_FAILURES:
-                $result = $counts['correct'] - $counts['incorrect'];
-                break;
-            case self::FORMULA_SUCCESS_MINUS_HALF_FAILURES:
-                $result = $counts['correct'] - $counts['incorrect'] / 2;
-                break;
-            case self::FORMULA_SUCCESS_MINUS_THIRD_FAILURES:
-                $result = $counts['correct'] - $counts['incorrect'] / 3;
-                break;
-            default:
-                // Keep default = only positives counted.
-                break;
+        $resolvedMaxScore = null !== $maxScore ? (float) $maxScore : (float) $eTrack->getMaxScore();
+        if ($resolvedMaxScore <= 0) {
+            $resolvedMaxScore = (float) $this->getMaxScore();
         }
 
-        $maxScore = $eTrack->getMaxScore();
-        if ($maxScore <= 0) {
-            $maxScore = $this->getMaxScore();
-        }
-
-        $score = ($result / $totalQuestions) * $maxScore;
-
-        return $score >= 0 ? $score : 0;
+        return self::computeFormulaScore(
+            $formula,
+            $counts['correct'],
+            $counts['incorrect'],
+            $totalQuestions,
+            $resolvedMaxScore
+        );
     }
 
     private function saveFormulaValueDirectly(int $exerciseId, string $formula): void

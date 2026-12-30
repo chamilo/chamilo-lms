@@ -10,6 +10,13 @@
         </div>
         <div class="list-content">
           <div
+            v-if="isLoaded && 0 === availableFriends.length + selectedFriends.length + invitedFriends.length"
+            class="p-4 text-center text-gray-90"
+          >
+            <p class="mb-2">{{ t("No friends found") }}</p>
+            <BaseAppLink :to="{ name: 'UserRelUserAdd' }">{{ t("Add friends") }}</BaseAppLink>
+          </div>
+          <div
             v-for="friend in availableFriends"
             :key="friend.id"
             class="friend-entry"
@@ -61,10 +68,12 @@
     </div>
     <div class="invite-friends-footer">
       <button
-        class="send-invites-btn"
+        class="send-invites-btn disabled:cursor-not-allowed disabled:opacity-50"
+        :disabled="0 === selectedFriends.length"
+        type="button"
         @click="sendInvitations"
       >
-        {{ t("Sent invitations") }}
+        {{ t("Send invitation") }}
       </button>
     </div>
     <div class="invited-friends-list mt-4">
@@ -93,12 +102,15 @@
 import { onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
+import { useNotification } from "../../composables/notification"
 import socialService from "../../services/socialService"
 import { useSecurityStore } from "../../store/securityStore"
 
 const { t } = useI18n()
 const route = useRoute()
 const securityStore = useSecurityStore()
+const { showSuccessNotification, showErrorNotification } = useNotification()
+const isLoaded = ref(false)
 const availableFriends = ref([])
 const selectedFriends = ref([])
 const invitedFriends = ref([])
@@ -116,6 +128,7 @@ const loadAvailableFriends = async () => {
   try {
     const data = await socialService.getInviteFriends(userId, groupId)
     availableFriends.value = data.friends
+    isLoaded.value = true
   } catch (error) {
     console.error("Error loading available friends:", error)
   }
@@ -129,11 +142,12 @@ const sendInvitations = async () => {
   const userIds = selectedFriends.value.map((friend) => friend.id)
   try {
     await socialService.addUsersToGroup(groupId, userIds)
-    console.log("Users added to group successfully!")
+    showSuccessNotification(t("Invitation sent successfully."))
     selectedFriends.value = []
     loadInvitedFriends()
   } catch (error) {
     console.error("Error adding users to group:", error)
+    showErrorNotification(t("An error occurred while sending the invitation."))
   }
 }
 const loadInvitedFriends = async () => {

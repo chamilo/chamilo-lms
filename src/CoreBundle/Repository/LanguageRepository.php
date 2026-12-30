@@ -192,6 +192,14 @@ class LanguageRepository extends ServiceEntityRepository
         }
     }
 
+    /**
+     * A language, available or not, by its isocode or else by its name in English.
+     */
+    public function findByIsoCodeOrEnglishName(string $value): ?Language
+    {
+        return '' === $value ? null : $this->findByIsoCode($value) ?? $this->findOneBy(['englishName' => $value]);
+    }
+
     public function findFirstAvailableByIsoPrefix(string $prefix): ?Language
     {
         try {

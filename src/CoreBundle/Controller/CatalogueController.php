@@ -13,12 +13,15 @@ use Chamilo\CoreBundle\Entity\ExtraField as ExtraFieldEntity;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
-use Chamilo\CoreBundle\Entity\UsergroupRelUser;
 use Chamilo\CoreBundle\Entity\UserRelCourseVote;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
+use Chamilo\CoreBundle\Helpers\CourseCatalogueHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
+use Chamilo\CoreBundle\Helpers\SessionManagerApiScope;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
+use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Repository\TrackECourseAccessRepository;
@@ -47,6 +50,9 @@ class CatalogueController extends AbstractController
         private readonly SessionRepository $sessionRepository,
         private readonly UserRelCourseVoteRepository $courseVoteRepository,
         private readonly CourseHelper $courseHelper,
+        private readonly CourseCatalogueHelper $courseCatalogueHelper,
+        private readonly AccessUrlScopeHelper $accessUrlScopeHelper,
+        private readonly SessionManagerApiScope $sessionManagerApiScope,
     ) {}
 
     #[IsGranted('ROLE_USER')]
@@ -86,8 +92,11 @@ class CatalogueController extends AbstractController
     }
 
     #[Route('/sessions-list', name: 'chamilo_core_catalogue_sessions_list', methods: ['GET'])]
-    public function listSessions(SettingsManager $settingsManager, ExtraFieldRepository $extraFieldRepository): JsonResponse
-    {
+    public function listSessions(
+        SettingsManager $settingsManager,
+        ExtraFieldRepository $extraFieldRepository,
+        UsergroupRepository $usergroupRepository
+    ): JsonResponse {
         $user = $this->userHelper->getCurrent();
 
         // Same gate as the course catalogue: anonymous users only see a published catalogue.
@@ -98,7 +107,6 @@ class CatalogueController extends AbstractController
         $accessUrl = $this->accessUrlHelper->getCurrent();
 
         $relRepo = $this->em->getRepository(CatalogueSessionRelAccessUrlRelUsergroup::class);
-        $userGroupRepo = $this->em->getRepository(UsergroupRelUser::class);
         $voteRepo = $this->em->getRepository(UserRelCourseVote::class);
 
         $relations = $relRepo->findBy(['accessUrl' => $accessUrl]);
@@ -112,8 +120,7 @@ class CatalogueController extends AbstractController
                 ->getResult()
             ;
         } else {
-            $userGroups = $userGroupRepo->findBy(['user' => $user]);
-            $userGroupIds = array_map(fn ($ug) => $ug->getUsergroup()->getId(), $userGroups);
+            $userGroupIds = null === $user ? [] : $usergroupRepository->getMemberGroupIds((int) $user->getId());
 
             $visibleSessions = [];
 
@@ -386,8 +393,30 @@ class CatalogueController extends AbstractController
             return $this->json(['error' => 'Course or user not found'], 400);
         }
 
-        $isPrivileged = $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SESSION_ADMIN');
-        if (!$course->getAllowSelfSignup() && !$isPrivileged) {
+        // Scoped the same way the rest of the Multi URLs feature is: a ROLE_GLOBAL_ADMIN manages
+        // whatever AccessUrlScopeHelper says they manage (unrestricted only when registered in
+        // the topmost URL of a tree, their own subtree otherwise) -- it is not automatically
+        // unrestricted just by holding the role. Everyone else (including a plain ROLE_ADMIN) is
+        // confined to their own access URL, and must actually be registered there themselves:
+        // isCourseOnCurrentUrl() checks both, unlike a plain "course belongs to the Host-resolved
+        // URL" comparison, which says nothing about the actor. Checked before the privileged
+        // exemption below, so it cannot be skipped by it.
+        if ($this->accessUrlHelper->isMultiple()) {
+            $courseId = (int) $course->getId();
+            $isUrlAllowed = $this->isGranted('ROLE_GLOBAL_ADMIN')
+                ? $this->accessUrlScopeHelper->isCourseManaged($user, $courseId)
+                : $this->sessionManagerApiScope->isCourseOnCurrentUrl($user, $courseId);
+
+            if (!$isUrlAllowed) {
+                return $this->json(['error' => 'Course or user not found'], 404);
+            }
+        }
+
+        // Matches CourseRelUserVoter::canCreate(): only ROLE_ADMIN gets a full bypass of the
+        // self-subscription rules below. ROLE_SESSION_MANAGER has no such exemption there, and
+        // this endpoint has no course-scoped teacher case to mirror either.
+        $isPrivileged = $this->isGranted('ROLE_ADMIN');
+        if (!$isPrivileged && !$this->isEligibleForAutoSubscribe($course)) {
             return $this->json(['error' => 'Self sign up not allowed for this course'], 403);
         }
 
@@ -451,5 +480,32 @@ class CatalogueController extends AbstractController
             'sessionId' => $session?->getId(),
             'limitInfo' => $this->courseHelper->getCourseSubscriptionLimitInfo($course, 1),
         ]);
+    }
+
+    /**
+     * Whether a non-privileged caller may auto-subscribe themselves to $course. getAllowSelfSignup()
+     * alone only excludes REGISTERED visibility: a closed course, a course with self-subscription
+     * disabled or one protected by a registration code (which this endpoint has no field to submit)
+     * all passed it. Mirrors the eligibility a normal subscription already applies in
+     * CourseSubscriptionWriter::subscribeCurrentUser()/canCurrentUserSubscribe(), and
+     * CourseRelUserVoter::canCreate()'s own self-subscription branch: isCourseInPublicCatalogue()
+     * additionally excludes a course hidden from the catalogue, one restricted to another
+     * category, or one on the admin's avoided-courses list, none of which the checks above cover.
+     */
+    private function isEligibleForAutoSubscribe(Course $course): bool
+    {
+        if (!$course->getAllowSelfSignup() || !$course->getSubscribe()) {
+            return false;
+        }
+
+        if (\in_array($course->getVisibility(), [Course::CLOSED, Course::HIDDEN], true)) {
+            return false;
+        }
+
+        if (null !== $course->getRegistrationCode() && '' !== $course->getRegistrationCode()) {
+            return false;
+        }
+
+        return $this->courseCatalogueHelper->isCourseInPublicCatalogue($course);
     }
 }

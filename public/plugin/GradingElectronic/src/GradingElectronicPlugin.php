@@ -120,11 +120,11 @@ class GradingElectronicPlugin extends Plugin
             return true;
         }
 
-        if (function_exists('api_is_allowed_to_edit') && api_is_allowed_to_edit(null, true)) {
-            return true;
-        }
-
-        return api_is_teacher() || api_is_course_tutor();
+        // api_is_teacher()/api_is_course_tutor() check a global account status, not a right scoped to
+        // the CURRENT course: a teacher of course A who is merely a student in (or can simply open)
+        // course B must not be allowed here. api_is_allowed_to_edit(null, true) is the one check that
+        // is actually scoped to the current course/session (teacher, or coach where allowed).
+        return function_exists('api_is_allowed_to_edit') && api_is_allowed_to_edit(null, true);
     }
 
     /**

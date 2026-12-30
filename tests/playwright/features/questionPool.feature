@@ -187,6 +187,7 @@ Feature: Question pool management for QP scenarios
       | delete-course-code | QP2 |
     And I check "delete-docs"
     And I click the "button.p-button-danger:has-text('Delete course')" element
+    And I press "Yes"
     And I wait for the page content to settle
     Then I should not see "QP2"
 
@@ -234,5 +235,6 @@ Feature: Question pool management for QP scenarios
       | delete-course-code | QP1 |
     And I check "delete-docs"
     And I click the "button.p-button-danger:has-text('Delete course')" element
+    And I press "Yes"
     And I wait for the page content to settle
     Then I should not see "QP1"

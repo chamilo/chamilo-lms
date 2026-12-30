@@ -47366,3 +47366,8 @@ msgstr "টার্ম"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "AI দিয়ে গ্লসারি সাজেশন তৈরি করুন, ফলাফল পর্যালোচনা/সম্পাদনা করুন, তারপর কোর্স গ্লসারিতে আমদানি করুন।"
 
+msgid "Display users' online status"
+msgstr "ব্যবহারকারীদের অনলাইন অবস্থা দেখান"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "কারা অনলাইন ব্যবহারকারীদের তালিকা দেখতে পারবে। \"না\" নির্বাচন করলে ব্যবহারকারীরা শুধু তাদের বন্ধু ও চ্যাট পরিচিতদের অনলাইন অবস্থা দেখতে পাবে।"

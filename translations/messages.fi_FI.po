@@ -47372,3 +47372,8 @@ msgstr "Termit"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Luo sanastiehdotuksia tekoälyllä, tarkista/muokkaa tulos ja tuo se sitten kurssin sanastoon."
 
+msgid "Display users' online status"
+msgstr "Näytä käyttäjien online-tila"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Ketkä voivat nähdä online-käyttäjien luettelon. Valinnalla ”Ei” käyttäjät näkevät vain ystäviensä ja chat-yhteystietojensa online-tilan."

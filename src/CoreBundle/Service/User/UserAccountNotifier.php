@@ -9,15 +9,16 @@ namespace Chamilo\CoreBundle\Service\User;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\MailHelper;
+use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Service\Message\OutgoingMessage;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
 use ExtraFieldValue;
 use MailTemplateManager;
-use MessageManager;
 use Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -25,12 +26,15 @@ use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
+use const ENT_QUOTES;
+
 /**
  * E-mails and messages about the accounts: login data, confirmation of the e-mail address...
  */
 final class UserAccountNotifier
 {
     private const string TEMPLATES = '@ChamiloCore/Mailer/Legacy/';
+    private const string APPROVAL_TEMPLATE = 'new_user_mail_to_admin_approval.html.twig';
     private const string DEFAULT_ADMIN_LOCALE = 'en_US';
 
     public function __construct(
@@ -46,6 +50,7 @@ final class UserAccountNotifier
         // Each administrator is written to in his language.
         #[Autowire(service: 'translator')]
         private readonly LocaleAwareInterface&TranslatorInterface $translator,
+        private readonly MessageHelper $messageHelper,
     ) {}
 
     /**
@@ -58,7 +63,7 @@ final class UserAccountNotifier
         $url = $this->getPlatformUrl();
         $searchLink = $url;
         if ($this->isEnabled('session.allow_search_diagnostic')) {
-            $searchUrl = api_get_path(WEB_CODE_PATH).'search/search.php';
+            $searchUrl = $this->accessUrlHelper->getCurrentBaseUrl().'main/search/search.php';
             $searchLink = $this->link($searchUrl);
         }
         $variables = [
@@ -85,27 +90,23 @@ final class UserAccountNotifier
             $variables + ['show_password' => false]
         );
         if ($this->isEnabled('registration.send_inscription_msg_to_inbox')) {
-            MessageManager::send_message_simple(
-                $user->getId(),
+            $this->messageHelper->send(new OutgoingMessage(
+                (int) $user->getId(),
                 $subject,
                 $message,
                 $this->userRepository->getAdministratorIds(true)[0] ?? 1,
-                false,
-                false,
-                false,
-                [],
-                false
-            );
+                byEmail: false
+            ));
         }
 
         $recipients = $this->settingsManager->getDecodedSetting('profile.send_notification_when_user_added');
         foreach (\is_array($recipients) ? (array) ($recipients['admins'] ?? []) : [] as $adminId) {
-            MessageManager::send_message_simple(
-                $adminId,
+            $this->messageHelper->send(new OutgoingMessage(
+                (int) $adminId,
                 $this->translator->trans('The user has been added').': '.$this->nameConventionHelper->getCompleteName($user),
                 $message,
-                $user->getId()
-            );
+                (int) $user->getId()
+            ));
         }
     }
 
@@ -117,7 +118,7 @@ final class UserAccountNotifier
     public function notifyAdministrators(User $user, array $extraFields = []): void
     {
         $name = $this->nameConventionHelper->getCompleteName($user);
-        $link = $this->link(api_get_path(WEB_PATH).'admin/user-information/'.$user->getId());
+        $link = $this->link($this->accessUrlHelper->getCurrentBaseUrl().'admin/user-information/'.$user->getId());
         $currentLocale = $this->translator->getLocale();
 
         foreach ($this->userRepository->getAdministratorIds(true) as $adminId) {
@@ -132,12 +133,12 @@ final class UserAccountNotifier
                     'form' => $this->describe($user, $extraFields),
                     'user_language' => $this->getLanguageName($user),
                 ]);
-                MessageManager::send_message_simple(
+                $this->messageHelper->send(new OutgoingMessage(
                     $adminId,
                     $this->translator->trans('The user has been added'),
                     $content,
-                    $user->getId()
-                );
+                    (int) $user->getId()
+                ));
             } finally {
                 $this->translator->setLocale($currentLocale);
             }
@@ -165,16 +166,85 @@ final class UserAccountNotifier
     }
 
     /**
+     * Asks the administrators, or only the general one, to approve the account of somebody who has registered.
+     */
+    public function askApproval(User $user): void
+    {
+        $userId = (int) $user->getId();
+        $extra = [];
+        foreach ((new ExtraFieldValue('user'))->getAllValuesByItem($userId) ?: [] as $value) {
+            $extra[$value['variable']] = $value['value'];
+        }
+        $variables = [
+            'user' => $user,
+            'is_western_name_order' => $this->nameConventionHelper->isFirstNameFirst(),
+            'is_teacher' => COURSEMANAGER === $user->getStatus(),
+            'manageUrl' => $this->accessUrlHelper->getCurrentBaseUrl().'admin/user-edit/'.$userId,
+            'extra' => $extra,
+        ];
+        // See render(): the templates of the administrators are rendered in a sandbox.
+        $content = MailTemplateManager::renderSandboxedTemplate(
+            (string) (new MailTemplateManager())->getTemplateByType(self::APPROVAL_TEMPLATE),
+            $variables
+        );
+        if ('' === $content) {
+            $content = $this->twig->render(self::TEMPLATES.self::APPROVAL_TEMPLATE, $variables);
+        }
+        $subject = '['.$this->translator->trans('Approval for new account').'] '.$user->getUsername();
+
+        if (!$this->isEnabled('admin.send_inscription_notification_to_general_admin_only')) {
+            $this->messageHelper->sendToAdministrators($subject, $content, $userId);
+
+            return;
+        }
+
+        $this->mailHelper->send(
+            trim(
+                $this->settingsManager->getSetting('admin.administrator_name', true)
+                .' '.$this->settingsManager->getSetting('admin.administrator_surname', true)
+            ),
+            (string) $this->settingsManager->getSetting('admin.administrator_email', true),
+            $subject,
+            $content
+        );
+    }
+
+    /**
+     * Tells a user, in his language, that an administrator has enabled his account.
+     */
+    public function notifyApproval(User $user): void
+    {
+        $locale = $user->getLocale() ?: null;
+        $t = fn (string $id): string => $this->translator->trans($id, [], null, $locale);
+        $setting = fn (string $name): string => (string) $this->settingsManager->getSetting($name, true);
+        $platform = $setting('platform.site_name');
+
+        $body = $t('Dear').' '.NameConventionHelper::cleanPersonName($user->getFirstname().' '.$user->getLastname()).",\n\n"
+            .\sprintf($t('Your account on %s has just been approved by one of our administrators.'), $platform)."\n"
+            .\sprintf($t('You can now login at %s using the login and the password you have provided.'), $this->getPlatformUrl())."\n\n"
+            .$t('Have fun,')."\n\n"
+            .NameConventionHelper::formatName($setting('admin.administrator_name'), $setting('admin.administrator_surname'))."\n"
+            .$t('Administrator').' '.$platform."\nT. ".$setting('admin.administrator_phone')."\n"
+            .$t('E-mail').' : '.$setting('admin.administrator_email');
+
+        $this->messageHelper->send(new OutgoingMessage(
+            (int) $user->getId(),
+            '['.$platform.'] '.\sprintf($t('Your registration on %s'), $platform),
+            nl2br(htmlspecialchars($body, ENT_QUOTES))
+        ));
+    }
+
+    /**
      * Asks a new user to confirm his e-mail address with a link, that also remembers the course he came for.
      */
     public function askConfirmation(User $user): void
     {
-        $token = api_generate_secure_token();
+        $token = bin2hex(random_bytes(32));
         $user->setConfirmationToken($token);
         $this->entityManager->flush();
 
         $session = $this->requestStack->getSession();
-        $url = api_get_path(WEB_CODE_PATH).'auth/user_mail_confirmation.php?'.http_build_query(array_filter([
+        $url = $this->accessUrlHelper->getCurrentBaseUrl().'main/auth/user_mail_confirmation.php?'.http_build_query(array_filter([
             'token' => $token,
             'c' => $session->get('course_redirect'),
             's' => $session->get('session_redirect'),
@@ -236,9 +306,7 @@ final class UserAccountNotifier
 
     private function getPlatformUrl(): string
     {
-        $url = $this->accessUrlHelper->isMultiple() ? $this->accessUrlHelper->getCurrent()?->getUrl() : null;
-
-        return $url ?? api_get_path(WEB_PATH);
+        return $this->accessUrlHelper->getCurrentBaseUrl();
     }
 
     private function link(string $url): string

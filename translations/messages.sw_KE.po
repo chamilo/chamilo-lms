@@ -47366,3 +47366,8 @@ msgstr "Maneno"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Tengeneza mapendekezo ya glossari kwa AI, kagua/hariri matokeo, kisha uyaingize kwenye glossari ya kozi."
 
+msgid "Display users' online status"
+msgstr "Onyesha hali ya mtandaoni ya watumiaji"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Nani anaweza kuona orodha ya watumiaji walio mtandaoni. Kwa \"Hapana\", watumiaji huona tu hali ya mtandaoni ya marafiki zao na watu wa mawasiliano wa gumzo."

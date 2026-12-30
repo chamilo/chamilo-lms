@@ -328,7 +328,7 @@ function bbb_admin_style_action_links_html(string $html): string
                     'rounded-md',
                     'border',
                     'border-danger-border',
-                    'bg-danger-light',
+                    'bg-white',
                     'px-3',
                     'py-2',
                     'text-caption',
@@ -348,7 +348,7 @@ function bbb_admin_style_action_links_html(string $html): string
                     'rounded-md',
                     'border',
                     'border-success-border',
-                    'bg-success-light',
+                    'bg-white',
                     'px-3',
                     'py-2',
                     'text-caption',
@@ -394,9 +394,9 @@ function bbb_admin_style_action_links_html(string $html): string
             ];
 
             if (str_contains($class, 'success')) {
-                $classes = array_merge($classes, ['bg-success-light', 'text-gray-90']);
+                $classes = array_merge($classes, ['bg-success', 'text-white']);
             } else {
-                $classes = array_merge($classes, ['bg-info-light', 'text-gray-90']);
+                $classes = array_merge($classes, ['bg-info', 'text-white']);
             }
 
             $span->setAttribute('class', '');
@@ -447,10 +447,10 @@ function bbb_admin_render_status_badge(array $meeting, BbbPlugin $plugin): strin
         : $plugin->get_lang('MeetingClosed');
 
     $classes = $isOpen
-        ? 'bg-success-light text-gray-90'
-        : 'bg-info-light text-gray-90';
+        ? 'badge--success'
+        : 'badge--info';
 
-    return '<span class="inline-flex items-center rounded-full px-2.5 py-1 text-caption font-semibold '.$classes.'">'.
+    return '<span class="badge '.$classes.'">'.
         bbb_admin_escape($label).
         '</span>';
 }
@@ -771,19 +771,19 @@ $content = '
         </div>
 
         <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <div class="rounded-xl border border-gray-25 bg-support-2 p-4">
+            <div class="rounded-xl border border-gray-25 bg-white p-4">
                 <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">'.bbb_admin_escape(get_lang('Total')).'</div>
                 <div class="mt-2 text-2xl font-semibold text-gray-90">'.bbb_admin_escape($totalMeetings).'</div>
             </div>
-            <div class="rounded-xl border border-success-border bg-success-light p-4">
+            <div class="rounded-xl border border-gray-25 bg-white p-4">
                 <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">'.bbb_admin_escape($plugin->get_lang('MeetingOpened')).'</div>
                 <div class="mt-2 text-2xl font-semibold text-gray-90">'.bbb_admin_escape($openMeetings).'</div>
             </div>
-            <div class="rounded-xl border border-info-border bg-info-light p-4">
+            <div class="rounded-xl border border-gray-25 bg-white p-4">
                 <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">'.bbb_admin_escape($plugin->get_lang('MeetingClosed')).'</div>
                 <div class="mt-2 text-2xl font-semibold text-gray-90">'.bbb_admin_escape($closedMeetings).'</div>
             </div>
-            <div class="rounded-xl border border-primary-border bg-primary-light p-4">
+            <div class="rounded-xl border border-gray-25 bg-white p-4">
                 <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">'.bbb_admin_escape(get_lang('Participants')).'</div>
                 <div class="mt-2 text-2xl font-semibold text-white">'.bbb_admin_escape($totalParticipants).'</div>
                 <div class="mt-1 text-caption text-gray-90">'.bbb_admin_escape($recordedMeetings).' '.bbb_admin_escape($plugin->get_lang('Records')).'</div>
@@ -791,14 +791,14 @@ $content = '
         </div>
     </section>'.
     (!$serverRunning ? '
-    <section class="rounded-2xl border border-danger-border bg-danger-light p-5 shadow-sm">
+    <section class="alert alert-danger">
         <div class="flex items-start gap-3">
-            <div class="mt-0.5 text-gray-90">
+            <div class="mt-0.5">
                 <em class="mdi mdi-alert-circle-outline text-2xl"></em>
             </div>
             <div>
-                <h3 class="text-base font-semibold text-danger">'.bbb_admin_escape(get_lang('Server status')).'</h3>
-                <p class="mt-1 text-body-2 text-gray-90">'.bbb_admin_escape(get_lang('ServerIsNotRunning')).'</p>
+                <h3 class="text-base font-semibold">'.bbb_admin_escape(get_lang('Server status')).'</h3>
+                <p class="mt-1 text-body-2">'.bbb_admin_escape(get_lang('ServerIsNotRunning')).'</p>
             </div>
         </div>
     </section>' : '').'

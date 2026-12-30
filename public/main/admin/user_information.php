@@ -772,9 +772,9 @@ echo '<script>
       var a = document.createElement("a");
       a.className = "group flex flex-col items-center text-center p-3 rounded-2xl border border-gray-30 bg-white hover:bg-gray-15 hover:border-gray-25 transition";
       a.title = name || "";
-      a.href = "/main/skills/issued_all.php?skill=" + encodeURIComponent(id) +
-        "&user=" + encodeURIComponent(userId) +
-        "&origin=" + encodeURIComponent(origin);
+      a.href = "/badge/" + encodeURIComponent(id) +
+        "/user/" + encodeURIComponent(userId) +
+        "?origin=" + encodeURIComponent(origin);
 
       var badgeWrap = createEl("div", "w-16 h-16 sm:w-18 sm:h-18 flex items-center justify-center rounded-2xl bg-gray-15 border border-gray-30 shadow-sm overflow-hidden");
 

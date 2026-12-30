@@ -54,6 +54,7 @@ import blogRoutes from "./blog"
 import blogAdminRoute from "./blogAdmin"
 import courseMaintenanceRoute from "./coursemaintenance"
 import catalogue from "./catalogue"
+import sessionSubscription from "./sessionSubscription"
 import CourseHome from "../views/course/CourseHome.vue"
 import MyCourseList from "../views/user/courses/List.vue"
 import MySessionList from "../views/user/sessions/SessionsCurrent.vue"
@@ -669,6 +670,13 @@ const router = createRouter({
     },
     socialNetworkRoutes,
     catalogue,
+    sessionSubscription,
+    {
+      // Outside the module above: the signed link of a student boss needs no login.
+      path: "/session-subscription/decide/:id(\\d+)",
+      name: "SessionSubscriptionDecision",
+      component: () => import("../views/sessionsubscription/SubscriptionDecision.vue"),
+    },
     adminRoutes,
     courseRoutes,
     documents,
@@ -714,6 +722,20 @@ const router = createRouter({
     pageLayoutRoutes,
     publicPageRoutes,
     skillRoutes,
+    {
+      // The public page of an issued badge, which the learner shares.
+      path: "/badge/:issueId(\\d+)",
+      name: "IssuedBadge",
+      component: () => import("../views/skill/IssuedBadges.vue"),
+      meta: { requiresAuth: false, showBreadcrumb: false },
+    },
+    {
+      path: "/badge/:skillId(\\d+)/user/:userId(\\d+)",
+      alias: "/skill/:skillId(\\d+)/user/:userId(\\d+)",
+      name: "IssuedBadges",
+      component: () => import("../views/skill/IssuedBadges.vue"),
+      meta: { requiresAuth: true, showBreadcrumb: true, breadcrumb: "Issued badge information" },
+    },
     sessionAdminRoutes,
     accessUrlRoutes,
     branchRoutes,

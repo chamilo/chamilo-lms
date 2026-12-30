@@ -12,12 +12,14 @@ use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\FileIntegrityChecker;
+use Chamilo\CoreBundle\Helpers\MailHelper;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Helpers\WeakPasswordCheckerHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\TrackEDefaultRepository;
 use Chamilo\CoreBundle\Repository\TrackELoginRecordRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SecurityReportVoter;
+use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
 use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
 use Chamilo\CoreBundle\Service\Mailer\MassMailingTransportSelector;
 use Chamilo\CoreBundle\Service\Reporting\FileIntegrityReportView;
@@ -30,7 +32,6 @@ use Chamilo\CoreBundle\Service\Security\WeakPasswordScanProgress;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
 use RuntimeException;
-use Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -81,6 +82,8 @@ final class SecurityController extends BaseController
         #[Autowire(param: 'chamilo.ids.enabled')]
         private readonly bool $idsEnabled,
         private readonly SettingsManager $settingsManager,
+        private readonly PasswordPolicyValidator $passwordPolicy,
+        private readonly MailHelper $mailHelper,
     ) {}
 
     #[IsGranted('ROLE_ADMIN')]
@@ -559,7 +562,7 @@ final class SecurityController extends BaseController
             if (!$this->canResetPassword($actor, $user) || [] === $this->weakPasswordChecker->findWeakPasswordUsers($actor, [(int) $user->getId()])) {
                 return false;
             }
-            $newPassword = $this->generateSecurePassword();
+            $newPassword = $this->passwordPolicy->generate();
             $user->setPlainPassword($newPassword)->setPasswordUpdatedAt(new DateTimeImmutable());
             $this->temporaryPasswordPolicy->issue($user);
             $this->userRepository->updateUser($user);
@@ -593,7 +596,7 @@ final class SecurityController extends BaseController
         $senderEmail = $this->settingsManager->getSetting('mail.mailer_from_email', true);
 
         try {
-            return api_mail_html(
+            return $this->mailHelper->send(
                 $recipientName,
                 $user->getEmail(),
                 $subject,
@@ -604,68 +607,6 @@ final class SecurityController extends BaseController
         } catch (Throwable) {
             return false;
         }
-    }
-
-    private function generateSecurePassword(): string
-    {
-        $requirements = Security::getPasswordRequirements()['min'];
-
-        $lowercaseCharacters = 'abcdefghijkmnopqrstuvwxyz';
-        $uppercaseCharacters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-        $digitCharacters = '23456789';
-        $specialCharacters = '!@#$%&*-_?';
-        $allCharacters = $lowercaseCharacters.$uppercaseCharacters.$digitCharacters.$specialCharacters;
-
-        $characters = [];
-
-        $this->addRequiredCharacters(
-            $characters,
-            $lowercaseCharacters,
-            max(1, (int) $requirements['lowercase'])
-        );
-        $this->addRequiredCharacters(
-            $characters,
-            $uppercaseCharacters,
-            max(1, (int) $requirements['uppercase'])
-        );
-        $this->addRequiredCharacters(
-            $characters,
-            $digitCharacters,
-            max(1, (int) $requirements['numeric'])
-        );
-        $this->addRequiredCharacters(
-            $characters,
-            $specialCharacters,
-            max(1, (int) $requirements['specials'])
-        );
-
-        $minimumLength = max(16, (int) $requirements['length'], \count($characters));
-
-        while (\count($characters) < $minimumLength) {
-            $characters[] = $this->pickRandomCharacter($allCharacters);
-        }
-
-        for ($i = \count($characters) - 1; $i > 0; $i--) {
-            $j = random_int(0, $i);
-            [$characters[$i], $characters[$j]] = [$characters[$j], $characters[$i]];
-        }
-
-        return implode('', $characters);
-    }
-
-    /**
-     * @param string[] $characters
-     */
-    private function addRequiredCharacters(array &$characters, string $source, int $amount): void
-    {
-        for ($i = 0; $i < $amount; $i++) {
-            $characters[] = $this->pickRandomCharacter($source);
-        }
-    }
-
-    private function pickRandomCharacter(string $characters): string
-    {
-        return $characters[random_int(0, \strlen($characters) - 1)];
     }
 
     private function getCurrentAdminName(): string

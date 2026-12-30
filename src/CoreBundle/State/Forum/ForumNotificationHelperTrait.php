@@ -7,12 +7,15 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\State\Forum;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
+use Chamilo\CoreBundle\Helpers\ForumSessionSharingHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Service\Forum\ForumGroupAccess;
 use Chamilo\CoreBundle\Service\Forum\ForumQuestionAnswer;
@@ -23,7 +26,6 @@ use Chamilo\CourseBundle\Entity\CForumPost;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 use const ENT_QUOTES;
@@ -256,7 +258,7 @@ trait ForumNotificationHelperTrait
 
     private function sendForumSubscriptionNotifications(
         EntityManagerInterface $entityManager,
-        Request $request,
+        AccessUrlHelper $accessUrlHelper,
         Course $course,
         ?Session $session,
         CForum $forum,
@@ -267,6 +269,7 @@ trait ForumNotificationHelperTrait
         CidReqHelper $cidReqHelper,
         ForumParticipationSettingsHelper $participationSettings,
         ForumGroupAccess $forumGroupAccess,
+        ForumSessionSharingHelper $forumSessionSharing,
     ): int {
         if (!$this->canSendForumNotification($course, $session, $forum, $thread, $post)) {
             return 0;
@@ -300,13 +303,13 @@ trait ForumNotificationHelperTrait
             }
         }
 
-        $recipientIds = $this->getForumNotificationRecipientIds($entityManager, $course, $session, $forum, $thread, $author, $forumGroupAccess);
+        $recipientIds = $this->getForumNotificationRecipientIds($entityManager, $course, $session, $forum, $thread, $author, $forumGroupAccess, $forumSessionSharing);
         if ([] === $recipientIds) {
             return 0;
         }
 
         $subject = 'New forum post: '.$forum->getTitle().' - '.$thread->getTitle();
-        $content = $this->buildForumNotificationContent($request, $course, $session, $forum, $thread, $post, $author, $cidReqHelper);
+        $content = $this->buildForumNotificationContent($accessUrlHelper, $course, $session, $forum, $thread, $post, $author, $cidReqHelper);
         $sentCount = 0;
 
         foreach ($recipientIds as $recipientId) {
@@ -352,6 +355,7 @@ trait ForumNotificationHelperTrait
         CForumThread $thread,
         User $author,
         ForumGroupAccess $forumGroupAccess,
+        ForumSessionSharingHelper $forumSessionSharing,
     ): array {
         $recipientIds = [];
         $repository = $entityManager->getRepository(CForumNotification::class);
@@ -379,6 +383,14 @@ trait ForumNotificationHelperTrait
             $recipientIds = array_values(array_intersect($recipientIds, $this->getSessionMemberIds($entityManager, $course, $session)));
         }
 
+        // A subscription outlives the enrolment. An open course is read by anyone, so it is left out.
+        if (!$session instanceof Session && !$course->isPublic() && Course::OPEN_PLATFORM !== $course->getVisibility() && [] !== $recipientIds) {
+            $recipientIds = array_values(array_intersect(
+                $recipientIds,
+                $this->getCourseMemberIds($entityManager, $course, $forumSessionSharing->isEnabled(), $recipientIds),
+            ));
+        }
+
         // The whole course can be subscribed to a group forum, and a user can leave the group.
         if ((int) $forum->getForumOfGroup() > 0 && [] !== $recipientIds) {
             $recipients = array_filter(
@@ -392,6 +404,37 @@ trait ForumNotificationHelperTrait
             $recipientIds,
             static fn (int $recipientId): bool => $recipientId > 0 && $recipientId !== $authorId,
         ));
+    }
+
+    /**
+     * @param int[] $userIds
+     *
+     * @return int[] the given users who are enrolled in the course, or in one of its sessions when the base course
+     *               forums are shown there, and the administrators
+     */
+    private function getCourseMemberIds(EntityManagerInterface $entityManager, Course $course, bool $includeSessions, array $userIds): array
+    {
+        $memberIds = [];
+        foreach ($includeSessions ? [CourseRelUser::class, SessionRelCourseRelUser::class] : [CourseRelUser::class] as $class) {
+            $memberIds = array_merge(
+                $memberIds,
+                $entityManager->createQueryBuilder()
+                    ->select('IDENTITY(rel.user) AS userId')
+                    ->from($class, 'rel')
+                    ->andWhere('rel.course = :course')
+                    ->setParameter('course', (int) $course->getId())
+                    ->getQuery()
+                    ->getSingleColumnResult()
+            );
+        }
+
+        foreach ($entityManager->getRepository(User::class)->findBy(['id' => $userIds]) as $user) {
+            if ($user->isAdmin()) {
+                $memberIds[] = $user->getId();
+            }
+        }
+
+        return array_map('intval', $memberIds);
     }
 
     /**
@@ -422,7 +465,7 @@ trait ForumNotificationHelperTrait
     }
 
     private function buildForumNotificationContent(
-        Request $request,
+        AccessUrlHelper $accessUrlHelper,
         Course $course,
         ?Session $session,
         CForum $forum,
@@ -436,7 +479,7 @@ trait ForumNotificationHelperTrait
             $postText = mb_substr($postText, 0, 100).'...';
         }
 
-        $threadUrl = $this->buildForumThreadUrl($request, $course, $session, $forum, $thread, $cidReqHelper);
+        $threadUrl = $this->buildForumThreadUrl($accessUrlHelper, $course, $session, $forum, $thread, $cidReqHelper);
         $authorName = htmlspecialchars($author->getFullName(), ENT_QUOTES, 'UTF-8');
         $forumTitle = htmlspecialchars($forum->getTitle(), ENT_QUOTES, 'UTF-8');
         $threadTitle = htmlspecialchars($thread->getTitle(), ENT_QUOTES, 'UTF-8');
@@ -455,7 +498,7 @@ trait ForumNotificationHelperTrait
     }
 
     private function buildForumThreadUrl(
-        Request $request,
+        AccessUrlHelper $accessUrlHelper,
         Course $course,
         ?Session $session,
         CForum $forum,
@@ -469,6 +512,6 @@ trait ForumNotificationHelperTrait
             'gid' => (int) ($cidReqHelper->getGroupId() ?? 0),
         ]);
 
-        return $request->getSchemeAndHttpHost().'/resources/forum/'.$parentNodeId.'/forum/'.$forum->getIid().'/thread/'.$thread->getIid().'?'.$query;
+        return $accessUrlHelper->getCurrentBaseUrl().'resources/forum/'.$parentNodeId.'/forum/'.$forum->getIid().'/thread/'.$thread->getIid().'?'.$query;
     }
 }

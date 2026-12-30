@@ -36,7 +36,8 @@ if ('POST' === $_SERVER['REQUEST_METHOD']) {
             $identifier = isset($_POST['user_identifier']) ? trim((string) $_POST['user_identifier']) : '';
             $user = $plugin->findUserForCalendarAssignment($identifier);
 
-            if (empty($user)) {
+            // Same answer for an unknown and for an out of reach user, so that ids cannot be probed.
+            if (empty($user) || !$plugin->canAssignUser((int) $user['id'])) {
                 Display::addFlash(Display::return_message($plugin->get_lang('UserNotFound'), 'warning'));
                 header('Location: '.api_get_self().'?id='.$calendarId);
                 exit;
@@ -155,7 +156,7 @@ if (empty($users)) {
         $content .= '<input type="hidden" name="sec_token" value="'.$escapedToken.'">';
         $content .= '<input type="hidden" name="form_action" value="remove_user">';
         $content .= '<input type="hidden" name="user_id" value="'.$userId.'">';
-        $content .= '<button type="submit" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-danger-border bg-white text-danger shadow-sm transition hover:bg-danger-light focus:outline-none focus:ring-2 focus:ring-danger-border" title="'.$removeLabel.'" aria-label="'.$removeLabel.'">';
+        $content .= '<button type="submit" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-danger-border bg-white text-danger shadow-sm transition hover:bg-support-1 focus:outline-none focus:ring-2 focus:ring-danger-border" title="'.$removeLabel.'" aria-label="'.$removeLabel.'">';
         $content .= '<span class="mdi mdi-delete ch-tool-icon text-danger" aria-hidden="true"></span>';
         $content .= '<span class="sr-only">'.$removeLabel.'</span>';
         $content .= '</button>';

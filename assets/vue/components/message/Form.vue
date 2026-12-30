@@ -211,7 +211,7 @@ function setupGraphEditor(editor) {
 
   // Register a native TinyMCE toolbar button only for the message editor.
   editor.ui.registry.addButton("chmessagegraph", {
-    text: "Graph",
+    text: t("Graph"),
     tooltip: t("Insert graph"),
     onAction: () => {
       graphDialogVisible.value = true

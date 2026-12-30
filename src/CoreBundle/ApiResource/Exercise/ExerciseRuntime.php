@@ -70,6 +70,12 @@ final class ExerciseRuntime
     public array $questions = [];
 
     /**
+     * True when the questions exist but are only given once the learner has an open attempt.
+     */
+    #[Groups(['exercise_runtime:read'])]
+    public bool $questionsHidden = false;
+
+    /**
      * @var array<string, string>
      */
     #[Groups(['exercise_runtime:read'])]

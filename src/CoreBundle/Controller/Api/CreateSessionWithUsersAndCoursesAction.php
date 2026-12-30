@@ -13,6 +13,9 @@ use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
+use Chamilo\CoreBundle\Helpers\SessionManagerApiScope;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
@@ -20,6 +23,7 @@ use Chamilo\CoreBundle\Service\Gradebook\SessionGradebookCopier;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use RuntimeException;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 
 #[AsController]
@@ -32,6 +36,9 @@ class CreateSessionWithUsersAndCoursesAction
         private CourseRepository $courseRepo,
         private AssignmentSessionDuplicator $assignmentDuplicator,
         private SessionGradebookCopier $gradebookCopier,
+        private SessionManagerApiScope $sessionManagerApiScope,
+        private AccessUrlScopeHelper $accessUrlScopeHelper,
+        private Security $security,
     ) {}
 
     public function __invoke(CreateSessionWithUsersAndCoursesInput $data): Session
@@ -93,10 +100,20 @@ class CreateSessionWithUsersAndCoursesAction
 
         $this->em->persist($session);
 
+        // Nobody may pull the courses or users of another portal into a session: a session manager
+        // is held to the current access URL, an admin to what AccessUrlScopeHelper lets them manage
+        // (their own URLs; also the URLs below for a global admin).
+        $actor = $this->security->getUser();
+        $isAdmin = $this->security->isGranted('ROLE_ADMIN');
+
         $relCourses = [];
         $courses = [];
         $copiedGradebooks = [];
         foreach ($data->getCourseIds() as $courseId) {
+            if ($actor instanceof User && !$this->isCourseAllowedForActor($actor, $courseId, $isAdmin)) {
+                continue;
+            }
+
             $course = $this->courseRepo->find($courseId);
             if (!$course) {
                 continue;
@@ -118,6 +135,10 @@ class CreateSessionWithUsersAndCoursesAction
         }
 
         foreach ($data->getStudentIds() as $userId) {
+            if ($actor instanceof User && !$this->isUserAllowedForActor($actor, $userId, $isAdmin)) {
+                continue;
+            }
+
             $user = $this->userRepo->find($userId);
             if (!$user) {
                 continue;
@@ -155,6 +176,10 @@ class CreateSessionWithUsersAndCoursesAction
         }
 
         foreach ($data->getTutorIds() as $userId) {
+            if ($actor instanceof User && !$this->isUserAllowedForActor($actor, $userId, $isAdmin)) {
+                continue;
+            }
+
             $user = $this->userRepo->find($userId);
             if (!$user) {
                 continue;
@@ -181,5 +206,19 @@ class CreateSessionWithUsersAndCoursesAction
         $this->em->flush();
 
         return [$session, $courses, $copiedGradebooks];
+    }
+
+    private function isCourseAllowedForActor(User $actor, int $courseId, bool $isAdmin): bool
+    {
+        return $isAdmin
+            ? $this->accessUrlScopeHelper->isCourseManaged($actor, $courseId)
+            : $this->sessionManagerApiScope->isCourseOnCurrentUrl($actor, $courseId);
+    }
+
+    private function isUserAllowedForActor(User $actor, int $userId, bool $isAdmin): bool
+    {
+        return $isAdmin
+            ? $this->accessUrlScopeHelper->isUserManaged($actor, $userId)
+            : $this->sessionManagerApiScope->isUserOnCurrentUrl($actor, $userId);
     }
 }

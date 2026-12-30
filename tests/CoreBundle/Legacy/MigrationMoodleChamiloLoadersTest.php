@@ -22,6 +22,7 @@ use Doctrine\DBAL\Connection;
 use MigrationMoodlePlugin;
 use Plugin;
 use ReflectionClass;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
  * The course, user, tracking and link loaders of the MigrationMoodle plugin against the current Chamilo API.
@@ -111,6 +112,21 @@ final class MigrationMoodleChamiloLoadersTest extends AbstractApiTest
             1,
             (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM access_url_rel_user WHERE user_id = ?', [$id])
         );
+    }
+
+    public function testUsersLoaderGivesAPasswordThatCannotBeDerivedFromTheImportTime(): void
+    {
+        $before = time();
+        $id = $this->load('UsersLoader', $this->userRow());
+        $after = time();
+
+        $user = $this->getEntityManager()->find(User::class, $id);
+        $hasher = self::getContainer()->get(UserPasswordHasherInterface::class);
+
+        $this->assertNotEmpty($user->getPassword());
+        for ($second = $before; $second <= $after; ++$second) {
+            $this->assertFalse($hasher->isPasswordValid($user, md5((string) $second)));
+        }
     }
 
     public function testUsersLoaderDuplicatesTheUsernameByDefaultAndReusesTheUserInReuseMode(): void

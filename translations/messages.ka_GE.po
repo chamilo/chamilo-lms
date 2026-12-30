@@ -20953,7 +20953,7 @@ msgid "Skill"
 msgstr "არგუმენტაცია"
 
 msgid "Argumentation"
-msgstr "მომხმარებელს %s უკვე მიუღწევია კომპეტენცია %s"
+msgstr "არგუმენტაცია"
 
 msgid "The user %s has already achieved the skill %s"
 msgstr "კომპეტენცია %s მინიჭებულია მომხმარებელს %s"
@@ -47366,3 +47366,8 @@ msgstr "ტერმინები"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "შექმენით ლექსიკონის შემოთავაზებები AI-ით, გადახედეთ/შეცვალეთ შედეგი, შემდეგ შემოიტანეთ კურსის ლექსიკონში."
 
+msgid "Display users' online status"
+msgstr "მომხმარებლების ონლაინ სტატუსის ჩვენება"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "ვის შეუძლია ონლაინ მომხმარებელთა სიის ნახვა. „არა“ არჩევისას მომხმარებლები ხედავენ მხოლოდ თავიანთი მეგობრებისა და ჩატის კონტაქტების ონლაინ სტატუსს."

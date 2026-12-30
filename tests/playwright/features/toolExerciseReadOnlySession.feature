@@ -113,11 +113,10 @@ Feature: Tests of a session that is over and read only
     And I wait for the page to be loaded
     When I follow "Read only exercise session"
     And I wait for the page to be loaded
-    And I click the "i.mdi-pencil" element
-    And I wait for the page to be loaded
-    And I press "Advanced settings"
-    And I select "Accessible" from "session_visibility"
-    And I press "submit"
+    And I click the "a[href*='/admin/session-edit?id_session=']" element
+    And I wait for the element "#session_visibility" to appear
+    And I select the dropdown option "Accessible" in "session_visibility"
+    And I save the session
     And I wait for the page to be loaded
     Then I should not see an error
     And I should see "Read only exercise session"

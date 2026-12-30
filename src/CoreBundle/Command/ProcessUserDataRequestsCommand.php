@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFlagSql;
 use Chamilo\CoreBundle\Helpers\MailHelper;
+use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Service\User\PrivacyRequestFields;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Database;
@@ -18,7 +19,6 @@ use DateInterval;
 use DateTime;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManager;
-use MessageManager;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -49,6 +49,7 @@ class ProcessUserDataRequestsCommand extends Command
         private readonly MailHelper $mailHelper,
         private readonly KernelInterface $kernel,
         private readonly PrivacyRequestFields $privacyRequestFields,
+        private readonly MessageHelper $messageHelper,
     ) {
         parent::__construct();
     }
@@ -180,7 +181,7 @@ class ProcessUserDataRequestsCommand extends Command
 
                 $this->mailer->send($emailMessage);
             } else {
-                MessageManager::sendMessageToAllAdminUsers($defaultSenderId, $subject, $content);
+                $this->messageHelper->sendToAdministrators($subject, $content, (int) $defaultSenderId);
             }
 
             $date = (new DateTime($user['updated_at']))->format('Y-m-d H:i:s');

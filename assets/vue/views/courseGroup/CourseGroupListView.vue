@@ -392,7 +392,7 @@
                 icon="delete-multiple-user"
                 only-icon
                 size="small"
-                type="secondary-text"
+                type="danger-text"
                 @click="confirmSingle(data, 'empty')"
               />
               <BaseButton

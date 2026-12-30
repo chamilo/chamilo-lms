@@ -47366,3 +47366,8 @@ msgstr "اصطلاحات"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "د AI سره د ګلوسري وړاندیزونه جوړ کړئ، پایله بیاکتنه/سمون وکړئ، بیا یې د کورس ګلوسري ته وارد کړئ."
 
+msgid "Display users' online status"
+msgstr ""
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr ""

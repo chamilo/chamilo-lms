@@ -3,6 +3,7 @@ import { computed, ref, watch } from "vue"
 import { useRoute } from "vue-router"
 import { useI18n } from "vue-i18n"
 import Message from "primevue/message"
+import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
@@ -21,6 +22,7 @@ const endpoint = computed(() => `/admin/session-overview-data/${sessionId.value}
 const context = { cid: 0, sid: 0, gid: 0 }
 const config = { skipCourseContext: true }
 const data = ref(null)
+const showSubscriptionRequests = ref(false)
 const loading = ref(false)
 const saving = ref(false)
 const error = ref("")
@@ -41,6 +43,30 @@ const properties = computed(() => {
     result.push({ label: "Access dates for tutors", value: session.dates.coach })
   }
   result.push({ label: "Visibility after end date", value: session.visibility })
+  return result
+})
+
+const subscriptionModes = [
+  "No request: learners are subscribed as usual",
+  "Request approved by an administrator",
+  "Request approved by the student boss, then by an administrator",
+]
+
+const subscriptionProperties = computed(() => {
+  const requests = data.value?.subscriptionRequests
+  if (!requests) return []
+  const { seats, takenSeats, teachingHours, cost } = requests
+  const result = [
+    { label: "Subscription request", value: t(subscriptionModes[requests.mode] ?? "Unknown") },
+    { label: "Seats occupation", value: null === seats ? `${takenSeats}` : `${takenSeats} / ${seats}` },
+    { label: "Teaching hours", value: teachingHours ?? "-" },
+    { label: "Cost", value: cost ?? "-" },
+  ]
+  if (requests.requireInduction && !requests.inductionSession) result.push({ label: "Induction session", value: "-" })
+  // The platform's yearly limits of each learner, only those that are set.
+  if (requests.maxSessions) result.push({ label: "Maximum sessions per year", value: requests.maxSessions })
+  if (requests.maxHours) result.push({ label: "Maximum teaching hours per year", value: requests.maxHours })
+  if (requests.maxCost) result.push({ label: "Maximum cost per year", value: requests.maxCost })
   return result
 })
 
@@ -292,6 +318,45 @@ watch(
             v-html="safeHtml(data.description)"
           />
         </div>
+        <BaseAdvancedSettingsButton
+          v-if="data.subscriptionRequests"
+          v-model="showSubscriptionRequests"
+          :label="t('Subscription requests')"
+        >
+          <dl class="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div
+              v-for="item in subscriptionProperties"
+              :key="item.label"
+              class="rounded-lg border border-gray-20 bg-white p-3"
+            >
+              <dt class="text-sm text-gray-90">{{ t(item.label) }}</dt>
+              <dd>{{ item.value }}</dd>
+            </div>
+            <div
+              v-if="data.subscriptionRequests.inductionSession"
+              class="rounded-lg border border-gray-20 bg-white p-3"
+            >
+              <dt class="text-sm text-gray-90">{{ t("Induction session") }}</dt>
+              <dd>
+                <router-link
+                  :to="{
+                    name: 'AdminSessionOverview',
+                    query: { id_session: data.subscriptionRequests.inductionSession.id },
+                  }"
+                  class="table-link"
+                  >{{ data.subscriptionRequests.inductionSession.label }}</router-link
+                >
+              </dd>
+            </div>
+            <div
+              v-if="data.subscriptionRequests.terms"
+              class="rounded-lg border border-gray-20 bg-white p-3 md:col-span-2"
+            >
+              <dt class="text-sm text-gray-90">{{ t("Terms the learner has to accept") }}</dt>
+              <dd class="whitespace-pre-line break-words">{{ data.subscriptionRequests.terms }}</dd>
+            </div>
+          </dl>
+        </BaseAdvancedSettingsButton>
         <BaseButton
           v-if="data.scheduledAnnouncements && !data.readOnly"
           :label="t('Scheduled announcements')"

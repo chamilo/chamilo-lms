@@ -19,10 +19,14 @@ use Chamilo\PluginBundle\ExerciseMonitoring\Controller\SnapshotController;
 use Chamilo\PluginBundle\ExerciseMonitoring\Entity\Log;
 use Chamilo\PluginBundle\ExerciseMonitoring\Repository\LogRepository;
 use Chamilo\Tests\ChamiloTestTrait;
+use Doctrine\ORM\EntityManager;
 use ExerciseFocusedPlugin;
 use ExerciseMonitoringPlugin;
+use ExerciseSubmitController;
 use League\Flysystem\FilesystemOperator;
+use StartController;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
@@ -87,7 +91,45 @@ final class ExerciseMonitoringAttemptAccessTest extends KernelTestCase
         $response = $this->serveSnapshot($ctx['teacher'], $path);
 
         $this->assertSame(200, $response->getStatusCode());
-        $this->assertSame('id-document', $response->getContent());
+        $this->assertSame(self::jpeg('id-document'), $response->getContent());
+        $this->assertSame('image/jpeg', $response->headers->get('Content-Type'));
+        $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+    }
+
+    /**
+     * A stored file that is not an image is not served: a browser would run an HTML one in the teacher's session.
+     */
+    public function testASnapshotThatIsNotAnImageIsNotServed(): void
+    {
+        $ctx = $this->bootstrapScenario();
+        $path = $this->snapshot('page.jpg', 'id-document', $ctx['attempt']);
+        $this->pluginsFilesystem->write($path, '<html><body>not a picture</body></html>');
+
+        $this->expectException(NotFoundHttpException::class);
+
+        $this->serveSnapshot($ctx['teacher'], $path);
+    }
+
+    public function testOnlyImagesAreStoredAsSnapshots(): void
+    {
+        require_once api_get_path(SYS_PLUGIN_PATH).'ExerciseMonitoring/src/Controller/StartController.php';
+
+        require_once api_get_path(SYS_PLUGIN_PATH).'ExerciseMonitoring/src/Controller/ExerciseSubmitController.php';
+
+        $this->assertSame(415, $this->upload(StartController::class, 'iddoc', '<html></html>', true, 0));
+        $this->assertSame(415, $this->upload(StartController::class, 'learner', '<svg xmlns="http://www.w3.org/2000/svg"/>', true, 0));
+        $this->assertSame(415, $this->upload(ExerciseSubmitController::class, 'snapshot', '<html></html>', true, 0));
+        $this->assertSame(200, $this->upload(StartController::class, 'iddoc', self::jpeg('id'), true, 1));
+    }
+
+    public function testNothingIsStoredWhileThePluginIsDisabled(): void
+    {
+        require_once api_get_path(SYS_PLUGIN_PATH).'ExerciseMonitoring/src/Controller/StartController.php';
+
+        require_once api_get_path(SYS_PLUGIN_PATH).'ExerciseMonitoring/src/Controller/ExerciseSubmitController.php';
+
+        $this->assertSame(403, $this->upload(StartController::class, 'iddoc', self::jpeg('id'), false, 0));
+        $this->assertSame(403, $this->upload(ExerciseSubmitController::class, 'snapshot', self::jpeg('id'), false, 0));
     }
 
     /**
@@ -158,7 +200,7 @@ final class ExerciseMonitoringAttemptAccessTest extends KernelTestCase
 
         $response = $this->serveSnapshot($ctx['teacher'], $variant);
 
-        $this->assertSame('id-document', $response->getContent());
+        $this->assertSame(self::jpeg('id-document'), $response->getContent());
     }
 
     /**
@@ -209,6 +251,46 @@ final class ExerciseMonitoringAttemptAccessTest extends KernelTestCase
         $controller();
     }
 
+    /**
+     * Runs an upload controller on one file and returns the HTTP status.
+     *
+     * @param class-string $controllerClass
+     */
+    private function upload(string $controllerClass, string $field, string $content, bool $enabled, int $writes): int
+    {
+        $source = tempnam(sys_get_temp_dir(), 'snapshot');
+        file_put_contents($source, $content);
+
+        $plugin = $this->createStub(ExerciseMonitoringPlugin::class);
+        $plugin->method('isEnabled')->willReturn($enabled);
+        $plugin->method('get_name')->willReturn('ExerciseMonitoring');
+
+        $em = $this->createStub(EntityManager::class);
+        $em->method('find')->willReturn(new CQuiz());
+
+        $filesystem = $this->createMock(FilesystemOperator::class);
+        $filesystem->expects($this->exactly($writes))->method('write');
+
+        $request = Request::create(
+            '/',
+            'POST',
+            ['exercise_id' => 1],
+            [],
+            [$field => new UploadedFile($source, 'snapshot.jpg', 'image/jpeg', null, true)],
+        );
+
+        try {
+            return (new $controllerClass($plugin, $request, $em, $filesystem))()->getStatusCode();
+        } finally {
+            unlink($source);
+        }
+    }
+
+    private static function jpeg(string $marker): string
+    {
+        return "\xFF\xD8\xFF\xE0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00".$marker;
+    }
+
     private function serveSnapshot(User $user, string $path): Response
     {
         $this->login($user);
@@ -253,7 +335,7 @@ final class ExerciseMonitoringAttemptAccessTest extends KernelTestCase
     private function snapshot(string $name, string $content, ?TrackEExercise $attempt): string
     {
         $path = $this->dir.'/'.$name;
-        $this->pluginsFilesystem->write($path, $content);
+        $this->pluginsFilesystem->write($path, self::jpeg($content));
 
         $log = (new Log())
             ->setExe($attempt)

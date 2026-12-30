@@ -1643,7 +1643,7 @@ class learnpath
         if ($allow) {
             if (api_is_allowed_to_edit() ||
                 api_is_platform_admin(true) ||
-                api_is_drh() ||
+                api_is_hrm_of_course($courseId, $sessionId) ||
                 api_is_coach($sessionId, $courseId, false)
             ) {
                 return false;
@@ -3364,7 +3364,7 @@ class learnpath
         if ($allow) {
             if (api_is_allowed_to_edit() ||
                 api_is_platform_admin(true) ||
-                api_is_drh() ||
+                api_is_hrm_of_course() ||
                 api_is_coach(api_get_session_id(), api_get_course_int_id())
             ) {
                 return true;
@@ -3698,6 +3698,52 @@ class learnpath
         $item = Container::getLpItemRepository()->find($itemId);
 
         return null !== $item && $lpId === (int) $item->getLp()->getIid();
+    }
+
+    /**
+     * True when the item view's own (user, course, learning path) is exactly the one given AND $actorId is
+     * actually authorized to view it in the item view's OWN session -- required before trusting any attempt
+     * data resolved from an item-view id taken straight from the request (e.g. extend_attempt_id in
+     * my_space/lp_tracking.php), so an actor already authorized for that user/course/lp cannot pull another
+     * student's (or another course's/learning path's) attempt data by supplying an unrelated item-view id.
+     *
+     * The caller's own request/ambient session id is deliberately NOT accepted as a parameter here: a page-level
+     * gate may legitimately pass for $session_id = 0 (course-wide roles, or "coaches SOME session" -- see
+     * mayViewStatsOfUser()), but that does not mean every session's attempt data is authorized. Only the item
+     * view's REAL session (read from the entity itself, never attacker-controlled) is used: a platform admin,
+     * the learner themself, the course teacher, and a boss/HRM relation are course-wide and bypass unconditionally;
+     * anything else (a session coach, a session admin) is scoped strictly to the session they actually
+     * coach/manage -- never to a different session of the same user/course/lp, and never to a non-session
+     * (base-course) item view just because they coach or manage some unrelated session.
+     */
+    public static function itemViewBelongsTo(CLpItemView $itemView, int $actorId, int $userId, int $courseId, int $lpId): bool
+    {
+        $view = $itemView->getView();
+
+        if ($userId !== (int) $view->getUser()->getId()
+            || $courseId !== (int) $view->getCourse()->getId()
+            || $lpId !== (int) $view->getLp()->getIid()
+        ) {
+            return false;
+        }
+
+        if (api_is_platform_admin()
+            || $actorId === $userId
+            || CourseManager::isCourseTeacher($actorId, $courseId)
+            || UserManager::userIsBossOfStudent($actorId, $userId)
+            || UserManager::is_user_followed_by_hrm($userId, $actorId)
+        ) {
+            return true;
+        }
+
+        $viewSessionId = (int) ($view->getSession()?->getId() ?? 0);
+        if ($viewSessionId <= 0) {
+            return false;
+        }
+
+        return (self::isCoachOfLearnerInCourse($actorId, $userId, $courseId, $viewSessionId)
+                || SessionManager::canManageSessionId($viewSessionId))
+            && self::userIsLearnerOfCourse($userId, $courseId, $viewSessionId);
     }
 
     /**

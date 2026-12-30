@@ -2904,10 +2904,7 @@ When("I search the inbox for {string}", async ({ page }, text: string) => {
 // (SurveyInvitationsView.vue) are BaseCheckbox inputs named survey_user_<id>, labelled with the
 // user's name: the name is the only thing a scenario knows.
 When("I select the survey recipient {string}", async ({ page }, name: string) => {
-  const recipient = page
-    .locator("input[type='checkbox'][name^='survey_user_']")
-    .and(page.getByLabel(name))
-    .first()
+  const recipient = page.locator("input[type='checkbox'][name^='survey_user_']").and(page.getByLabel(name)).first()
   await expect(recipient).toBeAttached({ timeout: 60000 })
   await recipient.check()
 })
@@ -4445,6 +4442,16 @@ Then("the field {string} should contain {string}", async ({ page }, field: strin
   await expect(await resolveField(page, field)).toHaveValue(new RegExp(escaped))
 })
 
+// Not ported — new, for actionUserLogin.feature: PrimeVue sets aria-invalid with the error style.
+Then(/^the field "([^"]*)" should( not)? be marked as invalid$/, async ({ page }, field: string, negated?: string) => {
+  const input = await resolveField(page, field)
+  if (negated) {
+    await expect(input).not.toHaveAttribute("aria-invalid", "true")
+  } else {
+    await expect(input).toHaveAttribute("aria-invalid", "true")
+  }
+})
+
 // Not ported — new, for toolExerciseAccessConditions.feature: a field frozen while another
 // one is edited. Covers both disabled and read-only fields.
 Then(/^the field "([^"]*)" should( not)? be editable$/, async ({ page }, field: string, negated?: string) => {
@@ -4560,8 +4567,11 @@ When(
     )
     await expect(trigger.locator("[data-pc-section='loadingicon']")).toHaveCount(0, { timeout: 30_000 })
     await trigger.scrollIntoViewIfNeeded()
-    await trigger.click()
+    // The overlay of a previous select stays in the DOM while it fades out, and two overlays
+    // break the strict locator below.
     const overlay = page.locator(".p-select-overlay")
+    await expect(overlay).toHaveCount(0)
+    await trigger.click()
     await overlay.waitFor({ state: "visible" })
     await overlay.getByRole("option").filter({ hasText: optionText }).first().click()
   },
@@ -6451,7 +6461,9 @@ Then("invalid course export requests should be rejected", async ({ page }) => {
   }
   const crossSite = await page.request.post("/admin/course-export-data", {
     form: { format: "csv", scope: "all", courseIds: "[]" },
-    headers: { "Sec-Fetch-Site": "cross-site", Origin: "https://other.example.org" },
+    // The request is rejected before authentication: only a JSON caller gets the 403 itself,
+    // a page request is redirected to the login form.
+    headers: { Accept: "application/json", "Sec-Fetch-Site": "cross-site", Origin: "https://other.example.org" },
     maxRedirects: 0,
   })
   expect(crossSite.status()).toBe(403)
@@ -6472,4 +6484,32 @@ Then("the course export endpoints should deny access", async ({ page }) => {
     expect([302, 303, 401, 403]).toContain(response.status())
     expect(response.headers()["content-disposition"]).toBeUndefined()
   }
+})
+
+// For the signed links of notification messages, which must work without a session: the href is read
+// from the open message, then the cookies are dropped before following it. The path is kept and the
+// host is not, since the message is written with the portal's configured URL.
+When(/^(?:|I )log out and open the link "([^"]*)" shown on the page$/, async ({ page }, fragment: string) => {
+  const href = await page.locator(`a[href*="${fragment}"]`).first().getAttribute("href")
+  const url = new URL(href as string, page.url())
+  await page.context().clearCookies()
+  await page.goto(`${url.pathname}${url.search}`)
+})
+
+When("I open the social group I just created", async ({ page }) => {
+  await gotoReliably(page, `/resources/usergroups/show/${lastCreatedGroupId}`)
+})
+
+When("I open the waiting list of the social group I just created", async ({ page }) => {
+  await gotoReliably(page, `/resources/usergroups/show/${lastCreatedGroupId}/waiting-list`)
+})
+
+// Social groups have no delete button of their own: call the administration's route, from the page so that the
+// session and its origin apply.
+Then("I delete the social group I just created", async ({ page }) => {
+  const status = await page.evaluate(
+    async (id) => (await fetch(`/admin/usergroups-data/${id}`, { method: "DELETE" })).status,
+    lastCreatedGroupId,
+  )
+  expect(status).toBe(200)
 })

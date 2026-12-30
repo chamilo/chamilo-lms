@@ -59,9 +59,16 @@ class CourseRelUserVoter extends Voter
             return true;
         }
 
-        // Any other user may only subscribe themselves, and only to a course listed in the public catalogue.
+        // Any other user may only subscribe themselves, only to a course listed in the public catalogue,
+        // only when the teacher has not disabled self-subscription, and only when no registration code is
+        // required (this endpoint has no field to submit one).
+        $course = $subject->getCourse();
+
         return $subject->getUser() === $user
-            && $this->courseCatalogueHelper->isCourseInPublicCatalogue($subject->getCourse());
+            && $course->getSubscribe()
+            && $course->getAllowSelfSignup()
+            && !$course->getRegistrationCode()
+            && $this->courseCatalogueHelper->isCourseInPublicCatalogue($course);
     }
 
     private function canView(TokenInterface $token, CourseRelUser $subject, User $user): bool

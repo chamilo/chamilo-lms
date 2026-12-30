@@ -3816,7 +3816,7 @@ When(
 )
 
 // Not ported — new, for specialCase2TutorWorkflow.feature. Several legacy
-// pages a tutor navigates to (myStudents.php, the "send legal agreement"
+// pages a tutor navigates to (the learner report, the "send legal agreement"
 // action, the diagnostic-finalization message link) are only reachable with
 // the LEARNER's real numeric id in the URL/query string — never "67" or any
 // other literal, which is only ever true by coincidence of one specific
@@ -3914,17 +3914,16 @@ Given("I am on {string} with the resolved user id", async ({ page }, pathTemplat
   await gotoReliably(page, pathTemplate.replace("USER_ID", lastResolvedUserId))
 })
 
-// Not ported — new, for specialCase2TutorWorkflow.feature's "generate
-// certificate" action (myStudents.php?action=generate_certificate). Unlike
-// every other legacy action addressed via the step above, this one never
-// returns a page — it's a real file download, confirmed live: page.goto()
+// Not ported — new, for the PDF exports of the learner report. Unlike
+// every other address opened via the step above, these ones never
+// return a page — it's a real file download, confirmed live: page.goto()
 // on this URL throws "Download is starting" (Playwright cancels the
 // navigation itself in favor of the download), which "I am on ... with the
 // resolved user id" has no way to tolerate. Racing page.goto() against
 // waitForEvent("download") and treating that specific error as the expected
 // outcome — rather than a real failure — lets the scenario assert the
 // action succeeded (a download actually started) without saving the file
-// anywhere; the certificate's own content isn't what this scenario checks.
+// anywhere; the file's own content isn't what this scenario checks.
 When("I trigger the download at {string} with the resolved user id", async ({ page }, pathTemplate: string) => {
   if (!lastResolvedUserId) {
     throw new Error('No user id resolved — run "I resolve the user id for ..." right before this.')
@@ -3938,6 +3937,12 @@ When("I trigger the download at {string} with the resolved user id", async ({ pa
       }
     }),
   ])
+  await download.cancel()
+})
+
+// New, for the certificate of the learner report: the Vue button asks the server for the file and then saves it.
+When("I download a file by clicking the {string} element", async ({ page }, selector: string) => {
+  const [download] = await Promise.all([page.waitForEvent("download"), page.locator(selector).click()])
   await download.cancel()
 })
 

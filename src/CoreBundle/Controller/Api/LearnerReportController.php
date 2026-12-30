@@ -25,7 +25,9 @@ use Chamilo\CoreBundle\Service\GlobalReporting\GlobalReportingQueryService;
 use Chamilo\CoreBundle\Service\GlobalReporting\LearnerLearningPathReport;
 use Chamilo\CoreBundle\Service\GlobalReporting\LearnerMessageTracking;
 use Chamilo\CoreBundle\Service\GlobalReporting\LearnerReportPdf;
+use Chamilo\CoreBundle\Service\GlobalReporting\LearnerWorkTime;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItemView;
 use Chamilo\CourseBundle\Repository\CLpRepository;
@@ -58,6 +60,7 @@ final class LearnerReportController extends BaseController
         private readonly GlobalReportingQueryService $queryService,
         private readonly LearnerMessageTracking $messageTracking,
         private readonly LearnerLearningPathReport $learningPathReport,
+        private readonly LearnerWorkTime $workTime,
         private readonly LearnerReportPdf $reportPdf,
         private readonly CLpRepository $lpRepository,
         private readonly SessionRepository $sessionRepository,
@@ -228,6 +231,44 @@ final class LearnerReportController extends BaseController
         $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, 'learning-path-'.$lpId.'-attempt-'.$itemViewId.'.pdf');
 
         return $response->deleteFileAfterSend();
+    }
+
+    /**
+     * Adds the time that an assignment is worth to the time of the learner in the course, or removes it.
+     */
+    #[Route('/assignments/{assignmentId}/work-time', name: 'global_reporting_learner_work_time', requirements: ['assignmentId' => '\d+'], methods: ['POST'])]
+    public function workTime(int $userId, int $assignmentId, Request $request): JsonResponse
+    {
+        $payload = json_decode($request->getContent(), true);
+        $payload = \is_array($payload) ? $payload : [];
+        $action = (string) ($payload['action'] ?? '');
+        if (!\in_array($action, ['add', 'remove'], true)) {
+            throw new BadRequestHttpException('Unknown action.');
+        }
+
+        $courseId = (int) ($payload['courseId'] ?? 0);
+        $sessionId = (int) ($payload['sessionId'] ?? 0);
+        if (!$this->workTime->canEdit($this->contextResolver->resolve(), $userId, $courseId, $sessionId)) {
+            throw new AccessDeniedHttpException('You cannot change the working time of this learner.');
+        }
+
+        // Only an assignment that the learner handed in, in this course and session.
+        $course = $this->courseRepository->find($courseId);
+        $session = $sessionId > 0 ? $this->sessionRepository->find($sessionId) : null;
+        $results = $this->entityManager->getRepository(CAssignment::class)->findBy(['publicationParent' => $assignmentId, 'user' => $userId]);
+        $links = null === $course ? [] : array_filter(
+            $results,
+            static fn (CAssignment $result): bool => null !== $result->getResourceNode()?->getResourceLinkByContext($course, $session),
+        );
+        if ([] === $links) {
+            throw new NotFoundHttpException('Assignment not found.');
+        }
+
+        if (!$this->workTime->change('add' === $action, $assignmentId, $userId, $courseId, $sessionId)) {
+            throw new NotFoundHttpException('There is no working time to change.');
+        }
+
+        return $this->json(['updated' => true]);
     }
 
     /**

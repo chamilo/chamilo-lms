@@ -68,8 +68,6 @@ function get_users($from, $number_of_items, $column, $direction)
         null,
         false
     );
-    $url = $webCodePath.'my_space/myStudents.php';
-
     $workList = getWorkListTeacher(0, 100, null, null, null);
 
     $workTimeList = [];
@@ -96,7 +94,7 @@ function get_users($from, $number_of_items, $column, $direction)
     foreach ($students as $studentData) {
         $studentId = $studentData['user_id'];
         $studentData = api_get_user_info($studentId);
-        $urlDetails = $url."?student=$studentId&details=true&course=$courseCode&id_session=$sessionId";
+        $urlDetails = '/reporting/learners/'.$studentId.'/courses/'.api_get_course_int_id().'?sid='.$sessionId;
         $row = [];
         if ($is_western_name_order) {
             $first = Display::url(htmlspecialchars($studentData['firstname'], ENT_QUOTES, 'UTF-8'), $urlDetails);

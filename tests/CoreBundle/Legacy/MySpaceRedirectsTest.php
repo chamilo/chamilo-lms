@@ -80,6 +80,18 @@ final class MySpaceRedirectsTest extends TestCase
 
         yield ['teachers.php', [], '/reporting/teachers'];
 
+        yield ['myStudents.php', [], '/reporting/learners'];
+
+        yield ['myStudents.php', ['student' => '9', 'course' => ''], '/reporting/learners/9'];
+
+        yield ['myStudents.php', ['student' => '9', 'cid' => '3', 'sid' => '4', 'details' => 'true'], '/reporting/learners/9/courses/3?sid=4'];
+
+        yield ['myStudents.php', ['student' => '9', 'cid' => '3', 'id_session' => '0'], '/reporting/learners/9/courses/3'];
+
+        yield ['myStudents.php', ['student' => '9', 'action' => 'all_attendance'], '/reporting/learners/9/attendances'];
+
+        yield ['myStudents.php', ['student' => '9', 'action' => 'reset_lp', 'lp_id' => '5'], '/reporting/learners/9'];
+
         yield ['student.php', ['id_coach' => '3'], '/reporting/learners'];
 
         yield ['student.php', ['active' => '0', 'sleeping_days' => '7', 'keyword' => ['x']], '/reporting/learners?active=0&sleepingDays=7'];

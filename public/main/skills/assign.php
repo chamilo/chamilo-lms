@@ -431,7 +431,7 @@ if ($form->validate()) {
     if (isset($_POST['save_and_add_more'])) {
         header('Location: '.api_get_path(WEB_CODE_PATH)."skills/assign.php?user={$userId}");
     } else {
-        header('Location: '.api_get_path(WEB_CODE_PATH).'my_space/myStudents.php?student='.$userId);
+        header('Location: /reporting/learners/'.$userId);
     }
     exit;
 }
@@ -456,7 +456,7 @@ if (api_is_drh()) {
         ];
     }
     $interbreadcrumb[] = [
-        'url' => api_get_path(WEB_CODE_PATH).'my_space/myStudents.php?student='.$userId,
+        'url' => '/reporting/learners/'.$userId,
         'name' => UserManager::formatUserFullName($user),
     ];
 } else {

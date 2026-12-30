@@ -8,6 +8,7 @@
         <h2 class="text-body-2 font-semibold text-gray-90">{{ t("Certificate") }}</h2>
         <BaseButton
           class="mt-3"
+          data-testid="learner-certificate-generate"
           :label="t('Generate')"
           icon="certificate-selected"
           size="small"

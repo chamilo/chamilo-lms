@@ -22,6 +22,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
+use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\TrackingStatsHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
@@ -44,6 +45,7 @@ use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Types\Types;
 use ExerciseLib;
 use ExtraField as LegacyExtraField;
+use LearningCalendarPlugin;
 use SessionManager;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -161,6 +163,8 @@ final readonly class GlobalReportingSectionQueryService
         private SessionLearnerReport $sessionLearnerReport,
         private LearnerMessageTracking $learnerMessageTracking,
         private LearnerLearningPathReport $learnerLearningPathReport,
+        private LearnerWorkTime $learnerWorkTime,
+        private PluginHelper $pluginHelper,
     ) {}
 
     /**
@@ -1547,6 +1551,9 @@ final readonly class GlobalReportingSectionQueryService
                 'skills' => $skills,
                 'skillTree' => $this->getLearnerSkillTree($context, $skills),
                 'legal' => $legal,
+                'learningCalendar' => $context->learningCalendarEnabled && null === $courseDetail
+                    ? $this->getLearningCalendarStats($userId, $rows)
+                    : null,
                 'messageContacts' => $this->learnerMessageTracking->canTrack($context, $userId)
                     ? $this->learnerMessageTracking->getContacts($userId, (int) $filters['sessionId'])
                     : null,
@@ -2071,6 +2078,45 @@ final readonly class GlobalReportingSectionQueryService
     private function toLocalDate(string $utcDate, DateTimeZone $timezone): string
     {
         return (new DateTimeImmutable($utcDate, new DateTimeZone('UTC')))->setTimezone($timezone)->format('Y-m-d H:i:s');
+    }
+
+    /**
+     * The days of the learner in the calendar of the LearningCalendar plugin.
+     *
+     * @param array<int, array<string, mixed>> $rows
+     *
+     * @return array{figures: list<array{label: string, value: int}>, points: list<array{string, int}>}|null
+     */
+    private function getLearningCalendarStats(int $userId, array $rows): ?array
+    {
+        $plugin = $this->pluginHelper->loadLegacyPlugin('LearningCalendar');
+        if (!$plugin instanceof LearningCalendarPlugin) {
+            return null;
+        }
+
+        $courseIds = [];
+        foreach ($rows as $row) {
+            if ($row['subscribed']) {
+                $courseIds[(int) $row['sessionId']][] = (int) $row['id'];
+            }
+        }
+        $stats = $plugin->getUserStats($userId, $courseIds);
+        $figures = [['label' => $plugin->get_lang('NumberDaysAccumulatedInCalendar'), 'value' => (int) $stats['user_event_count']]];
+        if ([] !== $courseIds) {
+            $figures[] = ['label' => $plugin->get_lang('NumberDaysAccumulatedInLp'), 'value' => (int) $stats['completed']];
+            $figures[] = ['label' => $plugin->get_lang('NumberDaysInRetard'), 'value' => (int) $stats['completed'] - (int) $stats['user_event_count']];
+        }
+
+        return [
+            'figures' => array_map(
+                static fn (array $figure): array => ['label' => rtrim($figure['label'], ': '), 'value' => $figure['value']],
+                $figures,
+            ),
+            'points' => array_map(
+                static fn (array $point): array => [substr((string) $point[0], 0, 10), (int) $point[1]],
+                $plugin->getControlPointsToPlot($userId),
+            ),
+        ];
     }
 
     /**
@@ -2898,6 +2944,17 @@ final readonly class GlobalReportingSectionQueryService
                     'gid' => 0,
                 ]),
                 'canViewAccessDetails' => $this->canViewAccessDetails($context, $courseId, $sessionId),
+                'notebookUrl' => $this->pluginHelper->isPluginEnabled('NotebookTeacher')
+                    && (
+                        $this->learnerLearningPathReport->canOpenResults($context, $userId, $courseId, $sessionId)
+                        || api_is_hrm_of_course($courseId, $sessionId)
+                    )
+                    ? '/plugin/NotebookTeacher/src/index.php?'.http_build_query([
+                        'student_id' => $userId,
+                        'cid' => $courseId,
+                        'sid' => $sessionId,
+                    ])
+                    : null,
             ],
             'showEmail' => $context->showEmailAddresses,
         ];
@@ -3106,6 +3163,16 @@ final readonly class GlobalReportingSectionQueryService
         $skills = $this->skillDetailRows($userId, $courseId, $sessionId);
         $tests = $this->exerciseDetailRows($userId, $courseId, $sessionId);
         $assignments = $this->assignmentDetailRows($userId, $courseId, $sessionId);
+        $canEditWorkTime = $this->learnerWorkTime->canEdit($context, $userId, $courseId, $sessionId);
+        $editable = [];
+        foreach ($assignments as &$assignment) {
+            $workTime = $this->learnerWorkTime->getWorkTime($assignment['assignmentId']);
+            $assignment['workTime'] = $workTime;
+            // As in the legacy page, once per assignment.
+            $assignment['canEditWorkTime'] = $canEditWorkTime && '' !== $workTime && !isset($editable[$assignment['assignmentId']]);
+            $editable[$assignment['assignmentId']] = true;
+        }
+        unset($assignment);
 
         return [
             [
@@ -3123,20 +3190,7 @@ final readonly class GlobalReportingSectionQueryService
             [
                 'key' => 'course-learning-paths',
                 'title' => 'Learning paths',
-                'columns' => [
-                    ['key' => 'title', 'label' => 'Learning paths', 'type' => 'text'],
-                    ['key' => 'timeSeconds', 'label' => 'Time spent', 'type' => 'duration'],
-                    ['key' => 'bestScore', 'label' => 'Best score', 'type' => 'nullable-percent'],
-                    [
-                        'key' => 'latestAttemptAverageScore',
-                        'label' => 'Latest attempt average score',
-                        'type' => 'nullable-percent',
-                    ],
-                    ['key' => 'progress', 'label' => 'Progress', 'type' => 'percent'],
-                    ['key' => 'lastAccess', 'label' => 'Latest login', 'type' => 'datetime'],
-                    ['key' => 'details', 'label' => 'Details', 'type' => 'action'],
-                    ['key' => 'reset', 'label' => 'Reset Learning path', 'type' => 'action'],
-                ],
+                'columns' => $this->getLearningPathColumns($context),
                 'items' => $learningPaths,
                 'emptyText' => 'No learning path',
             ],
@@ -3167,13 +3221,56 @@ final readonly class GlobalReportingSectionQueryService
                     ['key' => 'qualification', 'label' => 'Score', 'type' => 'text'],
                     ['key' => 'sentDate', 'label' => 'Handed out', 'type' => 'datetime'],
                     ['key' => 'deadline', 'label' => 'Deadline', 'type' => 'datetime'],
-                    ['key' => 'workTime', 'label' => 'Assignment work time', 'type' => 'duration'],
+                    ['key' => 'workTime', 'label' => 'Assignment work time', 'type' => 'text'],
                     ['key' => 'details', 'label' => 'Details', 'type' => 'action'],
                 ],
                 'items' => $assignments,
                 'emptyText' => 'No assignments',
             ],
         ];
+    }
+
+    /**
+     * The columns of the learning paths of a learner, without the ones that the "my_students_lp" list of
+     * session.tracking_columns turns off.
+     *
+     * @return list<array{key: string, label: string, type: string}>
+     */
+    private function getLearningPathColumns(GlobalReportingContext $context): array
+    {
+        $columns = [
+            ['key' => 'title', 'label' => 'Learning paths', 'type' => 'text'],
+            ['key' => 'timeSeconds', 'label' => 'Time spent', 'type' => 'duration'],
+            ['key' => 'bestScore', 'label' => 'Best score', 'type' => 'nullable-percent'],
+            [
+                'key' => 'latestAttemptAverageScore',
+                'label' => 'Latest attempt average score',
+                'type' => 'nullable-percent',
+            ],
+            ['key' => 'progress', 'label' => 'Progress', 'type' => 'percent'],
+            ['key' => 'lastAccess', 'label' => 'Latest login', 'type' => 'datetime'],
+            ['key' => 'details', 'label' => 'Details', 'type' => 'action'],
+            ['key' => 'reset', 'label' => 'Reset Learning path', 'type' => 'action'],
+        ];
+        $settings = json_decode((string) $this->getSettingValue($context, 'tracking_columns'), true);
+        $enabled = \is_array($settings) ? ($settings['my_students_lp'] ?? null) : null;
+        if (!\is_array($enabled)) {
+            return $columns;
+        }
+
+        $names = [
+            'title' => 'lp',
+            'timeSeconds' => 'time',
+            'bestScore' => 'best_score',
+            'latestAttemptAverageScore' => 'latest_attempt_avg_score',
+            'progress' => 'progress',
+            'lastAccess' => 'last_connection',
+        ];
+
+        return array_values(array_filter(
+            $columns,
+            static fn (array $column): bool => !isset($names[$column['key']]) || !empty($enabled[$names[$column['key']]]),
+        ));
     }
 
     /**
@@ -3212,7 +3309,7 @@ final readonly class GlobalReportingSectionQueryService
                     result.qualification,
                     result.sent_date AS sentDate,
                     '.$deadlineSelect.',
-                    COALESCE(result.duration, 0) AS workTime
+                    parent.iid AS assignmentId
                FROM c_assignment result
                INNER JOIN c_assignment parent ON parent.iid = result.parent_id
                INNER JOIN resource_link ON resource_link.resource_node_id = result.resource_node_id'.$assignmentJoin.'
@@ -3226,7 +3323,7 @@ final readonly class GlobalReportingSectionQueryService
         foreach ($rows as &$row) {
             $row['id'] = (int) $row['id'];
             $row['documentId'] = (int) $row['documentId'];
-            $row['workTime'] = (int) $row['workTime'];
+            $row['assignmentId'] = (int) $row['assignmentId'];
             $row['detailsUrl'] = '/main/work/view.php?'.http_build_query([
                 'cid' => $courseId,
                 'sid' => $sessionId,

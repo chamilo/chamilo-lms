@@ -183,6 +183,7 @@ export const chamiloIconToClass = {
   "clear-all": "mdi mdi-broom",
   "qrcode": "mdi mdi-qrcode",
   "minus": "mdi mdi-minus",
+  "note": "mdi mdi-note",
   "shield-check": "mdi mdi-shield-check",
   "arrow-up": "mdi mdi-arrow-up",
   "arrow-down": "mdi mdi-arrow-down",

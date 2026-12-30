@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Command;
 use Chamilo\CoreBundle\Entity\AgendaReminder;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AgendaHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -38,7 +39,8 @@ class SendEventRemindersCommand extends Command
         private readonly SettingsManager $settingsManager,
         private readonly CourseRepository $courseRepository,
         private readonly TranslatorInterface $translator,
-        private readonly MessageHelper $messageHelper
+        private readonly MessageHelper $messageHelper,
+        private readonly AgendaHelper $agendaHelper,
     ) {
         parent::__construct();
     }
@@ -137,7 +139,9 @@ class SendEventRemindersCommand extends Command
                         if ($course = $resourceLink->getCourse()) {
                             $users = $this->courseRepository->getSubscribedUsers($course)->getQuery()->getResult();
                             foreach ($users as $user) {
-                                $this->sendReminderMessage($user, $event, $senderId, $debug, $io, $sentRemindersCount);
+                                if ($this->agendaHelper->followsCourseEvents($user, $course)) {
+                                    $this->sendReminderMessage($user, $event, $senderId, $debug, $io, $sentRemindersCount);
+                                }
                             }
                         }
 
@@ -171,7 +175,9 @@ class SendEventRemindersCommand extends Command
                             }
 
                             foreach ($usersToNotify as $user) {
-                                $this->sendReminderMessage($user, $event, $senderId, $debug, $io, $sentRemindersCount);
+                                if ($this->agendaHelper->followsCourseEvents($user, $course, $session)) {
+                                    $this->sendReminderMessage($user, $event, $senderId, $debug, $io, $sentRemindersCount);
+                                }
                             }
                         }
 

@@ -135,10 +135,13 @@ jobs:
                 run: yarn playwright install --with-deps chromium
 
             -   name: Start the web server
+                # max_input_time=-1: PHP's built-in server keeps the timer of max_input_time (60 s of CPU time in the
+                # packaged php.ini) running while the page runs, even with max_execution_time=0. It stopped the
+                # installation with "Maximum execution time of 0 seconds exceeded".
                 run: |
                     chmod -R 777 var config public
                     CHAMILO_INSTALLER_DEFAULT_ADMIN_PASSWORD=admin PHP_CLI_SERVER_WORKERS=4 \
-                        nohup php -d memory_limit=-1 -d max_execution_time=0 -S 127.0.0.1:8000 -t public .github/ci-router.php > web-server.log 2>&1 &
+                        nohup php -d memory_limit=-1 -d max_execution_time=0 -d max_input_time=-1 -S 127.0.0.1:8000 -t public .github/ci-router.php > web-server.log 2>&1 &
                     for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8000/main/install/index.php && break; sleep 2; done
                     curl -s -o /dev/null -w "installer page: %{http_code}\n" http://127.0.0.1:8000/main/install/index.php
 
@@ -162,8 +165,7 @@ jobs:
                 with:
                     name: sqlserver-reports
                     path: |
-                        test-results/
-                        playwright-report/
+                        var/test-results/playwright/
                         web-server.log
                         var/log/
                     if-no-files-found: ignore
@@ -236,10 +238,13 @@ jobs:
                 run: yarn playwright install --with-deps chromium
 
             -   name: Start the web server
+                # max_input_time=-1: PHP's built-in server keeps the timer of max_input_time (60 s of CPU time in the
+                # packaged php.ini) running while the page runs, even with max_execution_time=0. It stopped the
+                # installation with "Maximum execution time of 0 seconds exceeded".
                 run: |
                     chmod -R 777 var config public
                     CHAMILO_INSTALLER_DEFAULT_ADMIN_PASSWORD=admin PHP_CLI_SERVER_WORKERS=4 \
-                        nohup php -d memory_limit=-1 -d max_execution_time=0 -S 127.0.0.1:8000 -t public .github/ci-router.php > web-server.log 2>&1 &
+                        nohup php -d memory_limit=-1 -d max_execution_time=0 -d max_input_time=-1 -S 127.0.0.1:8000 -t public .github/ci-router.php > web-server.log 2>&1 &
                     for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8000/main/install/index.php && break; sleep 2; done
                     curl -s -o /dev/null -w "installer page: %{http_code}\n" http://127.0.0.1:8000/main/install/index.php
 
@@ -264,8 +269,7 @@ jobs:
                 with:
                     name: oracle-reports
                     path: |
-                        test-results/
-                        playwright-report/
+                        var/test-results/playwright/
                         web-server.log
                         var/log/
                     if-no-files-found: ignore

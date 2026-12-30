@@ -20,6 +20,10 @@ if ($token !== '') {
     $user = Container::getUserRepository()->findOneBy(['confirmationToken' => $token]);
 }
 
+if ($user && !$user->isEmailConfirmationPending()) {
+    $user = null;
+}
+
 if ($user) {
     $user->setActive(1);
     $user->setConfirmationToken(null);

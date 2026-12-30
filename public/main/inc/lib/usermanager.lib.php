@@ -566,6 +566,15 @@ class UserManager
 
         Container::getEntityManager()->createQueryBuilder()
             ->update(User::class, 'u')
+            ->set('u.confirmationToken', 'NULL')
+            ->where('u.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->andWhere("u.confirmationToken LIKE 'emailconfirm%'")
+            ->getQuery()
+            ->execute()
+        ;
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(User::class, 'u')
             ->set('u.active', 0)
             ->where('u.id IN (:ids)')
             ->setParameter('ids', $ids)
@@ -602,6 +611,15 @@ class UserManager
         $ids = is_array($ids) ? $ids : func_get_args();
         $ids = array_map('intval', $ids);
 
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(User::class, 'u')
+            ->set('u.confirmationToken', 'NULL')
+            ->where('u.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->andWhere("u.confirmationToken LIKE 'emailconfirm%'")
+            ->getQuery()
+            ->execute()
+        ;
         Container::getEntityManager()->createQueryBuilder()
             ->update(User::class, 'u')
             ->set('u.active', 1)
@@ -5477,6 +5495,15 @@ class UserManager
      */
     public static function setActiveColumn(int $userId, int $status): void
     {
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(User::class, 'u')
+            ->set('u.confirmationToken', 'NULL')
+            ->where('u.id = :userId')
+            ->setParameter('userId', $userId)
+            ->andWhere("u.confirmationToken LIKE 'emailconfirm%'")
+            ->getQuery()
+            ->execute()
+        ;
         Container::getEntityManager()->createQueryBuilder()
             ->update(User::class, 'u')
             ->set('u.active', ':active')

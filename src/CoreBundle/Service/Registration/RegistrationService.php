@@ -406,8 +406,8 @@ class RegistrationService
             return ['status' => 'approval', 'message' => $this->translator->trans('Your account has to be approved')];
         }
         if ('confirmation' === $mode) {
-            $this->userAccountNotifier->askConfirmation($user);
             $this->userWriter->setActive($userId, User::INACTIVE);
+            $this->userAccountNotifier->askConfirmation($user);
             $this->redirects->clearContext();
 
             return [

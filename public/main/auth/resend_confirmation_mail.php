@@ -14,8 +14,10 @@ $form->addButtonSend(get_lang('Send message'));
 if ($form->validate()) {
     $values = $form->exportValues();
     $user = Container::getUserRepository()->findByUsername($values['user']);
-    if ($user) {
+    if ($user && $user->isEmailConfirmationPending()) {
         UserManager::sendUserConfirmationMail($user);
+    } elseif ($user) {
+        Display::addFlash(Display::return_message(get_lang('Check your e-mail and follow the instructions.')));
     } else {
         Display::addFlash(Display::return_message(get_lang('This user doesn\'t exist')));
     }

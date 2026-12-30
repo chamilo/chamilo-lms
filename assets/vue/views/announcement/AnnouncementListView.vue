@@ -6,8 +6,7 @@
         :label="t('Add an announcement')"
         :route="addRoute"
         icon="announcement"
-        only-icon
-        type="success-text"
+        type="success"
       />
 
       <BaseButton
@@ -23,7 +22,6 @@
         :disabled="hasRowActionInProgress"
         :is-loading="isManaging"
         :label="t('Delete')"
-        :tooltip="t('Delete')"
         icon="delete"
         only-icon
         type="danger-text"
@@ -35,7 +33,6 @@
         :disabled="hasRowActionInProgress"
         :is-loading="isManaging"
         :label="t('Delete all')"
-        :tooltip="t('Delete all')"
         icon="delete-forever"
         only-icon
         type="danger-text"
@@ -45,18 +42,18 @@
 
     <form
       v-if="isSearchVisible"
-      class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
       @submit.prevent="applyFilters"
     >
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div class="min-w-0">
-          <BaseInputText
-            id="announcement-title-filter"
-            v-model="pendingTitleFilter"
-            class="w-full"
-            :label="t('Title')"
-            name="announcement_title_filter"
-          />
+          <div class="w-full">
+            <BaseInputText
+              id="announcement-title-filter"
+              v-model="pendingTitleFilter"
+              :label="t('Title')"
+              name="announcement_title_filter"
+            />
+          </div>
         </div>
 
         <div class="min-w-0">
@@ -86,7 +83,7 @@
           v-if="hasActiveFilters"
           icon="close"
           :label="t('Clear')"
-          type="secondary"
+          type="tertiary-alternative"
           @click="clearFilters"
         />
 
@@ -101,63 +98,33 @@
     </form>
 
     <div
-      v-if="successMessage"
-      class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-      role="status"
-    >
-      {{ successMessage }}
-    </div>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
       v-else-if="isLoading"
-      class="rounded-lg border border-gray-20 bg-white p-6 text-center text-sm text-gray-600"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
     <template v-else-if="announcements.length === 0">
-      <div
+      <EmptyState
         v-if="canManage"
-        class="flex flex-col items-center gap-4 rounded-lg border border-gray-20 bg-white p-8 text-center"
+        :summary="t('There are no announcements.')"
+        icon="announcement"
       >
-        <BaseIcon
-          icon="announcement"
-          size="big"
-        />
-
-        <div>
-          <h2 class="text-lg font-semibold text-gray-90">
-            {{ t("Announcements") }}
-          </h2>
-          <p class="mt-1 text-sm text-gray-600">
-            {{ t("There are no announcements.") }}
-          </p>
-        </div>
-
         <BaseButton
           icon="announcement"
           :label="t('Add an announcement')"
           :route="addRoute"
           type="success"
         />
-      </div>
+      </EmptyState>
 
-      <div
+      <BaseMessage
         v-else
-        class="rounded-lg border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
-        role="status"
+        type="warning"
       >
         {{ t("There are no announcements.") }}
-      </div>
+      </BaseMessage>
     </template>
 
     <BaseTable
@@ -190,14 +157,12 @@
               v-if="data.emailSent"
               icon="email-unread"
               size="small"
-              :tooltip="t('Announcement sent by e-mail')"
             />
 
             <BaseIcon
               v-if="data.hasAttachments"
               icon="attachment"
               size="small"
-              :tooltip="t('Attachments')"
             />
           </div>
         </template>
@@ -233,7 +198,6 @@
               only-icon
               :route="getEditRoute(data)"
               size="small"
-              :tooltip="t('Edit')"
               type="secondary-text"
             />
 
@@ -245,7 +209,6 @@
               :label="Number(data.visibility) === 2 ? t('Visible') : t('Invisible')"
               only-icon
               size="small"
-              :tooltip="Number(data.visibility) === 2 ? t('Visible') : t('Invisible')"
               type="secondary-text"
               @click="changeVisibility(data)"
             />
@@ -258,7 +221,6 @@
               :label="t('Move up')"
               only-icon
               size="small"
-              :tooltip="t('Move up')"
               type="secondary-text"
               @click="moveAnnouncement(data, 'up')"
             />
@@ -271,7 +233,6 @@
               :label="t('Move down')"
               only-icon
               size="small"
-              :tooltip="t('Move down')"
               type="secondary-text"
               @click="moveAnnouncement(data, 'down')"
             />
@@ -284,7 +245,6 @@
               :label="t('Delete')"
               only-icon
               size="small"
-              :tooltip="t('Delete')"
               type="danger-text"
               @click="confirmDeleteOne(data)"
             />
@@ -300,6 +260,7 @@ import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import Column from "primevue/column"
+import EmptyState from "../../components/EmptyState.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
@@ -310,8 +271,11 @@ import { useFormatDate } from "../../composables/formatDate"
 import announcementService from "../../services/announcementService"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const { abbreviatedDatetime } = useFormatDate()
 const route = useRoute()
 const { requireConfirmation } = useConfirmation()
@@ -324,8 +288,6 @@ const canDeleteAll = ref(false)
 const isLoading = ref(false)
 const isManaging = ref(false)
 const actionLoadingIds = ref(new Set())
-const errorMessage = ref("")
-const successMessage = ref("")
 const isSearchVisible = ref(false)
 const pendingTitleFilter = ref("")
 const pendingAuthorFilter = ref("")
@@ -440,16 +402,14 @@ async function runRowAction(id, callback, message = "") {
   const next = new Set(actionLoadingIds.value)
   next.add(Number(id))
   actionLoadingIds.value = next
-  errorMessage.value = ""
-  successMessage.value = ""
 
   try {
     await callback()
-    successMessage.value = message
+    showSuccessNotification(message)
     await loadAnnouncements()
   } catch (error) {
     console.error("Error managing announcement", error)
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     const updated = new Set(actionLoadingIds.value)
     updated.delete(Number(id))
@@ -491,16 +451,14 @@ function confirmDeleteSelected() {
 
 async function deleteSelected() {
   isManaging.value = true
-  errorMessage.value = ""
-  successMessage.value = ""
 
   try {
     await announcementService.deleteSelected(selectedEditableIds.value, getContextParams())
-    successMessage.value = t("Announcement has been deleted")
+    showSuccessNotification(t("Announcement has been deleted"))
     await loadAnnouncements()
   } catch (error) {
     console.error("Error deleting selected announcements", error)
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isManaging.value = false
   }
@@ -515,16 +473,14 @@ function confirmDeleteAll() {
 
 async function deleteAll() {
   isManaging.value = true
-  errorMessage.value = ""
-  successMessage.value = ""
 
   try {
     await announcementService.deleteAll(getContextParams())
-    successMessage.value = t("Announcement has been deleted")
+    showSuccessNotification(t("Announcement has been deleted"))
     await loadAnnouncements()
   } catch (error) {
     console.error("Error deleting all announcements", error)
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isManaging.value = false
   }
@@ -532,7 +488,6 @@ async function deleteAll() {
 
 async function loadAnnouncements() {
   isLoading.value = true
-  errorMessage.value = ""
   announcements.value = []
   authors.value = []
   selectedAnnouncements.value = []
@@ -547,7 +502,7 @@ async function loadAnnouncements() {
     canDeleteAll.value = Boolean(response.canDeleteAll)
   } catch (error) {
     console.error("Error loading announcements", error)
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isLoading.value = false
   }

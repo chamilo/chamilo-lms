@@ -82,7 +82,8 @@ if ($is_allowedToEdit) {
         }
     }
     if (!empty($fromExercise)
-        && !ExerciseLib::exerciseBelongsToCourse($fromExercise, $currentCourseId, $currentSessionId)
+        && (!ExerciseLib::exerciseBelongsToCourse($fromExercise, $currentCourseId, $currentSessionId)
+            || !ExerciseLib::canModifyInCurrentSession('c_quiz', (int) $fromExercise))
     ) {
         api_not_allowed(true);
     }
@@ -178,6 +179,9 @@ if ($is_allowedToEdit) {
     if ($delete) {
         $limitTeacherAccess = ('true' === api_get_setting('exercise.limit_exercise_teacher_access'));
         if ($limitTeacherAccess && !api_is_platform_admin()) {
+            api_not_allowed(true);
+        }
+        if (!ExerciseLib::canModifyInCurrentSession('c_quiz_question', (int) $delete)) {
             api_not_allowed(true);
         }
         // Construction of the Question object
@@ -1131,7 +1135,7 @@ if (isset($fromExercise) && $fromExercise > 0) {
 } else {
     $actions .= '<a href="exercise.php?'.api_get_cidreq().'">'.
         Display::getMdiIcon(ActionIcon::BACK, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, sprintf(get_lang('Back to %s'), get_lang('Test list'))).'</a>';
-    $actions .= '<a href="question_create.php?'.api_get_cidreq().'">'.
+    $actions .= '<a href="'.ExerciseLib::buildVueToolUrl('questions/create').'">'.
         Display::getMdiIcon(ActionIcon::ADD, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('New question')).'</a>';
 }
 echo Display::toolbarAction('toolbar', [$actions]);

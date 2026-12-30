@@ -211,7 +211,7 @@ const toggleOpen = () => {
       </div>
 
       <div class="flex items-center gap-2">
-        <div class="text-tiny text-gray-50">{{ list.length }} {{ t("Learning paths") }}</div>
+        <div class="text-tiny text-gray-90">{{ list.length }} {{ t("Learning paths") }}</div>
 
         <BaseButton
           v-if="canManageCategory"
@@ -359,7 +359,7 @@ const toggleOpen = () => {
         <template #footer>
           <div
             v-if="canReorder && list.length === 0"
-            class="col-span-full flex min-h-[72px] items-center justify-center rounded-xl border border-dashed border-gray-30 bg-gray-10 px-4 py-3 text-sm text-gray-50"
+            class="col-span-full flex min-h-[72px] items-center justify-center rounded-xl border border-dashed border-gray-30 bg-gray-10 px-4 py-3 text-sm text-gray-90"
           >
             {{ t("Drag and drop an element here") }}
           </div>

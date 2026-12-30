@@ -1,67 +1,63 @@
 <template>
   <section class="space-y-4">
     <!-- Toolbar -->
-    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-      <div class="flex items-center gap-2 text-sm">
-        <h3 class="text-sm font-semibold text-gray-90">{{ title }}</h3>
-        <span class="px-2 py-1 rounded-md bg-gray-15 text-gray-50">
-          {{ $t("{0} selected", [selectedTotal]) }}
-        </span>
-      </div>
-
-      <div class="flex flex-wrap gap-2">
-        <div
-          class="relative"
-          v-if="searchable"
-        >
-          <input
-            v-model.trim="query"
-            :placeholder="$t('Search by title or path...')"
-            class="w-64 rounded border border-gray-25 p-2 pe-8 text-sm"
-            type="text"
-          />
-          <button
-            v-if="query"
-            class="absolute end-2 top-1/2 -translate-y-1/2 text-gray-50 hover:text-gray-90"
-            @click="query = ''"
-            :aria-label="$t('Clear')"
-          >
-            <i class="mdi mdi-close"></i>
-          </button>
-        </div>
-
-        <BaseButton
-          :label="$t('Expand')"
-          icon="unfold"
-          type="tertiary-alternative"
-          @click="expandAll(true)"
-        />
-        <BaseButton
-          :label="$t('Collapse')"
-          icon="fold"
-          type="tertiary-alternative"
-          @click="expandAll(false)"
-        />
-        <BaseButton
-          :label="$t('Select all')"
-          icon="select-all"
-          type="tertiary-alternative"
-          @click="checkAll(true)"
-        />
-        <BaseButton
-          :label="$t('Clear')"
-          icon="unselect-all"
-          type="tertiary-alternative"
-          @click="checkAll(false)"
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="title"
+      size="3"
+    >
+      <BaseButton
+        :label="$t('Expand')"
+        icon="unfold"
+        only-icon
+        type="primary-text"
+        @click="expandAll(true)"
+      />
+      <BaseButton
+        :label="$t('Collapse')"
+        icon="fold"
+        only-icon
+        type="primary-text"
+        @click="expandAll(false)"
+      />
+      <BaseButton
+        :label="$t('Select all')"
+        icon="select-all"
+        only-icon
+        type="primary-text"
+        @click="checkAll(true)"
+      />
+      <BaseButton
+        :label="$t('Clear')"
+        icon="unselect-all"
+        only-icon
+        type="primary-text"
+        @click="checkAll(false)"
+      />
+    </SectionHeader>
+    <div class="flex flex-wrap items-start gap-4">
+      <div
+        v-if="searchable"
+        class="w-full max-w-md"
+      >
+        <BaseInputText
+          id="resource-selector-search"
+          v-model.trim="query"
+          :label="$t('Search by title or path...')"
+          name="resource_search"
         />
       </div>
+      <BaseTag
+        :label="$t('{0} selected', [selectedTotal])"
+        type="neutral"
+      />
     </div>
 
     <!-- Tree -->
     <div class="rounded-lg border border-gray-25">
       <div
         v-if="filteredGroups.length === 0"
-        class="p-6 text-center text-sm text-gray-50"
+        class="p-6 text-center text-body-2 text-gray-90"
       >
         {{ emptyText }}
       </div>
@@ -90,6 +86,9 @@
 import { watch, toRefs } from "vue"
 import useResourceSelection from "../../composables/coursemaintenance/useResourceSelection"
 import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseInputText from "../basecomponents/BaseInputText.vue"
+import BaseTag from "../basecomponents/BaseTag.vue"
+import SectionHeader from "../layout/SectionHeader.vue"
 
 const props = defineProps({
   /** Array of groups from backend (will be normalized) */
@@ -360,7 +359,7 @@ export default {
                         ? 'mdi mdi-folder'
                         : 'mdi mdi-file-outline'"></i>
                     <span class="text-sm text-gray-90 break-all">{{ node.label || node.title || '—' }}</span>
-                    <span v-if="node.meta" class="text-xs text-gray-50 break-all">· {{ node.meta }}</span>
+                    <span v-if="node.meta" class="text-xs text-gray-90 break-all">· {{ node.meta }}</span>
                   </div>
 
                   <ul v-if="open && node.children && node.children.length" class="mt-2 ms-7 space-y-2">
@@ -441,7 +440,7 @@ export default {
                 <i :class="open ? 'mdi mdi-chevron-down' : 'mdi mdi-chevron-right rtl:rotate-180'"></i>
               </button>
               <span class="font-medium text-gray-90">{{ group.title || group.type }}</span>
-              <span class="text-xs text-gray-50">· {{ selectedLeafCount }} / {{ totalLeafCount }}</span>
+              <span class="text-xs text-gray-90">· {{ selectedLeafCount }} / {{ totalLeafCount }}</span>
             </div>
             <div class="flex gap-2">
               <BaseButton :label="$t('Select group')" icon="select-all" type="tertiary-alternative" @click="selectAll" />

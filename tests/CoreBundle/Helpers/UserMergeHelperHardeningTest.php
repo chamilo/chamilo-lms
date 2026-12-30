@@ -255,13 +255,52 @@ final class UserMergeHelperHardeningTest extends KernelTestCase
         $this->assertGreaterThan(10, \count($left));
         $this->assertSame([], array_values(array_intersect(array_keys($covered), $left)), 'A column cannot be both merged and left');
 
-        $columns = $this->conn()->fetchFirstColumn(
-            "SELECT CONCAT(table_name, '.', column_name) FROM information_schema.key_column_usage
-             WHERE table_schema = DATABASE() AND referenced_table_name = 'user'
-             ORDER BY 1"
-        );
+        // Read through the schema manager: information_schema differs from one database platform to another.
+        $columns = [];
+        foreach ($this->conn()->createSchemaManager()->listTables() as $table) {
+            foreach ($table->getForeignKeys() as $foreignKey) {
+                if ('user' === strtolower(trim($foreignKey->getForeignTableName(), '[]"`'))) {
+                    foreach ($foreignKey->getLocalColumns() as $column) {
+                        $columns[] = strtolower(trim($table->getName(), '[]"`').'.'.trim($column, '[]"`'));
+                    }
+                }
+            }
+        }
+        sort($columns);
+        $columns = array_values(array_unique(preg_replace('/^[^.]+\.(?=[^.]+\.)/', '', $columns)));
+        $this->assertGreaterThan(10, \count($columns));
         $undecided = array_values(array_filter($columns, static fn (string $c): bool => !isset($covered[$c]) && !\in_array($c, $left, true)));
         $this->assertSame([], $undecided, 'Columns referencing user that the merge neither moves nor declares left');
+    }
+
+    public function testTheRequestsToSubscribeToASessionFollowTheLearnerAndTheOnesWhoDecided(): void
+    {
+        $keep = $this->roleUser('keep', []);
+        $merge = $this->roleUser('merge', []);
+        $learner = $this->roleUser('learner', []);
+        $sessions = [];
+        foreach (['one', 'two'] as $title) {
+            $this->conn()->insert('session', ['title' => 'merge '.$title, 'nbr_courses' => 0, 'nbr_users' => 0, 'nbr_classes' => 0, 'visibility' => 1, 'status' => 0, 'position' => 0]);
+            $sessions[] = (int) $this->conn()->lastInsertId();
+        }
+        $request = function (int $user, int $session, ?int $decidedBy = null): int {
+            $this->conn()->insert('session_subscription_request', [
+                'user_id' => $user, 'session_id' => $session, 'access_url_id' => 1, 'status' => 1, 'requested_at' => '2026-01-01 00:00:00',
+                'boss_decided_by_id' => $decidedBy, 'admin_decided_by_id' => $decidedBy,
+            ]);
+
+            return (int) $this->conn()->lastInsertId();
+        };
+        $own = $request($keep, $sessions[0]);
+        $same = $request($merge, $sessions[0]);
+        $moved = $request($merge, $sessions[1]);
+        $decided = $request($learner, $sessions[0], $merge);
+
+        $this->assertTrue($this->helper->mergeUsers($keep, $merge));
+
+        $userOf = fn (int $id, string $column = 'user_id'): int => (int) $this->conn()->fetchOne("SELECT $column FROM session_subscription_request WHERE id = ?", [$id]);
+        $this->assertSame([$keep, $merge, $keep], [$userOf($own), $userOf($same), $userOf($moved)]);
+        $this->assertSame([$keep, $keep], [$userOf($decided, 'boss_decided_by_id'), $userOf($decided, 'admin_decided_by_id')]);
     }
 
     public function testCredentialsAndPrivateConversationsAreNeverMerged(): void
@@ -282,7 +321,7 @@ final class UserMergeHelperHardeningTest extends KernelTestCase
             'gradebook_certificate_expiry_notification.sent_by_user_id', 'gradebook_linkeval_log.user_id_log', 'c_attendance_sheet_log.lastedit_user_id',
             'skill_rel_user_comment.feedback_giver_id', 'skill_rel_user.last_status_update_user_id', 'conference_activity.participant_id',
             'conference_meeting.user_id', 'xapi_internal_log.user_id', 'automatic_unregistration_log.user_id', 'user_activity_status_archive.user_id',
-            'third_party_data_exchange_user.user_id', 'c_peer_assessment_log.user_id', 'c_peer_autogroup_rel_student_publication.user_id',
+            'third_party_data_exchange_user.user_id', 'c_peer_assessment_log.user_id', 'c_peer_autogroup_rel_assignment.user_id',
             'c_attendance_result_comment.user_id', 'c_attendance_result_comment.author_user_id', 'c_dropbox_category.user_id',
             'c_dropbox_feedback.author_user_id', 'c_dropbox_file.uploader_id', 'c_dropbox_person.user_id', 'c_dropbox_post.dest_user_id',
             'c_forum_mailcue.user_id', 'c_forum_notification.user_id', 'c_wiki.user_id', 'c_wiki_mailcue.user_id', 'c_chat_connected.user_id',

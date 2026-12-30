@@ -6,6 +6,7 @@ import securityService from "../../services/securityService"
 import { useNotification } from "../notification"
 import { resetSessionNotice } from "../sessionNotice"
 import i18n, { setLocale } from "../../i18n"
+import { toLocalPath } from "../../utils/localPath"
 
 function isValidHttpUrl(string) {
   try {
@@ -41,35 +42,25 @@ function applyUserLocale(data) {
   }
 }
 
-// Normalize and sanitize redirect URL so that:
-// - It always returns a root-relative URL ("/path?query#hash") or null if invalid
-// - Strips any origin from absolute URLs (prevents open redirects)
-// - Handles protocol-relative paths ("//evil.com/path" → "/path")
+/**
+ * Return the root-relative path of a redirect address, or null when it is not valid.
+ * An absolute URL loses its origin, so the user always stays on this site.
+ *
+ * @param {string|null|undefined} rawRedirect
+ * @returns {string|null}
+ */
 function normalizeRedirectUrl(rawRedirect) {
   if (!rawRedirect) {
     return null
   }
 
-  try {
-    // Root-relative path: parse with a dummy base to normalize "//" prefix attacks
-    if (rawRedirect.startsWith("/")) {
-      const url = new URL(rawRedirect, "https://x")
-
-      return url.pathname + url.search + url.hash
-    }
-
-    // Absolute URL: validate protocol, then strip origin (prevents open redirects)
-    if (!isValidHttpUrl(rawRedirect)) {
-      return null
-    }
-
-    const url = new URL(rawRedirect)
-
-    return url.pathname + url.search + url.hash
-  } catch (e) {
-    console.warn("[login] Invalid redirect param:", rawRedirect, e)
-    return null
+  if (!isValidHttpUrl(rawRedirect)) {
+    return toLocalPath(rawRedirect) || null
   }
+
+  const url = new URL(rawRedirect)
+
+  return toLocalPath(url.pathname + url.search + url.hash) || null
 }
 
 function hardRedirect(target) {
@@ -103,6 +94,8 @@ export function useLogin({ inPlace = false } = {}) {
 
   const isLoading = ref(false)
   const requires2FA = ref(false)
+  // What the server refused with a 401: "credentials", "captcha", "totp" or null.
+  const rejectedInput = ref(null)
 
   const captcha = reactive({
     required: false,
@@ -123,6 +116,7 @@ export function useLogin({ inPlace = false } = {}) {
     isLoginLdap = false,
   }) {
     isLoading.value = true
+    rejectedInput.value = null
     if (!totp) {
       requires2FA.value = false
     }
@@ -266,6 +260,14 @@ export function useLogin({ inPlace = false } = {}) {
     } catch (error) {
       const errorMessage = error.response?.data?.error || "An error occurred during login."
       showErrorNotification(errorMessage)
+
+      if (401 === error.response?.status) {
+        if (error.response.data?.captchaRequired) {
+          rejectedInput.value = "captcha"
+        } else {
+          rejectedInput.value = totp ? "totp" : "credentials"
+        }
+      }
 
       return {
         success: false,
@@ -412,6 +414,7 @@ export function useLogin({ inPlace = false } = {}) {
   return {
     isLoading,
     requires2FA,
+    rejectedInput,
     performLogin,
     submitLogin,
     redirectNotAuthenticated,

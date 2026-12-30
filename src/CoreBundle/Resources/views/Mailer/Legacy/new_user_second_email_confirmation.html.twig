@@ -1,8 +1,9 @@
-<p>{{ 'Dear'|trans }} {{ complete_name }},</p>
-<p>{{ 'YouAreReg'|trans }} {{ 'platform.site_name' | api_get_setting }} {{ 'WithTheFollowingSettings'|trans }}</p>
-    {{ 'Pass'|trans }} : {{ original_password|e('html') }}</p>
-<p>{{ 'YouReceivedAnEmailWithTheUsername'|trans }}</p>
-<p>{{ 'ThanksForRegisteringToSite'|trans|format(_s.site_name) }}</p>
-<p>{{ 'Address'|trans }} {{ _s.site_name }} {{ 'Is'|trans }} : {{ mailWebPath }}</p>
-<p>{{ 'Problem'|trans }}</p>
+{% set user_locale = locale is defined ? locale : 'en' %}
+{% trans_default_domain 'messages' %}
+
+<p>{{ 'Dear'|trans({}, 'messages', user_locale) }} {{ complete_name }},</p>
+<p>{{ 'You are registered to'|trans({}, 'messages', user_locale) }} {{ 'platform.site_name' | api_get_setting }} {{ 'with the following settings:'|trans({}, 'messages', user_locale) }}</p>
+<p>{{ 'Pass'|trans({}, 'messages', user_locale) }} : {{ original_password }}</p>
+<p>{{ 'Address'|trans({}, 'messages', user_locale) }} {{ 'platform.site_name' | api_get_setting }} {{ 'is'|trans({}, 'messages', user_locale) }} : {{ mailWebPath }}</p>
+<p>{{ 'In case of trouble, contact us.'|trans({}, 'messages', user_locale) }}</p>
 {% include '@ChamiloCore/Mailer/Legacy/_admin_signature_footer.html.twig' %}

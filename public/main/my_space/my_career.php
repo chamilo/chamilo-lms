@@ -1,17 +1,33 @@
 <?php
+
+declare(strict_types=1);
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Framework\Container;
 use Fhaculty\Graph\Graph;
 
 require_once __DIR__.'/../inc/global.inc.php';
 
-if ('false' === api_get_setting('session.allow_career_diagram')) {
+api_block_anonymous_users();
+
+if ('true' !== api_get_setting('session.allow_career_diagram')) {
+    api_not_allowed(true);
+}
+
+$actor = api_get_current_user();
+$accessUrls = Container::getAccessUrlUtil();
+$portal = $accessUrls->getCurrent();
+$request = Container::getRequest();
+if (!$actor || !$actor->isActive() || !$portal
+    || !Container::getAccessUrlRepository()->isUrlActiveForUser($portal, $actor)
+    || ($accessUrls->isMultiple() && (!$request || $portal->getUrl() !== $request->getSchemeAndHttpHost().'/'))
+) {
     api_not_allowed(true);
 }
 
 $htmlHeadXtra[] = api_get_js('jsplumb2.js');
 
-$sessionCategories = UserManager::get_sessions_by_category(api_get_user_id(), false);
+$sessionCategories = UserManager::get_sessions_by_category((int) $actor->getId(), false);
 
 $content = '';
 $extraFieldValue = new ExtraFieldValue('session');
@@ -44,8 +60,10 @@ foreach ($sessionCategories as $category) {
                     );
                     if ($diagram && !empty($diagram['value'])) {
                         /** @var Graph $graph */
-                        $graph = UnserializeApi::unserialize('career', $diagram['value']);
-                        $content .= Career::renderDiagram($careerInfo, $graph);
+                        $graph = UnserializeApi::unserialize('career', $diagram['value'], true);
+                        if ($graph instanceof Graph) {
+                            $content .= Career::renderDiagram($careerInfo, $graph);
+                        }
                     }
                 }
             }

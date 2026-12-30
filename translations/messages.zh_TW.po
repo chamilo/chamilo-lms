@@ -1268,6 +1268,9 @@ msgstr "測驗結束按鈕"
 msgid "Hide question title"
 msgstr "隱藏題目標題"
 
+msgid "Hide question type"
+msgstr "隱藏題型"
+
 msgid "Question selection type"
 msgstr "題目選取類型"
 
@@ -1387,6 +1390,9 @@ msgstr "檢視一個月"
 
 msgid "Weekly"
 msgstr "檢視一週"
+
+msgid "At once"
+msgstr "立即"
 
 msgid "Daily"
 msgstr "檢視一天"
@@ -3679,6 +3685,9 @@ msgstr "解壓檔案(.zip)"
 
 msgid "Export as SCORM"
 msgstr "匯出為網路學習系統(SCORM)檔"
+
+msgid "Export as SCORM (offline)"
+msgstr "匯出為 SCORM（離線）"
 
 msgid "All day"
 msgstr "整天"
@@ -6391,6 +6400,9 @@ msgstr "特殊建立完整備份"
 
 msgid "Special let me select items"
 msgstr "特殊讓我選擇項目"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "匯出包含草稿（未發佈）文件：其檔名在副檔名前以 (#) 結尾。"
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "允許導師在工作坊課程中編輯"
@@ -14381,6 +14393,9 @@ msgstr "您的伺服器必須提供下列程式庫以啟用 Chamilo 的所有功
 msgid "PHP version"
 msgstr "PHP 版本"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP 伺服器 API（網頁伺服器執行 PHP 的方式）"
+
 msgid "Support"
 msgstr "支援"
 
@@ -15154,9 +15169,6 @@ msgstr "設定延伸模組"
 
 msgid "There are not questions for this survey"
 msgstr "此調查沒有問題"
-
-msgid "Allow learners to delete their own publications"
-msgstr "允許學習者刪除自己的發佈內容"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "請確認您的選擇。此動作將刪除所有檔案，且無法復原"
@@ -20596,6 +20608,9 @@ msgstr "請檢查您的電子郵件並遵循指示。"
 
 msgid "Link expired, please try again."
 msgstr "連結已過期，請再試一次。"
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "此連結已過期。請使用最新通知電子郵件中的連結。"
 
 msgid "Instructions for the password change procedure"
 msgstr "密碼變更程序指示"
@@ -30123,6 +30138,12 @@ msgstr "透過電子郵件傳送存取詳細資料給使用者"
 msgid "Course sent to"
 msgstr "課程已傳送給"
 
+msgid "Resend invitation"
+msgstr "重新傳送邀請"
+
+msgid "Invitation resent to"
+msgstr "邀請已重新傳送至"
+
 msgid "An error occurred while sending the course."
 msgstr "傳送課程時發生錯誤。"
 
@@ -32966,6 +32987,12 @@ msgstr "接受此邀請後，您將與請求使用者連結，使請求使用者
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "顯示約 %d 個結果中的 %d 個，搜尋 %s。"
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d 個項目符合您的搜尋。"
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "顯示 %s 的 %d 筆結果中的 %d 筆。"
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "顯示 %s 的 %d 個可存取結果。"
@@ -38358,6 +38385,9 @@ msgstr "請選擇題目類型以建立題目。"
 msgid "Click to preview"
 msgstr "點擊預覽"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "需設定門檻值，題目驗證才能運作。"
+
 msgid "Hide preview"
 msgstr "隱藏預覽"
 
@@ -39957,8 +39987,8 @@ msgstr "啟用法律聲明"
 msgid "Agreement content"
 msgstr "同意書內容"
 
-msgid "Allow learners to delete their own publication"
-msgstr "允許學習者刪除自己的發表"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "允許學習者編輯或刪除自己的發表（直到評分前）"
 
 msgid "Allow learners to edit agenda"
 msgstr "允許學習者編輯行程"
@@ -41553,8 +41583,29 @@ msgstr "從 /admin-dashboard/register 搜尋及命名時段時所使用的使用
 msgid "JSON configuration for search prefilter fields."
 msgstr "搜尋預先篩選欄位的 JSON 設定。"
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "這會記錄資料庫已套用的遷移，並將較新的遷移保留為待處理，以便更新時執行。您的資料不會被修改。"
+msgid "Fill in the migration history"
+msgstr "填寫遷移歷程"
+
+msgid "Fill in the history"
+msgstr "填寫歷程"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "負責執行 Chamilo 更新的 Doctrine，需要在 version 資料表中為每筆已套用至資料庫的遷移保留紀錄。Chamilo 2.0 與 3.0.0 建立資料庫時未建立這些紀錄，因此下次更新會嘗試再次對您目前的資料庫套用所有遷移。"
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "您的資料庫結構已包含 %s 筆遷移的變更。"
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "尚有 %s 筆較新遷移的變更尚未套用。"
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "此操作會將缺少的 %s 筆紀錄加入 version 資料表。這些遷移不會再次執行，您的資料也不會被修改。"
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "完成此操作後，更新只會套用 %s 筆待處理的遷移。"
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "完成此操作後，您的平台即為最新狀態，之後的更新可正常運作。"
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "已記錄 %s 筆遷移。您的平台現在可以正常更新。"
@@ -41562,11 +41613,23 @@ msgstr "已記錄 %s 筆遷移。您的平台現在可以正常更新。"
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "已記錄 %s 項遷移，另有 %s 項仍待處理。請執行更新以套用它們。"
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "沒有遷移歷史：點選以修正（否則更新可能會失敗）"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "遷移歷程為空：請填入缺少的紀錄"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "遷移歷程不一致：%s。請在執行更新前先檢查"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "有 %s 筆早於最後一次已執行遷移的遷移未記錄"
+
+msgid "%s records match no migration of this version"
+msgstr "有 %s 筆紀錄與本版本的任何遷移不符"
 
 msgid "Migration history is recorded"
 msgstr "遷移歷史已記錄"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "尚有 %s 筆遷移待處理：請從命令列執行"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "專案根目錄中存在 %s：請刪除以關閉升級端點"
@@ -43183,3 +43246,4134 @@ msgstr "課程"
 msgid "You have been enrolled in %s"
 msgstr "您已註冊加入 %s"
 
+msgid "Delete CMS pages"
+msgstr "刪除 CMS 頁面"
+
+msgid "The following page will be deleted:"
+msgstr "下列頁面將被刪除："
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "不同語言的頁面不會自動連結。請只選取相關頁面。"
+
+msgid "Select additional pages from other languages"
+msgstr "選取其他語言的額外頁面"
+
+msgid "No other language pages were found in this category."
+msgstr "此分類中找不到其他語言的頁面。"
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "無法載入其他語言的頁面。您仍可只刪除目前頁面。"
+
+msgid "Selected pages to delete:"
+msgstr "已選取要刪除的頁面："
+
+msgid "Delete selected pages"
+msgstr "刪除所選頁面"
+
+msgid "The following pages will be deleted:"
+msgstr "下列頁面將被刪除："
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "一次最多可刪除 100 個頁面。"
+
+msgid "Chart color palette"
+msgstr "圖表色彩調色盤"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "上傳 .color 檔案，以自訂目前視覺主題中的圖表色彩。"
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "每行一種顏色：R,G,B,Alpha（RGB 0-255，Alpha 0-100；最多 256 色）。"
+
+msgid "Custom chart palette"
+msgstr "自訂圖表調色盤"
+
+msgid "Default chart palette"
+msgstr "預設圖表調色盤"
+
+msgid "Upload chart palette"
+msgstr "上傳圖表調色盤"
+
+msgid "Restore default palette"
+msgstr "還原預設調色盤"
+
+msgid "Remove chart palette"
+msgstr "移除圖表調色盤"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "要還原此主題的預設圖表調色盤嗎？"
+
+msgid "Chart palette uploaded"
+msgstr "已上傳圖表調色盤"
+
+msgid "Default chart palette restored"
+msgstr "已還原預設圖表調色盤"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "請選取小於 16 KB 的 .color 檔案。"
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "目前使用的視覺主題沒有 assets 目錄。請安裝其主題檔案，或選取其他主題以上傳圖表調色盤。"
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "選取色彩主題僅會預覽其色彩。請按「選為目前主題」以啟用。"
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "圖表調色盤與標誌屬於目前使用的視覺主題，而非預覽中的色彩主題。"
+
+msgid "Color theme (preview)"
+msgstr "色彩主題（預覽）"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "佈景主題儲存空間無法寫入。儲存前請檢查其檔案權限。"
+
+msgid "The recording will be saved with the correction."
+msgstr "錄音將與批改一併儲存。"
+
+msgid "Create linked exercise"
+msgstr "建立連結練習"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "題目將在兩個練習之間共用。編輯共用題目會同時影響兩個練習。要繼續嗎？"
+
+msgid "Linked exercise created"
+msgstr "已建立連結練習"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "我的檔案：每位使用者的總儲存配額（MB）"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "每位使用者個人檔案的最大總大小（MB）。0 表示無限制。這不影響課程配額或 BuyCourses 權益。"
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "檔案交換箱：每位使用者的總儲存配額（MB）"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "單一使用者在各課程中上傳檔案的合併大小上限。0 表示無限制。收件者不另計一次用量。"
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "檔案交換箱：每門課程的總儲存配額（MB）"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "單一課程（含工作階段）檔案交換箱檔案的合併大小上限。0 表示無限制。與文件工具的課程配額分開計算。"
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "已啟用檔案交換箱儲存配額。請從新的檔案交換箱介面上傳檔案。"
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "您的檔案交換箱儲存配額已用盡。請刪除部分已傳送檔案，或聯絡管理員提高上限。"
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "本課程的檔案交換箱儲存配額已用盡。請刪除部分已傳送檔案，或聯絡教師或管理員。"
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "此檔案超過檔案交換箱允許的最大大小。請選擇較小的檔案。"
+
+msgid "Show maximum score per question during the test"
+msgstr "測驗進行中顯示每題最高分數"
+
+msgid "Expired certificates"
+msgstr "已過期證書"
+
+msgid "Disable account"
+msgstr "停用帳號"
+
+msgid "Disable selected accounts"
+msgstr "停用所選帳號"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "確定要停用所選帳號嗎？"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "已停用的使用者無法登入，直到管理員重新啟用其帳號。"
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "僅限 SVG（最大 256 KB）"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "網頁更新程式必須暫時寫入整個 Chamilo 安裝目錄 %s，以取代應用程式程式碼。請僅在更新期間授予網頁伺服器寫入權限，然後還原受限的擁有者與權限。請勿使用 chmod 777。"
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Linux 指令範例（執行前請先檢視）：%s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer 相依套件已變更，或缺少 vendor/autoload.php。網頁更新程式刻意保留 vendor/，若沒有相符的 PHP 相依套件就無法完成此次更新。請以部署擁有者身分另行部署；請勿以網頁伺服器使用者身分執行 Composer。"
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "暫存的更新內容未包含已編譯的前端進入點。請使用含有 public/build 資產的發行套件；在正確打包的正式環境伺服器上不需要 Yarn。"
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "此更新套件在安裝可視為完成前還需要額外的部署步驟。請檢視警告並安裝完整的發行套件。"
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "網頁更新程式使用的 PHP CLI 缺少 mbstring 擴充功能（mb_ord、mb_strlen 或 mb_detect_encoding）。請為該 CLI PHP 版本安裝或啟用 mbstring，檢查 php --ini 與 php -m，然後重試 cache:clear。"
+
+msgid "Temporary update permissions"
+msgstr "暫時更新權限"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "網頁伺服器必須暫時寫入 Chamilo 程式碼才能套用此更新。執行指令前請檢視實際安裝路徑與帳號。切勿使用 chmod 777。"
+
+msgid "Restore permissions after the update"
+msgstr "更新後還原權限"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "這些指令使用首次套用計畫檢查時擷取的原始根目錄與 var 目錄擁有者。僅供範例：請勿在檔案擁有者混雜的安裝上執行遞迴變更擁有者。必要時請另行還原 ACL 與檔案模式。"
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "無法儲存原始擁有者快照。變更權限前請手動記錄擁有者資訊。"
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "僅在安裝原本擁有統一擁有者時才使用這些範例指令。請從您自己的備份還原任何混雜的擁有者或 ACL。"
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "資料庫遷移可能會修改資料庫。請在確認備份與權限後再選取。"
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "這些指令可能會修改快取或資料庫。繼續前請確認已有備份。"
+
+msgid "I understand that database migrations can modify the database."
+msgstr "我了解資料庫遷移可能會修改資料庫。"
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "因發行套件就緒檢查失敗，套用後動作已遭封鎖。請排除這些錯誤並再次檢視套用後檢查。"
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "匯入已完成，但部分內容無法還原：%s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "未匯入 SCORM 學習路徑。若要匯入，請在學習路徑設定中啟用課程匯入內的 SCORM 匯入。"
+
+msgid "Number of users by language"
+msgstr "依語言統計的使用者人數"
+
+msgid "All languages"
+msgstr "所有語言"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "請選擇小於 10 MB 的 ZIP 檔案。"
+
+msgid "Color theme imported"
+msgstr "已匯入色彩佈景主題"
+
+msgid "Theme renamed"
+msgstr "已重新命名佈景主題"
+
+msgid "Delete color theme"
+msgstr "刪除色彩佈景主題"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "要永久刪除此佈景主題嗎？僅在未使用時才可刪除。"
+
+msgid "Theme deleted"
+msgstr "已刪除佈景主題"
+
+msgid "Import color theme ZIP"
+msgstr "匯入色彩佈景主題 ZIP"
+
+msgid "New theme name"
+msgstr "新佈景主題名稱"
+
+msgid "Import theme ZIP"
+msgstr "匯入主題 ZIP"
+
+msgid "Export theme ZIP"
+msgstr "匯出主題 ZIP"
+
+msgid "Rename theme"
+msgstr "重新命名主題"
+
+msgid "Delete theme"
+msgstr "刪除主題"
+
+msgid "Certificates whose validity period has ended."
+msgstr "有效期限已結束的證書。"
+
+msgid "External ID"
+msgstr "外部 ID"
+
+msgid "Generate TXT"
+msgstr "產生 TXT"
+
+msgid "Generate XLSX"
+msgstr "產生 XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "允許邀請非好友加入社交群組"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "預設（關閉）時，社交群組的管理員或版主只能邀請自己的好友。啟用此選項後，即可邀請平台上的任何使用者。"
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "部分選取的使用者無法邀請，已略過"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "您在此討論串的第一則訊息至少須包含 %d 個字（目前為 %d）。"
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "您在此討論串的後續訊息至少須包含 %d 個字（目前為 %d）。"
+
+msgid "Share of the thread's posts"
+msgstr "討論串貼文占比"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "此課程已停用 AI 課程分析器。"
+
+msgid "AI-assisted skills mapping"
+msgstr "AI 輔助技能對應"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "將所選技能加入參照與成績簿"
+
+msgid "Analyzing course, please wait…"
+msgstr "正在分析課程，請稍候…"
+
+msgid "Back to AI course analyzer"
+msgstr "返回 AI 課程分析器"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "課程內容與既有技能可能會傳送至外部 AI 服務提供者。僅在已獲授權分享時再繼續。"
+
+msgid "Criteria"
+msgstr "準則"
+
+msgid "Existing skill"
+msgstr "既有技能"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "將課程內容與既有技能配對，或提出新技能供管理員核准。"
+
+msgid "New skill"
+msgstr "新技能"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "僅平台管理員可建立新技能。"
+
+msgid "Parent skill"
+msgstr "上層技能"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "新增技能前請檢視所有建議。AI 建議絕不會自動變更參照。"
+
+msgid "Review suggested skills"
+msgstr "檢視建議技能"
+
+msgid "Suggest skills for this course"
+msgstr "為此課程建議技能"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "所選時段用於分析。已核准的技能會附加至主課程成績簿。"
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "您可以檢視建議，但沒有權限將技能指派至成績簿。"
+
+msgid "Invalid JSON syntax"
+msgstr "無效的 JSON 語法"
+
+msgid "Conversations"
+msgstr "對話"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "已發佈與已封存的樹狀結構為唯讀。若要變更，請複製該樹、編輯新草稿並發佈。發佈新樹會自動封存同一入口網站先前已發佈的樹。"
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "在任何樹上使用「檢視對話」即可查看其對話紀錄，即使計數為零。"
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "下載範例檔、編輯其中的問題與選項，然後匯入。範例無需既有工單專案即可使用；如有需要，可於匯入後再新增工單升級。"
+
+msgid "Download JSON example"
+msgstr "下載 JSON 範例"
+
+msgid "Download CSV example"
+msgstr "下載 CSV 範例"
+
+msgid "Page backgrounds"
+msgstr "頁面背景"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "顯示於部分頁面底部、水平重複的圖片。上傳 PNG、JPEG 或 WebP 圖片（最大 2 MB）以取代，或將其隱藏。"
+
+msgid "Uploaded image"
+msgstr "已上傳的圖片"
+
+msgid "Image of the theme"
+msgstr "主題圖片"
+
+msgid "Restore the image of the theme"
+msgstr "還原主題圖片"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "請選擇小於 2 MB 的 PNG、JPEG 或 WebP 圖片。"
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "刪除已上傳的圖片並還原主題圖片？"
+
+msgid "Theme image restored"
+msgstr "已還原主題圖片"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "登入頁（未登入的訪客）"
+
+msgid "Interface of signed-in users"
+msgstr "已登入使用者介面"
+
+msgid "Too many results. Please refine your search."
+msgstr "結果過多。請縮小搜尋範圍。"
+
+msgid "Password fortress: visual preview"
+msgstr "密碼堡壘：視覺預覽"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "請試用範例密碼以探索視覺指示器。請勿在此輸入真實密碼。"
+
+msgid "Example password"
+msgstr "範例密碼"
+
+msgid "Show or hide example password"
+msgstr "顯示或隱藏範例密碼"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "僅供示意。密碼不會被提交或儲存，既有的安全規則仍然適用。"
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "僅供示意。已設定的密碼原則仍由既有表單驗證強制執行。"
+
+msgid "Unprotected"
+msgstr "無防護"
+
+msgid "Fence"
+msgstr "圍籬"
+
+msgid "Palisade"
+msgstr "柵欄"
+
+msgid "Stone walls"
+msgstr "石牆"
+
+msgid "Castle"
+msgstr "城堡"
+
+msgid "Fortified castle"
+msgstr "防禦城堡"
+
+msgid "Visual guide only"
+msgstr "僅供視覺參考"
+
+msgid "Treasure stolen"
+msgstr "寶藏被盜"
+
+msgid "Attack blocked"
+msgstr "攻擊已阻擋"
+
+msgid "Automation"
+msgstr "自動化"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "設定課程開啟或結束時要執行的動作。"
+
+msgid "Course opens now"
+msgstr "課程立即開啟"
+
+msgid "Course ends now"
+msgstr "課程立即結束"
+
+msgid "Add action"
+msgstr "新增動作"
+
+msgid "Configured actions"
+msgstr "已設定的動作"
+
+msgid "No actions configured"
+msgstr "尚未設定任何動作"
+
+msgid "Make content visible"
+msgstr "使內容可見"
+
+msgid "Make content invisible"
+msgstr "使內容不可見"
+
+msgid "Send survey invitation"
+msgstr "傳送問卷邀請"
+
+msgid "Send certificates to students"
+msgstr "傳送證書給學生"
+
+msgid "Change course visibility"
+msgstr "變更課程可見性"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "立即執行已設定的課程動作？已完成的動作不會再次執行。"
+
+msgid "Unable to load automation"
+msgstr "無法載入自動化"
+
+msgid "Automation action failed"
+msgstr "自動化動作失敗"
+
+msgid "pending"
+msgstr "待處理"
+
+msgid "running"
+msgstr "執行中"
+
+msgid "success"
+msgstr "成功"
+
+msgid "This action is already configured."
+msgstr "此動作已設定。"
+
+msgid "Personality survey"
+msgstr "人格問卷"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "人格問卷使用偏好類別，不會產生成績。"
+
+msgid "Personality categories"
+msgstr "人格類別"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "新增人格問題前請先定義偏好類別。每個答案選項都必須屬於一個類別。"
+
+msgid "Personality category"
+msgstr "人格類別"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "請為每個答案選項選擇人格類別。問卷將顯示偏好輪廓，而非成績。"
+
+msgid "Every personality option must have a valid category."
+msgstr "每個人格選項都必須有有效的類別。"
+
+msgid "Could not add category"
+msgstr "無法新增類別"
+
+msgid "Category choice"
+msgstr "類別選擇"
+
+msgid "Most / least agreement"
+msgstr "最同意／最不同意"
+
+msgid "Agreement scale"
+msgstr "同意程度量表"
+
+msgid "Preference ranking"
+msgstr "偏好排序"
+
+msgid "Survey type"
+msgstr "問卷類型"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "偏好分數僅供描述，並非成績或臨床評估。"
+
+msgid "Preference score"
+msgstr "偏好分數"
+
+msgid "Your personality profile"
+msgstr "您的人格輪廓"
+
+msgid "Personality profile — all learners"
+msgstr "人格輪廓 — 所有學習者"
+
+msgid "Most like me"
+msgstr "最像我"
+
+msgid "Least like me"
+msgstr "最不像我"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "使用箭頭將這些選項由最偏好排到最不偏好。"
+
+msgid "Select rating"
+msgstr "選擇評分"
+
+msgid "Download configuration for debugging"
+msgstr "下載除錯用設定"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "下載內容不含機密值。分享前請先檢視檔案。"
+
+msgid "The selected file is empty."
+msgstr "所選檔案是空的。"
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "此伺服器無法使用 ZIP 上傳。"
+
+msgid "The selected ZIP file is invalid."
+msgstr "所選 ZIP 檔案無效。"
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "所選 ZIP 檔案不含任何非空檔案。"
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "教師可在所見即所得編輯器中使用 JavaScript"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "停用時，對明確標示為可信教師 HTML 的內容套用教師 HTMLPurifier 設定檔。這些路徑會移除指令碼與不安全的 HTML 屬性。此為所有存取網址的全域設定。"
+
+msgid "Already attempted"
+msgstr "已嘗試過"
+
+msgid "Show learners the time spent in the course"
+msgstr "向學習者顯示在課程中所花時間"
+
+msgid "Time spent clock can be changed by course"
+msgstr "所花時間時鐘可依課程變更"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "在課程的每一頁（含學習路徑）顯示時鐘，向學習者呈現課程追蹤所計算的總停留時間。學習者活躍時持續計時，超過追蹤認定的最長閒置時間後停止。"
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "啟用後，教師可在課程設定中選擇是否向學習者顯示在課程中所花時間，而不必遵循平台設定。"
+
+msgid "Access conditions before a test"
+msgstr "測驗前的存取條件"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "讓教師可將測驗（例如期末考）保持關閉，直到學習者在課程中已達最短時間，並填寫必要的個人資料欄位。"
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "您尚未符合開始此測驗的條件。"
+
+msgid "Access conditions"
+msgstr "存取條件"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "學習者須符合這些條件才能開始測驗。教師不受此限。"
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "課程報表所計算的在課程中所花時間。設為 0 表示無最短時間。"
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "開始測驗前在課程中的最短時間（分鐘）"
+
+msgid "Profile field required before starting the test"
+msgstr "開始測驗前必填的個人資料欄位"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "學習者可選擇不填寫此欄位"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "向學習者提出的問題，以是或否作答。選否可在未填欄位的情況下開始測驗。"
+
+msgid "Question asked before filling in the field"
+msgstr "填寫欄位前提出的問題"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "您還需在此課程再停留 {0} 才能開始此測驗。"
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "在課程中所花時間：{0}／{1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "開始此測驗需要您的 {0}。"
+
+msgid "Digits only"
+msgstr "僅限數字"
+
+msgid "Please enter at least 3 digits."
+msgstr "請至少輸入 3 位數字。"
+
+msgid "The value could not be saved."
+msgstr "無法儲存該值。"
+
+msgid "{0} h {1} min"
+msgstr "{0} 小時 {1} 分"
+
+msgid "Access conditions in JSON"
+msgstr "JSON 格式的存取條件"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "已儲存的 JSON 無效。請加以編輯，或儲存上方欄位以取代它。"
+
+msgid "Edit the JSON"
+msgstr "編輯 JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "存取條件的 JSON 必須是 JSON 物件。"
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "在伺服器與入口網址設定正確時啟用 CAS 登入按鈕。"
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "使用 false 停用自動建立、platform 使用 CAS 屬性，或 extldap 使用已設定的 LDAP 目錄。"
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "選擇 CAS1、CAS2（預設）或 CAS3。一律需要 TLS。不支援舊版 SAML 1.1 通訊協定。"
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "透過已驗證的 LDAPS，從已設定的 LDAP 目錄更新名字、姓氏與電子郵件。CAS 絕不同步角色與密碼。"
+
+msgid "User authentication method not allowed"
+msgstr "不允許的使用者驗證方式"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "此帳號需要雙因素驗證。"
+
+msgid "Migration completed with warnings"
+msgstr "移轉完成，但有警告"
+
+msgid "Recoverable data issues recorded:"
+msgstr "已記錄可還原的資料問題："
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "使用前請檢視受影響的內容。完整報告位於伺服器："
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "無法彙整移轉資料問題。請伺服器管理員檢查 var/log/migration-data-issues。"
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "下載移轉報告（需全域管理員登入）"
+
+msgid "Assign scores"
+msgstr "指派分數"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "要將這些分數指派給所選題目嗎？"
+
+msgid "Below-full-score attempts"
+msgstr "未得滿分的作答"
+
+msgid "Edit classification"
+msgstr "編輯分類"
+
+msgid "Full-score attempts"
+msgstr "滿分作答"
+
+msgid "Occurrences"
+msgstr "出現次數"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "僅此情境所擁有、且尚未使用的單選題可接收批次分數。"
+
+msgid "Question classification updated"
+msgstr "題目分類已更新"
+
+msgid "Question scores updated"
+msgstr "題目分數已更新"
+
+msgid "Questions in test"
+msgstr "測驗中的題目"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "統計會計算本課程與時段中已完成且已評分的作答，並採用目前題目最高分。部分得分視為未得滿分。"
+
+msgid "Antivirus scan report"
+msgstr "防毒掃描報告"
+
+msgid "Enable antivirus upload scanning"
+msgstr "啟用上傳防毒掃描"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "受保護的上傳路徑需通過 ClamAV 掃描。啟用此設定前請先設定守護程式。此設定對所有存取網址皆為全域生效。"
+
+msgid "Infected"
+msgstr "已感染"
+
+msgid "Scan error"
+msgstr "掃描錯誤"
+
+msgid "Threat"
+msgstr "威脅"
+
+msgid "Size (bytes)"
+msgstr "大小（位元組）"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "匯出最多包含 10000 筆相符掃描。日期為 UTC。"
+
+msgid "File upload rejected by antivirus."
+msgstr "檔案上傳遭防毒軟體拒絕。"
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "檔案上傳遭拒：防毒掃描無法完成。"
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "檔案上傳遭拒：防毒稽核無法使用。"
+
+msgid "Session ID"
+msgstr "時段 ID"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "每一列代表一次掃描，不一定是一次獨立上傳。"
+
+msgid "Total scans"
+msgstr "掃描總數"
+
+msgid "No threat detected"
+msgstr "未偵測到威脅"
+
+msgid "HTTP upload"
+msgstr "HTTP 上傳"
+
+msgid "Resource storage"
+msgstr "資源儲存"
+
+msgid "Asset storage"
+msgstr "資產儲存"
+
+msgid "ZIP entry"
+msgstr "ZIP 項目"
+
+msgid "SCORM package"
+msgstr "SCORM 套件"
+
+msgid "SCORM entry"
+msgstr "SCORM 項目"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name))，<br /><br />您已取得課程 ((course_title)) 的證書。<br />您可在此檢視：((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "已達最低認證分數（{0}%）的學習者會以綠色標示。"
+
+msgid "List by documents"
+msgstr "依文件列出"
+
+msgid "List by users"
+msgstr "依使用者列出"
+
+msgid "%s Completed"
+msgstr "%s 已完成"
+
+msgid "Received invitations"
+msgstr "已收到的邀請"
+
+msgid "Quick test: %s"
+msgstr "快速測驗：%s"
+
+msgid "Quick test: Document"
+msgstr "快速測驗：文件"
+
+msgid "Invitation history"
+msgstr "邀請紀錄"
+
+msgid "No invitation history found"
+msgstr "找不到邀請紀錄"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "邀請紀錄記載的是 Chamilo 已接受的訊息，而非已確認的電子郵件送達。"
+
+msgid "Additional email addresses"
+msgstr "其他電子郵件地址"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "請輸入最多 50 個外部電子郵件地址，以逗號、分號或換行分隔。除非另行要求，否則不會重送既有邀請。"
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "自動邀請新註冊的學習者"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "在問卷開放期間，新註冊會由排程的問卷邀請指令處理。"
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "部分外部邀請無法送出。請檢查郵件設定並重試失敗的收件者。"
+
+msgid "Subscription column in the learner sessions report"
+msgstr "學習者時段報告中的訂閱欄"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "在學習者的報告頁面中，於時段課程清單新增一欄，以便將學習者訂閱至該時段的某一課程，或取消訂閱，可一次處理一門或多門課程。"
+
+msgid "Sessions progress summary in the learner report"
+msgstr "學習者報告中的課程期進度摘要"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "在學習者的報告頁面中，顯示各課程期的平均進度、過去一週所花費的時間（含可匯出的明細），以及過去 52 週每週所花費時間的摘要。"
+
+msgid "Show the theoretical time of courses"
+msgstr "顯示課程的理論時間"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "在學習者的報告頁面與課程期摘要頁面中，於實際花費時間旁顯示各課程的預期花費時間。預期時間取自識別碼為「theoretical_time」的課程額外欄位，該欄位須先建立。"
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "原始計算變數無法使用。若計算未變更，既有變體會予以保留。"
+
+msgid "Theoretical time"
+msgstr "理論時間"
+
+msgid "Synthesis"
+msgstr "綜合摘要"
+
+msgid "Average progress in sessions"
+msgstr "課程期平均進度"
+
+msgid "Time spent in courses last week"
+msgstr "上週在課程中所花費的時間"
+
+msgid "Session progress"
+msgstr "課程期進度"
+
+msgid "Weekly time spent summary"
+msgstr "每週花費時間摘要"
+
+msgid "Time report"
+msgstr "時間報告"
+
+msgid "Starting access date"
+msgstr "開始存取日期"
+
+msgid "Ending access date"
+msgstr "結束存取日期"
+
+msgid "Email preview"
+msgstr "電子郵件預覽"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "此預覽使用您自己的收件者詳細資料。遠端圖片與連結已停用。"
+
+msgid "The email preview is unavailable."
+msgstr "電子郵件預覽無法使用。"
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "請先完成所有學習路徑，再通知教師。"
+
+msgid "No teacher is available to receive the notification."
+msgstr "沒有可接收通知的教師。"
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "將新使用者註冊為學習者（選用）。"
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "使用者已建立，但部分註冊未能完成。請檢查課程與課程期的訂閱。"
+
+msgid "Enrollment-relative announcement"
+msgstr "相對於註冊的公告"
+
+msgid "Enrollment-relative announcements"
+msgstr "相對於註冊的公告"
+
+msgid "Add enrollment-relative announcement"
+msgstr "新增相對於註冊的公告"
+
+msgid "Days after enrollment"
+msgstr "註冊後天數"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "訊息會依各學習者的註冊日期排程。早於公告建立日期的日期會被略過。"
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "請輸入有效的主旨、訊息，以及在課程期期間內的天數。"
+
+msgid "Needs review"
+msgstr "需要檢視"
+
+msgid "Delete announcement and delivery history"
+msgstr "刪除公告與傳送紀錄"
+
+msgid "Based on learner enrollment"
+msgstr "依學習者註冊"
+
+msgid "Browser local time"
+msgstr "瀏覽器本地時間"
+
+msgid "Fixed-date announcements processed"
+msgstr "已處理的固定日期公告"
+
+msgid "Invalid dispatch date."
+msgstr "無效的發送日期。"
+
+msgid "Reference date"
+msgstr "參考日期"
+
+msgid "Remove attachment"
+msgstr "移除附件"
+
+msgid "Schedule type"
+msgstr "排程類型"
+
+msgid "Send pending announcements"
+msgstr "傳送待處理公告"
+
+msgid "Send pending announcements for this session?"
+msgstr "要傳送此課程期的待處理公告嗎？"
+
+msgid "Some announcement deliveries need review."
+msgstr "部分公告傳送需要檢視。"
+
+msgid "Allow multiple files per submission"
+msgstr "允許每次繳交多個檔案"
+
+msgid "Maximum number of submissions"
+msgstr "繳交次數上限"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 表示無限制。平台的單次繳交設定優先。"
+
+msgid "Submissions used: {0} of {1}"
+msgstr "已使用繳交次數：{0}／{1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "您已達繳交次數上限。"
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "最多可選 10 個檔案。多個檔案將合併為一個 ZIP 壓縮檔一併繳交。"
+
+msgid "The file upload failed."
+msgstr "檔案上傳失敗。"
+
+msgid "File type not allowed."
+msgstr "不允許的檔案類型。"
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "此作業未啟用多檔案繳交。"
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "一次繳交請選取 2 至 10 個檔案。"
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "校園上傳政策不允許上傳 ZIP 檔。"
+
+msgid "The submission archive could not be created."
+msgstr "無法建立繳交檔案壓縮包。"
+
+msgid "Enable training follow-up emails"
+msgstr "啟用培訓追蹤電子郵件"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "在此存取網址啟用定期培訓提醒。請另行設定 app:send-training-follow-ups 指令。預設為停用。"
+
+msgid "Training follow-up interval (days)"
+msgstr "培訓追蹤間隔（天）"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "提醒之間以及註冊或開始存取後首次提醒前的最少天數（1 至 365）。"
+
+msgid "Training follow-up recipients"
+msgstr "培訓追蹤收件者"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "提醒學習路徑未完成、在已設定時尚未核發證書，或符合任一條件的學習者。"
+
+msgid "Training follow-up email subject"
+msgstr "培訓追蹤電子郵件主旨"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "可重複使用的純文字電子郵件主旨。支援與郵件本文相同的預留位置。"
+
+msgid "Training follow-up email template"
+msgstr "培訓追蹤電子郵件範本"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "可重複使用的純文字電子郵件本文。預留位置：((user_first_name))、((user_last_name))、((user_complete_name))、((course_name))、((session_name))、((session_end_date))、((remaining_days))、((lp_progress))、((portal_url))。"
+
+msgid "Certificate not issued"
+msgstr "未核發證書"
+
+msgid "Either condition"
+msgstr "任一條件"
+
+msgid "Question and answer forum"
+msgstr "問答論壇"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "學習者須先作答才能檢視其他回覆。回覆將於 30 分鐘後解鎖。"
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "其他回覆將於您首次作答 30 分鐘後解鎖。"
+
+msgid "Available at"
+msgstr "可用時間"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "請先回答問題。其他回覆將於 30 分鐘後解鎖。"
+
+msgid "The question and answer editing window has ended."
+msgstr "問答編輯時段已結束。"
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "若學習者應能在前 30 分鐘內修改答案，則允許其編輯貼文。"
+
+msgid "Generate audio narration for each page"
+msgstr "為每一頁產生音訊旁白"
+
+msgid "Audio provider"
+msgstr "音訊提供者"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "音訊旁白最多支援五頁，每頁 4096 字元。文字會傳送至所選的音訊提供者。"
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "請選擇音訊提供者，且最多五頁。"
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "學習路徑已儲存，但音訊旁白未完成。已產生：{0}。缺少：{1}。"
+
+msgid "AI-generated narration"
+msgstr "AI 產生的旁白"
+
+msgid "Select words"
+msgstr "選取字詞"
+
+msgid "Not marked"
+msgstr "未標記"
+
+msgid "Word groups"
+msgstr "字詞群組"
+
+msgid "Text to classify"
+msgstr "待分類文字"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "選擇群組，然後選取字詞。再次選取已標記的字詞可清除。"
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "每行輸入一個群組，並輸入純文字段落。變更任一項會清除字詞選取。"
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "正確標記的字詞可得分。錯誤標記的干擾項會扣分，最低為零。"
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "定義 1 至 8 個字詞群組，輸入 2 至 300 個字，並至少標記一個字。"
+
+msgid "Identify and classify words in a text."
+msgstr "辨識並分類文字中的字詞。"
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "使用現代練習編輯器編輯此字詞選取題。"
+
+msgid "Insert GeoGebra"
+msgstr "插入 GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "GeoGebra 教材網址"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "請輸入有效的 GeoGebra 教材網址。"
+
+msgid "Scratch example project"
+msgstr "Scratch 範例專案"
+
+msgid "Scratch project"
+msgstr "Scratch 專案"
+
+msgid "Preview Scratch project"
+msgstr "預覽 Scratch 專案"
+
+msgid "Open in Scratch"
+msgstr "在 Scratch 中開啟"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "若為 Scratch 作業，請在「豐富問題」中加入公開專案連結，並要求學習者提交自己的專案網址。"
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "在 Scratch 上分享您的專案，並將其公開專案網址貼上作為答案。"
+
+msgid "Alternative formats"
+msgstr "替代格式"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "上傳此媒體檔案的另一版本。原始檔案將保留。"
+
+msgid "Format label"
+msgstr "格式標籤"
+
+msgid "Upload format"
+msgstr "上傳格式"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "替換原始檔案前，請先移除替代格式。"
+
+msgid "Require password change after administrator reset"
+msgstr "管理員重設後需變更密碼"
+
+msgid "Temporary password validity (hours)"
+msgstr "臨時密碼有效期（小時）"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "管理員在使用者管理表單或 CSV 匯入中建立或重設本機密碼後，要求設定新密碼。"
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "正值可啟用管理員建立與重設本機密碼時的臨時密碼。零表示不停用；獨立的更新設定仍可能要求變更密碼。"
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "此臨時密碼已過期。請聯絡管理員或申請重設密碼。"
+
+msgid "Password change required."
+msgstr "必須變更密碼。"
+
+msgid "Choose a password different from your temporary password."
+msgstr "請選擇與臨時密碼不同的密碼。"
+
+msgid "Change your temporary password before continuing."
+msgstr "請先變更臨時密碼再繼續。"
+
+msgid "Require 2FA for these roles"
+msgstr "這些角色必須啟用雙重驗證"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON。此處列出的角色必須先設定雙重驗證才能使用平台。需啟用「啟用 2FA」。留空則 2FA 仍為選用。請明確排除服務帳戶。"
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "必要 2FA 角色的 JSON 無效。"
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "必要 2FA 設定必須包含角色，且僅能使用支援的鍵。"
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "必要 2FA 角色或選項類型無效。"
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "必要 2FA 角色無效或重複。"
+
+msgid "Invalid required 2FA exemption."
+msgstr "必要 2FA 豁免無效。"
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "必須先開啟「啟用 2FA」才能要求角色使用。"
+
+msgid "Your role requires two-factor authentication."
+msgstr "您的角色必須使用雙重驗證。"
+
+msgid "Regenerate recovery codes"
+msgstr "重新產生復原碼"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "驗證嘗試次數過多。請稍後再試。"
+
+msgid "Two-factor authentication"
+msgstr "雙重驗證"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "請將這些復原碼妥善保存。每個代碼僅能使用一次。"
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "您的角色必須使用雙重驗證。請先設定才能繼續。"
+
+msgid "QR code for your authenticator app"
+msgstr "驗證器應用程式的 QR 碼"
+
+msgid "Manual setup key"
+msgstr "手動設定金鑰"
+
+msgid "Set up two-factor authentication before"
+msgstr "請先設定雙重驗證，期限為"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "重新產生復原碼會使所有先前的復原碼失效。"
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "請輸入驗證碼或復原碼。"
+
+msgid "Authentication code"
+msgstr "驗證碼"
+
+msgid "Remind me later"
+msgstr "稍後提醒我"
+
+msgid "Reset 2FA"
+msgstr "重設 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "雙重驗證已重設。"
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "重設雙重驗證會移除目前的驗證器、復原碼與記住我權杖。"
+
+msgid "Require re-enrolment"
+msgstr "要求重新註冊"
+
+msgid "Authentication code or recovery code"
+msgstr "驗證碼或復原碼"
+
+msgid "Set up two-factor authentication"
+msgstr "設定雙重驗證"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "符合新角色政策的使用者將被要求設定雙重驗證。"
+
+msgid "Course tool access rules"
+msgstr "課程工具存取規則"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "選用的 JSON 規則，依課程 ID 與管理員管理的私人使用者額外欄位控制論壇存取。請使用專用的 tool_access_ 欄位。所有條件皆須符合。平台管理員不受限。留空則停用。"
+
+msgid "Invalid course tool access rules."
+msgstr "課程工具存取規則無效。"
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "請使用既有課程，以及類型正確、由管理員管理的私人工具存取欄位。"
+
+msgid "You are not allowed to access this course tool."
+msgstr "您無權存取此課程工具。"
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "允許學習者在課程明確啟用時請求彙總學習建議。"
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "允許學習者請求自己的學習成效分析"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "允許教師檢視學習者請求的分析。預設停用以保護隱私。"
+
+msgid "Always"
+msgstr "一律"
+
+msgid "Analyse my progress"
+msgstr "分析我的進度"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "啟用排程清理時，分析內容會保留 %s 天。"
+
+msgid "Analysis content is retained until you delete it."
+msgstr "分析內容會保留至您刪除為止。"
+
+msgid "Automatic"
+msgstr "自動"
+
+msgid "Calendar day, week or month."
+msgstr "日曆日、週或月。"
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "每位學習者與課程情境在配額週期內可完成的分析次數。零表示無限制。"
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "目前入口網站的每日使用量（UTC）。權杖總數可能包含待處理或未回報請求的保守估計。"
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "分析內容保留天數。零表示保留至刪除為止。"
+
+msgid "Delete all my analyses"
+msgstr "刪除我的所有分析"
+
+msgid "Enable learner self-service analysis"
+msgstr "啟用學習者自助分析"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "請先啟用課程分析器，再啟用學習者自助分析。"
+
+msgid "Estimated requests"
+msgstr "預估請求數"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "由 AI 產生，可能含有錯誤。若有疑慮，請與教師討論。"
+
+msgid "High priority"
+msgstr "高優先順序"
+
+msgid "I understand"
+msgstr "我了解"
+
+msgid "Learner analysis age threshold"
+msgstr "學習者分析年齡門檻"
+
+msgid "Learner analysis audience"
+msgstr "學習者分析對象"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "學習者分析冷卻分鐘數"
+
+msgid "Learner analysis monthly token budget"
+msgstr "學習者分析每月權杖預算"
+
+msgid "Learner analysis quota period"
+msgstr "學習者分析配額週期"
+
+msgid "Learner analysis retention days"
+msgstr "學習者分析保留天數"
+
+msgid "Learner analysis usage"
+msgstr "學習者分析使用量"
+
+msgid "Learner-requested analyses"
+msgstr "學習者申請的分析"
+
+msgid "Looking at your results…"
+msgstr "正在檢視您的結果…"
+
+msgid "Low priority"
+msgstr "低優先順序"
+
+msgid "Maximum learner analyses"
+msgstr "學習者分析次數上限"
+
+msgid "Medium priority"
+msgstr "中優先順序"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "兩次已完成分析之間的最短間隔分鐘數。"
+
+msgid "My learning coach"
+msgstr "我的學習教練"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "選用的各入口網站權杖預算。使用量可能為估計值。零表示無限制。"
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "本課程未啟用個人分析。"
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "測驗進行中，個人分析已暫停。"
+
+msgid "Please accept the current privacy notice first."
+msgstr "請先接受目前的隱私權聲明。"
+
+msgid "Prepare this course for learner analyses"
+msgstr "為學習者分析準備本課程"
+
+msgid "Privacy notice"
+msgstr "隱私權聲明"
+
+msgid "Quota period ends: %s"
+msgstr "配額週期結束：%s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "根據您學習活動樣本，申請個人學習建議。"
+
+msgid "Share learner analyses with teachers"
+msgstr "與教師分享學習者分析"
+
+msgid "Study tips"
+msgstr "學習提示"
+
+msgid "Summary"
+msgstr "摘要"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "貴機構設定的 AI 服務會收到彙總活動次數與學習路徑進度，不會收到您的姓名、電子郵件、檔案、答案或教師指示。"
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "分析無法完成。請稍後再試。"
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "目前無法使用分析。請稍後再試或詢問教師。"
+
+msgid "This course is prepared for learner analyses."
+msgstr "本課程已準備好進行學習者分析。"
+
+msgid "Tokens"
+msgstr "權杖"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "結果過多。請選擇較短的日期範圍。"
+
+msgid "Topics to reinforce"
+msgstr "需加強的主題"
+
+msgid "Try again from %s"
+msgstr "請自 %s 再試"
+
+msgid "Unlimited analyses"
+msgstr "無限制分析"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "自動、一律或永不使用年幼學習者提示。"
+
+msgid "What you're doing well"
+msgstr "您表現良好的部分"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "您可從下方歷程刪除分析。刪除結果不會重設配額。"
+
+msgid "You have used all your analyses for this period."
+msgstr "您已用完本週期的所有分析次數。"
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "您剛收到一項分析。請先嘗試建議的下一步，再申請另一次分析。"
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "年幼學習者年齡門檻，介於 1 至 18。"
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "您的分析不會透過課程報告與教師分享。"
+
+msgid "Your analysis is already being prepared…"
+msgstr "您的分析已在準備中…"
+
+msgid "Your next steps"
+msgstr "您的後續步驟"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "您的教師尚未為此課程準備個人分析。"
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "您接受此通知後建立的分析，教師可能會看到。"
+
+msgid "%s analyses remaining out of %s"
+msgstr "剩餘 %s 次分析，共 %s 次"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "正在刪除訊息：%s／%s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "已刪除訊息：%s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "已刪除訊息：%s。未確認刪除：%s。請重新整理後再試。"
+
+msgid "Too many registration attempts from your network. Please try again later."
+msgstr "來自您網路的註冊嘗試次數過多。請稍後再試。"
+
+msgid "This value is too long. It should have %s characters or less."
+msgstr "此值過長。應為 %s 個字元或更少。"
+
+msgid "This file type is not allowed."
+msgstr "不允許此檔案類型。"
+
+msgid "The file is too large."
+msgstr "檔案過大。"
+
+msgid "A valid start and end date are required."
+msgstr "需要有效的開始與結束日期。"
+
+msgid "Are you sure you want to cancel \"%s\"?"
+msgstr "您確定要取消「%s」嗎？"
+
+msgid "Cancel meeting"
+msgstr "取消會議"
+
+msgid "Copy meeting link"
+msgstr "複製會議連結"
+
+msgid "Create a course announcement for this meeting"
+msgstr "為此會議建立課程公告"
+
+msgid "Edit Microsoft Teams meeting"
+msgstr "編輯 Microsoft Teams 會議"
+
+msgid "Global conferences"
+msgstr "全域會議"
+
+msgid "Join Microsoft Teams meeting"
+msgstr "加入 Microsoft Teams 會議"
+
+msgid "Join meeting"
+msgstr "加入會議"
+
+msgid "Meeting details"
+msgstr "會議詳細資料"
+
+msgid "Meeting link copied."
+msgstr "已複製會議連結。"
+
+msgid "Microsoft Teams"
+msgstr "Microsoft Teams"
+
+msgid "Microsoft Teams integration is not configured."
+msgstr "尚未設定 Microsoft Teams 整合。"
+
+msgid "Microsoft Teams meeting"
+msgstr "Microsoft Teams 會議"
+
+msgid "Microsoft sign-in could not be completed. Please try joining the meeting again."
+msgstr "無法完成 Microsoft 登入。請再試一次加入會議。"
+
+msgid "No past conferences."
+msgstr "沒有過去的會議。"
+
+msgid "No upcoming conferences."
+msgstr "沒有即將舉行的會議。"
+
+msgid "Organizer"
+msgstr "主辦人"
+
+msgid "Past conferences"
+msgstr "過去的會議"
+
+msgid "Personal conferences"
+msgstr "個人會議"
+
+msgid "Schedule Microsoft Teams meeting"
+msgstr "排程 Microsoft Teams 會議"
+
+msgid "Schedule meeting"
+msgstr "排程會議"
+
+msgid "Sign in to Microsoft with the same account used by this meeting organizer, then try again."
+msgstr "請使用與此會議主辦人相同的帳戶登入 Microsoft，然後再試一次。"
+
+msgid "Start Microsoft Teams meeting"
+msgstr "開始 Microsoft Teams 會議"
+
+msgid "Start meeting"
+msgstr "開始會議"
+
+msgid "The meeting join link is not available."
+msgstr "會議加入連結無法使用。"
+
+msgid "The meeting starts immediately and is created with a one-hour duration."
+msgstr "會議會立即開始，並以一小時時長建立。"
+
+msgid "The meeting was cancelled."
+msgstr "會議已取消。"
+
+msgid "The meeting was created, but its announcement could not be created because the join link is missing."
+msgstr "會議已建立，但因缺少加入連結而無法建立公告。"
+
+msgid "The meeting was created, but the course announcement could not be created."
+msgstr "會議已建立，但無法建立課程公告。"
+
+msgid "The meeting was created."
+msgstr "會議已建立。"
+
+msgid "The meeting was scheduled."
+msgstr "會議已排程。"
+
+msgid "The meeting was updated."
+msgstr "會議已更新。"
+
+msgid "Upcoming"
+msgstr "即將舉行"
+
+msgid "Upcoming conferences"
+msgstr "即將舉行的會議"
+
+msgid "You are not allowed to manage Microsoft Teams meetings in this context."
+msgstr "您無權在此情境中管理 Microsoft Teams 會議。"
+
+msgid "%s conference"
+msgstr "%s 場會議"
+
+msgid "%s conferences"
+msgstr "%s 場會議"
+
+msgid "Temporary password"
+msgstr "臨時密碼"
+
+msgid "Temporary password valid until %s"
+msgstr "臨時密碼有效至 %s"
+
+msgid "The temporary password could not be generated."
+msgstr "無法產生臨時密碼。"
+
+msgid "Logins with a temporary password"
+msgstr "使用臨時密碼的登入"
+
+msgid "Show the base course forum threads in sessions"
+msgstr "在課程時段中顯示基礎課程論壇討論串"
+
+msgid "Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course."
+msgstr "在課程時段中，也顯示基礎課程論壇的討論串及其在基礎課程中張貼的訊息。學習者可以回覆：從課程時段張貼的回覆僅會在該時段中顯示。這些討論串只能從基礎課程進行編輯、刪除、鎖定、移動或評分。"
+
+msgid "Test report"
+msgstr "測驗報告"
+
+msgid "%s through %s"
+msgstr "%s 至 %s"
+
+msgid "through"
+msgstr "透過"
+
+msgid "Open Badges 3.0"
+msgstr "Open Badges 3.0"
+
+msgid "Not revoked"
+msgstr "未撤銷"
+
+msgid "Status unavailable"
+msgstr "狀態無法取得"
+
+msgid "Issuer status only. Independent verification is required."
+msgstr "僅發行者狀態。需進行獨立驗證。"
+
+msgid "Administrator ID"
+msgstr "管理員 ID"
+
+msgid "Assignment ID"
+msgstr "指派 ID"
+
+msgid "Eligible skill assignments"
+msgstr "符合資格的技能指派"
+
+msgid "I confirm recipient approval and reviewed the achievement information for public release."
+msgstr "我確認已取得收件者同意，並已審閱公開發布的成就資訊。"
+
+msgid "Invalid user ID"
+msgstr "無效的使用者 ID"
+
+msgid "Issued credentials"
+msgstr "已發行的憑證"
+
+msgid "Issuer"
+msgstr "發行者"
+
+msgid "Open Badges issuer is not configured for this portal. Contact the server operator."
+msgstr "此入口網站尚未設定 Open Badges 發行者。請聯絡伺服器管理員。"
+
+msgid "Operation history"
+msgstr "操作歷程"
+
+msgid "Private keys and signing remain on the server. Requests are processed by the configured operator command."
+msgstr "私密金鑰與簽署仍保留在伺服器上。請求由已設定的營運指令處理。"
+
+msgid "Request issuance"
+msgstr "請求發行"
+
+msgid "Request queued. It is not completed until the operator processes it."
+msgstr "請求已排入佇列。在營運人員處理完成前，尚未完成。"
+
+msgid "Request revocation"
+msgstr "請求撤銷"
+
+msgid "Review issuance"
+msgstr "審核發行"
+
+msgid "Revocation is permanent. Do you want to queue this request?"
+msgstr "撤銷為永久操作。是否要將此請求排入佇列？"
+
+msgid "Signed status list"
+msgstr "已簽署的狀態清單"
+
+msgid "Signing key"
+msgstr "簽署金鑰"
+
+msgid "Status list is current"
+msgstr "狀態清單為最新"
+
+msgid "Target"
+msgstr "目標"
+
+msgid "The assignment is not eligible or has already been issued."
+msgstr "此指派不符合資格，或已發行。"
+
+msgid "The operation could not be queued. Refresh and review the request."
+msgstr "無法將操作排入佇列。請重新整理並檢查請求。"
+
+msgid "Cancel request"
+msgstr "取消請求"
+
+msgid "Cancel this pending request?"
+msgstr "取消此待處理請求？"
+
+msgid "Request cancelled."
+msgstr "請求已取消。"
+
+msgid "The operation could not be cancelled. Refresh and try again."
+msgstr "無法取消操作。請重新整理後再試。"
+
+msgid "Allow learners to request Open Badges 3.0"
+msgstr "允許學習者請求 Open Badges 3.0"
+
+msgid "Allows users to request signed Open Badges 3.0 credentials for their own eligible skills on this portal. Disabled by default. Requires an initialized issuer and a configured signing worker. Each portal must opt in separately."
+msgstr "允許使用者為此入口網站上符合資格的自身技能請求已簽署的 Open Badges 3.0 憑證。預設停用。需已初始化的發行者與已設定的簽署工作程序。各入口網站須分別啟用。"
+
+msgid "I agree to publish the achievement metadata and issue a credential containing a salted hash of my email address."
+msgstr "我同意公開成就中繼資料，並發行含有我電子郵件地址加鹽雜湊值的憑證。"
+
+msgid "Issuance requested. Refresh this page when processing is complete."
+msgstr "已提出發行請求。處理完成後請重新整理此頁面。"
+
+msgid "Database system"
+msgstr "資料庫系統"
+
+msgid "MySQL / MariaDB"
+msgstr "MySQL / MariaDB"
+
+msgid "SQLite (beta)"
+msgstr "SQLite（測試版）"
+
+msgid "PostgreSQL (beta)"
+msgstr "PostgreSQL（測試版）"
+
+msgid "Support for SQLite and PostgreSQL is experimental: do not use it in production."
+msgstr "SQLite 與 PostgreSQL 支援為實驗性功能：請勿用於正式環境。"
+
+msgid "Database file"
+msgstr "資料庫檔案"
+
+msgid "The database is a file inside the var/ directory of Chamilo, created if it does not exist. ex. var/data/chamilo.sqlite"
+msgstr "資料庫為 Chamilo 的 var/ 目錄內的檔案，若不存在則會建立。例如 var/data/chamilo.sqlite"
+
+msgid "The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here."
+msgstr "若使用者有權建立資料庫則會自動建立；否則請先建立資料庫，並在此輸入其名稱。"
+
+msgid "ex. 5432"
+msgstr "例如 5432"
+
+msgid "A CSV record contains more values than its header."
+msgstr "CSV 記錄的值數量多於其標頭。"
+
+msgid "Access denied."
+msgstr "拒絕存取。"
+
+msgid "CSV requires a comma-separated header containing LastName."
+msgstr "CSV 需要包含 LastName 的逗號分隔標頭。"
+
+msgid "Cancel the pending import? Users already created will not be removed."
+msgstr "取消待處理的匯入？已建立的使用者不會被移除。"
+
+msgid "Conflicting expiry date columns."
+msgstr "到期日欄位衝突。"
+
+msgid "Duplicate or namespaced XML field."
+msgstr "重複或具命名空間的 XML 欄位。"
+
+msgid "Empty, invalid or duplicate import field."
+msgstr "空白、無效或重複的匯入欄位。"
+
+msgid "Fields in bold are mandatory."
+msgstr "粗體欄位為必填。"
+
+msgid "Finish or cancel the previous import before starting a new one."
+msgstr "請先完成或取消先前的匯入，再開始新的匯入。"
+
+msgid "Import cancelled"
+msgstr "匯入已取消"
+
+msgid "Import files must be CSV (comma-separated) or XML, up to 5 MiB and 5000 users."
+msgstr "匯入檔案必須為 CSV（逗號分隔）或 XML，大小上限 5 MiB，最多 5000 位使用者。"
+
+msgid "Invalid XML import file. DTDs are not allowed."
+msgstr "無效的 XML 匯入檔案。不允許使用 DTD。"
+
+msgid "Invalid account status"
+msgstr "無效的帳號狀態"
+
+msgid "Invalid expiration date"
+msgstr "無效的到期日"
+
+msgid "Invalid import header."
+msgstr "無效的匯入標頭。"
+
+msgid "Invalid import state."
+msgstr "無效的匯入狀態。"
+
+msgid "Invalid redirection URL"
+msgstr "無效的重新導向 URL"
+
+msgid "Invalid username"
+msgstr "無效的使用者名稱"
+
+msgid "Pause"
+msgstr "暫停"
+
+msgid "Please select a file"
+msgstr "請選擇檔案"
+
+msgid "The account could not be created. Check user limits and platform notifications."
+msgstr "無法建立帳號。請檢查使用者上限與平台通知。"
+
+msgid "The import could not be completed for this user. Check the user list before retrying."
+msgstr "此使用者的匯入無法完成。請在重試前檢查使用者清單。"
+
+msgid "The import data is too large. Split the file into smaller batches."
+msgstr "匯入資料過大。請將檔案分割成較小的批次。"
+
+msgid "The import file contains invalid UTF-8 or binary data."
+msgstr "匯入檔案包含無效的 UTF-8 或二進位資料。"
+
+msgid "The import file contains more than 5000 users. Split the file into smaller batches."
+msgstr "匯入檔案包含超過 5000 位使用者。請將檔案分割成較小的批次。"
+
+msgid "The import file contains no users."
+msgstr "匯入檔案未包含任何使用者。"
+
+msgid "The import file is empty or exceeds 5 MiB."
+msgstr "匯入檔案為空或超過 5 MiB。"
+
+msgid "The import session has changed. Reload the page."
+msgstr "匯入工作階段已變更。請重新載入頁面。"
+
+msgid "The import session has expired. Please select the file again."
+msgstr "匯入工作階段已過期。請重新選擇檔案。"
+
+msgid "XML fields must contain plain text."
+msgstr "XML 欄位必須為純文字。"
+
+msgid "XML requires Contact elements."
+msgstr "XML 必須包含 Contact 元素。"
+
+msgid "XML requires a Contacts root element."
+msgstr "XML 必須有 Contacts 根元素。"
+
+msgid "Users updated"
+msgstr "使用者已更新"
+
+msgid "Cancel the pending import? Changes already saved will not be reverted."
+msgstr "要取消待處理的匯入嗎？已儲存的變更將不會還原。"
+
+msgid "Clear optional fields when cells are empty"
+msgstr "當儲存格為空時清除選填欄位"
+
+msgid "Generated passwords are sent by email."
+msgstr "產生的密碼會以電子郵件傳送。"
+
+msgid "Only include fields you want to update. Blank cells are ignored unless clearing optional fields is enabled. Use 0000-00-00 to remove an expiration date."
+msgstr "僅包含您要更新的欄位。空白儲存格會被忽略，除非已啟用清除選填欄位。使用 0000-00-00 可移除到期日。"
+
+msgid "Require a password change at next login"
+msgstr "下次登入時要求變更密碼"
+
+msgid "Update files must be CSV (comma or semicolon separated) or XML, up to 5 MiB and 5000 users."
+msgstr "更新檔案必須為 CSV（逗號或分號分隔）或 XML，大小上限 5 MiB，最多 5000 位使用者。"
+
+msgid "Required field: UserName"
+msgstr "必填欄位：UserName"
+
+msgid "User not found or access denied."
+msgstr "找不到使用者或存取遭拒。"
+
+msgid "The user has changed since the import started."
+msgstr "自匯入開始後，該使用者已變更。"
+
+msgid "No changes requested."
+msgstr "未要求任何變更。"
+
+msgid "Anonymization only replaces selected personal data. It does not revoke credentials or erase learning content."
+msgstr "匿名化僅會取代所選的個人資料。不會撤銷憑證，也不會清除學習內容。"
+
+msgid "This operation is irreversible. Only the reviewed users will be anonymized."
+msgstr "此操作不可復原。僅會對已審核的使用者進行匿名化。"
+
+msgid "Please confirm the irreversible operation."
+msgstr "請確認此不可復原的操作。"
+
+msgid "Please select a plain text (.txt) file."
+msgstr "請選擇純文字（.txt）檔案。"
+
+msgid "Invalid username list. Use UTF-8 text with one username per line."
+msgstr "無效的使用者名稱清單。請使用 UTF-8 文字，每行一個使用者名稱。"
+
+msgid "The import file contains too many lines. Split the file into smaller batches."
+msgstr "匯入檔案的行數過多。請將檔案分割成較小的批次。"
+
+msgid "Protected account."
+msgstr "受保護的帳號。"
+
+msgid "Anonymization failed or could not be fully verified. Check the account before continuing."
+msgstr "匿名化失敗或無法完全驗證。請在繼續前檢查該帳號。"
+
+msgid "Anonymization completed"
+msgstr "匿名化已完成"
+
+msgid "Users anonymized"
+msgstr "使用者已匿名化"
+
+msgid "Eligible"
+msgstr "符合資格"
+
+msgid "Excluded"
+msgstr "已排除"
+
+msgid "Sessions eligible for renaming"
+msgstr "符合重新命名資格的課程期"
+
+msgid "Sessions renamed"
+msgstr "課程期已重新命名"
+
+msgid "Sessions skipped"
+msgstr "已略過的時程"
+
+msgid "Course creation may have completed. Check the course list before retrying."
+msgstr "課程可能已建立完成。重試前請先檢查課程清單。"
+
+msgid "Course information"
+msgstr "課程資訊"
+
+msgid "Invalid course template"
+msgstr "無效的課程範本"
+
+msgid "Current file"
+msgstr "目前檔案"
+
+msgid "Legacy editor"
+msgstr "舊版編輯器"
+
+msgid "Save extra fields"
+msgstr "儲存額外欄位"
+
+msgid "Some classes are outside this portal. Catalogue access is read-only. Only local classes are listed."
+msgstr "部分班級不在此入口網站內。目錄僅供唯讀存取。僅列出本機班級。"
+
+msgid "This field has multiple stored values. Review the duplicate records before editing."
+msgstr "此欄位有多筆已儲存的值。編輯前請先檢視重複記錄。"
+
+msgid "The stored checkbox value does not identify individual options."
+msgstr "已儲存的核取方塊值無法識別個別選項。"
+
+msgid "This file has no safe local preview."
+msgstr "此檔案沒有安全的本機預覽。"
+
+msgid "No choices are configured for this field."
+msgstr "此欄位尚未設定任何選項。"
+
+msgid "A saved choice is no longer available. The original value has been preserved."
+msgstr "某個已儲存的選項已不再可用。原始值已保留。"
+
+msgid "Some catalogue classes are outside this portal. Use the legacy editor to review them."
+msgstr "部分目錄班級不在此入口網站內。請使用舊版編輯器檢視。"
+
+msgid "Some sessions belong to another portal. Automatic tutor updates are unavailable."
+msgstr "部分時程屬於其他入口網站。無法自動更新導師。"
+
+msgid "The course was modified. Reload the page before saving."
+msgstr "課程已變更。儲存前請重新載入頁面。"
+
+msgid "The selected teacher already has a different course relationship."
+msgstr "所選教師已有不同的課程關係。"
+
+msgid "The selected tutor already has a different course relationship in this session."
+msgstr "所選導師在此時程中已有不同的課程關係。"
+
+msgid "This course is shared by several portals. General changes affect the shared course."
+msgstr "此課程由多個入口網站共用。一般變更會影響共用課程。"
+
+msgid "This visual code is already used by another course."
+msgstr "此視覺代碼已被另一門課程使用。"
+
+msgid "Use the legacy editor to modify this field."
+msgstr "請使用舊版編輯器修改此欄位。"
+
+msgid "Visible in the catalogue for all users"
+msgstr "在目錄中對所有使用者可見"
+
+msgid "Invalid course category."
+msgstr "無效的課程類別。"
+
+msgid "Another course request operation is in progress. Please refresh and try again."
+msgstr "另一項課程申請作業正在進行中。請重新整理後再試。"
+
+msgid "The course export format includes only one visible category per course. Courses without a visible category have empty category fields."
+msgstr "課程匯出格式每門課程僅包含一個可見類別。沒有可見類別的課程，類別欄位會是空白。"
+
+msgid "Could not subscribe teacher"
+msgstr "無法訂閱教師"
+
+msgid "The course code is invalid."
+msgstr "課程代碼無效。"
+
+msgid "The CSV file contains no courses."
+msgstr "CSV 檔案未包含任何課程。"
+
+msgid "Invalid course language."
+msgstr "無效的課程語言。"
+
+msgid "Course imports require comma-separated CSV files."
+msgstr "課程匯入需使用逗號分隔的 CSV 檔案。"
+
+msgid "The import file contains more than 5000 course records. Split the file into smaller batches."
+msgstr "匯入檔案包含超過 5000 筆課程記錄。請將檔案分割成較小批次。"
+
+msgid "Leave the course session before importing courses."
+msgstr "匯入課程前請先離開課程時程。"
+
+msgid "Another course import is in progress. Please try again later."
+msgstr "另一項課程匯入正在進行中。請稍後再試。"
+
+msgid "Course import failed. Check the course list before retrying."
+msgstr "課程匯入失敗。重試前請先檢查課程清單。"
+
+msgid "Course creation did not complete. Check the course list before retrying."
+msgstr "課程建立未完成。重試前請先檢查課程清單。"
+
+msgid "Not processed after an uncertain course creation."
+msgstr "課程建立結果不明後未處理。"
+
+msgid "The created course code differs from the requested code."
+msgstr "已建立的課程代碼與要求的代碼不同。"
+
+msgid "Creation uncertain"
+msgstr "建立結果不明"
+
+msgid "Not processed"
+msgstr "未處理"
+
+msgid "Do not close this page while importing courses."
+msgstr "匯入課程時請勿關閉此頁面。"
+
+msgid "The CSV contains errors. No courses were imported."
+msgstr "CSV 含有錯誤。未匯入任何課程。"
+
+msgid "The CourseCategory column is required, but its value may be empty."
+msgstr "CourseCategory 欄為必填，但其值可為空白。"
+
+msgid "Course imports require comma-separated CSV files. The maximum file size is 5 MiB and 5000 course records."
+msgstr "課程匯入需使用逗號分隔的 CSV 檔案。檔案大小上限為 5 MiB，最多 5000 筆課程記錄。"
+
+msgid "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored."
+msgstr "僅匯入課程詳細資料、一個類別與教師。Users 與 OtherTeachers 會被忽略。"
+
+msgid "Enrollment failed. Check the course list before retrying."
+msgstr "註冊失敗。重試前請先檢查課程清單。"
+
+msgid "Not processed. Check the course list before retrying."
+msgstr "未處理。重試前請先檢查課程清單。"
+
+msgid "Another course enrollment is in progress. Please try again later."
+msgstr "另一項課程註冊正在進行中。請稍後再試。"
+
+msgid "Leave the course session before enrolling users."
+msgstr "註冊使用者前請先離開課程時程。"
+
+msgid "Invalid user or course selection."
+msgstr "無效的使用者或課程選取。"
+
+msgid "Confirm import"
+msgstr "確認匯入"
+
+msgid "UserName, CourseCode and a valid Status (1 or 5) are required."
+msgstr "必須提供使用者名稱、課程代碼及有效狀態（1 或 5）。"
+
+msgid "The import file contains no enrollment records."
+msgstr "匯入檔案未包含任何選課紀錄。"
+
+msgid "Duplicate or conflicting enrollment record."
+msgstr "重複或衝突的選課紀錄。"
+
+msgid "Too many course relations. Split the file into smaller batches."
+msgstr "課程關聯過多。請將檔案分割成較小批次。"
+
+msgid "Existing course role is preserved."
+msgstr "既有課程角色已保留。"
+
+msgid "Enrollment is disabled."
+msgstr "選課功能已停用。"
+
+msgid "Course enrollment limit reached."
+msgstr "已達課程選課上限。"
+
+msgid "Removal skipped because a requested enrollment is blocked."
+msgstr "因所請求的選課遭封鎖，已略過移除。"
+
+msgid "Enrollment state changed. Preview the file again."
+msgstr "選課狀態已變更。請再次預覽檔案。"
+
+msgid "Special or duplicate course relations are protected."
+msgstr "特殊或重複的課程關聯受保護。"
+
+msgid "Removal is disabled while course subscription in user sessions is enabled."
+msgstr "在使用者工作階段啟用課程訂閱時，移除功能已停用。"
+
+msgid "Courses shared with another portal are protected from removal."
+msgstr "與其他入口網站共用的課程受保護，無法移除。"
+
+msgid "Session or group memberships are protected from removal."
+msgstr "工作階段或群組成員資格受保護，無法移除。"
+
+msgid "Select at least one import action."
+msgstr "請至少選擇一項匯入動作。"
+
+msgid "Maximum 5 MiB and 5000 enrollment records, comma-separated CSV."
+msgstr "上限 5 MiB 與 5000 筆選課紀錄，逗號分隔 CSV。"
+
+msgid "Only the users listed in the file are affected. Review every removal before confirming."
+msgstr "僅會影響檔案中列出的使用者。確認前請檢視每一項移除。"
+
+msgid "Shared courses, special relations and session or group memberships are protected from removal."
+msgstr "共用課程、特殊關聯以及工作階段或群組成員資格受保護，無法移除。"
+
+msgid "Enrollment preview"
+msgstr "選課預覽"
+
+msgid "The CSV contains errors. No enrollments were changed."
+msgstr "CSV 含有錯誤。未變更任何選課。"
+
+msgid "No changes have been made. Confirm the reviewed operations within 15 minutes."
+msgstr "尚未進行任何變更。請在 15 分鐘內確認已檢視的操作。"
+
+msgid "Removed enrollments cannot be restored automatically."
+msgstr "已移除的選課無法自動還原。"
+
+msgid "Do not close this page during the import."
+msgstr "匯入期間請勿關閉此頁面。"
+
+msgid "Course user imports require comma-separated CSV files."
+msgstr "課程使用者匯入需使用逗號分隔的 CSV 檔案。"
+
+msgid "The import file contains more than 5000 enrollment records. Split the file into smaller batches."
+msgstr "匯入檔案含有超過 5000 筆選課紀錄。請將檔案分割成較小批次。"
+
+msgid "Invalid CSV quoting or line ending."
+msgstr "CSV 引號或換行格式無效。"
+
+msgid "Missing required CSV column: UserName."
+msgstr "缺少必要的 CSV 欄位：UserName。"
+
+msgid "Missing required CSV column: CourseCode."
+msgstr "缺少必要的 CSV 欄位：CourseCode。"
+
+msgid "Missing required CSV column: Status."
+msgstr "缺少必要的 CSV 欄位：Status。"
+
+msgid "Unable to read import file."
+msgstr "無法讀取匯入檔案。"
+
+msgid "Disable custom CSS"
+msgstr "停用自訂 CSS"
+
+msgid "Custom CSS setting saved"
+msgstr "自訂 CSS 設定已儲存"
+
+msgid "This theme contains custom CSS"
+msgstr "此外觀主題包含自訂 CSS"
+
+msgid "Custom CSS can change how any page of the platform looks, for every user, including the login page. A malicious theme could use it to hide or fake buttons, links or messages, for example to trick users into entering their password on a fake form, or to make administration pages unusable. Such changes can be limited to specific pages, roles or devices, so they may not show up in a quick preview."
+msgstr "自訂 CSS 可改變平台任何頁面的外觀，影響每位使用者，包括登入頁。惡意外觀主題可能用來隱藏或偽造按鈕、連結或訊息，例如誘騙使用者在假表單輸入密碼，或使管理頁面無法使用。此類變更可限於特定頁面、角色或裝置，因此快速預覽時可能不會顯示。"
+
+msgid "Chamilo removes external resources and known dangerous instructions from this file, but cannot detect misleading visual changes."
+msgstr "Chamilo 會移除此檔案中的外部資源與已知危險指令，但無法偵測誤導性的視覺變更。"
+
+msgid "Only import themes from a source you trust. The theme is added as inactive: preview it on several pages before making it the current theme. If a theme breaks the interface, you can disable its custom CSS from Administration > System > Colors, or by adding ?nocustomcss=1 to any page URL as an administrator."
+msgstr "僅從您信任的來源匯入外觀主題。主題會以停用狀態新增：請先在多個頁面預覽，再設為目前主題。若主題破壞介面，可至「管理 > 系統 > 色彩」停用其自訂 CSS，或以管理員身分在任何頁面網址加上 ?nocustomcss=1。"
+
+msgid "I trust the source of this theme"
+msgstr "我信任此外觀主題的來源"
+
+msgid "Confirm that you trust the source of this theme before importing custom CSS."
+msgstr "匯入自訂 CSS 前，請確認您信任此外觀主題的來源。"
+
+msgid "Leave the course session before creating a session."
+msgstr "建立工作階段前請先離開課程工作階段。"
+
+msgid "Session created, but the image could not be saved."
+msgstr "工作階段已建立，但影像無法儲存。"
+
+msgid "Session creation may have completed. Check the session list before retrying."
+msgstr "工作階段建立可能已完成。重試前請先檢查工作階段清單。"
+
+msgid "Session information"
+msgstr "工作階段資訊"
+
+msgid "Session settings"
+msgstr "工作階段設定"
+
+msgid "Use the legacy form for this configuration."
+msgstr "此設定請使用舊版表單。"
+
+msgid "Available courses"
+msgstr "可用課程"
+
+msgid "Selected courses"
+msgstr "已選課程"
+
+msgid "Selected users"
+msgstr "已選使用者"
+
+msgid "Shared sessions cannot be modified from this form."
+msgstr "共用工作階段無法從此表單修改。"
+
+msgid "Invalid selection."
+msgstr "選取無效。"
+
+msgid "Invalid search parameters."
+msgstr "搜尋參數無效。"
+
+msgid "Invalid import options."
+msgstr "匯入選項無效。"
+
+msgid "Another session enrollment is in progress. Please try again later."
+msgstr "另一個課程期註冊作業進行中。請稍後再試。"
+
+msgid "A related user or course is outside the current portal."
+msgstr "相關使用者或課程不在目前入口網站範圍內。"
+
+msgid "One or more selected users cannot be subscribed to this session."
+msgstr "一或多位所選使用者無法訂閱至此課程期。"
+
+msgid "Session enrollment may have completed partially. Check the session overview before retrying."
+msgstr "課程期註冊可能已部分完成。重試前請先檢查課程期總覽。"
+
+msgid "Discard unsaved class selection?"
+msgstr "捨棄未儲存的班級選取？"
+
+msgid "Discard unsaved selections?"
+msgstr "捨棄未儲存的選取項目？"
+
+msgid "Legacy session overview"
+msgstr "舊版課程期總覽"
+
+msgid "No classes selected"
+msgstr "未選取班級"
+
+msgid "No courses selected"
+msgstr "未選取課程"
+
+msgid "No users selected"
+msgstr "未選取使用者"
+
+msgid "Other enrollment methods"
+msgstr "其他註冊方式"
+
+msgid "Selected classes"
+msgstr "已選班級"
+
+msgid "Session category"
+msgstr "課程期類別"
+
+msgid "The session operation did not complete."
+msgstr "課程期作業未完成。"
+
+msgid "Source sessions"
+msgstr "來源課程期"
+
+msgid "Destination courses"
+msgstr "目標課程"
+
+msgid "Destination sessions"
+msgstr "目標課程期"
+
+msgid "Copy trainers as teachers of the selected base courses? Existing course roles may change."
+msgstr "將培訓師複製為所選基礎課程的教師？現有課程角色可能會變更。"
+
+msgid "Copy learners to the selected destination sessions?"
+msgstr "將學員複製到所選目標課程期？"
+
+msgid "Copy course tutors from the source sessions as teachers of the selected base courses, not as session tutors."
+msgstr "從來源課程期複製課程導師為所選基礎課程的教師，而非課程期導師。"
+
+msgid "Copy learners from source sessions to destination sessions. Existing enrollments are preserved."
+msgstr "從來源課程期將學員複製到目標課程期。現有註冊將予以保留。"
+
+msgid "No users found in this source session."
+msgstr "此來源課程期中找不到使用者。"
+
+msgid "Applied"
+msgstr "已套用"
+
+msgid "Already enrolled"
+msgstr "已註冊"
+
+msgid "The destination was skipped as its own source."
+msgstr "已略過目標，因其即為自身來源。"
+
+msgid "Selected sessions"
+msgstr "已選課程期"
+
+msgid "No selection"
+msgstr "未選取"
+
+msgid "Copy trainers to base courses"
+msgstr "將培訓師複製到基礎課程"
+
+msgid "Copy learners to sessions"
+msgstr "將學員複製到課程期"
+
+msgid "Copy may have completed partially. Check the destination courses or sessions before retrying."
+msgstr "複製可能已部分完成。重試前請先檢查目標課程或課程期。"
+
+msgid "The session copy operation did not complete."
+msgstr "課程期複製作業未完成。"
+
+msgid "Available skills"
+msgstr "可用技能"
+
+msgid "Selected skills"
+msgstr "已選技能"
+
+msgid "Only users already subscribed to this session can be added."
+msgstr "僅可新增已訂閱此課程期的使用者。"
+
+msgid "Users without a session"
+msgstr "無課程期的使用者"
+
+msgid "The selection has changed. Reload before saving."
+msgstr "選取內容已變更。儲存前請重新載入。"
+
+msgid "Select at most 200 items per operation."
+msgstr "每次作業最多選取 200 個項目。"
+
+msgid "Legacy user information"
+msgstr "舊版使用者資訊"
+
+msgid "User information"
+msgstr "使用者資訊"
+
+msgid "This course has session subscriptions and shared group or forum relations that cannot be safely separated."
+msgstr "此課程具有課程期訂閱以及無法安全分離的共用群組或論壇關聯。"
+
+msgid "Available sessions"
+msgstr "可用課程期"
+
+msgid "Assigned sessions"
+msgstr "已指派課程期"
+
+msgid "Restored course access for existing learners"
+msgstr "已為現有學員還原課程存取權"
+
+msgid "Maximum 200 records per import (5 MiB)."
+msgstr "每次匯入最多 200 筆記錄（5 MiB）。"
+
+msgid "Restore missing course subscriptions for existing session learners"
+msgstr "為現有課程期學員還原缺少的課程訂閱"
+
+msgid "Only editable HRM relationships in the current portal can be removed."
+msgstr "僅可移除目前入口網站中可編輯的 HRM 關係。"
+
+msgid "Existing session learners keep their current course access unless this option is selected."
+msgstr "除非選取此選項，否則現有課程期學員將保留其目前的課程存取權。"
+
+msgid "SessionId can be used instead of SessionName."
+msgstr "可使用 SessionId 取代 SessionName。"
+
+msgid "Maximum 200 changes per save."
+msgstr "每次儲存最多 200 項變更。"
+
+msgid "Session imports require comma-separated CSV files."
+msgstr "課程期匯入需使用逗號分隔的 CSV 檔案。"
+
+msgid "The import file contains more than 200 enrollment records. Split the file into smaller batches."
+msgstr "匯入檔案包含超過 200 筆註冊紀錄。請將檔案分割成較小的批次。"
+
+msgid "The session was updated, but the image could not be saved."
+msgstr "工作階段已更新，但影像無法儲存。"
+
+msgid "Crop image"
+msgstr "裁剪影像"
+
+msgid "This session has an unrestricted catalogue rule."
+msgstr "此工作階段具有未受限的目錄規則。"
+
+msgid "Replace the unrestricted catalogue rule"
+msgstr "取代未受限的目錄規則"
+
+msgid "A session outside the selection depends on a selected session."
+msgstr "選取範圍外的工作階段相依於已選取的工作階段。"
+
+msgid "Delete the selected categories and all their sessions? Session data will be permanently deleted."
+msgstr "刪除所選類別及其所有工作階段？工作階段資料將永久刪除。"
+
+msgid "Delete the selected categories and their sessions"
+msgstr "刪除所選類別及其工作階段"
+
+msgid "Protected session relationships are not editable."
+msgstr "受保護的工作階段關係無法編輯。"
+
+msgid "Select category"
+msgstr "選取類別"
+
+msgid "The import file must contain between 1 and 200 sessions."
+msgstr "匯入檔案必須包含 1 至 200 個工作階段。"
+
+msgid "Duplicate session name in the import file."
+msgstr "匯入檔案中的工作階段名稱重複。"
+
+msgid "Duplicate or invalid course code in the import file."
+msgstr "匯入檔案中的課程代碼重複或無效。"
+
+msgid "The import file exceeds 10000 relationship records."
+msgstr "匯入檔案超過 10000 筆關係紀錄。"
+
+msgid "The import file contains unsupported fields."
+msgstr "匯入檔案包含不支援的欄位。"
+
+msgid "A CSV record does not match its header."
+msgstr "CSV 紀錄與其標頭不符。"
+
+msgid "Invalid course subscription format."
+msgstr "課程訂閱格式無效。"
+
+msgid "XML resource definitions require the legacy importer."
+msgstr "XML 資源定義需要使用舊版匯入工具。"
+
+msgid "Invalid session name."
+msgstr "工作階段名稱無效。"
+
+msgid "Class assignments require the legacy importer."
+msgstr "班級指派需要使用舊版匯入工具。"
+
+msgid "Duration and fixed dates cannot be imported together."
+msgstr "時長與固定日期無法一併匯入。"
+
+msgid "A username or course code cannot be represented in CSV. Use XML instead."
+msgstr "使用者名稱或課程代碼無法以 CSV 表示。請改用 XML。"
+
+msgid "A field cannot be represented safely in CSV. Use XML instead."
+msgstr "欄位無法安全地以 CSV 表示。請改用 XML。"
+
+msgid "Excel cell limit exceeded. Use CSV instead."
+msgstr "已超過 Excel 儲存格限制。請改用 CSV。"
+
+msgid "The session could not be created. Check the name, dates and hosting limits."
+msgstr "無法建立工作階段。請檢查名稱、日期與主機限制。"
+
+msgid "The session import did not complete. Check the session list before retrying."
+msgstr "工作階段匯入未完成。重試前請檢查工作階段清單。"
+
+msgid "A session name already exists or is outside the current scope."
+msgstr "工作階段名稱已存在，或不在目前範圍內。"
+
+msgid "Sessions created"
+msgstr "已建立的工作階段"
+
+msgid "Existing sessions updated"
+msgstr "已更新的既有工作階段"
+
+msgid "Import sessions using existing users and courses. Existing memberships and session properties are preserved."
+msgstr "使用既有使用者與課程匯入工作階段。既有成員資格與工作階段屬性將予以保留。"
+
+msgid "Maximum 200 sessions per import (5 MiB, 10000 relationships)."
+msgstr "每次匯入最多 200 個工作階段（5 MiB、10000 筆關係）。"
+
+msgid "Add memberships to existing sessions"
+msgstr "將成員資格新增至既有工作階段"
+
+msgid "Matching sessions are not replaced. No users, tutors, courses or classes are removed."
+msgstr "相符的工作階段不會被取代。不會移除任何使用者、導師、課程或班級。"
+
+msgid "Session exports contain session properties and enrollments, not learning results or account passwords."
+msgstr "工作階段匯出包含工作階段屬性與註冊資料，不含學習成果或帳號密碼。"
+
+msgid "Use existing usernames and course codes. Empty brackets keep a course without learners."
+msgstr "使用既有的使用者名稱與課程代碼。空括號可保留課程且不含學員。"
+
+msgid "Resource creation, class assignments and replacement of existing session data are not supported by this importer yet."
+msgstr "此匯入工具尚不支援資源建立、班級指派，以及取代既有工作階段資料。"
+
+msgid "Legacy session importer"
+msgstr "舊版工作階段匯入工具"
+
+msgid "CSV imports use existing resources. XML imports can also create new users and courses."
+msgstr "CSV 匯入使用既有資源。XML 匯入亦可建立新使用者與課程。"
+
+msgid "Create users and courses defined in the XML file"
+msgstr "建立 XML 檔案中定義的使用者與課程"
+
+msgid "Email is sent only when creating accounts from XML."
+msgstr "僅在從 XML 建立帳號時才會傳送電子郵件。"
+
+msgid "Existing courses, HRM relationships and class memberships are preserved. Course tutors are replaced only for listed courses."
+msgstr "既有課程、HRM 關係與班級成員資格將予以保留。僅會取代所列課程的課程導師。"
+
+msgid "Existing accounts are not modified. New users and courses may remain if session import fails."
+msgstr "既有帳號不會被修改。若工作階段匯入失敗，新使用者與課程可能會保留。"
+
+msgid "New users and courses may be created before session import. Check the results before retrying a failed import."
+msgstr "新使用者與課程可能會在工作階段匯入前建立。重試失敗的匯入前請檢查結果。"
+
+msgid "Existing session properties or memberships may change. Confirm the imported lists before continuing."
+msgstr "既有工作階段屬性或成員資格可能會變更。繼續前請確認匯入清單。"
+
+msgid "To use the XML resource definitions, enable resource creation. Use test data only."
+msgstr "若要使用 XML 資源定義，請啟用資源建立。僅限使用測試資料。"
+
+msgid "XML resource creation must be explicitly enabled."
+msgstr "必須明確啟用 XML 資源建立。"
+
+msgid "Invalid or duplicate XML resource definition."
+msgstr "XML 資源定義無效或重複。"
+
+msgid "The Users column is required when removing learners."
+msgstr "移除學員時，「使用者」欄位為必填。"
+
+msgid "Resource creation may have completed partially. Check the user, course and session lists before retrying."
+msgstr "資源建立可能已部分完成。重試前請檢查使用者、課程與工作階段清單。"
+
+msgid "Users created"
+msgstr "已建立的使用者"
+
+msgid "Courses created"
+msgstr "已建立的課程"
+
+msgid "Copy type"
+msgstr "複製類型"
+
+msgid "Please wait"
+msgstr "請稍候"
+
+msgid "Review resources"
+msgstr "檢視資源"
+
+msgid "No resources available."
+msgstr "沒有可用資源。"
+
+msgid "Gradebook (all)"
+msgstr "成績簿（全部）"
+
+msgid "Failed tools"
+msgstr "失敗的工具"
+
+msgid "Resources to copy"
+msgstr "要複製的資源"
+
+msgid "When disabled, base course resources are included."
+msgstr "停用時，會包含基礎課程資源。"
+
+msgid "Copy course resources between two different sessions. Student results and enrollments are not copied."
+msgstr "在兩個不同的時段之間複製課程資源。學生成績與註冊資料不會被複製。"
+
+msgid "Copy resources to the selected destination? Copying is not reversible and duplicate resources may be renamed."
+msgstr "要將資源複製到所選目的地嗎？複製無法復原，重複的資源可能會被重新命名。"
+
+msgid "Copy may be incomplete. Check the destination before retrying."
+msgstr "複製可能不完整。重試前請先檢查目的地。"
+
+msgid "Copy operation finished. Check the destination."
+msgstr "複製作業已完成。請檢查目的地。"
+
+msgid "Select linked resources together, including resources used by assessments and learning paths."
+msgstr "請一併選取連結的資源，包括評量與學習路徑所使用的資源。"
+
+msgid "Source course has no resources."
+msgstr "來源課程沒有資源。"
+
+msgid "Copying assessments replaces existing destination gradebook categories and may remove their results."
+msgstr "複製評量會取代目的地現有的成績簿類別，並可能移除其成績。"
+
+msgid "Allow replacing destination assessments and their existing results"
+msgstr "允許取代目的地評量及其現有成績"
+
+msgid "Start a new copy"
+msgstr "開始新的複製"
+
+msgid "Unable to load source resources."
+msgstr "無法載入來源資源。"
+
+msgid "Another session operation is in progress. Please try again later."
+msgstr "另一個時段作業正在進行中。請稍後再試。"
+
+msgid "Confirm replacement of destination assessments before copying."
+msgstr "複製前請確認取代目的地評量。"
+
+msgid "The resource selection has changed. Please select resources again."
+msgstr "資源選取已變更。請重新選取資源。"
+
+msgid "Please select at least one resource."
+msgstr "請至少選取一項資源。"
+
+msgid "Back up the affected data and stop learner activity in both contexts before moving results. Existing enrollments in the source are retained."
+msgstr "移動成績前，請先備份受影響的資料，並停止兩個情境中的學習者活動。來源中的現有註冊會保留。"
+
+msgid "Forums, surveys and gradebook results are not relocated by this tool."
+msgstr "論壇、問卷與成績簿成績不會由此工具搬移。"
+
+msgid "Resolve all listed conflicts before moving results. No data has been moved."
+msgstr "移動成績前請先解決所有列出的衝突。尚未移動任何資料。"
+
+msgid "The comparison below shows the data before the move. Compare again to verify the new state."
+msgstr "下方比較顯示移動前的資料。請再次比較以確認新狀態。"
+
+msgid "I have a backup and learners are not using the affected contexts."
+msgstr "我已備份，且學習者未使用受影響的情境。"
+
+msgid "Move the selected learners' results permanently? The source results will no longer be in their original context."
+msgstr "要永久移動所選學習者的成績嗎？來源成績將不再位於其原始情境中。"
+
+msgid "Moved records"
+msgstr "已移動的紀錄"
+
+msgid "Exercise corrections"
+msgstr "測驗批改"
+
+msgid "Exercise confirmations"
+msgstr "測驗確認"
+
+msgid "Dropbox recipients"
+msgstr "檔案交換收件者"
+
+msgid "This operation supports at most 200 learners."
+msgstr "此作業最多支援 200 名學習者。"
+
+msgid "This operation supports at most 10000 tracking records."
+msgstr "此作業最多支援 10000 筆追蹤紀錄。"
+
+msgid "A learner has another role in the destination session."
+msgstr "學習者在目的地時段中具有其他角色。"
+
+msgid "Enroll inactive learners manually before moving results."
+msgstr "移動成績前，請先手動註冊非作用中的學習者。"
+
+msgid "Enroll learners first when destination subscription notifications are enabled."
+msgstr "若已啟用目的地訂閱通知，請先註冊學習者。"
+
+msgid "A learner is enrolled in the destination session but not in this course."
+msgstr "學習者已註冊目的地時段，但未註冊此課程。"
+
+msgid "The destination already contains results for the same exercise or learning path."
+msgstr "目的地已包含相同測驗或學習路徑的成績。"
+
+msgid "An exercise attempt is not completed."
+msgstr "有測驗嘗試尚未完成。"
+
+msgid "An exercise or learning path is not linked to the destination."
+msgstr "有測驗或學習路徑未連結至目的地。"
+
+msgid "An exercise attempt has inconsistent learning path references."
+msgstr "有測驗嘗試的學習路徑參照不一致。"
+
+msgid "The destination already contains last-access records for the same tool."
+msgstr "目的地已包含相同工具的最後存取紀錄。"
+
+msgid "A related record belongs to another context."
+msgstr "相關紀錄屬於另一個情境。"
+
+msgid "An agenda event or assignment has shared or dependent resources."
+msgstr "有議程活動或作業具有共用或相依資源。"
+
+msgid "An assignment requires its original parent and files in the destination."
+msgstr "作業需要其原始上層項目與目的地中的檔案。"
+
+msgid "A Dropbox file has posts in another context or category."
+msgstr "檔案交換檔案在另一個情境或類別中有貼文。"
+
+msgid "A Dropbox recipient is not enrolled in the destination course."
+msgstr "檔案交換收件者未註冊目的地課程。"
+
+msgid "Unable to compare session results."
+msgstr "無法比較時段成績。"
+
+msgid "Compare the results and confirm the move first."
+msgstr "請先比較結果並確認移動。"
+
+msgid "Moving session results requires the supported MySQL or MariaDB database."
+msgstr "移動課程期結果需要支援的 MySQL 或 MariaDB 資料庫。"
+
+msgid "The results or enrollments have changed or contain conflicts. Compare again before moving."
+msgstr "結果或註冊資料已變更或存在衝突。移動前請再次比較。"
+
+msgid "The move failed. Compare the results before retrying."
+msgstr "移動失敗。重試前請先比較結果。"
+
+msgid "Duplicate LDAP user identifier."
+msgstr "重複的 LDAP 使用者識別碼。"
+
+msgid "Import the selected LDAP learners into this session?"
+msgstr "要將所選的 LDAP 學員匯入此課程期嗎？"
+
+msgid "Invalid LDAP attribute mapping."
+msgstr "無效的 LDAP 屬性對應。"
+
+msgid "Invalid LDAP learner selection."
+msgstr "無效的 LDAP 學員選取。"
+
+msgid "Invalid LDAP user identifier."
+msgstr "無效的 LDAP 使用者識別碼。"
+
+msgid "LDAP accounts created"
+msgstr "已建立 LDAP 帳號"
+
+msgid "LDAP is not available on this portal."
+msgstr "此入口網站無法使用 LDAP。"
+
+msgid "Learners enrolled"
+msgstr "已註冊學員"
+
+msgid "Select up to 200 LDAP learners per import."
+msgstr "每次匯入最多可選取 200 位 LDAP 學員。"
+
+msgid "Too many LDAP users. Select a smaller organizational unit."
+msgstr "LDAP 使用者過多。請選取較小的組織單位。"
+
+msgid "Unable to import LDAP learners."
+msgstr "無法匯入 LDAP 學員。"
+
+msgid "Unable to query the LDAP directory."
+msgstr "無法查詢 LDAP 目錄。"
+
+msgid "A field with existing data or dependencies cannot change its label or type."
+msgstr "已有資料或相依關係的欄位無法變更其標籤或類型。"
+
+msgid "A field with this label already exists."
+msgstr "已存在具有此標籤的欄位。"
+
+msgid "Delete child options first."
+msgstr "請先刪除子選項。"
+
+msgid "Delete this field and all its stored values across all portals?"
+msgstr "要刪除此欄位及其在所有入口網站中儲存的所有值嗎？"
+
+msgid "Duplicate or too many initial options."
+msgstr "初始選項重複或過多。"
+
+msgid "Invalid field label."
+msgstr "無效的欄位標籤。"
+
+msgid "Invalid parent option."
+msgstr "無效的父選項。"
+
+msgid "Options cannot be deleted while the field has values, a default value or dependencies."
+msgstr "當欄位仍有值、預設值或相依關係時，無法刪除選項。"
+
+msgid "Parent option"
+msgstr "父選項"
+
+msgid "Session field definitions are shared by all portals."
+msgstr "課程期欄位定義由所有入口網站共用。"
+
+msgid "Stored values"
+msgstr "已儲存的值"
+
+msgid "The data has changed. Please refresh the page."
+msgstr "資料已變更。請重新整理頁面。"
+
+msgid "The field has dependencies or the deletion was not confirmed."
+msgstr "此欄位有相依關係，或刪除動作尚未確認。"
+
+msgid "This option already exists."
+msgstr "此選項已存在。"
+
+msgid "A sequence cannot contain circular requirements."
+msgstr "序列不可包含循環式先修條件。"
+
+msgid "Delete this sequence and its requirements?"
+msgstr "要刪除此序列及其先修條件嗎？"
+
+msgid "Only sequences whose resources are available in the current portal are shown. Saving or deleting a sequence can change learner access."
+msgstr "僅顯示資源在目前入口網站可用的序列。儲存或刪除序列可能會變更學員存取權限。"
+
+msgid "Select at least one resource for the sequence."
+msgstr "請為此序列至少選取一項資源。"
+
+msgid "Analyze user's learning"
+msgstr "分析使用者的學習情況"
+
+msgid "Too many attempts. Narrow the date range."
+msgstr "嘗試次數過多。請縮小日期範圍。"
+
+msgid "Changes saved"
+msgstr "變更已儲存"
+
+msgid "Some related sessions are shared with or belong to another portal."
+msgstr "部分相關課程期與其他入口網站共用，或屬於其他入口網站。"
+
+msgid "Changing the status changes the visibility of related sessions."
+msgstr "變更狀態會改變相關課程期的可見性。"
+
+msgid "Changing the status changes the visibility of related sessions. Adding a session may move it from another promotion. Continue?"
+msgstr "變更狀態會改變相關課程期的可見性。新增課程期可能會將其從其他晉升方案移出。要繼續嗎？"
+
+msgid "Copy this item and its academic structure? Learners, results and session-specific content are not copied."
+msgstr "要複製此項目及其學術結構嗎？學員、結果與課程期專屬內容不會被複製。"
+
+msgid "Delete this promotion? Its sessions will be detached, not deleted."
+msgstr "要刪除此晉升方案嗎？其課程期將被解除關聯，不會被刪除。"
+
+msgid "Delete this career and its extra field values? Related promotions must be removed first."
+msgstr "要刪除此職涯及其額外欄位值嗎？必須先移除相關的晉升方案。"
+
+msgid "Check the list before retrying this operation."
+msgstr "重試此操作前請先檢查清單。"
+
+msgid "Maximum 100 promotions and 100 sessions per copy."
+msgstr "每次複製最多 100 個晉升方案與 100 個課程期。"
+
+msgid "Some related courses are not available on this portal."
+msgstr "部分相關課程在此入口網站無法使用。"
+
+msgid "Some related coaches are not available on this portal."
+msgstr "部分相關教練在此入口網站無法使用。"
+
+msgid "Remove related announcements before deleting this item."
+msgstr "刪除此項目前，請先移除相關公告。"
+
+msgid "Remove related promotions and user associations before deleting this career."
+msgstr "刪除此職涯前，請先移除相關晉升方案與使用者關聯。"
+
+msgid "This career diagram cannot be displayed. The original data has not been changed."
+msgstr "無法顯示此職涯圖表。原始資料未被變更。"
+
+msgid "No career diagram available."
+msgstr "目前沒有職涯圖表。"
+
+msgid "Existing account"
+msgstr "既有帳號"
+
+msgid "Enrolled"
+msgstr "已註冊"
+
+msgid "Select up to 200 LDAP users per import."
+msgstr "每次匯入最多選取 200 位 LDAP 使用者。"
+
+msgid "Some LDAP accounts cannot be imported on this portal."
+msgstr "部分 LDAP 帳號無法匯入至此入口網站。"
+
+msgid "Import the selected LDAP learners into this course?"
+msgstr "要將所選的 LDAP 學員匯入此課程嗎？"
+
+msgid "Import or update the selected LDAP users?"
+msgstr "要匯入或更新所選的 LDAP 使用者嗎？"
+
+msgid "Some LDAP users could not be imported."
+msgstr "部分 LDAP 使用者無法匯入。"
+
+msgid "LDAP import completed."
+msgstr "LDAP 匯入已完成。"
+
+msgid "Invalid LDAP user selection."
+msgstr "無效的 LDAP 使用者選取。"
+
+msgid "Too many LDAP users. Refine your search."
+msgstr "LDAP 使用者過多。請縮小搜尋範圍。"
+
+msgid "LDAP import failed. Check the user or course list before retrying."
+msgstr "LDAP 匯入失敗。重試前請檢查使用者或課程清單。"
+
+msgid "Another language update is in progress. Please try again later."
+msgstr "另一項語言更新正在進行中。請稍後再試。"
+
+msgid "Enter at least 3 characters to search."
+msgstr "請至少輸入 3 個字元以進行搜尋。"
+
+msgid "Invalid language data."
+msgstr "無效的語言資料。"
+
+msgid "Invalid language selection."
+msgstr "無效的語言選取。"
+
+msgid "Invalid parent language."
+msgstr "無效的上層語言。"
+
+msgid "Language definitions are shared by all portals and can only be changed by a global administrator."
+msgstr "語言定義由所有入口網站共用，僅能由全域管理員變更。"
+
+msgid "Languages in use or configured as a portal default were not disabled."
+msgstr "使用中或已設為入口網站預設的語言未被停用。"
+
+msgid "Leave the translation empty to restore the parent language."
+msgstr "將翻譯留空即可還原為上層語言。"
+
+msgid "Please reload the page."
+msgstr "請重新載入頁面。"
+
+msgid "The default language could not be changed."
+msgstr "無法變更預設語言。"
+
+msgid "The default language must be available."
+msgstr "預設語言必須為可用狀態。"
+
+msgid "The language does not exist."
+msgstr "此語言不存在。"
+
+msgid "The language file could not be read."
+msgstr "無法讀取語言檔案。"
+
+msgid "The language file could not be updated safely."
+msgstr "無法安全地更新語言檔案。"
+
+msgid "The language is still in use."
+msgstr "此語言仍在使用中。"
+
+msgid "The sub-language code is generated automatically."
+msgstr "子語言代碼會自動產生。"
+
+msgid "The sub-language could not be created. Check the translation directory."
+msgstr "無法建立子語言。請檢查翻譯目錄。"
+
+msgid "The sub-language could not be deleted."
+msgstr "無法刪除子語言。"
+
+msgid "The translation has changed. Search again before saving."
+msgstr "翻譯已變更。儲存前請重新搜尋。"
+
+msgid "This language is used by users. Move their language to the platform default and make it unavailable?"
+msgstr "此語言正被使用者使用。要將其語言改為平台預設並設為不可用嗎？"
+
+msgid "This language is used by users or courses. Move them to the platform default language and make it unavailable?"
+msgstr "此語言正被使用者或課程使用。要將其改為平台預設語言並設為不可用嗎？"
+
+msgid "The language name was saved."
+msgstr "語言名稱已儲存。"
+
+msgid "Content Security Policy mode"
+msgstr "內容安全政策模式"
+
+msgid "Disabled preserves existing behavior. Report only observes violations without blocking. Enforce applies the configured policy. Start with Report only on a test portal. The policy applies to pages using the shared Chamilo layout."
+msgstr "「停用」會保留既有行為。「僅回報」會觀察違規但不封鎖。「強制執行」會套用已設定的政策。請先在測試入口網站以「僅回報」開始。此政策適用於使用共用 Chamilo 版面配置的頁面。"
+
+msgid "Policy used in Enforce mode. Configure and test it before enabling enforcement. Use 'nonce-{nonce}' to authorize explicitly marked core scripts with a fresh nonce per response. Leave blank to omit this header. Existing course content and plugins may need compatible directives."
+msgstr "在「強制執行」模式中使用的政策。啟用強制執行前請先設定並測試。使用 'nonce-{nonce}' 可授權明確標記的核心指令碼，並於每次回應使用新的 nonce。留空則省略此標頭。既有課程內容與外掛可能需要相容的指示詞。"
+
+msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based script protection. Violations can be inspected in browser developer tools or sent to a configured reporting endpoint. Leave blank to omit this header."
+msgstr "在「僅回報」模式中使用的政策。使用 'nonce-{nonce}' 可測試以 nonce 為基礎的指令碼保護。違規可在瀏覽器開發人員工具中檢視，或傳送至已設定的回報端點。留空則省略此標頭。"
+
+msgid "Report only"
+msgstr "僅回報"
+
+msgid "Enforce"
+msgstr "強制執行"
+
+msgid "Field definitions are shared by all portals."
+msgstr "欄位定義由所有入口網站共用。"
+
+msgid "Record and store sessions"
+msgstr "錄製並儲存工作階段"
+
+msgid "Allow conference in groups"
+msgstr "允許在小組中進行會議"
+
+msgid "Force record generation at the end of the meeting"
+msgstr "會議結束時強制產生錄影"
+
+msgid "Allow students to start conference in their groups."
+msgstr "允許學生在其小組中開始會議。"
+
+msgid "No available search field codes."
+msgstr "沒有可用的搜尋欄位代碼。"
+
+msgid "Field code"
+msgstr "欄位代碼"
+
+msgid "Only an unrestricted global administrator can install or uninstall plugins on a multi-portal platform."
+msgstr "在多入口網站平台上，僅不受限制的全域管理員可安裝或解除安裝外掛。"
+
+msgid "Uninstalling this plugin may remove its data and configuration from all portals. Please confirm your choice."
+msgstr "解除安裝此外掛可能會從所有入口網站移除其資料與設定。請確認您的選擇。"
+
+msgid "The configuration has changed. Please reload the page."
+msgstr "設定已變更。請重新載入頁面。"
+
+msgid "Assigned regions"
+msgstr "已指派區域"
+
+msgid "Back to plugin"
+msgstr "返回外掛"
+
+msgid "Invalid data"
+msgstr "無效資料"
+
+msgid "Retry"
+msgstr "重試"
+
+msgid "Missing plugin parameter"
+msgstr "缺少外掛參數"
+
+msgid "Invalid plugin parameter"
+msgstr "無效的外掛參數"
+
+msgid "Plugin not found"
+msgstr "找不到外掛"
+
+msgid "Cannot enable/disable an uninstalled plugin"
+msgstr "無法啟用／停用未安裝的外掛"
+
+msgid "Available variables depend on the template type, for example {username} or {email}."
+msgstr "可用變數取決於範本類型，例如 {username} 或 {email}。"
+
+msgid "Invalid date range"
+msgstr "無效的日期範圍"
+
+msgid "Announcement saved, but notification sending did not complete."
+msgstr "公告已儲存，但通知傳送未完成。"
+
+msgid "Check the announcement list before retrying notification sending."
+msgstr "重試傳送通知前，請先檢查公告清單。"
+
+msgid "Time difference (days)"
+msgstr "時間差（天）"
+
+msgid "Edit notification"
+msgstr "編輯通知"
+
+msgid "The mailer accepted the test email. Check the destination mailbox to confirm delivery."
+msgstr "郵件程式已接受測試郵件。請檢查收件信箱以確認是否送達。"
+
+msgid "The test email could not be sent. Check the e-mail settings and server logs."
+msgstr "無法傳送測試郵件。請檢查電子郵件設定與伺服器記錄。"
+
+msgid "Skill level profiles"
+msgstr "技能等級設定檔"
+
+msgid "Create profiles, add levels to them, then assign a profile to each skill."
+msgstr "建立設定檔、為其新增等級，然後將設定檔指派給各項技能。"
+
+msgid "Profile is in use."
+msgstr "設定檔使用中。"
+
+msgid "This level is in use."
+msgstr "此等級使用中。"
+
+msgid "Disabling a skill also disables its direct child skills."
+msgstr "停用技能也會停用其直接子技能。"
+
+msgid "Existing relationships outside your management scope are preserved."
+msgstr "管理範圍外的既有關係會予以保留。"
+
+msgid "No skills found"
+msgstr "找不到技能"
+
+msgid "This skill form contains additional field types that still use the legacy editor."
+msgstr "此技能表單包含仍使用舊版編輯器的其他欄位類型。"
+
+msgid "This skill has multiple parents. The legacy form cannot safely change them."
+msgstr "此技能有多個上層。舊版表單無法安全變更它們。"
+
+msgid "Skill imports require comma-separated UTF-8 CSV files. Maximum: 5 MiB and 5000 skills."
+msgstr "技能匯入需使用逗號分隔的 UTF-8 CSV 檔。上限：5 MiB 與 5000 項技能。"
+
+msgid "Validate file"
+msgstr "驗證檔案"
+
+msgid "Import preview"
+msgstr "匯入預覽"
+
+msgid "Top-level skills"
+msgstr "頂層技能"
+
+msgid "No skills have been imported yet."
+msgstr "尚未匯入任何技能。"
+
+msgid "CSV ID"
+msgstr "CSV ID"
+
+msgid "Top level"
+msgstr "頂層"
+
+msgid "CSV identifiers refer only to this file. Empty, 0 or implicit parent 1 means top level."
+msgstr "CSV 識別碼僅適用於此檔案。空白、0 或隱含上層 1 表示頂層。"
+
+msgid "Only id, parent_id, title (or name) and optional description are supported."
+msgstr "僅支援 id、parent_id、title（或 name）以及選用的 description。"
+
+msgid "Importing the same file again creates new skills. Existing skills are not updated."
+msgstr "再次匯入相同檔案會建立新技能。既有技能不會更新。"
+
+msgid "Import these skills? Importing the same file again creates new skills."
+msgstr "要匯入這些技能嗎？再次匯入相同檔案會建立新技能。"
+
+msgid "Skill imports require comma-separated CSV files."
+msgstr "技能匯入需使用逗號分隔的 CSV 檔。"
+
+msgid "Invalid skill CSV header."
+msgstr "無效的技能 CSV 標頭。"
+
+msgid "The import file contains too many CSV records."
+msgstr "匯入檔包含過多 CSV 記錄。"
+
+msgid "Duplicate skill ID in CSV file."
+msgstr "CSV 檔中有重複的技能 ID。"
+
+msgid "Invalid skill title or description."
+msgstr "無效的技能標題或說明。"
+
+msgid "The import file contains more than 5000 skill records."
+msgstr "匯入檔包含超過 5000 筆技能記錄。"
+
+msgid "The import file contains no skills."
+msgstr "匯入檔未包含任何技能。"
+
+msgid "Invalid CSV quoting."
+msgstr "無效的 CSV 引號格式。"
+
+msgid "Invalid skill or parent ID in CSV file."
+msgstr "CSV 檔中的技能或上層 ID 無效。"
+
+msgid "Unknown parent ID in CSV file."
+msgstr "CSV 檔中有未知的上層 ID。"
+
+msgid "The CSV contains a cycle in the skill hierarchy."
+msgstr "CSV 的技能階層中存在循環。"
+
+msgid "The file or portal has changed. Validate the file again."
+msgstr "檔案或入口網站已變更。請重新驗證檔案。"
+
+msgid "Skill import failed. Check the skill list before retrying."
+msgstr "技能匯入失敗。重試前請先檢查技能清單。"
+
+msgid "Turn into a manual validation item"
+msgstr "改為手動驗證項目"
+
+msgid "Turn into a standard document"
+msgstr "轉為標準文件"
+
+msgid "I have completed this step"
+msgstr "我已完成此步驟"
+
+msgid "You have indicated that you have completed this step."
+msgstr "您已表示已完成此步驟。"
+
+msgid "Highlight learners who completed a manual validation item"
+msgstr "標示已完成手動驗證項目的學習者"
+
+msgid "In the list view of the assessments, highlight in yellow the learners who clicked the button of at least one manual validation item of a learning path of the course."
+msgstr "在評量清單檢視中，以黃色標示曾點選本課程學習路徑中至少一個手動驗證項目按鈕的學習者。"
+
+msgid "Learners who validated at least one manual validation item are highlighted in yellow."
+msgstr "已驗證至少一個手動驗證項目的學習者以黃色標示。"
+
+#: assets/vue/views/exercise/ExerciseAiAikenGeneratorView.vue
+msgid "The text of a PDF is read on the server. Scanned or protected PDFs cannot be used, and only the first pages of long PDFs are taken into account."
+msgstr "PDF 文字會在伺服器上讀取。掃描版或受保護的 PDF 無法使用，且長篇 PDF 僅會納入前幾頁。"
+
+msgid "Invalid badge image"
+msgstr "無效的徽章圖片"
+
+msgid "Use a PNG or JPEG image up to 1024 by 1024 pixels and 4 MiB."
+msgstr "請使用 PNG 或 JPEG 圖片，最大 1024×1024 像素、4 MiB。"
+
+msgid "Badges recognize the skills and competencies acquired by learners and can be displayed on their profiles."
+msgstr "徽章可表彰學習者所獲得的技能與能力，並可顯示於其個人檔案。"
+
+msgid "No image selected"
+msgstr "未選取圖片"
+
+msgid "Badge ready to be saved"
+msgstr "徽章已可儲存"
+
+msgid "Select an image (upload or Badge Studio) to enable saving."
+msgstr "請選取圖片（上傳或使用 Badge Studio）以啟用儲存。"
+
+msgid "Activities audit"
+msgstr "活動稽核"
+
+msgid "Important activities"
+msgstr "重要活動"
+
+msgid "Data type"
+msgstr "資料類型"
+
+msgid "Reports catalog"
+msgstr "報告目錄"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Resource"
+msgstr "資源"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Webservice"
+msgstr "網路服務"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Ambiguous cross-portal events are excluded from this report."
+msgstr "跨入口網站的模糊事件已自此報表排除。"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Protected event values are omitted. Keyword search does not include protected or structured values."
+msgstr "受保護的事件值已省略。關鍵字搜尋不包含受保護或結構化的值。"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "IP addresses are hidden; keyword search excludes event values."
+msgstr "IP 位址已隱藏；關鍵字搜尋排除事件值。"
+
+msgid "Login attempts"
+msgstr "登入嘗試次數"
+
+msgid "Simple IDS"
+msgstr "簡易 IDS"
+
+msgid "Detection type"
+msgstr "偵測類型"
+
+msgid "All event types"
+msgstr "所有事件類型"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Latest 100 records"
+msgstr "最新 100 筆記錄"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "This report contains installation-wide security records."
+msgstr "此報表包含全安裝範圍的安全性記錄。"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Request URLs, parameters and payloads are omitted to protect sensitive data."
+msgstr "為保護敏感資料，請求 URL、參數與承載內容已省略。"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "IP addresses are hidden."
+msgstr "IP 位址已隱藏。"
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS 目前已停用。請在您的 .env 中設定 IDS_ENABLED=true 以啟用掃描。"
+
+msgid "Events by day (last 7 days)"
+msgstr "每日事件 (最近 7 天)"
+
+msgid "Events by type (last 30 days)"
+msgstr "事件類型 (最近 30 天)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "前幾名攻擊 IP (最近 30 天)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Attempts by day (last 7 days)"
+msgstr "每日嘗試次數（最近 7 天）"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed attempts by month (last 12 months)"
+msgstr "每月失敗嘗試次數（最近 12 個月）"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Success vs failed (last 30 days)"
+msgstr "成功與失敗比較（最近 30 天）"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Attempts by hour (last 7 days)"
+msgstr "每小時嘗試次數（最近 7 天）"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Top IPs (last 30 days)"
+msgstr "熱門 IP（最近 30 天）"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Unique IPs per day (last 30 days)"
+msgstr "每日不重複 IP 數（最近 30 天）"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed attempts"
+msgstr "失敗嘗試"
+
+msgid "Failed"
+msgstr "失敗"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Unique IPs"
+msgstr "不重複 IP"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed login attempts"
+msgstr "登入失敗嘗試"
+
+msgid "Anonymize this account? Personal data will be changed irreversibly."
+msgstr "要匿名化此帳號嗎？個人資料將被不可逆地變更。"
+
+msgid "Delete this account? The account will be marked as deleted, not permanently erased."
+msgstr "要刪除此帳號嗎？帳號將標記為已刪除，而非永久清除。"
+
+msgid "Remove legal agreement"
+msgstr "移除法律協議"
+
+msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
+msgstr "要移除法律協議及其撤回請求嗎？其他帳號移除請求將予以保留。"
+
+msgid "Request type"
+msgstr "請求類型"
+
+msgid "Requests for users shared with other portals are restricted to global administrators."
+msgstr "與其他入口網站共用使用者的請求僅限全域管理員處理。"
+
+msgid "Right to be forgotten"
+msgstr "被遺忘權"
+
+msgid "The request could not be processed. It may have changed or the action may be restricted."
+msgstr "無法處理此請求。請求可能已變更，或此操作可能受到限制。"
+
+msgid "User consent list"
+msgstr "使用者同意清單"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% 個檔案因權限問題無法讀取而略過。"
+
+msgid "A full scan can take several minutes."
+msgstr "完整掃描可能需要數分鐘。"
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "先前的掃描（開始於 %date%）在完成前被中斷 — 該程序已不再執行。您可以安全地啟動新的掃描。"
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "目前正在執行掃描（開始於 %date%）。完整掃描可能需要數分鐘；您可以安全地重新載入此頁面以檢查進度。"
+
+msgid "Alert history"
+msgstr "警示歷史"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "警示目前因維護而暫停。將於 %date% 自動恢復。"
+
+msgid "Are you sure you want to reset the selected users passwords?"
+msgstr "確定要重設所選使用者的密碼嗎？"
+
+msgid "CEF log"
+msgstr "CEF 日誌"
+
+msgid "Check the current report before retrying this operation."
+msgstr "重試此操作前，請先檢查目前報表。"
+
+msgid "Commonly used password detected"
+msgstr "偵測到常用密碼"
+
+msgid "Currently processing"
+msgstr "目前處理中"
+
+msgid "E-mail settings need to be configured"
+msgstr "需要設定電子郵件設定"
+
+msgid "Establish new baseline"
+msgstr "建立新基準"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "每次發現問題的掃描都會保留，即使偏差已解決或已建立新基準 — 與上方報告不同，乾淨的掃描或重新建立基準不會清除此記錄。"
+
+msgid "File integrity"
+msgstr "檔案完整性"
+
+msgid "Files scanned"
+msgstr "已掃描檔案"
+
+msgid "Forced password reset"
+msgstr "強制重設密碼"
+
+msgid "Git remote changed"
+msgstr "Git 遠端已變更"
+
+msgid "Invalid user IDs."
+msgstr "無效的使用者 ID。"
+
+msgid "Last scan"
+msgstr "上次掃描"
+
+msgid "Leave this field empty to scan all active users."
+msgstr "將此欄位留空以掃描所有作用中使用者。"
+
+msgid "No alert has been recorded yet."
+msgstr "尚未記錄任何警示。"
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "尚未建立基準：本次掃描已建立基準。變更將從下次掃描開始回報。"
+
+msgid "No baseline exists yet. The first scan will establish one."
+msgstr "尚無基準資料。首次掃描將建立基準。"
+
+msgid "No changes detected since the baseline."
+msgstr "自基準以來未偵測到變更。"
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "尚未執行掃描。請在此處或使用 app:file-integrity:scan 指令執行。"
+
+msgid "Password strength checker"
+msgstr "密碼強度檢查器"
+
+msgid "Password to confirm pausing alerts"
+msgstr "確認暫停警示的密碼"
+
+msgid "Password to confirm the new baseline"
+msgstr "確認新基準的密碼"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "暫停警示 1 小時（用於維護）"
+
+msgid "Pause for 1 hour"
+msgstr "暫停 1 小時"
+
+msgid "Permissions changed"
+msgstr "權限已變更"
+
+msgid "Request password change"
+msgstr "要求變更密碼"
+
+msgid "Run a new scan"
+msgstr "執行新掃描"
+
+msgid "Run a scan now"
+msgstr "立即執行掃描"
+
+msgid "Run password strength scan"
+msgstr "執行密碼強度掃描"
+
+msgid "Scanning passwords..."
+msgstr "正在掃描密碼..."
+
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "從系統 crontab 排程掃描，例如"
+
+msgid "Some users were skipped or the operation failed."
+msgstr "部分使用者已略過或操作失敗。"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Git 遠端設定 (.git/config) 已變更。請確認此變更是預期的。"
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "掃描因無法讀取子目錄而提前停止（請檢查檔案權限）。以下結果可能不完整。"
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "此項目在擷取時已被截斷；請查看 CEF 記錄以取得完整清單。"
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "此報告將已安裝的檔案（var/ 與 .git/ 除外，但仍會監控 .git/config 以偵測遠端劫持）與受信任的基準進行比較，以偵測非預期的新增、修改或刪除。"
+
+msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
+msgstr "本報告列出目前密碼與常用密碼清單相符的啟用中使用者。密碼本身絕不會顯示。"
+
+msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
+msgstr "此掃描可能需要一些時間，因為必須將每位啟用中使用者的密碼與常用密碼清單比對。密碼絕不會顯示。"
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "這將信任所有目前檔案為正確，包括任何未檢閱的變更。是否繼續？"
+
+msgid "User IDs to scan"
+msgstr "要掃描的使用者 ID"
+
+msgid "Users with commonly used passwords found"
+msgstr "找到使用常用密碼的使用者"
+
+msgid "Users with commonly used passwords found so far"
+msgstr "目前找到使用常用密碼的使用者"
+
+msgid "Verified users"
+msgstr "已驗證的使用者"
+
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "您可以在下方檢視最新報告。執行掃描、暫停警示或建立新基準需要全域管理員權限。"
+
+msgid "files"
+msgstr "檔案"
+
+msgid "Acronym"
+msgstr "縮寫"
+
+msgid "The sum of all values must be 100"
+msgstr "所有值的總和必須為 100"
+
+msgid "This grading model is in use."
+msgstr "此評分模式正在使用中。"
+
+msgid "AI recommendations and change history"
+msgstr "AI 建議與變更歷程"
+
+msgid "Actionable recommendations"
+msgstr "可執行的建議"
+
+msgid "Apply recommendations"
+msgstr "套用建議"
+
+msgid "Compare document versions"
+msgstr "比較文件版本"
+
+msgid "Content analyzer"
+msgstr "內容分析器"
+
+msgid "Course analyzer"
+msgstr "課程分析器"
+
+msgid "Document not found."
+msgstr "找不到文件。"
+
+msgid "Explicit confirmation is required."
+msgstr "需要明確確認。"
+
+msgid "Generate preview"
+msgstr "產生預覽"
+
+msgid "Generating a preview sends the complete document to the configured AI provider. The original is not modified until you confirm."
+msgstr "產生預覽會將完整文件傳送至已設定的 AI 提供者。在您確認之前，不會修改原始文件。"
+
+msgid "HTML source"
+msgstr "HTML 原始碼"
+
+msgid "I confirm that I want to restore the original version."
+msgstr "我確認要還原為原始版本。"
+
+msgid "I have reviewed the proposed changes and confirm that I want to update this document."
+msgstr "我已檢視建議的變更，並確認要更新此文件。"
+
+msgid "Invalid recommendation selection."
+msgstr "建議選取無效。"
+
+msgid "Invalid request parameters."
+msgstr "請求參數無效。"
+
+msgid "Multilingual HTML documents are not supported by AI editing."
+msgstr "AI 編輯不支援多語系 HTML 文件。"
+
+msgid "Next"
+msgstr "下一個"
+
+msgid "No actionable recommendations or document changes found."
+msgstr "找不到可執行的建議或文件變更。"
+
+msgid "No valid AI text provider is configured."
+msgstr "尚未設定有效的 AI 文字提供者。"
+
+msgid "Only documents with a single stored file can be modified."
+msgstr "僅可修改僅有單一儲存檔案的文件。"
+
+msgid "Only standalone editable HTML files without alternative formats can be modified."
+msgstr "僅可修改獨立、可編輯且無替代格式的 HTML 檔案。"
+
+msgid "Pagination"
+msgstr "分頁"
+
+msgid "Pending review"
+msgstr "待審核"
+
+msgid "Preview available"
+msgstr "預覽可用"
+
+msgid "Previous"
+msgstr "上一個"
+
+msgid "Restore original version"
+msgstr "還原原始版本"
+
+msgid "Restored"
+msgstr "已還原"
+
+msgid "Review AI document changes"
+msgstr "審核 AI 文件變更"
+
+msgid "Review recommendations"
+msgstr "審核建議"
+
+msgid "Review recommendations from your analyses and the document changes you have approved."
+msgstr "審核來自分析的建議以及您已核准的文件變更。"
+
+msgid "Review the complete text and HTML source of both versions. Check that links, images and unrelated content are preserved."
+msgstr "請檢視兩個版本的完整文字與 HTML 原始碼。確認連結、圖片及無關內容均已保留。"
+
+msgid "Select at least one recommendation."
+msgstr "請至少選取一項建議。"
+
+msgid "Selected recommendations"
+msgstr "已選取的建議"
+
+msgid "Session"
+msgstr "學期"
+
+msgid "Status"
+msgstr "狀態"
+
+msgid "The AI analysis could not be completed."
+msgstr "無法完成 AI 分析。"
+
+msgid "The AI did not propose any document changes."
+msgstr "AI 未提出任何文件變更。"
+
+msgid "The HTML document is empty, too large or not valid UTF-8."
+msgstr "HTML 文件為空、過大或不是有效的 UTF-8。"
+
+msgid "The HTML document is too large for AI editing."
+msgstr "HTML 文件過大，無法進行 AI 編輯。"
+
+msgid "The analysis completed, but the actionable recommendations could not be saved."
+msgstr "分析已完成，但無法儲存可執行的建議。"
+
+msgid "The document has been replaced. Run a new analysis."
+msgstr "文件已被取代。請執行新的分析。"
+
+msgid "The document has changed since the analysis. Run a new analysis before editing it."
+msgstr "自分析後文件已變更。編輯前請先執行新的分析。"
+
+msgid "The document is no longer eligible for AI editing."
+msgstr "此文件已不再符合 AI 編輯條件。"
+
+msgid "The operation could not be completed. Check the document and its history before trying again."
+msgstr "無法完成操作。請先檢查文件及其歷程後再試一次。"
+
+msgid "The proposed HTML contains new external URLs or removes existing images. Generate another preview."
+msgstr "建議的 HTML 包含新的外部網址或移除了既有圖片。請再產生一次預覽。"
+
+msgid "The proposed HTML is empty or too large after sanitization."
+msgstr "建議的 HTML 經淨化後為空或過大。"
+
+msgid "The proposed HTML is empty, too large or invalid."
+msgstr "建議的 HTML 為空、過大或無效。"
+
+msgid "The recommendation has changed. Reload the page."
+msgstr "建議已變更。請重新載入頁面。"
+
+msgid "The stored document could not be read."
+msgstr "無法讀取已儲存的文件。"
+
+msgid "This AI feature is not enabled for this course."
+msgstr "此課程未啟用此 AI 功能。"
+
+msgid "Unsupported file type. Only PDF, TXT and HTML are supported."
+msgstr "不支援的檔案類型。僅支援 PDF、TXT 與 HTML。"
+
+msgid "Your AI token limit has been reached."
+msgstr "您的 AI 權杖額度已用盡。"
+
+msgid "Original document"
+msgstr "原始文件"
+
+msgid "Proposed document"
+msgstr "建議文件"
+
+msgid "Open document"
+msgstr "開啟文件"
+
+msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
+msgstr "分析已達設定上限 %limit% 份獨立文件。其他文件可能未納入。"
+
+msgid "No compatible AI providers available for this file type."
+msgstr "沒有適用於此檔案類型的相容 AI 提供者。"
+
+msgid "Mode: PDF (document processing)"
+msgstr "模式：PDF（文件處理）"
+
+msgid "Mode: TXT (text processing)"
+msgstr "模式：TXT（文字處理）"
+
+msgid "Write your question for the AI..."
+msgstr "請輸入您要詢問 AI 的問題…"
+
+msgid "Navigation"
+msgstr "導航"
+
+msgid "Documents"
+msgstr "文檔"
+
+msgid "AI analyzer"
+msgstr "AI 分析器"
+
+msgid "Course homepage"
+msgstr "課程首頁"
+
+msgid "In progress"
+msgstr "進行中"
+
+msgid "Added"
+msgstr "添加"
+
+msgid "Removed"
+msgstr "已移除"
+
+msgid "Mode: unsupported"
+msgstr "模式：不支援"
+
+msgid "AI provider"
+msgstr "AI 提供者"
+
+msgid "Prompt"
+msgstr "提示"
+
+msgid "Answer"
+msgstr "答案"
+
+msgid "Student linking requests"
+msgstr "學生連結請求"
+
+msgid "Linked to student"
+msgstr "已連結至學生"
+
+msgid "Student linking request accepted"
+msgstr "學生連結請求已接受"
+
+msgid "Student linking request rejected"
+msgstr "學生連結請求已拒絕"
+
+msgid "Student link removed"
+msgstr "學生連結已移除"
+
+msgid "This student linking request is no longer available."
+msgstr "此學生連結請求已不再可用。"
+
+msgid "This student is already linked to the Human Resources Manager."
+msgstr "此學生已連結至人力資源管理員。"
+
+msgid "Request linking to student"
+msgstr "請求連結至學生"
+
+msgid "Request linking with student"
+msgstr "請求與學生連結"
+
+msgid "Link me to student"
+msgstr "連結至學生"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "請選擇您要請求連結的學生，以便管理員審核並批准您的請求。請注意，應先遵循適當行政程序，以確保管理員能合法接受您的請求。"
+
+msgid "Linking request added"
+msgstr "連結請求已新增"
+
+msgid "No new linking requests were needed."
+msgstr "無需新增連結請求。"
+
+msgid "Select no more than 100 students at a time."
+msgstr "一次最多選取 100 名學生。"
+
+msgid "Report role matrix"
+msgstr "角色矩陣報告"
+
+msgid "Report permission categories"
+msgstr "權限類別報告"
+
+msgid "Permission"
+msgstr "權限"
+
+msgid "Canonical URL"
+msgstr "標準網址"
+
+msgid "Legacy URL"
+msgstr "舊版網址"
+
+msgid "Permission category"
+msgstr "權限類別"
+
+msgid "Teachers time report"
+msgstr "教師時間報告"
+
+msgid "Excel export"
+msgstr "Excel 匯出"
+
+msgid "Invalid date range."
+msgstr "日期範圍無效。"
+
+msgid "Time spent between %s and %s"
+msgstr "%s 至 %s 之間花費時間"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "包含所有課程與班次的教師時間報告"
+
+msgid "Time report for course %s"
+msgstr "課程 %s 時間報告"
+
+msgid "Time report for session %s"
+msgstr "課程 %s 的時間報告"
+
+msgid "Time report for teacher %s"
+msgstr "教師 %s 時間報告"
+
+msgid "Tutor"
+msgstr "導師"
+
+msgid "Total time"
+msgstr "總時間"
+
+msgid "Code"
+msgstr "課程編號"
+
+msgid "Tutor name"
+msgstr "導師姓名"
+
+msgid "Time spent in portal"
+msgstr "用於平台之平均時間"
+
+msgid "First login in platform"
+msgstr "平台首次登入"
+
+msgid "Latest login in platform"
+msgstr "平台最新登入"
+
+msgid "Number of students"
+msgstr "學生人數"
+
+msgid "Number of works"
+msgstr "作業數量"
+
+msgid "Last work"
+msgstr "最新作業"
+
+msgid "h"
+msgstr "小時"
+
+msgid "Access denied"
+msgstr "存取被拒"
+
+msgid "Add"
+msgstr "添加"
+
+msgid "An error occurred. Please try again."
+msgstr "發生錯誤。請再試一次。"
+
+msgid "Back"
+msgstr "返回"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Category exists"
+msgstr "類別已存在"
+
+msgid "Check the gradebook and its dependencies."
+msgstr "請檢查成績簿及其相依項目。"
+
+msgid "Course"
+msgstr "課程"
+
+msgid "Course list"
+msgstr "課程清單"
+
+msgid "Depends on assessments"
+msgstr "依賴評估"
+
+msgid "Detail"
+msgstr "詳情"
+
+msgid "Edit"
+msgstr "編輯文檔"
+
+msgid "Gradebooks"
+msgstr "成績簿"
+
+msgid "Loading"
+msgstr "載入中"
+
+msgid "Mandatory courses"
+msgstr "必修課程"
+
+msgid "Minimum number of assessments to validate"
+msgstr "驗證所需最低評估數"
+
+msgid "Name"
+msgstr "名稱"
+
+msgid "Name or course code"
+msgstr "名稱或課程代碼"
+
+msgid "No"
+msgstr "否"
+
+msgid "No results found"
+msgstr "找不到結果"
+
+msgid "Not found"
+msgstr "找不到"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "相依性中需驗證的評估數"
+
+msgid "Other courses"
+msgstr "其他課程"
+
+msgid "Other courses passed"
+msgstr "已通過的其他課程"
+
+msgid "Passed"
+msgstr "已通過"
+
+msgid "Reset"
+msgstr "重置"
+
+msgid "Save"
+msgstr "儲存"
+
+msgid "Search"
+msgstr "搜尋"
+
+msgid "The required number exceeds the selected dependencies."
+msgstr "所需數量超過所選相依項目。"
+
+msgid "This gradebook has no dependency"
+msgstr "此成績冊無依賴關係"
+
+msgid "Update successful"
+msgstr "更新成功"
+
+msgid "Users"
+msgstr "用戶"
+
+msgid "Weight"
+msgstr "權重"
+
+msgid "Yes"
+msgstr "確定"
+
+msgid "Special exports"
+msgstr "特殊匯出"
+
+msgid "Special create full backup"
+msgstr "特殊建立完整備份"
+
+msgid "Special let me select items"
+msgstr "特殊讓我選擇項目"
+
+msgid "This is a very heavy operation. Run it outside normal usage hours."
+msgstr "此為非常耗時的操作。請在非一般使用時段執行。"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "匯出包含草稿（未發佈）文件：其檔名在副檔名前以 (#) 結尾。"
+
+msgid "Selecting a session also includes the base course documents."
+msgstr "選取工作階段時也會包含基礎課程文件。"
+
+msgid "No documents to export."
+msgstr "沒有可匯出的文件。"
+
+msgid "Create a backup"
+msgstr "創建備份"
+
+msgid "Partial score: some answers have not been reviewed yet."
+msgstr "部分分數：部分答案尚未批改。"
+
+msgid "All answers to this question have a score."
+msgstr "此題的所有答案皆已評分。"
+
+msgid "Attempt ID"
+msgstr "作答 ID"
+
+msgid "Attempt moved to recycle bin"
+msgstr "作答已移至資源回收筒"
+
+msgid "Attempt restored"
+msgstr "作答已還原"
+
+msgid "Could not load recycle bin"
+msgstr "無法載入資源回收筒"
+
+msgid "Could not load the answers to grade"
+msgstr "無法載入待評分的答案"
+
+msgid "Could not restore attempt"
+msgstr "無法還原作答"
+
+msgid "Deleted at"
+msgstr "刪除時間"
+
+msgid "Deleted exercise attempts can be restored with their saved answers."
+msgstr "已刪除的測驗作答可連同已儲存的答案一併還原。"
+
+msgid "Full review"
+msgstr "完整檢視"
+
+msgid "Grade by question"
+msgstr "依題目評分"
+
+msgid "Hot Potatoes"
+msgstr "Hot Potatoes"
+
+msgid "No answer to this question yet."
+msgstr "此題尚無答案。"
+
+msgid "Not scored yet"
+msgstr "尚未評分"
+
+msgid "Only answers not scored yet"
+msgstr "僅顯示尚未評分的答案"
+
+msgid "Open the full review to see this answer."
+msgstr "開啟完整檢視以查看此答案。"
+
+msgid "Recycle bin"
+msgstr "資源回收筒"
+
+msgid "Restore this exercise attempt?"
+msgstr "要還原此測驗作答嗎？"
+
+msgid "Save score"
+msgstr "儲存分數"
+
+msgid "Score saved"
+msgstr "分數已儲存"
+
+msgid "Scores saved here only update the answer and the attempt total. Learners are not notified and the attempts stay pending until you validate the full review."
+msgstr "此處儲存的分數僅會更新答案與該次作答總分。學習者不會收到通知，且作答仍會維持待審狀態，直到您完成完整評閱並確認。"
+
+msgid "Submission date"
+msgstr "繳交日期"
+
+msgid "Submitted on"
+msgstr "繳交於"
+
+msgid "This exercise has no question to grade manually."
+msgstr "此測驗沒有需要人工評分的題目。"
+
+msgid "This exercise is locked by gradebook."
+msgstr "此測驗已由成績簿鎖定。"
+
+msgid "Assign users to URLs from CSV"
+msgstr "從 CSV 將使用者指派至 URL"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "使用 CSV 檔案從 URL 移除使用者"
+
+msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "上傳含兩欄的 CSV 檔：username 與 url。每個 url 必須以 https:// 開頭並以 / 結尾。既有指派不會被移除。"
+
+msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "上傳含兩欄的 CSV 檔：username 與 url。每個 url 必須以 https:// 開頭並以 / 結尾。僅會移除既有指派。"
+
+msgid "Are you sure you want to remove users from URLs in batch?"
+msgstr "您確定要批次將使用者從 URL 移除嗎？"
+
+msgid "Import report"
+msgstr "匯入報告"
+
+msgid "Multiple access URL"
+msgstr "多重存取 URL"
+
+msgid "Line %s: empty fields."
+msgstr "第 %s 行：欄位空白。"
+
+msgid "Line %s: invalid format. Two columns expected."
+msgstr "第 %s 行：格式無效。預期為兩欄。"
+
+msgid "Line %s: missing username or URL."
+msgstr "第 %s 行：缺少使用者名稱或 URL。"
+
+msgid "Line %s: no relation found between user and URL."
+msgstr "第 %s 行：找不到使用者與 URL 之間的關聯。"
+
+msgid "Line %s: URL '%s' not found."
+msgstr "第 %s 行：找不到 URL「%s」。"
+
+msgid "Line %s: user '%s' is already assigned to '%s'."
+msgstr "第 %s 行：使用者「%s」已指派至「%s」。"
+
+msgid "Line %s: user '%s' not found."
+msgstr "第 %s 行：找不到使用者「%s」。"
+
+msgid "Line %s: user '%s' removed from '%s'."
+msgstr "第 %s 行：已將使用者「%s」從「%s」移除。"
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "編輯僅限於註冊使用者。請先從課程目錄正式訂閱本課程。您目前正以訪客身分使用它。"
+
+msgid "Line %s: user '%s' successfully assigned to '%s'."
+msgstr "第 %s 行：已成功將使用者「%s」指派至「%s」。"
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack 頻道"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "此課程通知的頻道 ID（例如 C0123456789）。留空則使用平台頻道。請先將 Slack 應用程式邀請至該頻道。"
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "這個密碼太簡單，請使用複雜一些的密碼，比如"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "將還原此版本。目前內容會保留在歷史紀錄中。"
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "內容已變更。請重新載入頁面後再試。"
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "僅 HTML 文件會保留版本，且自首次變更起開始記錄。"
+
+msgid "Initial content"
+msgstr "初始內容"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "標題或內容有變更的資源。僅保留文字：日期、設定與學習者作業不包含在內。"
+
+msgid "Assign courses to URLs from CSV"
+msgstr "以 CSV 將課程指派至網址"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "以 CSV 檔案從網址移除課程"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "上傳含兩欄的 CSV 檔案：code 與 url。每個 url 須以 https:// 開頭並以 / 結尾。既有指派不會被移除。"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "上傳含兩欄的 CSV 檔案：code 與 url。每個 url 須以 https:// 開頭並以 / 結尾。僅會移除既有指派。"
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "確定要批次從網址移除課程嗎？"
+
+msgid "Back to course assignment page"
+msgstr "返回課程指派頁面"
+
+msgid "Remove courses"
+msgstr "移除課程"
+
+msgid "Line %s: missing course code or URL."
+msgstr "第 %s 行：缺少課程代碼或網址。"
+
+msgid "Line %s: course '%s' not found."
+msgstr "第 %s 行：找不到課程「%s」。"
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "第 %s 行：課程「%s」已指派至「%s」。"
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "第 %s 行：課程「%s」已成功指派至「%s」。"
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "第 %s 行：課程「%s」已從「%s」移除。"
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "第 %s 行：找不到課程與網址之間的關聯。"
+
+msgid "Number of terms"
+msgstr "詞條數量"
+
+msgid "Result (edit before import)"
+msgstr "結果（匯入前可編輯）"
+
+msgid "Detected terms: %s"
+msgstr "偵測到的詞條：%s"
+
+msgid "Restore default prompt"
+msgstr "還原預設提示"
+
+msgid "Errors"
+msgstr "錯誤"
+
+msgid "Terms"
+msgstr "詞條"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "以 AI 產生詞彙表建議，檢視／編輯結果後，再匯入課程詞彙表。"
+
+msgid "Display users' online status"
+msgstr "顯示使用者上線狀態"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "誰可以查看線上使用者清單。選擇「否」時，使用者只能看到其好友和聊天聯絡人的上線狀態。"

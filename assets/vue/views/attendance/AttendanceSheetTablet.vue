@@ -302,7 +302,7 @@ const getStateLabel = (id) => {
     return id === 1 ? t("Present") : t("Absent")
   }
 
-  return ATTENDANCE_STATES_BY_ID[id]?.label ?? t("Unknown")
+  return t(ATTENDANCE_STATES_BY_ID[id]?.label ?? "Unknown")
 }
 
 const getStateClass = (id) => {

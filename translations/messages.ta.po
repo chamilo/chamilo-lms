@@ -344,7 +344,7 @@ msgid "Sincerely"
 msgstr "உண்மையாகவே"
 
 msgid "Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
-msgstr "சூத்திர மாதிரி: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
+msgstr "சூத்திர மாதிரி: sqrt( [x] \/ [y] ) * ( e ^ ( ln(pi) ) )"
 
 msgid "Variable ranges"
 msgstr "மாறியின் வரம்புகள்"
@@ -1267,6 +1267,9 @@ msgstr "பயிற்சி முடிவு பொத்தான்"
 msgid "Hide question title"
 msgstr "கேள்வி தலைப்பை மறை"
 
+msgid "Hide question type"
+msgstr "கேள்வி வகையை மறை"
+
 msgid "Question selection type"
 msgstr "கேள்வி தேர்வு வகை"
 
@@ -1386,6 +1389,9 @@ msgstr "மாத பார்வை"
 
 msgid "Weekly"
 msgstr "வாரந்தோறும்"
+
+msgid "At once"
+msgstr "ஒரே நேரத்தில்"
 
 msgid "Daily"
 msgstr "நாள்தோறும்"
@@ -3678,6 +3684,9 @@ msgstr "zip ஐ அ decompress செய்"
 
 msgid "Export as SCORM"
 msgstr "SCORM ஆக ஏற்றுமதி செய்"
+
+msgid "Export as SCORM (offline)"
+msgstr "SCORM ஆக ஏற்றுமதி செய் (ஆஃப்லைன்)"
 
 msgid "All day"
 msgstr "முழுநாள்"
@@ -6390,6 +6399,9 @@ msgstr "சிறப்பு முழு பேக்-அப் உருவ�
 
 msgid "Special let me select items"
 msgstr "சிறப்பு எனக்கு பொருட்களைத் தேர்ந்தெடுக்க அனுமதிக்கவும்"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "வரைவுகளாக உள்ள (வெளியிடப்படாத) ஆவணங்கள் ஏற்றுமதியில் சேர்க்கப்படுகின்றன: அவற்றின் கோப்புப் பெயர் நீட்டிப்புக்கு முன் (#) உடன் முடிகிறது."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "பாட அமர்வுகளுக்குள் பயிற்சியாளர்களைத் திருத்த அனுமதிக்கவும்"
@@ -14380,6 +14392,9 @@ msgstr "Chamilo இன் அனைத்து அம்சங்களைய�
 msgid "PHP version"
 msgstr "PHP பதிப்பு"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP சர்வர் API (வலை சேவையகம் PHP-ஐ எவ்வாறு இயக்குகிறது)"
+
 msgid "Support"
 msgstr "ஆதரவு"
 
@@ -15153,9 +15168,6 @@ msgstr "இருப்புகளை அமைக்கவும்"
 
 msgid "There are not questions for this survey"
 msgstr "இந்த ஆய்வுக்கு கேள்விகள் இல்லை"
-
-msgid "Allow learners to delete their own publications"
-msgstr "கற்றவர்களுக்கு தங்கள் சொந்த பிரசுரங்களை நீக்க அனுமதிக்கவும்"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "உங்கள் தேர்வை உறுதிப்படுத்தவும். இது மீட்பு சாத்தியமின்றி அனைத்து கோப்புகளையும் நீக்கும்"
@@ -20595,6 +20607,9 @@ msgstr "உங்கள் மின்னஞ்சலைச் சரிபா�
 
 msgid "Link expired, please try again."
 msgstr "தொடர்பு காலாவதியானது, மீண்டும் முயற்சிக்கவும்."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "இந்த இணைப்பு காலாவதியாகிவிட்டது. சமீபத்திய அறிவிப்பு மின்னஞ்சலில் உள்ள இணைப்பைப் பயன்படுத்தவும்."
 
 msgid "Instructions for the password change procedure"
 msgstr "கடவுச்சொல் மாற்ற நடைமுறைக்கான வழிமுறைகள்"
@@ -30121,6 +30136,12 @@ msgstr "மின்னஞ்சல் மூலம் பயனருக்க�
 msgid "Course sent to"
 msgstr "பாடம் அனுப்பப்பட்டது"
 
+msgid "Resend invitation"
+msgstr "அழைப்பை மீண்டும் அனுப்பு"
+
+msgid "Invitation resent to"
+msgstr "அழைப்பு மீண்டும் அனுப்பப்பட்டது"
+
 msgid "An error occurred while sending the course."
 msgstr "பாடத்தை அனுப்பும்போது பிழை ஏற்பட்டது."
 
@@ -32964,6 +32985,12 @@ msgstr "இந்த அழைப்பை ஏற்றுக்கொண்ட�
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "%s க்கான தோராயமாக %d இல் இருந்து %d காட்டுகிறது."
+
+msgid "%d/%d items match your search."
+msgstr "%d\/%d உருப்படிகள் உங்கள் தேடலுடன் பொருந்துகின்றன."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "%s க்கான %d முடிவு(கள்) இல் %d காட்டப்படுகிறது."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "%s க்கான %d அணுகக்கூடிய முடிவுகளைக் காட்டுகிறது."
@@ -38356,6 +38383,9 @@ msgstr "கேள்வி ஒன்றை உருவாக்க கேள்
 msgid "Click to preview"
 msgstr "முன்னோட்டத்திற்கு கிளிக் செய்யவும்"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "கேள்வி சரிபார்ப்பு செயல்பட வாசல்கள் அமைக்கப்பட வேண்டும்."
+
 msgid "Hide preview"
 msgstr "முன்னோட்டத்தை மறை"
 
@@ -39955,8 +39985,8 @@ msgstr "சட்ட அறிவிப்பை செயல்படுத்�
 msgid "Agreement content"
 msgstr "ஒப்பந்த உள்ளடக்கம்"
 
-msgid "Allow learners to delete their own publication"
-msgstr "கற்றவர்கள் தங்கள் சொந்த வெளியீட்டை நீக்க அனுமதி"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "கற்றவர்கள் தங்கள் சொந்த வெளியீடுகளைத் திருத்த அல்லது நீக்க அனுமதி (மதிப்பிடப்படும் வரை)"
 
 msgid "Allow learners to edit agenda"
 msgstr "கற்றவர்கள் நிகழ்ச்சி நிரல் திருத்த அனுமதி"
@@ -41551,8 +41581,29 @@ msgstr "/admin-dashboard/register இலிருந்து அமர்வு
 msgid "JSON configuration for search prefilter fields."
 msgstr "தேடல் முன்வடிகட்டி புலங்களுக்கான JSON உள்ளமைவு."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "இது உங்கள் தரவுத்தளம் ஏற்கனவே கொண்டுள்ள இடம்பெயர்வுகளைப் பதிவுசெய்து, புதியவற்றை நிலுவையில் விடுகிறது, இதனால் புதுப்பிப்பு அவற்றை இயக்க முடியும். உங்கள் தரவு மாற்றப்படாது."
+msgid "Fill in the migration history"
+msgstr "இடம்பெயர்வு வரலாற்றை நிரப்பவும்"
+
+msgid "Fill in the history"
+msgstr "வரலாற்றை நிரப்பவும்"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Chamilo புதுப்பிப்புகளை இயக்கும் Doctrine-க்கு, தரவுத்தளத்திற்குப் பயன்படுத்தப்பட்ட ஒவ்வொரு இடம்பெயர்வுக்கும் version அட்டவணையில் ஒரு பதிவு தேவை. Chamilo 2.0 மற்றும் 3.0.0 இந்தப் பதிவுகள் இல்லாமல் தரவுத்தளத்தை உருவாக்கியதால், அடுத்த புதுப்பிப்பு உங்கள் தற்போதைய தரவுத்தளத்தில் ஒவ்வொரு இடம்பெயர்வையும் மீண்டும் பயன்படுத்த முயலும்."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "உங்கள் தரவுத்தள அமைப்பு ஏற்கனவே %s இடம்பெயர்வுகளின் மாற்றங்களை உள்ளடக்கியுள்ளது."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "%s புதிய இடம்பெயர்வுகளின் மாற்றங்கள் இன்னும் பயன்படுத்தப்படவில்லை."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "இந்தச் செயல் version அட்டவணையில் விடுபட்ட %s பதிவுகளைச் சேர்க்கிறது. இந்த இடம்பெயர்வுகள் மீண்டும் இயக்கப்படாது, உங்கள் தரவும் மாற்றப்படாது."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "இந்தச் செயலுக்குப் பிறகு, புதுப்பிப்பு நிலுவையில் உள்ள %s இடம்பெயர்வுகளை மட்டும் பயன்படுத்தும்."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "இந்தச் செயலுக்குப் பிறகு, உங்கள் தளம் புதுப்பிக்கப்பட்ட நிலையில் இருக்கும், எதிர்காலப் புதுப்பிப்புகள் இயல்பாகச் செயல்படும்."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s இடப்பெயர்வுகள் பதிவு செய்யப்பட்டன. உங்கள் தளத்தை இப்போது இயல்பாகப் புதுப்பிக்கலாம்."
@@ -41560,11 +41611,23 @@ msgstr "%s இடப்பெயர்வுகள் பதிவு செய�
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s இடம்பெயர்வுகள் பதிவுசெய்யப்பட்டன, மேலும் %s இன்னும் நிலுவையில் உள்ளன. அவற்றை இயக்க புதுப்பிப்பை இயக்கவும்."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "இடப்பெயர்வு வரலாறு இல்லை: சரிசெய்ய சொடுக்கவும் (இல்லையெனில் புதுப்பிப்புகள் உடைபடலாம்)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "இடம்பெயர்வு வரலாறு காலியாக உள்ளது: விடுபட்ட பதிவுகளை நிரப்பவும்"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "இடம்பெயர்வு வரலாறு சீரற்றது: %s. புதுப்பிப்பை இயக்குவதற்கு முன் அதை மதிப்பாய்வு செய்யவும்"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "கடைசியாக இயக்கப்பட்டதை விடப் பழைய %s இடம்பெயர்வுகள் பதிவு செய்யப்படவில்லை"
+
+msgid "%s records match no migration of this version"
+msgstr "%s பதிவுகள் இந்தப் பதிப்பின் எந்த இடம்பெயர்வுக்கும் பொருந்தவில்லை"
 
 msgid "Migration history is recorded"
 msgstr "இடப்பெயர்வு வரலாறு பதிவு செய்யப்பட்டுள்ளது"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s இடம்பெயர்வுகள் நிலுவையில்: அவற்றைக் கட்டளை வரியிலிருந்து இயக்கவும்"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "திட்ட வேரில் %s உள்ளது: மேம்படுத்தல் முனைப்புள்ளிகளை மூட அதை நீக்கவும்"
@@ -42969,10 +43032,10 @@ msgid "Evidence could not be downloaded."
 msgstr "சான்றை பதிவிறக்க முடியவில்லை."
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>படிவம் நிரப்பும் செயல்பாட்டு எடுத்துக்காட்டு : உடல் நிறை குறியீட்டை கணக்கிடுதல்</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>வயது</strong></td>            <td width=\"75%\" style=\"\">[25] ஆண்டுகள்</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>பாலினம்</strong></td>            <td style=\"\" text-align:=\"\">[M] (M அல்லது F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>எடை</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>உயரம்</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>உடல் நிறை குறியீடு</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =எடை/உயரம்<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> விக்கிப்பீடியா கட்டுரை</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>படிவத்தை நிரப்பும் செயல்பாட்டு எடுத்துக்காட்டு : உடல் நிறை குறியீட்டைக் கணக்கிடுக</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>வயது</strong></td>            <td width=\"75%\" style=\"\">[25] வயது</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>பாலினம்</strong></td>            <td style=\"\" text-align:=\"\">[M] (M அல்லது F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>எடை</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>உயரம்</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>உடல் நிறை குறியீடு</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =எடை\/உயரம்<sup>2</sup> (Cf.<a href=\"http:\/\/en.wikipedia.org\/wiki\/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> விக்கிப்பீடியா கட்டுரை</a>)</td>        </tr>    </tbody></table>"
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>படிவம் நிரப்பும் செயல்பாட்டு எடுத்துக்காட்டு : உடல் நிறை குறியீட்டை கணக்கிடுதல்</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>வயது</strong></td>            <td width=\"75%\" style=\"\">[25] ஆண்டுகள்</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>பாலினம்</strong></td>            <td style=\"\" text-align:=\"\">[M] (M அல்லது F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>எடை</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>உயரம்</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>உடல் நிறை குறியீடு</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =எடை/உயரம்<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> விக்கிப்பீடியா கட்டுரை</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>படிவத்தை நிரப்பும் செயல்பாட்டு எடுத்துக்காட்டு : உடல் நிறை குறியீட்டைக் கணக்கிடுக</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>வயது</strong></td>            <td width=\"75%\" style=\"\">[25] வயது</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>பாலினம்</strong></td>            <td style=\"\" text-align:=\"\">[M] (M அல்லது F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>எடை</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>உயரம்</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>உடல் நிறை குறியீடு</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =எடை\/உயரம்<sup>2</sup> (Cf.<a href=\"http:\/\/en.wikipedia.org\/wiki\/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> விக்கிப்பீடியா கட்டுரை</a>)</td>        </tr>    </tbody></table>"
 
 msgid "Hide IP address from reports"
 msgstr "அறிக்கைகளில் IP முகவரியை மறைக்கவும்"
@@ -43181,3 +43244,4134 @@ msgstr "பாடநெறி"
 msgid "You have been enrolled in %s"
 msgstr "நீங்கள் %s இல் சேர்க்கப்பட்டுள்ளீர்கள்"
 
+msgid "Delete CMS pages"
+msgstr "CMS பக்கங்களை நீக்கு"
+
+msgid "The following page will be deleted:"
+msgstr "பின்வரும் பக்கம் நீக்கப்படும்:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "வெவ்வேறு மொழிகளில் உள்ள பக்கங்கள் தானாக இணைக்கப்படாது. தொடர்புடைய பக்கங்களை மட்டும் தேர்ந்தெடுக்கவும்."
+
+msgid "Select additional pages from other languages"
+msgstr "பிற மொழிகளிலிருந்து கூடுதல் பக்கங்களைத் தேர்ந்தெடுக்கவும்"
+
+msgid "No other language pages were found in this category."
+msgstr "இந்த வகையில் பிற மொழிப் பக்கங்கள் எதுவும் கிடைக்கவில்லை."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "பிற மொழிப் பக்கங்களை ஏற்ற முடியவில்லை. தற்போதைய பக்கத்தை மட்டும் நீக்கலாம்."
+
+msgid "Selected pages to delete:"
+msgstr "நீக்கத் தேர்ந்தெடுக்கப்பட்ட பக்கங்கள்:"
+
+msgid "Delete selected pages"
+msgstr "தேர்ந்தெடுக்கப்பட்ட பக்கங்களை நீக்கு"
+
+msgid "The following pages will be deleted:"
+msgstr "பின்வரும் பக்கங்கள் நீக்கப்படும்:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "ஒரே நேரத்தில் அதிகபட்சம் 100 பக்கங்களை நீக்கலாம்."
+
+msgid "Chart color palette"
+msgstr "விளக்கப்பட நிறத் தட்டு"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "தற்போதைய காட்சித் தீமில் விளக்கப்பட நிறங்களைத் தனிப்பயனாக்க .color கோப்பைப் பதிவேற்றவும்."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "ஒரு வரிக்கு ஒரு நிறம்: R,G,B,Alpha (RGB 0-255, Alpha 0-100; அதிகபட்சம் 256 நிறங்கள்)."
+
+msgid "Custom chart palette"
+msgstr "தனிப்பயன் விளக்கப்படத் தட்டு"
+
+msgid "Default chart palette"
+msgstr "இயல்புநிலை விளக்கப்படத் தட்டு"
+
+msgid "Upload chart palette"
+msgstr "விளக்கப்படத் தட்டைப் பதிவேற்று"
+
+msgid "Restore default palette"
+msgstr "இயல்புநிலைத் தட்டை மீட்டமை"
+
+msgid "Remove chart palette"
+msgstr "விளக்கப்படத் தட்டை அகற்று"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "இந்தத் தீமுக்கான இயல்புநிலை விளக்கப்படத் தட்டை மீட்டமைக்கவா?"
+
+msgid "Chart palette uploaded"
+msgstr "விளக்கப்படத் தட்டு பதிவேற்றப்பட்டது"
+
+msgid "Default chart palette restored"
+msgstr "இயல்புநிலை விளக்கப்படத் தட்டு மீட்டமைக்கப்பட்டது"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "16 KB-க்குச் சிறிய .color கோப்பைத் தேர்ந்தெடுக்கவும்."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "செயலில் உள்ள காட்சித் தீமுக்கு assets அடைவு இல்லை. விளக்கப்படத் தட்டைப் பதிவேற்ற அதன் தீம் கோப்புகளை நிறுவவும் அல்லது வேறு தீமைத் தேர்ந்தெடுக்கவும்."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "வண்ணத் தீமைத் தேர்ந்தெடுப்பது அதன் வண்ணங்களை மட்டும் முன்னோட்டம் காட்டும். அதைச் செயல்படுத்த 'தற்போதைய தீமாகத் தேர்ந்தெடு' என்பதைக் கிளிக் செய்யவும்."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "விளக்கப்படத் தட்டுகளும் லோகோக்களும் செயலில் உள்ள காட்சித் தீமுக்குச் சொந்தமானவை; முன்னோட்டம் காட்டப்படும் வண்ணத் தீமுக்கு அல்ல."
+
+msgid "Color theme (preview)"
+msgstr "வண்ணத் தீம் (முன்னோட்டம்)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "தீம்கள் சேமிப்பகம் எழுதக்கூடியதல்ல. சேமிப்பதற்கு முன் அதன் கோப்பு அனுமதிகளைச் சரிபார்க்கவும்."
+
+msgid "The recording will be saved with the correction."
+msgstr "பதிவு திருத்தத்துடன் சேமிக்கப்படும்."
+
+msgid "Create linked exercise"
+msgstr "இணைக்கப்பட்ட பயிற்சியை உருவாக்கு"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "கேள்விகள் இரு பயிற்சிகளுக்கும் பகிரப்படும். பகிரப்பட்ட கேள்வியைத் திருத்தினால் இரு பயிற்சிகளையும் பாதிக்கும். தொடரவா?"
+
+msgid "Linked exercise created"
+msgstr "இணைக்கப்பட்ட பயிற்சி உருவாக்கப்பட்டது"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "என் கோப்புகள்: பயனர் ஒன்றுக்கு மொத்த சேமிப்பக ஒதுக்கீடு (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "ஒவ்வொரு பயனரும் வைத்திருக்கும் தனிப்பட்ட கோப்புகளின் அதிகபட்ச மொத்த அளவு MB இல். 0 என்றால் வரம்பில்லாதது. இது பாடநெறி ஒதுக்கீடுகளையோ BuyCourses நன்மைகளையோ பாதிக்காது."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "டிராப்பாக்ஸ்: பயனர் ஒன்றுக்கு மொத்த சேமிப்பக ஒதுக்கீடு (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "ஒரு பயனர் பாடநெறிகளில் பதிவேற்றும் கோப்புகளின் அதிகபட்ச இணைந்த அளவு. 0 என்றால் வரம்பில்லாதது. பெறுநர்களுக்கு இரண்டாவது கட்டணம் விதிக்கப்படாது."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "டிராப்பாக்ஸ்: பாடநெறி ஒன்றுக்கு மொத்த சேமிப்பக ஒதுக்கீடு (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "அமர்வுகள் உட்பட ஒரு பாடநெறிக்கான டிராப்பாக்ஸ் கோப்புகளின் அதிகபட்ச இணைந்த அளவு. 0 என்றால் வரம்பில்லாதது. ஆவணங்கள் பாடநெறி ஒதுக்கீட்டிலிருந்து தனித்தது."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "டிராப்பாக்ஸ் சேமிப்பக ஒதுக்கீடுகள் இயக்கப்பட்டுள்ளன. புதிய டிராப்பாக்ஸ் இடைமுகத்திலிருந்து கோப்புகளைப் பதிவேற்றவும்."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "உங்கள் டிராப்பாக்ஸ் சேமிப்பக ஒதுக்கீடு எட்டப்பட்டுள்ளது. அனுப்பிய சில கோப்புகளை நீக்கவும் அல்லது வரம்பை அதிகரிக்க நிர்வாகியைத் தொடர்பு கொள்ளவும்."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "இந்தப் பாடநெறிக்கான டிராப்பாக்ஸ் சேமிப்பக ஒதுக்கீடு எட்டப்பட்டுள்ளது. அனுப்பிய சில கோப்புகளை நீக்கவும் அல்லது ஆசிரியர் அல்லது நிர்வாகியைத் தொடர்பு கொள்ளவும்."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "இந்தக் கோப்பு டிராப்பாக்ஸுக்கு அனுமதிக்கப்பட்ட அதிகபட்ச அளவை மீறுகிறது. சிறிய கோப்பைத் தேர்ந்தெடுக்கவும்."
+
+msgid "Show maximum score per question during the test"
+msgstr "தேர்வின்போது கேள்விக்கு அதிகபட்ச மதிப்பெண்ணைக் காட்டு"
+
+msgid "Expired certificates"
+msgstr "காலாவதியான சான்றிதழ்கள்"
+
+msgid "Disable account"
+msgstr "கணக்கை முடக்கு"
+
+msgid "Disable selected accounts"
+msgstr "தேர்ந்தெடுத்த கணக்குகளை முடக்கு"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "தேர்ந்தெடுத்த கணக்குகளை முடக்க விரும்புகிறீர்களா?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "முடக்கப்பட்ட பயனர்கள் நிர்வாகி அவர்களின் கணக்கை மீண்டும் செயல்படுத்தும் வரை உள்நுழைய முடியாது."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "SVG மட்டும் (அதிகபட்சம் 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "வலை புதுப்பிப்பாளர் பயன்பாட்டுக் குறியீட்டை மாற்ற %s இல் உள்ள முழு Chamilo நிறுவலுக்கும் தற்காலிகமாக எழுத வேண்டும். புதுப்பிப்புக்கு மட்டும் வலை சேவையகத்திற்கு எழுதும் அணுகலை வழங்கி, பின்னர் கட்டுப்படுத்தப்பட்ட உரிமை மற்றும் அனுமதிகளை மீட்டெடுக்கவும். chmod 777 பயன்படுத்த வேண்டாம்."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "எடுத்துக்காட்டு Linux கட்டளை (இயக்குவதற்கு முன் மதிப்பாய்வு செய்யவும்): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer சார்புகள் மாறியுள்ளன அல்லது vendor/autoload.php இல்லை. வலை புதுப்பிப்பாளர் வேண்டுமென்றே vendor/ ஐப் பாதுகாக்கிறது; பொருந்தும் PHP சார்புகள் இல்லாமல் இந்தப் புதுப்பிப்பை முடிக்க முடியாது. அவற்றைப் பயன்படுத்தல் உரிமையாளராகத் தனியாகப் பயன்படுத்தவும்; வலை சேவையகப் பயனராக Composer இயக்க வேண்டாம்."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "தயாரிக்கப்பட்ட புதுப்பிப்பில் தொகுக்கப்பட்ட முன்முனை நுழைவுப் புள்ளிகள் இல்லை. public/build சொத்துகளுடன் வெளியீட்டுத் தொகுப்பைப் பயன்படுத்தவும்; சரியாகத் தொகுக்கப்பட்ட உற்பத்தி சேவையகத்தில் Yarn தேவையில்லை."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "புதுப்பிப்புத் தொகுப்புக்கு நிறுவல் முழுமையானதாகக் கருதப்படுவதற்கு முன் கூடுதல் பயன்படுத்தல் படிகள் தேவை. எச்சரிக்கைகளை மதிப்பாய்வு செய்து முழுமையான வெளியீட்டுத் தொகுப்பை நிறுவவும்."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "வலை புதுப்பிப்பாளர் பயன்படுத்தும் PHP CLI இல் mbstring நீட்டிப்பு (mb_ord, mb_strlen அல்லது mb_detect_encoding) இல்லை. CLI PHP பதிப்பிற்கு mbstring ஐ நிறுவவும் அல்லது இயக்கவும், php --ini மற்றும் php -m ஐச் சரிபார்த்து, பின்னர் cache:clear ஐ மீண்டும் முயற்சிக்கவும்."
+
+msgid "Temporary update permissions"
+msgstr "தற்காலிக புதுப்பிப்பு அனுமதிகள்"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "இந்தப் புதுப்பிப்பைப் பயன்படுத்த வலை சேவையகம் Chamilo குறியீட்டிற்குத் தற்காலிகமாக எழுத வேண்டும். கட்டளைகளை இயக்குவதற்கு முன் உண்மையான நிறுவல் பாதையையும் கணக்கையும் மதிப்பாய்வு செய்யவும். chmod 777 ஒருபோதும் பயன்படுத்த வேண்டாம்."
+
+msgid "Restore permissions after the update"
+msgstr "புதுப்பிப்புக்குப் பிறகு அனுமதிகளை மீட்டெடு"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "இந்தக் கட்டளைகள் முதல் apply-plan சரிபார்ப்பில் பதிவுசெய்யப்பட்ட அசல் root மற்றும் var அடைவு உரிமையாளர்களைப் பயன்படுத்துகின்றன. இவை எடுத்துக்காட்டுகள் மட்டும்: கலப்பு கோப்பு உரிமை உள்ள நிறுவல்களில் மீண்டும் மீண்டும் உரிமை மாற்றங்களை இயக்க வேண்டாம். தேவைப்பட்டால் ACLகள் மற்றும் கோப்பு முறைகளைத் தனியாக மீட்டெடுக்கவும்."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "அசல் உரிமை ஸ்னாப்ஷாட்டைச் சேமிக்க முடியவில்லை. அனுமதிகளை மாற்றுவதற்கு முன் உரிமையை கைமுறையாகப் பதிவு செய்யவும்."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "நிறுவலில் முதலில் ஒரே மாதிரியான உரிமை இருந்தால் மட்டும் இந்த எடுத்துக்காட்டுக் கட்டளைகளைப் பயன்படுத்தவும். கலப்பு உரிமை அல்லது ACLகளை உங்கள் சொந்த காப்புப்பிரதியிலிருந்து மீட்டெடுக்கவும்."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "தரவுத்தள இடம்பெயர்வுகள் தரவுத்தளத்தை மாற்றலாம். காப்புப்பிரதிகளையும் அனுமதிகளையும் உறுதிப்படுத்திய பிறகு மட்டும் அவற்றைத் தேர்ந்தெடுக்கவும்."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "இந்தக் கட்டளைகள் தற்காலிக சேமிப்பகத்தையோ தரவுத்தளத்தையோ மாற்றலாம். தொடர்வதற்கு முன் காப்புப்பிரதிகளை உறுதிப்படுத்தவும்."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "தரவுத்தள இடம்பெயர்வுகள் தரவுத்தளத்தை மாற்றலாம் என்பதை நான் புரிந்துகொள்கிறேன்."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "வெளியீட்டுத் தொகுப்பு தயார்நிலை சரிபார்ப்புகள் தோல்வியடைந்ததால் பயன்படுத்தலுக்குப் பிந்தைய செயல்கள் தடுக்கப்பட்டுள்ளன. அந்தப் பிழைகளைத் தீர்த்து பயன்படுத்தலுக்குப் பிந்தைய சரிபார்ப்புகளை மீண்டும் மதிப்பாய்வு செய்யவும்."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "இறக்குமதி முடிந்தது, ஆனால் சில உள்ளடக்கத்தை மீட்டெடுக்க முடியவில்லை: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM கற்றல் பாதைகள் இறக்குமதி செய்யப்படவில்லை. அவற்றை இறக்குமதி செய்ய, கற்றல் பாதை அமைப்புகளில் பாடநெறி இறக்குமதியில் SCORM இறக்குமதியை இயக்கவும்."
+
+msgid "Number of users by language"
+msgstr "மொழி வாரியாக பயனர்களின் எண்ணிக்கை"
+
+msgid "All languages"
+msgstr "அனைத்து மொழிகளும்"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "10 MB க்கும் சிறிய ZIP கோப்பைத் தேர்ந்தெடுக்கவும்."
+
+msgid "Color theme imported"
+msgstr "வண்ணத் தீம் இறக்குமதி செய்யப்பட்டது"
+
+msgid "Theme renamed"
+msgstr "தீம் மறுபெயரிடப்பட்டது"
+
+msgid "Delete color theme"
+msgstr "வண்ணத் தீமை நீக்கு"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "இந்தத் தீமை நிரந்தரமாக நீக்கவா? இது பயன்பாட்டில் இல்லாதபோது மட்டுமே சாத்தியம்."
+
+msgid "Theme deleted"
+msgstr "தீம் நீக்கப்பட்டது"
+
+msgid "Import color theme ZIP"
+msgstr "வண்ணத் தீம் ZIP இறக்குமதி"
+
+msgid "New theme name"
+msgstr "புதிய தீம் பெயர்"
+
+msgid "Import theme ZIP"
+msgstr "தீம் ZIP இறக்குமதி"
+
+msgid "Export theme ZIP"
+msgstr "தீம் ZIP ஏற்றுமதி"
+
+msgid "Rename theme"
+msgstr "தீமை மறுபெயரிடு"
+
+msgid "Delete theme"
+msgstr "தீமை நீக்கு"
+
+msgid "Certificates whose validity period has ended."
+msgstr "செல்லுபடியாகும் காலம் முடிவடைந்த சான்றிதழ்கள்."
+
+msgid "External ID"
+msgstr "வெளிப்புற ஐடி"
+
+msgid "Generate TXT"
+msgstr "TXT உருவாக்கு"
+
+msgid "Generate XLSX"
+msgstr "XLSX உருவாக்கு"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "சமூகக் குழுக்களுக்கு நண்பர்கள் அல்லாதவரை அழைக்க அனுமதி"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "இயல்பாக (முடக்கப்பட்டுள்ளது), சமூகக் குழுவின் நிர்வாகி அல்லது மதிப்பீட்டாளர் தங்கள் சொந்த நண்பர்களை மட்டுமே அழைக்க முடியும். தளத்தின் எந்தப் பயனரையும் அழைக்க அவர்களை அனுமதிக்க இதை இயக்கவும்."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "தேர்ந்தெடுக்கப்பட்ட சில பயனர்களை அழைக்க முடியாது; அவர்கள் தவிர்க்கப்பட்டனர்"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "இந்தத் தொடரில் உங்கள் முதல் செய்தியில் குறைந்தது %d சொற்கள் இருக்க வேண்டும் (தற்போது %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "இந்தத் தொடரில் உங்கள் அடுத்த செய்திகளில் குறைந்தது %d சொற்கள் இருக்க வேண்டும் (தற்போது %d)."
+
+msgid "Share of the thread's posts"
+msgstr "தொடர் இடுகைகளின் பங்கு"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "இந்தப் பாடத்திற்கு AI பாடப் பகுப்பாய்வி முடக்கப்பட்டுள்ளது."
+
+msgid "AI-assisted skills mapping"
+msgstr "AI உதவியுடன் திறன் வரைபடமாக்கம்"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "தேர்ந்தெடுக்கப்பட்ட திறன்களை குறிப்பீட்டிற்கும் தரப்புத்தகத்திற்கும் சேர்"
+
+msgid "Analyzing course, please wait…"
+msgstr "பாடத்தைப் பகுப்பாய்வு செய்கிறது, காத்திருக்கவும்…"
+
+msgid "Back to AI course analyzer"
+msgstr "AI பாடப் பகுப்பாய்விக்குத் திரும்பு"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "பாட உள்ளடக்கமும் ஏற்கனவே உள்ள திறன்களும் வெளிப்புற AI வழங்குநருக்கு அனுப்பப்படலாம். பகிர்வு அனுமதிக்கப்பட்டிருந்தால் மட்டுமே தொடரவும்."
+
+msgid "Criteria"
+msgstr "அளவுகோல்கள்"
+
+msgid "Existing skill"
+msgstr "ஏற்கனவே உள்ள திறன்"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "பாட உள்ளடக்கத்தை ஏற்கனவே உள்ள திறன்களுடன் பொருத்தவும் அல்லது நிர்வாகி ஒப்புதலுக்காக புதிய திறன்களை முன்மொழியவும்."
+
+msgid "New skill"
+msgstr "புதிய திறன்"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "புதிய திறன்களை உருவாக்க தள நிர்வாகி மட்டுமே முடியும்."
+
+msgid "Parent skill"
+msgstr "பெற்றோர் திறன்"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "திறன்களைச் சேர்ப்பதற்கு முன் அனைத்து பரிந்துரைகளையும் மதிப்பாய்வு செய்யவும். AI பரிந்துரைகள் குறிப்பீட்டைத் தானாக மாற்றாது."
+
+msgid "Review suggested skills"
+msgstr "பரிந்துரைக்கப்பட்ட திறன்களை மதிப்பாய்வு செய்"
+
+msgid "Suggest skills for this course"
+msgstr "இந்தப் பாடத்திற்கு திறன்களைப் பரிந்துரை"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "தேர்ந்தெடுக்கப்பட்ட அமர்வு பகுப்பாய்விற்குப் பயன்படுத்தப்படுகிறது. அங்கீகரிக்கப்பட்ட திறன்கள் முதன்மை பாடத் தரப்புத்தகத்துடன் இணைக்கப்படும்."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "நீங்கள் பரிந்துரைகளை மதிப்பாய்வு செய்யலாம், ஆனால் தரப்புத்தகத்திற்கு திறன்களை ஒதுக்க உங்களுக்கு அனுமதி இல்லை."
+
+msgid "Invalid JSON syntax"
+msgstr "தவறான JSON தொடரியல்"
+
+msgid "Conversations"
+msgstr "உரையாடல்கள்"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "வெளியிடப்பட்ட மற்றும் காப்பகப்படுத்தப்பட்ட மரங்கள் படிக்க மட்டும். மாற்றங்களைச் செய்ய, மரத்தை நகலெடுத்து, புதிய வரைவைத் திருத்தி, வெளியிடவும். புதிய மரத்தை வெளியிடுவது அதே போர்ட்டலுக்கான முன்பு வெளியிடப்பட்ட மரத்தைத் தானாகக் காப்பகப்படுத்தும்."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "எண்ணிக்கை பூஜ்ஜியமாக இருந்தாலும், உரையாடல் பதிவுகளை மதிப்பாய்வு செய்ய எந்த மரத்திலும் உரையாடல்களைக் காண் ஐப் பயன்படுத்தவும்."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "எடுத்துக்காட்டுக் கோப்பைப் பதிவிறக்கி, அதன் கேள்விகளையும் விருப்பங்களையும் திருத்தி, பின்னர் இறக்குமதி செய்யவும். எடுத்துக்காட்டுகள் ஏற்கனவே உள்ள டிக்கெட் திட்டம் இல்லாமலேயே செயல்படும்; தேவைப்பட்டால் இறக்குமதிக்குப் பிறகு டிக்கெட் உயர்த்தலைச் சேர்க்கவும்."
+
+msgid "Download JSON example"
+msgstr "JSON எடுத்துக்காட்டைப் பதிவிறக்கு"
+
+msgid "Download CSV example"
+msgstr "CSV எடுத்துக்காட்டைப் பதிவிறக்கு"
+
+msgid "Page backgrounds"
+msgstr "பக்கப் பின்னணிகள்"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "சில பக்கங்களின் அடிப்பகுதியில் காட்டப்படும் படங்கள், கிடைமட்டமாக மீண்டும் மீண்டும். ஒன்றை மாற்ற PNG, JPEG அல்லது WebP படத்தை (அதிகபட்சம் 2 MB) பதிவேற்றவும் அல்லது மறைக்கவும்."
+
+msgid "Uploaded image"
+msgstr "பதிவேற்றிய படம்"
+
+msgid "Image of the theme"
+msgstr "தீமின் படம்"
+
+msgid "Restore the image of the theme"
+msgstr "தீமின் படத்தை மீட்டமை"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "2 MB-க்குக் குறைவான PNG, JPEG அல்லது WebP படத்தைத் தேர்ந்தெடுக்கவும்."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "பதிவேற்றிய படத்தை நீக்கி தீமின் படத்தை மீட்டமைக்கவா?"
+
+msgid "Theme image restored"
+msgstr "தீம் படம் மீட்டமைக்கப்பட்டது"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "உள்நுழைவுப் பக்கம் (உள்நுழையாத பார்வையாளர்கள்)"
+
+msgid "Interface of signed-in users"
+msgstr "உள்நுழைந்த பயனர்களின் இடைமுகம்"
+
+msgid "Too many results. Please refine your search."
+msgstr "மிக அதிக முடிவுகள். தயவுசெய்து உங்கள் தேடலைச் சுருக்கவும்."
+
+msgid "Password fortress: visual preview"
+msgstr "கடவுச்சொல் கோட்டை: காட்சி முன்னோட்டம்"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "காட்சி குறிகாட்டியை ஆராய எடுத்துக்காட்டு கடவுச்சொல்லை முயற்சிக்கவும். இங்கே உண்மையான கடவுச்சொல்லை உள்ளிட வேண்டாம்."
+
+msgid "Example password"
+msgstr "எடுத்துக்காட்டு கடவுச்சொல்"
+
+msgid "Show or hide example password"
+msgstr "எடுத்துக்காட்டு கடவுச்சொல்லைக் காட்டு அல்லது மறை"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "விளக்கப்படம் மட்டும். கடவுச்சொற்கள் சமர்ப்பிக்கப்படவோ சேமிக்கப்படவோ இல்லை, மேலும் தற்போதைய பாதுகாப்பு விதிகள் தொடர்ந்து பொருந்தும்."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "விளக்கப்படம் மட்டும். அமைக்கப்பட்ட கடவுச்சொல் கொள்கை தற்போதைய படிவ சரிபார்ப்பால் அமல்படுத்தப்படுகிறது."
+
+msgid "Unprotected"
+msgstr "பாதுகாப்பற்றது"
+
+msgid "Fence"
+msgstr "வேலி"
+
+msgid "Palisade"
+msgstr "மரக்கட்டை வேலி"
+
+msgid "Stone walls"
+msgstr "கல் சுவர்கள்"
+
+msgid "Castle"
+msgstr "கோட்டை"
+
+msgid "Fortified castle"
+msgstr "வலுப்படுத்தப்பட்ட கோட்டை"
+
+msgid "Visual guide only"
+msgstr "காட்சி வழிகாட்டி மட்டும்"
+
+msgid "Treasure stolen"
+msgstr "புதையல் திருடப்பட்டது"
+
+msgid "Attack blocked"
+msgstr "தாக்குதல் தடுக்கப்பட்டது"
+
+msgid "Automation"
+msgstr "தானியக்கம்"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "பாடநெறி திறக்கும்போது அல்லது மூடும்போது இயங்கும் செயல்களை அமைக்கவும்."
+
+msgid "Course opens now"
+msgstr "பாடநெறி இப்போது திறக்கிறது"
+
+msgid "Course ends now"
+msgstr "பாடநெறி இப்போது முடிகிறது"
+
+msgid "Add action"
+msgstr "செயலைச் சேர்"
+
+msgid "Configured actions"
+msgstr "அமைக்கப்பட்ட செயல்கள்"
+
+msgid "No actions configured"
+msgstr "செயல்கள் எதுவும் அமைக்கப்படவில்லை"
+
+msgid "Make content visible"
+msgstr "உள்ளடக்கத்தைத் தெரியப்படுத்து"
+
+msgid "Make content invisible"
+msgstr "உள்ளடக்கத்தை மறை"
+
+msgid "Send survey invitation"
+msgstr "கணக்கெடுப்பு அழைப்பை அனுப்பு"
+
+msgid "Send certificates to students"
+msgstr "மாணவர்களுக்கு சான்றிதழ்களை அனுப்பு"
+
+msgid "Change course visibility"
+msgstr "பாடநெறி தெரிவுநிலையை மாற்று"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "அமைக்கப்பட்ட பாடநெறி செயல்களை இப்போது இயக்கவா? முடிக்கப்பட்ட செயல்கள் மீண்டும் இயங்காது."
+
+msgid "Unable to load automation"
+msgstr "தானியக்கத்தை ஏற்ற முடியவில்லை"
+
+msgid "Automation action failed"
+msgstr "தானியக்க செயல் தோல்வியடைந்தது"
+
+msgid "pending"
+msgstr "நிலுவையில்"
+
+msgid "running"
+msgstr "இயங்குகிறது"
+
+msgid "success"
+msgstr "வெற்றி"
+
+msgid "This action is already configured."
+msgstr "இந்தச் செயல் ஏற்கனவே அமைக்கப்பட்டுள்ளது."
+
+msgid "Personality survey"
+msgstr "ஆளுமைக் கணக்கெடுப்பு"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "ஆளுமைக் கணக்கெடுப்புகள் விருப்பப் பிரிவுகளைப் பயன்படுத்துகின்றன மற்றும் மதிப்பெண்களை உருவாக்காது."
+
+msgid "Personality categories"
+msgstr "ஆளுமைப் பிரிவுகள்"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "ஆளுமைக் கேள்விகளைச் சேர்ப்பதற்கு முன் விருப்பப் பிரிவுகளை வரையறுக்கவும். ஒவ்வொரு பதில் விருப்பமும் ஒரு பிரிவைச் சேர்ந்ததாக இருக்க வேண்டும்."
+
+msgid "Personality category"
+msgstr "ஆளுமைப் பிரிவு"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "ஒவ்வொரு பதில் விருப்பத்திற்கும் ஒரு ஆளுமைப் பிரிவைத் தேர்ந்தெடுக்கவும். கணக்கெடுப்பு மதிப்பெண் அல்ல, விருப்ப விவரக்குறிப்பைக் காட்டும்."
+
+msgid "Every personality option must have a valid category."
+msgstr "ஒவ்வொரு ஆளுமை விருப்பத்திற்கும் செல்லுபடியாகும் பிரிவு இருக்க வேண்டும்."
+
+msgid "Could not add category"
+msgstr "பிரிவைச் சேர்க்க முடியவில்லை"
+
+msgid "Category choice"
+msgstr "பிரிவுத் தேர்வு"
+
+msgid "Most / least agreement"
+msgstr "அதிகபட்ச / குறைந்தபட்ச உடன்பாடு"
+
+msgid "Agreement scale"
+msgstr "உடன்பாட்டு அளவுகோல்"
+
+msgid "Preference ranking"
+msgstr "விருப்ப தரவரிசை"
+
+msgid "Survey type"
+msgstr "கணக்கெடுப்பு வகை"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "விருப்ப மதிப்பெண்கள் விளக்கமானவை; மதிப்பெண்கள் அல்லது மருத்துவ மதிப்பீடு அல்ல."
+
+msgid "Preference score"
+msgstr "விருப்ப மதிப்பெண்"
+
+msgid "Your personality profile"
+msgstr "உங்கள் ஆளுமை சுயவிவரம்"
+
+msgid "Personality profile — all learners"
+msgstr "ஆளுமை சுயவிவரம் — அனைத்து கற்பவர்கள்"
+
+msgid "Most like me"
+msgstr "எனக்கு மிகவும் ஒத்திருக்கும்"
+
+msgid "Least like me"
+msgstr "எனக்கு மிகக் குறைவாக ஒத்திருக்கும்"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "இந்த விருப்பங்களை மிகவும் விரும்பியதிலிருந்து குறைவாக விரும்பியது வரை வரிசைப்படுத்த அம்புக்குறிகளைப் பயன்படுத்தவும்."
+
+msgid "Select rating"
+msgstr "மதிப்பீட்டைத் தேர்ந்தெடுக்கவும்"
+
+msgid "Download configuration for debugging"
+msgstr "பிழைத்திருத்தத்திற்கான உள்ளமைவைப் பதிவிறக்கவும்"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "பதிவிறக்கத்தில் ரகசிய மதிப்புகள் இல்லை. பகிர்வதற்கு முன் கோப்பை மதிப்பாய்வு செய்யவும்."
+
+msgid "The selected file is empty."
+msgstr "தேர்ந்தெடுக்கப்பட்ட கோப்பு காலியாக உள்ளது."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "இந்த சேவையகத்தில் ZIP பதிவேற்றங்கள் கிடைக்கவில்லை."
+
+msgid "The selected ZIP file is invalid."
+msgstr "தேர்ந்தெடுக்கப்பட்ட ZIP கோப்பு செல்லாதது."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "தேர்ந்தெடுக்கப்பட்ட ZIP கோப்பில் காலியல்லாத கோப்புகள் இல்லை."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "ஆசிரியர்கள் WYSIWYG தொகுப்பிகளில் JavaScript ஐப் பயன்படுத்தலாம்"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "முடக்கப்பட்டால், நம்பகமான ஆசிரியர் HTML என வெளிப்படையாகக் குறிக்கப்பட்ட உள்ளடக்கத்திற்கு ஆசிரியர் HTMLPurifier சுயவிவரத்தைப் பயன்படுத்தவும். அந்த பாதைகளிலிருந்து ஸ்கிரிப்ட்களும் பாதுகாப்பற்ற HTML பண்புகளும் அகற்றப்படும். இது அனைத்து அணுகல் URLகளுக்கும் உலகளாவிய அமைப்பு."
+
+msgid "Already attempted"
+msgstr "ஏற்கனவே முயற்சிக்கப்பட்டது"
+
+msgid "Show learners the time spent in the course"
+msgstr "பாடநெறியில் செலவழித்த நேரத்தைக் கற்பவர்களுக்குக் காட்டு"
+
+msgid "Time spent clock can be changed by course"
+msgstr "செலவழித்த நேர கடிகாரத்தை பாடநெறி வாரியாக மாற்றலாம்"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "கற்றல் பாதைகள் உட்பட பாடநெறியின் ஒவ்வொரு பக்கத்திலும், பாடநெறி கண்காணிப்பு கணக்கிடும்படி கற்பவர்கள் பாடநெறியில் செலவழித்த மொத்த நேரத்தைக் காட்டும் கடிகாரத்தைக் காட்டவும். கற்பவர் செயலில் இருக்கும்போது அது இயங்கும், கண்காணிப்பு கருதும் அதிகபட்ச செயலற்ற நேரத்திற்குப் பிறகு நிறுத்தப்படும்."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "இயக்கப்பட்டால், தள அமைப்பைப் பின்பற்றுவதற்குப் பதிலாக, தங்கள் பாடநெறி கற்பவர்களுக்கு பாடநெறியில் செலவழித்த நேரத்தைக் காட்டுமா என்பதை ஆசிரியர்கள் பாடநெறி அமைப்புகளில் தேர்வு செய்யலாம்."
+
+msgid "Access conditions before a test"
+msgstr "தேர்வுக்கு முன் அணுகல் நிபந்தனைகள்"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "இறுதித் தேர்வு போன்ற ஒரு தேர்வை, கற்பவர் பாடநெறியில் குறைந்தபட்ச நேரம் செலவிட்டு தேவையான சுயவிவரப் புலத்தை நிரப்பும் வரை மூடியே வைக்க ஆசிரியர்களை அனுமதிக்கிறது."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "இந்தத் தேர்வைத் தொடங்க நீங்கள் இன்னும் நிபந்தனைகளைப் பூர்த்தி செய்யவில்லை."
+
+msgid "Access conditions"
+msgstr "அணுகல் நிபந்தனைகள்"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "இந்த நிபந்தனைகள் பூர்த்தியான பிறகே கற்பவர் தேர்வைத் தொடங்க முடியும். ஆசிரியர்களுக்கு இது பொருந்தாது."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "பாடநெறி அறிக்கைகள் கணக்கிடும்படி பாடநெறியில் செலவழித்த நேரம். 0 என்பது குறைந்தபட்சம் இல்லை என்பதைக் குறிக்கிறது."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "தேர்வைத் தொடங்குவதற்கு முன் பாடநெறியில் குறைந்தபட்ச நேரம் (நிமிடங்களில்)"
+
+msgid "Profile field required before starting the test"
+msgstr "தேர்வைத் தொடங்குவதற்கு முன் தேவையான சுயவிவரப் புலம்"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "கற்பவர் இந்தப் புலத்தை நிரப்பாமல் இருக்கத் தேர்வு செய்யலாம்"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "கற்பவரிடம் கேட்கப்படும் கேள்வி, ஆம் அல்லது இல்லை என பதிலளிக்கப்படும். இல்லை என்பது புலமின்றி தேர்வைத் தொடங்கும்."
+
+msgid "Question asked before filling in the field"
+msgstr "புலத்தை நிரப்புவதற்கு முன் கேட்கப்படும் கேள்வி"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "இந்தத் தேர்வைத் தொடங்குவதற்கு முன் இந்தப் பாடநெறியில் நீங்கள் இன்னும் {0} செலவிட வேண்டும்."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "பாடநெறியில் செலவழித்த நேரம்: {1} இல் {0}"
+
+msgid "Your {0} is required to start this test."
+msgstr "இந்தத் தேர்வைத் தொடங்க உங்கள் {0} தேவை."
+
+msgid "Digits only"
+msgstr "இலக்கங்கள் மட்டும்"
+
+msgid "Please enter at least 3 digits."
+msgstr "குறைந்தது 3 இலக்கங்களை உள்ளிடவும்."
+
+msgid "The value could not be saved."
+msgstr "மதிப்பைச் சேமிக்க முடியவில்லை."
+
+msgid "{0} h {1} min"
+msgstr "{0} ம {1} நிமி"
+
+msgid "Access conditions in JSON"
+msgstr "JSON இல் அணுகல் நிபந்தனைகள்"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "சேமிக்கப்பட்ட JSON செல்லாதது. அதைத் திருத்தவும், அல்லது மாற்ற மேலே உள்ள புலங்களைச் சேமிக்கவும்."
+
+msgid "Edit the JSON"
+msgstr "JSON ஐத் திருத்தவும்"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "அணுகல் நிபந்தனைகளின் JSON ஒரு JSON பொருளாக இருக்க வேண்டும்."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "சேவையகம் மற்றும் போர்டல் URL சரியாக உள்ளமைக்கப்பட்டிருக்கும்போது CAS உள்நுழைவு பொத்தானை இயக்கவும்."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "தானியங்கி உருவாக்கத்தை முடக்க false, CAS பண்புகளைப் பயன்படுத்த platform, அல்லது உள்ளமைக்கப்பட்ட LDAP அடைவைப் பயன்படுத்த extldap ஐப் பயன்படுத்தவும்."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "CAS1, CAS2 (இயல்புநிலை) அல்லது CAS3 ஐத் தேர்ந்தெடுக்கவும். TLS எப்போதும் தேவை. பழைய SAML 1.1 நெறிமுறை ஆதரிக்கப்படவில்லை."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "சரிபார்க்கப்பட்ட LDAPS வழியாக உள்ளமைக்கப்பட்ட LDAP அடைவிலிருந்து முதல் பெயர், கடைசி பெயர் மற்றும் மின்னஞ்சலைப் புதுப்பிக்கவும். பாத்திரங்களும் கடவுச்சொற்களும் CAS மூலம் ஒருபோதும் ஒத்திசைக்கப்படாது."
+
+msgid "User authentication method not allowed"
+msgstr "பயனர் அங்கீகார முறை அனுமதிக்கப்படவில்லை"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "இந்தக் கணக்கிற்கு இரு காரணி அங்கீகாரம் தேவை."
+
+msgid "Migration completed with warnings"
+msgstr "எச்சரிக்கைகளுடன் இடம்பெயர்வு முடிந்தது"
+
+msgid "Recoverable data issues recorded:"
+msgstr "மீட்டெடுக்கக்கூடிய தரவுச் சிக்கல்கள் பதிவு செய்யப்பட்டன:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "பயன்படுத்துவதற்கு முன் பாதிக்கப்பட்ட உள்ளடக்கத்தை மதிப்பாய்வு செய்யவும். முழு அறிக்கை சேவையகத்தில் இங்கே கிடைக்கும்:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "இடப்பெயர்வு தரவு சிக்கல்களை சுருக்க முடியவில்லை. சேவையக நிர்வாகியிடம் var/log/migration-data-issues ஐ சரிபார்க்கச் சொல்லவும்."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "இடப்பெயர்வு அறிக்கையைப் பதிவிறக்கவும் (உலகளாவிய நிர்வாகி உள்நுழைவு தேவை)"
+
+msgid "Assign scores"
+msgstr "மதிப்பெண்களை ஒதுக்கவும்"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "தேர்ந்தெடுக்கப்பட்ட கேள்விகளுக்கு இந்த மதிப்பெண்களை ஒதுக்கவா?"
+
+msgid "Below-full-score attempts"
+msgstr "முழு மதிப்பெண்ணுக்குக் குறைவான முயற்சிகள்"
+
+msgid "Edit classification"
+msgstr "வகைப்பாட்டைத் திருத்தவும்"
+
+msgid "Full-score attempts"
+msgstr "முழு மதிப்பெண் முயற்சிகள்"
+
+msgid "Occurrences"
+msgstr "நிகழ்வுகள்"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "இந்த சூழலுக்குச் சொந்தமான பயன்படுத்தப்படாத ஒற்றை-பதில் கேள்விகள் மட்டுமே மொத்த மதிப்பெண்களைப் பெற முடியும்."
+
+msgid "Question classification updated"
+msgstr "கேள்வி வகைப்பாடு புதுப்பிக்கப்பட்டது"
+
+msgid "Question scores updated"
+msgstr "கேள்வி மதிப்பெண்கள் புதுப்பிக்கப்பட்டன"
+
+msgid "Questions in test"
+msgstr "தேர்வில் உள்ள கேள்விகள்"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "புள்ளிவிவரங்கள் இந்த பாடநெறி மற்றும் அமர்வில் முடிக்கப்பட்ட, மதிப்பீடு செய்யப்பட்ட முயற்சிகளை, தற்போதைய அதிகபட்ச கேள்வி மதிப்பெண்ணைப் பயன்படுத்தி எண்ணுகின்றன. பகுதி மதிப்பெண்கள் முழு மதிப்பெண்ணுக்குக் குறைவாகக் கணக்கிடப்படும்."
+
+msgid "Antivirus scan report"
+msgstr "ஆன்டிவைரஸ் ஸ்கேன் அறிக்கை"
+
+msgid "Enable antivirus upload scanning"
+msgstr "ஆன்டிவைரஸ் பதிவேற்ற ஸ்கேனிங்கை இயக்கவும்"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "பாதுகாக்கப்பட்ட பதிவேற்ற பாதைகளுக்கு வெற்றிகரமான ClamAV ஸ்கேன் தேவை. இந்த அமைப்பை இயக்குவதற்கு முன் டீமனை உள்ளமைக்கவும். இந்த அமைப்பு அனைத்து அணுகல் URLகளுக்கும் உலகளாவியது."
+
+msgid "Infected"
+msgstr "தொற்றுள்ளது"
+
+msgid "Scan error"
+msgstr "ஸ்கேன் பிழை"
+
+msgid "Threat"
+msgstr "அச்சுறுத்தல்"
+
+msgid "Size (bytes)"
+msgstr "அளவு (பைட்டுகள்)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "ஏற்றுமதியில் 10000 பொருந்தும் ஸ்கேன்கள் வரை அடங்கும். தேதிகள் UTC இல் உள்ளன."
+
+msgid "File upload rejected by antivirus."
+msgstr "கோப்பு பதிவேற்றம் ஆன்டிவைரஸால் நிராகரிக்கப்பட்டது."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "கோப்பு பதிவேற்றம் நிராகரிக்கப்பட்டது: ஆன்டிவைரஸ் ஸ்கேனை முடிக்க முடியவில்லை."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "கோப்பு பதிவேற்றம் நிராகரிக்கப்பட்டது: ஆன்டிவைரஸ் தணிக்கை கிடைக்கவில்லை."
+
+msgid "Session ID"
+msgstr "அமர்வு ID"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "ஒவ்வொரு வரியும் ஒரு ஸ்கேனைக் குறிக்கிறது, தனித்தனி பதிவேற்றத்தை அல்ல."
+
+msgid "Total scans"
+msgstr "மொத்த ஸ்கேன்கள்"
+
+msgid "No threat detected"
+msgstr "அச்சுறுத்தல் கண்டறியப்படவில்லை"
+
+msgid "HTTP upload"
+msgstr "HTTP பதிவேற்றம்"
+
+msgid "Resource storage"
+msgstr "வள சேமிப்பு"
+
+msgid "Asset storage"
+msgstr "சொத்து சேமிப்பு"
+
+msgid "ZIP entry"
+msgstr "ZIP உள்ளீடு"
+
+msgid "SCORM package"
+msgstr "SCORM தொகுப்பு"
+
+msgid "SCORM entry"
+msgstr "SCORM உள்ளீடு"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />நீங்கள் ((course_title)) பாடநெறியின் சான்றிதழைப் பெற்றுள்ளீர்கள்.<br />அதை இங்கே பார்க்கலாம்: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "குறைந்தபட்ச சான்றிதழ் மதிப்பெண்ணை ({0}%) அடைந்த கற்பவர்கள் பச்சை நிறத்தில் முன்னிலைப்படுத்தப்படுகிறார்கள்."
+
+msgid "List by documents"
+msgstr "ஆவணங்களின்படி பட்டியல்"
+
+msgid "List by users"
+msgstr "பயனர்களின்படி பட்டியல்"
+
+msgid "%s Completed"
+msgstr "%s முடிக்கப்பட்டது"
+
+msgid "Received invitations"
+msgstr "பெறப்பட்ட அழைப்புகள்"
+
+msgid "Quick test: %s"
+msgstr "விரைவுத் தேர்வு: %s"
+
+msgid "Quick test: Document"
+msgstr "விரைவுத் தேர்வு: ஆவணம்"
+
+msgid "Invitation history"
+msgstr "அழைப்பு வரலாறு"
+
+msgid "No invitation history found"
+msgstr "அழைப்பு வரலாறு எதுவும் கிடைக்கவில்லை"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "அழைப்பு வரலாறு Chamilo ஏற்றுக்கொண்ட செய்திகளைப் பதிவு செய்கிறது, உறுதிப்படுத்தப்பட்ட மின்னஞ்சல் விநியோகத்தை அல்ல."
+
+msgid "Additional email addresses"
+msgstr "கூடுதல் மின்னஞ்சல் முகவரிகள்"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "காற்புள்ளிகள், அரைப்புள்ளிகள் அல்லது வரி முறிவுகளால் பிரிக்கப்பட்ட 50 வெளிப்புற மின்னஞ்சல் முகவரிகள் வரை உள்ளிடவும். கோரப்படாவிட்டால் ஏற்கனவே உள்ள அழைப்புகள் மீண்டும் அனுப்பப்படாது."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "புதிதாக சேர்ந்த கற்பவர்களைத் தானாக அழைக்கவும்"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "கணக்கெடுப்பு திறந்திருக்கும் போது திட்டமிடப்பட்ட கணக்கெடுப்பு அழைப்பு கட்டளையால் புதிய சேர்க்கைகள் செயலாக்கப்படுகின்றன."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "சில வெளிப்புற அழைப்புகளை அனுப்ப முடியவில்லை. மின்னஞ்சல் அமைப்பைச் சரிபார்த்து, தோல்வியுற்ற பெறுநர்களுக்கு மீண்டும் முயற்சிக்கவும்."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "கற்பவர் அமர்வுகள் அறிக்கையில் சந்தா நெடுவரிசை"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "கற்பவரின் அறிக்கைப் பக்கத்தில், அமர்வுப் பாடநெறிகளின் பட்டியலில் ஒரு நெடுவரிசையைச் சேர்த்து, கற்பவரை அமர்வின் ஒரு பாடநெறியில் சேர்க்க அல்லது அதிலிருந்து நீக்க, ஒரு பாடநெறி அல்லது பலவற்றை ஒரே நேரத்தில் செய்யலாம்."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "கற்பவர் அறிக்கையில் அமர்வுகள் முன்னேற்றச் சுருக்கம்"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "கற்பவரின் அறிக்கைப் பக்கத்தில், ஒவ்வொரு அமர்விலும் சராசரி முன்னேற்றம், கடந்த வாரத்தில் செலவழித்த நேரம் (ஏற்றுமதி செய்யக்கூடிய விவரம் உடன்) மற்றும் கடந்த 52 வாரங்களில் வாரந்தோறும் செலவழித்த நேரத்தின் சுருக்கம் காட்டப்படும்."
+
+msgid "Show the theoretical time of courses"
+msgstr "பாடநெறிகளின் தத்துவார்த்த நேரத்தைக் காட்டு"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "கற்பவரின் அறிக்கைப் பக்கத்திலும் அமர்வுச் சுருக்கப் பக்கத்திலும், உண்மையில் செலவழித்த நேரத்திற்கு அடுத்து ஒவ்வொரு பாடநெறியிலும் எதிர்பார்க்கப்படும் நேரத்தைக் காட்டு. எதிர்பார்க்கப்படும் நேரம் 'theoretical_time' அடையாளங்காட்டியுடன் கூடிய பாடநெறி கூடுதல் புலத்திலிருந்து படிக்கப்படுகிறது; அதை முதலில் உருவாக்க வேண்டும்."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "அசல் கணக்கிடப்பட்ட மாறிகள் கிடைக்கவில்லை. கணக்கீடு மாறாமல் இருந்தால் ஏற்கனவே உள்ள மாறுபாடுகள் பாதுகாக்கப்படும்."
+
+msgid "Theoretical time"
+msgstr "தத்துவார்த்த நேரம்"
+
+msgid "Synthesis"
+msgstr "தொகுப்பு"
+
+msgid "Average progress in sessions"
+msgstr "அமர்வுகளில் சராசரி முன்னேற்றம்"
+
+msgid "Time spent in courses last week"
+msgstr "கடந்த வாரம் பாடநெறிகளில் செலவழித்த நேரம்"
+
+msgid "Session progress"
+msgstr "அமர்வு முன்னேற்றம்"
+
+msgid "Weekly time spent summary"
+msgstr "வாரந்தோறும் செலவழித்த நேரச் சுருக்கம்"
+
+msgid "Time report"
+msgstr "நேர அறிக்கை"
+
+msgid "Starting access date"
+msgstr "தொடக்க அணுகல் தேதி"
+
+msgid "Ending access date"
+msgstr "முடிவு அணுகல் தேதி"
+
+msgid "Email preview"
+msgstr "மின்னஞ்சல் முன்னோட்டம்"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "இந்த முன்னோட்டம் உங்கள் சொந்த பெறுநர் விவரங்களைப் பயன்படுத்துகிறது. தொலை படங்களும் இணைப்புகளும் முடக்கப்பட்டுள்ளன."
+
+msgid "The email preview is unavailable."
+msgstr "மின்னஞ்சல் முன்னோட்டம் கிடைக்கவில்லை."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "ஆசிரியருக்கு அறிவிக்கும் முன் அனைத்து கற்றல் பாதைகளையும் முடிக்கவும்."
+
+msgid "No teacher is available to receive the notification."
+msgstr "அறிவிப்பைப் பெற ஆசிரியர் யாரும் இல்லை."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "புதிய பயனரைக் கற்பவராகச் சேர்க்கவும் (விருப்பத்தேர்வு)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "பயனர் உருவாக்கப்பட்டார், ஆனால் சில சேர்க்கைகளை முடிக்க முடியவில்லை. பாடநெறி மற்றும் அமர்வு சந்தாக்களைச் சரிபார்க்கவும்."
+
+msgid "Enrollment-relative announcement"
+msgstr "சேர்க்கை தொடர்பான அறிவிப்பு"
+
+msgid "Enrollment-relative announcements"
+msgstr "சேர்க்கை தொடர்பான அறிவிப்புகள்"
+
+msgid "Add enrollment-relative announcement"
+msgstr "சேர்க்கை தொடர்பான அறிவிப்பைச் சேர்"
+
+msgid "Days after enrollment"
+msgstr "சேர்க்கைக்குப் பிறகு நாட்கள்"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "ஒவ்வொரு கற்பவரின் பதிவுத் தேதியிலிருந்து செய்திகள் திட்டமிடப்படுகின்றன. அறிவிப்பு உருவாக்கப்படுவதற்கு முந்தைய தேதிகள் தவிர்க்கப்படும்."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "அமர்வு காலத்திற்குள் செல்லுபடியாகும் பொருள், செய்தி மற்றும் நாட்களின் எண்ணிக்கையை உள்ளிடவும்."
+
+msgid "Needs review"
+msgstr "மதிப்பாய்வு தேவை"
+
+msgid "Delete announcement and delivery history"
+msgstr "அறிவிப்பு மற்றும் விநியோக வரலாற்றை நீக்கு"
+
+msgid "Based on learner enrollment"
+msgstr "கற்பவர் சேர்க்கையின் அடிப்படையில்"
+
+msgid "Browser local time"
+msgstr "உலாவி உள்ளூர் நேரம்"
+
+msgid "Fixed-date announcements processed"
+msgstr "நிலையான தேதி அறிவிப்புகள் செயலாக்கப்பட்டன"
+
+msgid "Invalid dispatch date."
+msgstr "செல்லாத அனுப்பும் தேதி."
+
+msgid "Reference date"
+msgstr "குறிப்புத் தேதி"
+
+msgid "Remove attachment"
+msgstr "இணைப்பை அகற்று"
+
+msgid "Schedule type"
+msgstr "அட்டவணை வகை"
+
+msgid "Send pending announcements"
+msgstr "நிலுவையில் உள்ள அறிவிப்புகளை அனுப்பு"
+
+msgid "Send pending announcements for this session?"
+msgstr "இந்த அமர்வுக்கான நிலுவையில் உள்ள அறிவிப்புகளை அனுப்பவா?"
+
+msgid "Some announcement deliveries need review."
+msgstr "சில அறிவிப்பு விநியோகங்களுக்கு மதிப்பாய்வு தேவை."
+
+msgid "Allow multiple files per submission"
+msgstr "ஒரு சமர்ப்பிப்பிற்கு பல கோப்புகளை அனுமதி"
+
+msgid "Maximum number of submissions"
+msgstr "அதிகபட்ச சமர்ப்பிப்புகளின் எண்ணிக்கை"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 என்பது வரம்பற்றது. தளத்தின் ஒற்றை-சமர்ப்பிப்பு அமைப்பு முன்னுரிமை பெறும்."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "பயன்படுத்தப்பட்ட சமர்ப்பிப்புகள்: {1}-இல் {0}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "நீங்கள் அதிகபட்ச சமர்ப்பிப்பு எண்ணிக்கையை அடைந்துவிட்டீர்கள்."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "10 கோப்புகள் வரை தேர்ந்தெடுக்கவும். பல கோப்புகள் ஒரே ZIP காப்பகமாக ஒன்றாகச் சமர்ப்பிக்கப்படும்."
+
+msgid "The file upload failed."
+msgstr "கோப்பு பதிவேற்றம் தோல்வியடைந்தது."
+
+msgid "File type not allowed."
+msgstr "கோப்பு வகை அனுமதிக்கப்படவில்லை."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "இந்த பணிக்கு பல கோப்புகள் இயக்கப்படவில்லை."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "ஒரு சமர்ப்பணத்திற்கு 2 முதல் 10 கோப்புகள் வரை தேர்ந்தெடுக்கவும்."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "வளாக பதிவேற்றக் கொள்கையால் ZIP பதிவேற்றங்கள் அனுமதிக்கப்படவில்லை."
+
+msgid "The submission archive could not be created."
+msgstr "சமர்ப்பண காப்பகத்தை உருவாக்க முடியவில்லை."
+
+msgid "Enable training follow-up emails"
+msgstr "பயிற்சி பின்தொடர் மின்னஞ்சல்களை இயக்கு"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "இந்த அணுகல் URL-இல் தொடர் பயிற்சி நினைவூட்டல்களை இயக்கு. app:send-training-follow-ups கட்டளையை தனியாக உள்ளமைக்கவும். இயல்பாக முடக்கப்பட்டுள்ளது."
+
+msgid "Training follow-up interval (days)"
+msgstr "பயிற்சி பின்தொடர் இடைவெளி (நாட்கள்)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "நினைவூட்டல்களுக்கு இடையேயும் சேர்க்கை அல்லது அணுகல் தொடங்கிய பிறகு முதல் நினைவூட்டலுக்கு முன்பும் குறைந்தபட்ச நாட்கள் (1 முதல் 365)."
+
+msgid "Training follow-up recipients"
+msgstr "பயிற்சி பின்தொடர் பெறுநர்கள்"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "முழுமையடையாத கற்றல் பாதைகள் உள்ள, உள்ளமைக்கப்பட்டிருக்கும்போது சான்றிதழ் வழங்கப்படாத, அல்லது இரண்டு நிபந்தனைகளில் ஏதேனும் பொருந்தும் கற்பவர்களுக்கு நினைவூட்டு."
+
+msgid "Training follow-up email subject"
+msgstr "பயிற்சி பின்தொடர் மின்னஞ்சல் பொருள்"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "மீண்டும் பயன்படுத்தக்கூடிய எளிய உரை மின்னஞ்சல் பொருள். மின்னஞ்சல் உடலுடன் அதே இடங்காட்டிகளை ஆதரிக்கிறது."
+
+msgid "Training follow-up email template"
+msgstr "பயிற்சி பின்தொடர் மின்னஞ்சல் வார்ப்புரு"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "மீண்டும் பயன்படுத்தக்கூடிய எளிய உரை மின்னஞ்சல் உடல். இடங்காட்டிகள்: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "சான்றிதழ் வழங்கப்படவில்லை"
+
+msgid "Either condition"
+msgstr "ஏதேனும் ஒரு நிபந்தனை"
+
+msgid "Question and answer forum"
+msgstr "கேள்வி மற்றும் பதில் மன்றம்"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "மற்ற பதில்களைப் பார்ப்பதற்கு முன் கற்பவர்கள் பதிலளிக்க வேண்டும். 30 நிமிடங்களுக்குப் பிறகு பதில்கள் திறக்கப்படும்."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "உங்கள் முதல் பதிலுக்குப் பிறகு 30 நிமிடங்களில் மற்ற பதில்கள் திறக்கப்படும்."
+
+msgid "Available at"
+msgstr "கிடைக்கும் நேரம்"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "முதலில் கேள்விக்கு பதிலளிக்கவும். 30 நிமிடங்களுக்குப் பிறகு மற்ற பதில்கள் திறக்கப்படும்."
+
+msgid "The question and answer editing window has ended."
+msgstr "கேள்வி மற்றும் பதில் திருத்தும் சாளரம் முடிந்துவிட்டது."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "முதல் 30 நிமிடங்களில் தங்கள் பதில்களை திருத்த முடியும் எனில், கற்பவர்கள் தங்கள் இடுகைகளைத் திருத்த அனுமதிக்கவும்."
+
+msgid "Generate audio narration for each page"
+msgstr "ஒவ்வொரு பக்கத்திற்கும் ஆடியோ விவரிப்பை உருவாக்கு"
+
+msgid "Audio provider"
+msgstr "ஆடியோ வழங்குநர்"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "ஆடியோ விவரிப்பு அதிகபட்சம் ஐந்து பக்கங்களையும் பக்கத்திற்கு 4096 எழுத்துகளையும் ஆதரிக்கிறது. உரை தேர்ந்தெடுக்கப்பட்ட ஆடியோ வழங்குநருக்கு அனுப்பப்படும்."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "ஒரு ஆடியோ வழங்குநரையும் அதிகபட்சம் ஐந்து பக்கங்களையும் தேர்ந்தெடுக்கவும்."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "கற்றல் பாதை சேமிக்கப்பட்டது, ஆனால் ஆடியோ விவரிப்பு முழுமையடையவில்லை. உருவாக்கப்பட்டவை: {0}. விடுபட்டவை: {1}."
+
+msgid "AI-generated narration"
+msgstr "AI உருவாக்கிய விவரிப்பு"
+
+msgid "Select words"
+msgstr "சொற்களைத் தேர்ந்தெடு"
+
+msgid "Not marked"
+msgstr "குறிக்கப்படவில்லை"
+
+msgid "Word groups"
+msgstr "சொல் குழுக்கள்"
+
+msgid "Text to classify"
+msgstr "வகைப்படுத்த வேண்டிய உரை"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "ஒரு குழுவைத் தேர்ந்தெடுத்து, பின்னர் சொற்களைத் தேர்ந்தெடுக்கவும். குறிக்கப்பட்ட சொல்லை மீண்டும் தேர்ந்தெடுத்து அழிக்கவும்."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "ஒரு வரிக்கு ஒரு குழுவையும் எளிய உரைப் பத்தியையும் உள்ளிடவும். ஏதேனும் ஒன்றை மாற்றினால் சொல் தேர்வுகள் அழிக்கப்படும்."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "சரியாக குறிக்கப்பட்ட சொற்களுக்கு புள்ளிகள் கிடைக்கும். தவறாக குறிக்கப்பட்ட திசைதிருப்பிகள் புள்ளிகளைக் குறைக்கும், பூஜ்ஜியம் வரை."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "1 முதல் 8 சொல் குழுக்களை வரையறுத்து, 2 முதல் 300 சொற்களை உள்ளிட்டு குறைந்தது ஒரு சொல்லையாவது குறிக்கவும்."
+
+msgid "Identify and classify words in a text."
+msgstr "உரையில் சொற்களை அடையாளம் கண்டு வகைப்படுத்தவும்."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "நவீன பயிற்சி திருத்தியைப் பயன்படுத்தி இந்த சொல் தேர்வு கேள்வியைத் திருத்தவும்."
+
+msgid "Insert GeoGebra"
+msgstr "GeoGebra செருகு"
+
+msgid "GeoGebra material URL"
+msgstr "GeoGebra பொருள் URL"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "செல்லுபடியாகும் GeoGebra பொருள் URL-ஐ உள்ளிடவும்."
+
+msgid "Scratch example project"
+msgstr "Scratch எடுத்துக்காட்டு திட்டம்"
+
+msgid "Scratch project"
+msgstr "Scratch திட்டம்"
+
+msgid "Preview Scratch project"
+msgstr "Scratch திட்டத்தை முன்னோட்டமிடு"
+
+msgid "Open in Scratch"
+msgstr "Scratch-இல் திற"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Scratch பணிக்கு, Enrich கேள்வியில் பொதுத் திட்ட இணைப்பைச் சேர்த்து, கற்பவர்கள் தங்கள் சொந்த திட்ட URL-ஐ சமர்ப்பிக்கச் சொல்லவும்."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Scratch-இல் உங்கள் திட்டத்தைப் பகிர்ந்து, அதன் பொதுத் திட்ட URL-ஐ உங்கள் பதிலாக ஒட்டவும்."
+
+msgid "Alternative formats"
+msgstr "மாற்று வடிவங்கள்"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "இந்த ஊடகக் கோப்பின் மற்றொரு பதிப்பைப் பதிவேற்றவும். அசல் கோப்பு வைக்கப்படும்."
+
+msgid "Format label"
+msgstr "வடிவ லேபிள்"
+
+msgid "Upload format"
+msgstr "பதிவேற்ற வடிவம்"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "அசல் கோப்பை மாற்றுவதற்கு முன் மாற்று வடிவங்களை அகற்றவும்."
+
+msgid "Require password change after administrator reset"
+msgstr "நிர்வாகி மீட்டமைப்புக்குப் பிறகு கடவுச்சொல் மாற்றம் தேவை"
+
+msgid "Temporary password validity (hours)"
+msgstr "தற்காலிக கடவுச்சொல் செல்லுபடியாகும் காலம் (மணிநேரம்)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "பயனர் நிர்வாகப் படிவங்கள் அல்லது CSV இறக்குமதியில் நிர்வாகி உள்ளூர் கடவுச்சொல்லை உருவாக்கும் அல்லது மீட்டமைக்கும் போது புதிய கடவுச்சொல் தேவை."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "நேர்மறை மதிப்பு நிர்வாக உள்ளூர் கடவுச்சொல் உருவாக்கம் மற்றும் மீட்டமைப்புகளுக்கு தற்காலிக கடவுச்சொற்களை இயக்குகிறது. பூஜ்யம் காலாவதியை முடக்குகிறது; தனி புதுப்பிப்பு அமைப்பு இன்னும் கடவுச்சொல் மாற்றத்தைக் கோரலாம்."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "இந்தத் தற்காலிக கடவுச்சொல் காலாவதியாகிவிட்டது. நிர்வாகியைத் தொடர்புகொள்ளவும் அல்லது கடவுச்சொல் மீட்டமைப்பைக் கோரவும்."
+
+msgid "Password change required."
+msgstr "கடவுச்சொல் மாற்றம் தேவை."
+
+msgid "Choose a password different from your temporary password."
+msgstr "உங்கள் தற்காலிக கடவுச்சொல்லிலிருந்து வேறுபட்ட கடவுச்சொல்லைத் தேர்வுசெய்யவும்."
+
+msgid "Change your temporary password before continuing."
+msgstr "தொடர்வதற்கு முன் உங்கள் தற்காலிக கடவுச்சொல்லை மாற்றவும்."
+
+msgid "Require 2FA for these roles"
+msgstr "இந்தப் பாத்திரங்களுக்கு 2FA தேவை"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. இங்கே பட்டியலிடப்பட்ட பாத்திரங்கள் தளத்தைப் பயன்படுத்துவதற்கு முன் இருகாரணி அங்கீகாரத்தை அமைக்க வேண்டும். 2FA இயக்குதலைத் தேவைப்படுத்துகிறது. 2FA விருப்பமாக இருக்க காலியாக விடவும். சேவைக் கணக்குகளைத் தெளிவாக விலக்கவும்."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "தேவையான 2FA பாத்திரங்களுக்கு தவறான JSON."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "தேவையான 2FA உள்ளமைவில் பாத்திரங்கள் மற்றும் ஆதரிக்கப்படும் விசைகள் மட்டும் இருக்க வேண்டும்."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "தவறான தேவையான 2FA பாத்திரங்கள் அல்லது விருப்ப வகைகள்."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "தவறான அல்லது நகல் தேவையான 2FA பாத்திரம்."
+
+msgid "Invalid required 2FA exemption."
+msgstr "தவறான தேவையான 2FA விலக்கு."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "பாத்திரங்களுக்கு 2FA தேவைப்படுத்த 2FA இயக்குதல் இயக்கப்பட்டிருக்க வேண்டும்."
+
+msgid "Your role requires two-factor authentication."
+msgstr "உங்கள் பாத்திரத்திற்கு இருகாரணி அங்கீகாரம் தேவை."
+
+msgid "Regenerate recovery codes"
+msgstr "மீட்புக் குறியீடுகளை மீண்டும் உருவாக்கு"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "அதிகமான அங்கீகார முயற்சிகள். பின்னர் மீண்டும் முயற்சிக்கவும்."
+
+msgid "Two-factor authentication"
+msgstr "இருகாரணி அங்கீகாரம்"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "இந்த மீட்புக் குறியீடுகளை பாதுகாப்பான இடத்தில் சேமிக்கவும். ஒவ்வொரு குறியீடும் ஒருமுறை மட்டுமே பயன்படுத்தப்படலாம்."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "உங்கள் பாத்திரத்திற்கு இருகாரணி அங்கீகாரம் தேவை. தொடர அதை அமைக்கவும்."
+
+msgid "QR code for your authenticator app"
+msgstr "உங்கள் அங்கீகார பயன்பாட்டிற்கான QR குறியீடு"
+
+msgid "Manual setup key"
+msgstr "கைமுறை அமைப்பு விசை"
+
+msgid "Set up two-factor authentication before"
+msgstr "இதற்கு முன் இருகாரணி அங்கீகாரத்தை அமைக்கவும்"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "மீட்புக் குறியீடுகளை மீண்டும் உருவாக்குவது முந்தைய அனைத்து மீட்புக் குறியீடுகளையும் செல்லாததாக்குகிறது."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "அங்கீகாரக் குறியீடு அல்லது மீட்புக் குறியீட்டை உள்ளிடவும்."
+
+msgid "Authentication code"
+msgstr "அங்கீகாரக் குறியீடு"
+
+msgid "Remind me later"
+msgstr "பின்னர் நினைவூட்டு"
+
+msgid "Reset 2FA"
+msgstr "2FA மீட்டமை"
+
+msgid "Two-factor authentication has been reset."
+msgstr "இருகாரணி அங்கீகாரம் மீட்டமைக்கப்பட்டது."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "இருகாரணி அங்கீகாரத்தை மீட்டமைப்பது தற்போதைய அங்கீகாரிப்பாளர், மீட்புக் குறியீடுகள் மற்றும் என்னை நினைவில் கொள் டோக்கன்களை அகற்றுகிறது."
+
+msgid "Require re-enrolment"
+msgstr "மீண்டும் பதிவு தேவை"
+
+msgid "Authentication code or recovery code"
+msgstr "அங்கீகாரக் குறியீடு அல்லது மீட்புக் குறியீடு"
+
+msgid "Set up two-factor authentication"
+msgstr "இருகாரணி அங்கீகாரத்தை அமைக்கவும்"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "புதிய பாத்திரக் கொள்கைக்குப் பொருந்தும் பயனர்கள் இருகாரணி அங்கீகாரத்தை அமைக்கக் கேட்கப்படுவார்கள்."
+
+msgid "Course tool access rules"
+msgstr "பாடக் கருவி அணுகல் விதிகள்"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "பாட ID மற்றும் தனியார் நிர்வாகி-நிர்வகிக்கும் பயனர் கூடுதல் புலங்களால் மன்ற அணுகலுக்கான விருப்ப JSON விதிகள். dedicated tool_access_ புலங்களைப் பயன்படுத்தவும். அனைத்து நிபந்தனைகளும் பொருந்த வேண்டும். தள நிர்வாகிகள் விலக்கப்படுவர். முடக்க காலியாக விடவும்."
+
+msgid "Invalid course tool access rules."
+msgstr "தவறான பாடக் கருவி அணுகல் விதிகள்."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "இருக்கும் பாடத்தையும் சரியான வகையின் தனியார் நிர்வாகி-நிர்வகிக்கும் கருவி அணுகல் புலத்தையும் பயன்படுத்தவும்."
+
+msgid "You are not allowed to access this course tool."
+msgstr "இந்தப் பாடக் கருவியை அணுக உங்களுக்கு அனுமதி இல்லை."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "தங்கள் பாடத்தில் தெளிவாக இயக்கப்பட்டிருக்கும் போது கற்றலர்கள் மொத்த ஆய்வு ஆலோசனையைக் கோர அனுமதிக்கவும்."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "கற்றலர்கள் தங்கள் சொந்த மாணவர் வெற்றி பகுப்பாய்வைக் கோர அனுமதிக்கவும்"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "ஆசிரியர்கள் கற்றலர் கோரிய பகுப்பாய்வுகளைப் படிக்க அனுமதிக்கவும். தனியுரிமைக்காக இயல்பாக முடக்கப்பட்டுள்ளது."
+
+msgid "Always"
+msgstr "எப்போதும்"
+
+msgid "Analyse my progress"
+msgstr "என் முன்னேற்றத்தைப் பகுப்பாய்வு செய்"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "திட்டமிடப்பட்ட சுத்தம் இயக்கப்பட்டிருக்கும் போது பகுப்பாய்வு உள்ளடக்கம் %s நாட்களுக்கு வைக்கப்படும்."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "நீங்கள் நீக்கும் வரை பகுப்பாய்வு உள்ளடக்கம் தக்கவைக்கப்படும்."
+
+msgid "Automatic"
+msgstr "தானியங்கி"
+
+msgid "Calendar day, week or month."
+msgstr "நாட்காட்டி நாள், வாரம் அல்லது மாதம்."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "ஒதுக்கீட்டுக் காலத்திற்கு கற்பவர் மற்றும் பாடநெறி சூழல் வாரியாக முடிக்கப்பட்ட பகுப்பாய்வுகள். பூஜ்யம் என்பது வரம்பற்றது."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "தற்போதைய போர்ட்டலுக்கான தினசரி பயன்பாடு (UTC). நிலுவையில் உள்ள அல்லது அறிக்கையிடப்படாத கோரிக்கைகளுக்கான கவனமாக மதிப்பிடப்பட்ட மதிப்புகளும் டோக்கன் மொத்தங்களில் இருக்கலாம்."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "பகுப்பாய்வு உள்ளடக்கத்தை தக்கவைக்கும் நாட்கள். பூஜ்யம் என்பது நீக்கும் வரை வைத்திருப்பது."
+
+msgid "Delete all my analyses"
+msgstr "என் பகுப்பாய்வுகள் அனைத்தையும் நீக்கு"
+
+msgid "Enable learner self-service analysis"
+msgstr "கற்பவர் சுய சேவை பகுப்பாய்வை இயக்கு"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "கற்பவர் சுய சேவை பகுப்பாய்வுக்கு முன் பாடநெறி பகுப்பாய்வியை இயக்கவும்."
+
+msgid "Estimated requests"
+msgstr "மதிப்பிடப்பட்ட கோரிக்கைகள்"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "AI மூலம் உருவாக்கப்பட்டது. இதில் பிழைகள் இருக்கலாம். ஏதேனும் தவறாகத் தோன்றினால், உங்கள் ஆசிரியரிடம் பேசுங்கள்."
+
+msgid "High priority"
+msgstr "உயர் முன்னுரிமை"
+
+msgid "I understand"
+msgstr "நான் புரிந்துகொண்டேன்"
+
+msgid "Learner analysis age threshold"
+msgstr "கற்பவர் பகுப்பாய்வு வயது வரம்பு"
+
+msgid "Learner analysis audience"
+msgstr "கற்பவர் பகுப்பாய்வு பார்வையாளர்கள்"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "கற்பவர் பகுப்பாய்வு இடைவெளி நிமிடங்கள்"
+
+msgid "Learner analysis monthly token budget"
+msgstr "கற்பவர் பகுப்பாய்வு மாதாந்திர டோக்கன் பட்ஜெட்"
+
+msgid "Learner analysis quota period"
+msgstr "கற்பவர் பகுப்பாய்வு ஒதுக்கீட்டுக் காலம்"
+
+msgid "Learner analysis retention days"
+msgstr "கற்பவர் பகுப்பாய்வு தக்கவைப்பு நாட்கள்"
+
+msgid "Learner analysis usage"
+msgstr "கற்பவர் பகுப்பாய்வு பயன்பாடு"
+
+msgid "Learner-requested analyses"
+msgstr "கற்பவர் கோரிய பகுப்பாய்வுகள்"
+
+msgid "Looking at your results…"
+msgstr "உங்கள் முடிவுகளைப் பார்க்கிறோம்…"
+
+msgid "Low priority"
+msgstr "குறைந்த முன்னுரிமை"
+
+msgid "Maximum learner analyses"
+msgstr "அதிகபட்ச கற்பவர் பகுப்பாய்வுகள்"
+
+msgid "Medium priority"
+msgstr "நடுத்தர முன்னுரிமை"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "முடிக்கப்பட்ட பகுப்பாய்வுகளுக்கு இடையே குறைந்தபட்ச கழிந்த நிமிடங்கள்."
+
+msgid "My learning coach"
+msgstr "என் கற்றல் பயிற்சியாளர்"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "விருப்பமான போர்ட்டல் வாரியான டோக்கன் பட்ஜெட். பயன்பாடு மதிப்பிடப்படலாம். பூஜ்யம் என்பது வரம்பற்றது."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "இந்தப் பாடநெறியில் தனிப்பட்ட பகுப்பாய்வுகள் இயக்கப்படவில்லை."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "நீங்கள் தேர்வு எடுக்கும்போது தனிப்பட்ட பகுப்பாய்வுகள் இடைநிறுத்தப்பட்டுள்ளன."
+
+msgid "Please accept the current privacy notice first."
+msgstr "முதலில் தற்போதைய தனியுரிமை அறிவிப்பை ஏற்கவும்."
+
+msgid "Prepare this course for learner analyses"
+msgstr "கற்பவர் பகுப்பாய்வுகளுக்காக இந்தப் பாடநெறியைத் தயாரிக்கவும்"
+
+msgid "Privacy notice"
+msgstr "தனியுரிமை அறிவிப்பு"
+
+msgid "Quota period ends: %s"
+msgstr "ஒதுக்கீட்டுக் காலம் முடிவு: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "உங்கள் கற்றல் செயல்பாட்டின் மாதிரியின் அடிப்படையில் தனிப்பட்ட படிப்பு ஆலோசனையைக் கோருங்கள்."
+
+msgid "Share learner analyses with teachers"
+msgstr "கற்பவர் பகுப்பாய்வுகளை ஆசிரியர்களுடன் பகிரவும்"
+
+msgid "Study tips"
+msgstr "படிப்பு குறிப்புகள்"
+
+msgid "Summary"
+msgstr "சுருக்கம்"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "உங்கள் நிறுவனம் அமைத்த AI சேவை மொத்த செயல்பாட்டு எண்ணிக்கைகளையும் கற்றல் பாதை முன்னேற்றத்தையும் பெறுகிறது. உங்கள் பெயர், மின்னஞ்சல், கோப்புகள், பதில்கள் அல்லது ஆசிரியர் வழிகாட்டுதல்களை அது பெறாது."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "பகுப்பாய்வை முடிக்க முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "பகுப்பாய்வு இப்போது கிடைக்கவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும் அல்லது உங்கள் ஆசிரியரிடம் கேளுங்கள்."
+
+msgid "This course is prepared for learner analyses."
+msgstr "இந்தப் பாடநெறி கற்பவர் பகுப்பாய்வுகளுக்காகத் தயாரிக்கப்பட்டுள்ளது."
+
+msgid "Tokens"
+msgstr "டோக்கன்கள்"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "மிக அதிக முடிவுகள். குறுகிய தேதி வரம்பைத் தேர்ந்தெடுக்கவும்."
+
+msgid "Topics to reinforce"
+msgstr "வலுப்படுத்த வேண்டிய தலைப்புகள்"
+
+msgid "Try again from %s"
+msgstr "%s முதல் மீண்டும் முயற்சிக்கவும்"
+
+msgid "Unlimited analyses"
+msgstr "வரம்பற்ற பகுப்பாய்வுகள்"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "இளம் கற்பவர் தூண்டலைத் தானாக, எப்போதும் அல்லது ஒருபோதும் பயன்படுத்தவும்."
+
+msgid "What you're doing well"
+msgstr "நீங்கள் நன்றாகச் செய்பவை"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "கீழே உள்ள வரலாற்றிலிருந்து உங்கள் பகுப்பாய்வுகளை நீக்கலாம். ஒரு முடிவை நீக்குவது உங்கள் ஒதுக்கீட்டை மீட்டமைக்காது."
+
+msgid "You have used all your analyses for this period."
+msgstr "இந்த காலகட்டத்திற்கான உங்கள் அனைத்து பகுப்பாய்வுகளையும் நீங்கள் பயன்படுத்திவிட்டீர்கள்."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "நீங்கள் ஒரு பகுப்பாய்வைப் பெற்றுள்ளீர்கள். மற்றொன்றைக் கோருவதற்கு முன் பரிந்துரைக்கப்பட்ட அடுத்த படிகளை முயற்சிக்கவும்."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "இளம் கற்பவர் வயது வரம்பு, 1 முதல் 18 வரை."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "உங்கள் பகுப்பாய்வுகள் பாடநெறி அறிக்கையின் மூலம் ஆசிரியர்களுடன் பகிரப்படவில்லை."
+
+msgid "Your analysis is already being prepared…"
+msgstr "உங்கள் பகுப்பாய்வு ஏற்கனவே தயாரிக்கப்படுகிறது…"
+
+msgid "Your next steps"
+msgstr "உங்கள் அடுத்த படிகள்"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "உங்கள் ஆசிரியர் இந்த பாடநெறியை தனிப்பட்ட பகுப்பாய்வுகளுக்கு இன்னும் தயாரிக்கவில்லை."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "இந்த அறிவிப்பை நீங்கள் ஏற்றுக்கொண்ட பிறகு உருவாக்கப்படும் பகுப்பாய்வுகளை உங்கள் ஆசிரியர்கள் பார்க்கலாம்."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s இல் %s பகுப்பாய்வுகள் மீதமுள்ளன"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "செய்திகளை நீக்குதல்: %s இல் %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "நீக்கப்பட்ட செய்திகள்: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "நீக்கப்பட்ட செய்திகள்: %s. நீக்கம் உறுதிப்படுத்தப்படவில்லை: %s. புதுப்பித்து மீண்டும் முயற்சிக்கவும்."
+
+msgid "Too many registration attempts from your network. Please try again later."
+msgstr "உங்கள் பிணையத்திலிருந்து பதிவு முயற்சிகள் அதிகமாக உள்ளன. பின்னர் மீண்டும் முயற்சிக்கவும்."
+
+msgid "This value is too long. It should have %s characters or less."
+msgstr "இந்த மதிப்பு மிக நீளமாக உள்ளது. இது %s எழுத்துகள் அல்லது அதற்கும் குறைவாக இருக்க வேண்டும்."
+
+msgid "This file type is not allowed."
+msgstr "இந்த கோப்பு வகை அனுமதிக்கப்படவில்லை."
+
+msgid "The file is too large."
+msgstr "கோப்பு மிகப் பெரியது."
+
+msgid "A valid start and end date are required."
+msgstr "செல்லுபடியான தொடக்க மற்றும் முடிவு தேதிகள் தேவை."
+
+msgid "Are you sure you want to cancel \"%s\"?"
+msgstr "\"%s\" ஐ ரத்து செய்ய விரும்புகிறீர்களா?"
+
+msgid "Cancel meeting"
+msgstr "சந்திப்பை ரத்து செய்"
+
+msgid "Copy meeting link"
+msgstr "சந்திப்பு இணைப்பை நகலெடு"
+
+msgid "Create a course announcement for this meeting"
+msgstr "இந்த சந்திப்பிற்கு பாட அறிவிப்பை உருவாக்கு"
+
+msgid "Edit Microsoft Teams meeting"
+msgstr "Microsoft Teams சந்திப்பை திருத்து"
+
+msgid "Global conferences"
+msgstr "உலகளாவிய மாநாடுகள்"
+
+msgid "Join Microsoft Teams meeting"
+msgstr "Microsoft Teams சந்திப்பில் சேர்"
+
+msgid "Join meeting"
+msgstr "சந்திப்பில் சேர்"
+
+msgid "Meeting details"
+msgstr "சந்திப்பு விவரங்கள்"
+
+msgid "Meeting link copied."
+msgstr "சந்திப்பு இணைப்பு நகலெடுக்கப்பட்டது."
+
+msgid "Microsoft Teams"
+msgstr "Microsoft Teams"
+
+msgid "Microsoft Teams integration is not configured."
+msgstr "Microsoft Teams ஒருங்கிணைப்பு கட்டமைக்கப்படவில்லை."
+
+msgid "Microsoft Teams meeting"
+msgstr "Microsoft Teams சந்திப்பு"
+
+msgid "Microsoft sign-in could not be completed. Please try joining the meeting again."
+msgstr "Microsoft உள்நுழைவை முடிக்க முடியவில்லை. சந்திப்பில் மீண்டும் சேர முயற்சிக்கவும்."
+
+msgid "No past conferences."
+msgstr "கடந்த மாநாடுகள் இல்லை."
+
+msgid "No upcoming conferences."
+msgstr "வரவிருக்கும் மாநாடுகள் இல்லை."
+
+msgid "Organizer"
+msgstr "அமைப்பாளர்"
+
+msgid "Past conferences"
+msgstr "கடந்த மாநாடுகள்"
+
+msgid "Personal conferences"
+msgstr "தனிப்பட்ட மாநாடுகள்"
+
+msgid "Schedule Microsoft Teams meeting"
+msgstr "Microsoft Teams சந்திப்பை திட்டமிடு"
+
+msgid "Schedule meeting"
+msgstr "சந்திப்பை திட்டமிடு"
+
+msgid "Sign in to Microsoft with the same account used by this meeting organizer, then try again."
+msgstr "இந்த சந்திப்பு அமைப்பாளர் பயன்படுத்தும் அதே கணக்கில் Microsoft இல் உள்நுழைந்து, மீண்டும் முயற்சிக்கவும்."
+
+msgid "Start Microsoft Teams meeting"
+msgstr "Microsoft Teams சந்திப்பை தொடங்கு"
+
+msgid "Start meeting"
+msgstr "சந்திப்பை தொடங்கு"
+
+msgid "The meeting join link is not available."
+msgstr "சந்திப்பில் சேரும் இணைப்பு கிடைக்கவில்லை."
+
+msgid "The meeting starts immediately and is created with a one-hour duration."
+msgstr "சந்திப்பு உடனடியாக தொடங்குகிறது மற்றும் ஒரு மணி நேர கால அளவுடன் உருவாக்கப்படுகிறது."
+
+msgid "The meeting was cancelled."
+msgstr "சந்திப்பு ரத்து செய்யப்பட்டது."
+
+msgid "The meeting was created, but its announcement could not be created because the join link is missing."
+msgstr "சந்திப்பு உருவாக்கப்பட்டது, ஆனால் சேரும் இணைப்பு இல்லாததால் அதன் அறிவிப்பை உருவாக்க முடியவில்லை."
+
+msgid "The meeting was created, but the course announcement could not be created."
+msgstr "சந்திப்பு உருவாக்கப்பட்டது, ஆனால் பாட அறிவிப்பை உருவாக்க முடியவில்லை."
+
+msgid "The meeting was created."
+msgstr "சந்திப்பு உருவாக்கப்பட்டது."
+
+msgid "The meeting was scheduled."
+msgstr "சந்திப்பு திட்டமிடப்பட்டது."
+
+msgid "The meeting was updated."
+msgstr "சந்திப்பு புதுப்பிக்கப்பட்டது."
+
+msgid "Upcoming"
+msgstr "வரவிருக்கும்"
+
+msgid "Upcoming conferences"
+msgstr "வரவிருக்கும் மாநாடுகள்"
+
+msgid "You are not allowed to manage Microsoft Teams meetings in this context."
+msgstr "இந்த சூழலில் Microsoft Teams சந்திப்புகளை நிர்வகிக்க உங்களுக்கு அனுமதி இல்லை."
+
+msgid "%s conference"
+msgstr "%s மாநாடு"
+
+msgid "%s conferences"
+msgstr "%s மாநாடுகள்"
+
+msgid "Temporary password"
+msgstr "தற்காலிக கடவுச்சொல்"
+
+msgid "Temporary password valid until %s"
+msgstr "தற்காலிக கடவுச்சொல் %s வரை செல்லுபடியாகும்"
+
+msgid "The temporary password could not be generated."
+msgstr "தற்காலிக கடவுச்சொல்லை உருவாக்க முடியவில்லை."
+
+msgid "Logins with a temporary password"
+msgstr "தற்காலிக கடவுச்சொல்லுடன் உள்நுழைவுகள்"
+
+msgid "Show the base course forum threads in sessions"
+msgstr "அமர்வுகளில் அடிப்படை பாட மன்ற நூல்களைக் காட்டு"
+
+msgid "Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course."
+msgstr "அமர்வுக்குள், அடிப்படை பாட மன்றங்களின் நூல்களையும் அவற்றில் அடிப்படை பாடத்திலிருந்து இடுகையிடப்பட்ட செய்திகளையும் காட்டு. கற்பவர்கள் அவற்றுக்கு பதிலளிக்கலாம்: அமர்விலிருந்து இடுகையிடப்பட்ட பதில் அந்த அமர்வில் மட்டுமே காணப்படும். அந்த நூல்களை அடிப்படை பாடத்திலிருந்து மட்டுமே திருத்த, நீக்க, பூட்ட, நகர்த்த அல்லது மதிப்பிட முடியும்."
+
+msgid "Test report"
+msgstr "சோதனை அறிக்கை"
+
+msgid "%s through %s"
+msgstr "%s முதல் %s வரை"
+
+msgid "through"
+msgstr "வழியாக"
+
+msgid "Open Badges 3.0"
+msgstr "Open Badges 3.0"
+
+msgid "Not revoked"
+msgstr "ரத்து செய்யப்படவில்லை"
+
+msgid "Status unavailable"
+msgstr "நிலை கிடைக்கவில்லை"
+
+msgid "Issuer status only. Independent verification is required."
+msgstr "வழங்குநர் நிலை மட்டும். சுயாதீன சரிபார்ப்பு தேவை."
+
+msgid "Administrator ID"
+msgstr "நிர்வாகி அடையாளம்"
+
+msgid "Assignment ID"
+msgstr "பணி ஒதுக்கீடு அடையாளம்"
+
+msgid "Eligible skill assignments"
+msgstr "தகுதியான திறன் ஒதுக்கீடுகள்"
+
+msgid "I confirm recipient approval and reviewed the achievement information for public release."
+msgstr "பெறுநரின் ஒப்புதலையும் பொது வெளியீட்டிற்கான சாதனைத் தகவலையும் நான் மதிப்பாய்வு செய்துள்ளேன் என்பதை உறுதிப்படுத்துகிறேன்."
+
+msgid "Invalid user ID"
+msgstr "தவறான பயனர் அடையாளம்"
+
+msgid "Issued credentials"
+msgstr "வழங்கப்பட்ட சான்றுகள்"
+
+msgid "Issuer"
+msgstr "வழங்குநர்"
+
+msgid "Open Badges issuer is not configured for this portal. Contact the server operator."
+msgstr "இந்த போர்ட்டலுக்கு Open Badges வழங்குநர் கட்டமைக்கப்படவில்லை. சேவையக இயக்குநரைத் தொடர்பு கொள்ளவும்."
+
+msgid "Operation history"
+msgstr "செயல்பாட்டு வரலாறு"
+
+msgid "Private keys and signing remain on the server. Requests are processed by the configured operator command."
+msgstr "தனிப்பட்ட விசைகளும் கையொப்பமிடலும் சேவையகத்திலேயே இருக்கும். கோரிக்கைகள் கட்டமைக்கப்பட்ட இயக்குநர் கட்டளையால் செயலாக்கப்படும்."
+
+msgid "Request issuance"
+msgstr "வழங்கல் கோரிக்கை"
+
+msgid "Request queued. It is not completed until the operator processes it."
+msgstr "கோரிக்கை வரிசையில் உள்ளது. இயக்குநர் செயலாக்கும் வரை அது முடியாது."
+
+msgid "Request revocation"
+msgstr "ரத்து கோரிக்கை"
+
+msgid "Review issuance"
+msgstr "வழங்கலை மதிப்பாய்வு செய்"
+
+msgid "Revocation is permanent. Do you want to queue this request?"
+msgstr "ரத்து நிரந்தரமானது. இந்தக் கோரிக்கையை வரிசையில் சேர்க்க விரும்புகிறீர்களா?"
+
+msgid "Signed status list"
+msgstr "கையொப்பமிடப்பட்ட நிலைப் பட்டியல்"
+
+msgid "Signing key"
+msgstr "கையொப்ப விசை"
+
+msgid "Status list is current"
+msgstr "நிலைப் பட்டியல் தற்போதையது"
+
+msgid "Target"
+msgstr "இலக்கு"
+
+msgid "The assignment is not eligible or has already been issued."
+msgstr "ஒதுக்கீடு தகுதியற்றது அல்லது ஏற்கனவே வழங்கப்பட்டுள்ளது."
+
+msgid "The operation could not be queued. Refresh and review the request."
+msgstr "செயல்பாட்டை வரிசையில் சேர்க்க முடியவில்லை. புதுப்பித்து கோரிக்கையை மதிப்பாய்வு செய்யவும்."
+
+msgid "Cancel request"
+msgstr "கோரிக்கையை ரத்து செய்"
+
+msgid "Cancel this pending request?"
+msgstr "இந்த நிலுவையிலுள்ள கோரிக்கையை ரத்து செய்யவா?"
+
+msgid "Request cancelled."
+msgstr "கோரிக்கை ரத்து செய்யப்பட்டது."
+
+msgid "The operation could not be cancelled. Refresh and try again."
+msgstr "செயல்பாட்டை ரத்து செய்ய முடியவில்லை. புதுப்பித்து மீண்டும் முயற்சிக்கவும்."
+
+msgid "Allow learners to request Open Badges 3.0"
+msgstr "கற்பவர்கள் Open Badges 3.0 கோர அனுமதி"
+
+msgid "Allows users to request signed Open Badges 3.0 credentials for their own eligible skills on this portal. Disabled by default. Requires an initialized issuer and a configured signing worker. Each portal must opt in separately."
+msgstr "இந்த போர்ட்டலில் தங்களது தகுதியான திறன்களுக்கு கையொப்பமிடப்பட்ட Open Badges 3.0 சான்றுகளைப் பயனர்கள் கோர அனுமதிக்கிறது. இயல்பாக முடக்கப்பட்டுள்ளது. துவக்கப்பட்ட வழங்குநரும் கட்டமைக்கப்பட்ட கையொப்பப் பணியாளரும் தேவை. ஒவ்வொரு போர்ட்டலும் தனியாக ஒப்புதல் அளிக்க வேண்டும்."
+
+msgid "I agree to publish the achievement metadata and issue a credential containing a salted hash of my email address."
+msgstr "சாதனை மெட்டாடேட்டாவை வெளியிடவும் என் மின்னஞ்சல் முகவரியின் உப்பு சேர்க்கப்பட்ட ஹாஷ் கொண்ட சான்றை வழங்கவும் நான் ஒப்புக்கொள்கிறேன்."
+
+msgid "Issuance requested. Refresh this page when processing is complete."
+msgstr "வழங்கல் கோரப்பட்டது. செயலாக்கம் முடிந்ததும் இந்தப் பக்கத்தைப் புதுப்பிக்கவும்."
+
+msgid "Database system"
+msgstr "தரவுத்தள அமைப்பு"
+
+msgid "MySQL / MariaDB"
+msgstr "MySQL / MariaDB"
+
+msgid "SQLite (beta)"
+msgstr "SQLite (பீட்டா)"
+
+msgid "PostgreSQL (beta)"
+msgstr "PostgreSQL (பீட்டா)"
+
+msgid "Support for SQLite and PostgreSQL is experimental: do not use it in production."
+msgstr "SQLite மற்றும் PostgreSQL ஆதரவு சோதனை நிலையில் உள்ளது: உற்பத்தி சூழலில் பயன்படுத்த வேண்டாம்."
+
+msgid "Database file"
+msgstr "தரவுத்தளக் கோப்பு"
+
+msgid "The database is a file inside the var/ directory of Chamilo, created if it does not exist. ex. var/data/chamilo.sqlite"
+msgstr "தரவுத்தளம் Chamilo-வின் var/ அடைவில் உள்ள ஒரு கோப்பு; இல்லையெனில் உருவாக்கப்படும். எ.கா. var/data/chamilo.sqlite"
+
+msgid "The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here."
+msgstr "பயனருக்கு தரவுத்தளங்கள் உருவாக்க அனுமதி இருந்தால் தரவுத்தளம் உருவாக்கப்படும்; இல்லையெனில் முதலில் உருவாக்கி அதன் பெயரை இங்கே உள்ளிடவும்."
+
+msgid "ex. 5432"
+msgstr "எ.கா. 5432"
+
+msgid "A CSV record contains more values than its header."
+msgstr "CSV பதிவில் அதன் தலைப்பை விட அதிக மதிப்புகள் உள்ளன."
+
+msgid "Access denied."
+msgstr "அணுகல் மறுக்கப்பட்டது."
+
+msgid "CSV requires a comma-separated header containing LastName."
+msgstr "CSV-க்கு LastName கொண்ட காற்புள்ளியால் பிரிக்கப்பட்ட தலைப்பு தேவை."
+
+msgid "Cancel the pending import? Users already created will not be removed."
+msgstr "நிலுவையிலுள்ள இறக்குமதியை ரத்து செய்யவா? ஏற்கனவே உருவாக்கப்பட்ட பயனர்கள் நீக்கப்பட மாட்டார்கள்."
+
+msgid "Conflicting expiry date columns."
+msgstr "முரண்படும் காலாவதி தேதி நெடுவரிசைகள்."
+
+msgid "Duplicate or namespaced XML field."
+msgstr "நகல் அல்லது பெயர்வெளி XML புலம்."
+
+msgid "Empty, invalid or duplicate import field."
+msgstr "காலி, தவறான அல்லது நகல் இறக்குமதி புலம்."
+
+msgid "Fields in bold are mandatory."
+msgstr "தடித்த எழுத்துகளில் உள்ள புலங்கள் கட்டாயமானவை."
+
+msgid "Finish or cancel the previous import before starting a new one."
+msgstr "புதிய இறக்குமதியைத் தொடங்குவதற்கு முன் முந்தைய இறக்குமதியை முடிக்கவும் அல்லது ரத்து செய்யவும்."
+
+msgid "Import cancelled"
+msgstr "இறக்குமதி ரத்து செய்யப்பட்டது"
+
+msgid "Import files must be CSV (comma-separated) or XML, up to 5 MiB and 5000 users."
+msgstr "இறக்குமதி கோப்புகள் CSV (காற்புள்ளியால் பிரிக்கப்பட்டவை) அல்லது XML ஆக இருக்க வேண்டும், அதிகபட்சம் 5 MiB மற்றும் 5000 பயனர்கள்."
+
+msgid "Invalid XML import file. DTDs are not allowed."
+msgstr "செல்லாத XML இறக்குமதி கோப்பு. DTD-கள் அனுமதிக்கப்படாது."
+
+msgid "Invalid account status"
+msgstr "செல்லாத கணக்கு நிலை"
+
+msgid "Invalid expiration date"
+msgstr "செல்லாத காலாவதி தேதி"
+
+msgid "Invalid import header."
+msgstr "செல்லாத இறக்குமதி தலைப்பு."
+
+msgid "Invalid import state."
+msgstr "செல்லாத இறக்குமதி நிலை."
+
+msgid "Invalid redirection URL"
+msgstr "செல்லாத திருப்பிவிடும் URL"
+
+msgid "Invalid username"
+msgstr "செல்லாத பயனர்பெயர்"
+
+msgid "Pause"
+msgstr "இடைநிறுத்து"
+
+msgid "Please select a file"
+msgstr "தயவுசெய்து ஒரு கோப்பைத் தேர்ந்தெடுக்கவும்"
+
+msgid "The account could not be created. Check user limits and platform notifications."
+msgstr "கணக்கை உருவாக்க முடியவில்லை. பயனர் வரம்புகள் மற்றும் தள அறிவிப்புகளைச் சரிபார்க்கவும்."
+
+msgid "The import could not be completed for this user. Check the user list before retrying."
+msgstr "இந்தப் பயனருக்கான இறக்குமதியை முடிக்க முடியவில்லை. மீண்டும் முயற்சிக்கும் முன் பயனர் பட்டியலைச் சரிபார்க்கவும்."
+
+msgid "The import data is too large. Split the file into smaller batches."
+msgstr "இறக்குமதி தரவு மிகப் பெரியது. கோப்பை சிறிய தொகுதிகளாகப் பிரிக்கவும்."
+
+msgid "The import file contains invalid UTF-8 or binary data."
+msgstr "இறக்குமதி கோப்பில் செல்லாத UTF-8 அல்லது பைனரி தரவு உள்ளது."
+
+msgid "The import file contains more than 5000 users. Split the file into smaller batches."
+msgstr "இறக்குமதி கோப்பில் 5000-க்கும் மேற்பட்ட பயனர்கள் உள்ளனர். கோப்பை சிறிய தொகுதிகளாகப் பிரிக்கவும்."
+
+msgid "The import file contains no users."
+msgstr "இறக்குமதி கோப்பில் பயனர்கள் இல்லை."
+
+msgid "The import file is empty or exceeds 5 MiB."
+msgstr "இறக்குமதி கோப்பு காலியாக உள்ளது அல்லது 5 MiB-ஐ மீறுகிறது."
+
+msgid "The import session has changed. Reload the page."
+msgstr "இறக்குமதி அமர்வு மாறிவிட்டது. பக்கத்தை மீண்டும் ஏற்றவும்."
+
+msgid "The import session has expired. Please select the file again."
+msgstr "இறக்குமதி அமர்வு காலாவதியாகிவிட்டது. தயவுசெய்து கோப்பை மீண்டும் தேர்ந்தெடுக்கவும்."
+
+msgid "XML fields must contain plain text."
+msgstr "XML புலங்களில் எளிய உரை இருக்க வேண்டும்."
+
+msgid "XML requires Contact elements."
+msgstr "XML-க்கு Contact கூறுகள் தேவை."
+
+msgid "XML requires a Contacts root element."
+msgstr "XML-க்கு Contacts மூலக் கூறு தேவை."
+
+msgid "Users updated"
+msgstr "பயனர்கள் புதுப்பிக்கப்பட்டனர்"
+
+msgid "Cancel the pending import? Changes already saved will not be reverted."
+msgstr "நிலுவையில் உள்ள இறக்குமதியை ரத்து செய்யவா? ஏற்கனவே சேமிக்கப்பட்ட மாற்றங்கள் மீட்கப்படாது."
+
+msgid "Clear optional fields when cells are empty"
+msgstr "செல்கள் காலியாக இருக்கும்போது விருப்பப் புலங்களை அழிக்கவும்"
+
+msgid "Generated passwords are sent by email."
+msgstr "உருவாக்கப்பட்ட கடவுச்சொற்கள் மின்னஞ்சல் மூலம் அனுப்பப்படும்."
+
+msgid "Only include fields you want to update. Blank cells are ignored unless clearing optional fields is enabled. Use 0000-00-00 to remove an expiration date."
+msgstr "நீங்கள் புதுப்பிக்க விரும்பும் புலங்களை மட்டும் சேர்க்கவும். விருப்பப் புலங்களை அழித்தல் இயக்கப்பட்டிருந்தாலன்றி காலி செல்கள் புறக்கணிக்கப்படும். காலாவதி தேதியை அகற்ற 0000-00-00 பயன்படுத்தவும்."
+
+msgid "Require a password change at next login"
+msgstr "அடுத்த உள்நுழைவில் கடவுச்சொல் மாற்றத்தைக் கோரவும்"
+
+msgid "Update files must be CSV (comma or semicolon separated) or XML, up to 5 MiB and 5000 users."
+msgstr "புதுப்பிப்புக் கோப்புகள் CSV (காற்புள்ளி அல்லது அரைப்புள்ளியால் பிரிக்கப்பட்டவை) அல்லது XML ஆக இருக்க வேண்டும், அதிகபட்சம் 5 MiB மற்றும் 5000 பயனர்கள்."
+
+msgid "Required field: UserName"
+msgstr "தேவையான புலம்: UserName"
+
+msgid "User not found or access denied."
+msgstr "பயனர் காணப்படவில்லை அல்லது அணுகல் மறுக்கப்பட்டது."
+
+msgid "The user has changed since the import started."
+msgstr "இறக்குமதி தொடங்கியதிலிருந்து பயனர் மாறிவிட்டார்."
+
+msgid "No changes requested."
+msgstr "மாற்றங்கள் எதுவும் கோரப்படவில்லை."
+
+msgid "Anonymization only replaces selected personal data. It does not revoke credentials or erase learning content."
+msgstr "அநாமதேயமாக்கல் தேர்ந்தெடுக்கப்பட்ட தனிப்பட்ட தரவை மட்டும் மாற்றுகிறது. இது அனுமதிச் சான்றுகளை ரத்து செய்யாது அல்லது கற்றல் உள்ளடக்கத்தை அழிக்காது."
+
+msgid "This operation is irreversible. Only the reviewed users will be anonymized."
+msgstr "இந்தச் செயல்பாடு மீளமுடியாதது. மதிப்பாய்வு செய்யப்பட்ட பயனர்கள் மட்டுமே அநாமதேயமாக்கப்படுவார்கள்."
+
+msgid "Please confirm the irreversible operation."
+msgstr "தயவுசெய்து மீளமுடியாத செயல்பாட்டை உறுதிப்படுத்தவும்."
+
+msgid "Please select a plain text (.txt) file."
+msgstr "தயவுசெய்து எளிய உரை (.txt) கோப்பைத் தேர்ந்தெடுக்கவும்."
+
+msgid "Invalid username list. Use UTF-8 text with one username per line."
+msgstr "செல்லாத பயனர்பெயர் பட்டியல். ஒரு வரிக்கு ஒரு பயனர்பெயருடன் UTF-8 உரையைப் பயன்படுத்தவும்."
+
+msgid "The import file contains too many lines. Split the file into smaller batches."
+msgstr "இறக்குமதி கோப்பில் மிக அதிக வரிகள் உள்ளன. கோப்பை சிறிய தொகுதிகளாகப் பிரிக்கவும்."
+
+msgid "Protected account."
+msgstr "பாதுகாக்கப்பட்ட கணக்கு."
+
+msgid "Anonymization failed or could not be fully verified. Check the account before continuing."
+msgstr "அநாமதேயமாக்கல் தோல்வியடைந்தது அல்லது முழுமையாகச் சரிபார்க்க முடியவில்லை. தொடர்வதற்கு முன் கணக்கைச் சரிபார்க்கவும்."
+
+msgid "Anonymization completed"
+msgstr "அநாமதேயமாக்கல் முடிந்தது"
+
+msgid "Users anonymized"
+msgstr "பயனர்கள் அநாமதேயமாக்கப்பட்டனர்"
+
+msgid "Eligible"
+msgstr "தகுதியானவை"
+
+msgid "Excluded"
+msgstr "விலக்கப்பட்டவை"
+
+msgid "Sessions eligible for renaming"
+msgstr "மறுபெயரிடத் தகுதியான அமர்வுகள்"
+
+msgid "Sessions renamed"
+msgstr "அமர்வுகள் மறுபெயரிடப்பட்டன"
+
+msgid "Sessions skipped"
+msgstr "தவிர்க்கப்பட்ட அமர்வுகள்"
+
+msgid "Course creation may have completed. Check the course list before retrying."
+msgstr "பாடநெறி உருவாக்கம் முடிந்திருக்கலாம். மீண்டும் முயற்சிக்கும் முன் பாடநெறிப் பட்டியலைச் சரிபார்க்கவும்."
+
+msgid "Course information"
+msgstr "பாடநெறித் தகவல்"
+
+msgid "Invalid course template"
+msgstr "செல்லாத பாடநெறி வார்ப்புரு"
+
+msgid "Current file"
+msgstr "தற்போதைய கோப்பு"
+
+msgid "Legacy editor"
+msgstr "பழைய திருத்தி"
+
+msgid "Save extra fields"
+msgstr "கூடுதல் புலங்களைச் சேமி"
+
+msgid "Some classes are outside this portal. Catalogue access is read-only. Only local classes are listed."
+msgstr "சில வகுப்புகள் இந்த போர்ட்டலுக்கு வெளியே உள்ளன. பட்டியல் அணுகல் படிக்க-மட்டும். உள்ளூர் வகுப்புகள் மட்டும் பட்டியலிடப்பட்டுள்ளன."
+
+msgid "This field has multiple stored values. Review the duplicate records before editing."
+msgstr "இந்தப் புலத்தில் பல சேமிக்கப்பட்ட மதிப்புகள் உள்ளன. திருத்துவதற்கு முன் நகல் பதிவுகளை மதிப்பாய்வு செய்யவும்."
+
+msgid "The stored checkbox value does not identify individual options."
+msgstr "சேமிக்கப்பட்ட தேர்வுப்பெட்டி மதிப்பு தனிப்பட்ட விருப்பங்களை அடையாளம் காட்டவில்லை."
+
+msgid "This file has no safe local preview."
+msgstr "இந்தக் கோப்பிற்கு பாதுகாப்பான உள்ளூர் முன்னோட்டம் இல்லை."
+
+msgid "No choices are configured for this field."
+msgstr "இந்தப் புலத்திற்கு எந்த விருப்பங்களும் அமைக்கப்படவில்லை."
+
+msgid "A saved choice is no longer available. The original value has been preserved."
+msgstr "சேமிக்கப்பட்ட ஒரு விருப்பம் இனி கிடைக்கவில்லை. அசல் மதிப்பு பாதுகாக்கப்பட்டுள்ளது."
+
+msgid "Some catalogue classes are outside this portal. Use the legacy editor to review them."
+msgstr "சில பட்டியல் வகுப்புகள் இந்த போர்ட்டலுக்கு வெளியே உள்ளன. அவற்றை மதிப்பாய்வு செய்ய பழைய திருத்தியைப் பயன்படுத்தவும்."
+
+msgid "Some sessions belong to another portal. Automatic tutor updates are unavailable."
+msgstr "சில அமர்வுகள் மற்றொரு போர்ட்டலைச் சேர்ந்தவை. தானியங்கி ஆசிரியர் புதுப்பிப்புகள் கிடைக்கவில்லை."
+
+msgid "The course was modified. Reload the page before saving."
+msgstr "பாடநெறி மாற்றப்பட்டது. சேமிப்பதற்கு முன் பக்கத்தை மீண்டும் ஏற்றவும்."
+
+msgid "The selected teacher already has a different course relationship."
+msgstr "தேர்ந்தெடுக்கப்பட்ட ஆசிரியருக்கு ஏற்கனவே வேறு பாடநெறி உறவு உள்ளது."
+
+msgid "The selected tutor already has a different course relationship in this session."
+msgstr "தேர்ந்தெடுக்கப்பட்ட ஆசிரியருக்கு இந்த அமர்வில் ஏற்கனவே வேறு பாடநெறி உறவு உள்ளது."
+
+msgid "This course is shared by several portals. General changes affect the shared course."
+msgstr "இந்தப் பாடநெறி பல போர்ட்டல்களால் பகிரப்படுகிறது. பொதுவான மாற்றங்கள் பகிரப்பட்ட பாடநெறியைப் பாதிக்கும்."
+
+msgid "This visual code is already used by another course."
+msgstr "இந்த காட்சிக் குறியீடு ஏற்கனவே மற்றொரு பாடநெறியால் பயன்படுத்தப்படுகிறது."
+
+msgid "Use the legacy editor to modify this field."
+msgstr "இந்தப் புலத்தை மாற்ற பழைய திருத்தியைப் பயன்படுத்தவும்."
+
+msgid "Visible in the catalogue for all users"
+msgstr "அனைத்து பயனர்களுக்கும் பட்டியலில் தெரியும்"
+
+msgid "Invalid course category."
+msgstr "செல்லாத பாடநெறி வகை."
+
+msgid "Another course request operation is in progress. Please refresh and try again."
+msgstr "மற்றொரு பாடநெறி கோரிக்கை செயல்பாடு நடைபெற்று வருகிறது. புதுப்பித்து மீண்டும் முயற்சிக்கவும்."
+
+msgid "The course export format includes only one visible category per course. Courses without a visible category have empty category fields."
+msgstr "பாடநெறி ஏற்றுமதி வடிவம் ஒரு பாடநெறிக்கு ஒரு தெரியும் வகையை மட்டும் உள்ளடக்குகிறது. தெரியும் வகை இல்லாத பாடநெறிகளில் வகைப் புலங்கள் காலியாக இருக்கும்."
+
+msgid "Could not subscribe teacher"
+msgstr "ஆசிரியரைப் பதிவுசெய்ய முடியவில்லை"
+
+msgid "The course code is invalid."
+msgstr "பாடநெறிக் குறியீடு செல்லாதது."
+
+msgid "The CSV file contains no courses."
+msgstr "CSV கோப்பில் பாடநெறிகள் இல்லை."
+
+msgid "Invalid course language."
+msgstr "செல்லாத பாடநெறி மொழி."
+
+msgid "Course imports require comma-separated CSV files."
+msgstr "பாடநெறி இறக்குமதிகளுக்கு காற்புள்ளியால் பிரிக்கப்பட்ட CSV கோப்புகள் தேவை."
+
+msgid "The import file contains more than 5000 course records. Split the file into smaller batches."
+msgstr "இறக்குமதிக் கோப்பில் 5000-க்கும் மேற்பட்ட பாடநெறிப் பதிவுகள் உள்ளன. கோப்பை சிறிய தொகுதிகளாகப் பிரிக்கவும்."
+
+msgid "Leave the course session before importing courses."
+msgstr "பாடநெறிகளை இறக்குமதி செய்வதற்கு முன் பாடநெறி அமர்வை விட்டு வெளியேறவும்."
+
+msgid "Another course import is in progress. Please try again later."
+msgstr "மற்றொரு பாடநெறி இறக்குமதி நடைபெற்று வருகிறது. பின்னர் மீண்டும் முயற்சிக்கவும்."
+
+msgid "Course import failed. Check the course list before retrying."
+msgstr "பாடநெறி இறக்குமதி தோல்வியடைந்தது. மீண்டும் முயற்சிக்கும் முன் பாடநெறிப் பட்டியலைச் சரிபார்க்கவும்."
+
+msgid "Course creation did not complete. Check the course list before retrying."
+msgstr "பாடநெறி உருவாக்கம் முடியவில்லை. மீண்டும் முயற்சிக்கும் முன் பாடநெறிப் பட்டியலைச் சரிபார்க்கவும்."
+
+msgid "Not processed after an uncertain course creation."
+msgstr "நிச்சயமற்ற பாடநெறி உருவாக்கத்திற்குப் பிறகு செயலாக்கப்படவில்லை."
+
+msgid "The created course code differs from the requested code."
+msgstr "உருவாக்கப்பட்ட பாடநெறிக் குறியீடு கோரப்பட்ட குறியீட்டிலிருந்து வேறுபடுகிறது."
+
+msgid "Creation uncertain"
+msgstr "உருவாக்கம் நிச்சயமற்றது"
+
+msgid "Not processed"
+msgstr "செயலாக்கப்படவில்லை"
+
+msgid "Do not close this page while importing courses."
+msgstr "பாடநெறிகளை இறக்குமதி செய்யும்போது இந்தப் பக்கத்தை மூட வேண்டாம்."
+
+msgid "The CSV contains errors. No courses were imported."
+msgstr "CSV-இல் பிழைகள் உள்ளன. எந்தப் பாடநெறிகளும் இறக்குமதி செய்யப்படவில்லை."
+
+msgid "The CourseCategory column is required, but its value may be empty."
+msgstr "CourseCategory நெடுவரிசை தேவை, ஆனால் அதன் மதிப்பு காலியாக இருக்கலாம்."
+
+msgid "Course imports require comma-separated CSV files. The maximum file size is 5 MiB and 5000 course records."
+msgstr "பாடநெறி இறக்குமதிகளுக்கு காற்புள்ளியால் பிரிக்கப்பட்ட CSV கோப்புகள் தேவை. அதிகபட்ச கோப்பு அளவு 5 MiB மற்றும் 5000 பாடநெறிப் பதிவுகள்."
+
+msgid "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored."
+msgstr "பாடநெறி விவரங்கள், ஒரு வகை மற்றும் ஆசிரியர்கள் மட்டும் இறக்குமதி செய்யப்படுகின்றன. Users மற்றும் OtherTeachers புறக்கணிக்கப்படுகின்றன."
+
+msgid "Enrollment failed. Check the course list before retrying."
+msgstr "பதிவு தோல்வியடைந்தது. மீண்டும் முயற்சிக்கும் முன் பாடநெறிப் பட்டியலைச் சரிபார்க்கவும்."
+
+msgid "Not processed. Check the course list before retrying."
+msgstr "செயலாக்கப்படவில்லை. மீண்டும் முயற்சிக்கும் முன் பாடநெறிப் பட்டியலைச் சரிபார்க்கவும்."
+
+msgid "Another course enrollment is in progress. Please try again later."
+msgstr "மற்றொரு பாடநெறிப் பதிவு நடைபெற்று வருகிறது. பின்னர் மீண்டும் முயற்சிக்கவும்."
+
+msgid "Leave the course session before enrolling users."
+msgstr "பயனர்களைப் பதிவு செய்வதற்கு முன் பாடநெறி அமர்வை விட்டு வெளியேறவும்."
+
+msgid "Invalid user or course selection."
+msgstr "செல்லாத பயனர் அல்லது பாடநெறித் தேர்வு."
+
+msgid "Confirm import"
+msgstr "இறக்குமதியை உறுதிப்படுத்து"
+
+msgid "UserName, CourseCode and a valid Status (1 or 5) are required."
+msgstr "பயனர் பெயர், பாடநெறிக் குறியீடு மற்றும் செல்லுபடியான நிலை (1 அல்லது 5) தேவை."
+
+msgid "The import file contains no enrollment records."
+msgstr "இறக்குமதி கோப்பில் பதிவுப் பதிவுகள் எதுவும் இல்லை."
+
+msgid "Duplicate or conflicting enrollment record."
+msgstr "நகல் அல்லது முரண்படும் பதிவுப் பதிவு."
+
+msgid "Too many course relations. Split the file into smaller batches."
+msgstr "மிக அதிக பாடநெறி தொடர்புகள். கோப்பை சிறிய தொகுதிகளாகப் பிரிக்கவும்."
+
+msgid "Existing course role is preserved."
+msgstr "ஏற்கனவே உள்ள பாடநெறிப் பங்கு பாதுகாக்கப்படுகிறது."
+
+msgid "Enrollment is disabled."
+msgstr "பதிவு முடக்கப்பட்டுள்ளது."
+
+msgid "Course enrollment limit reached."
+msgstr "பாடநெறிப் பதிவு வரம்பு எட்டப்பட்டது."
+
+msgid "Removal skipped because a requested enrollment is blocked."
+msgstr "கோரப்பட்ட பதிவு தடுக்கப்பட்டதால் நீக்கம் தவிர்க்கப்பட்டது."
+
+msgid "Enrollment state changed. Preview the file again."
+msgstr "பதிவு நிலை மாற்றப்பட்டது. கோப்பை மீண்டும் முன்னோட்டமிடவும்."
+
+msgid "Special or duplicate course relations are protected."
+msgstr "சிறப்பு அல்லது நகல் பாடநெறி தொடர்புகள் பாதுகாக்கப்படுகின்றன."
+
+msgid "Removal is disabled while course subscription in user sessions is enabled."
+msgstr "பயனர் அமர்வுகளில் பாடநெறி சந்தா இயக்கப்பட்டிருக்கும்போது நீக்கம் முடக்கப்பட்டுள்ளது."
+
+msgid "Courses shared with another portal are protected from removal."
+msgstr "மற்றொரு போர்ட்டலுடன் பகிரப்பட்ட பாடநெறிகள் நீக்கத்திலிருந்து பாதுகாக்கப்படுகின்றன."
+
+msgid "Session or group memberships are protected from removal."
+msgstr "அமர்வு அல்லது குழு உறுப்பினர் நிலைகள் நீக்கத்திலிருந்து பாதுகாக்கப்படுகின்றன."
+
+msgid "Select at least one import action."
+msgstr "குறைந்தது ஒரு இறக்குமதி செயலைத் தேர்ந்தெடுக்கவும்."
+
+msgid "Maximum 5 MiB and 5000 enrollment records, comma-separated CSV."
+msgstr "அதிகபட்சம் 5 MiB மற்றும் 5000 பதிவுப் பதிவுகள், கமாவால் பிரிக்கப்பட்ட CSV."
+
+msgid "Only the users listed in the file are affected. Review every removal before confirming."
+msgstr "கோப்பில் பட்டியலிடப்பட்ட பயனர்கள் மட்டுமே பாதிக்கப்படுவர். உறுதிப்படுத்தும் முன் ஒவ்வொரு நீக்கத்தையும் மதிப்பாய்வு செய்யவும்."
+
+msgid "Shared courses, special relations and session or group memberships are protected from removal."
+msgstr "பகிரப்பட்ட பாடநெறிகள், சிறப்பு தொடர்புகள் மற்றும் அமர்வு அல்லது குழு உறுப்பினர் நிலைகள் நீக்கத்திலிருந்து பாதுகாக்கப்படுகின்றன."
+
+msgid "Enrollment preview"
+msgstr "பதிவு முன்னோட்டம்"
+
+msgid "The CSV contains errors. No enrollments were changed."
+msgstr "CSV-இல் பிழைகள் உள்ளன. பதிவுகள் எதுவும் மாற்றப்படவில்லை."
+
+msgid "No changes have been made. Confirm the reviewed operations within 15 minutes."
+msgstr "எந்த மாற்றங்களும் செய்யப்படவில்லை. மதிப்பாய்வு செய்யப்பட்ட செயல்பாடுகளை 15 நிமிடங்களுக்குள் உறுதிப்படுத்தவும்."
+
+msgid "Removed enrollments cannot be restored automatically."
+msgstr "நீக்கப்பட்ட பதிவுகளை தானாக மீட்டெடுக்க முடியாது."
+
+msgid "Do not close this page during the import."
+msgstr "இறக்குமதியின் போது இந்தப் பக்கத்தை மூட வேண்டாம்."
+
+msgid "Course user imports require comma-separated CSV files."
+msgstr "பாடநெறிப் பயனர் இறக்குமதிகளுக்கு கமாவால் பிரிக்கப்பட்ட CSV கோப்புகள் தேவை."
+
+msgid "The import file contains more than 5000 enrollment records. Split the file into smaller batches."
+msgstr "இறக்குமதி கோப்பில் 5000-க்கும் மேற்பட்ட பதிவுப் பதிவுகள் உள்ளன. கோப்பை சிறிய தொகுதிகளாகப் பிரிக்கவும்."
+
+msgid "Invalid CSV quoting or line ending."
+msgstr "தவறான CSV மேற்கோள் அல்லது வரி முடிவு."
+
+msgid "Missing required CSV column: UserName."
+msgstr "தேவையான CSV நெடுவரிசை இல்லை: UserName."
+
+msgid "Missing required CSV column: CourseCode."
+msgstr "தேவையான CSV நெடுவரிசை இல்லை: CourseCode."
+
+msgid "Missing required CSV column: Status."
+msgstr "தேவையான CSV நெடுவரிசை இல்லை: Status."
+
+msgid "Unable to read import file."
+msgstr "இறக்குமதி கோப்பைப் படிக்க முடியவில்லை."
+
+msgid "Disable custom CSS"
+msgstr "தனிப்பயன் CSS-ஐ முடக்கு"
+
+msgid "Custom CSS setting saved"
+msgstr "தனிப்பயன் CSS அமைப்பு சேமிக்கப்பட்டது"
+
+msgid "This theme contains custom CSS"
+msgstr "இந்தத் தீமில் தனிப்பயன் CSS உள்ளது"
+
+msgid "Custom CSS can change how any page of the platform looks, for every user, including the login page. A malicious theme could use it to hide or fake buttons, links or messages, for example to trick users into entering their password on a fake form, or to make administration pages unusable. Such changes can be limited to specific pages, roles or devices, so they may not show up in a quick preview."
+msgstr "தனிப்பயன் CSS தளத்தின் எந்தப் பக்கத்தின் தோற்றத்தையும், ஒவ்வொரு பயனருக்கும், உள்நுழைவுப் பக்கம் உட்பட மாற்றலாம். தீங்கிழைக்கும் தீம் பொத்தான்கள், இணைப்புகள் அல்லது செய்திகளை மறைக்க அல்லது போலியாகக் காட்ட அதைப் பயன்படுத்தலாம், எடுத்துக்காட்டாக பயனர்களை போலி படிவத்தில் கடவுச்சொல்லை உள்ளிடத் தூண்ட அல்லது நிர்வாகப் பக்கங்களைப் பயன்படுத்த முடியாததாக்க. இத்தகைய மாற்றங்கள் குறிப்பிட்ட பக்கங்கள், பங்குகள் அல்லது சாதனங்களுக்கு மட்டுப்படுத்தப்படலாம், எனவே விரைவான முன்னோட்டத்தில் அவை தெரியாமல் போகலாம்."
+
+msgid "Chamilo removes external resources and known dangerous instructions from this file, but cannot detect misleading visual changes."
+msgstr "Chamilo இந்தக் கோப்பிலிருந்து வெளிப்புற வளங்களையும் அறியப்பட்ட ஆபத்தான அறிவுறுத்தல்களையும் நீக்குகிறது, ஆனால் தவறாக வழிநடத்தும் காட்சி மாற்றங்களைக் கண்டறிய முடியாது."
+
+msgid "Only import themes from a source you trust. The theme is added as inactive: preview it on several pages before making it the current theme. If a theme breaks the interface, you can disable its custom CSS from Administration > System > Colors, or by adding ?nocustomcss=1 to any page URL as an administrator."
+msgstr "நீங்கள் நம்பும் மூலத்திலிருந்து மட்டும் தீம்களை இறக்குமதி செய்யவும். தீம் செயலற்றதாகச் சேர்க்கப்படுகிறது: தற்போதைய தீமாக ஆக்குவதற்கு முன் பல பக்கங்களில் முன்னோட்டமிடவும். ஒரு தீம் இடைமுகத்தை உடைத்தால், நிர்வாகம் > அமைப்பு > வண்ணங்கள் என்பதிலிருந்து அதன் தனிப்பயன் CSS-ஐ முடக்கலாம், அல்லது நிர்வாகியாக எந்தப் பக்க URL-இலும் ?nocustomcss=1 சேர்க்கலாம்."
+
+msgid "I trust the source of this theme"
+msgstr "இந்தத் தீமின் மூலத்தை நான் நம்புகிறேன்"
+
+msgid "Confirm that you trust the source of this theme before importing custom CSS."
+msgstr "தனிப்பயன் CSS-ஐ இறக்குமதி செய்வதற்கு முன் இந்தத் தீமின் மூலத்தை நீங்கள் நம்புவதை உறுதிப்படுத்தவும்."
+
+msgid "Leave the course session before creating a session."
+msgstr "அமர்வை உருவாக்குவதற்கு முன் பாடநெறி அமர்விலிருந்து வெளியேறவும்."
+
+msgid "Session created, but the image could not be saved."
+msgstr "அமர்வு உருவாக்கப்பட்டது, ஆனால் படத்தைச் சேமிக்க முடியவில்லை."
+
+msgid "Session creation may have completed. Check the session list before retrying."
+msgstr "அமர்வு உருவாக்கம் முடிந்திருக்கலாம். மீண்டும் முயற்சிப்பதற்கு முன் அமர்வுப் பட்டியலைச் சரிபார்க்கவும்."
+
+msgid "Session information"
+msgstr "அமர்வுத் தகவல்"
+
+msgid "Session settings"
+msgstr "அமர்வு அமைப்புகள்"
+
+msgid "Use the legacy form for this configuration."
+msgstr "இந்த உள்ளமைவுக்கு பழைய படிவத்தைப் பயன்படுத்தவும்."
+
+msgid "Available courses"
+msgstr "கிடைக்கும் பாடநெறிகள்"
+
+msgid "Selected courses"
+msgstr "தேர்ந்தெடுக்கப்பட்ட பாடநெறிகள்"
+
+msgid "Selected users"
+msgstr "தேர்ந்தெடுக்கப்பட்ட பயனர்கள்"
+
+msgid "Shared sessions cannot be modified from this form."
+msgstr "பகிரப்பட்ட அமர்வுகளை இந்தப் படிவத்திலிருந்து மாற்ற முடியாது."
+
+msgid "Invalid selection."
+msgstr "தவறான தேர்வு."
+
+msgid "Invalid search parameters."
+msgstr "தவறான தேடல் அளவுருக்கள்."
+
+msgid "Invalid import options."
+msgstr "தவறான இறக்குமதி விருப்பங்கள்."
+
+msgid "Another session enrollment is in progress. Please try again later."
+msgstr "மற்றொரு அமர்வு சேர்க்கை நடைபெற்று வருகிறது. பின்னர் மீண்டும் முயற்சிக்கவும்."
+
+msgid "A related user or course is outside the current portal."
+msgstr "தொடர்புடைய பயனர் அல்லது பாடநெறி தற்போதைய போர்ட்டலுக்கு வெளியே உள்ளது."
+
+msgid "One or more selected users cannot be subscribed to this session."
+msgstr "தேர்ந்தெடுக்கப்பட்ட ஒன்று அல்லது அதற்கு மேற்பட்ட பயனர்களை இந்த அமர்வில் சேர்க்க முடியாது."
+
+msgid "Session enrollment may have completed partially. Check the session overview before retrying."
+msgstr "அமர்வு சேர்க்கை பகுதியளவு முடிந்திருக்கலாம். மீண்டும் முயற்சிக்கும் முன் அமர்வு மேலோட்டத்தை சரிபார்க்கவும்."
+
+msgid "Discard unsaved class selection?"
+msgstr "சேமிக்கப்படாத வகுப்புத் தேர்வை நிராகரிக்கவா?"
+
+msgid "Discard unsaved selections?"
+msgstr "சேமிக்கப்படாத தேர்வுகளை நிராகரிக்கவா?"
+
+msgid "Legacy session overview"
+msgstr "பழைய அமர்வு மேலோட்டம்"
+
+msgid "No classes selected"
+msgstr "வகுப்புகள் எதுவும் தேர்ந்தெடுக்கப்படவில்லை"
+
+msgid "No courses selected"
+msgstr "பாடநெறிகள் எதுவும் தேர்ந்தெடுக்கப்படவில்லை"
+
+msgid "No users selected"
+msgstr "பயனர்கள் எவரும் தேர்ந்தெடுக்கப்படவில்லை"
+
+msgid "Other enrollment methods"
+msgstr "பிற சேர்க்கை முறைகள்"
+
+msgid "Selected classes"
+msgstr "தேர்ந்தெடுக்கப்பட்ட வகுப்புகள்"
+
+msgid "Session category"
+msgstr "அமர்வு வகை"
+
+msgid "The session operation did not complete."
+msgstr "அமர்வு செயல்பாடு முடிக்கப்படவில்லை."
+
+msgid "Source sessions"
+msgstr "மூல அமர்வுகள்"
+
+msgid "Destination courses"
+msgstr "இலக்கு பாடநெறிகள்"
+
+msgid "Destination sessions"
+msgstr "இலக்கு அமர்வுகள்"
+
+msgid "Copy trainers as teachers of the selected base courses? Existing course roles may change."
+msgstr "பயிற்சியாளர்களை தேர்ந்தெடுக்கப்பட்ட அடிப்படை பாடநெறிகளின் ஆசிரியர்களாக நகலெடுக்கவா? ஏற்கனவே உள்ள பாடநெறிப் பாத்திரங்கள் மாறக்கூடும்."
+
+msgid "Copy learners to the selected destination sessions?"
+msgstr "கற்பவர்களை தேர்ந்தெடுக்கப்பட்ட இலக்கு அமர்வுகளுக்கு நகலெடுக்கவா?"
+
+msgid "Copy course tutors from the source sessions as teachers of the selected base courses, not as session tutors."
+msgstr "மூல அமர்வுகளிலிருந்து பாடநெறி ஆசிரியர்களை அமர்வு ஆசிரியர்களாக அல்லாமல், தேர்ந்தெடுக்கப்பட்ட அடிப்படை பாடநெறிகளின் ஆசிரியர்களாக நகலெடுக்கவும்."
+
+msgid "Copy learners from source sessions to destination sessions. Existing enrollments are preserved."
+msgstr "மூல அமர்வுகளிலிருந்து கற்பவர்களை இலக்கு அமர்வுகளுக்கு நகலெடுக்கவும். ஏற்கனவே உள்ள சேர்க்கைகள் பாதுகாக்கப்படும்."
+
+msgid "No users found in this source session."
+msgstr "இந்த மூல அமர்வில் பயனர்கள் யாரும் கிடைக்கவில்லை."
+
+msgid "Applied"
+msgstr "பயன்படுத்தப்பட்டது"
+
+msgid "Already enrolled"
+msgstr "ஏற்கனவே சேர்க்கப்பட்டுள்ளது"
+
+msgid "The destination was skipped as its own source."
+msgstr "இலக்கு அதன் சொந்த மூலமாக இருந்ததால் தவிர்க்கப்பட்டது."
+
+msgid "Selected sessions"
+msgstr "தேர்ந்தெடுக்கப்பட்ட அமர்வுகள்"
+
+msgid "No selection"
+msgstr "தேர்வு இல்லை"
+
+msgid "Copy trainers to base courses"
+msgstr "பயிற்சியாளர்களை அடிப்படை பாடநெறிகளுக்கு நகலெடு"
+
+msgid "Copy learners to sessions"
+msgstr "கற்பவர்களை அமர்வுகளுக்கு நகலெடு"
+
+msgid "Copy may have completed partially. Check the destination courses or sessions before retrying."
+msgstr "நகல் பகுதியளவு முடிந்திருக்கலாம். மீண்டும் முயற்சிக்கும் முன் இலக்கு பாடநெறிகள் அல்லது அமர்வுகளை சரிபார்க்கவும்."
+
+msgid "The session copy operation did not complete."
+msgstr "அமர்வு நகல் செயல்பாடு முடிக்கப்படவில்லை."
+
+msgid "Available skills"
+msgstr "கிடைக்கும் திறன்கள்"
+
+msgid "Selected skills"
+msgstr "தேர்ந்தெடுக்கப்பட்ட திறன்கள்"
+
+msgid "Only users already subscribed to this session can be added."
+msgstr "இந்த அமர்வில் ஏற்கனவே சேர்ந்துள்ள பயனர்களை மட்டுமே சேர்க்க முடியும்."
+
+msgid "Users without a session"
+msgstr "அமர்வு இல்லாத பயனர்கள்"
+
+msgid "The selection has changed. Reload before saving."
+msgstr "தேர்வு மாறியுள்ளது. சேமிக்கும் முன் மீண்டும் ஏற்றவும்."
+
+msgid "Select at most 200 items per operation."
+msgstr "ஒரு செயல்பாட்டிற்கு அதிகபட்சம் 200 உருப்படிகளைத் தேர்ந்தெடுக்கவும்."
+
+msgid "Legacy user information"
+msgstr "பழைய பயனர் தகவல்"
+
+msgid "User information"
+msgstr "பயனர் தகவல்"
+
+msgid "This course has session subscriptions and shared group or forum relations that cannot be safely separated."
+msgstr "இந்த பாடநெறியில் அமர்வு சந்தாக்கள் மற்றும் பாதுகாப்பாகப் பிரிக்க முடியாத பகிரப்பட்ட குழு அல்லது மன்ற உறவுகள் உள்ளன."
+
+msgid "Available sessions"
+msgstr "கிடைக்கும் அமர்வுகள்"
+
+msgid "Assigned sessions"
+msgstr "ஒதுக்கப்பட்ட அமர்வுகள்"
+
+msgid "Restored course access for existing learners"
+msgstr "ஏற்கனவே உள்ள கற்பவர்களுக்கு பாடநெறி அணுகல் மீட்டமைக்கப்பட்டது"
+
+msgid "Maximum 200 records per import (5 MiB)."
+msgstr "ஒரு இறக்குமதிக்கு அதிகபட்சம் 200 பதிவுகள் (5 MiB)."
+
+msgid "Restore missing course subscriptions for existing session learners"
+msgstr "ஏற்கனவே உள்ள அமர்வு கற்பவர்களுக்கு விடுபட்ட பாடநெறி சந்தாக்களை மீட்டமை"
+
+msgid "Only editable HRM relationships in the current portal can be removed."
+msgstr "தற்போதைய போர்ட்டலில் திருத்தக்கூடிய HRM உறவுகளை மட்டுமே அகற்ற முடியும்."
+
+msgid "Existing session learners keep their current course access unless this option is selected."
+msgstr "இந்த விருப்பம் தேர்ந்தெடுக்கப்படாவிட்டால், ஏற்கனவே உள்ள அமர்வு கற்பவர்கள் தற்போதைய பாடநெறி அணுகலைத் தக்கவைத்துக்கொள்வார்கள்."
+
+msgid "SessionId can be used instead of SessionName."
+msgstr "SessionName-க்குப் பதிலாக SessionId-ஐப் பயன்படுத்தலாம்."
+
+msgid "Maximum 200 changes per save."
+msgstr "ஒரு சேமிப்பிற்கு அதிகபட்சம் 200 மாற்றங்கள்."
+
+msgid "Session imports require comma-separated CSV files."
+msgstr "அமர்வு இறக்குமதிகளுக்கு காற்புள்ளியால் பிரிக்கப்பட்ட CSV கோப்புகள் தேவை."
+
+msgid "The import file contains more than 200 enrollment records. Split the file into smaller batches."
+msgstr "இறக்குமதி கோப்பில் 200-க்கும் மேற்பட்ட சேர்க்கை பதிவுகள் உள்ளன. கோப்பை சிறிய தொகுதிகளாகப் பிரிக்கவும்."
+
+msgid "The session was updated, but the image could not be saved."
+msgstr "அமர்வு புதுப்பிக்கப்பட்டது, ஆனால் படத்தைச் சேமிக்க முடியவில்லை."
+
+msgid "Crop image"
+msgstr "படத்தை வெட்டுக"
+
+msgid "This session has an unrestricted catalogue rule."
+msgstr "இந்த அமர்வில் கட்டுப்பாடற்ற பட்டியல் விதி உள்ளது."
+
+msgid "Replace the unrestricted catalogue rule"
+msgstr "கட்டுப்பாடற்ற பட்டியல் விதியை மாற்றவும்"
+
+msgid "A session outside the selection depends on a selected session."
+msgstr "தேர்வுக்கு வெளியே உள்ள ஒரு அமர்வு, தேர்ந்தெடுக்கப்பட்ட அமர்வைச் சார்ந்துள்ளது."
+
+msgid "Delete the selected categories and all their sessions? Session data will be permanently deleted."
+msgstr "தேர்ந்தெடுக்கப்பட்ட வகைகளையும் அவற்றின் அனைத்து அமர்வுகளையும் நீக்கவா? அமர்வுத் தரவு நிரந்தரமாக நீக்கப்படும்."
+
+msgid "Delete the selected categories and their sessions"
+msgstr "தேர்ந்தெடுக்கப்பட்ட வகைகளையும் அவற்றின் அமர்வுகளையும் நீக்குக"
+
+msgid "Protected session relationships are not editable."
+msgstr "பாதுகாக்கப்பட்ட அமர்வு உறவுகளைத் திருத்த முடியாது."
+
+msgid "Select category"
+msgstr "வகையைத் தேர்ந்தெடுக்கவும்"
+
+msgid "The import file must contain between 1 and 200 sessions."
+msgstr "இறக்குமதி கோப்பில் 1 முதல் 200 அமர்வுகள் வரை இருக்க வேண்டும்."
+
+msgid "Duplicate session name in the import file."
+msgstr "இறக்குமதி கோப்பில் அமர்வு பெயர் நகல்."
+
+msgid "Duplicate or invalid course code in the import file."
+msgstr "இறக்குமதி கோப்பில் நகல் அல்லது செல்லாத பாடக்குறியீடு."
+
+msgid "The import file exceeds 10000 relationship records."
+msgstr "இறக்குமதி கோப்பு 10000 உறவுப் பதிவுகளை மீறுகிறது."
+
+msgid "The import file contains unsupported fields."
+msgstr "இறக்குமதி கோப்பில் ஆதரிக்கப்படாத புலங்கள் உள்ளன."
+
+msgid "A CSV record does not match its header."
+msgstr "ஒரு CSV பதிவு அதன் தலைப்புடன் பொருந்தவில்லை."
+
+msgid "Invalid course subscription format."
+msgstr "செல்லாத பாடப் பதிவு வடிவம்."
+
+msgid "XML resource definitions require the legacy importer."
+msgstr "XML வள வரையறைகளுக்கு பழைய இறக்குமதியாளர் தேவை."
+
+msgid "Invalid session name."
+msgstr "செல்லாத அமர்வு பெயர்."
+
+msgid "Class assignments require the legacy importer."
+msgstr "வகுப்பு ஒதுக்கீடுகளுக்கு பழைய இறக்குமதியாளர் தேவை."
+
+msgid "Duration and fixed dates cannot be imported together."
+msgstr "கால அளவையும் நிலையான தேதிகளையும் ஒன்றாக இறக்குமதி செய்ய முடியாது."
+
+msgid "A username or course code cannot be represented in CSV. Use XML instead."
+msgstr "பயனர்பெயர் அல்லது பாடக்குறியீட்டை CSV-இல் குறிப்பிட முடியாது. அதற்குப் பதிலாக XML பயன்படுத்தவும்."
+
+msgid "A field cannot be represented safely in CSV. Use XML instead."
+msgstr "ஒரு புலத்தை CSV-இல் பாதுகாப்பாகக் குறிப்பிட முடியாது. அதற்குப் பதிலாக XML பயன்படுத்தவும்."
+
+msgid "Excel cell limit exceeded. Use CSV instead."
+msgstr "Excel கல வரம்பு மீறப்பட்டது. அதற்குப் பதிலாக CSV பயன்படுத்தவும்."
+
+msgid "The session could not be created. Check the name, dates and hosting limits."
+msgstr "அமர்வை உருவாக்க முடியவில்லை. பெயர், தேதிகள் மற்றும் ஹோஸ்டிங் வரம்புகளைச் சரிபார்க்கவும்."
+
+msgid "The session import did not complete. Check the session list before retrying."
+msgstr "அமர்வு இறக்குமதி முடியவில்லை. மீண்டும் முயற்சிக்கும் முன் அமர்வுப் பட்டியலைச் சரிபார்க்கவும்."
+
+msgid "A session name already exists or is outside the current scope."
+msgstr "அமர்வு பெயர் ஏற்கனவே உள்ளது அல்லது தற்போதைய வரம்பிற்கு வெளியே உள்ளது."
+
+msgid "Sessions created"
+msgstr "அமர்வுகள் உருவாக்கப்பட்டன"
+
+msgid "Existing sessions updated"
+msgstr "ஏற்கனவே உள்ள அமர்வுகள் புதுப்பிக்கப்பட்டன"
+
+msgid "Import sessions using existing users and courses. Existing memberships and session properties are preserved."
+msgstr "ஏற்கனவே உள்ள பயனர்கள் மற்றும் பாடங்களைப் பயன்படுத்தி அமர்வுகளை இறக்குமதி செய்யவும். ஏற்கனவே உள்ள உறுப்பினர் நிலைகளும் அமர்வுப் பண்புகளும் பாதுகாக்கப்படும்."
+
+msgid "Maximum 200 sessions per import (5 MiB, 10000 relationships)."
+msgstr "ஒரு இறக்குமதிக்கு அதிகபட்சம் 200 அமர்வுகள் (5 MiB, 10000 உறவுகள்)."
+
+msgid "Add memberships to existing sessions"
+msgstr "ஏற்கனவே உள்ள அமர்வுகளில் உறுப்பினர் நிலைகளைச் சேர்க்கவும்"
+
+msgid "Matching sessions are not replaced. No users, tutors, courses or classes are removed."
+msgstr "பொருந்தும் அமர்வுகள் மாற்றப்படாது. பயனர்கள், பயிற்றுநர்கள், பாடங்கள் அல்லது வகுப்புகள் எதுவும் நீக்கப்படாது."
+
+msgid "Session exports contain session properties and enrollments, not learning results or account passwords."
+msgstr "அமர்வு ஏற்றுமதிகளில் அமர்வுப் பண்புகளும் சேர்க்கைகளும் உள்ளன; கற்றல் முடிவுகள் அல்லது கணக்கு கடவுச்சொற்கள் இல்லை."
+
+msgid "Use existing usernames and course codes. Empty brackets keep a course without learners."
+msgstr "ஏற்கனவே உள்ள பயனர்பெயர்களையும் பாடக்குறியீடுகளையும் பயன்படுத்தவும். வெற்று அடைப்புக்குறிகள் கற்பவர்கள் இல்லாமல் ஒரு பாடத்தை வைத்திருக்கும்."
+
+msgid "Resource creation, class assignments and replacement of existing session data are not supported by this importer yet."
+msgstr "வள உருவாக்கம், வகுப்பு ஒதுக்கீடுகள் மற்றும் ஏற்கனவே உள்ள அமர்வுத் தரவை மாற்றுவது இந்த இறக்குமதியாளரால் இன்னும் ஆதரிக்கப்படவில்லை."
+
+msgid "Legacy session importer"
+msgstr "பழைய அமர்வு இறக்குமதியாளர்"
+
+msgid "CSV imports use existing resources. XML imports can also create new users and courses."
+msgstr "CSV இறக்குமதிகள் ஏற்கனவே உள்ள வளங்களைப் பயன்படுத்துகின்றன. XML இறக்குமதிகள் புதிய பயனர்களையும் பாடங்களையும் உருவாக்கவும் முடியும்."
+
+msgid "Create users and courses defined in the XML file"
+msgstr "XML கோப்பில் வரையறுக்கப்பட்ட பயனர்களையும் பாடங்களையும் உருவாக்கவும்"
+
+msgid "Email is sent only when creating accounts from XML."
+msgstr "XML-இலிருந்து கணக்குகளை உருவாக்கும்போது மட்டுமே மின்னஞ்சல் அனுப்பப்படும்."
+
+msgid "Existing courses, HRM relationships and class memberships are preserved. Course tutors are replaced only for listed courses."
+msgstr "ஏற்கனவே உள்ள பாடங்கள், HRM உறவுகள் மற்றும் வகுப்பு உறுப்பினர் நிலைகள் பாதுகாக்கப்படும். பட்டியலிடப்பட்ட பாடங்களுக்கு மட்டுமே பாடப் பயிற்றுநர்கள் மாற்றப்படுவார்கள்."
+
+msgid "Existing accounts are not modified. New users and courses may remain if session import fails."
+msgstr "ஏற்கனவே உள்ள கணக்குகள் மாற்றப்படாது. அமர்வு இறக்குமதி தோல்வியுற்றால் புதிய பயனர்களும் பாடங்களும் நீடிக்கலாம்."
+
+msgid "New users and courses may be created before session import. Check the results before retrying a failed import."
+msgstr "அமர்வு இறக்குமதிக்கு முன் புதிய பயனர்களும் பாடங்களும் உருவாக்கப்படலாம். தோல்வியுற்ற இறக்குமதியை மீண்டும் முயற்சிக்கும் முன் முடிவுகளைச் சரிபார்க்கவும்."
+
+msgid "Existing session properties or memberships may change. Confirm the imported lists before continuing."
+msgstr "ஏற்கனவே உள்ள அமர்வுப் பண்புகள் அல்லது உறுப்பினர் நிலைகள் மாறலாம். தொடர்வதற்கு முன் இறக்குமதி செய்யப்பட்ட பட்டியல்களை உறுதிப்படுத்தவும்."
+
+msgid "To use the XML resource definitions, enable resource creation. Use test data only."
+msgstr "XML வள வரையறைகளைப் பயன்படுத்த, வள உருவாக்கத்தை இயக்கவும். சோதனைத் தரவை மட்டும் பயன்படுத்தவும்."
+
+msgid "XML resource creation must be explicitly enabled."
+msgstr "XML வள உருவாக்கம் வெளிப்படையாக இயக்கப்பட வேண்டும்."
+
+msgid "Invalid or duplicate XML resource definition."
+msgstr "செல்லாத அல்லது நகல் XML வள வரையறை."
+
+msgid "The Users column is required when removing learners."
+msgstr "கற்பவர்களை நீக்கும்போது Users நெடுவரிசை தேவை."
+
+msgid "Resource creation may have completed partially. Check the user, course and session lists before retrying."
+msgstr "வள உருவாக்கம் பகுதியளவு முடிந்திருக்கலாம். மீண்டும் முயற்சிக்கும் முன் பயனர், பாடம் மற்றும் அமர்வுப் பட்டியல்களைச் சரிபார்க்கவும்."
+
+msgid "Users created"
+msgstr "பயனர்கள் உருவாக்கப்பட்டனர்"
+
+msgid "Courses created"
+msgstr "உருவாக்கப்பட்ட பாடநெறிகள்"
+
+msgid "Copy type"
+msgstr "நகல் வகை"
+
+msgid "Please wait"
+msgstr "தயவுசெய்து காத்திருக்கவும்"
+
+msgid "Review resources"
+msgstr "வளங்களை மதிப்பாய்வு செய்யவும்"
+
+msgid "No resources available."
+msgstr "வளங்கள் எதுவும் இல்லை."
+
+msgid "Gradebook (all)"
+msgstr "மதிப்பெண் புத்தகம் (அனைத்தும்)"
+
+msgid "Failed tools"
+msgstr "தோல்வியுற்ற கருவிகள்"
+
+msgid "Resources to copy"
+msgstr "நகலெடுக்க வேண்டிய வளங்கள்"
+
+msgid "When disabled, base course resources are included."
+msgstr "முடக்கப்பட்டிருக்கும்போது, அடிப்படை பாடநெறி வளங்கள் சேர்க்கப்படும்."
+
+msgid "Copy course resources between two different sessions. Student results and enrollments are not copied."
+msgstr "இரண்டு வெவ்வேறு அமர்வுகளுக்கு இடையே பாடநெறி வளங்களை நகலெடுக்கவும். மாணவர் முடிவுகளும் சேர்க்கைகளும் நகலெடுக்கப்படாது."
+
+msgid "Copy resources to the selected destination? Copying is not reversible and duplicate resources may be renamed."
+msgstr "தேர்ந்தெடுக்கப்பட்ட இலக்குக்கு வளங்களை நகலெடுக்கவா? நகலெடுப்பு மீளமுடியாதது; நகல் வளங்கள் மறுபெயரிடப்படலாம்."
+
+msgid "Copy may be incomplete. Check the destination before retrying."
+msgstr "நகலெடுப்பு முழுமையடையாமல் இருக்கலாம். மீண்டும் முயற்சிக்கும் முன் இலக்கை சரிபார்க்கவும்."
+
+msgid "Copy operation finished. Check the destination."
+msgstr "நகலெடுப்பு செயல்பாடு முடிந்தது. இலக்கை சரிபார்க்கவும்."
+
+msgid "Select linked resources together, including resources used by assessments and learning paths."
+msgstr "மதிப்பீடுகள் மற்றும் கற்றல் பாதைகளால் பயன்படுத்தப்படும் வளங்கள் உட்பட இணைக்கப்பட்ட வளங்களை ஒன்றாகத் தேர்ந்தெடுக்கவும்."
+
+msgid "Source course has no resources."
+msgstr "மூல பாடநெறியில் வளங்கள் இல்லை."
+
+msgid "Copying assessments replaces existing destination gradebook categories and may remove their results."
+msgstr "மதிப்பீடுகளை நகலெடுப்பது இலக்கில் உள்ள தற்போதைய மதிப்பெண் புத்தக வகைகளை மாற்றி, அவற்றின் முடிவுகளை நீக்கலாம்."
+
+msgid "Allow replacing destination assessments and their existing results"
+msgstr "இலக்கு மதிப்பீடுகளையும் அவற்றின் தற்போதைய முடிவுகளையும் மாற்ற அனுமதிக்கவும்"
+
+msgid "Start a new copy"
+msgstr "புதிய நகலெடுப்பைத் தொடங்கவும்"
+
+msgid "Unable to load source resources."
+msgstr "மூல வளங்களை ஏற்ற முடியவில்லை."
+
+msgid "Another session operation is in progress. Please try again later."
+msgstr "மற்றொரு அமர்வு செயல்பாடு நடைபெற்று வருகிறது. பின்னர் மீண்டும் முயற்சிக்கவும்."
+
+msgid "Confirm replacement of destination assessments before copying."
+msgstr "நகலெடுப்பதற்கு முன் இலக்கு மதிப்பீடுகளை மாற்றுவதை உறுதிப்படுத்தவும்."
+
+msgid "The resource selection has changed. Please select resources again."
+msgstr "வளத் தேர்வு மாறிவிட்டது. வளங்களை மீண்டும் தேர்ந்தெடுக்கவும்."
+
+msgid "Please select at least one resource."
+msgstr "குறைந்தது ஒரு வளத்தையாவது தேர்ந்தெடுக்கவும்."
+
+msgid "Back up the affected data and stop learner activity in both contexts before moving results. Existing enrollments in the source are retained."
+msgstr "முடிவுகளை நகர்த்துவதற்கு முன் பாதிக்கப்பட்ட தரவின் காப்புப்பிரதியை எடுத்து, இரு சூழல்களிலும் கற்பவர் செயல்பாட்டை நிறுத்தவும். மூலத்தில் உள்ள தற்போதைய சேர்க்கைகள் தக்கவைக்கப்படும்."
+
+msgid "Forums, surveys and gradebook results are not relocated by this tool."
+msgstr "மன்றங்கள், கருத்துக்கணிப்புகள் மற்றும் மதிப்பெண் புத்தக முடிவுகள் இந்தக் கருவியால் இடமாற்றம் செய்யப்படாது."
+
+msgid "Resolve all listed conflicts before moving results. No data has been moved."
+msgstr "முடிவுகளை நகர்த்துவதற்கு முன் பட்டியலிடப்பட்ட அனைத்து முரண்பாடுகளையும் தீர்க்கவும். எந்தத் தரவும் நகர்த்தப்படவில்லை."
+
+msgid "The comparison below shows the data before the move. Compare again to verify the new state."
+msgstr "கீழே உள்ள ஒப்பீடு நகர்த்தலுக்கு முந்தைய தரவைக் காட்டுகிறது. புதிய நிலையை உறுதிப்படுத்த மீண்டும் ஒப்பிடவும்."
+
+msgid "I have a backup and learners are not using the affected contexts."
+msgstr "என்னிடம் காப்புப்பிரதி உள்ளது; பாதிக்கப்பட்ட சூழல்களைக் கற்பவர்கள் பயன்படுத்தவில்லை."
+
+msgid "Move the selected learners' results permanently? The source results will no longer be in their original context."
+msgstr "தேர்ந்தெடுக்கப்பட்ட கற்பவர்களின் முடிவுகளை நிரந்தரமாக நகர்த்தவா? மூல முடிவுகள் அவற்றின் அசல் சூழலில் இருக்காது."
+
+msgid "Moved records"
+msgstr "நகர்த்தப்பட்ட பதிவுகள்"
+
+msgid "Exercise corrections"
+msgstr "பயிற்சி திருத்தங்கள்"
+
+msgid "Exercise confirmations"
+msgstr "பயிற்சி உறுதிப்படுத்தல்கள்"
+
+msgid "Dropbox recipients"
+msgstr "டிராப்பாக்ஸ் பெறுநர்கள்"
+
+msgid "This operation supports at most 200 learners."
+msgstr "இந்தச் செயல்பாடு அதிகபட்சம் 200 கற்பவர்களை ஆதரிக்கிறது."
+
+msgid "This operation supports at most 10000 tracking records."
+msgstr "இந்தச் செயல்பாடு அதிகபட்சம் 10000 கண்காணிப்புப் பதிவுகளை ஆதரிக்கிறது."
+
+msgid "A learner has another role in the destination session."
+msgstr "ஒரு கற்பவருக்கு இலக்கு அமர்வில் வேறு பங்கு உள்ளது."
+
+msgid "Enroll inactive learners manually before moving results."
+msgstr "முடிவுகளை நகர்த்துவதற்கு முன் செயலற்ற கற்பவர்களை கைமுறையாகச் சேர்க்கவும்."
+
+msgid "Enroll learners first when destination subscription notifications are enabled."
+msgstr "இலக்கு சந்தா அறிவிப்புகள் இயக்கப்பட்டிருக்கும்போது முதலில் கற்பவர்களைச் சேர்க்கவும்."
+
+msgid "A learner is enrolled in the destination session but not in this course."
+msgstr "ஒரு கற்பவர் இலக்கு அமர்வில் சேர்க்கப்பட்டுள்ளார், ஆனால் இந்தப் பாடநெறியில் இல்லை."
+
+msgid "The destination already contains results for the same exercise or learning path."
+msgstr "இலக்கில் அதே பயிற்சி அல்லது கற்றல் பாதைக்கான முடிவுகள் ஏற்கனவே உள்ளன."
+
+msgid "An exercise attempt is not completed."
+msgstr "ஒரு பயிற்சி முயற்சி முடிக்கப்படவில்லை."
+
+msgid "An exercise or learning path is not linked to the destination."
+msgstr "ஒரு பயிற்சி அல்லது கற்றல் பாதை இலக்குடன் இணைக்கப்படவில்லை."
+
+msgid "An exercise attempt has inconsistent learning path references."
+msgstr "ஒரு பயிற்சி முயற்சியில் சீரற்ற கற்றல் பாதை குறிப்புகள் உள்ளன."
+
+msgid "The destination already contains last-access records for the same tool."
+msgstr "இலக்கில் அதே கருவிக்கான கடைசி அணுகல் பதிவுகள் ஏற்கனவே உள்ளன."
+
+msgid "A related record belongs to another context."
+msgstr "தொடர்புடைய ஒரு பதிவு வேறு சூழலைச் சேர்ந்தது."
+
+msgid "An agenda event or assignment has shared or dependent resources."
+msgstr "ஒரு நிகழ்ச்சி நிரல் நிகழ்வு அல்லது பணிக்குப் பகிரப்பட்ட அல்லது சார்ந்த வளங்கள் உள்ளன."
+
+msgid "An assignment requires its original parent and files in the destination."
+msgstr "ஒரு பணிக்கு இலக்கில் அதன் அசல் பெற்றோரும் கோப்புகளும் தேவை."
+
+msgid "A Dropbox file has posts in another context or category."
+msgstr "ஒரு டிராப்பாக்ஸ் கோப்பிற்கு வேறு சூழல் அல்லது வகையில் இடுகைகள் உள்ளன."
+
+msgid "A Dropbox recipient is not enrolled in the destination course."
+msgstr "ஒரு டிராப்பாக்ஸ் பெறுநர் இலக்கு பாடநெறியில் சேர்க்கப்படவில்லை."
+
+msgid "Unable to compare session results."
+msgstr "அமர்வு முடிவுகளை ஒப்பிட முடியவில்லை."
+
+msgid "Compare the results and confirm the move first."
+msgstr "முடிவுகளை ஒப்பிட்டு முதலில் நகர்வை உறுதிப்படுத்தவும்."
+
+msgid "Moving session results requires the supported MySQL or MariaDB database."
+msgstr "அமர்வு முடிவுகளை நகர்த்த MySQL அல்லது MariaDB தரவுத்தள ஆதரவு தேவை."
+
+msgid "The results or enrollments have changed or contain conflicts. Compare again before moving."
+msgstr "முடிவுகள் அல்லது பதிவுகள் மாறியுள்ளன அல்லது முரண்பாடுகள் உள்ளன. நகர்த்துவதற்கு முன் மீண்டும் ஒப்பிடவும்."
+
+msgid "The move failed. Compare the results before retrying."
+msgstr "நகர்வு தோல்வியடைந்தது. மீண்டும் முயற்சிப்பதற்கு முன் முடிவுகளை ஒப்பிடவும்."
+
+msgid "Duplicate LDAP user identifier."
+msgstr "நகல் LDAP பயனர் அடையாளங்காட்டி."
+
+msgid "Import the selected LDAP learners into this session?"
+msgstr "தேர்ந்தெடுக்கப்பட்ட LDAP கற்பவர்களை இந்த அமர்வில் இறக்குமதி செய்யவா?"
+
+msgid "Invalid LDAP attribute mapping."
+msgstr "செல்லாத LDAP பண்பு மேப்பிங்."
+
+msgid "Invalid LDAP learner selection."
+msgstr "செல்லாத LDAP கற்பவர் தேர்வு."
+
+msgid "Invalid LDAP user identifier."
+msgstr "செல்லாத LDAP பயனர் அடையாளங்காட்டி."
+
+msgid "LDAP accounts created"
+msgstr "LDAP கணக்குகள் உருவாக்கப்பட்டன"
+
+msgid "LDAP is not available on this portal."
+msgstr "இந்த போர்ட்டலில் LDAP கிடைக்கவில்லை."
+
+msgid "Learners enrolled"
+msgstr "கற்பவர்கள் பதிவு செய்யப்பட்டனர்"
+
+msgid "Select up to 200 LDAP learners per import."
+msgstr "ஒரு இறக்குமதிக்கு அதிகபட்சம் 200 LDAP கற்பவர்களைத் தேர்ந்தெடுக்கவும்."
+
+msgid "Too many LDAP users. Select a smaller organizational unit."
+msgstr "மிக அதிக LDAP பயனர்கள். சிறிய நிறுவன அலகைத் தேர்ந்தெடுக்கவும்."
+
+msgid "Unable to import LDAP learners."
+msgstr "LDAP கற்பவர்களை இறக்குமதி செய்ய முடியவில்லை."
+
+msgid "Unable to query the LDAP directory."
+msgstr "LDAP அடைவை வினவ முடியவில்லை."
+
+msgid "A field with existing data or dependencies cannot change its label or type."
+msgstr "ஏற்கனவே தரவு அல்லது சார்புகள் உள்ள புலத்தின் லேபிள் அல்லது வகையை மாற்ற முடியாது."
+
+msgid "A field with this label already exists."
+msgstr "இந்த லேபிளுடன் ஒரு புலம் ஏற்கனவே உள்ளது."
+
+msgid "Delete child options first."
+msgstr "முதலில் குழந்தை விருப்பங்களை நீக்கவும்."
+
+msgid "Delete this field and all its stored values across all portals?"
+msgstr "இந்த புலத்தையும் அனைத்து போர்ட்டல்களிலும் சேமிக்கப்பட்ட அதன் அனைத்து மதிப்புகளையும் நீக்கவா?"
+
+msgid "Duplicate or too many initial options."
+msgstr "நகல் அல்லது மிக அதிக ஆரம்ப விருப்பங்கள்."
+
+msgid "Invalid field label."
+msgstr "செல்லாத புல லேபிள்."
+
+msgid "Invalid parent option."
+msgstr "செல்லாத பெற்றோர் விருப்பம்."
+
+msgid "Options cannot be deleted while the field has values, a default value or dependencies."
+msgstr "புலத்திற்கு மதிப்புகள், இயல்புநிலை மதிப்பு அல்லது சார்புகள் இருக்கும்போது விருப்பங்களை நீக்க முடியாது."
+
+msgid "Parent option"
+msgstr "பெற்றோர் விருப்பம்"
+
+msgid "Session field definitions are shared by all portals."
+msgstr "அமர்வு புல வரையறைகள் அனைத்து போர்ட்டல்களாலும் பகிரப்படுகின்றன."
+
+msgid "Stored values"
+msgstr "சேமிக்கப்பட்ட மதிப்புகள்"
+
+msgid "The data has changed. Please refresh the page."
+msgstr "தரவு மாறியுள்ளது. பக்கத்தைப் புதுப்பிக்கவும்."
+
+msgid "The field has dependencies or the deletion was not confirmed."
+msgstr "புலத்திற்கு சார்புகள் உள்ளன அல்லது நீக்கம் உறுதிப்படுத்தப்படவில்லை."
+
+msgid "This option already exists."
+msgstr "இந்த விருப்பம் ஏற்கனவே உள்ளது."
+
+msgid "A sequence cannot contain circular requirements."
+msgstr "ஒரு வரிசையில் வட்டத் தேவைகள் இருக்கக்கூடாது."
+
+msgid "Delete this sequence and its requirements?"
+msgstr "இந்த வரிசையையும் அதன் தேவைகளையும் நீக்கவா?"
+
+msgid "Only sequences whose resources are available in the current portal are shown. Saving or deleting a sequence can change learner access."
+msgstr "தற்போதைய போர்ட்டலில் வளங்கள் கிடைக்கும் வரிசைகள் மட்டுமே காட்டப்படுகின்றன. ஒரு வரிசையைச் சேமிப்பது அல்லது நீக்குவது கற்பவர் அணுகலை மாற்றலாம்."
+
+msgid "Select at least one resource for the sequence."
+msgstr "வரிசைக்கு குறைந்தது ஒரு வளத்தைத் தேர்ந்தெடுக்கவும்."
+
+msgid "Analyze user's learning"
+msgstr "பயனரின் கற்றலைப் பகுப்பாய்வு செய்"
+
+msgid "Too many attempts. Narrow the date range."
+msgstr "மிக அதிக முயற்சிகள். தேதி வரம்பைக் குறைக்கவும்."
+
+msgid "Changes saved"
+msgstr "மாற்றங்கள் சேமிக்கப்பட்டன"
+
+msgid "Some related sessions are shared with or belong to another portal."
+msgstr "சில தொடர்புடைய அமர்வுகள் மற்றொரு போர்ட்டலுடன் பகிரப்பட்டுள்ளன அல்லது அதற்குச் சொந்தமானவை."
+
+msgid "Changing the status changes the visibility of related sessions."
+msgstr "நிலையை மாற்றுவது தொடர்புடைய அமர்வுகளின் தெரிவுநிலையை மாற்றுகிறது."
+
+msgid "Changing the status changes the visibility of related sessions. Adding a session may move it from another promotion. Continue?"
+msgstr "நிலையை மாற்றுவது தொடர்புடைய அமர்வுகளின் தெரிவுநிலையை மாற்றுகிறது. ஒரு அமர்வைச் சேர்ப்பது அதை மற்றொரு பதவி உயர்விலிருந்து நகர்த்தலாம். தொடரவா?"
+
+msgid "Copy this item and its academic structure? Learners, results and session-specific content are not copied."
+msgstr "இந்த உருப்படியையும் அதன் கல்வி அமைப்பையும் நகலெடுக்கவா? கற்பவர்கள், முடிவுகள் மற்றும் அமர்வு-குறிப்பிட்ட உள்ளடக்கம் நகலெடுக்கப்படாது."
+
+msgid "Delete this promotion? Its sessions will be detached, not deleted."
+msgstr "இந்த பதவி உயர்வை நீக்கவா? அதன் அமர்வுகள் நீக்கப்படாமல் பிரிக்கப்படும்."
+
+msgid "Delete this career and its extra field values? Related promotions must be removed first."
+msgstr "இந்த தொழிலையும் அதன் கூடுதல் புல மதிப்புகளையும் நீக்கவா? தொடர்புடைய பதவி உயர்வுகளை முதலில் அகற்ற வேண்டும்."
+
+msgid "Check the list before retrying this operation."
+msgstr "இந்த செயல்பாட்டை மீண்டும் முயற்சிப்பதற்கு முன் பட்டியலைச் சரிபார்க்கவும்."
+
+msgid "Maximum 100 promotions and 100 sessions per copy."
+msgstr "ஒரு நகலுக்கு அதிகபட்சம் 100 பதவி உயர்வுகள் மற்றும் 100 அமர்வுகள்."
+
+msgid "Some related courses are not available on this portal."
+msgstr "சில தொடர்புடைய பாடநெறிகள் இந்த போர்ட்டலில் கிடைக்கவில்லை."
+
+msgid "Some related coaches are not available on this portal."
+msgstr "சில தொடர்புடைய பயிற்சியாளர்கள் இந்த போர்ட்டலில் கிடைக்கவில்லை."
+
+msgid "Remove related announcements before deleting this item."
+msgstr "இந்த உருப்படியை நீக்குவதற்கு முன் தொடர்புடைய அறிவிப்புகளை அகற்றவும்."
+
+msgid "Remove related promotions and user associations before deleting this career."
+msgstr "இந்த தொழிலை நீக்குவதற்கு முன் தொடர்புடைய பதவி உயர்வுகள் மற்றும் பயனர் தொடர்புகளை அகற்றவும்."
+
+msgid "This career diagram cannot be displayed. The original data has not been changed."
+msgstr "இந்த தொழில் வரைபடத்தைக் காட்ட முடியாது. அசல் தரவு மாற்றப்படவில்லை."
+
+msgid "No career diagram available."
+msgstr "தொழில் வரைபடம் எதுவும் கிடைக்கவில்லை."
+
+msgid "Existing account"
+msgstr "ஏற்கனவே உள்ள கணக்கு"
+
+msgid "Enrolled"
+msgstr "பதிவுசெய்யப்பட்டது"
+
+msgid "Select up to 200 LDAP users per import."
+msgstr "ஒரு இறக்குமதிக்கு அதிகபட்சம் 200 LDAP பயனர்களைத் தேர்ந்தெடுக்கவும்."
+
+msgid "Some LDAP accounts cannot be imported on this portal."
+msgstr "சில LDAP கணக்குகளை இந்த போர்ட்டலில் இறக்குமதி செய்ய முடியாது."
+
+msgid "Import the selected LDAP learners into this course?"
+msgstr "தேர்ந்தெடுக்கப்பட்ட LDAP கற்பவர்களை இந்த பாடத்திற்கு இறக்குமதி செய்யவா?"
+
+msgid "Import or update the selected LDAP users?"
+msgstr "தேர்ந்தெடுக்கப்பட்ட LDAP பயனர்களை இறக்குமதி செய்யவா அல்லது புதுப்பிக்கவா?"
+
+msgid "Some LDAP users could not be imported."
+msgstr "சில LDAP பயனர்களை இறக்குமதி செய்ய முடியவில்லை."
+
+msgid "LDAP import completed."
+msgstr "LDAP இறக்குமதி முடிந்தது."
+
+msgid "Invalid LDAP user selection."
+msgstr "தவறான LDAP பயனர் தேர்வு."
+
+msgid "Too many LDAP users. Refine your search."
+msgstr "அதிகமான LDAP பயனர்கள். உங்கள் தேடலைச் சுருக்கவும்."
+
+msgid "LDAP import failed. Check the user or course list before retrying."
+msgstr "LDAP இறக்குமதி தோல்வியடைந்தது. மீண்டும் முயற்சிக்கும் முன் பயனர் அல்லது பாடப் பட்டியலைச் சரிபார்க்கவும்."
+
+msgid "Another language update is in progress. Please try again later."
+msgstr "மற்றொரு மொழி புதுப்பிப்பு நடைபெறுகிறது. பின்னர் மீண்டும் முயற்சிக்கவும்."
+
+msgid "Enter at least 3 characters to search."
+msgstr "தேட குறைந்தது 3 எழுத்துகளை உள்ளிடவும்."
+
+msgid "Invalid language data."
+msgstr "தவறான மொழி தரவு."
+
+msgid "Invalid language selection."
+msgstr "தவறான மொழி தேர்வு."
+
+msgid "Invalid parent language."
+msgstr "தவறான பெற்றோர் மொழி."
+
+msgid "Language definitions are shared by all portals and can only be changed by a global administrator."
+msgstr "மொழி வரையறைகள் அனைத்து போர்ட்டல்களாலும் பகிரப்படுகின்றன; அவற்றை உலகளாவிய நிர்வாகி மட்டுமே மாற்ற முடியும்."
+
+msgid "Languages in use or configured as a portal default were not disabled."
+msgstr "பயன்பாட்டில் உள்ள அல்லது போர்ட்டல் இயல்புநிலையாக அமைக்கப்பட்ட மொழிகள் முடக்கப்படவில்லை."
+
+msgid "Leave the translation empty to restore the parent language."
+msgstr "பெற்றோர் மொழியை மீட்டமைக்க மொழிபெயர்ப்பை காலியாக விடவும்."
+
+msgid "Please reload the page."
+msgstr "பக்கத்தை மீண்டும் ஏற்றவும்."
+
+msgid "The default language could not be changed."
+msgstr "இயல்புநிலை மொழியை மாற்ற முடியவில்லை."
+
+msgid "The default language must be available."
+msgstr "இயல்புநிலை மொழி கிடைக்கக்கூடியதாக இருக்க வேண்டும்."
+
+msgid "The language does not exist."
+msgstr "மொழி இல்லை."
+
+msgid "The language file could not be read."
+msgstr "மொழி கோப்பைப் படிக்க முடியவில்லை."
+
+msgid "The language file could not be updated safely."
+msgstr "மொழி கோப்பை பாதுகாப்பாக புதுப்பிக்க முடியவில்லை."
+
+msgid "The language is still in use."
+msgstr "மொழி இன்னும் பயன்பாட்டில் உள்ளது."
+
+msgid "The sub-language code is generated automatically."
+msgstr "துணை மொழிக் குறியீடு தானாக உருவாக்கப்படுகிறது."
+
+msgid "The sub-language could not be created. Check the translation directory."
+msgstr "துணை மொழியை உருவாக்க முடியவில்லை. மொழிபெயர்ப்பு அடைவைச் சரிபார்க்கவும்."
+
+msgid "The sub-language could not be deleted."
+msgstr "துணை மொழியை நீக்க முடியவில்லை."
+
+msgid "The translation has changed. Search again before saving."
+msgstr "மொழிபெயர்ப்பு மாறிவிட்டது. சேமிக்கும் முன் மீண்டும் தேடவும்."
+
+msgid "This language is used by users. Move their language to the platform default and make it unavailable?"
+msgstr "இந்த மொழி பயனர்களால் பயன்படுத்தப்படுகிறது. அவர்களின் மொழியை தள இயல்புநிலைக்கு மாற்றி அதை கிடைக்காததாக்கவா?"
+
+msgid "This language is used by users or courses. Move them to the platform default language and make it unavailable?"
+msgstr "இந்த மொழி பயனர்கள் அல்லது பாடங்களால் பயன்படுத்தப்படுகிறது. அவர்களை தள இயல்புநிலை மொழிக்கு மாற்றி அதை கிடைக்காததாக்கவா?"
+
+msgid "The language name was saved."
+msgstr "மொழி பெயர் சேமிக்கப்பட்டது."
+
+msgid "Content Security Policy mode"
+msgstr "உள்ளடக்க பாதுகாப்பு கொள்கை முறை"
+
+msgid "Disabled preserves existing behavior. Report only observes violations without blocking. Enforce applies the configured policy. Start with Report only on a test portal. The policy applies to pages using the shared Chamilo layout."
+msgstr "முடக்கப்பட்டது தற்போதைய நடத்தையை பாதுகாக்கிறது. அறிக்கை மட்டும் மீறல்களைத் தடுக்காமல் கண்காணிக்கிறது. அமலாக்கம் அமைக்கப்பட்ட கொள்கையைப் பயன்படுத்துகிறது. சோதனை போர்ட்டலில் அறிக்கை மட்டும் முறையில் தொடங்கவும். பகிரப்பட்ட Chamilo தளவமைப்பைப் பயன்படுத்தும் பக்கங்களுக்கு இந்தக் கொள்கை பொருந்தும்."
+
+msgid "Policy used in Enforce mode. Configure and test it before enabling enforcement. Use 'nonce-{nonce}' to authorize explicitly marked core scripts with a fresh nonce per response. Leave blank to omit this header. Existing course content and plugins may need compatible directives."
+msgstr "அமலாக்க முறையில் பயன்படுத்தப்படும் கொள்கை. அமலாக்கத்தை இயக்கும் முன் அமைத்து சோதிக்கவும். ஒவ்வொரு பதிலுக்கும் புதிய nonce உடன் தெளிவாகக் குறிக்கப்பட்ட முக்கிய ஸ்கிரிப்ட்களை அனுமதிக்க 'nonce-{nonce}' ஐப் பயன்படுத்தவும். இந்த தலைப்பை விலக்க காலியாக விடவும். ஏற்கனவே உள்ள பாட உள்ளடக்கம் மற்றும் செருகுநிரல்களுக்கு இணக்கமான வழிகாட்டுதல்கள் தேவைப்படலாம்."
+
+msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based script protection. Violations can be inspected in browser developer tools or sent to a configured reporting endpoint. Leave blank to omit this header."
+msgstr "அறிக்கை மட்டும் முறையில் பயன்படுத்தப்படும் கொள்கை. nonce அடிப்படையிலான ஸ்கிரிப்ட் பாதுகாப்பைச் சோதிக்க 'nonce-{nonce}' ஐப் பயன்படுத்தவும். மீறல்களை உலாவி உருவாக்குநர் கருவிகளில் பார்க்கலாம் அல்லது அமைக்கப்பட்ட அறிக்கை முனையத்திற்கு அனுப்பலாம். இந்த தலைப்பை விலக்க காலியாக விடவும்."
+
+msgid "Report only"
+msgstr "அறிக்கை மட்டும்"
+
+msgid "Enforce"
+msgstr "அமலாக்கம்"
+
+msgid "Field definitions are shared by all portals."
+msgstr "புல வரையறைகள் அனைத்து போர்ட்டல்களாலும் பகிரப்படுகின்றன."
+
+msgid "Record and store sessions"
+msgstr "அமர்வுகளைப் பதிவுசெய்து சேமிக்கவும்"
+
+msgid "Allow conference in groups"
+msgstr "குழுக்களில் மாநாட்டை அனுமதிக்கவும்"
+
+msgid "Force record generation at the end of the meeting"
+msgstr "சந்திப்பு முடிவில் பதிவு உருவாக்கத்தை கட்டாயப்படுத்தவும்"
+
+msgid "Allow students to start conference in their groups."
+msgstr "மாணவர்கள் தங்கள் குழுக்களில் மாநாட்டைத் தொடங்க அனுமதிக்கவும்."
+
+msgid "No available search field codes."
+msgstr "கிடைக்கும் தேடல் புலக் குறியீடுகள் இல்லை."
+
+msgid "Field code"
+msgstr "புலக் குறியீடு"
+
+msgid "Only an unrestricted global administrator can install or uninstall plugins on a multi-portal platform."
+msgstr "பல போர்ட்டல் தளத்தில் செருகுநிரல்களை நிறுவ அல்லது நிறுவல் நீக்க கட்டுப்பாடற்ற உலகளாவிய நிர்வாகி மட்டுமே முடியும்."
+
+msgid "Uninstalling this plugin may remove its data and configuration from all portals. Please confirm your choice."
+msgstr "இந்த செருகுநிரலை நிறுவல் நீக்குவது அனைத்து போர்ட்டல்களிலிருந்தும் அதன் தரவு மற்றும் உள்ளமைவை நீக்கலாம். உங்கள் தேர்வை உறுதிப்படுத்தவும்."
+
+msgid "The configuration has changed. Please reload the page."
+msgstr "உள்ளமைவு மாறிவிட்டது. பக்கத்தை மீண்டும் ஏற்றவும்."
+
+msgid "Assigned regions"
+msgstr "ஒதுக்கப்பட்ட பகுதிகள்"
+
+msgid "Back to plugin"
+msgstr "செருகுநிரலுக்குத் திரும்பு"
+
+msgid "Invalid data"
+msgstr "தவறான தரவு"
+
+msgid "Retry"
+msgstr "மீண்டும் முயற்சி"
+
+msgid "Missing plugin parameter"
+msgstr "செருகுநிரல் அளவுரு இல்லை"
+
+msgid "Invalid plugin parameter"
+msgstr "தவறான செருகுநிரல் அளவுரு"
+
+msgid "Plugin not found"
+msgstr "செருகுநிரல் கிடைக்கவில்லை"
+
+msgid "Cannot enable/disable an uninstalled plugin"
+msgstr "நிறுவப்படாத செருகுநிரலை இயக்க/முடக்க முடியாது"
+
+msgid "Available variables depend on the template type, for example {username} or {email}."
+msgstr "கிடைக்கும் மாறிகள் வார்ப்புரு வகையைப் பொறுத்தது, எடுத்துக்காட்டாக {username} அல்லது {email}."
+
+msgid "Invalid date range"
+msgstr "தவறான தேதி வரம்பு"
+
+msgid "Announcement saved, but notification sending did not complete."
+msgstr "அறிவிப்பு சேமிக்கப்பட்டது, ஆனால் அறிவிப்பு அனுப்புதல் முடியவில்லை."
+
+msgid "Check the announcement list before retrying notification sending."
+msgstr "அறிவிப்பு அனுப்புதலை மீண்டும் முயற்சிக்கும் முன் அறிவிப்புப் பட்டியலைச் சரிபார்க்கவும்."
+
+msgid "Time difference (days)"
+msgstr "நேர வேறுபாடு (நாட்கள்)"
+
+msgid "Edit notification"
+msgstr "அறிவிப்பைத் திருத்து"
+
+msgid "The mailer accepted the test email. Check the destination mailbox to confirm delivery."
+msgstr "அஞ்சல் அனுப்பி சோதனை மின்னஞ்சலை ஏற்றுக்கொண்டது. வழங்கலை உறுதிப்படுத்த இலக்கு அஞ்சல் பெட்டியைச் சரிபார்க்கவும்."
+
+msgid "The test email could not be sent. Check the e-mail settings and server logs."
+msgstr "சோதனை மின்னஞ்சலை அனுப்ப முடியவில்லை. மின்னஞ்சல் அமைப்புகளையும் சேவையக பதிவுகளையும் சரிபார்க்கவும்."
+
+msgid "Skill level profiles"
+msgstr "திறன் நிலை சுயவிவரங்கள்"
+
+msgid "Create profiles, add levels to them, then assign a profile to each skill."
+msgstr "சுயவிவரங்களை உருவாக்கி, அவற்றுக்கு நிலைகளைச் சேர்த்து, பின்னர் ஒவ்வொரு திறனுக்கும் ஒரு சுயவிவரத்தை ஒதுக்கவும்."
+
+msgid "Profile is in use."
+msgstr "சுயவிவரம் பயன்பாட்டில் உள்ளது."
+
+msgid "This level is in use."
+msgstr "இந்த நிலை பயன்பாட்டில் உள்ளது."
+
+msgid "Disabling a skill also disables its direct child skills."
+msgstr "ஒரு திறனை முடக்குவது அதன் நேரடி துணைத் திறன்களையும் முடக்கும்."
+
+msgid "Existing relationships outside your management scope are preserved."
+msgstr "உங்கள் மேலாண்மை வரம்பிற்கு வெளியே உள்ள தற்போதைய உறவுகள் பாதுகாக்கப்படும்."
+
+msgid "No skills found"
+msgstr "திறன்கள் எதுவும் கிடைக்கவில்லை"
+
+msgid "This skill form contains additional field types that still use the legacy editor."
+msgstr "இந்தத் திறன் படிவத்தில் இன்னும் பழைய திருத்தியைப் பயன்படுத்தும் கூடுதல் புல வகைகள் உள்ளன."
+
+msgid "This skill has multiple parents. The legacy form cannot safely change them."
+msgstr "இந்தத் திறனுக்குப் பல பெற்றோர்கள் உள்ளனர். பழைய படிவத்தால் அவற்றைப் பாதுகாப்பாக மாற்ற முடியாது."
+
+msgid "Skill imports require comma-separated UTF-8 CSV files. Maximum: 5 MiB and 5000 skills."
+msgstr "திறன் இறக்குமதிகளுக்கு காற்புள்ளியால் பிரிக்கப்பட்ட UTF-8 CSV கோப்புகள் தேவை. அதிகபட்சம்: 5 MiB மற்றும் 5000 திறன்கள்."
+
+msgid "Validate file"
+msgstr "கோப்பைச் சரிபார்"
+
+msgid "Import preview"
+msgstr "இறக்குமதி முன்னோட்டம்"
+
+msgid "Top-level skills"
+msgstr "மேல்நிலைத் திறன்கள்"
+
+msgid "No skills have been imported yet."
+msgstr "இன்னும் எந்தத் திறன்களும் இறக்குமதி செய்யப்படவில்லை."
+
+msgid "CSV ID"
+msgstr "CSV ஐடி"
+
+msgid "Top level"
+msgstr "மேல் நிலை"
+
+msgid "CSV identifiers refer only to this file. Empty, 0 or implicit parent 1 means top level."
+msgstr "CSV அடையாளங்காட்டிகள் இந்தக் கோப்பை மட்டுமே குறிக்கின்றன. காலி, 0 அல்லது மறைமுக பெற்றோர் 1 என்பது மேல் நிலையைக் குறிக்கும்."
+
+msgid "Only id, parent_id, title (or name) and optional description are supported."
+msgstr "id, parent_id, title (அல்லது name) மற்றும் விருப்ப விளக்கம் மட்டுமே ஆதரிக்கப்படும்."
+
+msgid "Importing the same file again creates new skills. Existing skills are not updated."
+msgstr "அதே கோப்பை மீண்டும் இறக்குமதி செய்வது புதிய திறன்களை உருவாக்கும். தற்போதைய திறன்கள் புதுப்பிக்கப்படாது."
+
+msgid "Import these skills? Importing the same file again creates new skills."
+msgstr "இந்தத் திறன்களை இறக்குமதி செய்யவா? அதே கோப்பை மீண்டும் இறக்குமதி செய்வது புதிய திறன்களை உருவாக்கும்."
+
+msgid "Skill imports require comma-separated CSV files."
+msgstr "திறன் இறக்குமதிகளுக்கு காற்புள்ளியால் பிரிக்கப்பட்ட CSV கோப்புகள் தேவை."
+
+msgid "Invalid skill CSV header."
+msgstr "தவறான திறன் CSV தலைப்பு."
+
+msgid "The import file contains too many CSV records."
+msgstr "இறக்குமதிக் கோப்பில் அதிகமான CSV பதிவுகள் உள்ளன."
+
+msgid "Duplicate skill ID in CSV file."
+msgstr "CSV கோப்பில் நகல் திறன் ஐடி."
+
+msgid "Invalid skill title or description."
+msgstr "தவறான திறன் தலைப்பு அல்லது விளக்கம்."
+
+msgid "The import file contains more than 5000 skill records."
+msgstr "இறக்குமதிக் கோப்பில் 5000-க்கும் மேற்பட்ட திறன் பதிவுகள் உள்ளன."
+
+msgid "The import file contains no skills."
+msgstr "இறக்குமதிக் கோப்பில் திறன்கள் எதுவும் இல்லை."
+
+msgid "Invalid CSV quoting."
+msgstr "தவறான CSV மேற்கோள்."
+
+msgid "Invalid skill or parent ID in CSV file."
+msgstr "CSV கோப்பில் தவறான திறன் அல்லது பெற்றோர் ஐடி."
+
+msgid "Unknown parent ID in CSV file."
+msgstr "CSV கோப்பில் அறியப்படாத பெற்றோர் ஐடி."
+
+msgid "The CSV contains a cycle in the skill hierarchy."
+msgstr "CSV-இல் திறன் படிநிலையில் சுழற்சி உள்ளது."
+
+msgid "The file or portal has changed. Validate the file again."
+msgstr "கோப்பு அல்லது போர்டல் மாறிவிட்டது. கோப்பை மீண்டும் சரிபார்க்கவும்."
+
+msgid "Skill import failed. Check the skill list before retrying."
+msgstr "திறன் இறக்குமதி தோல்வியடைந்தது. மீண்டும் முயற்சிக்கும் முன் திறன் பட்டியலைச் சரிபார்க்கவும்."
+
+msgid "Turn into a manual validation item"
+msgstr "கைமுறை சரிபார்ப்பு உருப்படியாக மாற்று"
+
+msgid "Turn into a standard document"
+msgstr "நிலையான ஆவணமாக மாற்று"
+
+msgid "I have completed this step"
+msgstr "இந்தப் படியை நான் முடித்துவிட்டேன்"
+
+msgid "You have indicated that you have completed this step."
+msgstr "இந்தப் படியை நீங்கள் முடித்துவிட்டதாகக் குறிப்பிட்டுள்ளீர்கள்."
+
+msgid "Highlight learners who completed a manual validation item"
+msgstr "கைமுறை சரிபார்ப்பு உருப்படியை முடித்த கற்பவர்களை முன்னிலைப்படுத்து"
+
+msgid "In the list view of the assessments, highlight in yellow the learners who clicked the button of at least one manual validation item of a learning path of the course."
+msgstr "மதிப்பீடுகளின் பட்டியல் காட்சியில், பாடநெறியின் கற்றல் பாதையில் உள்ள குறைந்தது ஒரு கைமுறை சரிபார்ப்பு உருப்படியின் பொத்தானைக் கிளிக் செய்த கற்பவர்களை மஞ்சள் நிறத்தில் முன்னிலைப்படுத்து."
+
+msgid "Learners who validated at least one manual validation item are highlighted in yellow."
+msgstr "குறைந்தது ஒரு கைமுறை சரிபார்ப்பு உருப்படியைச் சரிபார்த்த கற்பவர்கள் மஞ்சள் நிறத்தில் முன்னிலைப்படுத்தப்படுகிறார்கள்."
+
+#: assets/vue/views/exercise/ExerciseAiAikenGeneratorView.vue
+msgid "The text of a PDF is read on the server. Scanned or protected PDFs cannot be used, and only the first pages of long PDFs are taken into account."
+msgstr "PDF-இன் உரை சேவையகத்தில் படிக்கப்படுகிறது. ஸ்கேன் செய்யப்பட்ட அல்லது பாதுகாக்கப்பட்ட PDF-களைப் பயன்படுத்த முடியாது, மேலும் நீண்ட PDF-களின் முதல் பக்கங்கள் மட்டுமே கணக்கில் எடுத்துக்கொள்ளப்படும்."
+
+msgid "Invalid badge image"
+msgstr "செல்லாத பேட்ஜ் படம்"
+
+msgid "Use a PNG or JPEG image up to 1024 by 1024 pixels and 4 MiB."
+msgstr "1024 × 1024 பிக்சல்கள் மற்றும் 4 MiB வரை உள்ள PNG அல்லது JPEG படத்தைப் பயன்படுத்தவும்."
+
+msgid "Badges recognize the skills and competencies acquired by learners and can be displayed on their profiles."
+msgstr "பேட்ஜ்கள் கற்பவர்கள் பெற்ற திறன்களையும் திறனாற்றல்களையும் அங்கீகரிக்கின்றன, மேலும் அவற்றை அவர்களின் சுயவிவரங்களில் காட்டலாம்."
+
+msgid "No image selected"
+msgstr "படம் எதுவும் தேர்ந்தெடுக்கப்படவில்லை"
+
+msgid "Badge ready to be saved"
+msgstr "பேட்ஜ் சேமிக்கத் தயாராக உள்ளது"
+
+msgid "Select an image (upload or Badge Studio) to enable saving."
+msgstr "சேமிப்பை இயக்க ஒரு படத்தைத் தேர்ந்தெடுக்கவும் (பதிவேற்றம் அல்லது Badge Studio)."
+
+msgid "Activities audit"
+msgstr "செயல்பாடுகள் தணிக்கை"
+
+msgid "Important activities"
+msgstr "முக்கிய நடவடிக்கைகள்"
+
+msgid "Data type"
+msgstr "தரவு வகை"
+
+msgid "Reports catalog"
+msgstr "அறிக்கைகள் பட்டியல்"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Resource"
+msgstr "வளம்"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Webservice"
+msgstr "வலைச்சேவை"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Ambiguous cross-portal events are excluded from this report."
+msgstr "தெளிவற்ற குறுக்கு-போர்டல் நிகழ்வுகள் இந்த அறிக்கையிலிருந்து விலக்கப்பட்டுள்ளன."
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Protected event values are omitted. Keyword search does not include protected or structured values."
+msgstr "பாதுகாக்கப்பட்ட நிகழ்வு மதிப்புகள் தவிர்க்கப்பட்டுள்ளன. முக்கியச் சொல் தேடல் பாதுகாக்கப்பட்ட அல்லது கட்டமைக்கப்பட்ட மதிப்புகளை உள்ளடக்கவில்லை."
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "IP addresses are hidden; keyword search excludes event values."
+msgstr "IP முகவரிகள் மறைக்கப்பட்டுள்ளன; முக்கியச் சொல் தேடல் நிகழ்வு மதிப்புகளை விலக்குகிறது."
+
+msgid "Login attempts"
+msgstr "உள்நுழைவு முயற்சிகள்"
+
+msgid "Simple IDS"
+msgstr "எளிய IDS"
+
+msgid "Detection type"
+msgstr "கண்டறிதல் வகை"
+
+msgid "All event types"
+msgstr "எல்லா நிகழ்வு வகைகளும்"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Latest 100 records"
+msgstr "சமீபத்திய 100 பதிவுகள்"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "This report contains installation-wide security records."
+msgstr "இந்த அறிக்கையில் நிறுவல் முழுவதும் உள்ள பாதுகாப்புப் பதிவுகள் உள்ளன."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Request URLs, parameters and payloads are omitted to protect sensitive data."
+msgstr "முக்கியமான தரவைப் பாதுகாக்க கோரிக்கை URL-கள், அளவுருக்கள் மற்றும் பேலோடுகள் தவிர்க்கப்பட்டுள்ளன."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "IP addresses are hidden."
+msgstr "IP முகவரிகள் மறைக்கப்பட்டுள்ளன."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS தற்போது முடக்கப்பட்டுள்ளது. ஸ்கேனிங் செயல்படுத்த .env இல் IDS_ENABLED=true என அமைக்கவும்."
+
+msgid "Events by day (last 7 days)"
+msgstr "நிகழ்வுகள் நாள் வாரியாக (கடைசி 7 நாட்கள்)"
+
+msgid "Events by type (last 30 days)"
+msgstr "நிகழ்வுகள் வகை வாரியாக (கடைசி 30 நாட்கள்)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "சிறந்த தாக்கும் IPகள் (கடைசி 30 நாட்கள்)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Attempts by day (last 7 days)"
+msgstr "நாள் வாரியான முயற்சிகள் (கடந்த 7 நாட்கள்)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed attempts by month (last 12 months)"
+msgstr "மாதம் வாரியான தோல்வியுற்ற முயற்சிகள் (கடந்த 12 மாதங்கள்)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Success vs failed (last 30 days)"
+msgstr "வெற்றி vs தோல்வி (கடந்த 30 நாட்கள்)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Attempts by hour (last 7 days)"
+msgstr "மணி நேர வாரியான முயற்சிகள் (கடந்த 7 நாட்கள்)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Top IPs (last 30 days)"
+msgstr "முதன்மை IP-கள் (கடந்த 30 நாட்கள்)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Unique IPs per day (last 30 days)"
+msgstr "நாள் வாரியான தனித்துவ IP-கள் (கடந்த 30 நாட்கள்)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed attempts"
+msgstr "தோல்வியுற்ற முயற்சிகள்"
+
+msgid "Failed"
+msgstr "தோல்வி"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Unique IPs"
+msgstr "தனித்துவ IP-கள்"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed login attempts"
+msgstr "தோல்வியுற்ற உள்நுழைவு முயற்சிகள்"
+
+msgid "Anonymize this account? Personal data will be changed irreversibly."
+msgstr "இந்தக் கணக்கை அநாமதேயமாக்கவா? தனிப்பட்ட தரவு மீளாதபடி மாற்றப்படும்."
+
+msgid "Delete this account? The account will be marked as deleted, not permanently erased."
+msgstr "இந்தக் கணக்கை நீக்கவா? கணக்கு நீக்கப்பட்டதாகக் குறிக்கப்படும், நிரந்தரமாக அழிக்கப்படாது."
+
+msgid "Remove legal agreement"
+msgstr "சட்ட ஒப்பந்தத்தை அகற்றவும்"
+
+msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
+msgstr "சட்ட ஒப்பந்தத்தையும் அதன் திரும்பப் பெறும் கோரிக்கையையும் அகற்றவா? பிற கணக்கு அகற்றல் கோரிக்கைகள் வைக்கப்படும்."
+
+msgid "Request type"
+msgstr "கோரிக்கை வகை"
+
+msgid "Requests for users shared with other portals are restricted to global administrators."
+msgstr "பிற போர்டல்களுடன் பகிரப்பட்ட பயனர்களுக்கான கோரிக்கைகள் உலகளாவிய நிர்வாகிகளுக்கு மட்டுமே."
+
+msgid "Right to be forgotten"
+msgstr "மறக்கப்படும் உரிமை"
+
+msgid "The request could not be processed. It may have changed or the action may be restricted."
+msgstr "கோரிக்கையைச் செயலாக்க முடியவில்லை. அது மாறியிருக்கலாம் அல்லது செயல் கட்டுப்படுத்தப்பட்டிருக்கலாம்."
+
+msgid "User consent list"
+msgstr "பயனர் ஒப்புதல் பட்டியல்"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% கோப்பு(கள்) படிக்க முடியவில்லை (அனுமதிகள்) மற்றும் தவிர்க்கப்பட்டன."
+
+msgid "A full scan can take several minutes."
+msgstr "முழு ஸ்கேன் பல நிமிடங்கள் எடுக்கலாம்."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "முந்தைய ஸ்கேன் (%date% இல் தொடங்கியது) முடிவடைவதற்கு முன் குறுக்கிடப்பட்டது — செயல்முறை இனி இயங்கவில்லை. நீங்கள் பாதுகாப்பாக புதியதைத் தொடங்கலாம்."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "தற்போது ஒரு ஸ்கேன் இயங்குகிறது (%date% இல் தொடங்கியது). ஒரு முழு ஸ்கேன் பல நிமிடங்கள் ஆகலாம்; முன்னேற்றத்தைச் சரிபார்க்க இந்தப் பக்கத்தைப் பாதுகாப்பாக மீண்டும் ஏற்றலாம்."
+
+msgid "Alert history"
+msgstr "எச்சரிக்கை வரலாறு"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "எச்சரிக்கை தற்போது பராமரிப்புக்காக இடைநிறுத்தப்பட்டுள்ளது. இது தானாகவே %date% இல் மீண்டும் தொடங்கும்."
+
+msgid "Are you sure you want to reset the selected users passwords?"
+msgstr "தேர்ந்தெடுக்கப்பட்ட பயனர்களின் கடவுச்சொற்களை மீட்டமைக்க விரும்புகிறீர்களா?"
+
+msgid "CEF log"
+msgstr "CEF பதிவு"
+
+msgid "Check the current report before retrying this operation."
+msgstr "இந்தச் செயல்பாட்டை மீண்டும் முயற்சிக்கும் முன் தற்போதைய அறிக்கையைச் சரிபார்க்கவும்."
+
+msgid "Commonly used password detected"
+msgstr "பொதுவாகப் பயன்படுத்தப்படும் கடவுச்சொல் கண்டறியப்பட்டது"
+
+msgid "Currently processing"
+msgstr "தற்போது செயலாக்கப்படுகிறது"
+
+msgid "E-mail settings need to be configured"
+msgstr "மின்னஞ்சல் அமைப்புகள் கட்டமைக்கப்பட வேண்டும்"
+
+msgid "Establish new baseline"
+msgstr "புதிய அடிப்படையை நிறுவவும்"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "ஏதாவது கண்டறியப்பட்ட ஒவ்வொரு ஸ்கேனும், விலகல் தீர்க்கப்பட்ட பின்னரோ அல்லது புதிய அடிப்படை நிறுவப்பட்ட பின்னரோ கூட வைக்கப்படும் — மேலே உள்ள அறிக்கையைப் போலல்லாமல், தூய்மையான ஸ்கேன் அல்லது மறு அடிப்படை இதை ஒருபோதும் அழிக்காது."
+
+msgid "File integrity"
+msgstr "கோப்பு ஒருமைப்பாடு"
+
+msgid "Files scanned"
+msgstr "ஸ்கேன் செய்யப்பட்ட கோப்புகள்"
+
+msgid "Forced password reset"
+msgstr "கட்டாயக் கடவுச்சொல் மீட்டமைப்பு"
+
+msgid "Git remote changed"
+msgstr "Git தொலைநிலை மாற்றப்பட்டது"
+
+msgid "Invalid user IDs."
+msgstr "செல்லாத பயனர் ID-கள்."
+
+msgid "Last scan"
+msgstr "கடைசி ஸ்கேன்"
+
+msgid "Leave this field empty to scan all active users."
+msgstr "அனைத்து செயலில் உள்ள பயனர்களையும் ஸ்கேன் செய்ய இந்தப் புலத்தை காலியாக விடவும்."
+
+msgid "No alert has been recorded yet."
+msgstr "இதுவரை எந்த எச்சரிக்கையும் பதிவு செய்யப்படவில்லை."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "இன்னும் அடிப்படை இல்லை: இந்த ஸ்கேன் ஒன்றை நிறுவியது. அடுத்த ஸ்கேனிலிருந்து மாற்றங்கள் அறிவிக்கப்படும்."
+
+msgid "No baseline exists yet. The first scan will establish one."
+msgstr "இன்னும் அடிப்படை இல்லை. முதல் ஸ்கேன் ஒன்றை நிறுவும்."
+
+msgid "No changes detected since the baseline."
+msgstr "அடிப்படையிலிருந்து எந்த மாற்றங்களும் கண்டறியப்படவில்லை."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "இன்னும் எந்த ஸ்கேனும் இயக்கப்படவில்லை. இங்கிருந்து அல்லது app:file-integrity:scan கட்டளை வரியுடன் இயக்கவும்."
+
+msgid "Password strength checker"
+msgstr "கடவுச்செய்தி வலிமை சோதகி"
+
+msgid "Password to confirm pausing alerts"
+msgstr "எச்சரிக்கைகளை இடைநிறுத்த உறுதிப்படுத்தும் கடவுச்சொல்"
+
+msgid "Password to confirm the new baseline"
+msgstr "புதிய அடிப்படையை உறுதிப்படுத்தும் கடவுச்சொல்"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "1 மணி நேரத்திற்கு எச்சரிக்கையை இடைநிறுத்தவும் (பராமரிப்புக்காக)"
+
+msgid "Pause for 1 hour"
+msgstr "1 மணி நேரத்திற்கு இடைநிறுத்தவும்"
+
+msgid "Permissions changed"
+msgstr "அனுமதிகள் மாற்றப்பட்டன"
+
+msgid "Request password change"
+msgstr "கடவுச்சொல் மாற்றத்தைக் கோரு"
+
+msgid "Run a new scan"
+msgstr "புதிய ஸ்கேன் இயக்கு"
+
+msgid "Run a scan now"
+msgstr "இப்போது ஸ்கேன் இயக்கவும்"
+
+msgid "Run password strength scan"
+msgstr "கடவுச்சொல் வலிமை ஸ்கேன் இயக்கு"
+
+msgid "Scanning passwords..."
+msgstr "கடவுச்சொற்களை ஸ்கேன் செய்கிறது..."
+
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "எடுத்துக்காட்டாக கணினி க்ரான்டேபிலிருந்து ஸ்கேனை திட்டமிடவும்"
+
+msgid "Some users were skipped or the operation failed."
+msgstr "சில பயனர்கள் தவிர்க்கப்பட்டனர் அல்லது செயல்பாடு தோல்வியடைந்தது."
+
+msgid "Stop"
+msgstr "நிறுத்து"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Git ரிமோட் உள்ளமைவு (.git/config) மாற்றப்பட்டுள்ளது. இது எதிர்பார்க்கப்பட்டதா என சரிபார்க்கவும்."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "ஒரு துணை அடைவைப் படிக்க முடியாததால் ஸ்கேன் முன்கூட்டியே நிறுத்தப்பட்டது (கோப்பு அனுமதிகளைச் சரிபார்க்கவும்). கீழே உள்ள முடிவுகள் பகுதியாக இருக்கலாம்."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "பதிவு செய்யும் நேரத்தில் இந்த உள்ளீடு துண்டிக்கப்பட்டது; முழுமையான பட்டியலுக்கு CEF பதிவைப் பார்க்கவும்."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "இந்த அறிக்கை நிறுவப்பட்ட கோப்புகளை (var/ மற்றும் .git/ தவிர அனைத்தும், ஆனால் .git/config இன்னும் கண்காணிக்கப்படுகிறது) நம்பகமான அடிப்படையுடன் ஒப்பிடுகிறது, எதிர்பாராத சேர்த்தல்கள், மாற்றங்கள் அல்லது நீக்கங்களைக் கண்டறிய."
+
+msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
+msgstr "இந்த அறிக்கை பொதுவாகப் பயன்படுத்தப்படும் கடவுச்சொற்களின் பட்டியலுடன் தற்போதைய கடவுச்சொல் பொருந்தும் செயலில் உள்ள பயனர்களைப் பட்டியலிடுகிறது. கடவுச்சொல் ஒருபோதும் காட்டப்படாது."
+
+msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
+msgstr "ஒவ்வொரு செயலில் உள்ள பயனர் கடவுச்சொல்லும் பொதுவாகப் பயன்படுத்தப்படும் கடவுச்சொற்களின் பட்டியலுடன் சரிபார்க்கப்பட வேண்டியதால் இந்த ஸ்கேன் நேரம் எடுக்கலாம். கடவுச்சொற்கள் ஒருபோதும் காட்டப்படாது."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "இது எந்த மதிப்பாய்வு செய்யப்படாத மாற்றம் உட்பட ஒவ்வொரு தற்போதைய கோப்பையும் சரியானதாக நம்பும். தொடரவா?"
+
+msgid "User IDs to scan"
+msgstr "ஸ்கேன் செய்ய வேண்டிய பயனர் ஐடிகள்"
+
+msgid "Users with commonly used passwords found"
+msgstr "பொதுவாகப் பயன்படுத்தப்படும் கடவுச்சொற்களுடன் பயனர்கள் கண்டுபிடிக்கப்பட்டனர்"
+
+msgid "Users with commonly used passwords found so far"
+msgstr "இதுவரை பொதுவாகப் பயன்படுத்தப்படும் கடவுச்சொற்களுடன் பயனர்கள் கண்டுபிடிக்கப்பட்டனர்"
+
+msgid "Verified users"
+msgstr "சரிபார்க்கப்பட்ட பயனர்கள்"
+
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "சமீபத்திய அறிக்கையை கீழே மதிப்பாய்வு செய்யலாம். ஸ்கேன் இயக்குதல், எச்சரிக்கையை இடைநிறுத்துதல் அல்லது புதிய அடிப்படையை நிறுவுதல் ஆகியவை உலகளாவிய நிர்வாகி தேவை."
+
+msgid "files"
+msgstr "கோப்புகள்"
+
+msgid "Acronym"
+msgstr "சுருக்கெழுத்து"
+
+msgid "The sum of all values must be 100"
+msgstr "எல்லா மதிப்புகளின் தொகை 100 ஆக இருக்க வேண்டும்"
+
+msgid "This grading model is in use."
+msgstr "இந்த மதிப்பீட்டு மாதிரி பயன்பாட்டில் உள்ளது."
+
+msgid "AI recommendations and change history"
+msgstr "AI பரிந்துரைகள் மற்றும் மாற்ற வரலாறு"
+
+msgid "Actionable recommendations"
+msgstr "செயல்படுத்தக்கூடிய பரிந்துரைகள்"
+
+msgid "Apply recommendations"
+msgstr "பரிந்துரைகளைப் பயன்படுத்து"
+
+msgid "Compare document versions"
+msgstr "ஆவணப் பதிப்புகளை ஒப்பிடு"
+
+msgid "Content analyzer"
+msgstr "உள்ளடக்கப் பகுப்பாய்வி"
+
+msgid "Course analyzer"
+msgstr "பாடநெறிப் பகுப்பாய்வி"
+
+msgid "Document not found."
+msgstr "ஆவணம் கிடைக்கவில்லை."
+
+msgid "Explicit confirmation is required."
+msgstr "வெளிப்படையான உறுதிப்படுத்தல் தேவை."
+
+msgid "Generate preview"
+msgstr "முன்னோட்டத்தை உருவாக்கு"
+
+msgid "Generating a preview sends the complete document to the configured AI provider. The original is not modified until you confirm."
+msgstr "முன்னோட்டத்தை உருவாக்குவது முழு ஆவணத்தையும் கட்டமைக்கப்பட்ட AI வழங்குநருக்கு அனுப்புகிறது. நீங்கள் உறுதிப்படுத்தும் வரை அசல் மாற்றப்படாது."
+
+msgid "HTML source"
+msgstr "HTML மூலம்"
+
+msgid "I confirm that I want to restore the original version."
+msgstr "அசல் பதிப்பை மீட்டெடுக்க விரும்புகிறேன் என்பதை உறுதிப்படுத்துகிறேன்."
+
+msgid "I have reviewed the proposed changes and confirm that I want to update this document."
+msgstr "முன்மொழியப்பட்ட மாற்றங்களை மதிப்பாய்வு செய்துள்ளேன், இந்த ஆவணத்தைப் புதுப்பிக்க விரும்புகிறேன் என்பதை உறுதிப்படுத்துகிறேன்."
+
+msgid "Invalid recommendation selection."
+msgstr "தவறான பரிந்துரைத் தேர்வு."
+
+msgid "Invalid request parameters."
+msgstr "தவறான கோரிக்கை அளவுருக்கள்."
+
+msgid "Multilingual HTML documents are not supported by AI editing."
+msgstr "பன்மொழி HTML ஆவணங்கள் AI திருத்தத்தால் ஆதரிக்கப்படவில்லை."
+
+msgid "Next"
+msgstr "அடுத்து"
+
+msgid "No actionable recommendations or document changes found."
+msgstr "செயல்படுத்தக்கூடிய பரிந்துரைகள் அல்லது ஆவண மாற்றங்கள் எதுவும் கிடைக்கவில்லை."
+
+msgid "No valid AI text provider is configured."
+msgstr "செல்லுபடியாகும் AI உரை வழங்குநர் எதுவும் கட்டமைக்கப்படவில்லை."
+
+msgid "Only documents with a single stored file can be modified."
+msgstr "சேமிக்கப்பட்ட ஒரே ஒரு கோப்புள்ள ஆவணங்களை மட்டுமே மாற்ற முடியும்."
+
+msgid "Only standalone editable HTML files without alternative formats can be modified."
+msgstr "மாற்று வடிவங்கள் இல்லாத தனித்து நிற்கும் திருத்தக்கூடிய HTML கோப்புகளை மட்டுமே மாற்ற முடியும்."
+
+msgid "Pagination"
+msgstr "பக்க எண்ணிடல்"
+
+msgid "Pending review"
+msgstr "மதிப்பாய்வு நிலுவையில்"
+
+msgid "Preview available"
+msgstr "முன்னோட்டம் கிடைக்கிறது"
+
+msgid "Previous"
+msgstr "முந்தைய"
+
+msgid "Restore original version"
+msgstr "அசல் பதிப்பை மீட்டெடு"
+
+msgid "Restored"
+msgstr "மீட்டெடுக்கப்பட்டது"
+
+msgid "Review AI document changes"
+msgstr "AI ஆவண மாற்றங்களை மதிப்பாய்வு செய்"
+
+msgid "Review recommendations"
+msgstr "பரிந்துரைகளை மதிப்பாய்வு செய்"
+
+msgid "Review recommendations from your analyses and the document changes you have approved."
+msgstr "உங்கள் பகுப்பாய்வுகளிலிருந்தும் நீங்கள் அங்கீகரித்த ஆவண மாற்றங்களிலிருந்தும் பரிந்துரைகளை மதிப்பாய்வு செய்யுங்கள்."
+
+msgid "Review the complete text and HTML source of both versions. Check that links, images and unrelated content are preserved."
+msgstr "இரண்டு பதிப்புகளின் முழு உரை மற்றும் HTML மூலத்தையும் மதிப்பாய்வு செய்யுங்கள். இணைப்புகள், படங்கள் மற்றும் தொடர்பில்லாத உள்ளடக்கம் பாதுகாக்கப்பட்டுள்ளதா எனச் சரிபார்க்கவும்."
+
+msgid "Select at least one recommendation."
+msgstr "குறைந்தது ஒரு பரிந்துரையையாவது தேர்ந்தெடுக்கவும்."
+
+msgid "Selected recommendations"
+msgstr "தேர்ந்தெடுக்கப்பட்ட பரிந்துரைகள்"
+
+msgid "Session"
+msgstr "அமர்வு"
+
+msgid "Status"
+msgstr "நிலை"
+
+msgid "The AI analysis could not be completed."
+msgstr "AI பகுப்பாய்வை முடிக்க முடியவில்லை."
+
+msgid "The AI did not propose any document changes."
+msgstr "AI எந்த ஆவண மாற்றங்களையும் முன்மொழியவில்லை."
+
+msgid "The HTML document is empty, too large or not valid UTF-8."
+msgstr "HTML ஆவணம் காலியாக உள்ளது, மிகப் பெரியது அல்லது செல்லுபடியாகும் UTF-8 அல்ல."
+
+msgid "The HTML document is too large for AI editing."
+msgstr "AI திருத்தத்திற்கு HTML ஆவணம் மிகப் பெரியது."
+
+msgid "The analysis completed, but the actionable recommendations could not be saved."
+msgstr "பகுப்பாய்வு முடிந்தது, ஆனால் செயல்படுத்தக்கூடிய பரிந்துரைகளைச் சேமிக்க முடியவில்லை."
+
+msgid "The document has been replaced. Run a new analysis."
+msgstr "ஆவணம் மாற்றியமைக்கப்பட்டது. புதிய பகுப்பாய்வை இயக்கவும்."
+
+msgid "The document has changed since the analysis. Run a new analysis before editing it."
+msgstr "பகுப்பாய்வுக்குப் பிறகு ஆவணம் மாறியுள்ளது. திருத்துவதற்கு முன் புதிய பகுப்பாய்வை இயக்கவும்."
+
+msgid "The document is no longer eligible for AI editing."
+msgstr "ஆவணம் இனி AI திருத்தத்திற்குத் தகுதியற்றது."
+
+msgid "The operation could not be completed. Check the document and its history before trying again."
+msgstr "செயல்பாட்டை முடிக்க முடியவில்லை. மீண்டும் முயற்சிக்கும் முன் ஆவணத்தையும் அதன் வரலாற்றையும் சரிபார்க்கவும்."
+
+msgid "The proposed HTML contains new external URLs or removes existing images. Generate another preview."
+msgstr "முன்மொழியப்பட்ட HTML-இல் புதிய வெளிப்புற URL-கள் உள்ளன அல்லது ஏற்கனவே உள்ள படங்கள் நீக்கப்பட்டுள்ளன. மற்றொரு முன்னோட்டத்தை உருவாக்கவும்."
+
+msgid "The proposed HTML is empty or too large after sanitization."
+msgstr "முன்மொழியப்பட்ட HTML சுத்திகரிப்புக்குப் பிறகு காலியாக உள்ளது அல்லது மிகப் பெரியது."
+
+msgid "The proposed HTML is empty, too large or invalid."
+msgstr "முன்மொழியப்பட்ட HTML காலியாக உள்ளது, மிகப் பெரியது அல்லது செல்லாதது."
+
+msgid "The recommendation has changed. Reload the page."
+msgstr "பரிந்துரை மாறிவிட்டது. பக்கத்தை மீண்டும் ஏற்றவும்."
+
+msgid "The stored document could not be read."
+msgstr "சேமிக்கப்பட்ட ஆவணத்தைப் படிக்க முடியவில்லை."
+
+msgid "This AI feature is not enabled for this course."
+msgstr "இந்த பாடத்திட்டத்திற்கு இந்த AI அம்சம் இயக்கப்படவில்லை."
+
+msgid "Unsupported file type. Only PDF, TXT and HTML are supported."
+msgstr "ஆதரிக்கப்படாத கோப்பு வகை. PDF, TXT மற்றும் HTML மட்டுமே ஆதரிக்கப்படுகின்றன."
+
+msgid "Your AI token limit has been reached."
+msgstr "உங்கள் AI டோக்கன் வரம்பு எட்டப்பட்டுள்ளது."
+
+msgid "Original document"
+msgstr "அசல் ஆவணம்"
+
+msgid "Proposed document"
+msgstr "முன்மொழியப்பட்ட ஆவணம்"
+
+msgid "Open document"
+msgstr "ஆவணத்தைத் திற"
+
+msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
+msgstr "பகுப்பாய்வு %limit% தனி ஆவணங்களின் கட்டமைக்கப்பட்ட வரம்பை எட்டியது. பிற ஆவணங்கள் சேர்க்கப்படாமல் இருக்கலாம்."
+
+msgid "No compatible AI providers available for this file type."
+msgstr "இந்த கோப்பு வகைக்கு இணக்கமான AI வழங்குநர்கள் இல்லை."
+
+msgid "Mode: PDF (document processing)"
+msgstr "முறை: PDF (ஆவண செயலாக்கம்)"
+
+msgid "Mode: TXT (text processing)"
+msgstr "முறை: TXT (உரை செயலாக்கம்)"
+
+msgid "Write your question for the AI..."
+msgstr "AI-க்கு உங்கள் கேள்வியை எழுதுங்கள்..."
+
+msgid "Navigation"
+msgstr "இடைவழி"
+
+msgid "Documents"
+msgstr "அலுவல்களம்"
+
+msgid "AI analyzer"
+msgstr "AI பகுப்பாய்வி"
+
+msgid "Course homepage"
+msgstr "பாடத்தின் முகப்பு பக்கம்"
+
+msgid "In progress"
+msgstr "நடைபெறுகிறது"
+
+msgid "Added"
+msgstr "சேர்க்கப்பட்டது"
+
+msgid "Removed"
+msgstr "நீக்கப்பட்டது"
+
+msgid "Mode: unsupported"
+msgstr "முறை: ஆதரிக்கப்படாதது"
+
+msgid "AI provider"
+msgstr "AI வழங்குநர்"
+
+msgid "Prompt"
+msgstr "குறிப்பு"
+
+msgid "Answer"
+msgstr "பதில்"
+
+msgid "Student linking requests"
+msgstr "மாணவர் இணைப்பு கோரிக்கைகள்"
+
+msgid "Linked to student"
+msgstr "மாணவருடன் இணைக்கப்பட்டது"
+
+msgid "Student linking request accepted"
+msgstr "மாணவர் இணைப்பு கோரிக்கை ஏற்றுக்கொள்ளப்பட்டது"
+
+msgid "Student linking request rejected"
+msgstr "மாணவர் இணைப்பு கோரிக்கை நிராகரிக்கப்பட்டது"
+
+msgid "Student link removed"
+msgstr "மாணவர் இணைப்பு நீக்கப்பட்டது"
+
+msgid "This student linking request is no longer available."
+msgstr "இந்த மாணவர் இணைப்பு கோரிக்கை இனி கிடைக்காது."
+
+msgid "This student is already linked to the Human Resources Manager."
+msgstr "இந்த மாணவர் ஏற்கனவே மனித வள மேலாளருடன் இணைக்கப்பட்டுள்ளார்."
+
+msgid "Request linking to student"
+msgstr "மாணவருடன் இணைப்பு கோரு"
+
+msgid "Request linking with student"
+msgstr "மாணவருடன் இணைப்பு கோரவும்"
+
+msgid "Link me to student"
+msgstr "என்னை மாணவருடன் இணைக்கவும்"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "நிர்வாகிகள் உங்கள் கோரிக்கையை மதிப்பாய்வு செய்து அனுமதிக்க முடியும் என்பதற்காக, இணைப்பு கோருவதற்கு நீங்கள் விரும்பும் மாணவரை தேர்ந்தெடுக்கவும். நிர்வாகி உங்கள் கோரிக்கையை சட்டப்பூர்வமாக ஏற்க முடியும் என்பதை உறுதிப்படுத்த, முதலில் சரியான நிர்வாக நடைமுறைகள் பின்பற்றப்பட்டிருக்க வேண்டும் என்பதை கவனிக்கவும்."
+
+msgid "Linking request added"
+msgstr "இணைப்பு கோரிக்கை சேர்க்கப்பட்டது"
+
+msgid "No new linking requests were needed."
+msgstr "புதிய இணைப்பு கோரிக்கைகள் தேவையில்லை."
+
+msgid "Select no more than 100 students at a time."
+msgstr "ஒரே நேரத்தில் 100 மாணவர்களுக்கு மேல் தேர்ந்தெடுக்க வேண்டாம்."
+
+msgid "Report role matrix"
+msgstr "பங்கு அணி அறிக்கை"
+
+msgid "Report permission categories"
+msgstr "அனுமதி வகைகள் அறிக்கை"
+
+msgid "Permission"
+msgstr "அனுமதி"
+
+msgid "Canonical URL"
+msgstr "நியம URL"
+
+msgid "Legacy URL"
+msgstr "மரபு URL"
+
+msgid "Permission category"
+msgstr "அனுமதி வகை"
+
+msgid "Teachers time report"
+msgstr "ஆசிரியர்கள் நேர அறிக்கை"
+
+msgid "Excel export"
+msgstr "எக்ஸெல் ஏற்றுமதி"
+
+msgid "Invalid date range."
+msgstr "செல்லாத தேதி வரம்பு."
+
+msgid "Time spent between %s and %s"
+msgstr "%s முதல் %s வரையிலான செலவழித்த நேரம்"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "எல்லா பாடநூல்களையும் அமர்வுகளையும் உள்ளடக்கிய நேர அறிக்கை, ஆசிரியரால்"
+
+msgid "Time report for course %s"
+msgstr "பாடநூல் %s க்கான நேர அறிக்கை"
+
+msgid "Time report for session %s"
+msgstr "அமர்வு %s க்கான நேர அறிக்கை"
+
+msgid "Time report for teacher %s"
+msgstr "ஆசிரியருக்கான நேர அறிக்கை %s"
+
+msgid "Tutor"
+msgstr "பயிற்றுவிப்பாளர்"
+
+msgid "Total time"
+msgstr "மொத்த நேரம்"
+
+msgid "Code"
+msgstr "குறியீடு"
+
+msgid "Tutor name"
+msgstr "பயிற்றுவிப்பாளர் பெயர்"
+
+msgid "Time spent in portal"
+msgstr "போர்ட்டலில் செலவழிக்கப்பட்ட நேரம்"
+
+msgid "First login in platform"
+msgstr "தளத்தில் முதல் உள்நுழைவு"
+
+msgid "Latest login in platform"
+msgstr "தளத்தில் சமீபத்திய உள்நுழைவு"
+
+msgid "Number of students"
+msgstr "மாணவர்களின் எண்ணிக்கை"
+
+msgid "Number of works"
+msgstr "பணிகளின் எண்ணிக்கை"
+
+msgid "Last work"
+msgstr "கடைசி பணி"
+
+msgid "h"
+msgstr "மணி"
+
+msgid "Access denied"
+msgstr "அணுகல் மறுக்கப்பட்டது"
+
+msgid "Add"
+msgstr "சேர்க்கவும்"
+
+msgid "An error occurred. Please try again."
+msgstr "ஒரு பிழை ஏற்பட்டது. தயவுசெய்து மீண்டும் முயற்சிக்கவும்."
+
+msgid "Back"
+msgstr "பின்னால்"
+
+msgid "Cancel"
+msgstr "ரத்து செய்"
+
+msgid "Category exists"
+msgstr "பிரிவு ஏற்கனவே உள்ளது"
+
+msgid "Check the gradebook and its dependencies."
+msgstr "தரப்புத்தகம் மற்றும் அதன் சார்புகளைச் சரிபார்க்கவும்."
+
+msgid "Course"
+msgstr "பாடம்"
+
+msgid "Course list"
+msgstr "பாடநூல் பட்டியல்"
+
+msgid "Depends on assessments"
+msgstr "மதிப்பீடுகளைப் பொறுத்தது"
+
+msgid "Detail"
+msgstr "விவரம்"
+
+msgid "Edit"
+msgstr "திருத்து"
+
+msgid "Gradebooks"
+msgstr "மதிப்பெண் புத்தகங்கள்"
+
+msgid "Loading"
+msgstr "ஏற்றுகிறது"
+
+msgid "Mandatory courses"
+msgstr "கட்டாய பாடத்திட்டங்கள்"
+
+msgid "Minimum number of assessments to validate"
+msgstr "சரிபார்க்க குறைந்தபட்ச மதிப்பீடுகள் எண்"
+
+msgid "Name"
+msgstr "பெயர்"
+
+msgid "Name or course code"
+msgstr "பெயர் அல்லது பாடத்திட்டக் குறியீடு"
+
+msgid "No"
+msgstr "இல்லை"
+
+msgid "No results found"
+msgstr "முடிவுகள் எதுவும் இல்லை"
+
+msgid "Not found"
+msgstr "கிடைக்கவில்லை"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "பொறுப்புகளில் சரிபார்க்க மதிப்பீடுகள் எண்"
+
+msgid "Other courses"
+msgstr "பிற பாடத்திட்டங்கள்"
+
+msgid "Other courses passed"
+msgstr "தேர்ச்சி பெற்ற பிற பாடத்திட்டங்கள்"
+
+msgid "Passed"
+msgstr "தேர்ச்சி"
+
+msgid "Reset"
+msgstr "மீட்டமை"
+
+msgid "Save"
+msgstr "சேமி"
+
+msgid "Search"
+msgstr "தேடல்"
+
+msgid "The required number exceeds the selected dependencies."
+msgstr "தேவையான எண்ணிக்கை தேர்ந்தெடுக்கப்பட்ட சார்புகளை மீறுகிறது."
+
+msgid "This gradebook has no dependency"
+msgstr "இந்த கிரேட்புக் எந்த சார்பும் இல்லை"
+
+msgid "Update successful"
+msgstr "மாற்றம் வெற்றிகரமாகப் புதுப்பிக்கப்பட்டது"
+
+msgid "Users"
+msgstr "பயனர்கள்"
+
+msgid "Weight"
+msgstr "எடை"
+
+msgid "Yes"
+msgstr "ஆம்"
+
+msgid "Special exports"
+msgstr "சிறப்பு ஏற்றுமதிகள்"
+
+msgid "Special create full backup"
+msgstr "சிறப்பு முழு பேக்-அப் உருவாக்கவும்"
+
+msgid "Special let me select items"
+msgstr "சிறப்பு எனக்கு பொருட்களைத் தேர்ந்தெடுக்க அனுமதிக்கவும்"
+
+msgid "This is a very heavy operation. Run it outside normal usage hours."
+msgstr "இது மிகவும் கனமான செயல்பாடு. சாதாரண பயன்பாட்டு நேரங்களுக்கு வெளியே இயக்கவும்."
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "வரைவுகளாக உள்ள (வெளியிடப்படாத) ஆவணங்கள் ஏற்றுமதியில் சேர்க்கப்படுகின்றன: அவற்றின் கோப்புப் பெயர் நீட்டிப்புக்கு முன் (#) உடன் முடிகிறது."
+
+msgid "Selecting a session also includes the base course documents."
+msgstr "ஒரு அமர்வைத் தேர்ந்தெடுப்பது அடிப்படை பாடத்திட்ட ஆவணங்களையும் சேர்க்கும்."
+
+msgid "No documents to export."
+msgstr "ஏற்றுமதி செய்ய ஆவணங்கள் இல்லை."
+
+msgid "Create a backup"
+msgstr "நகலை உருவாக்கு"
+
+msgid "Partial score: some answers have not been reviewed yet."
+msgstr "பகுதி மதிப்பெண்: சில பதில்கள் இன்னும் மதிப்பாய்வு செய்யப்படவில்லை."
+
+msgid "All answers to this question have a score."
+msgstr "இந்த கேள்விக்கான அனைத்து பதில்களுக்கும் மதிப்பெண் உள்ளது."
+
+msgid "Attempt ID"
+msgstr "முயற்சி ஐடி"
+
+msgid "Attempt moved to recycle bin"
+msgstr "முயற்சி மறுசுழற்சி தொட்டிக்கு நகர்த்தப்பட்டது"
+
+msgid "Attempt restored"
+msgstr "முயற்சி மீட்டெடுக்கப்பட்டது"
+
+msgid "Could not load recycle bin"
+msgstr "மறுசுழற்சி தொட்டியை ஏற்ற முடியவில்லை"
+
+msgid "Could not load the answers to grade"
+msgstr "மதிப்பீடு செய்ய பதில்களை ஏற்ற முடியவில்லை"
+
+msgid "Could not restore attempt"
+msgstr "முயற்சியை மீட்டெடுக்க முடியவில்லை"
+
+msgid "Deleted at"
+msgstr "நீக்கப்பட்ட நேரம்"
+
+msgid "Deleted exercise attempts can be restored with their saved answers."
+msgstr "நீக்கப்பட்ட பயிற்சி முயற்சிகளை அவற்றின் சேமிக்கப்பட்ட பதில்களுடன் மீட்டெடுக்கலாம்."
+
+msgid "Full review"
+msgstr "முழு மதிப்பாய்வு"
+
+msgid "Grade by question"
+msgstr "கேள்வி வாரியாக மதிப்பீடு"
+
+msgid "Hot Potatoes"
+msgstr "Hot Potatoes"
+
+msgid "No answer to this question yet."
+msgstr "இந்த கேள்விக்கு இன்னும் பதில் இல்லை."
+
+msgid "Not scored yet"
+msgstr "இன்னும் மதிப்பெண் இடப்படவில்லை"
+
+msgid "Only answers not scored yet"
+msgstr "இன்னும் மதிப்பெண் இடப்படாத பதில்கள் மட்டும்"
+
+msgid "Open the full review to see this answer."
+msgstr "இந்த பதிலைப் பார்க்க முழு மதிப்பாய்வைத் திறக்கவும்."
+
+msgid "Recycle bin"
+msgstr "மறுசுழற்சி தொட்டி"
+
+msgid "Restore this exercise attempt?"
+msgstr "இந்த பயிற்சி முயற்சியை மீட்டெடுக்கவா?"
+
+msgid "Save score"
+msgstr "மதிப்பெண்ணைச் சேமி"
+
+msgid "Score saved"
+msgstr "மதிப்பெண் சேமிக்கப்பட்டது"
+
+msgid "Scores saved here only update the answer and the attempt total. Learners are not notified and the attempts stay pending until you validate the full review."
+msgstr "இங்கு சேமிக்கப்படும் மதிப்பெண்கள் பதிலையும் முயற்சியின் மொத்தத்தையும் மட்டும் புதுப்பிக்கும். கற்பவர்களுக்கு அறிவிக்கப்படாது; முழு மதிப்பாய்வை நீங்கள் உறுதிப்படுத்தும் வரை முயற்சிகள் நிலுவையில் இருக்கும்."
+
+msgid "Submission date"
+msgstr "சமர்ப்பிப்பு தேதி"
+
+msgid "Submitted on"
+msgstr "சமர்ப்பிக்கப்பட்ட நாள்"
+
+msgid "This exercise has no question to grade manually."
+msgstr "இந்தப் பயிற்சியில் கைமுறையாக மதிப்பிட வேண்டிய கேள்வி எதுவும் இல்லை."
+
+msgid "This exercise is locked by gradebook."
+msgstr "இந்தப் பயிற்சி தரப்புத்தகத்தால் பூட்டப்பட்டுள்ளது."
+
+msgid "Assign users to URLs from CSV"
+msgstr "CSV இலிருந்து URL-களுக்கு பயனர்களை ஒதுக்கீடு செய்"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "CSV கோப்புடன் URL-களிலிருந்து பயனர்களை அகற்று"
+
+msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "இரண்டு நெடுவரிசைகளுடன் CSV கோப்பைப் பதிவேற்றவும்: username மற்றும் url. ஒவ்வொரு url-ம் https:// இல் தொடங்கி / இல் முடிய வேண்டும். ஏற்கனவே உள்ள ஒதுக்கீடுகள் அகற்றப்படாது."
+
+msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "இரண்டு நெடுவரிசைகளுடன் CSV கோப்பைப் பதிவேற்றவும்: username மற்றும் url. ஒவ்வொரு url-ம் https:// இல் தொடங்கி / இல் முடிய வேண்டும். ஏற்கனவே உள்ள ஒதுக்கீடுகள் மட்டுமே அகற்றப்படும்."
+
+msgid "Are you sure you want to remove users from URLs in batch?"
+msgstr "பயனர்களை URL-களிலிருந்து தொகுப்பாக அகற்ற விரும்புகிறீர்களா?"
+
+msgid "Import report"
+msgstr "இறக்குமதி அறிக்கை"
+
+msgid "Multiple access URL"
+msgstr "பல அணுகல் URL"
+
+msgid "Line %s: empty fields."
+msgstr "வரி %s: காலி புலங்கள்."
+
+msgid "Line %s: invalid format. Two columns expected."
+msgstr "வரி %s: தவறான வடிவம். இரண்டு நெடுவரிசைகள் எதிர்பார்க்கப்படுகின்றன."
+
+msgid "Line %s: missing username or URL."
+msgstr "வரி %s: பயனர்பெயர் அல்லது URL இல்லை."
+
+msgid "Line %s: no relation found between user and URL."
+msgstr "வரி %s: பயனருக்கும் URL-க்கும் இடையே தொடர்பு கிடைக்கவில்லை."
+
+msgid "Line %s: URL '%s' not found."
+msgstr "வரி %s: URL '%s' கிடைக்கவில்லை."
+
+msgid "Line %s: user '%s' is already assigned to '%s'."
+msgstr "வரி %s: பயனர் '%s' ஏற்கனவே '%s'க்கு ஒதுக்கப்பட்டுள்ளார்."
+
+msgid "Line %s: user '%s' not found."
+msgstr "வரி %s: பயனர் '%s' கிடைக்கவில்லை."
+
+msgid "Line %s: user '%s' removed from '%s'."
+msgstr "வரி %s: பயனர் '%s' '%s'இலிருந்து அகற்றப்பட்டார்."
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "திருத்தம் பதிவு செய்யப்பட்ட பயனர்களுக்கு மட்டுமே கிடைக்கும். தயவுசெய்து முதலில் பாடத்திட்ட அட்டவணையிலிருந்து இந்தப் பாடத்திற்கு அதிகாரப்பூர்வமாகப் பதிவு செய்யுங்கள். நீங்கள் தற்போது அதை விருந்தினராகப் பயன்படுத்துகிறீர்கள்."
+
+msgid "Line %s: user '%s' successfully assigned to '%s'."
+msgstr "வரி %s: பயனர் '%s' வெற்றிகரமாக '%s'க்கு ஒதுக்கப்பட்டார்."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack சேனல்"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "இந்த பாடநெறியின் அறிவிப்புகளுக்கான சேனல் ID (எ.கா. C0123456789). தள சேனலைப் பயன்படுத்த காலியாக விடவும். முதலில் Slack பயன்பாட்டை சேனலுக்கு அழைக்கவும்."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "இந்த கடவுச்சொல் மிகவும் எளிமையானது. இப்படி ஒரு கடவுச்சொல் பயன்படுத்தவும்"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "இந்த பதிப்பு மீட்டமைக்கப்படும். தற்போதைய உள்ளடக்கம் வரலாற்றில் இருக்கும்."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "உள்ளடக்கம் மாறிவிட்டது. பக்கத்தை மீண்டும் ஏற்றி மீண்டும் முயற்சிக்கவும்."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "HTML ஆவணங்கள் மட்டுமே பதிப்புகளை வைத்திருக்கும், அவற்றின் முதல் மாற்றத்திலிருந்து."
+
+msgid "Initial content"
+msgstr "தொடக்க உள்ளடக்கம்"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "தலைப்பு அல்லது உள்ளடக்கத்தில் மாற்றங்கள் உள்ள வளங்கள். உரை மட்டுமே வைக்கப்படுகிறது: தேதிகள், அமைப்புகள் மற்றும் கற்பவர்களின் பணி சேர்க்கப்படவில்லை."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "CSV இலிருந்து URLகளுக்கு பாடநெறிகளை ஒதுக்கவும்"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "CSV கோப்புடன் URLகளிலிருந்து பாடநெறிகளை அகற்றவும்"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "code மற்றும் url என்ற இரண்டு நெடுவரிசைகளுடன் CSV கோப்பைப் பதிவேற்றவும். ஒவ்வொரு url-ம் https:// உடன் தொடங்கி / உடன் முடிய வேண்டும். ஏற்கனவே உள்ள ஒதுக்கீடுகள் அகற்றப்படாது."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "code மற்றும் url என்ற இரண்டு நெடுவரிசைகளுடன் CSV கோப்பைப் பதிவேற்றவும். ஒவ்வொரு url-ம் https:// உடன் தொடங்கி / உடன் முடிய வேண்டும். ஏற்கனவே உள்ள ஒதுக்கீடுகள் மட்டுமே அகற்றப்படும்."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "தொகுப்பாக URLகளிலிருந்து பாடநெறிகளை அகற்ற விரும்புகிறீர்களா?"
+
+msgid "Back to course assignment page"
+msgstr "பாடநெறி ஒதுக்கீடு பக்கத்திற்குத் திரும்பு"
+
+msgid "Remove courses"
+msgstr "பாடநெறிகளை அகற்று"
+
+msgid "Line %s: missing course code or URL."
+msgstr "வரி %s: பாடநெறி குறியீடு அல்லது URL இல்லை."
+
+msgid "Line %s: course '%s' not found."
+msgstr "வரி %s: பாடநெறி '%s' கிடைக்கவில்லை."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "வரி %s: பாடநெறி '%s' ஏற்கனவே '%s'க்கு ஒதுக்கப்பட்டுள்ளது."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "வரி %s: பாடநெறி '%s' வெற்றிகரமாக '%s'க்கு ஒதுக்கப்பட்டது."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "வரி %s: பாடநெறி '%s' '%s'இலிருந்து அகற்றப்பட்டது."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "வரி %s: பாடநெறிக்கும் URLக்கும் இடையே தொடர்பு கிடைக்கவில்லை."
+
+msgid "Number of terms"
+msgstr "சொற்களின் எண்ணிக்கை"
+
+msgid "Result (edit before import)"
+msgstr "முடிவு (இறக்குமதிக்கு முன் திருத்தவும்)"
+
+msgid "Detected terms: %s"
+msgstr "கண்டறியப்பட்ட சொற்கள்: %s"
+
+msgid "Restore default prompt"
+msgstr "இயல்புநிலை தூண்டலை மீட்டமை"
+
+msgid "Errors"
+msgstr "பிழைகள்"
+
+msgid "Terms"
+msgstr "சொற்கள்"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "AI மூலம் சொற்களஞ்சிய பரிந்துரைகளை உருவாக்கி, முடிவை மதிப்பாய்வு/திருத்தி, பின்னர் பாடநெறி சொற்களஞ்சியத்தில் இறக்குமதி செய்யவும்."
+
+msgid "Display users' online status"
+msgstr "பயனர்களின் ஆன்லைன் நிலையைக் காட்டு"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "ஆன்லைனில் உள்ள பயனர்களின் பட்டியலை யார் பார்க்கலாம். \"இல்லை\" எனில், பயனர்கள் தங்கள் நண்பர்கள் மற்றும் அரட்டைத் தொடர்புகளின் ஆன்லைன் நிலையை மட்டுமே காண்பார்கள்."

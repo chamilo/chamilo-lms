@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\InsertIfAbsentHelper;
 use Chamilo\CoreBundle\Helpers\MailHelper;
+use Chamilo\CoreBundle\Helpers\ResourceVisibilityLockHelper;
 use Chamilo\CoreBundle\Repository\GradebookCertificateRepository;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingContext;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingContextResolver;
@@ -76,6 +77,7 @@ final readonly class CourseAutomationManager
         private UrlGeneratorInterface $urlGenerator,
         private LoggerInterface $logger,
         private Security $security,
+        private ResourceVisibilityLockHelper $visibilityLockHelper,
     ) {}
 
     public function getConfiguration(): CourseAutomationConfiguration
@@ -165,6 +167,7 @@ final readonly class CourseAutomationManager
                 if (!isset($available[$id])) {
                     throw new AccessDeniedHttpException('A resource does not belong to this course context.');
                 }
+                $this->assertMayChangeVisibility($available[$id], $context);
                 $targets[] = $available[$id];
             }
         } elseif (self::SURVEY === $type) {
@@ -302,6 +305,7 @@ final readonly class CourseAutomationManager
             if (!$link instanceof ResourceLink || !$this->resourceBelongsToContext($link, $context)) {
                 throw new AccessDeniedHttpException('Resource context has changed.');
             }
+            $this->assertMayChangeVisibility($link, $context);
             $link->setVisibility(self::PUBLISH === $type ? ResourceLink::VISIBILITY_PUBLISHED : ResourceLink::VISIBILITY_DRAFT);
             $this->entityManager->flush();
 
@@ -473,6 +477,17 @@ final readonly class CourseAutomationManager
             && null === $link->getGroup() && null === $link->getUser() && null === $link->getUserGroup()
             && $link->getResourceNode()->getId() !== $context->courseResourceNodeId()
             && $this->security->isGranted('EDIT', $link->getResourceNode());
+    }
+
+    /**
+     * An automation changes only what its teacher may change in the tool itself.
+     */
+    private function assertMayChangeVisibility(ResourceLink $link, CourseReportingContext $context): void
+    {
+        $lockReason = $this->visibilityLockHelper->getLockReason($link->getResourceNode(), $context->course, $context->session);
+        if (null !== $lockReason) {
+            throw new AccessDeniedHttpException($lockReason);
+        }
     }
 
     /**

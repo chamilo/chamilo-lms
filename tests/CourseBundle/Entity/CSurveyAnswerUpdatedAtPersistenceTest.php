@@ -13,17 +13,15 @@ use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
 use DateTimeZone;
-use ReflectionProperty;
 
 /**
- * updated_at is declared "ON UPDATE CURRENT_TIMESTAMP" for MySQL/MariaDB only (SQLite and PostgreSQL have no such
- * thing): the application sets it, through the PreUpdate callback, on every platform.
+ * The application sets the dates of an answer (Gedmo) on every platform: the database has no default for them.
  */
 final class CSurveyAnswerUpdatedAtPersistenceTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
 
-    public function testAnUpdateSetsUpdatedAtFromTheApplication(): void
+    public function testAnUpdateRefreshesUpdatedAtAndKeepsCreatedAt(): void
     {
         $em = $this->getEntityManager();
         $course = $this->createCourse('surveyanswerupdatedat');
@@ -61,24 +59,29 @@ final class CSurveyAnswerUpdatedAtPersistenceTest extends AbstractApiTest
         ;
         $em->persist($answer);
         $em->flush();
-        $this->assertNotNull($answer->getUpdatedAt(), 'set when the answer is created');
+        $this->assertNotNull($answer->getCreatedAt());
+        $this->assertNotNull($answer->getUpdatedAt());
 
-        // An old value that only the callback can replace: a database default cannot reach the entity in memory.
-        $old = new DateTime('2000-01-01 00:00:00', new DateTimeZone('UTC'));
-        $this->setUpdatedAt($answer, $old);
-        $answer->setValue(2);
-        $em->flush();
+        $this->changeAnswerDatedAs($answer, '2000-01-01 00:00:00');
 
-        $this->assertGreaterThan(
-            new DateTime('2020-01-01', new DateTimeZone('UTC')),
-            $answer->getUpdatedAt(),
-            'an update of the answer must refresh updatedAt'
-        );
+        $this->assertSame('2000-01-01 00:00:00', $answer->getCreatedAt()->format('Y-m-d H:i:s'));
+        $this->assertGreaterThan(new DateTime('2020-01-01', new DateTimeZone('UTC')), $answer->getUpdatedAt());
+
+        // An answer older than the columns: its creation date is unknown, and an update must not invent one.
+        $this->changeAnswerDatedAs($answer, null);
+
+        $this->assertNull($answer->getCreatedAt());
+        $this->assertNotNull($answer->getUpdatedAt());
     }
 
-    private function setUpdatedAt(CSurveyAnswer $answer, DateTime $value): void
+    private function changeAnswerDatedAs(CSurveyAnswer $answer, ?string $date): void
     {
-        $property = new ReflectionProperty(CSurveyAnswer::class, 'updatedAt');
-        $property->setValue($answer, $value);
+        $em = $this->getEntityManager();
+        $em->getConnection()->update('c_survey_answer', ['created_at' => $date, 'updated_at' => $date], ['iid' => $answer->getIid()]);
+        $em->refresh($answer);
+
+        $answer->setValue($answer->getValue() + 1);
+        $em->flush();
+        $em->refresh($answer);
     }
 }

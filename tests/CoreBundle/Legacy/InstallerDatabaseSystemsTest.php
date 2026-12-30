@@ -261,25 +261,54 @@ final class InstallerDatabaseSystemsTest extends KernelTestCase
         $this->assertSame('mysql', $step['dbDriverForm']);
     }
 
-    public function testRequirementsListSqliteAndPostgresqlAsOptional(): void
+    public function testRequirementsListEveryDatabaseDriverInItsOwnGroupAsOptional(): void
     {
         // index.php records the memory limit before raising it; the requirement table compares against it.
         $GLOBALS['originalMemoryLimit'] = \ini_get('memory_limit');
 
         $requirements = display_requirements('new', false);
 
-        $rows = [];
+        // The database drivers are not among the general extensions any more.
         foreach ($requirements['extensions'] as $extension) {
-            $rows[$extension['title']] = $extension['status']['severity'];
+            $this->assertStringNotContainsString('SQLite', $extension['title']);
+            $this->assertStringNotContainsString('PostgreSQL', $extension['title']);
+            $this->assertStringNotContainsString('MySQL', $extension['title']);
         }
 
-        $this->assertArrayHasKey('SQLite (beta) support', $rows);
-        $this->assertArrayHasKey('PostgreSQL (beta) support', $rows);
-        // Having neither must not block a MySQL install: they are warnings, never errors.
-        $this->assertNotSame('danger', $rows['SQLite (beta) support']);
-        $this->assertNotSame('danger', $rows['PostgreSQL (beta) support']);
-        $this->assertSame(\extension_loaded('pdo_pgsql') ? 'success' : 'warning', $rows['PostgreSQL (beta) support']);
-        $this->assertArrayHasKey('MySQL support', $rows);
+        $rows = [];
+        foreach ($requirements['databaseExtensions'] as $extension) {
+            $rows[$extension['type']] = $extension;
+        }
+
+        $this->assertEqualsCanonicalizing(InstallerDatabase::TYPES, array_keys($rows));
+        $this->assertCount(\count(InstallerDatabase::TYPES), $rows);
+        foreach ($rows as $type => $row) {
+            // One missing driver is a warning, never an error: it is the absence of all of them that blocks.
+            $this->assertNotSame('danger', $row['status']['severity'], $type);
+            $this->assertSame(
+                \extension_loaded(InstallerDatabase::requiredExtension($type)) ? 'success' : 'warning',
+                $row['status']['severity'],
+                $type
+            );
+        }
+        $this->assertSame('SQL Server (beta) support', $rows[InstallerDatabase::SQLSERVER]['title']);
+        $this->assertSame('Oracle (beta) support', $rows[InstallerDatabase::ORACLE]['title']);
+        $this->assertSame(InstallerDatabase::availableTypes(), $requirements['databaseSystemsAvailable']);
+    }
+
+    public function testRequirementsFollowTheDriversOfTheServer(): void
+    {
+        $GLOBALS['originalMemoryLimit'] = \ini_get('memory_limit');
+
+        $requirements = display_requirements('new', false);
+
+        $this->assertSame(
+            InstallerDatabase::isDriverMissing('new', $requirements['databaseSystemsAvailable']),
+            $requirements['databaseDriverMissing']
+        );
+        if ($requirements['databaseDriverMissing']) {
+            $this->assertTrue($requirements['installError']);
+        }
     }
 
     private function requireSqlite(): void

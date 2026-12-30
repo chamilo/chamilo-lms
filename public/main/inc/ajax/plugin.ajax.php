@@ -2,6 +2,8 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\PluginAdministrationAccess;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Michelf\MarkdownExtra;
 use Chamilo\CoreBundle\Entity\Plugin as PluginEntity;
 use Chamilo\CoreBundle\Entity\PersonalFile;
@@ -232,9 +234,12 @@ if ($action === 'list_documents') {
             }
 
             $docId = $doc instanceof CDocument ? $doc->getIid() : $doc->getId();
+            // Never leak the server's own filesystem layout to the client: resolve a proper
+            // web-reachable download URL through the resource routing system instead.
+            $docRepo = $em->getRepository($doc::class);
             $out[] = [
                 'id'       => $docId,
-                'url'      => $diskPath,
+                'url'      => $docRepo->getResourceFileDownloadUrl($doc),
                 'filename' => $orig,
                 'size'     => @filesize($diskPath) ?: null,
             ];
@@ -338,6 +343,35 @@ try {
         exit;
     }
 
+    // Plugin lifecycle hooks run only on authenticated, origin-protected POST requests.
+    if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '') || ($_POST['a'] ?? null) !== $action) {
+        http_response_code(405);
+        header('Allow: POST');
+        echo json_encode(['success' => false, 'error' => 'Invalid action']);
+        exit;
+    }
+
+    $request = Container::getRequest();
+    if (!$request) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'Forbidden']);
+        exit;
+    }
+    try {
+        $currentAccessUrl = PluginAdministrationAccess::requireCurrentPortal($request);
+    } catch (AccessDeniedHttpException) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'Forbidden']);
+        exit;
+    }
+
+    // Installation and uninstallation change the plugin globally, not just this URL.
+    if (in_array($action, ['install', 'uninstall'], true) && !PluginAdministrationAccess::canManageLifecycle()) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'Forbidden']);
+        exit;
+    }
+
     $pluginTitle = is_string($_POST['plugin'] ?? null) ? $_POST['plugin'] : '';
     if ($pluginTitle === '') {
         http_response_code(400);
@@ -346,7 +380,7 @@ try {
     }
 
     // The plugin name must be validated before it is used to build any file path.
-    if (!AppPlugin::isValidPluginName($pluginTitle)) {
+    if (!AppPlugin::isValidPluginName($pluginTitle) || !is_file(api_get_path(SYS_PLUGIN_PATH).$pluginTitle.'/plugin.php')) {
         http_response_code(400);
         echo json_encode(['success' => false, 'error' => 'Invalid plugin parameter']);
         exit;
@@ -354,9 +388,6 @@ try {
 
     $em = Database::getManager();
     $pluginRepository = $em->getRepository(PluginEntity::class);
-
-    $accessUrlUtil = Container::getAccessUrlUtil();
-    $currentAccessUrl = $accessUrlUtil->getCurrent();
 
     $version = '0.0.0';
     $plugin_info = [];
@@ -373,6 +404,13 @@ try {
     if (!$pluginEntity && $action !== 'install') {
         http_response_code(404);
         echo json_encode(['success' => false, 'error' => 'Plugin not found']);
+        exit;
+    }
+
+    if (('install' === $action && $pluginEntity?->isInstalled())
+        || ('uninstall' === $action && !$pluginEntity?->isInstalled())) {
+        http_response_code(409);
+        echo json_encode(['success' => false, 'error' => 'The configuration has changed. Please reload the page.']);
         exit;
     }
 

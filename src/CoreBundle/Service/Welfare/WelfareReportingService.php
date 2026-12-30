@@ -12,7 +12,9 @@ use Chamilo\CoreBundle\Entity\WelfareEvidence;
 use Chamilo\CoreBundle\Entity\WelfareMessage;
 use Chamilo\CoreBundle\Entity\WelfareReport;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\PermissionHelper;
+use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
@@ -41,6 +43,8 @@ final readonly class WelfareReportingService
         private EntityManagerInterface $entityManager,
         private Security $security,
         private AccessUrlHelper $accessUrlHelper,
+        private AccessUrlRepository $accessUrlRepository,
+        private AccessUrlScopeHelper $accessUrlScopeHelper,
         private RequestStack $requestStack,
         private PermissionHelper $permissionHelper,
         private UserRepository $userRepository,
@@ -80,6 +84,17 @@ final readonly class WelfareReportingService
             ) {
                 throw new AccessDeniedHttpException('Confidential reporting requires an exact portal match.');
             }
+        }
+
+        // A Host-derived access URL must still belong to the authenticated user: without this,
+        // an admin of one portal could reach another portal's confidential reports simply by
+        // sending the request with a different Host. A global admin only bypasses this for a
+        // URL within their own managed subtree (AccessUrlScopeHelper), not platform-wide: one
+        // registered in a non-root URL must not reach a sibling branch's confidential reports.
+        $managed = $this->security->isGranted('ROLE_GLOBAL_ADMIN')
+            && $this->accessUrlScopeHelper->isUrlManaged($user, (int) $accessUrl->getId());
+        if (!$managed && !$this->accessUrlRepository->isUrlActiveForUser($accessUrl, $user)) {
+            throw new AccessDeniedHttpException('The current access URL is not available to this user.');
         }
 
         $this->crypto->assertEnabled();
@@ -204,7 +219,7 @@ final readonly class WelfareReportingService
             ->getQuery()->getArrayResult()
         ;
 
-        $rows = array_values(array_filter($rows, fn (array $row): bool => $this->canInvestigateTarget((int) $row['targetId'])));
+        $rows = array_values(array_filter($rows, fn (array $row): bool => $this->canInvestigateTarget((int) $row['targetId'], $urlId)));
 
         return array_map(function (array $row): array {
             $target = $this->entityManager->find(User::class, (int) $row['targetId']);
@@ -225,7 +240,7 @@ final readonly class WelfareReportingService
     public function reportsForTarget(int $targetId, int $urlId): array
     {
         $this->assertInvestigator();
-        if (!$this->canInvestigateTarget($targetId) || !$this->thresholdReached($urlId, $targetId)) {
+        if (!$this->canInvestigateTarget($targetId, $urlId) || !$this->thresholdReached($urlId, $targetId)) {
             throw new NotFoundHttpException('No eligible investigation was found.');
         }
 
@@ -416,7 +431,7 @@ final readonly class WelfareReportingService
         }
 
         $owner = hash_equals($report->reporterDigest, $this->crypto->reporterDigest($urlId, (int) $user->getId()));
-        if (!$owner && (!$this->canInvestigateTarget($report->targetUserId) || !$this->thresholdReached($urlId, $report->targetUserId))) {
+        if (!$owner && (!$this->canInvestigateTarget($report->targetUserId, $urlId) || !$this->thresholdReached($urlId, $report->targetUserId))) {
             // Same response for unknown and unauthorized references (including below-threshold cases).
             throw new NotFoundHttpException('Confidential report was not found.');
         }
@@ -424,7 +439,7 @@ final readonly class WelfareReportingService
         return [$report, $owner];
     }
 
-    private function canInvestigateTarget(int $targetId): bool
+    private function canInvestigateTarget(int $targetId, int $urlId): bool
     {
         if (!$this->isInvestigator()) {
             return false;
@@ -437,8 +452,19 @@ final readonly class WelfareReportingService
             return false;
         }
 
+        if ($this->security->isGranted('ROLE_GLOBAL_ADMIN')) {
+            // Scoped to the admin's managed subtree, not platform-wide — matches the bypass
+            // in currentContext(), which already confirms this for the request's own access
+            // URL; checked again here so this stays safe for any future caller that reaches
+            // canInvestigateTarget() for a DIFFERENT urlId without going through currentContext().
+            return $this->accessUrlScopeHelper->isUrlManaged($user, $urlId);
+        }
+
         if ($this->security->isGranted('ROLE_ADMIN')) {
-            return true;
+            // currentContext() already confirms the caller belongs to this access URL;
+            // checked again here so this stays safe for any future caller that reaches
+            // it without going through currentContext() first.
+            return $this->userBelongsToPortal((int) $user->getId(), $urlId);
         }
 
         // HR investigators are limited to users they explicitly follow.

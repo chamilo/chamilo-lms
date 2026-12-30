@@ -110,24 +110,26 @@ const items = computed(() => {
 })
 
 /**
- * Build the legacy group-space URL for the given group ID.
+ * Build the crumb target of the area of a group.
  * Reads `cid` and `sid` from the current query string first, falling back to the store values.
- * Adjust the path if your installation uses a different entry point.
  *
  * @param {number} currentGid - The numeric group ID.
- * @returns {string} Absolute-path URL pointing to `/main/group/group_space.php`.
+ * @returns {Object} The route of the group area, or its legacy URL while the course is not loaded.
  */
-function buildGroupSpaceUrl(currentGid) {
+function buildGroupTarget(currentGid) {
   // Keep 0 values if present (sid=0 is valid)
-  const cid = route.query?.cid ?? course.value?.id ?? 0
-  const sid = route.query?.sid ?? session.value?.id ?? 0
+  const query = {
+    cid: String(route.query?.cid ?? course.value?.id ?? 0),
+    sid: String(route.query?.sid ?? session.value?.id ?? 0),
+    gid: String(currentGid),
+  }
+  const node = Number(course.value?.resourceNode?.id)
 
-  const qs = new URLSearchParams()
-  qs.set("cid", String(cid))
-  qs.set("sid", String(sid))
-  qs.set("gid", String(currentGid))
+  if (node > 0) {
+    return { route: { name: "CourseGroupDetail", params: { node, groupId: currentGid }, query } }
+  }
 
-  return `/main/group/group_space.php?${qs.toString()}`
+  return { url: `/main/group/group_space.php?${new URLSearchParams(query)}` }
 }
 
 /**
@@ -359,7 +361,7 @@ function buildGroupCrumb() {
     return []
   }
 
-  return [{ label: `${t("Group")} ${String(currentGid).padStart(4, "0")}`, url: buildGroupSpaceUrl(currentGid) }]
+  return [{ label: `${t("Group")} ${String(currentGid).padStart(4, "0")}`, ...buildGroupTarget(currentGid) }]
 }
 
 /**

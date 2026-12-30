@@ -18,152 +18,138 @@
       :maxlength="2000"
     />
 
-    <div class="mt-4">
-      <button
-        type="button"
-        class="flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
-        @click="showAdvanced = !showAdvanced"
-      >
-        <i :class="showAdvanced ? 'mdi mdi-chevron-up' : 'mdi mdi-chevron-down'" />
-        {{ t("Advanced settings") }}
-      </button>
+    <BaseAdvancedSettingsButton v-model="showAdvanced">
+      <BaseSelect
+        id="item_parent"
+        v-model="v$.item.parent.$model"
+        :label="t('Parent branch')"
+        :options="parentOptions"
+        option-label="name"
+        option-value="id"
+        :show-clear="true"
+      />
 
-      <div
-        v-if="showAdvanced"
-        class="mt-4 flex flex-col gap-2 border-s-2 border-gray-200 ps-4"
-      >
-        <BaseSelect
-          id="item_parent"
-          v-model="v$.item.parent.$model"
-          :label="t('Parent branch')"
-          :options="parentOptions"
-          option-label="name"
-          option-value="id"
-          :show-clear="true"
-        />
+      <BaseInputText
+        v-if="props.modelValue['@id']"
+        id="item_unique_id"
+        :model-value="props.modelValue.uniqueId"
+        :label="t('Unique identifier')"
+        :disabled="true"
+      />
 
+      <BaseInputText
+        id="item_branch_ip"
+        v-model="v$.item.branchIp.$model"
+        :error-text="v$.item.branchIp.$errors.map((error) => error.$message).join('<br>')"
+        :is-invalid="v$.item.branchIp.$error"
+        :label="t('IP address')"
+        :maxlength="40"
+        :placeholder="t('IPv4 or IPv6')"
+      />
+
+      <BaseInputText
+        id="item_coordinates"
+        v-model="v$.item.coordinates.$model"
+        :error-text="v$.item.coordinates.$errors.map((error) => error.$message).join('<br>')"
+        :is-invalid="v$.item.coordinates.$error"
+        :label="t('Coordinates')"
+        :maxlength="255"
+        :placeholder="t('Latitude, Longitude (e.g. 48.8566, 2.3522)')"
+      />
+
+      <BaseLeafletMap
+        draggable
+        :latitude="parsedCoordinates.latitude"
+        :longitude="parsedCoordinates.longitude"
+        @marker-moved="onMarkerMoved"
+      />
+
+      <BaseInputNumber
+        id="item_dwn_speed"
+        v-model="v$.item.dwnSpeed.$model"
+        :label="t('Download speed (KB/s)')"
+        :min="0"
+      />
+
+      <BaseInputNumber
+        id="item_up_speed"
+        v-model="v$.item.upSpeed.$model"
+        :label="t('Upload speed (KB/s)')"
+        :min="0"
+      />
+
+      <BaseInputNumber
+        id="item_delay"
+        v-model="v$.item.delay.$model"
+        :label="t('Delay (ms)')"
+        :min="0"
+      />
+
+      <BaseInputText
+        id="item_admin_mail"
+        v-model="v$.item.adminMail.$model"
+        :error-text="v$.item.adminMail.$errors.map((error) => error.$message).join('<br>')"
+        :is-invalid="v$.item.adminMail.$error"
+        :label="t('Administrator e-mail')"
+        :maxlength="250"
+        :placeholder="t('admin@example.com')"
+      />
+
+      <BaseInputText
+        id="item_admin_name"
+        v-model="v$.item.adminName.$model"
+        :error-text="v$.item.adminName.$errors.map((error) => error.$message).join('<br>')"
+        :is-invalid="v$.item.adminName.$error"
+        :label="t('Administrator name')"
+        :maxlength="250"
+      />
+
+      <BaseInputText
+        id="item_admin_phone"
+        v-model="v$.item.adminPhone.$model"
+        :error-text="v$.item.adminPhone.$errors.map((error) => error.$message).join('<br>')"
+        :is-invalid="v$.item.adminPhone.$error"
+        :label="t('Administrator phone number')"
+        :maxlength="40"
+      />
+
+      <template v-if="props.modelValue['@id']">
         <BaseInputText
-          v-if="props.modelValue['@id']"
-          id="item_unique_id"
-          :model-value="props.modelValue.uniqueId"
-          :label="t('Unique identifier')"
+          id="item_last_sync_trans_id"
+          :model-value="props.modelValue.lastSyncTransId != null ? String(props.modelValue.lastSyncTransId) : ''"
+          :label="t('ID of last synch transaction')"
           :disabled="true"
         />
 
         <BaseInputText
-          id="item_branch_ip"
-          v-model="v$.item.branchIp.$model"
-          :error-text="v$.item.branchIp.$errors.map((error) => error.$message).join('<br>')"
-          :is-invalid="v$.item.branchIp.$error"
-          :label="t('IP address')"
-          :maxlength="40"
-          :placeholder="t('IPv4 or IPv6')"
+          id="item_last_sync_trans_date"
+          :model-value="props.modelValue.lastSyncTransDate ?? ''"
+          :label="t('Time of last synchronization')"
+          :disabled="true"
         />
 
         <BaseInputText
-          id="item_coordinates"
-          v-model="v$.item.coordinates.$model"
-          :error-text="v$.item.coordinates.$errors.map((error) => error.$message).join('<br>')"
-          :is-invalid="v$.item.coordinates.$error"
-          :label="t('Coordinates')"
-          :maxlength="255"
-          :placeholder="t('Latitude, Longitude (e.g. 48.8566, 2.3522)')"
-        />
-
-        <BaseLeafletMap
-          draggable
-          :latitude="parsedCoordinates.latitude"
-          :longitude="parsedCoordinates.longitude"
-          @marker-moved="onMarkerMoved"
-        />
-
-        <BaseInputNumber
-          id="item_dwn_speed"
-          v-model="v$.item.dwnSpeed.$model"
-          :label="t('Download speed (KB/s)')"
-          :min="0"
-        />
-
-        <BaseInputNumber
-          id="item_up_speed"
-          v-model="v$.item.upSpeed.$model"
-          :label="t('Upload speed (KB/s)')"
-          :min="0"
-        />
-
-        <BaseInputNumber
-          id="item_delay"
-          v-model="v$.item.delay.$model"
-          :label="t('Delay (ms)')"
-          :min="0"
+          id="item_last_sync_type"
+          :model-value="props.modelValue.lastSyncType ?? ''"
+          :label="t('Last synchronization type')"
+          :disabled="true"
         />
 
         <BaseInputText
-          id="item_admin_mail"
-          v-model="v$.item.adminMail.$model"
-          :error-text="v$.item.adminMail.$errors.map((error) => error.$message).join('<br>')"
-          :is-invalid="v$.item.adminMail.$error"
-          :label="t('Administrator e-mail')"
-          :maxlength="250"
-          :placeholder="t('admin@example.com')"
+          id="item_ssl_pub_key"
+          :model-value="props.modelValue.sslPubKey ?? ''"
+          :label="t('SSL public key')"
+          :disabled="true"
         />
 
         <BaseInputText
-          id="item_admin_name"
-          v-model="v$.item.adminName.$model"
-          :error-text="v$.item.adminName.$errors.map((error) => error.$message).join('<br>')"
-          :is-invalid="v$.item.adminName.$error"
-          :label="t('Administrator name')"
-          :maxlength="250"
+          id="item_branch_type"
+          :model-value="props.modelValue.branchType ?? ''"
+          :label="t('Branch type')"
+          :disabled="true"
         />
-
-        <BaseInputText
-          id="item_admin_phone"
-          v-model="v$.item.adminPhone.$model"
-          :error-text="v$.item.adminPhone.$errors.map((error) => error.$message).join('<br>')"
-          :is-invalid="v$.item.adminPhone.$error"
-          :label="t('Administrator phone number')"
-          :maxlength="40"
-        />
-
-        <template v-if="props.modelValue['@id']">
-          <BaseInputText
-            id="item_last_sync_trans_id"
-            :model-value="props.modelValue.lastSyncTransId != null ? String(props.modelValue.lastSyncTransId) : ''"
-            :label="t('ID of last synch transaction')"
-            :disabled="true"
-          />
-
-          <BaseInputText
-            id="item_last_sync_trans_date"
-            :model-value="props.modelValue.lastSyncTransDate ?? ''"
-            :label="t('Time of last synchronization')"
-            :disabled="true"
-          />
-
-          <BaseInputText
-            id="item_last_sync_type"
-            :model-value="props.modelValue.lastSyncType ?? ''"
-            :label="t('Last synchronization type')"
-            :disabled="true"
-          />
-
-          <BaseInputText
-            id="item_ssl_pub_key"
-            :model-value="props.modelValue.sslPubKey ?? ''"
-            :label="t('SSL public key')"
-            :disabled="true"
-          />
-
-          <BaseInputText
-            id="item_branch_type"
-            :model-value="props.modelValue.branchType ?? ''"
-            :label="t('Branch type')"
-            :disabled="true"
-          />
-        </template>
-      </div>
-    </div>
+      </template>
+    </BaseAdvancedSettingsButton>
 
     <slot />
 
@@ -185,6 +171,7 @@ import BaseInputText from "../basecomponents/BaseInputText.vue"
 import BaseInputNumber from "../basecomponents/BaseInputNumber.vue"
 import BaseSelect from "../basecomponents/BaseSelect.vue"
 import BaseLeafletMap from "../basecomponents/BaseLeafletMap.vue"
+import BaseAdvancedSettingsButton from "../basecomponents/BaseAdvancedSettingsButton.vue"
 import useVuelidate from "@vuelidate/core"
 import { required, maxLength, email, integer } from "@vuelidate/validators"
 import { useI18n } from "vue-i18n"

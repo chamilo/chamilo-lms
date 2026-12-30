@@ -23,7 +23,7 @@ platform's ease of use, but we do appreciate any sincere effort to help.
 
 Version 3.0 of Chamilo is composed of 2 parts: one (now minor) legacy part located mostly
 in the "public/main" folder, and the main Symfony-based part located in the
-"src" folder (with support of a VueJS frontent in assets/vue/).
+"src" folder (with support of a VueJS frontend in assets/vue/).
 
 Any contribution to the project should either strive to convert legacy code to
 Symfony or to add new features to the Symfony part.
@@ -57,7 +57,7 @@ We recommend developing Chamilo on a machine with at least
 
 ## Quick step-by-step
 
-You will need PHP8.3, 8.4 or 8.5 and NodeJS v20+ to run Chamilo 2.
+You will need PHP8.3, 8.4 or 8.5 and NodeJS v20+ to run this version of Chamilo.
 
 On Ubuntu 24.04+, the following should take care of all dependencies (certbot is optional).
 
@@ -350,7 +350,7 @@ is in charge of changing url assets as needed.
 
 ### Supporting PHP 7.4 and 8.3 in parallel
 
-You might want to support PHP 8.3 (for Chamilo 2) and PHP 7.4 (for all other
+You might want to support PHP 8.3 (for Chamilo 2 and later) and PHP 7.4 (for all other
 things) on the same server simultaneously. On Ubuntu, you could do it this way:
 ```
 sudo add-apt-repository ppa:ondrej/php
@@ -433,6 +433,17 @@ the hook uses the Docker container `chamilo2-php83`. Set `CHAMILO_PHP` or
 `CHAMILO_PHP_CONTAINER` if your setup is different. To skip the hook one time,
 push with `--no-verify`.
 
+### Skills for coding agents
+
+The skills are in `.agents/skills/`, the directory that several coding agents
+read. Claude Code only reads `.claude/skills/`, which has a symbolic link to each
+of them: when you add a skill, add its link too:
+
+    ln -s ../../.agents/skills/my-skill .claude/skills/my-skill
+
+On Windows, git only creates these links with `core.symlinks` enabled, which
+needs the developer mode or administrator rights.
+
 ### Claude Code hook
 
 If you use Claude Code, `.claude/settings.json` adds a `Stop` hook,
@@ -463,9 +474,17 @@ To set `CHAMILO_PHP` for Claude Code only, add it to
 To disable the hook on your machine, add `"disableAllHooks": true` to the same
 file. This also disables all your other Claude Code hooks.
 
+### AI-assisted contributions
+
+We *love* AI and welcome contributions assisted by AI (as should be evident through the fact that we include an AGENTS.md at the root with many hints at how an agent can help you contribute to Chamilo).
+
+AI-assisted contributions are generally better structured and ensure a better respect of our coding conventions, which are difficult to get used to otherwise.
+
+However, we do not accept contributions openly promoting or referring to one specific AI model or company. In our view, this is free advertisement of commercial products (commit messages linking to a specific website or model, considering commit messages stay published forever) and a Free Software project is no place for this. This applies to commit messages, pull requests, issues and comments on GitHub.
+
 ## Big changes from 1.x (for developers)
 
-This is a list of structural changes to help developers/maintainers of Chamilo 1.11 find their way in Chamilo 2. It is *not* a features list (refer to `public/documentation/changelog.html` for that).
+This is a list of structural changes to help developers/maintainers of Chamilo 1.11 find their way in Chamilo 2 and later. It is *not* a features list (refer to `public/documentation/changelog.html` for that).
 
 * in general, the `main/` folder has been moved to `public/main/`
 * a big part of the frontend has been migrated to VueJS + Tailwind CSS (see `assets/vue/`)

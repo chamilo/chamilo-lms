@@ -6,12 +6,15 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller;
 
+use __PHP_Incomplete_Class;
 use Chamilo\CoreBundle\Entity\Course as CourseEntity;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
+use Chamilo\CoreBundle\Helpers\FormatHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -295,6 +298,10 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                 return $this->jsonError('Backup has no resources', 400);
             }
 
+            // destination_id is the restorer's note of what it created. One that comes with the backup was not
+            // written by it, and could name a resource of any course.
+            $this->forgetDestinationIds($course);
+
             $resourcesAll = $course->resources;
 
             // Always hydrate LP dependencies (even in full_backup).
@@ -314,7 +321,9 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                 $selectedResources = $this->ensureSelectionMap($course, $selectedResources, $selectedTypes);
 
                 $originalResources = $course->resources;
-                $course = $this->filterLegacyCourseBySelection($course, $selectedResources);
+                $this->selectResourcesWithDocuments($course, $this->cleanSelection($selectedResources));
+                // The restorer completes the empty tools with this: only what was selected.
+                $resourcesAll = $course->resources;
                 self::includeSelectedLearningPathCategories($course, $originalResources);
                 if (empty($course->resources) || 0 === \count((array) $course->resources)) {
                     return $this->jsonError('Selection produced no resources to restore', 400);
@@ -359,6 +368,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                 // The errors themselves are in the PHP error log (COURSE_RESTORE), not sent to the browser.
                 'failedTools' => $restorer->getFailedTools(),
                 'scormImportDisabled' => $restorer->isScormImportDisabled(),
+                'gradebookKept' => $restorer->isGradebookKept(),
             ]);
         } catch (Throwable $e) {
             $this->logDebug('[importRestore] exception', [
@@ -409,7 +419,6 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             'courses' => $courses,
             'defaults' => [
                 'copyOption' => 'full_copy',
-                'includeUsers' => false,
                 'resetDates' => true,
                 'sameFileNameOption' => 2,
             ],
@@ -466,7 +475,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
 
             if ('select_items' === $copyOption) {
                 $originalResources = $legacyCourse->resources;
-                $legacyCourse = $this->filterLegacyCourseBySelection($legacyCourse, $selectedResourcesMap);
+                $this->selectResourcesWithDocuments($legacyCourse, $this->cleanSelection($selectedResourcesMap));
                 self::includeSelectedLearningPathCategories($legacyCourse, $originalResources);
 
                 if (empty($legacyCourse->resources) || !\is_array($legacyCourse->resources)) {
@@ -475,20 +484,28 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             }
 
             $restorer = new CourseRestorer($legacyCourse);
+            $restorer->isCopy = true;
             $restorer->set_file_option($this->mapSameNameOption($sameFileNameOption));
 
             if (method_exists($restorer, 'setDebug')) {
                 $restorer->setDebug($this->debug);
             }
 
+            $restorer->setDirectCopy();
+            if (true === ($payload['resetDates'] ?? false)) {
+                $restorer->resetDates();
+            }
             $restorer->restore();
 
             $redirectUrl = \sprintf('/course/%d/home', (int) $cidReqHelper->getCourseEntity()?->getId());
 
             return $this->json([
                 'ok' => true,
-                'message' => 'Copy finished',
+                'message' => 'Copy finished'.$this->describeUnreadableFiles(),
                 'redirectUrl' => $redirectUrl,
+                'failedTools' => $restorer->getFailedTools(),
+                'scormImportDisabled' => $restorer->isScormImportDisabled(),
+                'gradebookKept' => $restorer->isGradebookKept(),
             ]);
         } catch (Throwable $e) {
             return $this->json([
@@ -554,10 +571,17 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
         $this->setDebugFromRequest($req);
 
         $cb = new CourseBuilder();
-        $cb->set_tools_to_build(self::LEGACY_SNAPSHOT_TOOLS);
+        // The gradebook holds the marks and the certificates of the learners: it is not recycled.
+        $cb->set_tools_to_build(array_values(array_diff(self::LEGACY_SNAPSHOT_TOOLS, ['gradebook'])));
 
         $course = $cb->build(0, (string) $cidReqHelper->getCourseEntity()?->getCode());
         $tree = $this->buildResourceTreeForVue($course);
+        foreach ($tree as &$group) {
+            if ('document' === $group['type']) {
+                $group['children'] = $this->markFoldersAsDocuments($group['children']);
+            }
+        }
+        unset($group);
 
         return $this->json([
             'tree' => $tree,
@@ -579,7 +603,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             $p = $this->getJsonPayload($req);
 
             $recycleOption = (string) ($p['recycleOption'] ?? 'select_items'); // full_recycle | select_items
-            $resourcesMap = (array) ($p['resources'] ?? []);
+            $resourcesMap = $this->cleanSelection((array) ($p['resources'] ?? []));
             $confirmCode = (string) ($p['confirm'] ?? '');
 
             $type = ('full_recycle' === $recycleOption) ? 'full_backup' : 'select_items';
@@ -823,10 +847,9 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
 
         $tools = $this->normalizeSelectedTools($toolsInput);
 
-        // If scope=selected, merge inferred tools from selection
+        // A selected resource can need others, such as the tests of a learning path: build all to choose from.
         if ('selected' === $scope) {
-            $inferred = $this->inferToolsFromSelection($selected);
-            $tools = $this->normalizeSelectedTools(array_merge($tools, $inferred));
+            $tools = self::MOODLE_EXPORT_DEFAULT_TOOLS;
         }
 
         // Dedupe tools
@@ -870,7 +893,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
         ]);
 
         if ('selected' === $scope) {
-            $course = $this->filterLegacyCourseBySelection($course, $selected);
+            $this->selectResourcesWithDocuments($course, $this->cleanSelection($selected));
             if (empty($course->resources) || !\is_array($course->resources)) {
                 return $this->jsonError('Selection produced no resources to export', 400);
             }
@@ -882,7 +905,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             $exporter = new MoodleExport($course, $selectionMode);
             $exporter->setAdminUserData($adminId, $adminLogin, $adminEmail);
 
-            $courseCode = api_replace_dangerous_char((string) ($course->code ?? ''));
+            $courseCode = FormatHelper::toSafeName((string) ($course->code ?? ''));
             $exportPrefix = '' !== $courseCode ? $courseCode : 'course_export';
             $exportDir = $exportPrefix.'_'.date('Ymd_His');
             $versionNum = ('3' === $moodleVersion) ? 3 : 4;
@@ -926,7 +949,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
         return $this->json([
             'defaults' => ['scope' => 'full'],
             'supportedTypes' => Cc13Capabilities::exportableTypes(),
-            'message' => 'Common Cartridge 1.3: documents (webcontent) and links (HTML stub as webcontent). Forums not exported yet.',
+            'message' => 'Documents, links, forums and tests are exported. Forum threads and some types of questions are not exported.',
         ]);
     }
 
@@ -936,7 +959,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
         $this->setDebugFromRequest($req);
 
         $cb = new CourseBuilder();
-        $cb->set_tools_to_build(['documents', 'links', 'forums']);
+        $cb->set_tools_to_build(['documents', 'links', 'forums', 'quizzes']);
         $course = $cb->build(0, (string) $cidReqHelper->getCourseEntity()?->getCode());
 
         $treeAll = $this->buildResourceTreeForVue($course);
@@ -966,7 +989,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             'tree' => $tree,
             'preview' => ['counts' => ['total' => $exportableCount]],
             'warnings' => (0 === $exportableCount)
-                ? ['This course has no CC 1.3 exportable resources (documents, links or forums).']
+                ? ['This course has no CC 1.3 exportable resources (documents, links, forums or tests).']
                 : [],
         ]);
     }
@@ -983,7 +1006,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
 
         $normSel = Cc13Capabilities::filterSelection($selected);
 
-        $tools = ['documents', 'links', 'forums'];
+        $tools = ['documents', 'links', 'forums', 'quizzes'];
         $cb = new CourseBuilder();
         $courseCode = (string) $cidReqHelper->getCourseEntity()?->getCode();
 
@@ -1010,6 +1033,9 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                 if (!empty($expanded['forums'])) {
                     $map['forums'] = array_map('intval', array_keys($expanded['forums']));
                 }
+                if (!empty($expanded['quizzes'])) {
+                    $map['quizzes'] = array_map('intval', array_keys($expanded['quizzes']));
+                }
 
                 if (empty($map)) {
                     return $this->jsonError('Please select at least one resource.', 400);
@@ -1029,12 +1055,13 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                     'documents' => array_fill_keys(array_map('intval', array_keys($normSel['documents'] ?? [])), true),
                     'links' => array_fill_keys(array_map('intval', array_keys($normSel['links'] ?? [])), true),
                     'forums' => array_fill_keys(array_map('intval', array_keys($normSel['forums'] ?? [])), true),
+                    'quizzes' => array_fill_keys(array_map('intval', array_keys($normSel['quizzes'] ?? [])), true),
                 ];
 
                 $fullSnapshot = $courseFull ?: $course;
                 $expandedAll = $this->expandCc13SelectionFromCategories($fullSnapshot, $normSel);
 
-                foreach (['documents', 'links', 'forums'] as $k) {
+                foreach (['documents', 'links', 'forums', 'quizzes'] as $k) {
                     if (empty($expandedAll[$k])) {
                         continue;
                     }
@@ -1069,7 +1096,8 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                 'ok' => true,
                 'file' => $fileName,
                 'downloadUrl' => $downloadUrl,
-                'message' => 'Export finished.',
+                'message' => 'Export finished.'.$this->describeUnreadableFiles(),
+                'failures' => $exporter->getFailures(),
             ]);
         } catch (RuntimeException $e) {
             if (false !== stripos($e->getMessage(), 'Nothing to export')) {
@@ -1140,14 +1168,19 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             }
 
             $importer = new Imscc13Import();
-            $importer->execute($extractDir);
 
-            Imscc13Import::rrmdir($extractDir);
-            @unlink($tmpZip);
+            try {
+                $result = $importer->execute($extractDir);
+            } finally {
+                Imscc13Import::rrmdir($extractDir);
+                @unlink($tmpZip);
+            }
 
             return $this->json([
                 'ok' => true,
                 'message' => 'CC 1.3 import completed successfully.',
+                'imported' => $result['imported'],
+                'failures' => $result['failures'],
             ]);
         } catch (Throwable $e) {
             return $this->jsonError('CC 1.3 import failed: '.$e->getMessage(), 500);
@@ -1256,6 +1289,62 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
     }
 
     /**
+     * The page only sends back the nodes that have a type: without it, a marked folder would stay in the course, empty.
+     */
+    private function markFoldersAsDocuments(array $nodes): array
+    {
+        foreach ($nodes as &$node) {
+            if (isset($node['children'])) {
+                $node['children'] = $this->markFoldersAsDocuments($node['children']);
+                if (\is_int($node['id'])) {
+                    $node['type'] = 'document';
+                }
+            }
+        }
+
+        return $nodes;
+    }
+
+    /**
+     * @param array<int, true> $seen ids of the objects already read
+     */
+    private function forgetDestinationIds(mixed &$node, array &$seen = []): void
+    {
+        if (\is_array($node)) {
+            foreach ($node as $key => &$value) {
+                if (\in_array($key, ['destination_id', 'destination_iid'], true)) {
+                    $value = null;
+
+                    continue;
+                }
+                $this->forgetDestinationIds($value, $seen);
+            }
+
+            return;
+        }
+
+        if (!\is_object($node) || $node instanceof __PHP_Incomplete_Class || isset($seen[spl_object_id($node)])) {
+            return;
+        }
+        $seen[spl_object_id($node)] = true;
+
+        foreach (get_object_vars($node) as $name => $value) {
+            if (\in_array($name, ['destination_id', 'destination_iid'], true)) {
+                $node->{$name} = null;
+
+                continue;
+            }
+            if (\is_array($value)) {
+                $this->forgetDestinationIds($value, $seen);
+                $node->{$name} = $value;
+
+                continue;
+            }
+            $this->forgetDestinationIds($value, $seen);
+        }
+    }
+
+    /**
      * Resolve the source course by its code and ensure the current user may copy its content. The request
      * listener only gates the destination course via cid. The copy takes unpublished items too, so the
      * right to view the source course is not enough.
@@ -1340,6 +1429,16 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
         };
     }
 
+    /**
+     * Tell which files are missing from a copy or an export, so nobody deletes the original course believing it is complete.
+     */
+    private function describeUnreadableFiles(): string
+    {
+        $files = Container::getResourceNodeRepository()->getUnreadableFiles();
+
+        return [] === $files ? '' : ' - Files that could not be read: '.implode(', ', $files);
+    }
+
     private function jsonError(string $message, int $status = 400, array $extra = []): JsonResponse
     {
         $payload = ['error' => $message] + $extra;
@@ -1392,6 +1491,9 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
     private function ensureSelectionMap(object $course, array $selectedResources, array $selectedTypes): array
     {
         if (empty($selectedResources) && !empty($selectedTypes)) {
+            if (\in_array('forum', $selectedTypes, true)) {
+                $selectedTypes[] = 'forum_topic';
+            }
             $selectedResources = $this->buildSelectionFromTypes($course, $selectedTypes);
         }
 

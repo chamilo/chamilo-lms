@@ -110,11 +110,11 @@ final class WorkCharacterizationTest extends KernelTestCase
     }
 
     /**
-     * Inserts a bare c_student_publication row (no resource node) and returns its iid.
+     * Inserts a bare c_assignment row (no resource node) and returns its iid.
      */
     private function work(array $o = []): int
     {
-        $this->conn->insert('c_student_publication', $o + [
+        $this->conn->insert('c_assignment', $o + [
             'parent_id' => null,
             'user_id' => $this->student()->getId(),
             'title' => 'wk_work_'.(++$this->seq),
@@ -143,7 +143,7 @@ final class WorkCharacterizationTest extends KernelTestCase
 
     private function relUser(int $workId, int $userId): void
     {
-        $this->conn->insert('c_student_publication_rel_user', ['work_id' => $workId, 'user_id' => $userId]);
+        $this->conn->insert('c_assignment_rel_user', ['work_id' => $workId, 'user_id' => $userId]);
     }
 
     private function subscribe(User $user, int $courseId, int $status = 5): void
@@ -172,7 +172,7 @@ final class WorkCharacterizationTest extends KernelTestCase
 
     private function field(int $iid, string $column): mixed
     {
-        return $this->conn->fetchOne("SELECT $column FROM c_student_publication WHERE iid = ?", [$iid]);
+        return $this->conn->fetchOne("SELECT $column FROM c_assignment WHERE iid = ?", [$iid]);
     }
 
     // ------------------------------------------------- per-student counters
@@ -289,7 +289,7 @@ final class WorkCharacterizationTest extends KernelTestCase
     public function testWorkAssignmentByIdReturnsRowOrEmptyArray(): void
     {
         $folder = $this->folder();
-        $this->conn->insert('c_student_publication_assignment', [
+        $this->conn->insert('c_assignment_settings', [
             'publication_id' => $folder,
             'expires_on' => '2030-05-06 07:08:09',
             'ends_on' => null,
@@ -418,7 +418,7 @@ final class WorkCharacterizationTest extends KernelTestCase
             array_map('intval', array_column($rows, 'user_id'))
         );
         $this->assertSame(2, getAllUserToWork($w1, 1, true));
-        // Not a bug: c_student_publication_rel_user lost its c_id column and a work iid is unique platform-wide,
+        // Not a bug: c_assignment_rel_user lost its c_id column and a work iid is unique platform-wide,
         // so the course id argument is accepted for compatibility but cannot narrow anything.
         $this->assertSame(2, getAllUserToWork($w1, 999, true));
         $this->assertSame(0, getAllUserToWork($this->folder(), 1, true));
@@ -482,14 +482,14 @@ final class WorkCharacterizationTest extends KernelTestCase
     {
         $w1 = $this->folder();
         $w2 = $this->folder();
-        $this->conn->insert('c_student_publication_rel_document', ['work_id' => $w1, 'document_id' => null]);
-        $this->conn->insert('c_student_publication_rel_document', ['work_id' => $w2, 'document_id' => null]);
+        $this->conn->insert('c_assignment_rel_document', ['work_id' => $w1, 'document_id' => null]);
+        $this->conn->insert('c_assignment_rel_document', ['work_id' => $w2, 'document_id' => null]);
 
         $rows = getAllDocumentToWork($w1, 1);
 
         $this->assertCount(1, $rows);
         $this->assertSame($w1, (int) $rows[0]['work_id']);
-        // Not a bug: c_student_publication_rel_document has no c_id column any more (see getAllUserToWork).
+        // Not a bug: c_assignment_rel_document has no c_id column any more (see getAllUserToWork).
         $this->assertCount(1, getAllDocumentToWork($w1, 999));
         $this->assertSame([], getAllDocumentToWork($this->folder(), 1));
     }
@@ -620,7 +620,7 @@ final class WorkCharacterizationTest extends KernelTestCase
      */
     private function publish(int $workId, int $courseId, int $visibility = 2, ?int $sessionId = null): void
     {
-        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'student_publications'");
+        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'assignments'");
         $now = '2020-01-01 00:00:00';
         $this->conn->executeStatement(
             'INSERT INTO resource_node (resource_type_id, creator_id, title, slug, level, path, created_at, updated_at, public, uuid)
@@ -628,7 +628,7 @@ final class WorkCharacterizationTest extends KernelTestCase
             [$typeId, $this->admin()->getId(), 'wk_node_'.$workId, 'wk-node-'.$workId, 'wk-node-'.$workId.'/', $now, $now, Uuid::v4()->toBinary()]
         );
         $nodeId = (int) $this->conn->lastInsertId();
-        $this->conn->update('c_student_publication', ['resource_node_id' => $nodeId], ['iid' => $workId]);
+        $this->conn->update('c_assignment', ['resource_node_id' => $nodeId], ['iid' => $workId]);
         $this->conn->insert('resource_link', [
             'resource_node_id' => $nodeId,
             'c_id' => $courseId,
@@ -698,7 +698,7 @@ final class WorkCharacterizationTest extends KernelTestCase
 
     private function comment(int $workId): void
     {
-        $this->conn->insert('c_student_publication_comment', [
+        $this->conn->insert('c_assignment_comment', [
             'work_id' => $workId,
             'user_id' => $this->admin()->getId(),
             'comment' => 'wk_comment',
@@ -767,8 +767,8 @@ final class WorkCharacterizationTest extends KernelTestCase
     {
         $with = $this->folder();
         $without = $this->folder();
-        $this->conn->insert('c_student_publication_assignment', ['publication_id' => $with, 'add_to_calendar' => 77, 'enable_qualification' => 0]);
-        $this->conn->insert('c_student_publication_assignment', ['publication_id' => $without, 'add_to_calendar' => 0, 'enable_qualification' => 0]);
+        $this->conn->insert('c_assignment_settings', ['publication_id' => $with, 'add_to_calendar' => 77, 'enable_qualification' => 0]);
+        $this->conn->insert('c_assignment_settings', ['publication_id' => $without, 'add_to_calendar' => 0, 'enable_qualification' => 0]);
 
         // Fixed: it filtered on assignment.c_id, a column that no longer exists, and always threw.
         $this->assertSame(77, (int) agendaExistsForWork($with, ['real_id' => 1]));
@@ -845,7 +845,7 @@ final class WorkCharacterizationTest extends KernelTestCase
         $this->publish($folder, 1); // deleteDirWork() refuses a folder that is not published in the course
         $child = $this->work(['parent_id' => $folder]);
         $unrelated = $this->work(['parent_id' => $this->folder()]);
-        $this->conn->insert('c_student_publication_assignment', [
+        $this->conn->insert('c_assignment_settings', [
             'publication_id' => $folder,
             'add_to_calendar' => 0,
             'enable_qualification' => 0,
@@ -860,7 +860,7 @@ final class WorkCharacterizationTest extends KernelTestCase
         $this->assertSame(1, (int) $this->field($unrelated, 'active'), 'works of other folders are untouched');
         $this->assertSame(
             0,
-            (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_student_publication_assignment WHERE publication_id = ?', [$folder])
+            (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_assignment_settings WHERE publication_id = ?', [$folder])
         );
     }
 
@@ -886,7 +886,7 @@ final class WorkCharacterizationTest extends KernelTestCase
         $this->publish($folder, 1); // deleteDirWork() refuses a folder that is not published in the course
         $this->conn->insert('c_calendar_event', ['title' => 'wk_event', 'content' => '', 'all_day' => 0, 'collective' => 0, 'subscription_visibility' => 0, 'max_attendees' => 0]);
         $eventId = (int) $this->conn->lastInsertId();
-        $this->conn->insert('c_student_publication_assignment', [
+        $this->conn->insert('c_assignment_settings', [
             'publication_id' => $folder,
             'add_to_calendar' => $eventId,
             'enable_qualification' => 0,

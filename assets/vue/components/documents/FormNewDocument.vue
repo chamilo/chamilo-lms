@@ -14,7 +14,7 @@
       <BaseTextArea
         id="document-description"
         v-model="item.comment"
-        :label="t('Description')"
+        label="Description"
         name="document_description"
         rows="4"
         auto-resize
@@ -36,53 +36,42 @@
     </div>
     <div
       v-if="showContentEditor && editorDrafts.length > 0"
-      class="mt-3 rounded-lg border border-gray-25 bg-gray-10 px-4 py-3"
+      class="mt-4"
     >
-      <button
-        type="button"
-        class="flex w-full items-center justify-between gap-3 text-start"
-        @click="showEditorDrafts = !showEditorDrafts"
-      >
-        <span class="flex min-w-0 items-center gap-2 text-sm font-medium text-gray-90">
-          <span class="mdi mdi-content-save-clock-outline ch-tool-icon" />
-          <span class="truncate">
-            {{ t("Autosaved drafts available") }}
-          </span>
-          <span class="shrink-0 text-gray-50"> ({{ editorDrafts.length }}) </span>
-        </span>
-
-        <span class="flex shrink-0 items-center gap-1 text-sm text-primary">
-          {{ showEditorDrafts ? t("Hide drafts") : t("Show drafts") }}
-          <span
-            class="mdi ch-tool-icon"
-            :class="showEditorDrafts ? 'mdi-chevron-up' : 'mdi-chevron-down'"
-          />
-        </span>
-      </button>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-semibold">{{ t("Autosaved drafts available") }} ({{ editorDrafts.length }})</span>
+        <BaseButton
+          :icon="showEditorDrafts ? 'fold' : 'unfold'"
+          :label="showEditorDrafts ? t('Hide drafts') : t('Show drafts')"
+          size="small"
+          type="primary-text"
+          @click="showEditorDrafts = !showEditorDrafts"
+        />
+      </div>
 
       <div
         v-if="showEditorDrafts"
-        class="mt-3 flex flex-col gap-2 border-t border-gray-25 pt-3"
+        class="mt-2 flex flex-col gap-2"
       >
         <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-          <div class="text-xs text-gray-50">
+          <div class="text-xs text-gray-90">
             {{ t("Drafts are stored only in this browser and are removed after saving the document.") }}
           </div>
 
-          <div class="text-xs text-gray-50">{{ editorDrafts.length }}/{{ maxEditorDrafts }}</div>
+          <div class="text-xs text-gray-90">{{ editorDrafts.length }}/{{ maxEditorDrafts }}</div>
         </div>
 
         <div
           v-for="draft in editorDrafts"
           :key="draft.id"
-          class="flex flex-col gap-2 rounded-md border border-gray-25 bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
+          class="flex flex-col gap-2 border-b border-gray-25 py-3 sm:flex-row sm:items-center sm:justify-between"
         >
           <div class="min-w-0">
             <div class="truncate text-sm font-medium text-gray-90">
               {{ draft.title || t("Untitled") }}
             </div>
 
-            <div class="text-xs text-gray-50">{{ t("Last saved") }}: {{ formatEditorDraftDate(draft.savedAt) }}</div>
+            <div class="text-xs text-gray-90">{{ t("Last saved") }}: {{ formatEditorDraftDate(draft.savedAt) }}</div>
           </div>
 
           <div class="flex shrink-0 gap-2">
@@ -104,13 +93,6 @@
           </div>
         </div>
       </div>
-    </div>
-
-    <div
-      v-if="aiEditorMessage"
-      class="mt-3 rounded border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-900"
-    >
-      {{ aiEditorMessage }}
     </div>
 
     <BaseAdvancedSettingsButton
@@ -143,42 +125,33 @@
             role="img"
             tabindex="0"
             :aria-label="t('Information about indexing document content')"
-            :title="t('When enabled, the document text is indexed by the search engine so users can find it from platform search.')"
+            :title="
+              t(
+                'When enabled, the document text is indexed by the search engine so users can find it from platform search.',
+              )
+            "
           />
         </div>
       </div>
 
       <div
         v-if="searchEnabled && !isCertificateDocument && searchFields.length > 0"
-        class="mt-3 flex flex-col gap-2"
+        class="mt-4"
       >
-        <div
+        <BaseInputText
           v-for="field in searchFields"
+          :id="`doc_search_field_${field.code}`"
           :key="field.id"
-          class="flex flex-row items-center gap-3"
-        >
-          <label
-            class="w-40 font-semibold"
-            :for="`doc_search_field_${field.code}`"
-          >
-            {{ field.title }}:
-          </label>
-
-          <input
-            :id="`doc_search_field_${field.code}`"
-            v-model="item.searchFieldValues[field.code]"
-            :name="`searchFieldValues[${field.code}]`"
-            type="text"
-            class="w-full rounded border border-gray-300 px-3 py-2"
-            :placeholder="field.title"
-            autocomplete="off"
-          />
-        </div>
+          v-model="item.searchFieldValues[field.code]"
+          :label="field.title"
+          :name="`searchFieldValues[${field.code}]`"
+          autocomplete="off"
+        />
       </div>
 
       <div
         v-if="hasAdvancedSlot"
-        class="mt-4 border-t border-gray-25 pt-4"
+        class="mt-4"
       >
         <slot></slot>
       </div>
@@ -186,7 +159,7 @@
 
     <div class="mt-4 flex justify-end">
       <BaseButton
-        type="primary"
+        type="success"
         icon="save"
         :label="$t('Save')"
         @click.prevent="saveFromFormSubmit"
@@ -210,15 +183,17 @@ import useVuelidate from "@vuelidate/core"
 import { required } from "@vuelidate/validators"
 import { ref } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { useCourseSettings } from "../../store/courseSettingStore"
 import { looksLikeHtmlContent } from "../../composables/fileUtils"
 import { useSecurityStore } from "../../store/securityStore"
+import BaseAdvancedSettingsButton from "../basecomponents/BaseAdvancedSettingsButton.vue"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
-import BaseTinyEditor from "../basecomponents/BaseTinyEditor.vue"
-import BaseAdvancedSettingsButton from "../basecomponents/BaseAdvancedSettingsButton.vue"
+import BaseInputText from "../basecomponents/BaseInputText.vue"
 import BaseInputTextWithVuelidate from "../basecomponents/BaseInputTextWithVuelidate.vue"
+import BaseTinyEditor from "../basecomponents/BaseTinyEditor.vue"
 import DocumentAiMediaDialog from "./DocumentAiMediaDialog.vue"
 import BaseTextArea from "../basecomponents/BaseTextArea.vue"
 import ResourceLanguageSelector from "../resources/ResourceLanguageSelector.vue"
@@ -233,6 +208,7 @@ export default {
     BaseCheckbox,
     BaseTinyEditor,
     BaseAdvancedSettingsButton,
+    BaseInputText,
     BaseInputTextWithVuelidate,
     DocumentAiMediaDialog,
     ResourceLanguageSelector,
@@ -250,6 +226,7 @@ export default {
     const securityStore = useSecurityStore()
     const extraPlugins = ref("")
     const { t, locale } = useI18n()
+    const { showWarningNotification } = useNotification()
 
     if ("true" === platformConfigStore.getSetting("editor.translate_html")) {
       extraPlugins.value = "translatehtml"
@@ -260,6 +237,7 @@ export default {
       extraPlugins,
       t,
       locale,
+      showWarningNotification,
       platformConfigStore,
       courseSettingsStore,
       securityStore,
@@ -274,7 +252,6 @@ export default {
       showAiMediaDialog: false,
       selectedParagraphText: "",
       tinyBookmark: null,
-      aiEditorMessage: "",
       courseContextTitle: "",
       courseContextLanguage: "",
       editorDrafts: [],
@@ -303,10 +280,15 @@ export default {
       return this.errors || {}
     },
     isCertificateDocument() {
-      return "certificate" === String(this.item?.filetype || "").trim().toLowerCase()
+      return (
+        "certificate" ===
+        String(this.item?.filetype || "")
+          .trim()
+          .toLowerCase()
+      )
     },
     showContentEditor() {
-      if (Boolean(this.item?.newDocument)) {
+      if (this.item?.newDocument) {
         return true
       }
 
@@ -332,7 +314,11 @@ export default {
         .toLowerCase()
       const extension = originalName.includes(".") ? originalName.split(".").pop() : ""
 
-      if (mime.includes("text/html") || mime.includes("application/xhtml") || ["html", "htm", "xhtml"].includes(extension)) {
+      if (
+        mime.includes("text/html") ||
+        mime.includes("application/xhtml") ||
+        ["html", "htm", "xhtml"].includes(extension)
+      ) {
         return true
       }
 
@@ -935,20 +921,6 @@ export default {
       this.editorDrafts = []
       this.lastEditorDraftContent = this.normalizeEditorDraftContent(this.getCurrentEditorContent())
     },
-    setAiEditorMessage(message) {
-      this.aiEditorMessage = String(message || "").trim()
-
-      if (!this.aiEditorMessage) {
-        return
-      }
-
-      window.setTimeout(() => {
-        if (this.aiEditorMessage === message) {
-          this.aiEditorMessage = ""
-        }
-      }, 5000)
-    },
-
     normalizeCode(code) {
       return String(code || "")
         .trim()
@@ -1051,7 +1023,7 @@ export default {
       const editor = editorInstance || this.getTinyEditor()
 
       if (!editor) {
-        this.setAiEditorMessage(this.t("The editor is not available."))
+        this.showWarningNotification(this.t("The editor is not available."))
         return
       }
 
@@ -1061,20 +1033,19 @@ export default {
       const block = this.getClosestSupportedBlock(node)
 
       if (!block) {
-        this.setAiEditorMessage(this.t("Please place the cursor inside a paragraph first."))
+        this.showWarningNotification(this.t("Please place the cursor inside a paragraph first."))
         return
       }
 
       const text = String(block.innerText || block.textContent || "").trim()
 
       if (!text) {
-        this.setAiEditorMessage(this.t("The selected paragraph is empty."))
+        this.showWarningNotification(this.t("The selected paragraph is empty."))
         return
       }
 
       this.tinyBookmark = editor.selection.getBookmark(2, true)
       this.selectedParagraphText = text
-      this.aiEditorMessage = ""
       this.showAiMediaDialog = true
     },
     handleAiMediaAccepted(payload) {

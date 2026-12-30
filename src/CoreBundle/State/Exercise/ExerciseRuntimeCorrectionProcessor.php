@@ -22,7 +22,9 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
+use Chamilo\CoreBundle\Service\Message\OutgoingMessage;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\State\Gradebook\GradebookLinkResourceResolver;
 use Chamilo\CourseBundle\Entity\CLpItem;
@@ -37,13 +39,14 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Event;
-use MessageManager;
+use QuestionOptionsEvaluationPlugin;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Corrects manual Vue runtime answers using the migrated tracking flow.
@@ -76,6 +79,8 @@ final readonly class ExerciseRuntimeCorrectionProcessor implements ProcessorInte
         private SettingsManager $settingsManager,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private AiDisclosureHelper $aiDisclosureHelper,
+        private TranslatorInterface $translator,
+        private readonly MessageHelper $messageHelper,
     ) {}
 
     /**
@@ -551,7 +556,7 @@ final readonly class ExerciseRuntimeCorrectionProcessor implements ProcessorInte
     private function sendCorrectionNotification(TrackEExercise $attempt, string $teacherComment, string $notificationContent): bool
     {
         $teacher = $this->security->getUser();
-        if (!$teacher instanceof User || !class_exists(MessageManager::class)) {
+        if (!$teacher instanceof User) {
             return false;
         }
 
@@ -564,17 +569,14 @@ final readonly class ExerciseRuntimeCorrectionProcessor implements ProcessorInte
             return false;
         }
 
-        $subject = 'Examsheet viewed/corrected/commented by the trainer';
-        if (\function_exists('get_lang')) {
-            $subject = get_lang('Examsheet viewed/corrected/commented by the trainer');
-        }
+        $subject = $this->translator->trans('Examsheet viewed/corrected/commented by the trainer');
 
-        MessageManager::send_message_simple(
+        $this->messageHelper->send(new OutgoingMessage(
             (int) $attempt->getUser()->getId(),
             $subject,
             $content,
-            (int) $teacher->getId(),
-        );
+            (int) $teacher->getId()
+        ));
 
         return true;
     }
@@ -623,6 +625,17 @@ final readonly class ExerciseRuntimeCorrectionProcessor implements ProcessorInte
 
             $score += $marks;
             $seenQuestions[$questionId] = true;
+        }
+
+        $this->entityManager->flush();
+
+        if (class_exists(QuestionOptionsEvaluationPlugin::class)) {
+            $score = QuestionOptionsEvaluationPlugin::create()->applyFormulaToNativeScore(
+                (int) $quiz->getIid(),
+                (int) $attempt->getExeId(),
+                $score,
+                (float) $attempt->getMaxScore(),
+            );
         }
 
         $attempt->setScore($score);

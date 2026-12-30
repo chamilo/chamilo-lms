@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseAccessActivityHelper;
 use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
 use Chamilo\CoreBundle\Helpers\CourseGroupToolFromRequestHelper;
+use Chamilo\CoreBundle\Helpers\CourseLegalAgreementHelper;
 use Chamilo\CoreBundle\Helpers\RequestExpectsJsonHelper;
 use Chamilo\CoreBundle\Helpers\SessionManagerApiScope;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
@@ -49,6 +50,11 @@ use Twig\Environment;
  */
 class CidReqListener
 {
+    /**
+     * Marks a response that a legacy script must not continue after.
+     */
+    public const string BLOCKED_HEADER = 'X-Chamilo-Course-Legal-Pending';
+
     /**
      * These roles are context roles and must be cleared every request
      * to avoid "role leakage" between courses/groups/sessions.
@@ -84,6 +90,7 @@ class CidReqListener
         private readonly CourseAccessActivityHelper $courseAccessActivityHelper,
         private readonly SessionManagerApiScope $sessionManagerApiScope,
         private readonly CourseGroupToolFromRequestHelper $groupToolFromRequest,
+        private readonly CourseLegalAgreementHelper $courseLegalAgreement,
     ) {}
 
     /**
@@ -140,6 +147,7 @@ class CidReqListener
 
         // Course reference from the URL: cid (id or code) or the legacy 1.11.x cidReq (code).
         $courseReference = $this->courseFromRequest->getCourseReference($request);
+        $isCodeReference = $this->courseFromRequest->isCodeReference($request);
 
         // Some course routes carry the course id as the {id} route parameter instead of
         // a cid query param (e.g. chamilo_core_course_gettoolintro). Without this fallback
@@ -158,7 +166,8 @@ class CidReqListener
                 /** @var Course $courseFromSession */
                 $courseFromSession = $sessionHandler->get('course');
                 if ($courseFromSession instanceof Course
-                    && ($courseReference === (string) $courseFromSession->getId() || $courseReference === $courseFromSession->getCode())
+                    && ((!$isCodeReference && $courseReference === (string) $courseFromSession->getId())
+                        || (($isCodeReference || !ctype_digit($courseReference)) && $courseReference === $courseFromSession->getCode()))
                 ) {
                     // The course kept in the PHP session is a detached copy. Doctrine compares
                     // entities by identity in loaded collections, so SessionVoter's subscription
@@ -169,7 +178,7 @@ class CidReqListener
             }
 
             if (null === $course) {
-                $course = $this->courseFromRequest->resolveByReference($courseReference);
+                $course = $this->courseFromRequest->resolveByReference($courseReference, $isCodeReference);
 
                 if (null === $course) {
                     throw new NotFoundHttpException($this->translator->trans('Course does not exist'));
@@ -244,6 +253,10 @@ class CidReqListener
                 return;
             }
 
+            if ($this->denyPendingCourseAgreement($event, $request, $course, $sessionId)) {
+                return;
+            }
+
             if (empty($sessionId)) {
                 $sessionHandler->remove('session_name');
                 $sessionHandler->remove('sid');
@@ -251,6 +264,7 @@ class CidReqListener
                 ChamiloSession::erase('session_name');
                 ChamiloSession::erase('sid');
                 ChamiloSession::erase('session');
+                $request->attributes->set(CidReqHelper::SESSION_ID_ATTRIBUTE, 0);
             } else {
                 $session = $this->entityManager->find(Session::class, $sessionId);
                 if (null !== $session) {
@@ -272,6 +286,7 @@ class CidReqListener
                     $sessionHandler->set('session_name', $session->getTitle());
                     $sessionHandler->set('sid', $session->getId());
                     $sessionHandler->set('session', $session);
+                    $request->attributes->set(CidReqHelper::SESSION_ID_ATTRIBUTE, (int) $session->getId());
                     ChamiloSession::write('sid', $session->getId());
 
                     $twig->addGlobal('session', $session);
@@ -287,6 +302,7 @@ class CidReqListener
                 $sessionHandler->remove('gid');
                 $sessionHandler->remove('group');
                 ChamiloSession::erase('gid');
+                $request->attributes->set(CidReqHelper::GROUP_ID_ATTRIBUTE, 0);
             } else {
                 $group = $this->entityManager->getRepository(CGroup::class)->find($groupId);
 
@@ -310,6 +326,7 @@ class CidReqListener
 
                 $sessionHandler->set('group', $group);
                 $sessionHandler->set('gid', $groupId);
+                $request->attributes->set(CidReqHelper::GROUP_ID_ATTRIBUTE, (int) $groupId);
                 ChamiloSession::write('gid', $groupId);
             }
 
@@ -573,6 +590,35 @@ class CidReqListener
         return $session instanceof Session
             && $session->hasCourse($course)
             && $this->sessionManagerApiScope->canReadSession($user, $session);
+    }
+
+    /**
+     * CourseLegal plugin: a learner uses the course only after accepting its agreement.
+     */
+    private function denyPendingCourseAgreement(RequestEvent $event, Request $request, Course $course, int $sessionId): bool
+    {
+        $user = $this->tokenStorage->getToken()?->getUser();
+
+        // The two endpoints that tell the browser where to accept the agreement stay open.
+        if (!$user instanceof User
+            || 'chamilo_core_course_check_legal_json' === $request->attributes->get('_route')
+            || str_ends_with((string) $request->server->get('SCRIPT_NAME'), '/plugin/CourseLegal/check.php')
+        ) {
+            return false;
+        }
+
+        $url = $this->courseLegalAgreement->getPendingAgreementUrl($user, $course, $sessionId);
+        if (null === $url) {
+            return false;
+        }
+
+        $response = RequestExpectsJsonHelper::expectsJson($request)
+            ? new JsonResponse(['error' => 'course_legal_pending', 'url' => $url], Response::HTTP_FORBIDDEN)
+            : new RedirectResponse($url);
+        $response->headers->set(self::BLOCKED_HEADER, '1');
+        $event->setResponse($response);
+
+        return true;
     }
 
     private function denyRequest(RequestEvent $event, Request $request, string $message): void

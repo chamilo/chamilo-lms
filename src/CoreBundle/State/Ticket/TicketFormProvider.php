@@ -14,14 +14,13 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
-use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
-use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\TicketCategory;
 use Chamilo\CoreBundle\Entity\TicketPriority;
 use Chamilo\CoreBundle\Entity\TicketProject;
 use Chamilo\CoreBundle\Entity\TicketStatus;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\TicketSelectionHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
@@ -29,6 +28,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @implements ProviderInterface<TicketForm>
@@ -41,6 +41,8 @@ final readonly class TicketFormProvider implements ProviderInterface
         private Security $security,
         private SettingsManager $settingsManager,
         private AccessUrlHelper $accessUrlHelper,
+        private TranslatorInterface $translator,
+        private TicketSelectionHelper $ticketSelection,
     ) {}
 
     /**
@@ -257,16 +259,16 @@ final readonly class TicketFormProvider implements ProviderInterface
     private function getSources(bool $isAdmin): array
     {
         $sources = [
-            ['id' => 'PLA', 'label' => (string) get_lang('Platform')],
+            ['id' => 'PLA', 'label' => $this->translator->trans('Platform')],
         ];
 
         if (!$isAdmin) {
             return $sources;
         }
 
-        $sources[] = ['id' => 'MAI', 'label' => (string) get_lang('E-mail')];
-        $sources[] = ['id' => 'TEL', 'label' => (string) get_lang('Phone')];
-        $sources[] = ['id' => 'PRE', 'label' => (string) get_lang('Presential')];
+        $sources[] = ['id' => 'MAI', 'label' => $this->translator->trans('E-mail')];
+        $sources[] = ['id' => 'TEL', 'label' => $this->translator->trans('Phone')];
+        $sources[] = ['id' => 'PRE', 'label' => $this->translator->trans('Presential')];
 
         return $sources;
     }
@@ -295,44 +297,12 @@ final readonly class TicketFormProvider implements ProviderInterface
             return $this->normalizeSessionRows($rows);
         }
 
-        $rows = $this->entityManager
-            ->createQueryBuilder()
-            ->select([
-                'DISTINCT sessionEntity.id AS id',
-                'sessionEntity.title AS label',
-            ])
-            ->from(SessionRelUser::class, 'sessionRelUser')
-            ->innerJoin('sessionRelUser.session', 'sessionEntity')
-            ->innerJoin('sessionEntity.urls', 'urlRel')
-            ->andWhere('IDENTITY(sessionRelUser.user) = :userId')
-            ->andWhere('IDENTITY(urlRel.url) = :accessUrlId')
-            ->andWhere('sessionRelUser.movedTo IS NULL')
-            ->setParameter('userId', $userId, Types::INTEGER)
-            ->setParameter('accessUrlId', $accessUrlId, Types::INTEGER)
-            ->orderBy('sessionEntity.title', 'ASC')
-            ->getQuery()
-            ->getArrayResult()
-        ;
+        $rows = [];
+        foreach ($this->ticketSelection->getSessions($userId, $accessUrlId) as $id => $title) {
+            $rows[] = ['id' => $id, 'label' => $title];
+        }
 
-        $courseSessionRows = $this->entityManager
-            ->createQueryBuilder()
-            ->select([
-                'DISTINCT sessionEntity.id AS id',
-                'sessionEntity.title AS label',
-            ])
-            ->from(SessionRelCourseRelUser::class, 'sessionRelCourseRelUser')
-            ->innerJoin('sessionRelCourseRelUser.session', 'sessionEntity')
-            ->innerJoin('sessionEntity.urls', 'urlRel')
-            ->andWhere('IDENTITY(sessionRelCourseRelUser.user) = :userId')
-            ->andWhere('IDENTITY(urlRel.url) = :accessUrlId')
-            ->setParameter('userId', $userId, Types::INTEGER)
-            ->setParameter('accessUrlId', $accessUrlId, Types::INTEGER)
-            ->orderBy('sessionEntity.title', 'ASC')
-            ->getQuery()
-            ->getArrayResult()
-        ;
-
-        return $this->normalizeSessionRows([...$rows, ...$courseSessionRows]);
+        return $this->normalizeSessionRows($rows);
     }
 
     /**

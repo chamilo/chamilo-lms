@@ -24,7 +24,7 @@ person who can trigger it. The default trust levels are:
 | Role | Trust | Notes |
 | ---- | ----- | ----- |
 | Platform administrator | Full | Can do anything on the platform, including running code through plugins and themes. |
-| Other administrators | Lower than administrators, higher than teachers | Can take care of some limited administrative tasks on the platform, like manage sessions, questions, or users (for HRMs). They are usually not meant to create content, though (in contrast with teachers) |
+| Other administrators | Lower than administrators, higher than teachers | Can take care of some limited administrative tasks on the platform, like manage sessions, questions, or users (for HRMs). They are usually not meant to create content, though (in contrast with teachers). HR managers may edit and change the password of learner and teacher accounts they follow, but not of administrators or other manager roles (session, question or HR managers). |
 | Teacher / course manager (and session coach where they may edit) | Lower than administrators, higher than learners | Trusted to author course content and manage users in their courses. Not trusted to administer the platform or to reach data of courses they do not manage. By default, they can author and edit content, including HTML with CSS and JS. |
 | Learner, invitee, anonymous visitor | Untrusted | Their input must always be filtered. |
 
@@ -75,6 +75,35 @@ The administration settings below limit what the editor offers, but they do not 
 - `editor.enabled_insertHtml` (Allow insertion of widgets)
 - `editor.enabled_support_svg` (SVG uploads)
 - `editor.htmlpurifier_wiki` (HTMLPurifier in Wiki)
+
+### Optional Content Security Policy
+
+Chamilo 3.1 can apply a configurable Content Security Policy to HTML pages rendered with
+its shared application layout. `security.content_security_policy_mode` defaults to `disabled`.
+Start with `report_only`, review browser violations, then test `enforce` on a staging portal.
+The existing enforced and report-only policy values are preserved during upgrades.
+When a policy contains `'nonce-{nonce}'`, the application generates a fresh nonce for explicitly
+marked core scripts and prevents those responses from being cached. Arbitrary authored HTML and
+legacy script fragments do not receive a nonce. Dedicated resource policies are preserved.
+This is defense in depth, not comprehensive strict-CSP compatibility: raw files, standalone plugin
+pages and other rendering paths require independent review. Never replace an existing restrictive
+resource policy to make a feature work. See the Chamilo 3 administration documentation for setup.
+
+### Portfolio entries shared outside their course
+
+Portfolios are also shared on the social network, so **a portfolio entry whose visibility is public
+("visible") can be read by any logged-in user**, including users of other courses who are not
+subscribed to the course it was written in. Comments follow the
+visibility of their entry, so the visible comments on a public entry can be read by the same users.
+
+A report that only shows that such an entry or comment can be read from outside its course is
+therefore **not a vulnerability**. The following still are:
+
+- reading an entry that is hidden, restricted to teachers, or shared with selected users only, without
+  being one of the people it is meant for, or reading any comment on such an entry;
+- reading a comment restricted to selected users without being one of them;
+- anonymous visitors reading entries;
+- editing, deleting or commenting on an entry without the right to do so.
 
 ## Reporting a Vulnerability
 

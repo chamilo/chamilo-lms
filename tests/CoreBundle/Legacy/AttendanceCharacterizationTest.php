@@ -14,6 +14,7 @@ use ChamiloSession;
 use Database;
 use DateTime;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -164,6 +165,15 @@ final class AttendanceCharacterizationTest extends KernelTestCase
         return $em->find(CAttendance::class, $attId);
     }
 
+    /**
+     * MySQL counts the rows an UPDATE changed, the other databases the rows it matched; and Oracle stores an empty
+     * string as NULL.
+     */
+    private function isMySql(): bool
+    {
+        return $this->conn->getDatabasePlatform() instanceof AbstractMySQLPlatform;
+    }
+
     private function row(string $sql, array $params = []): array|false
     {
         return $this->conn->fetchAssociative($sql, $params);
@@ -201,7 +211,7 @@ final class AttendanceCharacterizationTest extends KernelTestCase
         $this->assertSame((string) $id, (string) $data['iid']);
         $this->assertSame('at_byid_'.$this->seq, $data['title']);
         $this->assertSame(7, (int) $data['attendance_qualify_max']);
-        $this->assertNull($data['description']);
+        $this->isMySql() ? $this->assertNull($data['description']) : $this->assertEmpty($data['description'], 'Oracle stores an empty string as NULL.');
         $this->assertArrayHasKey(0, $data, 'fetch_array style: numeric keys are present next to the names');
         $this->assertSame([], (new Attendance())->get_attendance_by_id(0));
         $this->assertSame([], (new Attendance())->get_attendance_by_id('abc'), 'non numeric id is cast to 0');
@@ -597,7 +607,7 @@ final class AttendanceCharacterizationTest extends KernelTestCase
         $presence = [];
         foreach ($rows as $row) {
             $presence[(int) $row['user_id']] = (int) $row['presence'];
-            $this->assertSame('', $row['signature']);
+            $this->isMySql() ? $this->assertSame('', $row['signature']) : $this->assertEmpty($row['signature'], 'Oracle stores an empty string as NULL.');
         }
         $this->assertSame(1, $presence[self::ANON], 'present user stored with presence 1');
         $this->assertSame(\count($roster), \count($rows), 'every roster user gets a row (absent ones with 0)');
@@ -630,6 +640,9 @@ final class AttendanceCharacterizationTest extends KernelTestCase
         // Same data again: MySQL reports 0 changed rows, so nothing is logged. Not a bug: the log records changes,
         // and an unchanged re-save would only add noise to the sheet history (decided intended, kept).
         $same = $lib->attendance_sheet_add($c1, [self::ANON], $this->entity($att));
+        if (!$this->isMySql()) {
+            self::markTestSkipped('The row count of an UPDATE is the rows changed on MySQL, the rows matched on the other databases.');
+        }
         $this->assertSame(0, $same, 'identical presence data changes no row');
         $this->assertSame([Attendance::DONE_ATTENDANCE_LOG_TYPE], $this->logTypes($att), 'no extra log when nothing changed');
 
@@ -965,6 +978,9 @@ final class AttendanceCharacterizationTest extends KernelTestCase
 
         $this->assertSame(1, $lib->attendance_restore($a));
         $this->assertSame(1, (int) $this->row('SELECT active FROM c_attendance WHERE iid = ?', [$a])['active']);
+        if (!$this->isMySql()) {
+            self::markTestSkipped('The row count of an UPDATE is the rows changed on MySQL, the rows matched on the other databases.');
+        }
         $this->assertSame(0, $lib->attendance_restore($active), 'already active: MySQL reports 0 changed rows');
         $this->assertSame(0, $lib->attendance_restore(0), 'unknown id: 0');
 

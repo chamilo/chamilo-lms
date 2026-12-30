@@ -23,15 +23,24 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEDefault;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
+use Chamilo\CoreBundle\Helpers\AiOpenAnswerScoreParser;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Repository\MessageTagRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\TrackEAttemptRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
+use Chamilo\CoreBundle\Service\Ai\AiDocumentRecommendationService;
+use Chamilo\CoreBundle\Service\Ai\AiPdfProcessingException;
+use Chamilo\CoreBundle\Service\Ai\AiPdfProcessor;
+use Chamilo\CoreBundle\Service\Ai\AiProviderErrorClassifier;
+use Chamilo\CoreBundle\Service\Ai\PdfTextExtractionException;
 use Chamilo\CoreBundle\Service\StudentSuccess\StudentSuccessAnalysisStorage;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CGlossary;
 use Chamilo\CourseBundle\Entity\CLpItem;
@@ -44,6 +53,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use InvalidArgumentException;
+use Psr\Log\LoggerInterface;
 use Question;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -64,7 +74,6 @@ use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
 use const FILTER_FLAG_NO_PRIV_RANGE;
 use const FILTER_FLAG_NO_RES_RANGE;
-use const FILTER_SANITIZE_NUMBER_INT;
 use const FILTER_VALIDATE_IP;
 use const FILTER_VALIDATE_URL;
 use const PATHINFO_EXTENSION;
@@ -102,6 +111,12 @@ class AiController extends AbstractController
         private readonly AiDisclosureHelper $aiDisclosureHelper,
         private readonly AiFeatureAccessHelper $aiFeatureAccessHelper,
         private readonly CCourseDescriptionRepository $courseDescriptionRepository,
+        private readonly AiPdfProcessor $aiPdfProcessor,
+        private readonly AiProviderErrorClassifier $aiProviderErrorClassifier,
+        private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
+        private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     #[Route('/text_providers', name: 'chamilo_core_ai_text_providers', methods: ['GET'])]
@@ -317,6 +332,13 @@ class AiController extends AbstractController
         $course = $this->em->getRepository(Course::class)->find($cid);
         if (null === $course) {
             return new JsonResponse(['prompt' => ''], 404);
+        }
+
+        // The prompt includes course information, so only for a course the teacher can edit.
+        try {
+            $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course);
+        } catch (AccessDeniedException) {
+            return new JsonResponse(['prompt' => ''], 403);
         }
 
         if (!$this->isAiFeatureEnabledForCourse('glossary_terms_generator', $cid)) {
@@ -642,7 +664,7 @@ class AiController extends AbstractController
                         'document_mode' => $mode,
                     ],
                     courseId: $cid,
-                    sessionId: $sid > 0 ? $sid : api_get_session_id()
+                    sessionId: $sid > 0 ? $sid : (int) $this->cidReqHelper->getSessionId()
                 );
 
                 return new JsonResponse([
@@ -706,7 +728,7 @@ class AiController extends AbstractController
                     'language' => $language,
                 ],
                 courseId: $cid,
-                sessionId: api_get_session_id()
+                sessionId: (int) $this->cidReqHelper->getSessionId()
             );
 
             return new JsonResponse([
@@ -733,6 +755,7 @@ class AiController extends AbstractController
         AiCourseSkillMappingService $skillMapping,
         StudentSuccessAnalysisStorage $studentSuccessAnalysisStorage,
         CsrfTokenManagerInterface $csrfTokenManager,
+        AiDocumentRecommendationService $documentRecommendations,
     ): Response {
         /** @var Course|null $course */
         $course = $courseRepository->find($courseId);
@@ -759,6 +782,8 @@ class AiController extends AbstractController
 
         $result = null;
         $error = null;
+        $actionableRecords = [];
+        $actionableEnabled = $documentRecommendations->canUseContext($course, $session, AiDocumentRecommendationService::COURSE_SOURCE);
         $prompt = trim((string) $request->request->get('prompt', ''));
         $selectedProvider = trim((string) $request->request->get('provider', $defaultProvider));
         $includeStandaloneDocuments = '1' === (string) $request->request->get('include_standalone_documents', '0');
@@ -794,9 +819,25 @@ class AiController extends AbstractController
                                 $selectedProvider,
                                 $includeStandaloneDocuments,
                                 $includeStandaloneExercises,
+                                includeActionableRecommendations: $actionableEnabled,
                             );
 
                             $structuredResponse = $result['structuredResponse'] ?? null;
+                            if ($actionableEnabled && $currentUser instanceof User && \is_array($structuredResponse)) {
+                                try {
+                                    $actionableRecords = $documentRecommendations->storeCourseRecommendations(
+                                        $course,
+                                        $session,
+                                        $currentUser,
+                                        $selectedProvider,
+                                        $result['actionableSnapshots'] ?? [],
+                                        $result['actionableRecommendations'] ?? [],
+                                    );
+                                } catch (Throwable $exception) {
+                                    $this->logger->error('Could not store AI document recommendations.', ['exceptionClass' => $exception::class]);
+                                    $error = 'The analysis completed, but the actionable recommendations could not be saved.';
+                                }
+                            }
                             if (\is_array($structuredResponse) && [] !== $structuredResponse) {
                                 try {
                                     $studentSuccessAnalysisStorage->storeCourseAnalysis(
@@ -865,6 +906,8 @@ class AiController extends AbstractController
             'include_standalone_documents' => $includeStandaloneDocuments,
             'include_standalone_exercises' => $includeStandaloneExercises,
             'csrf_token_id' => $csrfTokenId,
+            'actionable_enabled' => $actionableEnabled,
+            'actionable_records' => $actionableRecords,
             'previous_analysis_message' => $previousAnalysisMessage instanceof Message
                 ? [
                     'id' => (int) $previousAnalysisMessage->getId(),
@@ -1050,7 +1093,7 @@ class AiController extends AbstractController
     #[Route('/lp_learning_helper', name: 'chamilo_core_ai_lp_learning_helper', methods: ['POST'])]
     public function lpLearningHelper(Request $request): JsonResponse
     {
-        if ('true' !== api_get_setting('ai_helpers.enable_ai_helpers')) {
+        if ('true' !== $this->settingsManager->getSetting('ai_helpers.enable_ai_helpers', true)) {
             return new JsonResponse([
                 'success' => false,
                 'text' => 'AI helpers are disabled.',
@@ -1249,6 +1292,10 @@ class AiController extends AbstractController
             $cid = $this->resolveCourseIdFromRequest($request, $data);
             $sid = $this->resolveSessionIdFromRequest($request, $data);
 
+            if (!$this->mayGenerateForCourse($cid, $sid)) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
+
             if (!$this->isAiFeatureEnabledForCourse('learning_path_generator', $cid)) {
                 return $this->buildAiFeatureDisabledResponse();
             }
@@ -1333,7 +1380,7 @@ class AiController extends AbstractController
                     'num_questions' => $numQuestions,
                 ],
                 courseId: $cid > 0 ? $cid : 0,
-                sessionId: $sid > 0 ? $sid : api_get_session_id()
+                sessionId: $sid > 0 ? $sid : (int) $this->cidReqHelper->getSessionId()
             );
 
             return new JsonResponse([
@@ -1379,6 +1426,10 @@ class AiController extends AbstractController
             $aiProvider = $this->normalizeProviderNameFromPayload($data['ai_provider'] ?? null);
             $cid = (int) ($data['cid'] ?? 0);
             $sid = (int) ($data['sid'] ?? 0);
+
+            if (!$this->mayGenerateForCourse($cid, $sid)) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
 
             if (!$this->isAiFeatureEnabledForCourse('exercise_generator', $cid)) {
                 return $this->buildAiFeatureDisabledResponse();
@@ -1446,7 +1497,7 @@ class AiController extends AbstractController
                     'n' => $nQ,
                 ],
                 courseId: $cid > 0 ? $cid : 0,
-                sessionId: $sid > 0 ? $sid : api_get_session_id()
+                sessionId: $sid > 0 ? $sid : (int) $this->cidReqHelper->getSessionId()
             );
 
             return new JsonResponse([
@@ -1562,14 +1613,22 @@ class AiController extends AbstractController
             ], 404);
         }
 
+        // The document must be linked to this course and, when it only exists inside a session, to the requested one.
         $belongsToCourse = false;
         foreach ($node->getResourceLinks() as $link) {
             $linkCourse = $link->getCourse();
-            if ($linkCourse && (int) $linkCourse->getId() === $cid) {
-                $belongsToCourse = true;
-
-                break;
+            if (!$linkCourse || (int) $linkCourse->getId() !== $cid) {
+                continue;
             }
+
+            $linkSession = $link->getSession();
+            if (null !== $linkSession && (int) $linkSession->getId() !== $sid) {
+                continue;
+            }
+
+            $belongsToCourse = true;
+
+            break;
         }
 
         if (!$belongsToCourse) {
@@ -1657,9 +1716,8 @@ class AiController extends AbstractController
 
         try {
             if ($isTxt) {
-                $text = $this->normalizePlainText($binary);
-
                 $maxChars = 20000;
+                $text = $this->normalizePlainText($binary);
                 $truncated = false;
                 if (mb_strlen($text) > $maxChars) {
                     $text = mb_substr($text, 0, $maxChars);
@@ -1696,32 +1754,28 @@ class AiController extends AbstractController
 
                 $result = trim($raw);
             } else {
-                $provider = $this->aiProviderFactory->getProvider($aiProvider, 'document_process');
-
-                if (!$provider instanceof AiDocumentProcessProviderInterface) {
-                    return new JsonResponse([
-                        'success' => false,
-                        'text' => 'Selected AI provider does not support document processing.',
-                    ], 400);
+                // The order of the methods (provider document API, provider text API, local parser) is an admin setting.
+                try {
+                    $processed = $this->aiPdfProcessor->process(
+                        $basePrompt,
+                        'exercise_aiken_from_document_pdf',
+                        $filename,
+                        $binary,
+                        $aiProvider,
+                        [
+                            'language' => $language,
+                            'cid' => $cid,
+                            'sid' => $sid,
+                            'gid' => $gid,
+                            'n' => $nQ,
+                            'question_type' => $questionType,
+                        ]
+                    );
+                } catch (AiPdfProcessingException $e) {
+                    return $this->buildPdfProcessingErrorResponse($e);
                 }
 
-                $result = $provider->processDocument(
-                    $basePrompt,
-                    'exercise_aiken_from_document_pdf',
-                    $filename,
-                    'application/pdf',
-                    $binary,
-                    [
-                        'language' => $language,
-                        'cid' => $cid,
-                        'sid' => $sid,
-                        'gid' => $gid,
-                        'n' => $nQ,
-                        'question_type' => $questionType,
-                    ]
-                );
-
-                $result = \is_string($result) ? trim($result) : '';
+                $result = $processed['text'];
             }
 
             if ('' === $result) {
@@ -1732,13 +1786,7 @@ class AiController extends AbstractController
             }
 
             if (str_starts_with($result, 'Error:')) {
-                $msg = trim((string) preg_replace('/^Error:\s*/', '', $result));
-                $status = $this->mapDocumentErrorToHttpStatus($msg);
-
-                return new JsonResponse([
-                    'success' => false,
-                    'text' => '' !== $msg ? $msg : $result,
-                ], $status);
+                return $this->buildAiProviderErrorResponse($result, 'aiken_document');
             }
 
             $questionsText = $this->sanitizeGeneratedAikenText($result);
@@ -1765,7 +1813,7 @@ class AiController extends AbstractController
                     'document_title' => $docLabel,
                 ],
                 courseId: $cid,
-                sessionId: $sid > 0 ? $sid : api_get_session_id()
+                sessionId: $sid > 0 ? $sid : (int) $this->cidReqHelper->getSessionId()
             );
 
             return new JsonResponse([
@@ -1774,26 +1822,24 @@ class AiController extends AbstractController
                 'ai_assisted' => $this->aiDisclosureHelper->isDisclosureEnabled(),
             ]);
         } catch (Throwable $e) {
-            $msg = trim($e->getMessage());
+            $classified = $this->logAndClassifyAiError($e->getMessage(), 'aiken_document', $e);
 
-            if ($debug) {
-                error_log('[AI][aiken_document] Exception: '.$msg);
-            }
-
-            $status = $this->mapDocumentErrorToHttpStatus($msg);
-
+            // Anything that is not a recognised provider problem keeps this feature's own generic message.
             return new JsonResponse([
                 'success' => false,
-                'text' => $debug && '' !== $msg ? $msg : 'An error occurred while generating questions from the document.',
-            ], $status);
+                'text' => AiProviderErrorClassifier::CATEGORY_UNKNOWN === $classified['category']
+                    ? 'An error occurred while generating questions from the document.'
+                    : $classified['message'],
+                'category' => $classified['category'],
+            ], $classified['status']);
         }
     }
 
     #[Route('/open_answer_grade', name: 'chamilo_core_ai_open_answer_grade', methods: ['POST'])]
     public function openAnswerGrade(Request $request): JsonResponse
     {
-        if ('true' !== api_get_setting('ai_helpers.enable_ai_helpers')
-            || 'true' !== api_get_setting('ai_helpers.open_answers_grader')
+        if ('true' !== $this->settingsManager->getSetting('ai_helpers.enable_ai_helpers', true)
+            || 'true' !== $this->settingsManager->getSetting('ai_helpers.open_answers_grader', true)
         ) {
             return $this->json(['error' => 'AI open answer grading is disabled.'], 403);
         }
@@ -1939,7 +1985,11 @@ class AiController extends AbstractController
             $feedback = $raw;
         }
 
-        $score = (int) filter_var($scoreLine, FILTER_SANITIZE_NUMBER_INT);
+        $score = AiOpenAnswerScoreParser::parse(
+            $scoreLine,
+            (float) $maxScore,
+            'true' === $this->settingsManager->getSetting('exercise.quiz_open_question_decimal_score', true)
+        );
 
         // Vue records disclosure when the teacher saves an applied suggestion.
         // Keep the existing behavior for legacy callers that do not defer disclosure.
@@ -1956,7 +2006,7 @@ class AiController extends AbstractController
             ->setDefaultValue((string) $attempt->getId())
             ->setDefaultDate(new DateTime())
             ->setCId($courseId)
-            ->setSessionId(api_get_session_id())
+            ->setSessionId((int) $this->cidReqHelper->getSessionId())
         ;
 
         $this->em->persist($track);
@@ -1974,7 +2024,7 @@ class AiController extends AbstractController
                 'exe_id' => $exeId,
             ],
             courseId: $courseId,
-            sessionId: api_get_session_id(),
+            sessionId: (int) $this->cidReqHelper->getSessionId(),
             flush: false
         );
 
@@ -2021,6 +2071,10 @@ class AiController extends AbstractController
             $aiProvider = $data['ai_provider'] ?? null;
             $cid = (int) ($data['cid'] ?? 0);
             $sid = (int) ($data['sid'] ?? 0);
+
+            if (!$this->mayGenerateForCourse($cid, $sid)) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
 
             if (!$this->isAiFeatureEnabledForCourse('image_generator', $cid)) {
                 return $this->buildAiFeatureDisabledResponse();
@@ -2157,7 +2211,7 @@ class AiController extends AbstractController
                     'n' => $n,
                 ],
                 courseId: $cid > 0 ? $cid : 0,
-                sessionId: $sid > 0 ? $sid : api_get_session_id()
+                sessionId: $sid > 0 ? $sid : (int) $this->cidReqHelper->getSessionId()
             );
 
             if (\is_string($result)) {
@@ -2374,7 +2428,7 @@ class AiController extends AbstractController
                     'tool' => 'course_picture',
                 ],
                 courseId: $cid,
-                sessionId: api_get_session_id()
+                sessionId: (int) $this->cidReqHelper->getSessionId()
             );
 
             if (\is_string($result)) {
@@ -2493,7 +2547,7 @@ class AiController extends AbstractController
     {
         /** @var AccessUrlRelColorTheme|null $activeRel */
         $activeRel = $this->em->getRepository(AccessUrlRelColorTheme::class)->findOneBy([
-            'url' => api_get_current_access_url_id(),
+            'url' => $this->accessUrlHelper->getCurrentId(),
             'active' => true,
         ]);
 
@@ -2567,6 +2621,10 @@ class AiController extends AbstractController
 
             $cid = (int) ($data['cid'] ?? 0);
             $sid = (int) ($data['sid'] ?? 0);
+
+            if (!$this->mayGenerateForCourse($cid, $sid)) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
 
             if (!$this->isAiFeatureEnabledForCourse('video_generator', $cid)) {
                 return $this->buildAiFeatureDisabledResponse();
@@ -2742,7 +2800,7 @@ class AiController extends AbstractController
                     'size' => $size,
                 ],
                 courseId: $cid > 0 ? $cid : 0,
-                sessionId: $sid > 0 ? $sid : api_get_session_id()
+                sessionId: $sid > 0 ? $sid : (int) $this->cidReqHelper->getSessionId()
             );
 
             // String result normalization (keep existing behavior)
@@ -2826,6 +2884,10 @@ class AiController extends AbstractController
             }
 
             $cid = (int) $request->query->get('cid', '0');
+
+            if (!$this->mayGenerateForCourse($cid, (int) $request->query->get('sid', '0'))) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
 
             if ($cid > 0 && !$this->isAiFeatureEnabledForCourse('video_generator', $cid)) {
                 return $this->buildAiFeatureDisabledResponse();
@@ -2916,7 +2978,7 @@ class AiController extends AbstractController
                     'cid' => $cid,
                 ],
                 courseId: 0,
-                sessionId: api_get_session_id()
+                sessionId: (int) $this->cidReqHelper->getSessionId()
             );
 
             $payload = [
@@ -2942,7 +3004,7 @@ class AiController extends AbstractController
     }
 
     #[Route('/document_feedback', name: 'chamilo_core_ai_document_feedback', methods: ['POST'])]
-    public function documentFeedback(Request $request): JsonResponse
+    public function documentFeedback(Request $request, AiDocumentRecommendationService $documentRecommendations): JsonResponse
     {
         $debug = false;
 
@@ -2975,11 +3037,6 @@ class AiController extends AbstractController
 
         if (!$this->isAiFeatureEnabledForCourse('content_analyser', $cid)) {
             return $this->buildAiFeatureDisabledResponse();
-        }
-
-        $quotaResponse = $this->buildAiTokenQuotaExceededResponse($aiProvider, 'document');
-        if (null !== $quotaResponse) {
-            return $quotaResponse;
         }
 
         if (0 === $cid || 0 === $resourceFileId || '' === $prompt) {
@@ -3026,6 +3083,49 @@ class AiController extends AbstractController
             return new JsonResponse(['success' => false, 'text' => 'Resource does not belong to this course.'], 403);
         }
 
+        $originalName = (string) ($resourceFile->getOriginalName() ?: $resourceFile->getTitle());
+        $htmlExtension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+        $htmlMime = strtolower(trim((string) $resourceFile->getMimeType()));
+        if ('text/html' === $htmlMime || \in_array($htmlExtension, ['html', 'htm'], true)) {
+            $user = $this->getUser();
+            $session = $sid > 0 ? $this->em->find(Session::class, $sid) : null;
+            if (!$user instanceof User || $sid < 0 || 0 !== $gid || ($sid > 0 && !$session instanceof Session)) {
+                return new JsonResponse(['success' => false, 'text' => 'Access denied.'], 403);
+            }
+
+            try {
+                $result = $documentRecommendations->analyzeHtml($course, $session, $resourceFile, $user, $aiProvider, $prompt, $language);
+                $record = $result['record'];
+                $text = $result['text'];
+                if ($this->aiDisclosureHelper->isDisclosureEnabled()) {
+                    $text = $this->aiDisclosureHelper->prependDisclosureToPlainText($text);
+                }
+
+                return new JsonResponse([
+                    'success' => true,
+                    'text' => $text,
+                    'ai_assisted' => $this->aiDisclosureHelper->isDisclosureEnabled(),
+                    'recommendations' => $record?->getRecommendations() ?? [],
+                    'recommendation_url' => null === $record ? null : $this->generateUrl('chamilo_ai_document_recommendation_review', ['id' => $record->getId(), 'cid' => $cid, 'sid' => $sid, 'gid' => 0]),
+                ]);
+            } catch (AccessDeniedException) {
+                return new JsonResponse(['success' => false, 'text' => 'Access denied.'], 403);
+            } catch (InvalidArgumentException $exception) {
+                return new JsonResponse(['success' => false, 'text' => $this->translator->trans($exception->getMessage())], 422);
+            } catch (Throwable $exception) {
+                $this->logger->error('HTML document analysis failed.', ['exceptionClass' => $exception::class]);
+                if ($this->isAiTokenQuotaMessage($exception->getMessage())) {
+                    return new JsonResponse(['success' => false, 'text' => $this->translator->trans('Your AI token limit has been reached.')], 429);
+                }
+
+                return new JsonResponse(['success' => false, 'text' => $this->translator->trans('The AI analysis could not be completed.')], 502);
+            }
+        }
+
+        $quotaResponse = $this->buildAiTokenQuotaExceededResponse($aiProvider, 'document');
+        if (null !== $quotaResponse) {
+            return $quotaResponse;
+        }
         $fileUri = $this->resourceNodeRepository->getFilename($resourceFile);
         if (!\is_string($fileUri) || '' === trim($fileUri)) {
             return new JsonResponse(['success' => false, 'text' => 'Could not resolve resource file URI.'], 500);
@@ -3071,11 +3171,11 @@ class AiController extends AbstractController
             return new JsonResponse(['success' => false, 'text' => 'Text file is too large to analyze.'], 413);
         }
 
-        // If not pdf/txt => fail early (don’t call provider)
+        // HTML is handled above; the remaining formats are PDF and TXT.
         if (!$isPdf && !$isTxt) {
             return new JsonResponse([
                 'success' => false,
-                'text' => 'Unsupported file type. Supported: PDF, TXT.',
+                'text' => 'Unsupported file type. Supported: PDF, TXT, HTML.',
             ], 415);
         }
 
@@ -3157,7 +3257,7 @@ class AiController extends AbstractController
                         'session_id' => $sid,
                     ],
                     courseId: $cid,
-                    sessionId: $sid > 0 ? $sid : api_get_session_id()
+                    sessionId: $sid > 0 ? $sid : (int) $this->cidReqHelper->getSessionId()
                 );
 
                 return new JsonResponse(['success' => true, 'text' => $result, 'ai_assisted' => $this->aiDisclosureHelper->isDisclosureEnabled()]);
@@ -3216,7 +3316,7 @@ class AiController extends AbstractController
                     'session_id' => $sid,
                 ],
                 courseId: $cid,
-                sessionId: $sid > 0 ? $sid : api_get_session_id()
+                sessionId: $sid > 0 ? $sid : (int) $this->cidReqHelper->getSessionId()
             );
 
             return new JsonResponse(['success' => true, 'text' => $result, 'ai_assisted' => $this->aiDisclosureHelper->isDisclosureEnabled()]);
@@ -3874,7 +3974,7 @@ class AiController extends AbstractController
      */
     private function readAiProvidersConfig(): array
     {
-        $configJson = api_get_setting('ai_helpers.ai_providers');
+        $configJson = $this->settingsManager->getSetting('ai_helpers.ai_providers', true);
         if (\is_string($configJson)) {
             $decoded = json_decode($configJson, true);
 
@@ -3894,6 +3994,35 @@ class AiController extends AbstractController
         return new JsonResponse([
             'success' => false,
             'text' => 'This AI feature is not enabled for this course.',
+        ], 403);
+    }
+
+    /**
+     * The course of these requests comes from their body, which the course context of the request
+     * does not cover: check the user against that course itself. Without a course, the feature check
+     * that follows refuses the request.
+     */
+    private function mayGenerateForCourse(int $courseId, int $sessionId): bool
+    {
+        $course = $courseId > 0 ? $this->em->getRepository(Course::class)->find($courseId) : null;
+        if (!$course instanceof Course || $this->isGranted(CourseVoter::EDIT, $course)) {
+            return true;
+        }
+
+        $user = $this->getUser();
+        $session = $sessionId > 0 ? $this->em->getRepository(Session::class)->find($sessionId) : null;
+
+        return $user instanceof User
+            && $session instanceof Session
+            && $session->hasCourse($course)
+            && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course));
+    }
+
+    private function buildCourseAccessDeniedResponse(): JsonResponse
+    {
+        return new JsonResponse([
+            'success' => false,
+            'text' => 'Access denied.',
         ], 403);
     }
 
@@ -3986,6 +4115,68 @@ class AiController extends AbstractController
         }
 
         return '';
+    }
+
+    /**
+     * Log the raw provider error and answer with its category only: the raw text can name endpoints, models or
+     * account details that the user must not see.
+     */
+    private function buildAiProviderErrorResponse(string $rawMessage, string $context): JsonResponse
+    {
+        $classified = $this->logAndClassifyAiError($rawMessage, $context);
+
+        return new JsonResponse([
+            'success' => false,
+            'text' => $classified['message'],
+            'category' => $classified['category'],
+        ], $classified['status']);
+    }
+
+    /**
+     * @return array{category: string, status: int, message: string}
+     */
+    private function logAndClassifyAiError(string $rawMessage, string $context, ?Throwable $exception = null): array
+    {
+        $raw = trim((string) preg_replace('/^Error:\s*/', '', trim($rawMessage)));
+        $classified = $this->aiProviderErrorClassifier->classify($raw);
+
+        $this->logger->error('[AI] Provider error in '.$context, [
+            'category' => $classified['category'],
+            'detail' => mb_substr($raw, 0, 1000),
+            'exception' => $exception,
+        ]);
+
+        return $classified;
+    }
+
+    private function buildPdfProcessingErrorResponse(AiPdfProcessingException $e): JsonResponse
+    {
+        // A provider error (quota, bad key, size) is more useful than the local parser's reason.
+        if ('' !== $e->providerError) {
+            return $this->buildAiProviderErrorResponse($e->providerError, 'aiken_document_pdf');
+        }
+
+        if ($e->extraction instanceof PdfTextExtractionException) {
+            return $this->buildPdfTextExtractionErrorResponse($e->extraction);
+        }
+
+        return new JsonResponse(['success' => false, 'text' => 'Selected AI provider does not support document processing.'], 400);
+    }
+
+    private function buildPdfTextExtractionErrorResponse(PdfTextExtractionException $e): JsonResponse
+    {
+        [$status, $message] = match ($e->reason) {
+            PdfTextExtractionException::REASON_ENCRYPTED => [422, 'This PDF is encrypted or protected, so its text cannot be read. Use an unprotected copy.'],
+            PdfTextExtractionException::REASON_NO_TEXT => [422, 'No text could be found in this PDF. It may be a scan made of images; use a PDF that contains text.'],
+            PdfTextExtractionException::REASON_INVALID => [415, 'The file is not a valid PDF.'],
+            default => [422, 'The text of this PDF could not be read.'],
+        };
+
+        if ($this->debug) {
+            error_log('[AI][aiken_document] PDF text extraction failed: '.$e->getMessage());
+        }
+
+        return new JsonResponse(['success' => false, 'text' => $message], $status);
     }
 
     /**
@@ -4756,19 +4947,6 @@ class AiController extends AbstractController
         // 4) course_code from payload -> resolve to real_id
         $courseCode = trim((string) ($data['course_code'] ?? ''));
         if ('' !== $courseCode) {
-            // Prefer legacy helper if available in this runtime.
-            try {
-                if (\function_exists('api_get_course_info')) {
-                    $info = api_get_course_info($courseCode);
-                    if (\is_array($info) && !empty($info['real_id'])) {
-                        return (int) $info['real_id'];
-                    }
-                }
-            } catch (Throwable) {
-                // Ignore.
-            }
-
-            // Fallback to Doctrine lookup (best-effort).
             try {
                 $course = $this->em->getRepository(Course::class)->findOneBy(['code' => $courseCode]);
                 if ($course instanceof Course && (int) $course->getId() > 0) {
@@ -4781,18 +4959,9 @@ class AiController extends AbstractController
 
         // 5) Global Chamilo context (best-effort)
         try {
-            $cid = (int) api_get_course_int_id();
+            $cid = (int) $this->cidReqHelper->getCourseId();
             if ($cid > 0) {
                 return $cid;
-            }
-        } catch (Throwable) {
-            // Ignore.
-        }
-
-        try {
-            $info = api_get_course_info();
-            if (\is_array($info) && !empty($info['real_id'])) {
-                return (int) $info['real_id'];
             }
         } catch (Throwable) {
             // Ignore.
@@ -4823,7 +4992,7 @@ class AiController extends AbstractController
 
         // 4) Current session context
         try {
-            $sid = (int) api_get_session_id();
+            $sid = (int) $this->cidReqHelper->getSessionId();
         } catch (Throwable) {
             $sid = 0;
         }

@@ -14,13 +14,13 @@
             </li>
             <li class="p-breadcrumb-separator" data-pc-section="separator">/</li>
             <li class="p-breadcrumb-item" data-pc-section="item">
-                <a href="/admin/urls/assign-users" class="p-breadcrumb-item-link" data-pc-section="itemlink">
-                    {{ 'Edit users and URLs'|trans }}
+                <a href="{{ parentUrl|default('/admin/urls/assign-users') }}" class="p-breadcrumb-item-link" data-pc-section="itemlink">
+                    {{ parentTitle|default('Edit users and URLs'|trans) }}
                 </a>
             </li>
             <li class="p-breadcrumb-separator" data-pc-section="separator">/</li>
             <li class="p-breadcrumb-item" data-pc-section="item">
-                <span class="p-breadcrumb-item-link text-gray-700" data-pc-section="itemlink">
+                <span class="p-breadcrumb-item-link text-gray-90" data-pc-section="itemlink">
                     {{ title }}
                 </span>
             </li>

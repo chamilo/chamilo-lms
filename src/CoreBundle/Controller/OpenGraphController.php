@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller;
 
+use Chamilo\CoreBundle\Service\PersonalDataExport\DnsHostResolver;
 use DOMDocument;
 use GuzzleHttp\Client;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -32,6 +33,7 @@ class OpenGraphController extends AbstractController
 {
     public function __construct(
         private readonly RateLimiterFactory $opengraphFetchLimiter,
+        private readonly DnsHostResolver $dnsHostResolver,
     ) {}
 
     /**
@@ -127,13 +129,16 @@ class OpenGraphController extends AbstractController
 
     private function isUrlSafe(string $host): bool
     {
-        $ip = gethostbyname($host);
-        if ($ip === $host) {
+        // IPv4 and IPv6 addresses: gethostbyname() only knows IPv4, and refused IPv6-only hosts.
+        $addresses = $this->dnsHostResolver->resolve($host);
+        if ([] === $addresses) {
             return false;
         }
 
-        if (false === filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-            return false;
+        foreach ($addresses as $address) {
+            if (false === filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                return false;
+            }
         }
 
         return true;

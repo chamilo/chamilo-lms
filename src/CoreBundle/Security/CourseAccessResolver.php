@@ -62,7 +62,10 @@ final class CourseAccessResolver
                 return [ResourceNodeVoter::ROLE_CURRENT_COURSE_SESSION_TEACHER];
             }
 
-            if ($session->hasUserInCourse($user, $course, Session::STUDENT)) {
+            if (Course::CLOSED !== $course->getVisibility()
+                && ($session->hasUserInCourse($user, $course, Session::STUDENT)
+                    || ($session->hasUserAsHrManager($user) && $session->hasCourse($course)))
+            ) {
                 return [ResourceNodeVoter::ROLE_CURRENT_COURSE_SESSION_STUDENT];
             }
         }

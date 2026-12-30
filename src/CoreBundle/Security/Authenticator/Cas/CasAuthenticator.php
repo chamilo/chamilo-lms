@@ -56,7 +56,8 @@ final class CasAuthenticator extends AbstractAuthenticator implements Interactiv
         $portal = $this->configuration->resolvePortal($request);
         $config = null !== $portal ? $this->configuration->get($portal) : null;
         $forced = $this->forcedRedirect->isEscapeActive($request) ? null : $this->authConfig->getForcedLoginMethod($portal);
-        if (null === $config || !\in_array($forced, [null, 'cas'], true)) {
+        // CAS on its own login route stays available whatever the standard login page forces
+        if (null === $config || (!\in_array($forced, [null, 'cas'], true) && !$this->authConfig->hasLoginRoute('cas', $portal))) {
             throw new CustomUserMessageAuthenticationException('Authentication failed.');
         }
         $current = $this->tokens->getToken()?->getUser();

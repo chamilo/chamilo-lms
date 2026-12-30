@@ -1,6 +1,7 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 
 $cidReset = true;
@@ -12,7 +13,8 @@ $this_section = SECTION_TRACKING;
 $csv_content = [];
 $nameTools = get_lang('Reporting');
 
-$allowToTrack = api_is_platform_admin(true, true);
+$isGlobalAdmin = api_is_platform_admin();
+$allowToTrack = $isGlobalAdmin || api_is_session_admin() || api_is_hrm();
 if (!$allowToTrack) {
     api_not_allowed(true);
 }
@@ -39,10 +41,34 @@ $form->addSelectAjax(
 );
 $form->addButtonSearch(get_lang('Search'));
 
+// A session admin or HRM user may only report on a user they actually manage/follow -- the platform-wide
+// role check above (api_is_session_admin()/api_is_hrm()) says nothing about this SPECIFIC user_id, so without
+// this, either role could read any user's survey answers just by picking them in the selector.
 $userInfo = [];
+$sessionAdminAllowedSessionIds = null;
 if ($form->validate()) {
     $userId = (int) $form->exportValue('user_id');
     if (!empty($userId)) {
+        $actorId = api_get_user_id();
+        $isAuthorizedForUser = $isGlobalAdmin || (api_is_hrm() && UserManager::is_user_followed_by_hrm($userId, $actorId));
+
+        if (!$isAuthorizedForUser && api_is_session_admin()) {
+            // Restricted to STUDENT subscriptions specifically: the target user could otherwise also be a
+            // coach/teacher of a course within a session the admin manages, which must not count as "a managed
+            // student" there.
+            $sessionAdminAllowedSessionIds = array_values(array_intersect(
+                array_map('intval', array_column(SessionManager::getSessionsForAdmin($actorId), 'id')),
+                array_map(
+                    'intval',
+                    array_column(SessionManager::getCourseSubscriptionsOfUser($userId, Session::STUDENT), 'session_id')
+                )
+            ));
+            $isAuthorizedForUser = [] !== $sessionAdminAllowedSessionIds;
+        }
+
+        if (!$isAuthorizedForUser) {
+            api_not_allowed(true);
+        }
         $userInfo = api_get_user_info($userId);
     }
 }
@@ -103,7 +129,7 @@ echo MySpace::renderAdminReportCardsSection(null, $currentScriptName, true);
 // -----------------------------------------------------------------------------
 // Filter form card
 // -----------------------------------------------------------------------------
-echo '  <section class="reporting-admin-card bg-white rounded-xl shadow-sm border border-gray-200 w-full">';
+echo '  <section class="reporting-admin-card bg-white rounded-xl shadow-sm border border-gray-25 w-full">';
 echo '      <div class="p-4 md:p-5">';
 $form->display();
 echo '      </div>';
@@ -113,19 +139,19 @@ echo '  </section>';
 // Results: user survey reports
 // -----------------------------------------------------------------------------
 if (!empty($userInfo)) {
-    echo '  <section class="reporting-admin-card bg-white rounded-xl shadow-sm border border-gray-200 w-full">';
+    echo '  <section class="reporting-admin-card bg-white rounded-xl shadow-sm border border-gray-25 w-full">';
     echo '      <div class="p-4 md:p-5 space-y-4">';
 
     echo            Display::page_subheader($userInfo['complete_name']);
 
     // Global survey report for the user
     echo '          <div class="overflow-x-auto">';
-    echo                SurveyManager::surveyReport($userInfo);
+    echo SurveyManager::surveyReport($userInfo, 0, $sessionAdminAllowedSessionIds);
     echo '          </div>';
 
     // Detailed survey report for the user (per question)
     echo '          <div class="overflow-x-auto">';
-    echo                SurveyManager::surveyReport($userInfo, 1);
+    echo SurveyManager::surveyReport($userInfo, 1, $sessionAdminAllowedSessionIds);
     echo '          </div>';
 
     echo '      </div>';

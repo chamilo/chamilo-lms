@@ -16,7 +16,6 @@ use Chamilo\CoreBundle\Security\LoginRedirectResolver;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
-use InvalidArgumentException;
 use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
 use KnpU\OAuth2ClientBundle\Client\OAuth2ClientInterface;
 use KnpU\OAuth2ClientBundle\Security\Authenticator\OAuth2Authenticator;
@@ -32,6 +31,7 @@ use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Http\Authenticator\InteractiveAuthenticatorInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\BadgeInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
@@ -39,7 +39,7 @@ use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPasspor
 use Symfony\Component\Security\Http\EntryPoint\AuthenticationEntryPointInterface;
 use Symfony\Contracts\Service\Attribute\Required;
 
-abstract class AbstractAuthenticator extends OAuth2Authenticator implements AuthenticationEntryPointInterface
+abstract class AbstractAuthenticator extends OAuth2Authenticator implements AuthenticationEntryPointInterface, InteractiveAuthenticatorInterface
 {
     /**
      * Session key holding a login that still has to pass the TOTP step.
@@ -166,6 +166,16 @@ abstract class AbstractAuthenticator extends OAuth2Authenticator implements Auth
         return $response;
     }
 
+    /**
+     * An interactive login triggers the login records (LoginSuccessHandler). Symfony asks after
+     * onAuthenticationSuccess(), which removes the token of a login that waits for the TOTP code:
+     * SecurityController::loginTwoFactor() triggers the records of that one.
+     */
+    public function isInteractive(): bool
+    {
+        return null !== $this->tokenStorage?->getToken();
+    }
+
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response
     {
         if ($exception instanceof InvalidStateAuthenticationException
@@ -209,13 +219,9 @@ abstract class AbstractAuthenticator extends OAuth2Authenticator implements Auth
             return null;
         }
 
-        // The start route rejects disabled (403) or unconfigured (500) providers for the
+        // The start route rejects (403) a provider that is disabled or not declared for the
         // current access URL; show the normal error instead of redirecting into that.
-        try {
-            $providerParams = $this->authenticationConfigHelper->getOAuthProviderConfig($this->providerName);
-        } catch (InvalidArgumentException) {
-            return null;
-        }
+        $providerParams = $this->authenticationConfigHelper->getOAuthProviderConfig($this->providerName);
 
         if (!($providerParams['enabled'] ?? false)) {
             return null;

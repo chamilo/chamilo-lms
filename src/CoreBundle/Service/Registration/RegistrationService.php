@@ -6,30 +6,41 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Registration;
 
+use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\User;
-use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Helpers\LanguageHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Helpers\UsernameHelper;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\LoginCaptchaManager;
+use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
 use Chamilo\CoreBundle\Service\CourseInvitation\CourseInvitationRegistrationGate;
+use Chamilo\CoreBundle\Service\User\NewUser;
+use Chamilo\CoreBundle\Service\User\UserAccountNotifier;
+use Chamilo\CoreBundle\Service\User\UserRefusedException;
+use Chamilo\CoreBundle\Service\User\UserWriter;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use ChamiloSession as Session;
 use DateTime;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
-use ExtraField;
 use ExtraFieldValue;
-use MessageManager;
 use Psr\Log\LoggerInterface;
 use Security;
 use Symfony\Bundle\SecurityBundle\Security as SymfonySecurity;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
-use UserManager;
 
 use const COURSEMANAGER;
+use const FILTER_VALIDATE_EMAIL;
 use const STUDENT;
 
 /**
@@ -66,6 +77,15 @@ class RegistrationService
         private readonly SymfonySecurity $symfonySecurity,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
+        private readonly UsernameHelper $usernameHelper,
+        private readonly UserWriter $userWriter,
+        private readonly UserAccountNotifier $userAccountNotifier,
+        private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly LanguageRepository $languageRepository,
+        private readonly PasswordPolicyValidator $passwordPolicy,
+        private readonly IsAllowedToEditHelper $isAllowedToEdit,
     ) {}
 
     /**
@@ -106,7 +126,7 @@ class RegistrationService
      */
     public function getLegalTerms(): ?array
     {
-        if ('login' !== api_get_setting('workflows.load_term_conditions_section')) {
+        if ('login' !== $this->settingsManager->getSetting('workflows.load_term_conditions_section', true)) {
             return null;
         }
 
@@ -118,12 +138,12 @@ class RegistrationService
      */
     public function isTermsAcceptancePending(): bool
     {
-        if ('true' !== api_get_setting('allow_terms_conditions')) {
+        if ('true' !== $this->settingsManager->getSetting('allow_terms_conditions', true)) {
             return false;
         }
 
         $pending = isset(Session::read('term_and_condition')['user_id']);
-        if ($pending && api_is_anonymous() && 'course' === api_get_setting('workflows.load_term_conditions_section')) {
+        if ($pending && $this->userHelper->isAnonymous() && 'course' === $this->settingsManager->getSetting('workflows.load_term_conditions_section', true)) {
             return false;
         }
 
@@ -185,9 +205,9 @@ class RegistrationService
         } elseif ('' !== $email) {
             if (mb_strlen($email) > self::EMAIL_MAX_LENGTH) {
                 $errors['email'] = $this->tooLong(self::EMAIL_MAX_LENGTH);
-            } elseif (!api_valid_email($email)) {
+            } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $errors['email'] = $this->translator->trans('The email address is not complete or contains some invalid characters');
-            } elseif (api_email_reached_registration_limit($email)) {
+            } elseif ($this->isEmailLimitReached($email)) {
                 $errors['email'] = $this->translator->trans('This e-mail address has already been used by the maximum number of allowed accounts. Please use another.');
             }
         }
@@ -202,7 +222,7 @@ class RegistrationService
                     $this->translator->trans('The login needs to be maximum %s characters long'),
                     (string) User::USERNAME_MAX_LENGTH
                 );
-            } elseif (!$rules->loginIsEmail && !UserManager::is_username_valid($username)) {
+            } elseif (!$rules->loginIsEmail && !$this->usernameHelper->isValid($username)) {
                 $errors[$loginField] = $this->translator->trans('Your login can only contain letters, numbers and _.-');
             } elseif (!$this->userRepository->isUsernameAvailable($username)) {
                 $errors[$loginField] = $this->translator->trans('This login is already in use');
@@ -217,10 +237,10 @@ class RegistrationService
             $errors['pass1'] = $this->tooLong(self::PASSWORD_MAX_LENGTH);
         } elseif ($password !== $confirmation) {
             $errors['pass2'] = $this->translator->trans('You have typed two different passwords');
-        } elseif ($rules->checkPassword && !api_check_password($password)) {
-            $errors['pass1'] = $this->translator->trans('this password  is too simple. Use a pass like this').': '.api_generate_password();
-        } elseif ($rules->strengthChecker && !api_check_password($password)) {
-            $errors['pass1'] = $this->translator->trans('Password too easy to guess').': '.api_generate_password();
+        } elseif ($rules->checkPassword && !$this->passwordPolicy->isValid($password)) {
+            $errors['pass1'] = $this->translator->trans('this password  is too simple. Use a pass like this').': '.$this->passwordPolicy->generate();
+        } elseif ($rules->strengthChecker && !$this->passwordPolicy->isValid($password)) {
+            $errors['pass1'] = $this->translator->trans('Password too easy to guess').': '.$this->passwordPolicy->generate();
         }
         if ('' === $confirmation && !isset($errors['pass2'])) {
             $errors['pass2'] = $required;
@@ -320,7 +340,7 @@ class RegistrationService
         $email = $this->resolveEmail($request, $invitation);
         $username = $rules->loginIsEmail ? $email : trim((string) $payload->get('username', ''));
         // Make *sure* the login isn't too long.
-        $username = api_substr($username, 0, User::USERNAME_MAX_LENGTH);
+        $username = substr($username, 0, User::USERNAME_MAX_LENGTH);
 
         // CWE-915: a visitor is a learner, or a teacher only when the platform allows it; any other value is
         // downgraded, whatever the client sent.
@@ -333,7 +353,7 @@ class RegistrationService
             ? UserExtraFieldFormService::sanitizePlainText((string) $payload->get('officialCode', ''))
             : '';
         if ('' === $officialCode && '' !== $username) {
-            $officialCode = api_strtoupper($username);
+            $officialCode = strtoupper($username);
         }
 
         $phone = $rules->phoneVisible ? UserExtraFieldFormService::sanitizePlainText((string) $payload->get('phone', '')) : null;
@@ -342,64 +362,52 @@ class RegistrationService
 
         ['extra' => $extra, 'files' => $extraFiles] = $this->extraFieldForm->collectValues($request, $extraDefinitions);
 
-        $userId = UserManager::create_user(
-            $firstname,
-            $lastname,
-            $status,
-            $email,
-            $username,
-            (string) $payload->get('pass1', ''),
-            $officialCode,
-            $language,
-            $phone,
-            null,
-            [UserAuthSource::PLATFORM],
-            null,
-            1,
-            0,
-            $extra,
-            '',
-            true,
-            false,
-            $address,
-            true,
-            null,
-            $this->resolveCreatorId()
-        );
-
-        if (!$userId) {
-            return ['status' => 'error', 'error' => $this->collectFlashErrors($request) ?? $this->translator->trans('Error')];
+        try {
+            $user = $this->userWriter->create(new NewUser(
+                $firstname,
+                $lastname,
+                $username,
+                $email,
+                (string) $payload->get('pass1', ''),
+                status: $status,
+                officialCode: $officialCode,
+                phone: $phone,
+                address: $address,
+                locale: $language,
+                creatorId: $this->resolveCreatorId(),
+                extraFields: $extra,
+                sendMail: true,
+                notifyAdmins: true
+            ));
+        } catch (UserRefusedException $exception) {
+            return ['status' => 'error', 'error' => $exception->getMessage()];
         }
-
-        $user = $this->userRepository->find($userId);
-        if (!$user instanceof User) {
-            return ['status' => 'error', 'error' => $this->translator->trans('Error')];
-        }
+        $userId = (int) $user->getId();
 
         if ($this->captchaManager->isEnabled()) {
             $this->captchaManager->resetCaptchaState($this->captchaStateKey($request));
         }
 
         $this->completeProfile($user, $rules, $request);
-        $this->saveExtraFields((int) $userId, $extra, $extraFiles);
+        $this->saveExtraFields($userId, $extra, $extraFiles);
 
         if (null !== $legalTerms && ($legalTerms['hideAccept'] || $payload->getBoolean('legalAccept'))) {
-            ChamiloHelper::saveUserTermsAcceptance((int) $userId, $legalTerms['acceptType']);
+            ChamiloHelper::saveUserTermsAcceptance($userId, $legalTerms['acceptType']);
         }
 
-        $this->redirects->subscribeToRememberedTargets((int) $userId);
+        $this->redirects->subscribeToRememberedTargets($userId);
 
-        $mode = (string) api_get_setting('allow_registration');
+        $mode = (string) $this->settingsManager->getSetting('allow_registration', true);
         if ('approval' === $mode) {
-            MessageManager::sendNotificationOfNewRegisteredUserApproval($user);
-            UserManager::disable((int) $userId);
+            $this->userAccountNotifier->askApproval($user);
+            $this->userWriter->setActive($userId, User::INACTIVE);
             $this->redirects->clearContext();
 
             return ['status' => 'approval', 'message' => $this->translator->trans('Your account has to be approved')];
         }
         if ('confirmation' === $mode) {
-            UserManager::sendUserConfirmationMail($user);
-            UserManager::disable((int) $userId);
+            $this->userWriter->setActive($userId, User::INACTIVE);
+            $this->userAccountNotifier->askConfirmation($user);
             $this->redirects->clearContext();
 
             return [
@@ -420,7 +428,7 @@ class RegistrationService
             $this->redirects->clearContext();
         }
 
-        $redirectUrl ??= $this->redirects->redirectAfterRegistration((int) $userId);
+        $redirectUrl ??= $this->redirects->redirectAfterRegistration($userId);
 
         return [
             'status' => 'created',
@@ -445,11 +453,11 @@ class RegistrationService
 
     private function resolveLanguage(string $submitted, RegistrationRules $rules): string
     {
-        if ($rules->languageVisible && '' !== $submitted && \array_key_exists($submitted, api_get_languages())) {
+        if ($rules->languageVisible && '' !== $submitted && \array_key_exists($submitted, $this->languageRepository->getAllAvailableToArray())) {
             return $submitted;
         }
 
-        return api_get_language_isocode();
+        return LanguageHelper::getRequestLocale();
     }
 
     /**
@@ -457,13 +465,11 @@ class RegistrationService
      */
     private function resolveCreatorId(): int
     {
-        if (!api_is_anonymous()) {
+        if (!$this->userHelper->isAnonymous()) {
             return 0;
         }
 
-        $administrators = UserManager::get_all_administrators();
-
-        return empty($administrators) ? 1 : (int) current($administrators)['user_id'];
+        return $this->userRepository->getAdministratorIds(true)[0] ?? 1;
     }
 
     private function completeProfile(User $user, RegistrationRules $rules, Request $request): void
@@ -558,7 +564,7 @@ class RegistrationService
         $t = fn (string $id): string => $this->translator->trans($id, [], null, $locale);
 
         $after = [
-            'greeting' => $t('Dear').' '.api_get_person_name($user->getFirstname(), $user->getLastname()).',',
+            'greeting' => $t('Dear').' '.NameConventionHelper::formatName($user->getFirstname(), $user->getLastname()).',',
             'settingsRegistered' => $t('Your personal settings have been registered'),
             'emailSent' => '' !== $email ? $t('An e-mail has been sent to remind you of your login and password') : null,
             'diagnosticText' => null,
@@ -568,21 +574,21 @@ class RegistrationService
             'secondary' => null,
         ];
 
-        if ('' !== $email && 'true' === api_get_setting('session.allow_search_diagnostic')) {
-            $after['diagnosticUrl'] = api_get_path(WEB_PATH).'main/search/search.php';
+        if ('' !== $email && 'true' === $this->settingsManager->getSetting('session.allow_search_diagnostic', true)) {
+            $after['diagnosticUrl'] = $this->accessUrlHelper->getRequestBaseUrl().'main/search/search.php';
             $after['diagnosticText'] = $t('Welcome, please go to diagnostic at %s.');
         }
 
         if (COURSEMANAGER === $status) {
-            if (api_is_allowed_to_create_course()) {
+            if ($this->isAllowedToEdit->canCreateCourse()) {
                 $after['message'] = $t('You can now create your course');
             }
-            $createLabel = 'true' === api_get_setting('course_validation') ? 'Create a course request' : 'Create a course';
+            $createLabel = 'true' === $this->settingsManager->getSetting('course_validation', true) ? 'Create a course request' : 'Create a course';
             $after['primary'] = ['label' => $t($createLabel), 'url' => '/resources/courses/new'];
-            if ('true' !== api_get_setting('course_validation')) {
+            if ('true' !== $this->settingsManager->getSetting('course_validation', true)) {
                 $after['secondary'] = ['label' => $t('Next'), 'url' => '/home'];
             }
-        } elseif ('true' === api_get_setting('catalog.allow_students_to_browse_courses')) {
+        } elseif ('true' === $this->settingsManager->getSetting('catalog.allow_students_to_browse_courses', true)) {
             $after['message'] = $t('You can now select, in the list, the course you want access to');
             $after['primary'] = ['label' => $t('Next'), 'url' => '/main/auth/courses.php?action=subscribe'];
         } else {
@@ -598,31 +604,13 @@ class RegistrationService
     }
 
     /**
-     * UserManager::create_user() reports its refusals (hosting limits, …) as flash messages.
-     */
-    private function collectFlashErrors(Request $request): ?string
-    {
-        $messages = [];
-        foreach ($request->getSession()->getFlashBag()->all() as $flashes) {
-            foreach ($flashes as $flash) {
-                $text = trim(strip_tags((string) $flash));
-                if ('' !== $text) {
-                    $messages[] = $text;
-                }
-            }
-        }
-
-        return [] === $messages ? null : implode(' ', array_unique($messages));
-    }
-
-    /**
      * Blocking is opt-in, as on the login form: an administrator who left "captcha_number_mistakes_to_block_account"
      * empty has not asked for it (the manager itself would otherwise treat that as "block on the first mistake").
      */
     private function isCaptchaBlockingConfigured(): bool
     {
         return $this->captchaManager->isEnabled()
-            && (int) api_get_setting('security.captcha_number_mistakes_to_block_account') > 0;
+            && (int) $this->settingsManager->getSetting('security.captcha_number_mistakes_to_block_account', true) > 0;
     }
 
     private function captchaStateKey(Request $request): string
@@ -680,5 +668,15 @@ class RegistrationService
         $date = DateTime::createFromFormat('!Y-m-d', substr($value, 0, 10), new DateTimeZone('UTC'));
 
         return false === $date ? null : $date;
+    }
+
+    /**
+     * Whether the e-mail address already has the maximum of accounts the platform allows, 0 for no maximum.
+     */
+    private function isEmailLimitReached(string $email): bool
+    {
+        $limit = (int) $this->settingsManager->getSetting('platform.hosting_limit_identical_email', true);
+
+        return $limit > 0 && $this->userRepository->countUsersByEmail($email) >= $limit;
     }
 }

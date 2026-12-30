@@ -17,16 +17,8 @@
     </div>
 
     <div
-      v-if="errorMessage"
-      class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
       v-if="isLoading"
-      class="rounded-lg border border-gray-20 bg-white p-6 text-center text-sm text-gray-600"
+      class="rounded-lg border border-gray-20 bg-white p-6 text-center text-sm text-gray-90"
       role="status"
     >
       {{ t("Loading") }}...
@@ -37,7 +29,7 @@
         <h1 class="text-xl font-semibold text-gray-90">{{ t("List view") }}</h1>
         <p
           v-if="categorySubtitle"
-          class="text-sm text-gray-600"
+          class="text-sm text-gray-90"
         >
           {{ categorySubtitle }}
         </p>
@@ -99,7 +91,7 @@
     <template v-else-if="scope === 'evaluation' && payload">
       <div>
         <h1 class="text-xl font-semibold text-gray-90">{{ payload.evaluation?.title || t("Assessment") }}</h1>
-        <p class="text-sm text-gray-600">
+        <p class="text-sm text-gray-90">
           {{ t("Maximum score") }}: {{ formatNumber(payload.evaluation?.maxScore, payload.settings) }}
         </p>
       </div>
@@ -143,16 +135,16 @@
       <div class="space-y-1">
         <h1 class="text-xl font-semibold text-gray-90">{{ t("Results and feedback") }}</h1>
         <p class="font-semibold text-gray-90">{{ payload.learner?.fullName || t("Learner") }}</p>
-        <p class="text-sm text-gray-600">
+        <p class="text-sm text-gray-90">
           {{ payload.learner?.username || "" }}
           <span v-if="payload.learner?.officialCode"> · {{ payload.learner.officialCode }}</span>
         </p>
-        <p class="text-sm text-gray-700">
+        <p class="text-sm text-gray-90">
           {{ t("Result") }}: {{ formatTotal(payload.total, payload.settings) }}
         </p>
         <p
           v-if="payload.comment"
-          class="whitespace-pre-line text-sm text-gray-700"
+          class="whitespace-pre-line text-sm text-gray-90"
         >
           {{ t("Comment") }}: {{ payload.comment }}
         </p>
@@ -195,18 +187,19 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 
 const payload = ref(null)
 const isLoading = ref(false)
-const errorMessage = ref("")
 
 const scope = computed(() => String(route.params.scope || ""))
 const categorySubtitle = computed(() => {
@@ -256,7 +249,6 @@ function getContextParams() {
 
 async function loadData() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     if (scope.value === "flat") {
@@ -285,7 +277,7 @@ async function loadData() {
   } catch (error) {
     console.error("Failed to load Gradebook print view", error)
     payload.value = null
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     isLoading.value = false
   }

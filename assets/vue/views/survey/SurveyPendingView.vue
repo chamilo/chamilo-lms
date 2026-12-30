@@ -1,12 +1,6 @@
 <template>
   <section class="space-y-6">
-    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-90">
-          {{ t("Pending surveys") }}
-        </h1>
-      </div>
-
+    <SectionHeader :title="t('Pending surveys')">
       <BaseButton
         :is-loading="isLoading"
         :label="t('Refresh')"
@@ -14,16 +8,7 @@
         type="primary"
         @click="loadPendingSurveys"
       />
-    </div>
-
-    <div class="border-b border-gray-20" />
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
+    </SectionHeader>
 
     <BaseTable
       :is-loading="isLoading"
@@ -50,24 +35,26 @@
             </div>
             <p
               v-if="displayText(data.subtitle)"
-              class="mt-1 text-xs text-gray-500"
+              class="mt-1 text-xs text-gray-90"
             >
               {{ displayText(data.subtitle) }}
             </p>
-            <span class="mt-2 inline-flex rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">
-              {{ t(data.surveyTypeLabel || "Regular survey") }}
-            </span>
+            <BaseTag
+              class="mt-2"
+              :label="t(data.surveyTypeLabel || 'Regular survey')"
+              type="neutral"
+            />
           </div>
         </template>
       </Column>
 
       <Column :header="t('Course')">
         <template #body="{ data }">
-          <div class="text-sm text-gray-700">
+          <div class="text-sm text-gray-90">
             <span class="font-semibold">{{ displayText(data.course?.title, "-") }}</span>
             <p
               v-if="data.course?.code"
-              class="text-xs text-gray-500"
+              class="text-xs text-gray-90"
             >
               {{ data.course.code }}
             </p>
@@ -77,7 +64,7 @@
 
       <Column :header="t('Session')">
         <template #body="{ data }">
-          <span class="text-sm text-gray-700">
+          <span class="text-sm text-gray-90">
             {{ displayText(data.session?.title, "-") }}
           </span>
         </template>
@@ -85,13 +72,13 @@
 
       <Column :header="t('Dates')">
         <template #body="{ data }">
-          <div class="space-y-1 text-xs text-gray-600">
+          <div class="space-y-1 text-xs text-gray-90">
             <div>
-              <span class="font-semibold text-gray-700">{{ t("Available from") }}:</span>
+              <span class="font-semibold text-gray-90">{{ t("Available from") }}:</span>
               {{ formatDate(data.availableFrom) }}
             </div>
             <div>
-              <span class="font-semibold text-gray-700">{{ t("Until") }}:</span>
+              <span class="font-semibold text-gray-90">{{ t("Until") }}:</span>
               {{ formatDate(data.availableUntil) }}
             </div>
           </div>
@@ -117,18 +104,21 @@
 <script setup>
 import { onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useNotification } from "../../composables/notification"
 import surveyService from "../../services/surveyService"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const { displayTranslatedHtml } = useTranslatedHtml()
 
 const pendingSurveys = ref([])
 const isLoading = ref(false)
-const errorMessage = ref("")
 
 function buildAnswerRoute(item) {
   return {
@@ -184,14 +174,13 @@ function formatDate(date) {
 
 async function loadPendingSurveys() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const data = await surveyService.getPendingSurveys()
     pendingSurveys.value = Array.isArray(data.items) ? data.items : []
   } catch (error) {
     console.error("Error loading pending surveys", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not load survey")
+    showErrorNotification(error?.response?.data?.detail || t("Could not load survey"))
   } finally {
     isLoading.value = false
   }

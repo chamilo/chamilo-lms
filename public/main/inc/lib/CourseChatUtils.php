@@ -255,6 +255,14 @@ class CourseChatUtils
                         );
                     }
 
+                    foreach ($fileNode->getResourceLinks() as $link) {
+                        if (ResourceLink::VISIBILITY_DRAFT !== $link->getVisibility()) {
+                            $link->setVisibility(ResourceLink::VISIBILITY_DRAFT);
+                            $em->persist($link);
+                        }
+                    }
+
+
                     if ($rf) {
                         $fs = $nodeRepo->getFileSystem();
                         $fname = $nodeRepo->getFilename($rf);
@@ -269,7 +277,7 @@ class CourseChatUtils
 
                         $docRepo->createFileInFolder(
                             $course, $top, $uploaded, 'Daily chat copy',
-                            ResourceLink::VISIBILITY_PUBLISHED, $session
+                            ResourceLink::VISIBILITY_DRAFT, $session
                         );
                         $em->flush();
                     }
@@ -281,7 +289,7 @@ class CourseChatUtils
 
                     $docRepo->createFileInFolder(
                         $course, $top, $uploaded, 'Daily chat copy',
-                        ResourceLink::VISIBILITY_PUBLISHED, $session
+                        ResourceLink::VISIBILITY_DRAFT, $session
                     );
                     $em->flush();
                 }
@@ -462,6 +470,7 @@ class CourseChatUtils
             $userPhoto = \UserManager::getUserPicture($this->userId);
             $htmlMsg   = self::prepareMessage($message);
             $displayName = $user instanceof User ? $this->getUserChatDisplayName($user) : '';
+            $displayName = htmlspecialchars($displayName, ENT_QUOTES, 'UTF-8');
 
             $bubble = $isMaster
                 ? '<div class="message-teacher"><div class="content-message"><div class="chat-message-block-name">'

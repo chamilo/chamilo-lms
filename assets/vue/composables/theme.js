@@ -7,32 +7,25 @@ const ROOT = typeof document !== "undefined" ? document.documentElement : null
 
 const DEFAULTS = {
   "--color-primary-base": "#0d6efd",
-  "--color-primary-gradient": "#0a58ca",
   "--color-primary-button-text": "#ffffff",
   "--color-primary-button-alternative-text": "#000000",
 
   "--color-secondary-base": "#6c757d",
-  "--color-secondary-gradient": "#5c636a",
   "--color-secondary-button-text": "#ffffff",
 
   "--color-tertiary-base": "#212529",
-  "--color-tertiary-gradient": "#0f1112",
   "--color-tertiary-button-text": "#ffffff",
 
   "--color-success-base": "#198754",
-  "--color-success-gradient": "#146c43",
   "--color-success-button-text": "#ffffff",
 
   "--color-info-base": "#0dcaf0",
-  "--color-info-gradient": "#31d2f2",
   "--color-info-button-text": "#000000",
 
   "--color-warning-base": "#ffc107",
-  "--color-warning-gradient": "#e0a800",
   "--color-warning-button-text": "#000000",
 
   "--color-danger-base": "#dc3545",
-  "--color-danger-gradient": "#bb2d3b",
   "--color-danger-button-text": "#ffffff",
 
   "--color-form-base": "#ced4da",
@@ -175,19 +168,6 @@ export const useTheme = () => {
    * @param {Color|any} color
    * @returns {Color}
    */
-  function makeGradient(color) {
-    const c = toColorSafe(color).to("oklab")
-    const light = c.l
-    const out = c.clone()
-    // If light, darken a bit; if dark, lighten
-    out.l = light > 0.5 ? Math.max(0, out.l * 0.8) : Math.min(1, out.l * 1.6)
-    return out.to("srgb")
-  }
-
-  /**
-   * @param {Color|any} color
-   * @returns {Color}
-   */
   function makeTextWithContrast(color) {
     const c = toColorSafe(color)
     const onWhite = Math.abs(c.contrast("white", "APCA"))
@@ -206,7 +186,6 @@ export const useTheme = () => {
     getColorTheme,
     getColors,
     setColors,
-    makeGradient,
     makeTextWithContrast,
     checkColorContrast,
   }

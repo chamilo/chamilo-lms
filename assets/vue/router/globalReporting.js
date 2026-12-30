@@ -1,3 +1,5 @@
+import { sessionReportingCrumbs } from "../utils/sessionReportingNavigation"
+
 const sectionView = (section, title, extraProps = {}) => ({
   component: () => import("../views/globalReporting/GlobalReportingSectionView.vue"),
   props: { section, title, ...extraProps },
@@ -31,6 +33,23 @@ export default {
       ...sectionView("my-progress", "View my progress"),
     },
     {
+      path: "career-diagram",
+      name: "GlobalReportingCareerDiagram",
+      meta: {
+        breadcrumb: "Diagram",
+        breadcrumbParents: [{ label: "View my progress", route: { name: "GlobalReportingMyProgress" } }],
+      },
+      component: () => import("../views/admin/CareerDiagram.vue"),
+      props: { student: true },
+    },
+    {
+      path: "career-diagram/compact",
+      name: "GlobalReportingCareerDiagramCompact",
+      meta: { breadcrumb: "Diagram", showBreadcrumb: false, hideGlobalUi: true, emptyLayout: true },
+      component: () => import("../views/admin/CareerDiagram.vue"),
+      props: { student: true, compact: true },
+    },
+    {
       path: "learners",
       name: "GlobalReportingLearners",
       meta: { breadcrumb: "Learners" },
@@ -39,14 +58,26 @@ export default {
     {
       path: "learners/:userId(\\d+)",
       name: "GlobalReportingLearnerDetail",
-      meta: { breadcrumb: "Learner details" },
+      meta: { breadcrumb: "Learner details", breadcrumbParents: (route) => sessionReportingCrumbs(route) },
       component: () => import("../views/globalReporting/GlobalReportingLearnerDetailView.vue"),
     },
     {
       path: "learners/:userId(\\d+)/courses/:courseId(\\d+)",
       name: "GlobalReportingLearnerCourseDetail",
-      meta: { breadcrumb: "Learner details in course" },
+      meta: {
+        breadcrumb: "Learner details in course",
+        breadcrumbParents: (route) => sessionReportingCrumbs(route, true),
+      },
       component: () => import("../views/globalReporting/GlobalReportingLearnerCourseDetailView.vue"),
+    },
+    {
+      path: "learners/:userId(\\d+)/courses/:courseId(\\d+)/access-details",
+      name: "GlobalReportingLearnerAccessDetails",
+      meta: {
+        breadcrumb: "Access details",
+        breadcrumbParents: (route) => sessionReportingCrumbs(route, true),
+      },
+      component: () => import("../views/globalReporting/GlobalReportingLearnerAccessDetailsView.vue"),
     },
     {
       path: "teachers",
@@ -65,6 +96,18 @@ export default {
       name: "GlobalReportingCourses",
       meta: { breadcrumb: "Courses" },
       ...sectionView("courses", "Courses"),
+    },
+    {
+      path: "teacher-time",
+      name: "GlobalReportingTeacherTime",
+      meta: {
+        requiresAuth: true,
+        showBreadcrumb: true,
+        breadcrumb: "Teachers time report by session",
+        breadcrumbParents: [{ label: "Course sessions", route: { name: "GlobalReportingSessions" } }],
+      },
+      component: () => import("../views/globalReporting/TeacherTime.vue"),
+      props: { bySession: true },
     },
     {
       path: "sessions",
@@ -122,6 +165,15 @@ export default {
       ...sectionView("current-courses", "Current courses report"),
     },
     {
+      path: "session-certificates",
+      name: "GlobalReportingSessionCertificates",
+      meta: {
+        breadcrumb: "Filter certificates in sessions",
+        breadcrumbParents: [{ label: "Course sessions", route: { name: "GlobalReportingSessions" } }],
+      },
+      component: () => import("../views/globalReporting/SessionCertificates.vue"),
+    },
+    {
       path: "certificates",
       name: "GlobalReportingCertificates",
       meta: { breadcrumb: "See list of learner certificates" },
@@ -167,6 +219,12 @@ export default {
       name: "GlobalReportingExerciseCategories",
       meta: { breadcrumb: "Exercise report by category for all sessions" },
       ...adminView("exercise-categories"),
+    },
+    {
+      path: "admin/administrators",
+      name: "GlobalReportingAdministrators",
+      meta: { breadcrumb: "Administrators" },
+      ...adminView("administrators"),
     },
     {
       path: "admin/surveys",

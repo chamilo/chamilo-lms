@@ -9,12 +9,14 @@ namespace Chamilo\CoreBundle\Service\Assignment;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\MessageHelper;
+use Chamilo\CoreBundle\Service\Message\OutgoingMessage;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Chamilo\CourseBundle\Entity\CGroup;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Repository\CAssignmentFollowRepository;
 use Chamilo\CourseBundle\Repository\CCourseSettingRepository;
-use Chamilo\CourseBundle\Repository\CStudentPublicationFollowRepository;
-use MessageManager;
 use Security;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -34,10 +36,12 @@ final class AssignmentFeedbackNotifier
     public const COURSE_SETTING = 'email_to_teachers_on_new_work_feedback';
 
     public function __construct(
-        private readonly CStudentPublicationFollowRepository $followRepository,
+        private readonly CAssignmentFollowRepository $followRepository,
         private readonly CCourseSettingRepository $courseSettingRepository,
         private readonly TranslatorInterface $translator,
         private readonly AssignmentSessionCoachAccess $sessionCoachAccess,
+        private readonly MessageHelper $messageHelper,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -62,7 +66,7 @@ final class AssignmentFeedbackNotifier
      * @return list<int>
      */
     public function getRecipientIds(
-        CStudentPublication $assignment,
+        CAssignment $assignment,
         Course $course,
         ?Session $session,
         User $commenter
@@ -89,7 +93,7 @@ final class AssignmentFeedbackNotifier
      * @return list<int> the users who were sent a message
      */
     public function notifyLearnerFeedback(
-        CStudentPublication $submission,
+        CAssignment $submission,
         Course $course,
         ?Session $session,
         ?CGroup $group,
@@ -103,7 +107,7 @@ final class AssignmentFeedbackNotifier
             return [];
         }
 
-        $url = api_get_path(WEB_CODE_PATH).'work/view.php?'.http_build_query([
+        $url = $this->accessUrlHelper->getCurrentBaseUrl().'main/work/view.php?'.http_build_query([
             'cid' => $course->getId(),
             'sid' => (int) $session?->getId(),
             'gid' => (int) $group?->getIid(),
@@ -122,13 +126,13 @@ final class AssignmentFeedbackNotifier
         }
 
         foreach ($recipientIds as $recipientId) {
-            MessageManager::send_message_simple($recipientId, $subject, $content, (int) $commenter->getId());
+            $this->messageHelper->send(new OutgoingMessage($recipientId, $subject, $content, (int) $commenter->getId()));
         }
 
         return $recipientIds;
     }
 
-    private function mayReceive(CStudentPublication $assignment, User $follower, Course $course, ?Session $session): bool
+    private function mayReceive(CAssignment $assignment, User $follower, Course $course, ?Session $session): bool
     {
         // Recipient eligibility of a third party, not an authorization of the current
         // request: there is no token to ask isGranted() about, so read the role itself.

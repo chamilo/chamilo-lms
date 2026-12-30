@@ -3,11 +3,11 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\Course;
-use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ResourceDefaultVisibilityHelper;
@@ -1069,7 +1069,7 @@ class DocumentManager
         }
 
         $qb = Container::getEntityManager()->createQueryBuilder()
-            ->select('IDENTITY(c.document) AS document_id')
+            ->select('c.id AS id', 'IDENTITY(c.document) AS document_id')
             ->from(GradebookCategory::class, 'c')
             ->where('IDENTITY(c.course) = :course')
             ->setParameter('course', $courseId)
@@ -1079,12 +1079,18 @@ class DocumentManager
         // Without ORDER BY the first row was whatever the database returned first: the primary key is the usual
         // order, keep it explicit.
         $rows = $qb->orderBy('c.id', 'ASC')->getQuery()->getArrayResult();
-        if ([] === $rows) {
+        if ([] === $rows || null === $rows[0]['document_id']) {
             return null;
         }
-        $documentId = $rows[0]['document_id'];
 
-        return null === $documentId ? null : (int) $documentId;
+        // The id comes from the query and not from the category, which may be older than attach_gradebook_certificate().
+        $category = Container::getEntityManager()->find(GradebookCategory::class, $rows[0]['id']);
+        $document = Container::getDocumentRepository()->find($rows[0]['document_id']);
+        if (null === $category || null === $document || !$category->acceptsCertificateTemplate($document)) {
+            return null;
+        }
+
+        return (int) $document->getIid();
     }
 
     /**

@@ -57,8 +57,20 @@ final class ResourceAccessResolver
             return true;
         }
 
+        // A hidden course is not visible to anyone except admins, who are granted earlier.
+        if ($linkCourse->isHidden()) {
+            return $user instanceof User && $this->mayReadThroughOtherCourse($link, $user);
+        }
+
         if ($linkCourse->isPublic()) {
             return true;
+        }
+
+        // A Closed course is only read by its teachers and coaches, unless the resource is also
+        // published in another course that is not closed and that the user can read.
+        if (Course::CLOSED === $linkCourse->getVisibility()) {
+            return $user instanceof User
+                && ($this->belongsToLink($link, $user) || $this->mayReadThroughOtherCourse($link, $user));
         }
 
         // An OPEN_PLATFORM course opens its contents to every registered user, unless the
@@ -76,6 +88,51 @@ final class ResourceAccessResolver
         // The subscription must be to this link's course or session: a member of another course
         // the resource is shared with does not read it through this link.
         return $user instanceof User && $this->belongsToLink($link, $user);
+    }
+
+    private function isTeacherOfLink(ResourceLink $link, User $user): bool
+    {
+        $linkUser = $link->getUser();
+        if ($linkUser instanceof User && $linkUser->getId() === $user->getId()) {
+            return true;
+        }
+
+        $linkCourse = $link->getCourse();
+        if (!$linkCourse instanceof Course) {
+            return false;
+        }
+
+        $linkSession = $link->getSession();
+        if ($linkSession instanceof Session) {
+            return $linkSession->hasUserAsGeneralCoach($user)
+                || $linkSession->hasCourseCoachInCourse($user, $linkCourse);
+        }
+
+        return $linkCourse->hasUserAsTeacher($user);
+    }
+
+    private function mayReadThroughOtherCourse(ResourceLink $link, User $user): bool
+    {
+        foreach ($link->getResourceNode()->getResourceLinks() as $other) {
+            $otherCourse = $other->getCourse();
+            if ($other === $link
+                || !$otherCourse instanceof Course
+                || Course::CLOSED === $otherCourse->getVisibility()
+                || $otherCourse->isHidden()
+                || ResourceLink::VISIBILITY_PUBLISHED !== $other->getVisibility()
+                || null !== $other->getGroup()
+                || null !== $other->getUserGroup()
+                || null !== $other->getUser()
+            ) {
+                continue;
+            }
+
+            if ($this->mayReadPublishedLink($other, $user)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -99,22 +156,33 @@ final class ResourceAccessResolver
      */
     public function belongsToLink(ResourceLink $link, User $user): bool
     {
+        // A hidden course is closed to everyone but the admins, who are granted earlier.
+        $linkCourse = $link->getCourse();
+        if ($linkCourse instanceof Course && $linkCourse->isHidden()) {
+            return false;
+        }
+
         // Corrections and feedback are linked to the student they were sent to.
         $linkUser = $link->getUser();
         if ($linkUser instanceof User && $linkUser->getId() === $user->getId()) {
             return true;
         }
 
-        $linkCourse = $link->getCourse();
         if (!$linkCourse instanceof Course) {
             return false;
+        }
+
+        // Only the teachers and coaches take part in a Closed course.
+        if (Course::CLOSED === $linkCourse->getVisibility()) {
+            return $this->isTeacherOfLink($link, $user);
         }
 
         $linkSession = $link->getSession();
         if ($linkSession instanceof Session) {
             return $linkSession->hasUserAsGeneralCoach($user)
                 || $linkSession->hasCourseCoachInCourse($user, $linkCourse)
-                || $linkSession->hasUserInCourse($user, $linkCourse, Session::STUDENT);
+                || $linkSession->hasUserInCourse($user, $linkCourse, Session::STUDENT)
+                || ($linkSession->hasUserAsHrManager($user) && $linkSession->hasCourse($linkCourse));
         }
 
         return $linkCourse->hasUserAsTeacher($user)
@@ -130,7 +198,7 @@ final class ResourceAccessResolver
     {
         foreach ($resourceNode->getResourceLinks() as $link) {
             $linkCourse = $link->getCourse();
-            if (!$linkCourse instanceof Course) {
+            if (!$linkCourse instanceof Course || $linkCourse->isHidden()) {
                 continue;
             }
 
@@ -155,8 +223,8 @@ final class ResourceAccessResolver
 
     /**
      * Base-course content is shared with every session of the course, so a user enrolled in the
-     * course only through a session (student or course coach, or general coach of a session
-     * holding it) takes part in it too — the same terms CourseAccessResolver grants the session
+     * course only through a session (student or course coach, or general coach or HR manager of a
+     * session holding it) takes part in it too — the same terms CourseAccessResolver grants the session
      * context roles on.
      */
     private function isSubscribedToCourseThroughSession(User $user, Course $course): bool
@@ -166,7 +234,12 @@ final class ResourceAccessResolver
             return true;
         }
 
-        foreach ($user->getSessionsAsGeneralCoach() as $session) {
+        $sessions = $user->getSessionsAsGeneralCoach();
+        if ($user->isHRM()) {
+            $sessions = [...$sessions, ...$user->getSessions(Session::HRM)];
+        }
+
+        foreach ($sessions as $session) {
             if ($session->hasCourse($course)) {
                 return true;
             }

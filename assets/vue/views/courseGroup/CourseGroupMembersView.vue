@@ -1,39 +1,25 @@
 <template>
   <section class="space-y-6">
-    <BaseToolbar>
-      <template #start>
-        <BaseButton
-          :label="t('Back to group area')"
-          :route="detailRoute"
-          icon="back"
-          only-icon
-          type="tertiary-alternative"
-        />
-      </template>
-    </BaseToolbar>
+    <SectionHeader :title="isTutorMode ? t('Tutors') : t('Group members')">
+      <BaseButton
+        :label="t('Back to group area')"
+        :route="detailRoute"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+      />
+    </SectionHeader>
 
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
+    <article v-if="!loading">
+      <p class="mt-1 text-body-2 text-gray-90">{{ data.groupTitle }}</p>
 
-    <article
-      v-if="!loading"
-      class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
-    >
-      <h1 class="text-xl font-semibold text-gray-90">
-        {{ isTutorMode ? t("Tutors") : t("Group members") }}
-      </h1>
-      <p class="mt-1 text-sm text-gray-50">{{ data.groupTitle }}</p>
-
-      <div
+      <BaseMessage
         v-if="data.linkedToClass && !isTutorMode"
-        class="mt-5 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800"
+        class="mt-5"
+        type="info"
       >
         {{ t("Members are managed by the linked class") }}: <strong>{{ data.linkedClassTitle }}</strong>
-      </div>
+      </BaseMessage>
 
       <div class="mt-6">
         <BaseMultiSelect
@@ -46,7 +32,7 @@
         />
         <p
           v-if="!isTutorMode && data.maxStudent > 0"
-          class="mt-2 text-xs text-gray-50"
+          class="mt-2 text-caption text-gray-90"
         >
           {{ t("Maximum number of members") }}: {{ data.maxStudent }}
         </p>
@@ -72,17 +58,19 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import courseGroupService from "../../services/courseGroupService"
 import { useRouteCourseContext } from "../../composables/useRouteCourseContext"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { cid, sid, contextQuery } = useRouteCourseContext()
 const loading = ref(false)
 const saving = ref(false)
-const errorMessage = ref("")
 const data = reactive({
   groupTitle: "",
   options: [],
@@ -122,7 +110,6 @@ function normalizeSelectedIds(value) {
 
 async function load() {
   loading.value = true
-  errorMessage.value = ""
   try {
     const response = await courseGroupService.getMembers(groupId.value, mode.value, requestParams.value)
     Object.assign(data, {
@@ -132,7 +119,7 @@ async function load() {
     })
   } catch (error) {
     console.error("[CourseGroup] Failed to load group users", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     loading.value = false
   }
@@ -141,7 +128,6 @@ async function load() {
 async function save() {
   if (saving.value) return
   saving.value = true
-  errorMessage.value = ""
   try {
     await courseGroupService.saveMembers(
       groupId.value,
@@ -152,7 +138,7 @@ async function save() {
     await router.push(detailRoute.value)
   } catch (error) {
     console.error("[CourseGroup] Failed to save group users", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     saving.value = false
   }

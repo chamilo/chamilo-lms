@@ -1,27 +1,29 @@
 <template>
   <BaseDialog
     v-model:isVisible="visible"
+    :style="{ width: '560px' }"
     :title="t('Assign task')"
-    :width="'560px'"
-    header-icon="account-plus"
+    header-icon="user-add"
     @update:isVisible="(v) => !v && $emit('close')"
   >
-    <div class="space-y-3">
+    <div>
       <BaseSelect
+        id="assign-task"
         v-model="taskId"
+        :label="t('Select a task')"
         :options="tasks"
-        :placeholder="t('Select a task')"
-        label=""
-        optionLabel="title"
-        optionValue="id"
+        name="task"
+        option-label="title"
+        option-value="id"
       />
       <BaseSelect
+        id="assign-user"
         v-model="userId"
+        :label="t('Select a user')"
         :options="members"
-        :placeholder="t('Select a user')"
-        label=""
-        optionLabel="name"
-        optionValue="id"
+        name="user"
+        option-label="name"
+        option-value="id"
       />
       <BaseCalendar
         id="target-date"
@@ -34,8 +36,8 @@
         :disabled="!canSubmit"
         :isLoading="saving"
         :label="t('Assign')"
-        icon="check"
-        type="primary"
+        icon="save"
+        type="success"
         @click="submit"
       />
     </template>
@@ -53,8 +55,7 @@ import BaseDialog from "../basecomponents/BaseDialog.vue"
 import BaseCalendar from "../basecomponents/BaseCalendar.vue"
 
 const { t } = useI18n()
-const props = defineProps({
-  blogId: { type: Number, required: true },
+defineProps({
   tasks: { type: Array, default: () => [] },
   members: { type: Array, default: () => [] },
 })
@@ -75,7 +76,6 @@ async function submit() {
   saving.value = true
   try {
     await service.assignTask({
-      blogId: props.blogId,
       taskId: taskId.value,
       userId: userId.value,
       targetDate: date.value instanceof Date ? date.value.toISOString().slice(0, 10) : date.value,

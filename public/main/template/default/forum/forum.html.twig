@@ -49,25 +49,25 @@
                         <h3 class="text-lg font-bold text-gray-90 leading-6 break-words">
                             {{ thread.title }}
                         </h3>
-                        <div class="mt-1 text-sm text-gray-60">
+                        <div class="mt-1 text-sm text-gray-90">
                             {{ 'By'|get_lang }} {{ authorName }}
                         </div>
                     </div>
 
                     {# Replies / Views (fixed width) #}
-                    <div class="flex-none w-[176px] text-sm text-gray-70">
+                    <div class="flex-none w-[176px] text-sm text-gray-90">
                         <div class="flex items-center gap-2">
-                            <i class="mdi mdi-forum-outline text-gray-60"></i>
+                            <i class="mdi mdi-forum-outline text-gray-90"></i>
                             <span class="font-medium">{{ thread.entity.threadReplies }} {{ 'Replies'|get_lang }}</span>
                         </div>
                         <div class="mt-1 flex items-center gap-2">
-                            <i class="mdi mdi-eye-outline text-gray-60"></i>
+                            <i class="mdi mdi-eye-outline text-gray-90"></i>
                             <span class="font-medium">{{ thread.entity.threadViews }} {{ 'Views'|get_lang }}</span>
                         </div>
                     </div>
 
                     {# Last activity (fixed width, truncated if long) #}
-                    <div class="flex-none w-[320px] text-sm text-gray-70 min-w-0">
+                    <div class="flex-none w-[320px] text-sm text-gray-90 min-w-0">
                         <div class="[&_img]:inline-block [&_img]:align-middle [&_img]:mx-1 [&_img]:w-4 [&_img]:h-4 truncate">
                             {{ thread.last_post_by }}
                         </div>

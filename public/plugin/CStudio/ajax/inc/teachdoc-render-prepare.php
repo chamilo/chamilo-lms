@@ -206,7 +206,7 @@ function pagePrepareFileProcess($pid, $courseSys, $base_html, $courseDirImg, $to
     for ($i = 0; $i < count($matches[0]); $i++) {
         $cleanSrc = $matches[0][$i];
         $cleanSrc = str_replace('src="', '', $cleanSrc);
-        pagePrepareFileCopy($cleanSrc, $courseSys, $bh, $courseDirImg, $totempl);
+        pagePrepareFileCopy($cleanSrc, $courseSys, $bh, $courseDirImg, $totempl, (int) $pid);
     }
 
     $matchesback = [];
@@ -218,7 +218,7 @@ function pagePrepareFileProcess($pid, $courseSys, $base_html, $courseDirImg, $to
         $cleanSrc = str_replace('url(', '', $cleanSrc);
         $cleanSrc = str_replace(')', '', $cleanSrc);
         echo " -> cleanSrc $cleanSrc <br>";
-        pagePrepareFileCopy($cleanSrc, $courseSys, $bh, $courseDirImg, $totempl);
+        pagePrepareFileCopy($cleanSrc, $courseSys, $bh, $courseDirImg, $totempl, (int) $pid);
     }
 
     $matchespdfdocs = [];
@@ -236,7 +236,7 @@ function pagePrepareFileProcess($pid, $courseSys, $base_html, $courseDirImg, $to
             || false != strpos($cleanSrc, '.pptx')
             || false != strpos($cleanSrc, '.doc')) {
             echo "<span style='color:purple;' > -> cleanSrc $cleanSrc </span><br>";
-            pagePrepareFileCopy($cleanSrc, $courseSys, $bh, $courseDirImg, $totempl);
+            pagePrepareFileCopy($cleanSrc, $courseSys, $bh, $courseDirImg, $totempl, (int) $pid);
         }
     }
 
@@ -253,12 +253,12 @@ function pagePrepareFileProcess($pid, $courseSys, $base_html, $courseDirImg, $to
         echo ' - '.$cleanSrc.'<br>';
         if (false != strpos($cleanSrc, '.svg')) {
             echo "<span style='color:#27AE60;' > -> cleanSrc = $cleanSrc </span><br>";
-            pagePrepareFileCopy($cleanSrc, $courseSys, $bh, $courseDirImg, $totempl);
+            pagePrepareFileCopy($cleanSrc, $courseSys, $bh, $courseDirImg, $totempl, (int) $pid);
         }
     }
 }
 
-function pagePrepareFileCopy($filename, $courseSys, $bh, $courseDirImg, $totempl = false): void
+function pagePrepareFileCopy($filename, $courseSys, $bh, $courseDirImg, $totempl = false, int $pid = 0): void
 {
     $fileSystem = Container::getAssetRepository()->getFileSystem();
 
@@ -323,8 +323,12 @@ function pagePrepareFileCopy($filename, $courseSys, $bh, $courseDirImg, $totempl
 
         if (false != $isImgCache) {
             echo " -> Log $filename <br>";
-            $srcFimgCandidate = $allowedRoot.$filename;
-            $srcFimg = oel_resolve_safe_local_path($srcFimgCandidate, $allowedRoot);
+            // Uploaded files are stored in the plugins file system, not next to the plugin code.
+            $pluginFileSystem = Container::getPluginsFileSystem();
+            $srcFimg = 'CStudio/editor/'.$filename;
+            // The page content names the file: it must be in a folder of the image cache the user may use.
+            $isSafePath = 1 === preg_match('~^/?img_cache/(.+)$~', $filename, $cached)
+                && oel_can_use_img_cache_file($pid, $cached[1]);
 
             if (false == $totempl) {
                 $courseSysFdest = $courseSys.'/'.$filename;
@@ -334,24 +338,24 @@ function pagePrepareFileCopy($filename, $courseSys, $bh, $courseDirImg, $totempl
             }
 
             // process 243
-            if (null !== $srcFimg) {
+            if ($isSafePath && $pluginFileSystem->fileExists($srcFimg)) {
                 if (!$fileSystem->fileExists($courseSysFdest)) {
-                    $stream = fopen($srcFimg, 'r');
+                    $stream = $pluginFileSystem->readStream($srcFimg);
                     $fileSystem->writeStream($courseSysFdest, $stream);
                     fclose($stream);
 
                     echo '<span style="color:gray;" >@copy'.$srcFimg.' <b>to</b> '.$courseSysFdest.'</span></br>';
                 }
             } else {
-                echo '<span style="color:red;" >process 243 '.$srcFimgCandidate.' <b>Not exits</b></span></br>';
+                echo '<span style="color:red;" >process 243 '.$srcFimg.' <b>Not exits</b></span></br>';
             }
 
-            $isSvgFile = strpos($srcFimgCandidate, '.svg');
+            $isSvgFile = strpos($srcFimg, '.svg');
             if (false != $isSvgFile) {
-                $svgNsch = oel_resolve_safe_local_path(str_replace('.svg', '.html', $srcFimgCandidate), $allowedRoot);
-                if (null !== $svgNsch) {
+                $svgNsch = str_replace('.svg', '.html', $srcFimg);
+                if ($isSafePath && $pluginFileSystem->fileExists($svgNsch)) {
                     $courseSysNschdest = str_replace('.svg', '.html', $courseSysFdest);
-                    $stream = fopen($svgNsch, 'r');
+                    $stream = $pluginFileSystem->readStream($svgNsch);
                     $fileSystem->writeStream($courseSysNschdest, $stream);
                     fclose($stream);
 

@@ -111,6 +111,31 @@ final class ExerciseQuestionBankExtendedApiTest extends AbstractApiTest
         self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
     }
 
+    /**
+     * The default sort is the text of the question, which Oracle holds as a CLOB it cannot sort as it is: the order
+     * and the page slices must be the same on every database.
+     */
+    public function testTheBankIsSortedByTheTextOfTheQuestionsAndPaged(): void
+    {
+        $suffix = bin2hex(random_bytes(4));
+        $course = $this->createCourse('Sorted bank '.$suffix);
+        $teacher = $this->createUser('qb_sort_'.$suffix, '', '', 'ROLE_TEACHER');
+        $course->addUserAsTeacher($teacher);
+        $this->getEntityManager()->flush();
+        foreach (['Echo', 'Alpha', 'Foxtrot', 'Charlie', 'Delta', 'Bravo'] as $title) {
+            $this->createSingleQuestion($course, $title);
+        }
+        $client = $this->createClientWithCredentials($this->getUserTokenFromUser($teacher));
+        $bank = '/api/exercise/questions/bank?cid='.$course->getId().'&sid=0&sortField=title&itemsPerPage=5';
+        $titles = static fn (array $response): array => array_column($response['items'], 'title');
+
+        $ascending = $client->request('GET', $bank.'&sortDirection=ASC')->toArray();
+        self::assertResponseIsSuccessful();
+        self::assertSame(['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo'], $titles($ascending));
+        self::assertSame(['Foxtrot'], $titles($client->request('GET', $bank.'&sortDirection=ASC&page=2')->toArray()));
+        self::assertSame(['Foxtrot', 'Echo', 'Delta', 'Charlie', 'Bravo'], $titles($client->request('GET', $bank.'&sortDirection=DESC')->toArray()));
+    }
+
     private function createSingleQuestion(Course $course, string $title): CQuizQuestion
     {
         $question = (new CQuizQuestion())->setQuestion($title)->setType(1)->setLevel(1)->setPosition(1)

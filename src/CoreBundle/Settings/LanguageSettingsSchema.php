@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Settings;
 
 use Chamilo\CoreBundle\Form\Type\YesNoType;
+use Chamilo\CoreBundle\Framework\Container;
 use Sylius\Bundle\SettingsBundle\Schema\AbstractSettingsBuilder;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\LanguageType;
@@ -60,8 +61,7 @@ class LanguageSettingsSchema extends AbstractSettingsSchema
             // language of the current course
         ];
 
-        // @todo replace with a call to the Language repository.
-        $languages = api_get_languages();
+        $languages = Container::getLanguageRepository()->getAllAvailableToArray();
         $list = [];
         foreach ($languages as $index => $value) {
             $list[html_entity_decode($value)] = $index;

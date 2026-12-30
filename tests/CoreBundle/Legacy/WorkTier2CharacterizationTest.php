@@ -24,7 +24,7 @@ use Symfony\Component\Uid\Uuid;
  * (own accepted submissions only), its group scope, the newest copy of getDocumentToWorkPerUser(), and the
  * hidden folders / group scope of generateMoveForm().
  *
- * Also pins the INTENDED result of three functions that selected columns c_student_publication no longer has
+ * Also pins the INTENDED result of three functions that selected columns c_assignment no longer has
  * (url, c_id, session_id): the session branch of get_list_users_without_publication(),
  * get_work_user_list_from_documents() and get_work_path(). Course and session now live on the resource link.
  */
@@ -320,11 +320,11 @@ final class WorkTier2CharacterizationTest extends KernelTestCase
     }
 
     /**
-     * Inserts a bare c_student_publication row (no resource node) and returns its iid.
+     * Inserts a bare c_assignment row (no resource node) and returns its iid.
      */
     private function work(array $o = []): int
     {
-        $this->conn->insert('c_student_publication', $o + [
+        $this->conn->insert('c_assignment', $o + [
             'parent_id' => null,
             'user_id' => $this->student()->getId(),
             'title' => 'wk_work_'.(++$this->seq),
@@ -353,7 +353,7 @@ final class WorkTier2CharacterizationTest extends KernelTestCase
 
     private function relUser(int $workId, int $userId): void
     {
-        $this->conn->insert('c_student_publication_rel_user', ['work_id' => $workId, 'user_id' => $userId]);
+        $this->conn->insert('c_assignment_rel_user', ['work_id' => $workId, 'user_id' => $userId]);
     }
 
     private function subscribe(User $user, int $courseId, int $status = 5): void
@@ -382,7 +382,7 @@ final class WorkTier2CharacterizationTest extends KernelTestCase
 
     private function field(int $iid, string $column): mixed
     {
-        return $this->conn->fetchOne("SELECT $column FROM c_student_publication WHERE iid = ?", [$iid]);
+        return $this->conn->fetchOne("SELECT $column FROM c_assignment WHERE iid = ?", [$iid]);
     }
 
     /**
@@ -391,7 +391,7 @@ final class WorkTier2CharacterizationTest extends KernelTestCase
      */
     private function publish(int $workId, int $courseId, int $visibility = 2, ?int $sessionId = null): void
     {
-        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'student_publications'");
+        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'assignments'");
         $now = '2020-01-01 00:00:00';
         $this->conn->executeStatement(
             'INSERT INTO resource_node (resource_type_id, creator_id, title, slug, level, path, created_at, updated_at, public, uuid)
@@ -399,7 +399,7 @@ final class WorkTier2CharacterizationTest extends KernelTestCase
             [$typeId, $this->admin()->getId(), 'wk_node_'.$workId, 'wk-node-'.$workId, 'wk-node-'.$workId.'/', $now, $now, Uuid::v4()->toBinary()]
         );
         $nodeId = (int) $this->conn->lastInsertId();
-        $this->conn->update('c_student_publication', ['resource_node_id' => $nodeId], ['iid' => $workId]);
+        $this->conn->update('c_assignment', ['resource_node_id' => $nodeId], ['iid' => $workId]);
         $this->conn->insert('resource_link', [
             'resource_node_id' => $nodeId,
             'c_id' => $courseId,

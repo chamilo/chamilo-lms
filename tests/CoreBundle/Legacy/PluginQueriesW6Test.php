@@ -24,6 +24,7 @@ use PENSPlugin;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClass;
 use ReflectionMethod;
+use RegisterCourseWidget;
 use SearchCourseWidget;
 use SurveyExportCsvPlugin;
 use SurveyExportTxtPlugin;
@@ -73,6 +74,8 @@ final class PluginQueriesW6Test extends PluginCharacterizationTestCase
         require_once $plugins.'Justification/Justification.php';
 
         require_once $plugins.'SearchCourse/lib/search_course_widget.class.php';
+
+        require_once $plugins.'SearchCourse/lib/register_course_widget.class.php';
 
         require_once $plugins.'SurveyExportCsv/SurveyExportCsvPlugin.php';
 
@@ -212,6 +215,26 @@ final class PluginQueriesW6Test extends PluginCharacterizationTestCase
 
         $this->course(2, 'w6 Other', 3, 1, '2025-01-01 00:00:00');
         $this->assertSame(['w6 Title'], array_column($widget->retrieveCourses('w6'), 'title'), 'a deleted course is not listed');
+    }
+
+    public function testSearchCourseOnlyOffersAndSubscribesCoursesOfTheAccessUrlThatItLists(): void
+    {
+        $student = $this->rawUser('w6_search');
+        $this->loginAs($student);
+        $this->course(1, 'w6 Listed', 2, 1);
+        $this->course(2, 'w6 Closed', 0, 1);
+        $widget = new SearchCourseWidget();
+        $register = new RegisterCourseWidget();
+        $codes = $this->conn->fetchFirstColumn('SELECT code FROM course ORDER BY id');
+
+        $this->assertTrue($widget->isCourseOffered(1));
+        $this->assertFalse($widget->isCourseOffered(2));
+        $this->assertFalse($register->subscribeUser((string) $codes[1], '', $student)['success'], 'a closed course cannot be joined');
+
+        $this->conn->executeStatement('DELETE FROM access_url_rel_course WHERE c_id = 1');
+        $this->assertSame([], $widget->retrieveCourses('w6'), 'a course of another access URL is not listed');
+        $this->assertFalse($register->subscribeUser((string) $codes[0], '', $student)['success']);
+        $this->assertSame(0, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM course_rel_user WHERE user_id = ?', [$student]));
     }
 
     public function testSearchCourseListsTheCoursesOfAUserInTheirSortOrder(): void

@@ -24,7 +24,7 @@ Feature: Export several surveys by class
     And I fill in "survey_code" with "CLASSEXPA"
     And I fill in tinymce field "survey_title" with "Class export A"
     When I click the "button:has-text('Create survey')" element
-    Then I wait up to 60 seconds for the element "h1:has-text('Survey questions')" to appear
+    Then I wait up to 60 seconds for the element "h2:has-text('Survey questions')" to appear
     When I am on course "TEMP" homepage
     And I wait for the page to be loaded
     And I follow the course tool "Surveys"
@@ -34,7 +34,7 @@ Feature: Export several surveys by class
     And I fill in "survey_code" with "CLASSEXPB"
     And I fill in tinymce field "survey_title" with "Class export B"
     And I click the "button:has-text('Create survey')" element
-    Then I wait up to 60 seconds for the element "h1:has-text('Survey questions')" to appear
+    Then I wait up to 60 seconds for the element "h2:has-text('Survey questions')" to appear
 
   Scenario: The teacher downloads one workbook for the selected surveys
     Given I am a teacher

@@ -32,7 +32,7 @@
 
   & .fc-button-primary:hover,
   & .fc-button-primary:focus {
-    @apply bg-primary-gradient border-primary shadow-none;
+    @apply bg-primary-hover border-primary shadow-none;
   }
 
   & .fc-button-primary:disabled {
@@ -43,7 +43,7 @@
   & .fc-button-primary:not(:disabled).fc-button-active,
   & .fc-button-primary:not(:disabled):active:focus,
   & .fc-button-primary:not(:disabled).fc-button-active:focus {
-    @apply bg-primary-gradient border-primary shadow-none;
+    @apply bg-primary-hover border-primary shadow-none;
   }
 
   // icons within buttons

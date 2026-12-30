@@ -10,10 +10,11 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExercisePendingAttempts;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Service\Reporting\ReportIpVisibility;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
@@ -54,6 +55,8 @@ final readonly class ExercisePendingAttemptsProvider implements ProviderInterfac
         private ReportIpVisibility $reportIpVisibility,
         private CourseRepository $courseRepository,
         private AccessUrlHelper $accessUrlHelper,
+        private CidReqHelper $cidReqHelper,
+        private UserHelper $userHelper,
     ) {}
 
     /**
@@ -323,7 +326,7 @@ final readonly class ExercisePendingAttemptsProvider implements ProviderInterfac
         $officialCodeSelect = $this->tableHasColumn('user', 'official_code') ? 'u.official_code' : "''";
 
         $sql = <<<SQL
-SELECT DISTINCT
+SELECT
     c.id AS course_id,
     c.code AS course_code,
     c.title AS course_title,
@@ -353,15 +356,18 @@ INNER JOIN c_quiz q
     ON q.iid = te.exe_exo_id
 INNER JOIN resource_node rn
     ON rn.id = q.resource_node_id
-INNER JOIN resource_link rl
-    ON rl.resource_node_id = rn.id
 INNER JOIN course c
     ON c.id = te.c_id
 INNER JOIN user u
     ON u.id = te.exe_user_id
 WHERE {$whereSql}
-    AND rl.c_id = te.c_id
-    AND rl.deleted_at IS NULL
+    AND EXISTS (
+        SELECT 1
+        FROM resource_link rl
+        WHERE rl.resource_node_id = rn.id
+            AND rl.c_id = te.c_id
+            AND rl.deleted_at IS NULL
+    )
 ORDER BY c.title ASC, q.title ASC, te.exe_date DESC
 LIMIT :limit
 SQL;
@@ -590,31 +596,13 @@ SQL;
      */
     private function getCourseOptions(bool $includeSessions): array
     {
-        $courses = [];
-
-        if ($this->isPlatformAdmin()) {
-            if (class_exists('CourseManager')) {
-                $courses = CourseManager::get_courses_list();
-            }
-        } else {
-            $courses = $this->getManagedCourses($includeSessions);
-        }
+        $courses = $this->isPlatformAdmin()
+            ? $this->courseRepository->getTitles()
+            : $this->getManagedCourses($includeSessions);
 
         $options = [];
         foreach ($courses as $course) {
-            if (!\is_array($course)) {
-                continue;
-            }
-
-            $courseId = (int) ($course['real_id'] ?? $course['id'] ?? 0);
-            if ($courseId <= 0) {
-                continue;
-            }
-
-            $options[$courseId] = [
-                'label' => (string) ($course['title'] ?? ''),
-                'value' => $courseId,
-            ];
+            $options[$course['id']] = ['label' => $course['title'], 'value' => $course['id']];
         }
 
         uasort($options, static fn (array $a, array $b): int => strcasecmp((string) $a['label'], (string) $b['label']));
@@ -657,31 +645,18 @@ SQL;
 
     private function getCurrentUserId(): int
     {
-        if (\function_exists('api_get_user_id')) {
-            return (int) api_get_user_id();
-        }
-
-        $user = $this->security->getUser();
-        if (\is_object($user) && method_exists($user, 'getId')) {
-            return (int) $user->getId();
-        }
-
-        return 0;
+        return $this->userHelper->getCurrentId();
     }
 
     private function getCurrentSessionId(): int
     {
-        if (\function_exists('api_get_session_id')) {
-            return (int) api_get_session_id();
-        }
-
-        return 0;
+        return (int) $this->cidReqHelper->getSessionId();
     }
 
     private function isPlatformAdmin(): bool
     {
         return $this->security->isGranted('ROLE_ADMIN')
-            || (\function_exists('api_is_platform_admin') && api_is_platform_admin());
+            || $this->userHelper->isPlatformAdmin();
     }
 
     private function isSettingEnabled(string $name): bool

@@ -3,7 +3,11 @@
 
 require_once __DIR__.'/config.php';
 
-api_protect_admin_script(true);
+// Platform-wide: a service created here is visible to every matching user, including other
+// platform admins, so only a platform admin (not a session admin, whose authority is scoped to
+// their own sessions) may manage it - passing true as the first argument here used to let
+// session admins through too.
+api_protect_admin_script();
 
 $plugin = UserRemoteServicePlugin::create();
 $plugin->handleAdminPost();

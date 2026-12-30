@@ -284,7 +284,7 @@ const onCancelClick = () => {
     <Message
       v-if="isInvalid"
       size="small"
-      severity="seconday"
+      severity="error"
       variant="simple"
     >
       {{ errorText }}

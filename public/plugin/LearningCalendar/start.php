@@ -35,7 +35,7 @@ switch ($action) {
                 'title' => trim((string) $values['title']),
                 'total_hours' => (int) $values['total_hours'],
                 'minutes_per_day' => (int) $values['minutes_per_day'],
-                'description' => (string) $values['description'],
+                'description' => Security::remove_XSS((string) $values['description']),
                 'author_id' => api_get_user_id(),
             ];
             Database::insert('learning_calendar', $params);
@@ -61,7 +61,7 @@ switch ($action) {
                 'title' => trim((string) $values['title']),
                 'total_hours' => (int) $values['total_hours'],
                 'minutes_per_day' => (int) $values['minutes_per_day'],
-                'description' => (string) $values['description'],
+                'description' => Security::remove_XSS((string) $values['description']),
             ];
             Database::update('learning_calendar', $params, ['id = ?' => $calendarId]);
             Display::addFlash(Display::return_message(get_lang('Update successful')));
@@ -100,6 +100,9 @@ switch ($action) {
         }
         $itemId = isset($_REQUEST['lp_item_id']) ? (int) $_REQUEST['lp_item_id'] : 0;
         $lpId = isset($_REQUEST['lp_id']) ? (int) $_REQUEST['lp_id'] : 0;
+        if (!$plugin->canEditLpItem($itemId)) {
+            api_not_allowed(true);
+        }
         $plugin->toggleVisibility($itemId);
         Display::addFlash(Display::return_message(get_lang('Update successful')));
         $url = api_get_path(WEB_CODE_PATH).

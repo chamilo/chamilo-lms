@@ -66,7 +66,18 @@ When("I start the exercise inside the learning path frame", async ({ page }) => 
 When("I answer {string} with {string} inside the frame", async ({ page }, question: string, answer: string) => {
   const frame = exerciseFrame(page)
   await expect(frame.getByText(question, { exact: true }).first()).toBeVisible({ timeout: 30_000 })
-  await frame.locator("textarea[name$='_text']").first().fill(answer)
+  // The answer field is a TinyMCE editor: its textarea is hidden, and only an editor event updates the v-model.
+  const field = frame.locator("textarea[id^='question_'][id$='_text']").first()
+  await expect
+    .poll(() => field.evaluate((element) => Boolean((window as any).tinymce?.get(element.id)?.initialized)), {
+      timeout: 20_000,
+    })
+    .toBe(true)
+  await field.evaluate((element, value) => {
+    const editor = (window as any).tinymce.get(element.id)
+    editor.setContent(value)
+    editor.fire("change")
+  }, answer)
 })
 
 When("I finish the exercise inside the learning path frame", async ({ page }) => {

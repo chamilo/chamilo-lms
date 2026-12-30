@@ -436,7 +436,7 @@ class Statistics
                     $userLabel,
                     api_get_path(WEB_CODE_PATH).'admin/user_information.php?user_id='.$userId,
                     [
-                        'class' => 'js-user-details-link text-primary underline hover:text-primary/80',
+                        'class' => 'js-user-details-link text-primary underline hover:text-primary',
                         'target' => '_self',
                         'rel' => 'noopener',
                     ]
@@ -818,7 +818,6 @@ class Statistics
             'learnpath',
             'link',
             'quiz',
-            'student_publication',
             'user',
             'forum',
             'glossary',
@@ -848,7 +847,8 @@ class Statistics
 
         $result = [];
         foreach ($qb->getQuery()->getArrayResult() as $row) {
-            $result[$tool_names[$row['access_tool']]] = (int) $row['number_of_logins'];
+            // The database groups 'quiz' and 'Quiz' together and may hand over either spelling.
+            $result[$tool_names[strtolower((string) $row['access_tool'])]] = (int) $row['number_of_logins'];
         }
 
         return $result;
@@ -2435,7 +2435,7 @@ class Statistics
             }
 
             $sectionCardClass = $sectionHasActive
-                ? 'border-primary/30 ring-1 ring-primary/20'
+                ? 'border-primary-border ring-1 ring-primary-border'
                 : 'border-gray-25';
 
             $dotClass = $sectionHasActive ? 'bg-primary' : 'bg-gray-50';
@@ -2457,23 +2457,23 @@ class Statistics
                     $activeInfo = ['section' => $section, 'label' => (string) $label];
                 }
                 $aClass = $active
-                    ? 'bg-primary/10 text-primary ring-1 ring-primary/25'
+                    ? 'bg-support-1 text-gray-90 ring-1 ring-primary-border'
                     : 'text-gray-90 hover:bg-gray-15 hover:text-gray-90';
 
-                $itemDotClass = $active ? 'bg-primary' : 'bg-gray-50 group-hover:bg-primary/60';
+                $itemDotClass = $active ? 'bg-primary' : 'bg-gray-50 group-hover:bg-primary';
 
                 $out .= '<li>
             <a href="'.htmlspecialchars($url, \ENT_QUOTES).'"
                '.($active ? 'aria-current="page"' : '').'
                class="group flex items-start justify-between gap-3 rounded-xl px-3 py-2 text-sm font-medium transition
-                      focus:outline-none focus:ring-2 focus:ring-primary/30 '.$aClass.'">
+                      focus:outline-none focus:ring-2 focus:ring-primary-border '.$aClass.'">
               <span class="flex items-start gap-2 min-w-0">
                 <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full '.$itemDotClass.'"></span>
                 <span class="leading-5 break-words">'.htmlspecialchars((string) $label, \ENT_QUOTES).'</span>
               </span>';
 
                 if ($active) {
-                    $out .= '<span class="inline-flex items-center rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary">'
+                    $out .= '<span class="inline-flex items-center rounded-full bg-support-1 px-2 py-0.5 text-xs font-semibold text-gray-90">'
                         .htmlspecialchars(get_lang('Active'), \ENT_QUOTES).
                         '</span>';
                 }
@@ -2490,7 +2490,7 @@ class Statistics
         if (!empty($activeInfo)) {
             $out .= '<div class="mt-4 flex flex-wrap items-center gap-2 text-sm text-gray-90">
         <span class="font-semibold">'.htmlspecialchars(get_lang('You are here'), \ENT_QUOTES).':</span>
-        <span class="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">'
+        <span class="inline-flex items-center rounded-full bg-support-1 px-3 py-1 text-xs font-semibold text-gray-90">'
                 .htmlspecialchars($activeInfo['section'], \ENT_QUOTES).' · '.htmlspecialchars($activeInfo['label'], \ENT_QUOTES).
                 '</span>
     </div>';
@@ -2573,6 +2573,15 @@ class Statistics
 
         $em->createQueryBuilder()
             ->update(User::class, 'u')
+            ->set('u.confirmationToken', 'NULL')
+            ->where('u.id = :userId')
+            ->setParameter('userId', $userId)
+            ->andWhere("u.confirmationToken LIKE 'emailconfirm%'")
+            ->getQuery()
+            ->execute()
+        ;
+        $em->createQueryBuilder()
+            ->update(User::class, 'u')
             ->set('u.active', ':active')
             ->where('u.id = :userId')
             ->setParameter('active', $active)
@@ -2624,12 +2633,16 @@ class Statistics
                 return [];
             }
 
-            $qb
-                ->andWhere("LOWER(TRIM(COALESCE(u.firstname, ''))) = :first_name")
-                ->andWhere("LOWER(TRIM(COALESCE(u.lastname, ''))) = :last_name")
-                ->setParameter('first_name', $fn)
-                ->setParameter('last_name', $ln)
-            ;
+            // An empty name is compared with the literal '' (a bound '' is NULL on Oracle, and NULL equals nothing).
+            foreach (['firstname' => $fn, 'lastname' => $ln] as $field => $value) {
+                $expression = "LOWER(TRIM(COALESCE(u.$field, '')))";
+                if ('' === $value) {
+                    $qb->andWhere($expression." = ''");
+
+                    continue;
+                }
+                $qb->andWhere($expression.' = :'.$field)->setParameter($field, $value);
+            }
         } elseif ('email' === $dupMode) {
             $em = mb_strtolower(trim((string) ($target['email'] ?? '')), 'UTF-8');
             if ('' === $em) {
@@ -2806,7 +2819,7 @@ class Statistics
             (string) $userId,
             api_get_path(WEB_CODE_PATH).'admin/user_information.php?user_id='.$userId,
             [
-                'class' => 'text-primary underline hover:text-primary/80',
+                'class' => 'text-primary underline hover:text-primary',
                 'target' => '_self',
                 'rel' => 'noopener',
                 'title' => 'Open user details',

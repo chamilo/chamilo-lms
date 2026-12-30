@@ -13,9 +13,9 @@ use Chamilo\CoreBundle\Entity\GradebookEvaluation;
 use Chamilo\CoreBundle\Entity\GradebookLink;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\GradebookCalculationMode;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -49,7 +49,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class ImportCustomGradingRubricsCommand extends Command
 {
     private const LINK_EXERCISE = 1;
-    private const LINK_STUDENTPUBLICATION = 3;
+    private const LINK_ASSIGNMENT = 3;
     private const LINK_FORUM_PARTICIPATION = 11;
     private const LEGACY_SUBCATEGORY_TITLE = 'Legacy gradebook';
 
@@ -238,10 +238,10 @@ class ImportCustomGradingRubricsCommand extends Command
                 $dryRun
             ),
             'assignment' => $this->createLink(
-                self::LINK_STUDENTPUBLICATION,
+                self::LINK_ASSIGNMENT,
                 (int) ($component['parentId'] ?? 0),
                 $this->weightToPoints($component['weight'] ?? 0),
-                CStudentPublication::class,
+                CAssignment::class,
                 $course,
                 $category,
                 $courseCode,

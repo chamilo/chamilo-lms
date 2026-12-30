@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\TrackEExerciseRepository;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseCertificateManager;
+use Chamilo\CoreBundle\Service\Exercise\ExerciseReachedQuestionResolver;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseRuntimeResultEmailService;
 use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -42,6 +43,7 @@ use DateTimeInterface;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use FillBlanks;
 use Security as LegacySecurity;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
@@ -98,6 +100,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
         private ExerciseRuntimeResultEmailService $resultEmailService,
         private TrackEExerciseRepository $trackEExerciseRepository,
         private AiDisclosureHelper $aiDisclosureHelper,
+        private ExerciseReachedQuestionResolver $reachedQuestionResolver,
     ) {}
 
     /**
@@ -138,7 +141,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
         }
 
         $rowsByQuestion = $this->getAttemptRowsByQuestion((int) $attempt->getExeId());
-        $questionIds = $this->normalizeResultQuestionIds($quiz, $questionIds, $rowsByQuestion);
+        $questionIds = $this->normalizeResultQuestionIds($quiz, $attempt, $questionIds);
         $pendingQuestionIds = $this->parseQuestionIds((string) $attempt->getQuestionsToCheck());
         $isReviewMode = $this->isReviewMode($attempt, $canManage, $request);
         $isLastAllowedAttempt = $this->isLastAllowedAttempt($quiz, $attempt, $course, $session);
@@ -208,6 +211,56 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
         );
 
         return $response;
+    }
+
+    /**
+     * Read-only PDF data for an attempt selected by the administrative export controller.
+     * Never used by the learner result API; the caller validates course, session and portal scope.
+     */
+    public function provideForAdministrativeExport(Operation $operation, CQuiz $quiz, TrackEExercise $attempt): ExerciseRuntimeResult
+    {
+        if (!$this->security->isGranted('ROLE_SESSION_MANAGER') || $attempt->getQuiz()?->getIid() !== $quiz->getIid()) {
+            throw new AccessDeniedHttpException('You are not allowed to export this attempt.');
+        }
+
+        $questionIds = $this->parseQuestionIds((string) $attempt->getDataTracking());
+        if ([] === $questionIds) {
+            $questionIds = $this->getExerciseQuestionIds($quiz);
+        }
+        $rowsByQuestion = $this->getAttemptRowsByQuestion((int) $attempt->getExeId());
+        $questionIds = $this->normalizeResultQuestionIds($quiz, $attempt, $questionIds);
+        $visibility = $this->getManagerResultVisibility($this->getResultVisibility($quiz, true));
+        $visibility['isReviewMode'] = true;
+        $visibility['showQuestionTitle'] = true;
+        $visibility['showQuestionType'] = true;
+        $visibility['hideCorrectAnsweredQuestions'] = false;
+
+        $result = new ExerciseRuntimeResult();
+        $result->exerciseId = (int) $quiz->getIid();
+        $result->attemptId = (int) $attempt->getExeId();
+        $result->title = $quiz->getTitle();
+        $result->description = (string) $quiz->getDescription();
+        $result->visibility = $visibility;
+        $result->attempt = $this->normalizeAttempt($attempt, $quiz, $visibility);
+        if (!$this->isCompletedAttempt($attempt)) {
+            $result->attempt['status'] = $attempt->getStatus();
+            $result->attempt['completedAt'] = null;
+            $result->attempt['passed'] = null;
+            $result->attempt['textWhenFinished'] = '';
+            $result->attempt['scoreIsPartial'] = true;
+        }
+        $result->questions = [] === $questionIds ? [] : $this->getQuestions(
+            $operation,
+            $quiz,
+            $questionIds,
+            $rowsByQuestion,
+            $visibility,
+            $this->parseQuestionIds((string) $attempt->getQuestionsToCheck()),
+            true,
+            true,
+        );
+
+        return $result;
     }
 
     /**
@@ -481,26 +534,20 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
      * Direct feedback/adaptive exercises can end before visiting every question.
      * Result details must only show questions that were actually reached by the learner.
      *
-     * @param array<int, int>                       $questionIds
-     * @param array<int, array<int, TrackEAttempt>> $rowsByQuestion
+     * @param array<int, int> $questionIds
      *
      * @return array<int, int>
      */
-    private function normalizeResultQuestionIds(CQuiz $quiz, array $questionIds, array $rowsByQuestion): array
+    private function normalizeResultQuestionIds(CQuiz $quiz, TrackEExercise $attempt, array $questionIds): array
     {
-        if (self::FEEDBACK_TYPE_DIRECT !== (int) $quiz->getFeedbackType()) {
+        // A finished attempt already holds the list that was scored. The answer filter below is only for the others.
+        if (self::FEEDBACK_TYPE_DIRECT !== (int) $quiz->getFeedbackType()
+            || self::STATUS_COMPLETED === (string) $attempt->getStatus()
+        ) {
             return $questionIds;
         }
 
-        $answeredQuestionIds = array_map('intval', array_keys($rowsByQuestion));
-        if ([] === $answeredQuestionIds) {
-            return $questionIds;
-        }
-
-        return array_values(array_filter(
-            $questionIds,
-            static fn (int $questionId): bool => \in_array($questionId, $answeredQuestionIds, true)
-        ));
+        return $this->reachedQuestionResolver->resolve($quiz, $attempt, $questionIds);
     }
 
     /**
@@ -775,17 +822,12 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             return '';
         }
 
-        $allowedTags = $this->isSettingEnabled('exercise.exercise_result_end_text_html_strict_filtering')
+        $strict = $this->isSettingEnabled('exercise.exercise_result_end_text_html_strict_filtering');
+        $allowedTags = $strict
             ? '<p><br><strong><b><em><i><u><ul><ol><li><a><blockquote><span><div><h1><h2><h3><h4><h5><h6><table><thead><tbody><tr><th><td>>'
             : '<p><br><strong><b><em><i><u><ul><ol><li><a><blockquote>>';
 
-        $text = (string) preg_replace(
-            '/<(script|iframe|object|embed|form|input|button|textarea|select)\b[^>]*>.*?<\/\1>/is',
-            '',
-            $text
-        );
-        $text = (string) preg_replace('/\s+on[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $text);
-        $text = (string) preg_replace('/(href|src)\s*=\s*("|\')\s*javascript:[^"\']*("|\')/i', '$1="#"', $text);
+        $text = \Security::remove_XSS($text, $strict ? STUDENT : COURSEMANAGERLOWSECURITY);
 
         return strip_tags($text, $allowedTags);
     }
@@ -1750,6 +1792,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             return [
                 'kind' => 'free_answer',
                 'studentAnswer' => '',
+                'studentAnswerHtml' => '',
                 'teacherComment' => null,
                 'marks' => 0.0,
             ];
@@ -1759,7 +1802,9 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
 
         return [
             'kind' => 'free_answer',
+            // Raw, for the Scratch project URL
             'studentAnswer' => $showStudentAnswers ? $row->getAnswer() : '',
+            'studentAnswerHtml' => $showStudentAnswers ? $this->freeAnswerHtml((string) $row->getAnswer()) : '',
             'teacherComment' => true === ($visibility['showFeedback'] ?? false) && '' !== $row->getTeacherComment() ? $row->getTeacherComment() : null,
             'teacherAudioUrl' => $this->getTeacherAudioUrl($row, $visibility),
             'marks' => (float) $row->getMarks(),
@@ -1964,6 +2009,23 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
         ];
 
         return '/plugin/Onlyoffice/editor.php?'.http_build_query($query);
+    }
+
+    /**
+     * The answer as HTML to show: the editor's HTML is filtered, as the legacy page saved it unfiltered;
+     * a plain text answer (a Scratch URL, or one typed in the plain field) keeps its line breaks.
+     */
+    private function freeAnswerHtml(string $answer): string
+    {
+        if ('' === $answer) {
+            return '';
+        }
+
+        if ($answer === strip_tags($answer)) {
+            return nl2br(htmlspecialchars($answer, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+        }
+
+        return (string) LegacySecurity::remove_XSS($answer, STUDENT);
     }
 
     /**
@@ -2290,7 +2352,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
                 $baseWordsWithBracket[] = $wordsWithBracket[$index] ?? '';
                 $baseWords[] = $words[$index] ?? '';
                 ++$index;
-                $studentAnswer[] = $words[$index] ?? '';
+                $studentAnswer[] = FillBlanks::decodeStudentAnswerSeparators($words[$index] ?? '');
                 ++$index;
                 $studentScore[] = $words[$index] ?? '0';
             }
@@ -2467,7 +2529,10 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
 
         $lp = $this->entityManager->find(CLp::class, $lpContext['lpId']);
 
-        return $lp instanceof CLp && !$lp->getPreventReinit();
+        return $lp instanceof CLp
+            && !$lp->getPreventReinit()
+            && ($this->isAllowedToEditHelper->check(tutor: true, coach: true)
+                || null === $this->exerciseLearnpathVisibilityHelper->getStartDenialReason($quiz, $course, $session));
     }
 
     private function getAttemptCountForResultContext(CQuiz $quiz, TrackEExercise $attempt, Course $course, ?Session $session): int

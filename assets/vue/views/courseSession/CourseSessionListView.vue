@@ -1,66 +1,48 @@
 <template>
   <section class="space-y-6">
-    <BaseToolbar>
-      <template #start>
-        <BaseButton
-          v-if="returnToCourseUsersRoute"
-          :label="t('Users')"
-          :route="returnToCourseUsersRoute"
-          icon="back"
-          only-icon
-          size="normal"
-          :tooltip="t('Users')"
-          type="primary"
-        />
-      </template>
-      <template #end>
-        <div class="flex flex-wrap items-center gap-2">
-          <BaseButton
-            v-if="canCreate"
-            :label="t('Add a training session')"
-            :to-url="createSessionUrl"
-            icon="plus"
-            only-icon
-            size="normal"
-            :tooltip="t('Add a training session')"
-            type="success"
-          />
-          <BaseButton
-            v-if="canCreate"
-            :label="t('Add training sessions to categories')"
-            :to-url="addToCategoryUrl"
-            icon="folder-plus"
-            only-icon
-            size="normal"
-            :tooltip="t('Add training sessions to categories')"
-            type="success"
-          />
-          <BaseButton
-            v-if="canCreate"
-            :label="t('Sessions categories list')"
-            :to-url="categoriesUrl"
-            icon="folder-generic"
-            only-icon
-            size="normal"
-            :tooltip="t('Sessions categories list')"
-            type="primary"
-          />
-          <BaseButton
-            :label="searchVisible ? t('Hide search') : t('Search')"
-            :icon="searchVisible ? 'close' : 'search'"
-            only-icon
-            size="normal"
-            :tooltip="searchVisible ? t('Hide search') : t('Search')"
-            type="primary"
-            @click="searchVisible = !searchVisible"
-          />
-        </div>
-      </template>
-    </BaseToolbar>
+    <SectionHeader :title="t('Course sessions')">
+      <BaseButton
+        v-if="returnToCourseUsersRoute"
+        :label="t('Users')"
+        :route="returnToCourseUsersRoute"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+      />
+      <BaseButton
+        v-if="canCreate"
+        :label="t('Add a training session')"
+        :to-url="createSessionUrl"
+        icon="plus"
+        type="success"
+      />
+      <BaseButton
+        v-if="canCreate"
+        :label="t('Add training sessions to categories')"
+        :to-url="addToCategoryUrl"
+        icon="folder-plus"
+        only-icon
+        type="success-text"
+      />
+      <BaseButton
+        v-if="canCreate"
+        :label="t('Sessions categories list')"
+        :to-url="categoriesUrl"
+        icon="folder-generic"
+        only-icon
+        type="primary-text"
+      />
+      <BaseButton
+        :label="searchVisible ? t('Hide search') : t('Search')"
+        :icon="searchVisible ? 'close' : 'search'"
+        only-icon
+        type="primary-text"
+        @click="searchVisible = !searchVisible"
+      />
+    </SectionHeader>
 
     <form
       v-if="searchVisible"
-      class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
       @submit.prevent="applySearch"
     >
       <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -118,19 +100,12 @@
           <BaseButton
             :label="t('Clear search')"
             icon="close"
-            type="secondary"
+            type="tertiary-alternative"
             @click="clearSearch"
           />
         </div>
       </div>
     </form>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
 
     <BaseTable
       v-model:rows="itemsPerPage"
@@ -200,12 +175,10 @@
         sortable
       >
         <template #body="{ data }">
-          <span
-            class="rounded-full px-2 py-1 text-xs"
-            :class="data.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'"
-          >
-            {{ data.active ? t("active") : t("inactive") }}
-          </span>
+          <BaseTag
+            :label="data.active ? t('active') : t('inactive')"
+            :type="data.active ? 'success' : 'neutral'"
+          />
         </template>
       </Column>
       <Column
@@ -227,7 +200,7 @@
             <BaseButton
               :label="t('Subscribe users to this session')"
               :route="buildUsersRoute(data.id)"
-              icon="account-plus"
+              icon="user-add"
               only-icon
               size="small"
               type="success-text"
@@ -247,16 +220,18 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import courseSessionService from "../../services/courseSessionService"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 
 const sessions = ref([])
 const totalItems = ref(0)
 const loading = ref(false)
-const errorMessage = ref("")
 const searchVisible = ref(false)
 const nameDraft = ref("")
 const activeName = ref("")
@@ -323,7 +298,6 @@ function requestParams() {
 
 async function loadSessions() {
   loading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await courseSessionService.getList(requestParams())
@@ -335,7 +309,7 @@ async function loadSessions() {
     categoriesUrl.value = response.categoriesUrl || ""
   } catch (error) {
     console.error("[CourseSession] Failed to load sessions", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     loading.value = false
   }

@@ -647,7 +647,7 @@ final class AuditCompletionRulesCommand extends Command
         $required = [
             'course',
             'c_forum_thread',
-            'c_student_publication',
+            'c_assignment',
             'c_quiz',
             'c_lp',
             'c_lp_item',
@@ -773,7 +773,7 @@ final class AuditCompletionRulesCommand extends Command
                 $rule['forum_thread_ids']
             ),
             'works' => $this->auditLinkedResourceIds(
-                'c_student_publication',
+                'c_assignment',
                 'iid',
                 $courseId,
                 $rule['work_ids']

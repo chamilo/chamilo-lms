@@ -153,7 +153,7 @@ onMounted(loadTemplates)
       />
     </SectionHeader>
 
-    <div class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-600 shadow-sm">
+    <div class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90 shadow-sm">
       {{ t("Create reusable survey templates for teachers and assign them directly to a course or session.") }}
     </div>
 
@@ -238,7 +238,7 @@ onMounted(loadTemplates)
       header-icon="courses"
     >
       <div class="space-y-5">
-        <div class="rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700">
+        <div class="rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-90">
           <strong>{{ t("Template") }}:</strong>
           {{ assigningTemplate?.title || "" }}
         </div>
@@ -269,13 +269,13 @@ onMounted(loadTemplates)
 
         <p
           v-if="selectedCourse?.canAssignBase !== false"
-          class="text-xs text-gray-500"
+          class="text-xs text-gray-90"
         >
           {{ t("Leave the session empty to create the survey directly in the course.") }}
         </p>
         <p
           v-else
-          class="text-xs text-orange-700"
+          class="text-xs text-gray-90"
         >
           {{ t("This course is available through a session on this portal, so a session is required.") }}
         </p>

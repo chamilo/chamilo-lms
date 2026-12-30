@@ -66,7 +66,7 @@ const listboxPt = {
   }),
   optionCheckIcon: { class: "h-5 w-5 shrink-0 rounded border border-primary bg-primary p-1 text-white" },
   optionBlankIcon: { class: "h-5 w-5 shrink-0 rounded border border-gray-50 bg-white p-1" },
-  emptyMessage: { class: "px-3 py-6 text-center text-sm text-gray-70" },
+  emptyMessage: { class: "px-3 py-6 text-center text-sm text-gray-90" },
 }
 
 function retainSelected(previous, next, selected, key) {

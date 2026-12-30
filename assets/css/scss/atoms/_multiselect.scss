@@ -55,7 +55,9 @@
       .p-multiselect.p-invalid & {}
     }
 
-    .p-multiselect.p-invalid & {}
+    .p-multiselect.p-invalid & {
+      @apply text-danger;
+    }
 
     .p-chip {
       @apply px-3 py-0 rounded-full bg-support-2;

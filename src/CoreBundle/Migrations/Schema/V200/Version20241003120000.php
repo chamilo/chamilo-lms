@@ -219,14 +219,15 @@ final class Version20241003120000 extends AbstractMigrationChamilo
         ?int $fallbackUserId,
         PersonalFileRepository $personalRepo
     ): string {
-        $pattern = '/(href|src)="[^"]*\/app\/upload\/users\/(?:(\d+)\/)?(\d+)\/my_files\/([^\/"]+)"/i';
+        // Also a file of a subfolder of my_files ("my_files/lms/devoirs.png"), see getLegacyPersonalFileTitle()
+        $pattern = '/(href|src)="[^"]*\/app\/upload\/users\/(?:(\d+)\/)?(\d+)\/my_files\/([^"]+)"/i';
 
         $result = preg_replace_callback(
             $pattern,
             function ($matches) use ($fallbackUserId, $personalRepo) {
                 $attribute = $matches[1];
                 $userId = (int) $matches[3];
-                $filename = urldecode($matches[4]);
+                $filename = $this->getLegacyPersonalFileTitle(urldecode($matches[4]));
 
                 error_log("Processing file: $filename for userId: $userId");
 

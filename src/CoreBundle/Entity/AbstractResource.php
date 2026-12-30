@@ -29,7 +29,7 @@ abstract class AbstractResource implements ResourceInterface
     #[ApiProperty(types: ['https://schema.org/contentUrl'])]
     #[Groups([
         'resource_file:read', 'resource_node:read', 'document:read', 'media_object_read', 'message:read',
-        'student_publication:read', 'student_publication_comment:read', 'social_post_attachment:read',
+        'assignment:read', 'assignment_comment:read', 'social_post_attachment:read',
     ])]
     public ?string $contentUrl = null;
 
@@ -39,7 +39,7 @@ abstract class AbstractResource implements ResourceInterface
     #[ApiProperty(types: ['https://schema.org/contentUrl'])]
     #[Groups([
         'resource_file:read', 'resource_node:read', 'document:read', 'media_object_read', 'message:read',
-        'student_publication:read', 'student_publication_comment:read', 'student_publication_rel_document:read',
+        'assignment:read', 'assignment_comment:read', 'assignment_rel_document:read',
     ])]
     public ?string $downloadUrl = null;
 
@@ -48,7 +48,7 @@ abstract class AbstractResource implements ResourceInterface
      */
     #[Groups([
         'resource_file:read', 'resource_node:read', 'document:read', 'document:write', 'media_object_read',
-        'student_publication:read',
+        'assignment:read',
     ])]
     public ?string $contentFile = null;
 
@@ -83,8 +83,8 @@ abstract class AbstractResource implements ResourceInterface
         'message:read',
         'c_tool_intro:read',
         'attendance:read',
-        'student_publication:read',
-        'student_publication_comment:read',
+        'assignment:read',
+        'assignment_comment:read',
     ])]
     #[ORM\OneToOne(targetEntity: ResourceNode::class, cascade: ['persist'])]
     #[ORM\JoinColumn(name: 'resource_node_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
@@ -98,7 +98,7 @@ abstract class AbstractResource implements ResourceInterface
         'resource_node:write',
         'document:read',
         'document:write',
-        'c_student_publication:write',
+        'assignment:write',
         'calendar_event:write',
     ])]
     public ?int $parentResourceNode = 0;
@@ -110,7 +110,7 @@ abstract class AbstractResource implements ResourceInterface
     #[Groups([
         'resource_node:write',
         'document:write',
-        'c_student_publication:write',
+        'assignment:write',
         'calendar_event:write',
         'attendance:write',
         'link:write',
@@ -121,14 +121,11 @@ abstract class AbstractResource implements ResourceInterface
     #[ApiProperty(types: ['https://schema.org/image'])]
     public ?UploadedFile $uploadFile = null;
 
-    /**
-     * @var AbstractResource|ResourceInterface|null
-     */
-    public $parentResource;
+    public AbstractResource|ResourceInterface|null $parentResource = null;
 
     #[Groups([
-        'resource_node:read', 'document:read', 'attendance:read', 'student_publication:read',
-        'student_publication_comment:read',
+        'resource_node:read', 'document:read', 'attendance:read', 'assignment:read',
+        'assignment_comment:read',
     ])]
     public ?array $resourceLinkListFromEntity = null;
 
@@ -138,7 +135,7 @@ abstract class AbstractResource implements ResourceInterface
      *
      * @var array<int, array<string, int>>
      */
-    #[Groups(['resource_node:write', 'c_student_publication:write', 'calendar_event:write', 'attendance:write'])]
+    #[Groups(['resource_node:write', 'assignment:write', 'calendar_event:write', 'attendance:write'])]
     public array $resourceLinkList = [];
 
     /**
@@ -534,8 +531,8 @@ abstract class AbstractResource implements ResourceInterface
     }
 
     #[Groups([
-        'student_publication:read',
-        'student_publication_comment:read',
+        'assignment:read',
+        'assignment_comment:read',
     ])]
     public function getFirstResourceLink(): ?ResourceLink
     {

@@ -32,7 +32,7 @@
     <div v-if="searched && !isLoading">
       <h3 class="text-lg font-semibold mt-4 mb-2">{{ t("Available rooms") }}</h3>
       <div v-if="results.available.length === 0">
-        <p class="text-gray-500">{{ t("No available rooms found for this time range") }}</p>
+        <p class="text-gray-90">{{ t("No available rooms found for this time range") }}</p>
       </div>
       <BaseTable
         v-else
@@ -70,7 +70,7 @@
 
       <h3 class="text-lg font-semibold mt-6 mb-2">{{ t("Occupied rooms") }}</h3>
       <div v-if="results.occupied.length === 0">
-        <p class="text-gray-500">-</p>
+        <p class="text-gray-90">-</p>
       </div>
       <BaseTable
         v-else

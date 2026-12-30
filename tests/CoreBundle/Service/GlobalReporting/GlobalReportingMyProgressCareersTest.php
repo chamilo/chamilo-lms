@@ -51,15 +51,26 @@ final class GlobalReportingMyProgressCareersTest extends KernelTestCase
         $this->userCareer($me, $early, '2026-01-01 10:00:00');
         $this->userCareer($other, $this->career('rp_car2 foreign'), '2026-01-01 10:00:00');
         $this->setting('allow_career_users', 'true');
+        $this->setting('allow_career_diagram', 'true');
         $this->setting('use_career_external_id_as_identifier_in_diagrams', 'false');
 
         self::assertSame(
             [
-                ['id' => $early, 'title' => 'rp_car2 early', 'diagramUrl' => '/main/user/career_diagram.php?career_id='.$early],
-                ['id' => $late, 'title' => 'rp_car2 late', 'diagramUrl' => '/main/user/career_diagram.php?career_id='.$late],
+                ['id' => $early, 'title' => 'rp_car2 early', 'diagramUrl' => '/reporting/career-diagram?career_id='.$early],
+                ['id' => $late, 'title' => 'rp_car2 late', 'diagramUrl' => '/reporting/career-diagram?career_id='.$late],
             ],
             $this->careers($me),
         );
+    }
+
+    public function testCareersRemainListedWhenTheDiagramSettingIsOff(): void
+    {
+        $me = $this->rawUser('car4');
+        $career = $this->career('rp_car4 career');
+        $this->userCareer($me, $career, '2026-01-01 10:00:00');
+        $this->setting('allow_career_users', 'true');
+        $this->setting('allow_career_diagram', 'false');
+        self::assertSame([['id' => $career, 'title' => 'rp_car4 career', 'diagramUrl' => null]], $this->careers($me));
     }
 
     public function testExternalIdentifiersReplaceTheInternalOneAndTheirAbsenceRemovesTheDiagram(): void
@@ -71,11 +82,12 @@ final class GlobalReportingMyProgressCareersTest extends KernelTestCase
         $this->userCareer($me, $withoutExternal, '2026-02-01 10:00:00');
         $this->externalCareerId($withExternal, 'EXT 1&2');
         $this->setting('allow_career_users', 'true');
+        $this->setting('allow_career_diagram', 'true');
         $this->setting('use_career_external_id_as_identifier_in_diagrams', 'true');
 
         $careers = $this->careers($me);
 
-        self::assertSame('/main/user/career_diagram.php?career_id=EXT+1%262', $careers[0]['diagramUrl']);
+        self::assertSame('/reporting/career-diagram?career_id=EXT+1%262', $careers[0]['diagramUrl']);
         self::assertNull($careers[1]['diagramUrl']);
     }
 

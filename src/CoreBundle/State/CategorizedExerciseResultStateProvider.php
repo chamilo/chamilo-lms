@@ -22,9 +22,12 @@ use QuestionOptionsEvaluationPlugin;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use TestCategory;
 
 use function count;
+
+use const FILTER_VALIDATE_BOOL;
 
 /**
  * @template-implements ProviderInterface<CategorizedExerciseResult>
@@ -35,7 +38,8 @@ class CategorizedExerciseResultStateProvider implements ProviderInterface
         private readonly EntityManagerInterface $entityManager,
         private readonly AuthorizationCheckerInterface $security,
         private readonly UserHelper $userHelper,
-        private readonly RequestStack $requestStack
+        private readonly RequestStack $requestStack,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     /**
@@ -50,7 +54,7 @@ class CategorizedExerciseResultStateProvider implements ProviderInterface
         }
 
         if (!$this->security->isGranted(TrackEExerciseVoter::VIEW, $trackExercise)) {
-            throw new Exception('Not allowed');
+            throw new AccessDeniedException('Not allowed');
         }
 
         $course = $trackExercise->getCourse();
@@ -63,14 +67,17 @@ class CategorizedExerciseResultStateProvider implements ProviderInterface
 
         ob_start();
 
-        $categoryList = $this->displayQuestionListByAttempt(
-            $objExercise,
-            $trackExercise
-        );
+        try {
+            $categoryList = $this->displayQuestionListByAttempt(
+                $objExercise,
+                $trackExercise
+            );
+        } finally {
+            // Also when access is refused: an open buffer would leak the legacy output into the error response.
+            ob_end_clean();
+        }
 
-        ob_end_clean();
-
-        $stats = self::getStatsTableByAttempt($objExercise, $trackExercise, $categoryList);
+        $stats = $this->getStatsTableByAttempt($objExercise, $trackExercise, $categoryList);
 
         return new CategorizedExerciseResult($trackExercise, $stats);
     }
@@ -94,7 +101,7 @@ class CategorizedExerciseResultStateProvider implements ProviderInterface
             );
 
             if (false === $objExercise->hasResultsAccess($exercise_stat_info)) {
-                throw new Exception(get_lang('You passed the time limit to see the results'), $objExercise->getResultsAccess());
+                throw new Exception($this->translator->trans('You passed the time limit to see the results'), $objExercise->getResultsAccess());
             }
         }
 
@@ -344,7 +351,7 @@ class CategorizedExerciseResultStateProvider implements ProviderInterface
         return $category_list;
     }
 
-    private static function getStatsTableByAttempt(
+    private function getStatsTableByAttempt(
         Exercise $exercise,
         TrackEExercise $exerciseTracking,
         array $category_list = []
@@ -353,9 +360,8 @@ class CategorizedExerciseResultStateProvider implements ProviderInterface
             return [];
         }
 
-        $hide = (int) $exercise->getPageConfigurationAttribute('hide_category_table');
-
-        if (1 === $hide) {
+        // The exercise configuration stores the flag as 'on', as TestCategory reads it.
+        if (filter_var($exercise->getPageConfigurationAttribute('hide_category_table'), FILTER_VALIDATE_BOOL)) {
             return [];
         }
 
@@ -414,7 +420,7 @@ class CategorizedExerciseResultStateProvider implements ProviderInterface
             );
 
             $stats[] = [
-                'title' => get_lang('None'),
+                'title' => $this->translator->trans('None'),
                 'absolute' => strip_tags($absolute),
                 'relative' => strip_tags($relative),
             ];
@@ -434,7 +440,7 @@ class CategorizedExerciseResultStateProvider implements ProviderInterface
         );
 
         $stats[] = [
-            'title' => get_lang('Total'),
+            'title' => $this->translator->trans('Total'),
             'absolute' => strip_tags($absolute),
             'relative' => strip_tags($relative),
         ];

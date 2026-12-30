@@ -5,13 +5,13 @@
     <template v-if="isDateType">
       <label
         :for="id"
-        class="mb-1 block text-sm font-medium text-gray-700"
+        class="form__label mb-1"
       >
         {{ label }}
         <span
           v-if="showRequiredMarker"
           aria-hidden="true"
-          class="text-red-500"
+          class="form_required"
         >
           *
         </span>
@@ -48,7 +48,7 @@
         <span
           v-if="showRequiredMarker"
           aria-hidden="true"
-          class="text-red-500"
+          class="form_required"
         >
           *
         </span>
@@ -61,10 +61,7 @@
       {{ errorText }}
     </small>
     <slot name="errors" />
-    <small
-      v-if="helpText"
-      class="form-text text-muted"
-    >
+    <small v-if="helpText">
       {{ helpText }}
     </small>
   </div>
@@ -77,7 +74,7 @@ import InputText from "primevue/inputtext"
 
 defineOptions({ inheritAttrs: false })
 
-defineProps({
+const props = defineProps({
   id: {
     type: String,
     required: true,
@@ -121,6 +118,11 @@ defineProps({
     type: Boolean,
     default: false,
   },
+  // Set by v-model modifiers, e.g. v-model.trim.
+  modelModifiers: {
+    type: Object,
+    default: () => ({}),
+  },
 })
 
 const attrs = useAttrs()
@@ -128,6 +130,6 @@ const isDateType = computed(() => ["date", "datetime-local", "time", "month", "w
 
 const emits = defineEmits(["update:modelValue"])
 const updateValue = (value) => {
-  emits("update:modelValue", value)
+  emits("update:modelValue", props.modelModifiers.trim && "string" === typeof value ? value.trim() : value)
 }
 </script>

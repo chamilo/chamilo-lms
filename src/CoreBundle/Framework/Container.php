@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Component\Editor\Editor;
 use Chamilo\CoreBundle\Component\Editor\Tiny\TinyEditor;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ContainerHelper;
 use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\Helpers\PortfolioCategoryHelper;
@@ -57,11 +58,16 @@ use Chamilo\CoreBundle\Repository\TrackELoginRepository;
 use Chamilo\CoreBundle\Search\Xapian\SearchIndexPathResolver;
 use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
 use Chamilo\CoreBundle\Serializer\UserToJsonNormalizer;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CoreBundle\Service\Document\DocumentRecycleBin;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Tool\ToolChain;
 use Chamilo\CourseBundle\Repository\CAnnouncementAttachmentRepository;
 use Chamilo\CourseBundle\Repository\CAnnouncementRepository;
+use Chamilo\CourseBundle\Repository\CAssignmentCommentRepository;
+use Chamilo\CourseBundle\Repository\CAssignmentCorrectionRepository;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
+use Chamilo\CourseBundle\Repository\CAssignmentSettingsRepository;
 use Chamilo\CourseBundle\Repository\CAttendanceRepository;
 use Chamilo\CourseBundle\Repository\CCalendarEventAttachmentRepository;
 use Chamilo\CourseBundle\Repository\CCalendarEventRepository;
@@ -88,10 +94,6 @@ use Chamilo\CourseBundle\Repository\CQuizQuestionCategoryRepository;
 use Chamilo\CourseBundle\Repository\CQuizQuestionRepository;
 use Chamilo\CourseBundle\Repository\CQuizRepository;
 use Chamilo\CourseBundle\Repository\CShortcutRepository;
-use Chamilo\CourseBundle\Repository\CStudentPublicationAssignmentRepository;
-use Chamilo\CourseBundle\Repository\CStudentPublicationCommentRepository;
-use Chamilo\CourseBundle\Repository\CStudentPublicationCorrectionRepository;
-use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
 use Chamilo\CourseBundle\Repository\CSurveyInvitationRepository;
 use Chamilo\CourseBundle\Repository\CSurveyQuestionRepository;
 use Chamilo\CourseBundle\Repository\CSurveyRepository;
@@ -117,6 +119,7 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Translation\Translator;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 use UnitEnum;
 
@@ -266,6 +269,11 @@ class Container
     public static function getLoginAsAuthorizationChecker(): LoginAsAuthorizationChecker
     {
         return self::$container->get(LoginAsAuthorizationChecker::class);
+    }
+
+    public static function getCidReqHelper(): CidReqHelper
+    {
+        return self::$container->get(CidReqHelper::class);
     }
 
     public static function getCourseSettingsManager(): SettingsCourseManager
@@ -547,24 +555,29 @@ class Container
         return self::$container->get(CShortcutRepository::class);
     }
 
-    public static function getStudentPublicationRepository(): CStudentPublicationRepository
+    public static function getAssignmentGroupCategoryResolver(): AssignmentGroupCategoryResolver
     {
-        return self::$container->get(CStudentPublicationRepository::class);
+        return self::$container->get(AssignmentGroupCategoryResolver::class);
     }
 
-    public static function getStudentPublicationAssignmentRepository(): CStudentPublicationAssignmentRepository
+    public static function getAssignmentRepository(): CAssignmentRepository
     {
-        return self::$container->get(CStudentPublicationAssignmentRepository::class);
+        return self::$container->get(CAssignmentRepository::class);
     }
 
-    public static function getStudentPublicationCommentRepository(): CStudentPublicationCommentRepository
+    public static function getAssignmentSettingsRepository(): CAssignmentSettingsRepository
     {
-        return self::$container->get(CStudentPublicationCommentRepository::class);
+        return self::$container->get(CAssignmentSettingsRepository::class);
     }
 
-    public static function getStudentPublicationCorrectionRepository(): CStudentPublicationCorrectionRepository
+    public static function getAssignmentCommentRepository(): CAssignmentCommentRepository
     {
-        return self::$container->get(CStudentPublicationCorrectionRepository::class);
+        return self::$container->get(CAssignmentCommentRepository::class);
+    }
+
+    public static function getAssignmentCorrectionRepository(): CAssignmentCorrectionRepository
+    {
+        return self::$container->get(CAssignmentCorrectionRepository::class);
     }
 
     public static function getSequenceResourceRepository(): SequenceResourceRepository
@@ -682,6 +695,14 @@ class Container
     public static function getToolChain(): ToolChain
     {
         return self::$container->get(ToolChain::class);
+    }
+
+    /**
+     * For the static and "new" created classes only: a service must get TranslatorInterface injected.
+     */
+    public static function getTranslator(): TranslatorInterface
+    {
+        return self::$translator ?? self::$container->get('translator');
     }
 
     public static function setLegacyServices(ContainerInterface $container): void

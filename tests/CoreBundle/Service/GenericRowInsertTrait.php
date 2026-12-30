@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Service;
 
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
@@ -29,7 +30,8 @@ trait GenericRowInsertTrait
         $names = [];
         $params = [];
         foreach ($columns as $column) {
-            $n = $column->getName();
+            // Oracle lists the names in upper case, the values are given by the lower case name.
+            $n = strtolower($column->getName());
             if (\array_key_exists($n, $values)) {
                 $names[] = $this->conn()->quoteIdentifier($n);
                 $params[] = $values[$n];
@@ -57,7 +59,7 @@ trait GenericRowInsertTrait
             Types::DATE_MUTABLE === $type || Types::DATE_IMMUTABLE === $type => '2020-01-01',
             \in_array($type, [Types::DATETIME_MUTABLE, Types::DATETIME_IMMUTABLE, Types::DATETIMETZ_MUTABLE, Types::DATETIMETZ_IMMUTABLE], true) => '2020-01-01 00:00:00',
             Types::JSON === $type => '[]',
-            \in_array($type, [Types::GUID, 'uuid'], true) && $this->conn()->getDatabasePlatform() instanceof PostgreSQLPlatform => Uuid::v4()->toRfc4122(),
+            \in_array($type, [Types::GUID, 'uuid'], true) && ($this->conn()->getDatabasePlatform() instanceof PostgreSQLPlatform || $this->conn()->getDatabasePlatform() instanceof SQLServerPlatform) => Uuid::v4()->toRfc4122(),
             \in_array($type, [Types::BINARY, Types::BLOB], true) => 'x'.$seq,
             default => 'sv3'.$seq,
         };

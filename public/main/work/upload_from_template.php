@@ -5,7 +5,7 @@
 use Chamilo\CoreBundle\Framework\Container;
 
 require_once __DIR__.'/../inc/global.inc.php';
-$current_course_tool = TOOL_STUDENTPUBLICATION;
+$current_course_tool = TOOL_ASSIGNMENT;
 
 api_protect_course_script(true);
 
@@ -122,7 +122,7 @@ Display :: display_header(null);
 if (!empty($work_id)) {
     echo $validationStatus['message'];
     if ($is_allowed_to_edit) {
-        if (api_resource_is_locked_by_gradebook($work_id, LINK_STUDENTPUBLICATION)) {
+        if (api_resource_is_locked_by_gradebook($work_id, LINK_ASSIGNMENT)) {
             echo Display::return_message(get_lang('This option is not available because this activity is contained by an assessment, which is currently locked. To unlock the assessment, ask your platform administrator.'), 'warning');
         } else {
             $form->display();

@@ -2,6 +2,7 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 
@@ -13,17 +14,36 @@ $this_section = SECTION_PLATFORM_ADMIN;
 
 $sessionId = isset($_GET['id_session']) ? (int) $_GET['id_session'] : 0;
 $session = api_get_session_entity($sessionId);
-SessionManager::protectSession($session);
-
-if (empty($sessionId)) {
-    api_not_allowed();
+if (!$session instanceof Session) {
+    api_not_allowed(true);
 }
+SessionManager::protectSession($session);
 
 $page = max(0, isset($_GET['page']) ? (int) $_GET['page'] : 0);
 $action = $_POST['action'] ?? '';
 $sort = isset($_GET['sort']) && in_array($_GET['sort'], ['title', 'nbr_users'], true)
     ? $_GET['sort']
     : 'title';
+
+// Administrative users on the current portal use the migrated list. Other legacy roles keep their entrypoint.
+if ((api_is_platform_admin() || api_is_session_admin()) && $session->getUrls()->exists(
+    static fn ($key, $relation): bool => $relation->getUrl()?->getId() === (int) api_get_current_access_url_id()
+)) {
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+        http_response_code(405);
+        header('Allow: GET, HEAD');
+        exit;
+    }
+    $query = ['id_session' => $sessionId];
+    if ('nbr_users' === $sort) {
+        $query['sort'] = 'nbrUsers';
+    }
+    if ($page > 0 && $page <= intdiv(PHP_INT_MAX, 20)) {
+        $query['offset'] = $page * 20;
+    }
+    header('Location: /admin/session-course-list?'.http_build_query($query));
+    exit;
+}
 
 // Keep the token of the session: regenerating it on every request would invalidate the one of the page that
 // sent the request. Legacy pages are not covered by CsrfProtectionListener.
@@ -80,7 +100,7 @@ echo '  <div class="rounded-lg border border-gray-30 bg-white p-4 shadow-sm">';
 echo '    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">';
 echo '      <div class="min-w-0">';
 echo '        <h1 class="text-xl font-semibold text-gray-90">'.api_htmlentities($toolName, ENT_QUOTES).'</h1>';
-echo '        <p class="mt-1 text-sm text-gray-50">'.api_htmlentities($sessionTitle, ENT_QUOTES).'</p>';
+echo '        <p class="mt-1 text-sm text-gray-90">'.api_htmlentities($sessionTitle, ENT_QUOTES).'</p>';
 echo '      </div>';
 echo        $toolbarActions;
 echo '    </div>';
@@ -97,7 +117,7 @@ echo '<input type="hidden" name="sec_token" value="'.$token.'">';
 echo '  <div class="overflow-hidden rounded-lg border border-gray-30 bg-white shadow-sm">';
 echo '    <div class="overflow-x-auto">';
 echo '      <table class="min-w-full divide-y divide-gray-20 text-sm">';
-echo '        <thead class="bg-gray-10 text-start text-gray-70">';
+echo '        <thead class="bg-gray-10 text-start text-gray-90">';
 echo '          <tr>';
 echo '            <th class="w-12 px-4 py-3"><span class="sr-only">'.get_lang('Select').'</span></th>';
 echo '            <th class="px-4 py-3 font-semibold"><a class="hover:underline" href="'.api_get_self().'?id_session='.$sessionId.'&sort=title">'.get_lang('Course title').'</a></th>';
@@ -109,7 +129,7 @@ echo '        </thead>';
 echo '        <tbody class="divide-y divide-gray-20 bg-white">';
 
 if (empty($courseRows)) {
-    echo '      <tr><td colspan="5" class="px-4 py-10 text-center text-sm text-gray-50">'.get_lang('No course for this session').'</td></tr>';
+    echo '      <tr><td colspan="5" class="px-4 py-10 text-center text-sm text-gray-90">'.get_lang('No course for this session').'</td></tr>';
 } else {
     foreach ($courseRows as $courseRow) {
         $courseId = (int) $courseRow['id'];
@@ -127,7 +147,7 @@ if (empty($courseRows)) {
         echo '    <td class="px-4 py-3 align-middle"><input class="rounded border-gray-30" type="checkbox" name="idChecked[]" value="'.$courseId.'"></td>';
         echo '    <td class="px-4 py-3 align-middle font-medium text-gray-90"><a class="hover:underline" href="'.$courseHomeUrl.'">'.api_htmlentities($courseRow['title'], ENT_QUOTES).'</a></td>';
         echo '    <td class="px-4 py-3 align-middle"><a class="text-primary hover:underline" href="'.$usersUrl.'">'.(int) $courseRow['nbr_users'].'</a></td>';
-        echo '    <td class="px-4 py-3 align-middle text-gray-70">'.api_htmlentities($roomLabel, ENT_QUOTES).'</td>';
+        echo '    <td class="px-4 py-3 align-middle text-gray-90">'.api_htmlentities($roomLabel, ENT_QUOTES).'</td>';
         echo '    <td class="px-4 py-3 align-middle">';
         echo '      <div class="flex items-center justify-end gap-2">';
         echo '        <a href="'.$courseHomeUrl.'" aria-label="'.api_htmlentities(get_lang('Course'), ENT_QUOTES).'">'.Display::getMdiIcon(ObjectIcon::HOME, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Course')).'</a>';
@@ -156,12 +176,12 @@ echo '      <div class="flex items-center justify-end gap-3 text-sm">';
 if ($page > 0) {
     echo '    <a class="font-medium text-primary hover:underline" href="'.api_get_self().'?id_session='.$sessionId.'&sort='.$sort.'&page='.($page - 1).'">'.get_lang('Previous').'</a>';
 } else {
-    echo '    <span class="text-gray-40">'.get_lang('Previous').'</span>';
+    echo '    <span class="text-gray-90">'.get_lang('Previous').'</span>';
 }
 if ($hasNextPage) {
     echo '    <a class="font-medium text-primary hover:underline" href="'.api_get_self().'?id_session='.$sessionId.'&sort='.$sort.'&page='.($page + 1).'">'.get_lang('Next').'</a>';
 } else {
-    echo '    <span class="text-gray-40">'.get_lang('Next').'</span>';
+    echo '    <span class="text-gray-90">'.get_lang('Next').'</span>';
 }
 echo '      </div>';
 echo '    </div>';

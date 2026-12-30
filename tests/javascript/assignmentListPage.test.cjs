@@ -10,7 +10,7 @@ before(async () => {
   mergeAssignmentPage = helper.mergeAssignmentPage
 })
 
-const row = (id) => ({ "@id": `/api/c_student_publications/${id}`, title: `Session ${id}` })
+const row = (id) => ({ "@id": `/api/c_assignments/${id}`, title: `Session ${id}` })
 const base = (id, title, copied = false, canDuplicate = true) => ({ id, title, copied, canDuplicate })
 const originals = [base(1, "Bravo"), base(2, "Alpha"), base(3, "Copied", true), base(4, "Zulu", false, false)]
 const page = (sessionItems, sessionTotal, number, pageSize = 2, baseItems = originals, titleOrder = "asc") =>
@@ -34,9 +34,9 @@ describe("Unified assignment pagination", () => {
       [6, 6, 6],
     )
     assert.deepEqual(pages.flatMap(keys), [
-      "/api/c_student_publications/10",
-      "/api/c_student_publications/11",
-      "/api/c_student_publications/12",
+      "/api/c_assignments/10",
+      "/api/c_assignments/11",
+      "/api/c_assignments/12",
       "base-assignment:2",
       "base-assignment:1",
       "base-assignment:4",
@@ -55,7 +55,7 @@ describe("Unified assignment pagination", () => {
     const before = page([], 0, 1, 20, [base(7, "Task")])
     const after = page([row(17)], 1, 1, 20, [base(7, "Task", true)])
     assert.equal(before.total, after.total)
-    assert.deepEqual(keys(after), ["/api/c_student_publications/17"])
+    assert.deepEqual(keys(after), ["/api/c_assignments/17"])
     assert.equal(after.items[0].isBaseCourseAssignment, undefined)
   })
 
@@ -68,8 +68,8 @@ describe("Unified assignment pagination", () => {
   it("sorts pending originals by title within their block and preserves the server order", () => {
     const result = page([row(12), row(10)], 2, 1, 10, originals, "desc")
     assert.deepEqual(keys(result), [
-      "/api/c_student_publications/12",
-      "/api/c_student_publications/10",
+      "/api/c_assignments/12",
+      "/api/c_assignments/10",
       "base-assignment:4",
       "base-assignment:1",
       "base-assignment:2",

@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n"
 import BaseAdvancedSettingsButton from "../basecomponents/BaseAdvancedSettingsButton.vue"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseInputText from "../basecomponents/BaseInputText.vue"
+import BaseMessage from "../basecomponents/BaseMessage.vue"
 import BaseSelect from "../basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../basecomponents/BaseTinyEditor.vue"
 import { useNotification } from "../../composables/notification"
@@ -134,13 +135,13 @@ async function saveCertificate() {
       required
     />
 
-    <div class="rounded-lg border border-info/20 bg-info/10 p-4 text-body-2 text-gray-90">
-      <div class="mb-2 font-semibold">
-        {{ t("Options") }}
-      </div>
+    <BaseMessage
+      :title="t('Options')"
+      type="info"
+    >
       <div>((certificate))</div>
       <div>((skill))</div>
-    </div>
+    </BaseMessage>
 
     <BaseTinyEditor
       editor-id="lp-certificate-content"

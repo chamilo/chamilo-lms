@@ -4,6 +4,6 @@
 .cm-layout {
   .chk-success { accent-color: rgb(var(--color-success-base)); }
   .opacity-60:hover { opacity: .85; }
-  .link {color: #0ea5e9;text-decoration: none;cursor: pointer;}
+  .link {color: rgb(var(--color-primary-base));text-decoration: none;cursor: pointer;}
   .link:hover {text-decoration: underline;}
 }

@@ -9,39 +9,45 @@ namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 use Chamilo\CoreBundle\Entity\AttemptFeedback;
 use Chamilo\CoreBundle\Entity\AttemptFile;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\GradebookCertificate;
+use Chamilo\CoreBundle\Entity\PersonalFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\ResourceRight;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\CourseGroupTool;
+use Chamilo\CoreBundle\Helpers\AssignmentCommentVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
 use Chamilo\CoreBundle\Helpers\CourseGroupToolAccessHelper;
 use Chamilo\CoreBundle\Helpers\PageHelper;
 use Chamilo\CoreBundle\Helpers\ResourceAclHelper;
-use Chamilo\CoreBundle\Helpers\StudentPublicationCommentVisibilityHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
 use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Security\ResourceAccessResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
+use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
 use Chamilo\CoreBundle\Service\Document\DocumentRecycleAccess;
+use Chamilo\CoreBundle\Service\Forum\ForumGroupAccess;
+use Chamilo\CoreBundle\Service\Forum\ForumPostVisibility;
 use Chamilo\CoreBundle\Service\Forum\ForumReplyVisibility;
 use Chamilo\CoreBundle\Service\LearningPath\LearningPathAccessChecker;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentComment;
+use Chamilo\CourseBundle\Entity\CAssignmentRelDocument;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CLink;
 use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationComment;
-use Chamilo\CourseBundle\Entity\CStudentPublicationRelDocument;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Repository\CLpItemRepository;
 use ChamiloSession;
@@ -86,10 +92,13 @@ class ResourceNodeVoter extends Voter
         private readonly CourseStudentAccessChecker $studentAccessChecker,
         private readonly ResourceAccessResolver $resourceAccessResolver,
         private readonly ForumReplyVisibility $forumReplyVisibility,
+        private readonly ForumGroupAccess $forumGroupAccess,
+        private readonly ForumPostVisibility $forumPostVisibility,
         private readonly CourseToolAccessPolicy $toolAccessPolicy,
         private readonly LearningPathAccessChecker $learningPathAccessChecker,
         private readonly CourseGroupToolAccessHelper $groupToolAccess,
         private readonly CidReqHelper $cidReqHelper,
+        private readonly MobileAssignmentSubmissionAccess $mobileAssignmentSubmissionAccess,
         private readonly DocumentRecycleAccess $documentRecycleAccess,
     ) {}
 
@@ -155,6 +164,14 @@ class ResourceNodeVoter extends Voter
             return false;
         }
 
+        if (!$isAdmin && !$this->forumGroupAccess->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {
+            return false;
+        }
+
+        if (!$isAdmin && !$this->forumPostVisibility->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {
+            return false;
+        }
+
         // Do not let the generic resource routes expose answers hidden by the forum setting.
         // Run before the public-file shortcuts, and keep every existing ACL check afterwards.
         if (\in_array($attribute, [self::VIEW, self::EXPORT], true)
@@ -186,6 +203,10 @@ class ResourceNodeVoter extends Voter
             return true;
         }
 
+        if ('files' === $resourceTypeName && $this->isDeletedFile($resourceNode)) {
+            return false;
+        }
+
         if ($token->getUser() instanceof User
             && $this->isSuspendedCourseResource($resourceNode, $token->getUser())
         ) {
@@ -194,11 +215,11 @@ class ResourceNodeVoter extends Voter
 
         // A teacher-only comment (and its attached file) is out of reach of everyone but the
         // teachers, tutors and coaches of its submission, whatever the links below would grant.
-        if ('student_publications_comments' === $resourceTypeName && !$this->canSeeStudentPublicationComment($resourceNode, $token)) {
+        if ('assignments_comments' === $resourceTypeName && !$this->canSeeAssignmentComment($resourceNode, $token)) {
             return false;
         }
 
-        if (self::VIEW === $attribute && $this->canViewOwnStudentPublicationRelatedResource($resourceNode, $token)) {
+        if (self::VIEW === $attribute && $this->canViewOwnAssignmentRelatedResource($resourceNode, $token)) {
             return true;
         }
 
@@ -252,6 +273,47 @@ class ResourceNodeVoter extends Voter
         }
 
         $user = $token->getUser();
+
+        // A submission's own creator (the student) is also its ResourceNode's creator, so the
+        // shortcut below would otherwise let them EDIT/DELETE it directly through the generic
+        // ResourceNode operations, bypassing every student-only rule
+        // MobileAssignmentSubmissionAccess::capabilities() enforces (course setting, already
+        // reviewed, locked session) -- the same rule CAssignmentDeleteProcessor applies on the
+        // CAssignment entity's own Delete operation. Must run before the creator shortcut, and
+        // only for an actual submission file: a student is never the creator of the assignment
+        // folder itself.
+        if (\in_array($attribute, [self::EDIT, self::DELETE], true)
+            && 'assignments' === $resourceTypeName
+            && $user instanceof User
+        ) {
+            $submission = $this->entityManager->getRepository(CAssignment::class)->findOneBy(['resourceNode' => $resourceNode]);
+
+            if ($submission instanceof CAssignment
+                && 'file' === $submission->getFiletype()
+                && !$this->resourceAccessResolver->teachesResourceCourse($resourceNode, $user)
+            ) {
+                $resourceLink = $submission->getFirstResourceLink();
+                $course = $resourceLink?->getCourse();
+                if (null === $course) {
+                    return false;
+                }
+
+                $capabilities = $this->mobileAssignmentSubmissionAccess->capabilities(
+                    $submission,
+                    $user,
+                    $course,
+                    $resourceLink->getSession(),
+                );
+
+                return self::DELETE === $attribute ? $capabilities['canDelete'] : $capabilities['canEdit'];
+            }
+        }
+
+        // The learner creates the files of their attempt, but only the exercise tool may change or remove them.
+        if (\in_array($attribute, [self::EDIT, self::DELETE], true) && 'attempt_file' === $resourceTypeName) {
+            return false;
+        }
+
         // Check if I'm the owner.
         $creator = $resourceNode->getCreator();
 
@@ -264,31 +326,22 @@ class ResourceNodeVoter extends Voter
 
         $resourceTypeTitle = $resourceNode->getResourceType()->getTitle();
 
-        // A shared group assignment keeps one course/session ResourceLink and is
-        // exposed to a learner only while they are inside one of the groups that
-        // belongs to the assignment's selected group category. Without this guard,
-        // the generic student-publication rule below would allow any subscribed
-        // course learner to open the assignment directly by its resource id.
-        if (self::VIEW === $attribute && 'student_publications' === $resourceTypeTitle && $user instanceof User) {
+        if (self::VIEW === $attribute && 'assignments' === $resourceTypeTitle && $user instanceof User) {
             $publication = $this->entityManager
-                ->getRepository(CStudentPublication::class)
+                ->getRepository(CAssignment::class)
                 ->findOneBy(['resourceNode' => $resourceNode])
             ;
 
-            if (
-                $publication instanceof CStudentPublication
-                && 'folder' === $publication->getFiletype()
-                && 0 !== $publication->getGroupCategoryWorkId()
-            ) {
-                return $this->canViewSharedGroupAssignment($publication, $user);
+            if ($publication instanceof CAssignment && 'folder' === $publication->getFiletype()) {
+                return $this->canViewAssignment($publication, $resourceNode, $user);
             }
         }
 
         if (
             \in_array($resourceTypeTitle, [
-                'student_publications',
-                'student_publications_corrections',
-                'student_publications_comments',
+                'assignments',
+                'assignments_corrections',
+                'assignments_comments',
             ], true)
         ) {
             if ($creator instanceof UserInterface
@@ -330,7 +383,7 @@ class ResourceNodeVoter extends Voter
 
             if ($document) {
                 $relations = $this->entityManager
-                    ->getRepository(CStudentPublicationRelDocument::class)
+                    ->getRepository(CAssignmentRelDocument::class)
                     ->findBy(['document' => $document])
                 ;
 
@@ -565,9 +618,14 @@ class ResourceNodeVoter extends Voter
         }
 
         if (!empty($sessionId)) {
+            // A base-course link (no session) is shared by every session, so matching it here only
+            // means the coach may read it like their own students do; editing it belongs to a
+            // teacher of the base course, not to a coach who merely opened it from a session.
+            $linkBelongsToSession = $link->getSession() instanceof Session && $link->getSession()->getId() === $sessionId;
+
             if ($this->hasContextRole(self::ROLE_CURRENT_COURSE_SESSION_TEACHER)) {
                 $resourceRight = (new ResourceRight())
-                    ->setMask($editorMask)
+                    ->setMask($linkBelongsToSession ? $editorMask : $readerMask)
                     ->setRole(self::ROLE_CURRENT_COURSE_SESSION_TEACHER)
                 ;
                 $rights[] = $resourceRight;
@@ -838,6 +896,24 @@ class ResourceNodeVoter extends Voter
     }
 
     /**
+     * Deleting a document or a personal file keeps its node and its file, which then belong to no resource.
+     */
+    private function isDeletedFile(ResourceNode $resourceNode): bool
+    {
+        if (null === $resourceNode->getId() || !$resourceNode->hasResourceFile()) {
+            return false;
+        }
+
+        foreach ([CDocument::class, PersonalFile::class, GradebookCertificate::class] as $owner) {
+            if ($this->entityManager->getRepository($owner)->count(['resourceNode' => $resourceNode->getId()]) > 0) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Avoid public-resource fallbacks bypassing a direct-course suspension.
      * A resource shared with another accessible course or a valid session stays available.
      */
@@ -859,6 +935,11 @@ class ResourceNodeVoter extends Voter
                 return false;
             }
 
+            // Only the admins enter a hidden course.
+            if ($course->isHidden()) {
+                continue;
+            }
+
             $foundCourseLink = true;
             if (!$this->studentAccessChecker->isDisabled($user, $course, $session)) {
                 return false;
@@ -872,7 +953,7 @@ class ResourceNodeVoter extends Voter
      * Whether the user takes part in one of the courses the resource is linked to,
      * as a real subscription rather than as a visitor of an open course.
      */
-    private function canViewSharedGroupAssignment(CStudentPublication $publication, User $user): bool
+    private function canViewSharedGroupAssignment(CAssignment $publication, User $user): bool
     {
         $resourceNode = $publication->getResourceNode();
         if (null === $resourceNode) {
@@ -942,42 +1023,42 @@ class ResourceNodeVoter extends Voter
         return false;
     }
 
-    private function canSeeStudentPublicationComment(ResourceNode $resourceNode, TokenInterface $token): bool
+    private function canSeeAssignmentComment(ResourceNode $resourceNode, TokenInterface $token): bool
     {
         $comment = $this->entityManager
-            ->getRepository(CStudentPublicationComment::class)
+            ->getRepository(CAssignmentComment::class)
             ->findOneBy(['resourceNode' => $resourceNode])
         ;
 
-        if (!$comment instanceof CStudentPublicationComment || !$comment->isTeacherOnly()) {
+        if (!$comment instanceof CAssignmentComment || !$comment->isTeacherOnly()) {
             return true;
         }
 
         $user = $token->getUser();
 
-        return StudentPublicationCommentVisibilityHelper::canSeeComment($comment, $user instanceof User ? $user : null);
+        return AssignmentCommentVisibilityHelper::canSeeComment($comment, $user instanceof User ? $user : null);
     }
 
     /**
-     * The learner submission a student publication node, its correction or its comment belongs
+     * The learner submission an assignment node, its correction or its comment belongs
      * to; null for an assignment.
      */
-    private function findStudentSubmission(ResourceNode $resourceNode, string $resourceTypeTitle): ?CStudentPublication
+    private function findStudentSubmission(ResourceNode $resourceNode, string $resourceTypeTitle): ?CAssignment
     {
-        $publicationRepo = $this->entityManager->getRepository(CStudentPublication::class);
+        $publicationRepo = $this->entityManager->getRepository(CAssignment::class);
         $publication = match ($resourceTypeTitle) {
-            'student_publications' => $publicationRepo->findOneBy(['resourceNode' => $resourceNode]),
-            'student_publications_corrections' => null !== $resourceNode->getParent()
+            'assignments' => $publicationRepo->findOneBy(['resourceNode' => $resourceNode]),
+            'assignments_corrections' => null !== $resourceNode->getParent()
                 ? $publicationRepo->findOneBy(['resourceNode' => $resourceNode->getParent()])
                 : null,
-            'student_publications_comments' => $this->entityManager
-                ->getRepository(CStudentPublicationComment::class)
+            'assignments_comments' => $this->entityManager
+                ->getRepository(CAssignmentComment::class)
                 ->findOneBy(['resourceNode' => $resourceNode])
                 ?->getPublication(),
             default => null,
         };
 
-        if ($publication instanceof CStudentPublication && 'file' === $publication->getFiletype()) {
+        if ($publication instanceof CAssignment && 'file' === $publication->getFiletype()) {
             return $publication;
         }
 
@@ -1023,9 +1104,44 @@ class ResourceNodeVoter extends Voter
         return $this->groupToolAccess->isCoachInSession($user, $course, $session);
     }
 
-    private function belongsToResourceCourseAndGroup(ResourceNode $resourceNode, User $user): bool
+    /**
+     * A hidden assignment is only for the teachers of its course and the coaches of the session of the request.
+     */
+    private function canViewAssignment(CAssignment $assignment, ResourceNode $resourceNode, User $user): bool
+    {
+        if ($this->resourceAccessResolver->teachesResourceCourse($resourceNode, $user)) {
+            return true;
+        }
+
+        $isPublished = false;
+        foreach ($resourceNode->getResourceLinks() as $link) {
+            if ($this->isCoachOfLinkInRequestSession($link, $user)) {
+                return true;
+            }
+
+            $isPublished = $isPublished || $link->isPublished();
+        }
+
+        if (!$isPublished) {
+            return false;
+        }
+
+        // A shared group assignment keeps one course/session link without a group, and is exposed to a learner only
+        // inside one of the groups of its category. The rule below would open it to every learner of the course.
+        if (0 !== $assignment->getGroupCategoryWorkId()) {
+            return $this->canViewSharedGroupAssignment($assignment, $user);
+        }
+
+        return $this->belongsToResourceCourseAndGroup($resourceNode, $user, true);
+    }
+
+    private function belongsToResourceCourseAndGroup(ResourceNode $resourceNode, User $user, bool $publishedOnly = false): bool
     {
         foreach ($resourceNode->getResourceLinks() as $link) {
+            if ($publishedOnly && !$link->isPublished()) {
+                continue;
+            }
+
             if ($this->resourceAccessResolver->belongsToLink($link, $user)
                 && $this->isGroupToolOfLinkOpenTo($link, $resourceNode, $user)
             ) {
@@ -1041,9 +1157,9 @@ class ResourceNodeVoter extends Voter
      * when its course shows new submissions to everybody (show_score 0) and it was accepted and
      * published, as getFile() in work.lib.php does.
      */
-    private function canViewOthersSubmission(CStudentPublication $submission, User $user): bool
+    private function canViewOthersSubmission(CAssignment $submission, User $user): bool
     {
-        if (StudentPublicationCommentVisibilityHelper::canSeeTeacherOnlyComments($submission, $user)) {
+        if (AssignmentCommentVisibilityHelper::canSeeTeacherOnlyComments($submission, $user)) {
             return true;
         }
 
@@ -1066,7 +1182,7 @@ class ResourceNodeVoter extends Voter
         return false;
     }
 
-    private function canViewOwnStudentPublicationRelatedResource(ResourceNode $resourceNode, TokenInterface $token): bool
+    private function canViewOwnAssignmentRelatedResource(ResourceNode $resourceNode, TokenInterface $token): bool
     {
         $user = $token->getUser();
         if (!$user instanceof UserInterface) {
@@ -1075,44 +1191,44 @@ class ResourceNodeVoter extends Voter
 
         $resourceTypeTitle = $resourceNode->getResourceType()->getTitle();
 
-        if ('student_publications' === $resourceTypeTitle) {
+        if ('assignments' === $resourceTypeTitle) {
             $publication = $this->entityManager
-                ->getRepository(CStudentPublication::class)
+                ->getRepository(CAssignment::class)
                 ->findOneBy(['resourceNode' => $resourceNode])
             ;
 
-            if ($publication instanceof CStudentPublication) {
+            if ($publication instanceof CAssignment) {
                 return $publication->getUser()->getUserIdentifier() === $user->getUserIdentifier();
             }
 
             return false;
         }
 
-        if ('student_publications_comments' === $resourceTypeTitle) {
+        if ('assignments_comments' === $resourceTypeTitle) {
             $comment = $this->entityManager
-                ->getRepository(CStudentPublicationComment::class)
+                ->getRepository(CAssignmentComment::class)
                 ->findOneBy(['resourceNode' => $resourceNode])
             ;
 
-            if ($comment instanceof CStudentPublicationComment) {
+            if ($comment instanceof CAssignmentComment) {
                 return $comment->getPublication()->getUser()->getUserIdentifier() === $user->getUserIdentifier();
             }
 
             return false;
         }
 
-        if ('student_publications_corrections' === $resourceTypeTitle) {
+        if ('assignments_corrections' === $resourceTypeTitle) {
             $parentNode = $resourceNode->getParent();
             if (!$parentNode instanceof ResourceNode) {
                 return false;
             }
 
             $publication = $this->entityManager
-                ->getRepository(CStudentPublication::class)
+                ->getRepository(CAssignment::class)
                 ->findOneBy(['resourceNode' => $parentNode])
             ;
 
-            if ($publication instanceof CStudentPublication) {
+            if ($publication instanceof CAssignment) {
                 return $publication->getUser()->getUserIdentifier() === $user->getUserIdentifier();
             }
 
@@ -1213,10 +1329,10 @@ class ResourceNodeVoter extends Voter
         }
 
         $resourceClass = match (strtolower(trim($item['itemType']))) {
-            'document', 'video', 'readout_text', 'final_item' => CDocument::class,
+            'document', 'video', 'readout_text', 'final_item', CLpItem::TYPE_MANUAL_VALIDATION => CDocument::class,
             'quiz' => CQuiz::class,
             'link' => CLink::class,
-            'student_publication', 'assignments' => CStudentPublication::class,
+            'assignment', 'assignments' => CAssignment::class,
             'forum' => CForum::class,
             'thread' => CForumThread::class,
             'survey' => CSurvey::class,

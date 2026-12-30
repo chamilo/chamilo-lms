@@ -6,15 +6,22 @@ import lpService from "../../services/lpService"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import { useNotification } from "../../composables/notification"
+import { useConfirmation } from "../../composables/useConfirmation"
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
+const { showErrorNotification, showSuccessNotification } = useNotification()
+const { requireConfirmation } = useConfirmation()
 
 const isLoading = ref(false)
 const isSaving = ref(false)
-const errorMessage = ref("")
-const successMessage = ref("")
+const loadFailed = ref(false)
 const search = ref("")
 const lp = ref(null)
 const course = ref(null)
@@ -163,24 +170,30 @@ function formatRestriction(restriction) {
   return `${start} → ${end}`
 }
 
+/**
+ * Returns the label and the BaseTag type of the access that applies to a user.
+ *
+ * @param {Object} user
+ * @returns {{label: string, type: string}}
+ */
 function effectiveStatus(user) {
   if (user.individualRestriction) {
     return {
       label: formatRestriction(user.individualRestriction),
-      className: "bg-success/10 text-success",
+      type: "success",
     }
   }
 
   if (user.groupRestriction) {
     return {
       label: formatRestriction(user.groupRestriction),
-      className: "bg-support-5/10 text-support-5",
+      type: "info",
     }
   }
 
   return {
     label: t("No access"),
-    className: "bg-gray-15 text-gray-60",
+    type: "neutral",
   }
 }
 
@@ -206,12 +219,13 @@ function loadRestrictionIntoForm(restriction) {
 
 async function loadData() {
   if (!lpId.value || !cid.value) {
-    errorMessage.value = t("Missing learning path or course identifier")
+    loadFailed.value = true
+    showErrorNotification(t("Missing learning path or course identifier"))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
+  loadFailed.value = false
 
   try {
     const data = await lpService.getAdvancedAccessData(lpId.value, contextQuery.value)
@@ -227,7 +241,8 @@ async function loadData() {
       .filter((userGroup) => userGroup.selected)
       .map((userGroup) => userGroup.id)
   } catch (error) {
-    errorMessage.value = error?.response?.data?.error || t("An error occurred")
+    loadFailed.value = true
+    showErrorNotification(error)
   } finally {
     isLoading.value = false
   }
@@ -235,17 +250,15 @@ async function loadData() {
 
 async function saveSelectedRestriction() {
   if (!selectedUser.value && !selectedGroup.value) {
-    errorMessage.value = t("Select a user or a group first")
+    showErrorNotification(t("Select a user or a group first"))
     return
   }
 
   if (dateRangeError.value) {
-    errorMessage.value = dateRangeError.value
     return
   }
 
   isSaving.value = true
-  errorMessage.value = ""
 
   try {
     if (selectedUser.value) {
@@ -262,7 +275,7 @@ async function saveSelectedRestriction() {
 
     await loadData()
   } catch (error) {
-    errorMessage.value = error?.response?.data?.error || t("An error occurred")
+    showErrorNotification(error)
   } finally {
     isSaving.value = false
   }
@@ -270,13 +283,12 @@ async function saveSelectedRestriction() {
 
 async function removeUserRestriction(user) {
   isSaving.value = true
-  errorMessage.value = ""
 
   try {
     await lpService.removeUserAdvancedAccess(lpId.value, user.id, contextQuery.value)
     await loadData()
   } catch (error) {
-    errorMessage.value = error?.response?.data?.error || t("An error occurred")
+    showErrorNotification(error)
   } finally {
     isSaving.value = false
   }
@@ -284,13 +296,12 @@ async function removeUserRestriction(user) {
 
 async function removeGroupRestriction(group) {
   isSaving.value = true
-  errorMessage.value = ""
 
   try {
     await lpService.removeGroupAdvancedAccess(lpId.value, group.id, contextQuery.value)
     await loadData()
   } catch (error) {
-    errorMessage.value = error?.response?.data?.error || t("An error occurred")
+    showErrorNotification(error)
   } finally {
     isSaving.value = false
   }
@@ -298,35 +309,40 @@ async function removeGroupRestriction(group) {
 
 async function saveUserGroups() {
   isSaving.value = true
-  errorMessage.value = ""
-  successMessage.value = ""
 
   try {
     await lpService.saveUserGroupAdvancedAccess(lpId.value, contextQuery.value, {
       selectedUserGroupIds: selectedUserGroupIds.value,
     })
-    successMessage.value = t("Updated")
+    showSuccessNotification(t("Updated"))
     await loadData()
   } catch (error) {
-    errorMessage.value = error?.response?.data?.error || t("An error occurred")
+    showErrorNotification(error)
   } finally {
     isSaving.value = false
   }
 }
 
-async function clearDates() {
-  if (!window.confirm(t("Remove all date restrictions for this learning path?"))) {
-    return
-  }
+/**
+ * Asks for confirmation before it removes every date restriction.
+ *
+ * @returns {void}
+ */
+function confirmClearDates() {
+  requireConfirmation({
+    message: t("Remove all date restrictions for this learning path?"),
+    accept: clearDates,
+  })
+}
 
+async function clearDates() {
   isSaving.value = true
-  errorMessage.value = ""
 
   try {
     await lpService.clearAdvancedAccessDates(lpId.value, contextQuery.value)
     await loadData()
   } catch (error) {
-    errorMessage.value = error?.response?.data?.error || t("An error occurred")
+    showErrorNotification(error)
   } finally {
     isSaving.value = false
   }
@@ -362,111 +378,67 @@ onMounted(loadData)
       />
     </SectionHeader>
 
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger"
-    >
-      {{ errorMessage }}
-    </div>
+    <p v-if="isLoading">{{ t("Loading") }}…</p>
 
-    <div
-      v-if="successMessage"
-      class="rounded-xl border border-success/20 bg-success/10 px-4 py-3 text-sm text-success"
-    >
-      {{ successMessage }}
-    </div>
-
-    <div
-      v-if="isLoading"
-      class="rounded-2xl border border-gray-25 bg-white p-6 text-gray-60 shadow-sm"
-    >
-      {{ t("Loading") }}…
-    </div>
-
-    <template v-else>
-      <section class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div>
-            <p class="text-sm font-semibold uppercase tracking-wide text-primary">
-              {{ t("Learning path") }}
-            </p>
-            <h2 class="mt-1 text-2xl font-bold text-gray-90">
-              {{ lp?.title }}
-            </h2>
-            <p class="mt-2 text-sm text-gray-60">
-              {{ course?.title }}
-              <span v-if="session">· {{ session.title }}</span>
-            </p>
-            <p class="mt-3 text-sm text-gray-70">
-              {{ t("Only users and groups added here can access this learning path.") }}
-            </p>
-          </div>
-
+    <template v-else-if="!loadFailed">
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="lp?.title || t('Learning path')"
+          size="3"
+        >
           <BaseButton
             :disabled="isSaving"
             :label="t('Remove date restrictions')"
             icon="delete"
             type="danger"
-            @click="clearDates"
+            @click="confirmClearDates"
           />
-        </div>
+        </SectionHeader>
+        <p class="text-body-2 text-gray-90">
+          {{ course?.title }}
+          <span v-if="session">· {{ session.title }}</span>
+        </p>
+        <p class="mt-2 text-body-2 text-gray-90">
+          {{ t("Only users and groups added here can access this learning path.") }}
+        </p>
       </section>
 
-      <section class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
-        <label
-          for="lp-advanced-access-search"
-          class="mb-2 block text-sm font-semibold text-gray-90"
+      <BaseInputText
+        id="lp-advanced-access-search"
+        v-model="search"
+        :label="t('Search by name, email, username or group')"
+        name="search"
+      />
+
+      <section v-if="allowUserGroups">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Classes')"
+          size="3"
         >
-          {{ t("Search") }}
-        </label>
-        <input
-          id="lp-advanced-access-search"
-          v-model="search"
-          class="w-full rounded-xl border border-gray-30 bg-white px-4 py-2 text-sm text-gray-90 focus:border-primary focus:outline-none"
-          type="search"
-          :placeholder="t('Search by name, email, username or group')"
-        />
-      </section>
-
-      <section
-        v-if="allowUserGroups"
-        class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm"
-      >
-        <div class="mb-4 flex items-center justify-between gap-4">
-          <h2 class="text-lg font-bold text-gray-90">
-            {{ t("Classes") }}
-          </h2>
-          <span class="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">
-            {{ selectedUserGroupIds.length }} / {{ userGroups.length }}
-          </span>
-        </div>
+          <BaseTag
+            :label="`${selectedUserGroupIds.length} / ${userGroups.length}`"
+            type="primary"
+          />
+        </SectionHeader>
 
         <div
           v-if="filteredUserGroups.length"
-          class="grid gap-3 md:grid-cols-2"
+          class="grid items-start gap-x-4 md:grid-cols-2"
         >
-          <label
+          <BaseCheckbox
             v-for="userGroup in filteredUserGroups"
+            :id="`lp-usergroup-${userGroup.id}`"
             :key="userGroup.id"
-            class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-gray-25 bg-white px-4 py-3"
-          >
-            <span class="font-semibold text-gray-90">{{ userGroup.title }}</span>
-            <input
-              v-model="selectedUserGroupIds"
-              :value="userGroup.id"
-              class="h-4 w-4 rounded border-gray-30 text-primary focus:ring-primary"
-              name="lp-usergroups[]"
-              type="checkbox"
-            />
-          </label>
+            v-model="selectedUserGroupIds"
+            :label="userGroup.title"
+            :value="userGroup.id"
+            name="lp-usergroups[]"
+          />
         </div>
 
-        <div
-          v-else
-          class="rounded-xl border border-gray-25 bg-gray-15 px-4 py-6 text-center text-sm text-gray-60"
-        >
-          {{ t("No classes found") }}
-        </div>
+        <p v-else>{{ t("No classes found") }}</p>
 
         <div class="mt-4 flex justify-end">
           <BaseButton
@@ -479,25 +451,34 @@ onMounted(loadData)
         </div>
       </section>
 
-      <section class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
-        <h2 class="mb-4 text-lg font-bold text-gray-90">
-          {{
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="
             selectedUser
-              ? t("Edit user restriction")
+              ? t('Edit user restriction')
               : selectedGroup
-                ? t("Edit group restriction")
-                : t("Select a user or group")
-          }}
-        </h2>
+                ? t('Edit group restriction')
+                : t('Select a user or group')
+          "
+          size="3"
+        />
 
-        <div
+        <p
           v-if="selectedUser || selectedGroup"
-          class="mb-4 rounded-xl bg-primary/10 px-4 py-3 text-sm font-semibold text-primary"
+          class="mb-4 font-semibold text-gray-90"
         >
           {{ selectedUser ? userFullName(selectedUser) : selectedGroup.title }}
-        </div>
+        </p>
 
-        <div class="grid gap-4 md:grid-cols-3">
+        <BaseCheckbox
+          id="lp-advanced-access-always-visible"
+          v-model="form.isOpenWithoutDate"
+          :label="t('Always visible')"
+          name="is_open_without_date"
+        />
+
+        <div class="grid items-start gap-x-4 md:grid-cols-2">
           <BaseCalendar
             id="lp-advanced-access-start-date"
             v-model="startDateModel"
@@ -510,153 +491,145 @@ onMounted(loadData)
             id="lp-advanced-access-end-date"
             v-model="endDateModel"
             :disabled="form.isOpenWithoutDate"
+            :error-text="dateRangeError"
+            :is-invalid="Boolean(dateRangeError)"
             :label="t('End date')"
             show-time
           />
-
-          <label class="flex items-center gap-2 pt-7 text-sm font-semibold text-gray-90">
-            <input
-              v-model="form.isOpenWithoutDate"
-              class="h-4 w-4 rounded border-gray-30 text-primary focus:ring-primary"
-              type="checkbox"
-            />
-            {{ t("Always visible") }}
-          </label>
         </div>
-
-        <p
-          v-if="dateRangeError"
-          class="mt-3 rounded-xl border border-warning/20 bg-warning/10 px-4 py-3 text-sm font-semibold text-warning"
-        >
-          {{ dateRangeError }}
-        </p>
 
         <div class="mt-4 flex justify-end">
           <BaseButton
             :disabled="!canSaveRestriction"
             :label="isSaving ? t('Saving') : t('Save restriction')"
             icon="save"
-            type="primary"
+            type="success"
             @click="saveSelectedRestriction"
           />
         </div>
       </section>
 
-      <section class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
-        <div class="mb-4 flex items-center justify-between">
-          <h2 class="text-lg font-bold text-gray-90">
-            {{ t("Users") }}
-          </h2>
-          <span class="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">
-            {{ filteredUsers.length }} / {{ users.length }}
-          </span>
-        </div>
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Users')"
+          size="3"
+        >
+          <BaseTag
+            :label="`${filteredUsers.length} / ${users.length}`"
+            type="primary"
+          />
+        </SectionHeader>
 
-        <div class="overflow-hidden rounded-xl border border-gray-25">
-          <div
-            class="hidden grid-cols-[minmax(0,1.4fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] gap-3 border-b border-gray-25 bg-gray-15 px-4 py-3 text-sm font-bold text-gray-70 md:grid"
-          >
-            <div>{{ t("Name") }}</div>
-            <div>{{ t("Email") }}</div>
-            <div>{{ t("Groups") }}</div>
-            <div>{{ t("Visibility") }}</div>
-            <div>{{ t("Actions") }}</div>
-          </div>
-
-          <div
-            v-for="user in filteredUsers"
-            :key="user.id"
-            class="grid gap-3 border-b border-gray-25 px-4 py-3 last:border-b-0 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] md:items-center"
-          >
-            <div>
-              <div class="font-semibold text-gray-90">{{ userFullName(user) }}</div>
-              <div class="text-xs text-gray-50">{{ user.username }}</div>
-            </div>
-            <div class="break-all text-sm text-gray-60">{{ user.email }}</div>
-            <div class="text-sm text-gray-60">
-              <span v-if="user.groups?.length">
-                {{ user.groups.map((group) => group.title).join(", ") }}
-              </span>
-              <span v-else>-</span>
-            </div>
-            <div>
-              <span
-                :class="effectiveStatus(user).className"
-                class="inline-flex rounded-full px-3 py-1 text-xs font-semibold"
-              >
-                {{ effectiveStatus(user).label }}
-              </span>
-            </div>
-            <div class="flex justify-end gap-2">
-              <BaseButton
-                :label="user.individualRestriction ? t('Edit') : t('Add')"
-                :icon="user.individualRestriction ? 'edit' : 'plus'"
-                only-icon
-                size="small"
-                :type="user.individualRestriction ? 'secondary' : 'success'"
-                @click="selectUser(user)"
+        <BaseTable
+          :total-items="filteredUsers.length"
+          :values="filteredUsers"
+          data-key="id"
+        >
+          <Column :header="t('Name')">
+            <template #body="{ data }">
+              <div class="font-semibold">{{ userFullName(data) }}</div>
+              <div class="text-caption">{{ data.username }}</div>
+            </template>
+          </Column>
+          <Column
+            :header="t('Email')"
+            field="email"
+          />
+          <Column :header="t('Groups')">
+            <template #body="{ data }">
+              {{ (data.groups || []).map((group) => group.title).join(", ") || "-" }}
+            </template>
+          </Column>
+          <Column :header="t('Visibility')">
+            <template #body="{ data }">
+              <BaseTag
+                :label="effectiveStatus(data).label"
+                :type="effectiveStatus(data).type"
               />
-              <BaseButton
-                :disabled="!user.individualRestriction || isSaving"
-                :label="t('Remove')"
-                icon="delete"
-                only-icon
-                size="small"
-                type="danger"
-                @click="removeUserRestriction(user)"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
-        <div class="mb-4 flex items-center justify-between">
-          <h2 class="text-lg font-bold text-gray-90">
-            {{ t("Groups") }}
-          </h2>
-          <span class="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">
-            {{ filteredGroups.length }} / {{ groups.length }}
-          </span>
-        </div>
-
-        <div class="grid gap-3 md:grid-cols-2">
-          <article
-            v-for="group in filteredGroups"
-            :key="group.id"
-            class="rounded-xl border border-gray-25 bg-white p-4"
-          >
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <h3 class="font-bold text-gray-90">{{ group.title }}</h3>
-                <p class="text-sm text-gray-60">{{ group.membersCount }} {{ t("members") }}</p>
-                <p class="mt-2 text-sm text-gray-70">
-                  {{ formatRestriction(group.restriction) }}
-                </p>
-              </div>
-
+            </template>
+          </Column>
+          <Column :header="t('Actions')">
+            <template #body="{ data }">
               <div class="flex gap-2">
                 <BaseButton
-                  :label="group.restriction ? t('Edit') : t('Add')"
-                  :icon="group.restriction ? 'edit' : 'plus'"
+                  :icon="data.individualRestriction ? 'edit' : 'plus'"
+                  :label="data.individualRestriction ? t('Edit') : t('Add')"
+                  :type="data.individualRestriction ? 'secondary-text' : 'success-text'"
                   only-icon
                   size="small"
-                  :type="group.restriction ? 'secondary' : 'success'"
-                  @click="selectGroup(group)"
+                  @click="selectUser(data)"
                 />
                 <BaseButton
-                  :disabled="!group.restriction || isSaving"
+                  :disabled="!data.individualRestriction || isSaving"
                   :label="t('Remove')"
                   icon="delete"
                   only-icon
                   size="small"
-                  type="danger"
-                  @click="removeGroupRestriction(group)"
+                  type="danger-text"
+                  @click="removeUserRestriction(data)"
                 />
               </div>
-            </div>
-          </article>
-        </div>
+            </template>
+          </Column>
+        </BaseTable>
+      </section>
+
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Groups')"
+          size="3"
+        >
+          <BaseTag
+            :label="`${filteredGroups.length} / ${groups.length}`"
+            type="primary"
+          />
+        </SectionHeader>
+
+        <BaseTable
+          :total-items="filteredGroups.length"
+          :values="filteredGroups"
+          data-key="id"
+        >
+          <Column :header="t('Name')">
+            <template #body="{ data }">
+              <div class="font-semibold">{{ data.title }}</div>
+              <div class="text-caption">{{ data.membersCount }} {{ t("members") }}</div>
+            </template>
+          </Column>
+          <Column :header="t('Visibility')">
+            <template #body="{ data }">
+              <BaseTag
+                :label="formatRestriction(data.restriction)"
+                :type="data.restriction ? 'success' : 'neutral'"
+              />
+            </template>
+          </Column>
+          <Column :header="t('Actions')">
+            <template #body="{ data }">
+              <div class="flex gap-2">
+                <BaseButton
+                  :icon="data.restriction ? 'edit' : 'plus'"
+                  :label="data.restriction ? t('Edit') : t('Add')"
+                  :type="data.restriction ? 'secondary-text' : 'success-text'"
+                  only-icon
+                  size="small"
+                  @click="selectGroup(data)"
+                />
+                <BaseButton
+                  :disabled="!data.restriction || isSaving"
+                  :label="t('Remove')"
+                  icon="delete"
+                  only-icon
+                  size="small"
+                  type="danger-text"
+                  @click="removeGroupRestriction(data)"
+                />
+              </div>
+            </template>
+          </Column>
+        </BaseTable>
       </section>
     </template>
   </div>

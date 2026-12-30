@@ -36,6 +36,13 @@ if (isset($_POST['id']) || isset($_GET['id'])) {
         $fileSystem = Container::getAssetRepository()->getFileSystem();
 
         $idPage = get_int_from('id');
+
+        if (!oel_can_edit_page_project($idPage)) {
+            echo 'KO';
+
+            exit;
+        }
+
         $rawUr = get_string_direct_from('ur');
         $localFolder = get_local_folder($idPage);
 
@@ -46,7 +53,8 @@ if (isset($_POST['id']) || isset($_GET['id'])) {
             parse_str($parsed['query'] ?? '', $queryParams);
             $imgCachePath = rawurldecode($queryParams['path'] ?? '');
 
-            if ('' === $imgCachePath || str_contains($imgCachePath, '..') || str_contains($imgCachePath, "\0")) {
+            // The folder comes from the request: it must be one the user may take files from.
+            if (str_contains($imgCachePath, "\0") || !oel_can_use_img_cache_file($idPage, $imgCachePath)) {
                 echo 'error invalid path';
 
                 exit;

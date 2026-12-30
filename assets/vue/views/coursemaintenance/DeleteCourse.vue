@@ -1,75 +1,65 @@
 <template>
   <div class="space-y-6">
-    <CMAlert
-      type="error"
-      :text="t('Danger zone: deleting a course is permanent.')"
-    />
+    <BaseMessage type="danger">
+      {{ t("Danger zone: deleting a course is permanent.") }}
+    </BaseMessage>
 
-    <section class="rounded-lg border border-rose-200 bg-rose-50 p-4">
-      <h3 class="mb-2 text-sm font-semibold text-rose-900">
-        {{ t("Confirm deletion") }}
-      </h3>
-      <p class="mb-3 text-sm text-rose-800">
+    <div>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Confirm deletion')"
+        size="3"
+      />
+      <p class="mb-4">
         {{ t("Type the course code to confirm. All data will be permanently removed.") }}
       </p>
-
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div>
-          <BaseInputText
-            id="delete-course-code"
-            v-model="confirmText"
-            :label="t('Course code')"
-            name="course_code"
-            :placeholder="courseCode || 'ABC101'"
-          />
-          <p
-            v-if="confirmText && !canDelete"
-            class="mt-1 text-xs text-rose-700"
-          >
-            {{ t("The code must match '{0}' exactly.", [courseCode]) }}
-          </p>
-
-          <!-- Extra option: delete orphan documents too -->
-          <div class="mt-3 text-xs text-rose-900">
-            <BaseCheckbox
-              id="delete-docs"
-              v-model="deleteDocs"
-              name="delete_docs"
-              :label="t('Also delete documents that are only used in this course (if any).')"
-            />
-            <p class="mt-1 text-[11px] text-rose-700">
-              {{
-                t(
-                  "If unchecked, those files will remain available to the platform administrator through the 'File information' tool.",
-                )
-              }}
-            </p>
-          </div>
-        </div>
-
-        <div class="flex items-end">
-          <BaseButton
-            :label="t('Delete course')"
-            icon="delete-forever"
-            type="danger"
-            :disabled="loading || !canDelete"
-            @click="submit"
-          />
-        </div>
+      <div class="mb-5 max-w-md">
+        <BaseInputText
+          id="delete-course-code"
+          v-model="confirmText"
+          :error-text="t('The code must match \'{0}\' exactly.', [courseCode])"
+          :form-submitted="Boolean(confirmText)"
+          :is-invalid="Boolean(confirmText) && !canDelete"
+          :label="t('Course code')"
+          :placeholder="courseCode || 'ABC101'"
+          name="course_code"
+        />
       </div>
-    </section>
+      <BaseCheckbox
+        id="delete-docs"
+        v-model="deleteDocs"
+        :label="t('Also delete documents that are only used in this course (if any).')"
+        name="delete_docs"
+      />
+      <small class="mb-4 block">
+        {{
+          t(
+            "If unchecked, those files will remain available to the platform administrator through the 'File information' tool.",
+          )
+        }}
+      </small>
+      <BaseButton
+        :disabled="loading || !canDelete"
+        :label="t('Delete course')"
+        icon="delete-forever"
+        type="danger"
+        @click="confirmDeletion"
+      />
+    </div>
 
-    <CMAlert
+    <BaseMessage
       v-if="error"
-      type="error"
-      :text="error"
-    />
-    <CMAlert
+      type="danger"
+    >
+      {{ error }}
+    </BaseMessage>
+    <BaseMessage
       v-if="notice"
       type="success"
-      :text="notice"
-    />
-    <CMLoader v-if="loading" />
+    >
+      {{ notice }}
+    </BaseMessage>
+    <MaintenanceLoader v-if="loading" />
   </div>
 </template>
 
@@ -79,12 +69,17 @@ import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import { storeToRefs } from "pinia"
 import { useCidReqStore } from "../../store/cidReq"
+import { useConfirmation } from "../../composables/useConfirmation"
 import svc from "../../services/courseMaintenance"
+import MaintenanceLoader from "../../components/coursemaintenance/MaintenanceLoader.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 
 const { t } = useI18n()
+const { requireConfirmation } = useConfirmation()
 const route = useRoute()
 const node = ref(Number(route.params.node || 0))
 
@@ -101,9 +96,17 @@ const courseCode = computed(() => String(course?.value?.code || ""))
 // Optional strict guard: require exact match
 const canDelete = computed(() => !!confirmText.value && confirmText.value === courseCode.value)
 
-async function submit() {
-  if (!confirm(t("This action cannot be undone. Continue?"))) return
+/**
+ * Ask for confirmation before the course is deleted.
+ */
+function confirmDeletion() {
+  requireConfirmation({
+    message: t("This action cannot be undone. Continue?"),
+    accept: submit,
+  })
+}
 
+async function submit() {
   error.value = ""
   notice.value = ""
 

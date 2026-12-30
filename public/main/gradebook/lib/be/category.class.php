@@ -595,44 +595,30 @@ class Category implements GradebookItem
             $category->setLocked(0);
 
             $em->persist($category);
-            $em->flush();
 
-            $id = $category->getId();
-            $this->set_id($id);
-
-            if (!empty($id)) {
-                $parent_id = $this->get_parent_id();
-                $grade_model_id = $this->get_grade_model_id();
-                if (0 == $parent_id) {
-                    //do something
-                    if (isset($grade_model_id) &&
-                        !empty($grade_model_id) &&
-                        '-1' != $grade_model_id
-                    ) {
-                        $obj = new GradeModel();
-                        $components = $obj->get_components($grade_model_id);
-                        $default_weight_setting = api_get_setting('gradebook_default_weight');
-                        $default_weight = 100;
-                        if (isset($default_weight_setting)) {
-                            $default_weight = $default_weight_setting;
-                        }
-                        foreach ($components as $component) {
-                            $gradebook = new Gradebook();
-                            $params = [];
-
-                            $params['name'] = $component['acronym'];
-                            $params['description'] = $component['title'];
-                            $params['user_id'] = api_get_user_id();
-                            $params['parent_id'] = $id;
-                            $params['weight'] = $component['percentage'] / 100 * $default_weight;
-                            $params['session_id'] = api_get_session_id();
-                            $params['c_id'] = $this->getCourseId();
-
-                            $gradebook->save($params);
-                        }
-                    }
+            if (null === $parent && null !== $category->getGradeModel()) {
+                $components = (new GradeModel())->get_components($this->grade_model_id);
+                foreach ($components as $component) {
+                    $child = new GradebookCategory();
+                    $child->setTitle($component['acronym']);
+                    $child->setDescription($component['title']);
+                    $child->setUser($category->getUser());
+                    $child->setCourse($category->getCourse());
+                    $child->setSession($category->getSession());
+                    $child->setParent($category);
+                    $child->setWeight((float) $component['percentage'] / 100 * $category->getWeight());
+                    $child->setVisible(false);
+                    $child->setLocked(0);
+                    $child->setGenerateCertificates(false);
+                    $child->setIsRequirement(false);
+                    $child->setAllowSkillsBySubcategory(1);
+                    $em->persist($child);
                 }
             }
+
+            $em->flush();
+            $id = $category->getId();
+            $this->set_id($id);
 
             $gradebook = new Gradebook();
             $gradebook->updateSkillsToGradeBook(
@@ -2238,7 +2224,7 @@ class Category implements GradebookItem
         if (!empty($my_certificate)) {
             $pathToCertificate = '';
             try {
-                $document = $category->getDocument();
+                $document = $category->getCertificateTemplate();
                 if ($document && $document->getResourceNode()) {
                     $resourceFile = $document->getResourceNode()->getResourceFiles()->first();
                     if ($resourceFile && method_exists($resourceFile, 'getFile') && $resourceFile->getFile()) {
@@ -2712,7 +2698,7 @@ class Category implements GradebookItem
         return "
         <section class='mx-auto max-w-5xl p-4'>
             <div class='rounded-2xl bg-white ring-1 ring-gray-20 shadow-sm p-6'>
-                <h3 class='text-center text-xl font-semibold text-gray-900'>
+                <h3 class='text-center text-xl font-semibold text-gray-90'>
                     ".get_lang('You can now download your certificate by clicking here')."
                 </h3>
                 <div class='mt-4 flex flex-wrap items-center justify-center gap-3'>

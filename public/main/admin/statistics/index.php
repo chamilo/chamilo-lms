@@ -17,7 +17,7 @@ $report = (string) ($query['report'] ?? '');
 
 if ('activities' === $report) {
     unset($query['report']);
-    $target = api_get_path(WEB_CODE_PATH).'admin/activities_audit.php';
+    $target = api_get_path(WEB_PATH).'admin/activities-audit';
     if ([] !== $query) {
         $target .= '?'.http_build_query($query);
     }

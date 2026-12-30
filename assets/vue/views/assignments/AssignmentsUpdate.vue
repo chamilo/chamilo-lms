@@ -1,17 +1,20 @@
 <template>
-  <div class="field space-y-2">
-    <BaseButton
-      :label="t('Back')"
-      icon="back"
-      only-icon
-      size="small"
-      type="tertiary-alternative"
-      @click="goBack"
-    />
-
-    <h3 v-text="t('Edit assignment')" />
+  <div>
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t('Edit assignment')"
+    >
+      <BaseButton
+        :label="t('Back')"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+        @click="goBack"
+      />
+    </SectionHeader>
 
     <AssignmentsForm
+      v-if="!loadFailed"
       :default-assignment="assignment"
       :is-form-loading="isFormLoading"
       @submit="onSubmit"
@@ -25,7 +28,8 @@ import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
 import AssignmentsForm from "../../components/assignments/AssignmentsForm.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import assignmentService from "../../services/assignmentService"
 import { useNotification } from "../../composables/notification"
 import { getCourseContext } from "../../utils/courseContext"
 
@@ -37,6 +41,7 @@ const { cid, sid, gid } = getCourseContext()
 
 const assignment = ref(null)
 const isFormLoading = ref(true)
+const loadFailed = ref(false)
 
 function normalizeRouteId(raw) {
   if (raw === null || raw === undefined) return ""
@@ -84,8 +89,9 @@ function buildCidParams() {
 
 onMounted(async () => {
   try {
-    assignment.value = await cStudentPublicationService.getAssignmentMetadata(assignmentId, cid, sid, gid)
+    assignment.value = await assignmentService.getAssignmentMetadata(assignmentId, cid, sid, gid)
   } catch (e) {
+    loadFailed.value = true
     notification.showErrorNotification(e)
   } finally {
     isFormLoading.value = false
@@ -96,7 +102,7 @@ async function onSubmit(publicationStudent) {
   isFormLoading.value = true
 
   try {
-    await cStudentPublicationService.updatePublication(assignmentId, publicationStudent, buildCidParams())
+    await assignmentService.updatePublication(assignmentId, publicationStudent, buildCidParams())
 
     notification.showSuccessNotification(t("Assignment updated"))
     goBack()

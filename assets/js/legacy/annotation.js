@@ -278,7 +278,7 @@
     function makeBtn(text, id, handler, title) {
       var $b = $('<button type="button" id="' + id + '" title="' + (title || text) + '">' + text + "</button>")
       $b.addClass(
-        "px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium shadow-sm disabled:opacity-40 disabled:cursor-not-allowed",
+        "px-3 py-1.5 rounded-lg bg-gray-15 hover:bg-gray-20 text-gray-90 text-sm font-medium shadow-sm disabled:opacity-40 disabled:cursor-not-allowed",
       )
       $b.on("click", function (e) {
         e.preventDefault()
@@ -357,14 +357,14 @@
     if (!item) {
       var $li = $('<li class="mt-1"></li>')
       var $wrap = $(
-        '<div class="inline-flex items-center gap-2 px-2 py-1 rounded-lg bg-slate-50 ring-1 ring-slate-200"></div>',
+        '<div class="inline-flex items-center gap-2 px-2 py-1 rounded-lg bg-gray-10 ring-1 ring-gray-25"></div>',
       )
 
-      var btnBase = "px-2 py-1 rounded-md bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium"
+      var btnBase = "px-2 py-1 rounded-md bg-gray-20 hover:bg-gray-25 text-gray-90 text-xs font-medium"
       var $btnText = $(
         '<button type="button" class="' + btnBase + '" title="' + T("annotation.text", "Text") + '">A</button>',
       )
-      var $label = $('<span class="text-slate-600 text-sm max-w-[220px] truncate"></span>').text(
+      var $label = $('<span class="text-gray-90 text-sm max-w-[220px] truncate"></span>').text(
         model.get("text") ? model.get("text") : T("annotation.text", "Text"),
       )
       var $btnEdit = $(
@@ -486,7 +486,7 @@
           ? T("annotation.mode.draw", "Draw")
           : T("annotation.mode.text", "Text")
 
-      $('<span class="ann-mode-text ml-2 text-slate-700 text-sm"></span>')
+      $('<span class="ann-mode-text ml-2 text-gray-90 text-sm"></span>')
         .text(txt)
         .appendTo($label)
     })

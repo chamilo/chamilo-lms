@@ -80,17 +80,26 @@ $requestedQuestionIds = [
     $_GET['hotspotadmin'] ?? 0,
 ];
 if ($exerciseId > 0
-    && !ExerciseLib::exerciseBelongsToCourse($exerciseId, api_get_course_int_id(), $sessionId)
+    && (!ExerciseLib::exerciseBelongsToCourse($exerciseId, api_get_course_int_id(), $sessionId)
+        || !ExerciseLib::canModifyInCurrentSession('c_quiz', $exerciseId))
 ) {
     Exercise::cleanSessionVariables();
     api_not_allowed(true);
 }
 foreach ($requestedQuestionIds as $requestedQuestionId) {
     if (!empty($requestedQuestionId)
-        && !ExerciseLib::questionBelongsToCourse((int) $requestedQuestionId, api_get_course_int_id(), $sessionId)
+        && (!ExerciseLib::questionBelongsToCourse((int) $requestedQuestionId, api_get_course_int_id(), $sessionId)
+            || !ExerciseLib::canModifyInCurrentSession('c_quiz_question', (int) $requestedQuestionId))
     ) {
         api_not_allowed(true);
     }
+}
+
+// Removing and copying a question are plain GET links: they carry the 'exercise' token.
+if ((!empty($_GET['deleteQuestion']) || !empty($_REQUEST['clone_question']))
+    && !Security::check_token('request', null, 'exercise')
+) {
+    api_not_allowed(true);
 }
 
 $newQuestion = $_GET['newQuestion'] ?? 0;

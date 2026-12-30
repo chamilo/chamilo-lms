@@ -118,7 +118,7 @@ final class SocialMapControllerTest extends WebTestCase
             self::assertCount(1, $data['markers']);
             self::assertSame($visibleId, $data['markers'][0]['userId']);
             self::assertSame('QA public', $data['markers'][0]['label']);
-            self::assertSame('/social?id='.$visibleId, $data['markers'][0]['profileUrl']);
+            self::assertSame('/social?uid='.$visibleId, $data['markers'][0]['profileUrl']);
             self::assertEquals(0, $data['markers'][0]['lat']);
             self::assertSame(['map_missing_'.$suffix], $data['missingFields']);
             self::assertStringContainsString('no-store', $client->getResponse()->headers->get('Cache-Control'));

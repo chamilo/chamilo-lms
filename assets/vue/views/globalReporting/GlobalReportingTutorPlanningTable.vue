@@ -1,8 +1,8 @@
 <template>
   <div class="overflow-x-auto rounded-xl border border-gray-25 bg-white shadow-sm">
-    <table class="border-collapse text-sm">
+    <table class="border-collapse text-body-2">
       <thead>
-        <tr class="bg-gray-10 text-xs font-semibold text-gray-70">
+        <tr class="bg-gray-10 text-caption font-semibold text-gray-90">
           <th class="whitespace-nowrap px-2 py-1 text-start">{{ t("Tutor") }}</th>
           <th class="whitespace-nowrap px-2 py-1 text-center">{{ t("Sessions") }}</th>
           <th
@@ -34,7 +34,7 @@
                 :key="session.id"
                 :href="session.url"
                 :title="session.title"
-                class="block break-words text-xs font-semibold text-success-button-text hover:underline"
+                class="block break-words text-caption font-semibold text-success-button-text hover:underline"
                 target="_blank"
               >
                 {{ session.title }}

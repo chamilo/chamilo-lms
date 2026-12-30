@@ -255,6 +255,8 @@ readonly class AgendaHelper
      */
     public function getNewEventLinks(array $links): array
     {
+        $links = array_values($links);
+
         if (1 !== \count($links) || !\is_array($links[0] ?? null)
             || !empty($links[0]['uid']) || !empty($links[0]['ugid'])
         ) {

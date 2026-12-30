@@ -23,10 +23,13 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
 use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Helpers\MailHelper;
 use Chamilo\CoreBundle\Helpers\PermissionHelper;
+use Chamilo\CoreBundle\Helpers\RuntimeLimitsHelper;
 use Chamilo\CoreBundle\Helpers\ThemeHelper;
+use Chamilo\CoreBundle\Settings\SettingValueDecoder;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
@@ -36,7 +39,7 @@ use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CTool;
 use ChamiloSession as Session;
@@ -142,6 +145,7 @@ define('SURVEY_VISIBLE_PUBLIC', 2);
 /* When you add a new tool you must add it into function api_get_tools_lists() too */
 define('TOOL_DOCUMENT', 'document');
 define('TOOL_LP_FINAL_ITEM', 'final_item');
+define('TOOL_LP_MANUAL_VALIDATION', 'manual_validation');
 define('TOOL_READOUT_TEXT', 'readout_text');
 define('TOOL_THUMBNAIL', 'thumbnail');
 define('TOOL_HOTPOTATOES', 'hotpotatoes');
@@ -169,7 +173,7 @@ define('TOOL_USER', 'user');
 define('TOOL_GROUP', 'group');
 define('TOOL_BLOGS', 'blog_management');
 define('TOOL_CHAT', 'chat');
-define('TOOL_STUDENTPUBLICATION', 'student_publication');
+define('TOOL_ASSIGNMENT', 'assignment');
 define('TOOL_TRACKING', 'tracking');
 define('TOOL_HOMEPAGE_LINK', 'homepage_link');
 define('TOOL_COURSE_SETTING', 'course_setting');
@@ -412,7 +416,7 @@ define('GRADEBOOK_ITEM_LIMIT', 1000);
 
 define('LINK_EXERCISE', 1);
 define('LINK_DROPBOX', 2);
-define('LINK_STUDENTPUBLICATION', 3);
+define('LINK_ASSIGNMENT', 3);
 define('LINK_LEARNPATH', 4);
 define('LINK_FORUM_THREAD', 5);
 //define('LINK_WORK',6);
@@ -564,7 +568,7 @@ define('ITEM_TYPE_HOTPOTATOES', 2);
 define('ITEM_TYPE_LINK', 3);
 define('ITEM_TYPE_LEARNPATH', 4);
 define('ITEM_TYPE_GRADEBOOK', 5);
-define('ITEM_TYPE_STUDENT_PUBLICATION', 6);
+define('ITEM_TYPE_ASSIGNMENT', 6);
 //define('ITEM_TYPE_FORUM', 7);
 define('ITEM_TYPE_ATTENDANCE', 8);
 define('ITEM_TYPE_SURVEY', 9);
@@ -956,7 +960,7 @@ function api_protect_course_script($print_headers = false, $allow_session_admins
         return false;
     }
 
-    if (api_is_drh()) {
+    if (api_is_hrm_of_course((int) $course_info['real_id'])) {
         return true;
     }
 
@@ -2442,72 +2446,21 @@ function api_generate_password(int $length = 8, $useRequirements = true): string
  */
 function api_check_password($password)
 {
-    $passwordRequirements = Security::getPasswordRequirements();
+    $errors = Container::$container->get(PasswordPolicyValidator::class)->validate((string) $password);
 
-    $minLength = $passwordRequirements['min']['length'];
-    $minNumbers = $passwordRequirements['min']['numeric'];
-    // Optional
-    $minLowerCase = $passwordRequirements['min']['lowercase'];
-    $minUpperCase = $passwordRequirements['min']['uppercase'];
-
-    $minLetters = $minLowerCase + $minUpperCase;
-    $passwordLength = api_strlen($password);
-
-    $conditions = [
-        'min_length' => $passwordLength >= $minLength,
-    ];
-
-    $digits = 0;
-    $lowerCase = 0;
-    $upperCase = 0;
-
-    for ($i = 0; $i < $passwordLength; $i++) {
-        $currentCharacterCode = api_ord(api_substr($password, $i, 1));
-        if ($currentCharacterCode >= 65 && $currentCharacterCode <= 90) {
-            $upperCase++;
-        }
-
-        if ($currentCharacterCode >= 97 && $currentCharacterCode <= 122) {
-            $lowerCase++;
-        }
-        if ($currentCharacterCode >= 48 && $currentCharacterCode <= 57) {
-            $digits++;
-        }
+    if ([] === $errors) {
+        return true;
     }
 
-    // Min number of digits
-    $conditions['min_numeric'] = $digits >= $minNumbers;
+    Display::addFlash(
+        Display::return_message(
+            get_lang('The new password does not match the minimum security requirements').'<br />'.implode('<br />', $errors),
+            'warning',
+            false
+        )
+    );
 
-    if (!empty($minUpperCase)) {
-        // Uppercase
-        $conditions['min_uppercase'] = $upperCase >= $minUpperCase;
-    }
-
-    if (!empty($minLowerCase)) {
-        // Lowercase
-        $conditions['min_lowercase'] = $upperCase >= $minLowerCase;
-    }
-
-    // Min letters
-    $letters = $upperCase + $lowerCase;
-    $conditions['min_letters'] = $letters >= $minLetters;
-
-    $isPasswordOk = true;
-    foreach ($conditions as $condition) {
-        if (false === $condition) {
-            $isPasswordOk = false;
-            break;
-        }
-    }
-
-    if (false === $isPasswordOk) {
-        $output = get_lang('The new password does not match the minimum security requirements').'<br />';
-        $output .= Security::getPasswordRequirementsToString($conditions);
-
-        Display::addFlash(Display::return_message($output, 'warning', false));
-    }
-
-    return $isPasswordOk;
+    return false;
 }
 
 /**
@@ -2816,45 +2769,10 @@ function api_get_setting($variable, $isArray = false, $key = null)
 
             // If caller expects an array, try to coerce common encodings.
             if ($isArray) {
-                // Already an array? Return it (optionally narrowed by key).
-                if (is_array($settingValue)) {
-                    return ($key !== null && array_key_exists($key, $settingValue))
-                        ? $settingValue[$key]
-                        : $settingValue;
-                }
-
-                if (is_string($settingValue) && $settingValue !== '') {
-                    // JSON
-                    $decoded = json_decode($settingValue, true);
-                    if (is_array($decoded)) {
-                        return ($key !== null && array_key_exists($key, $decoded)) ? $decoded[$key] : $decoded;
-                    }
-
-                    // PHP serialize()
-                    $unser = @unserialize($settingValue, ['allowed_classes' => false]);
-                    if (is_array($unser)) {
-                        return ($key !== null && array_key_exists($key, $unser)) ? $unser[$key] : $unser;
-                    }
-
-                    // CSV (simple comma-separated list)
-                    if (strpos($settingValue, ',') !== false) {
-                        $parts = array_values(array_filter(array_map('trim', explode(',', $settingValue)), 'strlen'));
-                        // For CSV, $key act as numeric index if provided
-                        return ($key !== null && array_key_exists($key, $parts)) ? $parts[$key] : $parts;
-                    }
-
-                    // strings starting with "array(" (old PHP config style) — parse safely without eval()
-                    $trim = ltrim($settingValue);
-                    if (str_starts_with($trim, 'array(')) {
-                        $legacy = api_parse_legacy_php_array($trim);
-                        if (is_array($legacy)) {
-                            return ($key !== null && array_key_exists($key, $legacy)) ? $legacy[$key] : $legacy;
-                        }
-                    }
-                }
+                $settingValue = SettingValueDecoder::decode($settingValue);
             }
 
-            // If not forcing array: allow key access when the typed value is an array
+            // Allow key access when the value is an array
             if ($key !== null && is_array($settingValue) && array_key_exists($key, $settingValue)) {
                 return $settingValue[$key];
             }
@@ -2872,93 +2790,7 @@ function api_get_setting($variable, $isArray = false, $key = null)
  */
 function api_parse_legacy_php_array(string $code): ?array
 {
-    $tokens = token_get_all('<?php '.$code.';');
-    // Strip T_OPEN_TAG
-    array_shift($tokens);
-
-    $result = [];
-    $state = 'expect_array'; // states: expect_array, expect_open, expect_key_or_value, expect_arrow, expect_value, expect_comma
-    $pendingKey = null;
-    $depth = 0;
-
-    $readScalar = static function ($token): mixed {
-        if (!is_array($token)) {
-            return null;
-        }
-        return match ($token[0]) {
-            T_LNUMBER => (int) $token[1],
-            T_DNUMBER => (float) $token[1],
-            T_CONSTANT_ENCAPSED_STRING => substr($token[1], 1, -1), // strip quotes
-            T_STRING => match (strtolower($token[1])) {
-                'true' => true,
-                'false' => false,
-                'null' => null,
-                default => null,
-            },
-            default => null,
-        };
-    };
-
-    foreach ($tokens as $token) {
-        // Skip whitespace and comments
-        if (is_array($token) && in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
-            continue;
-        }
-
-        $tok = is_array($token) ? $token[0] : $token;
-        $val = is_array($token) ? $token[1] : $token;
-
-        switch ($state) {
-            case 'expect_array':
-                if (T_ARRAY === $tok || (T_STRING === $tok && 'array' === strtolower((string) $val))) {
-                    $state = 'expect_open';
-                }
-                break;
-            case 'expect_open':
-                if ('(' === $val) {
-                    $depth++;
-                    $state = 'expect_key_or_value';
-                }
-                break;
-            case 'expect_key_or_value':
-                if (')' === $val) {
-                    return $result; // empty array or trailing comma
-                }
-                $scalar = $readScalar($token);
-                if (null !== $scalar || (is_array($token) && T_STRING === $token[0])) {
-                    $pendingKey = $scalar;
-                    $state = 'expect_arrow';
-                }
-                break;
-            case 'expect_arrow':
-                if (T_DOUBLE_ARROW === $tok) {
-                    $state = 'expect_value';
-                } elseif (',' === $val || ')' === $val) {
-                    // No arrow — positional value
-                    $result[] = $pendingKey;
-                    $pendingKey = null;
-                    $state = ')' === $val ? 'done' : 'expect_key_or_value';
-                }
-                break;
-            case 'expect_value':
-                $scalar = $readScalar($token);
-                $result[$pendingKey] = $scalar;
-                $pendingKey = null;
-                $state = 'expect_comma';
-                break;
-            case 'expect_comma':
-                if (',' === $val) {
-                    $state = 'expect_key_or_value';
-                } elseif (')' === $val) {
-                    return $result;
-                }
-                break;
-            case 'done':
-                return $result;
-        }
-    }
-
-    return empty($result) ? null : $result;
+    return SettingValueDecoder::parsePhpArray($code);
 }
 
 /**
@@ -3328,6 +3160,28 @@ function api_is_session_admin(?User $user = null)
 function api_is_hrm(): bool
 {
     return api_user_has_role('ROLE_HR');
+}
+
+/**
+ * Whether the current user is a human resources manager assigned to this course or, inside a session, to that session.
+ * The role alone (api_is_hrm()) gives no right on a course. Both default to the current context.
+ */
+function api_is_hrm_of_course(?int $courseId = null, ?int $sessionId = null): bool
+{
+    if (!api_is_hrm()) {
+        return false;
+    }
+
+    $courseId ??= (int) api_get_course_int_id();
+    $sessionId ??= (int) api_get_session_id();
+
+    if ($sessionId > 0) {
+        return SessionManager::isUserSubscribedAsHRM($sessionId, api_get_user_id())
+            && (0 === $courseId || SessionManager::relation_session_course_exist($sessionId, $courseId));
+    }
+
+    return $courseId > 0
+        && (bool) CourseManager::isUserSubscribedInCourseAsHrm(api_get_user_id(), ['real_id' => $courseId]);
 }
 
 /**
@@ -4658,7 +4512,10 @@ function api_set_setting_simple($params)
         $params['access_url'] = $url_id;
         Database::insert($table, $params);
     } else {
-        Database::update($table, $params, ['id = ? ' => [$params['id']]]);
+        // The id identifies the row: it is not a value to set (an identity column cannot be updated on SQL Server).
+        $id = $params['id'];
+        unset($params['id']);
+        Database::update($table, $params, ['id = ? ' => [$id]]);
     }
 }
 
@@ -5638,7 +5495,7 @@ function api_get_tools_lists($my_tool = null)
         TOOL_GROUP,
         TOOL_BLOGS,
         TOOL_CHAT,
-        TOOL_STUDENTPUBLICATION,
+        TOOL_ASSIGNMENT,
         TOOL_TRACKING,
         TOOL_HOMEPAGE_LINK,
         TOOL_COURSE_SETTING,
@@ -6044,33 +5901,6 @@ function api_get_jquery_libraries_js($libraries)
 {
     $js = '';
 
-    // Document multiple upload functionality
-    if (in_array('jquery-upload', $libraries)) {
-        $js .= api_get_asset('blueimp-load-image/js/load-image.all.min.js');
-        $js .= api_get_asset('blueimp-canvas-to-blob/js/canvas-to-blob.min.js');
-        $js .= api_get_asset('jquery-file-upload/js/jquery.iframe-transport.js');
-        $js .= api_get_asset('jquery-file-upload/js/jquery.fileupload.js');
-        $js .= api_get_asset('jquery-file-upload/js/jquery.fileupload-process.js');
-        $js .= api_get_asset('jquery-file-upload/js/jquery.fileupload-image.js');
-        $js .= api_get_asset('jquery-file-upload/js/jquery.fileupload-audio.js');
-        $js .= api_get_asset('jquery-file-upload/js/jquery.fileupload-video.js');
-        $js .= api_get_asset('jquery-file-upload/js/jquery.fileupload-validate.js');
-
-        $cssBaseWeb = api_get_path(WEB_PUBLIC_PATH).'assets/jquery-file-upload/css/';
-        $cssBaseFs  = api_get_path(SYS_PUBLIC_PATH).'assets/jquery-file-upload/css/';
-
-        $cssFiles = [
-            'jquery.fileupload.css',
-            'jquery.fileupload-ui.css',
-        ];
-
-        foreach ($cssFiles as $file) {
-            if (is_file($cssBaseFs.$file)) {
-                $js .= api_get_css($cssBaseWeb.$file);
-            }
-        }
-    }
-
     // jquery datepicker
     if (in_array('datepicker', $libraries)) {
         $languaje = 'en-GB';
@@ -6209,7 +6039,7 @@ function api_generate_secure_token($bytes = 32)
 
 /**
  * @param int Course id
- * @param int tool id: TOOL_QUIZ, TOOL_FORUM, TOOL_STUDENTPUBLICATION, TOOL_LEARNPATH
+ * @param int tool id: TOOL_QUIZ, TOOL_FORUM, TOOL_ASSIGNMENT, TOOL_LEARNPATH
  * @param int the item id (tool id, exercise id, lp id)
  *
  * @return bool
@@ -6227,7 +6057,7 @@ function api_resource_is_locked_by_gradebook($item_id, $link_type, $course_code 
         $resourceClass = match ((int) $link_type) {
             LINK_EXERCISE => CQuiz::class,
             LINK_HOTPOTATOES => CDocument::class,
-            LINK_STUDENTPUBLICATION => CStudentPublication::class,
+            LINK_ASSIGNMENT => CAssignment::class,
             LINK_LEARNPATH => CLp::class,
             LINK_FORUM_THREAD, LINK_FORUM_PARTICIPATION => CForumThread::class,
             LINK_ATTENDANCE => CAttendance::class,
@@ -6286,7 +6116,7 @@ function api_resource_is_locked_by_gradebook($item_id, $link_type, $course_code 
  * Blocks a page if the item was added in a gradebook.
  *
  * @param int       exercise id, work id, thread id,
- * @param int       LINK_EXERCISE, LINK_STUDENTPUBLICATION, LINK_LEARNPATH LINK_FORUM_THREAD, LINK_ATTENDANCE
+ * @param int       LINK_EXERCISE, LINK_ASSIGNMENT, LINK_LEARNPATH LINK_FORUM_THREAD, LINK_ATTENDANCE
  * see gradebook/lib/be/linkfactory
  * @param string    course code
  *
@@ -6666,8 +6496,7 @@ function api_get_js_simple($file)
 function api_set_more_memory_and_time_limits()
 {
     if (function_exists('ini_set')) {
-        api_set_memory_limit('256M');
-        ini_set('max_execution_time', 1800);
+        RuntimeLimitsHelper::raiseFor(1800, '256M');
     }
 }
 
@@ -6690,6 +6519,10 @@ function api_set_memory_limit($mem)
     }
 
     $memory_limit = ini_get('memory_limit');
+    // -1 is no memory limit at all, not a smaller value than any other: there is nothing to raise.
+    if (-1 === (int) $memory_limit) {
+        return false;
+    }
     if (api_get_bytes_memory_limit($mem) > api_get_bytes_memory_limit($memory_limit)) {
         ini_set('memory_limit', $mem);
 
@@ -7510,8 +7343,8 @@ function api_is_date_in_date_range($startDate, $endDate, $currentDate = null)
 /**
  * Eliminate the duplicates of a multidimensional array by sending the key.
  *
- * @param array $array multidimensional array
- * @param int   $key   key to find to compare
+ * @param array      $array multidimensional array
+ * @param int|string $key   key to find to compare
  *
  * @return array
  */

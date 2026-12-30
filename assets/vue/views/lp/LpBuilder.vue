@@ -490,6 +490,25 @@ async function createSection() {
   }
 }
 
+async function toggleManualValidation(item) {
+  if (!item || addingResourceKey.value) {
+    return
+  }
+
+  try {
+    await lpService.updateBuilderItemManualValidation(
+      lpId.value,
+      item.id,
+      context.value,
+      "manual_validation" !== item.itemType,
+    )
+    showSuccessNotification(t("Updated"))
+    await loadBuilder(false)
+  } catch (error) {
+    showErrorNotification(error)
+  }
+}
+
 function confirmDeleteItem(id) {
   if (addingResourceKey.value) {
     return
@@ -832,12 +851,7 @@ function goBack() {
       />
     </SectionHeader>
 
-    <div
-      v-if="loading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-gray-50"
-    >
-      {{ t("Loading") }}...
-    </div>
+    <p v-if="loading">{{ t("Loading") }}...</p>
 
     <div
       v-else
@@ -867,6 +881,7 @@ function goBack() {
                 :selected-id="selectedId"
                 @delete="confirmDeleteItem"
                 @edit="openItemEditor"
+                @manual-validation="toggleManualValidation(findItem(tree, $event))"
                 @prerequisite="openItemPrerequisite"
                 @resource-drop="handleResourceDrop"
                 @select="selectItem"
@@ -874,7 +889,7 @@ function goBack() {
               />
               <div
                 v-if="savingOrder"
-                class="pt-2 text-center text-caption text-gray-50"
+                class="pt-2 text-center text-caption text-gray-90"
               >
                 {{ t("Loading") }}...
               </div>
@@ -905,7 +920,7 @@ function goBack() {
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div
                 class="font-semibold"
-                :class="selectedItem ? 'text-body-1 text-gray-90' : 'text-body-2 text-gray-50'"
+                :class="selectedItem ? 'text-body-1 text-gray-90' : 'text-body-2 text-gray-90'"
               >
                 {{ selectedTargetLabel || t("Learning path") }}
               </div>
@@ -930,6 +945,19 @@ function goBack() {
                   size="small"
                   type="primary-text"
                   @click="openItemPrerequisite(selectedItem.id)"
+                />
+                <BaseButton
+                  v-if="['document', 'manual_validation'].includes(selectedItem.itemType)"
+                  :label="
+                    'manual_validation' === selectedItem.itemType
+                      ? t('Turn into a standard document')
+                      : t('Turn into a manual validation item')
+                  "
+                  icon="account-check"
+                  only-icon
+                  size="small"
+                  type="secondary-text"
+                  @click="toggleManualValidation(selectedItem)"
                 />
                 <BaseButton
                   v-if="!selectedItem.isSection && !selectedItem.isFinal"
@@ -1114,12 +1142,12 @@ function goBack() {
                   type="primary"
                   @click="addSelectedExercises"
                 />
-                <span class="text-sm text-gray-600">{{ t("Selected") }}: {{ selectedExercises.length }}</span>
+                <span class="text-sm text-gray-90">{{ t("Selected") }}: {{ selectedExercises.length }}</span>
               </div>
               <p
                 v-if="exerciseAddProgress"
                 aria-live="polite"
-                class="text-sm text-gray-600"
+                class="text-sm text-gray-90"
               >
                 {{ t("Added") }}: {{ exerciseAddProgress.added }} / {{ exerciseAddProgress.total }}
               </p>
@@ -1219,7 +1247,7 @@ function goBack() {
               </div>
               <div
                 v-else
-                class="rounded-lg border border-dashed border-gray-25 p-6 text-center text-gray-50"
+                class="rounded-lg border border-dashed border-gray-25 p-6 text-center text-gray-90"
               >
                 {{ t("No data available") }}
               </div>
@@ -1324,7 +1352,7 @@ function goBack() {
               class="flex min-h-14 items-center justify-center rounded-lg border border-dashed px-3 py-3 text-center text-body-2 transition"
               :class="
                 floatingDropTargetId === Number(option.value || 0)
-                  ? 'border-primary bg-primary/10 text-primary ring-2 ring-primary/20'
+                  ? 'border-primary bg-support-1 text-gray-90 ring-2 ring-primary-border'
                   : 'border-support-3 bg-support-1 text-support-5'
               "
               @dragenter="handleFloatingDragOver($event, option.value)"

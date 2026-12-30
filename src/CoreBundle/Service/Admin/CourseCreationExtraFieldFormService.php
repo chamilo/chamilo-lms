@@ -6,14 +6,17 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Admin;
 
+use Chamilo\CoreBundle\Entity\ExtraField as CourseField;
+use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
-use ExtraField;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use UserManager;
 
 use const FILTER_VALIDATE_INT;
 
@@ -23,46 +26,127 @@ final readonly class CourseCreationExtraFieldFormService
     public function __construct(
         private UserExtraFieldFormService $form,
         private TranslatorInterface $translator,
+        private LanguageRepository $languages,
+        private SettingsManager $settings,
+        private EntityManagerInterface $em,
     ) {}
+
+    /**
+     * @return array{array<int, CourseField>, array<string, array<string, mixed>>}
+     */
+    public function courseMetadata(): array
+    {
+        $fields = $this->em->createQueryBuilder()
+            ->select('f', 'o')
+            ->from(CourseField::class, 'f')
+            ->leftJoin('f.options', 'o')
+            ->where('f.itemType = :type')
+            ->setParameter('type', CourseField::COURSE_FIELD_TYPE)
+            ->orderBy('f.fieldOrder', 'ASC')
+            ->addOrderBy('f.id', 'ASC')
+            ->addOrderBy('o.optionOrder', 'ASC')
+            ->addOrderBy('o.id', 'ASC')
+            ->getQuery()->getResult()
+        ;
+        $entities = $metadata = [];
+        foreach ($fields as $entity) {
+            $entities[$entity->getId()] = $entity;
+            $options = [];
+            foreach ($entity->getOptions() as $option) {
+                $options[] = [
+                    'id' => $option->getId(),
+                    'option_value' => $option->getValue(),
+                    'display_text' => $option->getDisplayText(),
+                ];
+            }
+            $metadata[$entity->getVariable()] = [
+                'id' => $entity->getId(),
+                'variable' => $entity->getVariable(),
+                'value_type' => $entity->getValueType(),
+                'display_text' => $entity->getDisplayText(),
+                'helper_text' => $entity->getHelperText(),
+                'default_value' => $entity->getDefaultValue(),
+                'visible_to_self' => $entity->isVisibleToSelf(),
+                'changeable' => $entity->isChangeable(),
+                'options' => $options,
+            ];
+        }
+
+        return [$entities, $metadata];
+    }
+
+    /**
+     * @param array<string, mixed> $mapping
+     *
+     * @return array<string, mixed>
+     */
+    private function prefillValues(User $actor, array $mapping): array
+    {
+        $sources = array_values(array_unique(array_filter($mapping, 'is_string')));
+        if ([] === $sources) {
+            return [];
+        }
+        $fields = $this->em->getRepository(CourseField::class)->findBy([
+            'itemType' => CourseField::USER_FIELD_TYPE,
+            'variable' => $sources,
+        ]);
+        $result = $ids = [];
+        foreach ($fields as $field) {
+            $result[$field->getVariable()] = '';
+            $ids[] = (int) $field->getId();
+        }
+        $rows = $this->em->getRepository(ExtraFieldValues::class)
+            ->getByItemIdsAndFieldIds([(int) $actor->getId()], $ids, CourseField::USER_FIELD_TYPE)
+        ;
+        $seen = [];
+        foreach ($rows as $row) {
+            $field = $row->getField();
+            $key = $field->getVariable();
+            if (isset($seen[$key]) && $seen[$key] < $row->getId()) {
+                continue;
+            }
+            $seen[$key] = $row->getId();
+            $value = $row->getFieldValue() ?? '';
+            $result[$key] = CourseField::FIELD_TYPE_SELECT_MULTIPLE === $field->getValueType() ? explode(';', $value) : $value;
+        }
+
+        return $result;
+    }
 
     /**
      * @return list<array<string, mixed>>
      */
     public function definitions(User $actor): array
     {
-        $mandatory = api_get_setting('course.course_creation_form_set_extra_fields_mandatory', true);
+        $mandatory = $this->settings->getDecodedSetting('course.course_creation_form_set_extra_fields_mandatory');
         $required = \is_array($mandatory) && \is_array($mandatory['fields'] ?? null) ? $mandatory['fields'] : [];
-        $prefill = api_get_setting('course.course_creation_user_course_extra_field_relation_to_prefill', true);
+        $prefill = $this->settings->getDecodedSetting('course.course_creation_user_course_extra_field_relation_to_prefill');
         $prefill = \is_array($prefill) && \is_array($prefill['fields'] ?? null) ? $prefill['fields'] : [];
-        $metadata = [];
-        foreach ((new ExtraField('course'))->get_all([], 'option_order') as $field) {
-            if (!empty($field['visible_to_self'])) {
-                $metadata[$field['variable']] = $field;
-            }
-        }
-
+        [, $metadata] = $this->courseMetadata();
+        $metadata = array_filter($metadata, static fn (array $field): bool => $field['visible_to_self']);
+        $values = $this->prefillValues($actor, array_intersect_key($prefill, $metadata));
         $definitions = [];
-        foreach ($this->form->buildDefinitions(array_keys($metadata), 'course') as $field) {
+        foreach ($this->form->buildDefinitionsFromRows($metadata) as $field) {
             $variable = $field['variable'];
             $type = $field['valueType'];
-            $field['required'] = ExtraField::FIELD_TYPE_DIVIDER !== $type && \in_array($variable, $required, true);
+            $field['id'] = $metadata[$variable]['id'];
+            $field['required'] = CourseField::FIELD_TYPE_DIVIDER !== $type && \in_array($variable, $required, true);
             $field['readOnly'] = empty($metadata[$variable]['changeable']);
             $field = $this->withRadioDefaults($field);
             $value = $field['defaultValue'];
-            if ('multiple_language' === $variable && ExtraField::FIELD_TYPE_SELECT_MULTIPLE === $type
-                && 'true' === api_get_setting('language.allow_course_multiple_languages')
+            if ('multiple_language' === $variable && CourseField::FIELD_TYPE_SELECT_MULTIPLE === $type
+                && 'true' === $this->settings->getSetting('language.allow_course_multiple_languages', true)
             ) {
                 $options = [];
-                foreach (api_get_languages() as $locale => $name) {
+                foreach ($this->languages->getAllAvailableToArray() as $locale => $name) {
                     $options[] = ['value' => $locale, 'label' => $name];
                 }
                 $field['options'] = $options;
             }
             if (isset($prefill[$variable]) && \is_string($prefill[$variable])
-                && !\in_array($type, [ExtraField::FIELD_TYPE_FILE, ExtraField::FIELD_TYPE_FILE_IMAGE, ExtraField::FIELD_TYPE_DIVIDER], true)
+                && !\in_array($type, [CourseField::FIELD_TYPE_FILE, CourseField::FIELD_TYPE_FILE_IMAGE, CourseField::FIELD_TYPE_DIVIDER], true)
             ) {
                 $source = $prefill[$variable];
-                $values = UserManager::get_extra_user_data_by_field((int) $actor->getId(), $source);
                 if (\array_key_exists($source, $values)) {
                     $value = $values[$source];
                 }
@@ -84,11 +168,11 @@ final readonly class CourseCreationExtraFieldFormService
     public function normalizeForEdit(array $field, mixed $storedValue): array
     {
         $field = $this->withRadioDefaults($field);
-        if ('multiple_language' === $field['variable'] && ExtraField::FIELD_TYPE_SELECT_MULTIPLE === $field['valueType']
-            && 'true' === api_get_setting('language.allow_course_multiple_languages')
+        if ('multiple_language' === $field['variable'] && CourseField::FIELD_TYPE_SELECT_MULTIPLE === $field['valueType']
+            && 'true' === $this->settings->getSetting('language.allow_course_multiple_languages', true)
         ) {
             $field['options'] = [];
-            foreach (api_get_languages() as $locale => $name) {
+            foreach ($this->languages->getAllAvailableToArray() as $locale => $name) {
                 $field['options'][] = ['value' => $locale, 'label' => $name];
             }
         }
@@ -115,10 +199,10 @@ final readonly class CourseCreationExtraFieldFormService
             $variable = $field['variable'];
             $type = $field['valueType'];
             $key = 'extra_'.$variable;
-            if (ExtraField::FIELD_TYPE_DIVIDER === $type) {
+            if (CourseField::FIELD_TYPE_DIVIDER === $type) {
                 continue;
             }
-            if (\in_array($type, [ExtraField::FIELD_TYPE_FILE, ExtraField::FIELD_TYPE_FILE_IMAGE], true)) {
+            if (\in_array($type, [CourseField::FIELD_TYPE_FILE, CourseField::FIELD_TYPE_FILE_IMAGE], true)) {
                 $file = $field['readOnly'] ? null : $request->files->get($key);
                 if ($file instanceof UploadedFile) {
                     $files[$key] = $file;
@@ -129,7 +213,7 @@ final readonly class CourseCreationExtraFieldFormService
                 continue;
             }
             $value = $field['readOnly'] ? $this->frozenValue($field, $key) : ($submitted[$key] ?? null);
-            if (\in_array($type, [ExtraField::FIELD_TYPE_GEOLOCALIZATION, ExtraField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES], true)) {
+            if (\in_array($type, [CourseField::FIELD_TYPE_GEOLOCALIZATION, CourseField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES], true)) {
                 $coordinates = $field['readOnly'] ? ($field['initialValue'][1] ?? '') : ($submitted[$key.'_coordinates'] ?? '');
                 if (!\is_string($coordinates) || ('' !== $coordinates && !preg_match('/^-?\d+(?:\.\d+)?,\s*-?\d+(?:\.\d+)?$/D', $coordinates))) {
                     $errors[$variable] = $this->translator->trans('Invalid format');
@@ -157,10 +241,10 @@ final readonly class CourseCreationExtraFieldFormService
 
                 continue;
             }
-            if (\is_string($value) && !\in_array($type, [ExtraField::FIELD_TYPE_SELECT, ExtraField::FIELD_TYPE_RADIO, ExtraField::FIELD_TYPE_TIMEZONE], true)) {
+            if (\is_string($value) && !\in_array($type, [CourseField::FIELD_TYPE_SELECT, CourseField::FIELD_TYPE_RADIO, CourseField::FIELD_TYPE_TIMEZONE], true)) {
                 $value = UserExtraFieldFormService::sanitizePlainText($value);
             }
-            if (ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD === $type && \is_array($value) && \is_string($value[$key.'_second'] ?? null)) {
+            if (CourseField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD === $type && \is_array($value) && \is_string($value[$key.'_second'] ?? null)) {
                 $value[$key.'_second'] = UserExtraFieldFormService::sanitizePlainText($value[$key.'_second']);
             }
             if (!$this->validValue($field, $value, $key)) {
@@ -168,22 +252,22 @@ final readonly class CourseCreationExtraFieldFormService
 
                 continue;
             }
-            if (ExtraField::FIELD_TYPE_TAG === $type) {
+            if (CourseField::FIELD_TYPE_TAG === $type) {
                 $value = array_values(array_unique(array_filter(array_map(UserExtraFieldFormService::sanitizePlainText(...), $value), static fn (string $tag): bool => '' !== $tag)));
             }
-            if ($field['required'] && ($this->emptyValue($value) || (ExtraField::FIELD_TYPE_CHECKBOX === $type && '0' === $value))) {
+            if ($field['required'] && ($this->emptyValue($value) || (CourseField::FIELD_TYPE_CHECKBOX === $type && '0' === $value))) {
                 $errors[$variable] = $this->translator->trans('Required field');
 
                 continue;
             }
             // The legacy checkbox persistence uses a named on/off value even when options are configured.
-            if (ExtraField::FIELD_TYPE_CHECKBOX === $type && \is_array($value)) {
+            if (CourseField::FIELD_TYPE_CHECKBOX === $type && \is_array($value)) {
                 $value = [] === $value ? '0' : '1';
             }
             $params[$key] = $value;
         }
         $filtered = new Request([], $params, [], [], $files);
-        $errors += $this->form->validate($filtered, $definitions);
+        $errors += $this->form->validate($filtered, $definitions, true);
         if ([] !== $errors) {
             return ['values' => [], 'errors' => $errors];
         }
@@ -201,7 +285,7 @@ final readonly class CourseCreationExtraFieldFormService
      */
     private function withRadioDefaults(array $field): array
     {
-        if (ExtraField::FIELD_TYPE_RADIO !== $field['valueType']) {
+        if (CourseField::FIELD_TYPE_RADIO !== $field['valueType']) {
             return $field;
         }
 
@@ -233,18 +317,18 @@ final readonly class CourseCreationExtraFieldFormService
 
     private function initialValue(int $type, mixed $value, array $options): mixed
     {
-        if (\in_array($type, [ExtraField::FIELD_TYPE_FILE, ExtraField::FIELD_TYPE_FILE_IMAGE], true)) {
+        if (\in_array($type, [CourseField::FIELD_TYPE_FILE, CourseField::FIELD_TYPE_FILE_IMAGE], true)) {
             return '';
         }
-        if (\in_array($type, [ExtraField::FIELD_TYPE_SELECT_MULTIPLE, ExtraField::FIELD_TYPE_TAG], true)
-            || (ExtraField::FIELD_TYPE_CHECKBOX === $type && [] !== $options)
+        if (\in_array($type, [CourseField::FIELD_TYPE_SELECT_MULTIPLE, CourseField::FIELD_TYPE_TAG], true)
+            || (CourseField::FIELD_TYPE_CHECKBOX === $type && [] !== $options)
         ) {
             return \is_array($value) ? array_map('strval', $value) : ('' === (string) $value ? [] : explode(';', (string) $value));
         }
-        if (\in_array($type, [ExtraField::FIELD_TYPE_DOUBLE_SELECT, ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD, ExtraField::FIELD_TYPE_TRIPLE_SELECT, ExtraField::FIELD_TYPE_GEOLOCALIZATION, ExtraField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES], true)) {
-            return \is_array($value) ? array_values($value) : explode(ExtraField::FIELD_TYPE_TRIPLE_SELECT === $type ? ';' : '::', (string) $value);
+        if (\in_array($type, [CourseField::FIELD_TYPE_DOUBLE_SELECT, CourseField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD, CourseField::FIELD_TYPE_TRIPLE_SELECT, CourseField::FIELD_TYPE_GEOLOCALIZATION, CourseField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES], true)) {
+            return \is_array($value) ? array_values($value) : explode(CourseField::FIELD_TYPE_TRIPLE_SELECT === $type ? ';' : '::', (string) $value);
         }
-        if (ExtraField::FIELD_TYPE_DURATION === $type && ctype_digit((string) $value)) {
+        if (CourseField::FIELD_TYPE_DURATION === $type && ctype_digit((string) $value)) {
             $seconds = (int) $value;
 
             return \sprintf('%02d:%02d:%02d', intdiv($seconds, 3600), intdiv($seconds % 3600, 60), $seconds % 60);
@@ -256,15 +340,15 @@ final readonly class CourseCreationExtraFieldFormService
     private function frozenValue(array $field, string $key): mixed
     {
         $value = $field['initialValue'];
-        if (\in_array($field['valueType'], [ExtraField::FIELD_TYPE_DOUBLE_SELECT, ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD, ExtraField::FIELD_TYPE_TRIPLE_SELECT], true)) {
+        if (\in_array($field['valueType'], [CourseField::FIELD_TYPE_DOUBLE_SELECT, CourseField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD, CourseField::FIELD_TYPE_TRIPLE_SELECT], true)) {
             $group = [$key => (string) ($value[0] ?? ''), $key.'_second' => (string) ($value[1] ?? '')];
-            if (ExtraField::FIELD_TYPE_TRIPLE_SELECT === $field['valueType']) {
+            if (CourseField::FIELD_TYPE_TRIPLE_SELECT === $field['valueType']) {
                 $group[$key.'_third'] = (string) ($value[2] ?? '');
             }
 
             return $group;
         }
-        if (\in_array($field['valueType'], [ExtraField::FIELD_TYPE_GEOLOCALIZATION, ExtraField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES], true)) {
+        if (\in_array($field['valueType'], [CourseField::FIELD_TYPE_GEOLOCALIZATION, CourseField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES], true)) {
             return (string) ($value[0] ?? '');
         }
 
@@ -293,24 +377,24 @@ final readonly class CourseCreationExtraFieldFormService
                     return false;
                 }
             }
-            if (\in_array($type, [ExtraField::FIELD_TYPE_SELECT_MULTIPLE, ExtraField::FIELD_TYPE_CHECKBOX, ExtraField::FIELD_TYPE_TAG], true)) {
+            if (\in_array($type, [CourseField::FIELD_TYPE_SELECT_MULTIPLE, CourseField::FIELD_TYPE_CHECKBOX, CourseField::FIELD_TYPE_TAG], true)) {
                 if (!array_is_list($value)) {
                     return false;
                 }
 
-                return ExtraField::FIELD_TYPE_TAG === $type || [] === array_diff($value, array_column($options, 'value'));
+                return CourseField::FIELD_TYPE_TAG === $type || [] === array_diff($value, array_column($options, 'value'));
             }
-            if (!\in_array($type, [ExtraField::FIELD_TYPE_DOUBLE_SELECT, ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD, ExtraField::FIELD_TYPE_TRIPLE_SELECT], true)) {
+            if (!\in_array($type, [CourseField::FIELD_TYPE_DOUBLE_SELECT, CourseField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD, CourseField::FIELD_TYPE_TRIPLE_SELECT], true)) {
                 return false;
             }
-            $keys = ExtraField::FIELD_TYPE_TRIPLE_SELECT === $type ? [$key, $key.'_second', $key.'_third'] : [$key, $key.'_second'];
+            $keys = CourseField::FIELD_TYPE_TRIPLE_SELECT === $type ? [$key, $key.'_second', $key.'_third'] : [$key, $key.'_second'];
             if ([] !== array_diff(array_keys($value), $keys)) {
                 return false;
             }
             $parent = 0;
             foreach ($keys as $index => $partKey) {
                 $part = $value[$partKey] ?? '';
-                if (1 === $index && ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD === $type) {
+                if (1 === $index && CourseField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD === $type) {
                     return !str_contains($part, '::') && (!$field['required'] || '' !== $part);
                 }
                 if ('' === $part) {
@@ -330,14 +414,14 @@ final readonly class CourseCreationExtraFieldFormService
         }
 
         return match ($type) {
-            ExtraField::FIELD_TYPE_RADIO, ExtraField::FIELD_TYPE_SELECT, ExtraField::FIELD_TYPE_TIMEZONE => \in_array($value, array_map('strval', array_column($options, 'value')), true),
-            ExtraField::FIELD_TYPE_SELECT_MULTIPLE, ExtraField::FIELD_TYPE_TAG, ExtraField::FIELD_TYPE_DOUBLE_SELECT, ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD, ExtraField::FIELD_TYPE_TRIPLE_SELECT => false,
-            ExtraField::FIELD_TYPE_CHECKBOX => [] === $options && \in_array($value, ['0', '1'], true),
-            ExtraField::FIELD_TYPE_INTEGER => false !== filter_var($value, FILTER_VALIDATE_INT),
-            ExtraField::FIELD_TYPE_FLOAT => is_numeric($value) && is_finite((float) $value),
-            ExtraField::FIELD_TYPE_DATE => $this->validDate($value, 'Y-m-d'),
-            ExtraField::FIELD_TYPE_DATETIME => $this->validDate($value, 'Y-m-d H:i'),
-            ExtraField::FIELD_TYPE_VIDEO_URL, ExtraField::FIELD_TYPE_SOCIAL_PROFILE => !preg_match('/^[a-z][a-z0-9+.-]*:/i', preg_replace('/[\x00-\x20\x7f]/', '', $value) ?? $value) || (bool) preg_match('#^https?://#i', $value),
+            CourseField::FIELD_TYPE_RADIO, CourseField::FIELD_TYPE_SELECT, CourseField::FIELD_TYPE_TIMEZONE => \in_array($value, array_map('strval', array_column($options, 'value')), true),
+            CourseField::FIELD_TYPE_SELECT_MULTIPLE, CourseField::FIELD_TYPE_TAG, CourseField::FIELD_TYPE_DOUBLE_SELECT, CourseField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD, CourseField::FIELD_TYPE_TRIPLE_SELECT => false,
+            CourseField::FIELD_TYPE_CHECKBOX => [] === $options && \in_array($value, ['0', '1'], true),
+            CourseField::FIELD_TYPE_INTEGER => false !== filter_var($value, FILTER_VALIDATE_INT),
+            CourseField::FIELD_TYPE_FLOAT => is_numeric($value) && is_finite((float) $value),
+            CourseField::FIELD_TYPE_DATE => $this->validDate($value, 'Y-m-d'),
+            CourseField::FIELD_TYPE_DATETIME => $this->validDate($value, 'Y-m-d H:i'),
+            CourseField::FIELD_TYPE_VIDEO_URL, CourseField::FIELD_TYPE_SOCIAL_PROFILE => !preg_match('/^[a-z][a-z0-9+.-]*:/i', preg_replace('/[\x00-\x20\x7f]/', '', $value) ?? $value) || (bool) preg_match('#^https?://#i', $value),
             default => true,
         };
     }

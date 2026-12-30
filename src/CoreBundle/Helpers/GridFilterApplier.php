@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Query\QueryBuilder;
 use InvalidArgumentException;
@@ -83,10 +84,15 @@ final class GridFilterApplier
 
                 break;
         }
+        $platform = self::connectionOf($qb)->getDatabasePlatform();
+        if ('' === $value && \in_array($filter->operator, ['eq', 'ne'], true) && $platform instanceof OraclePlatform) {
+            // Oracle stores the empty string as NULL, and a bound '' is NULL too: "= ''" and "<> ''" match nothing.
+            return $sqlColumn.('eq' === $filter->operator ? ' IS NULL' : ' IS NOT NULL');
+        }
         $qb->setParameter($parameter, $value);
 
         $operator = self::OPERATORS[$filter->operator];
-        if (str_ends_with($operator, 'LIKE') && self::connectionOf($qb)->getDatabasePlatform() instanceof PostgreSQLPlatform) {
+        if (str_ends_with($operator, 'LIKE') && $platform instanceof PostgreSQLPlatform) {
             // PostgreSQL has no LIKE on a number (the grid also searches integer columns such as a status).
             $sqlColumn = 'CAST('.$sqlColumn.' AS TEXT)';
         }

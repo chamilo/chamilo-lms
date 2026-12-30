@@ -27,6 +27,7 @@ use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use PortfolioNotifier;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -53,6 +54,8 @@ final readonly class PortfolioCommentFormProcessor implements ProcessorInterface
         private UploadFilenamePolicy $uploadFilenamePolicy,
         private EventDispatcherInterface $eventDispatcher,
         private CidReqHelper $cidReqHelper,
+        #[Autowire('%kernel.project_dir%')]
+        private string $projectDir,
     ) {}
 
     /**
@@ -69,6 +72,7 @@ final readonly class PortfolioCommentFormProcessor implements ProcessorInterface
         $currentUser = $this->getPortfolioCurrentUser($this->userHelper);
         $course = $this->cidReqHelper->getDoctrineCourseEntity();
         $session = $this->cidReqHelper->getDoctrineSessionEntity();
+        $this->assertPortfolioWriteAccess($this->security, $currentUser, $course, $session);
         if ($course instanceof Course && !$this->canReadPortfolioCourse(
             $this->security,
             $this->userHelper,
@@ -167,7 +171,10 @@ final readonly class PortfolioCommentFormProcessor implements ProcessorInterface
                 }
             }
 
-            $content = $this->sanitizePortfolioHtml((string) ($payload['content'] ?? ''));
+            $content = $this->sanitizePortfolioHtml(
+                (string) ($payload['content'] ?? ''),
+                $this->isPortfolioTeacherAuthor($currentUser, $course, $session),
+            );
             if ('' === trim(strip_tags($content))) {
                 throw new BadRequestHttpException('Portfolio comment content is required.');
             }
@@ -234,8 +241,8 @@ final readonly class PortfolioCommentFormProcessor implements ProcessorInterface
     private function notifyPortfolioComment(PortfolioComment $comment): void
     {
         try {
-            if (!class_exists(PortfolioNotifier::class) && \function_exists('api_get_path') && \defined('SYS_CODE_PATH')) {
-                $path = api_get_path(SYS_CODE_PATH).'inc/lib/PortfolioNotifier.php';
+            if (!class_exists(PortfolioNotifier::class)) {
+                $path = $this->projectDir.'/public/main/inc/lib/PortfolioNotifier.php';
                 if (is_file($path)) {
                     require_once $path;
                 }

@@ -13,11 +13,11 @@ use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\SkillRelItem;
 use Chamilo\CoreBundle\Entity\SkillRelItemRelUser;
 use Chamilo\CoreBundle\Entity\SkillRelUser;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -36,7 +36,7 @@ final readonly class GradebookLearnerSkillsProvider implements ProviderInterface
     private const SKILL_ITEM_TYPE_LINK = 3;
     private const SKILL_ITEM_TYPE_LEARNING_PATH = 4;
     private const SKILL_ITEM_TYPE_GRADEBOOK = 5;
-    private const SKILL_ITEM_TYPE_STUDENT_PUBLICATION = 6;
+    private const SKILL_ITEM_TYPE_ASSIGNMENT = 6;
     private const SKILL_ITEM_TYPE_ATTENDANCE = 8;
     private const SKILL_ITEM_TYPE_SURVEY = 9;
     private const SKILL_ITEM_TYPE_FORUM_THREAD = 10;
@@ -179,9 +179,9 @@ final readonly class GradebookLearnerSkillsProvider implements ProviderInterface
 
                 break;
 
-            case self::SKILL_ITEM_TYPE_STUDENT_PUBLICATION:
-                $publication = $this->entityManager->getRepository(CStudentPublication::class)->find($itemId);
-                if ($publication instanceof CStudentPublication && null !== $publication->getResourceNode()?->getId()) {
+            case self::SKILL_ITEM_TYPE_ASSIGNMENT:
+                $publication = $this->entityManager->getRepository(CAssignment::class)->find($itemId);
+                if ($publication instanceof CAssignment && null !== $publication->getResourceNode()?->getId()) {
                     $title = trim((string) $publication->getTitle());
                     $spa = true;
                     $url = $resultId > 0

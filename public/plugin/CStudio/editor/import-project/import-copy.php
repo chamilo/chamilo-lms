@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chamilo\CoreBundle\Framework\Container;
+use enshrined\svgSanitize\Sanitizer as SvgSanitizer;
 use League\Flysystem\FilesystemException;
 
 require_once __DIR__.'/../../0_dal/dal.global_lib.php';
@@ -49,11 +50,37 @@ if ($VDB->w_api_is_anonymous() || !$VDB->w_api_is_allowed_to_edit()) {
 }
 
 if ('copyimages' == $action || 'copydocuments' == $action || 'copyvideos' == $action) {
-    $tmpImgCache = isset($_GET['tmpImgCache']) ? $_GET['tmpImgCache'] : '';
+    $idPage = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+    $fold = isset($_GET['fold']) ? (string) $_GET['fold'] : '';
     $oldFolder = isset($_GET['oldFolder']) ? $_GET['oldFolder'] : '';
-    $filePathNg = isset($_GET['filePathNg']) ? $_GET['filePathNg'] : '';
 
-    if ($tmpImgCache && $oldFolder && $filePathNg) {
+    // Authorization gate: id names the project these files are copied into. Without this check
+    // any teacher could copy files into ANY other teacher's project by supplying its page id.
+    if (!oel_can_edit_page_project($idPage)) {
+        echo json_encode(['status' => 'error', 'message' => 'User rejected.']);
+
+        exit;
+    }
+
+    // The destination is derived server-side from the validated project id instead of trusting
+    // the client-supplied filePathNg, which previously let the caller copy into ANY directory.
+    $objectIdTop = (int) get_top_page_id($idPage);
+    if (0 === $objectIdTop) {
+        $objectIdTop = $idPage;
+    }
+    $localFolder = get_local_folder($objectIdTop);
+    $filePathNg = "CStudio/editor/img_cache/$localFolder";
+
+    // The source is the current import's own temp extraction directory. fold's own folder name
+    // (idPage + a timestamp, see import.php) is guessable, so it is not enough on its own: fold
+    // must also match the session entry import.php's 'present' action recorded for THIS user
+    // when it extracted that folder - otherwise one teacher could use another teacher's
+    // in-progress import as the source copied into their own (authorized) project.
+    $foldIsSafe = 1 === preg_match('/^[A-Za-z0-9_-]+$/', $fold)
+        && ($_SESSION['cstudio_import_tmp_folders'][$fold] ?? null) === $iduser;
+    $tmpImgCache = $foldIsSafe ? api_get_folder_importmp().$fold.'/img_cache/' : '';
+
+    if ($foldIsSafe && '' !== $oldFolder && '' !== $localFolder) {
         $sourceDir = $tmpImgCache.'/';
         $result = recurseCopyFolderTmp($sourceDir, $filePathNg, $action);
 
@@ -77,6 +104,15 @@ if ('copyimages' == $action || 'copydocuments' == $action || 'copyvideos' == $ac
                 $message = 'MP4 videos copied successfully';
 
                 break;
+        }
+
+        if ('copyvideos' === $action) {
+            // The import's temp extraction folder (images, documents, videos and page content
+            // alike) is only needed while the three copy steps run: copyvideos is always the
+            // last of them, so once it completes there is nothing left to read from it.
+            $pluginFileSystem = Container::getPluginsFileSystem();
+            $pluginFileSystem->deleteDirectory(api_get_folder_importmp().$fold);
+            unset($_SESSION['cstudio_import_tmp_folders'][$fold]);
         }
 
         echo json_encode(['status' => 'success', 'message' => $message, 'details' => $result]);
@@ -125,7 +161,22 @@ function recurseCopyFolderTmp(string $src, string $dst, string $action = 'copyim
         $dstFile = $dst.'/'.basename($item->path());
 
         try {
-            $pluginFileSystem->copy($item->path(), $dstFile);
+            if ('svg' === $ext) {
+                // An SVG arriving through a ZIP import is only checked for a safe extension and
+                // scanned by the antivirus (see cstudio_is_safe_zip_entry() in import.php), never
+                // sanitized: a <script> tag or an event handler inside it would execute whenever
+                // the file is later served inline (img-cache.php). Sanitize it here, the single
+                // place every copied-in image passes through on its way to its final destination.
+                $sanitized = (new SvgSanitizer())->sanitize((string) $pluginFileSystem->read($item->path()));
+                if (false === $sanitized || '' === trim($sanitized)) {
+                    $result['skipped']++;
+
+                    continue;
+                }
+                $pluginFileSystem->write($dstFile, $sanitized);
+            } else {
+                $pluginFileSystem->copy($item->path(), $dstFile);
+            }
             $result['copied']++;
         } catch (FilesystemException $e) {
             $result['errors'][] = 'Failed to copy: '.$item->path().' to '.$dstFile;

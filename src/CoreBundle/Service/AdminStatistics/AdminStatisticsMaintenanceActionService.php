@@ -157,13 +157,13 @@ final readonly class AdminStatisticsMaintenanceActionService
      */
     private function setActiveStatus(array $ids, int $active, bool $logEvent = false): int
     {
-        $ids = $this->normalizeIds($ids);
+        $ids = $this->filterEditableUserIds($this->normalizeIds($ids));
         if ([] === $ids) {
             return 0;
         }
 
         $affected = $this->entityManager->getConnection()->executeStatement(
-            'UPDATE user SET active = :active WHERE id IN (:ids) AND active <> :softDeleted',
+            'UPDATE user SET active = :active, confirmation_token = CASE WHEN confirmation_token LIKE \'emailconfirm%\' THEN NULL ELSE confirmation_token END WHERE id IN (:ids) AND active <> :softDeleted',
             [
                 'active' => $active,
                 'ids' => $ids,
@@ -181,6 +181,34 @@ final readonly class AdminStatisticsMaintenanceActionService
         }
 
         return $affected;
+    }
+
+    /**
+     * Keep only the accounts the current administrator may edit (same rule as UserVoter), never their own.
+     * Enabling, disabling and deleting are global, so being listed in a report of the current URL is not enough.
+     *
+     * @param int[] $ids
+     *
+     * @return int[]
+     */
+    private function filterEditableUserIds(array $ids): array
+    {
+        $actor = $this->security->getUser();
+        if (!$actor instanceof User) {
+            throw new AccessDeniedHttpException('Only an authenticated administrator may change accounts.');
+        }
+
+        $ids = array_values(array_filter(
+            $ids,
+            fn (int $id): bool => (int) $actor->getId() !== $id
+                && ($target = $this->userRepository->find($id)) instanceof User
+                && $this->accessUrlScope->canEditUser($actor, $target)
+        ));
+        if ([] === $ids) {
+            throw new AccessDeniedHttpException('You are not allowed to change these accounts.');
+        }
+
+        return $ids;
     }
 
     /**
@@ -214,7 +242,7 @@ final readonly class AdminStatisticsMaintenanceActionService
         }
 
         $affected = 0;
-        foreach ($ids as $id) {
+        foreach ($this->filterEditableUserIds($ids) as $id) {
             if (!$this->canDeleteUser($id)) {
                 continue;
             }

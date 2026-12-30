@@ -9,7 +9,7 @@
   }
 
   &.p-invalid {
-    @apply border-danger;
+    @apply border-danger text-danger;
 
     // The error border wins over the hover and focus border.
     &:enabled {

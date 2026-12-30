@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Service\Exercise;
 
 use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
+use Chamilo\CoreBundle\Helpers\DelineationThresholds;
 use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseHotspotGeometryHelper;
 use Chamilo\CourseBundle\Entity\CLpItem;
@@ -21,6 +22,8 @@ use DateTime;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use FillBlanks;
+use QuestionOptionsEvaluationPlugin;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 use const ENT_QUOTES;
@@ -153,6 +156,10 @@ final readonly class ExerciseAttemptScoringService
             $totalWeight = (float) $attempt->getMaxScore();
         }
 
+        $attempt->setMaxScore($totalWeight);
+        $this->entityManager->flush();
+        $totalScore = $this->applyQuestionOptionsEvaluation($quiz, $attempt, $totalScore, $totalWeight);
+
         $attempt
             ->setScore($totalScore)
             ->setMaxScore($totalWeight)
@@ -166,6 +173,24 @@ final readonly class ExerciseAttemptScoringService
             'maxScore' => $totalWeight,
             'questionsToCheck' => $questionsToCheck,
         ];
+    }
+
+    private function applyQuestionOptionsEvaluation(
+        CQuiz $quiz,
+        TrackEExercise $attempt,
+        float $nativeScore,
+        float $maxScore,
+    ): float {
+        if (!class_exists(QuestionOptionsEvaluationPlugin::class)) {
+            return $nativeScore;
+        }
+
+        return QuestionOptionsEvaluationPlugin::create()->applyFormulaToNativeScore(
+            (int) $quiz->getIid(),
+            (int) $attempt->getExeId(),
+            $nativeScore,
+            $maxScore,
+        );
     }
 
     private function syncLearningPathScore(TrackEExercise $attempt, float $score): void
@@ -681,11 +706,21 @@ final readonly class ExerciseAttemptScoringService
         $studentScores = [];
         $score = 0.0;
         $blankCount = \count($teacherInfo['words']);
+        // Switchable blanks ("...@1") accept the words in any order, each of them only once.
+        $isSwitchable = '1' === (explode('@', $teacherInfo['system_string'], 2)[1] ?? '');
+        $pendingWords = $teacherInfo['words'];
 
         for ($index = 0; $index < $blankCount; ++$index) {
-            $correctAnswer = (string) ($teacherInfo['words'][$index] ?? '');
             $studentAnswer = (string) ($studentInfo['student_answer'][$index] ?? '');
-            $isCorrect = $this->isFillBlankStudentAnswerGood($studentAnswer, $correctAnswer, $caseInsensitive);
+            $isCorrect = false;
+            foreach ($isSwitchable ? array_keys($pendingWords) : [$index] as $wordIndex) {
+                if ($this->isFillBlankStudentAnswerGood($studentAnswer, (string) $pendingWords[$wordIndex], $caseInsensitive)) {
+                    $isCorrect = true;
+                    unset($pendingWords[$wordIndex]);
+
+                    break;
+                }
+            }
             $studentScores[$index] = $isCorrect ? '1' : '0';
             if ($isCorrect) {
                 $score += (float) ($teacherInfo['weighting'][$index] ?? 0.0);
@@ -756,7 +791,7 @@ final readonly class ExerciseAttemptScoringService
                 $baseWordsWithBracket[] = $wordsWithBracket[$index] ?? '';
                 $baseWords[] = $words[$index] ?? '';
                 ++$index;
-                $studentAnswer[] = $words[$index] ?? '';
+                $studentAnswer[] = FillBlanks::decodeStudentAnswerSeparators($words[$index] ?? '');
                 ++$index;
                 $studentScore[] = $words[$index] ?? '0';
             }
@@ -803,7 +838,7 @@ final readonly class ExerciseAttemptScoringService
         for ($index = 0; $index < $count; ++$index) {
             $result .= (string) ($commonWords[$index] ?? '');
             $result .= (string) ($teacherInfo['words_with_bracket'][$index] ?? '');
-            $result .= $start.(string) ($studentAnswers[$index] ?? '').$end;
+            $result .= $start.FillBlanks::encodeStudentAnswerSeparators((string) ($studentAnswers[$index] ?? '')).$end;
             $result .= $start.(string) ($studentScores[$index] ?? '0').$end;
         }
 
@@ -1202,21 +1237,21 @@ final readonly class ExerciseAttemptScoringService
         ]);
 
         if (!$relation instanceof CQuizRelQuestion || '' === (string) $relation->getDestination()) {
-            return ['minOverlap' => 1.0, 'maxExcess' => 100.0, 'maxMissing' => 100.0];
+            return ['minOverlap' => (float) DelineationThresholds::DEFAULT_MIN_OVERLAP, 'maxExcess' => (float) DelineationThresholds::DEFAULT_MAX_EXCESS, 'maxMissing' => (float) DelineationThresholds::DEFAULT_MAX_MISSING];
         }
 
         $destination = json_decode((string) $relation->getDestination(), true);
         if (!\is_array($destination)) {
-            return ['minOverlap' => 1.0, 'maxExcess' => 100.0, 'maxMissing' => 100.0];
+            return ['minOverlap' => (float) DelineationThresholds::DEFAULT_MIN_OVERLAP, 'maxExcess' => (float) DelineationThresholds::DEFAULT_MAX_EXCESS, 'maxMissing' => (float) DelineationThresholds::DEFAULT_MAX_MISSING];
         }
 
         $thresholds = \is_array($destination['thresholds'] ?? null) ? $destination['thresholds'] : [];
         $positionThresholds = \is_array($thresholds[(string) $position] ?? null) ? $thresholds[(string) $position] : [];
 
         return [
-            'minOverlap' => $this->normalizePercentage($positionThresholds['minOverlap'] ?? 1.0, 1.0),
-            'maxExcess' => $this->normalizePercentage($positionThresholds['maxExcess'] ?? 100.0, 100.0),
-            'maxMissing' => $this->normalizePercentage($positionThresholds['maxMissing'] ?? 100.0, 100.0),
+            'minOverlap' => $this->normalizePercentage($positionThresholds['minOverlap'] ?? (float) DelineationThresholds::DEFAULT_MIN_OVERLAP, (float) DelineationThresholds::DEFAULT_MIN_OVERLAP),
+            'maxExcess' => $this->normalizePercentage($positionThresholds['maxExcess'] ?? (float) DelineationThresholds::DEFAULT_MAX_EXCESS, (float) DelineationThresholds::DEFAULT_MAX_EXCESS),
+            'maxMissing' => $this->normalizePercentage($positionThresholds['maxMissing'] ?? (float) DelineationThresholds::DEFAULT_MAX_MISSING, (float) DelineationThresholds::DEFAULT_MAX_MISSING),
         ];
     }
 

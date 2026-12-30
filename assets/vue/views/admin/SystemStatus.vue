@@ -10,7 +10,7 @@
       :tabs="sectionTabs"
     />
 
-    <p class="text-body-2 text-gray-50">
+    <p class="text-body-2 text-gray-90">
       {{ activeSectionInfo }}
     </p>
 
@@ -77,7 +77,7 @@
                 <h2 class="text-xl font-semibold text-gray-90">
                   {{ t("PHP cache") }}
                 </h2>
-                <p class="mt-0.5 text-caption text-gray-50">
+                <p class="mt-0.5 text-caption text-gray-90">
                   {{
                     phpCacheExpanded
                       ? t("Live OPcache and APCu diagnostics")
@@ -106,7 +106,7 @@
               />
               <span
                 v-if="cacheFetchedAt"
-                class="text-caption text-gray-50"
+                class="text-caption text-gray-90"
               >
                 {{ t("Last updated") }}: {{ formatLastVisit(cacheFetchedAt) }}
               </span>
@@ -131,7 +131,7 @@
                       />
                       <p
                         v-else
-                        class="text-caption text-gray-50"
+                        class="text-caption text-gray-90"
                       >
                         {{ cacheStatusLabel(cacheData?.opcache) }}
                       </p>
@@ -222,7 +222,7 @@
                       :key="metric.label"
                       class="rounded-lg border border-gray-25 bg-support-2 p-3"
                     >
-                      <dt class="text-caption font-semibold uppercase tracking-wide text-gray-50">
+                      <dt class="text-caption font-semibold uppercase tracking-wide text-gray-90">
                         {{ metric.label }}
                       </dt>
                       <dd class="mt-1 font-mono text-body-2 text-gray-90">
@@ -233,7 +233,7 @@
                 </template>
                 <p
                   v-else
-                  class="text-body-2 text-gray-50"
+                  class="text-body-2 text-gray-90"
                 >
                   {{
                     cacheData?.opcache?.available
@@ -261,7 +261,7 @@
                       />
                       <p
                         v-else
-                        class="text-caption text-gray-50"
+                        class="text-caption text-gray-90"
                       >
                         {{ cacheStatusLabel(cacheData?.apcu) }}
                       </p>
@@ -352,7 +352,7 @@
                       :key="metric.label"
                       class="rounded-lg border border-gray-25 bg-support-2 p-3"
                     >
-                      <dt class="text-caption font-semibold uppercase tracking-wide text-gray-50">
+                      <dt class="text-caption font-semibold uppercase tracking-wide text-gray-90">
                         {{ metric.label }}
                       </dt>
                       <dd class="mt-1 font-mono text-body-2 text-gray-90">
@@ -363,7 +363,7 @@
                 </template>
                 <p
                   v-else
-                  class="text-body-2 text-gray-50"
+                  class="text-body-2 text-gray-90"
                 >
                   {{
                     cacheData?.apcu?.available
@@ -401,7 +401,7 @@
                 <h2 class="text-xl font-semibold text-gray-90">
                   {{ t("Database load") }}
                 </h2>
-                <p class="mt-0.5 text-caption text-gray-50">
+                <p class="mt-0.5 text-caption text-gray-90">
                   {{
                     dbExpanded
                       ? t("Live MySQL and MariaDB server load metrics")
@@ -430,7 +430,7 @@
               />
               <span
                 v-if="dbFetchedAt"
-                class="text-caption text-gray-50"
+                class="text-caption text-gray-90"
               >
                 {{ t("Last updated") }}: {{ formatLastVisit(dbFetchedAt) }}
               </span>
@@ -565,7 +565,7 @@
                   :key="metric.label"
                   class="rounded-lg border border-gray-25 bg-support-2 p-3"
                 >
-                  <dt class="text-caption font-semibold uppercase tracking-wide text-gray-50">
+                  <dt class="text-caption font-semibold uppercase tracking-wide text-gray-90">
                     {{ metric.label }}
                   </dt>
                   <dd class="mt-1 font-mono text-body-2 text-gray-90">
@@ -575,7 +575,7 @@
               </dl>
               <p
                 v-else
-                class="text-body-2 text-gray-50"
+                class="text-body-2 text-gray-90"
               >
                 {{ t("Not available") }}
               </p>
@@ -593,7 +593,7 @@
                     :key="metric.label"
                     class="rounded-lg border border-gray-25 bg-support-2 p-3"
                   >
-                    <dt class="text-caption font-semibold uppercase tracking-wide text-gray-50">
+                    <dt class="text-caption font-semibold uppercase tracking-wide text-gray-90">
                       {{ metric.label }}
                     </dt>
                     <dd class="mt-1 font-mono text-body-2 text-gray-90">
@@ -605,7 +605,7 @@
             </template>
             <p
               v-else
-              class="text-body-2 text-gray-50"
+              class="text-body-2 text-gray-90"
             >
               {{ dbUnavailableReason }}
             </p>
@@ -637,7 +637,7 @@
                 <h2 class="text-xl font-semibold text-gray-90">
                   {{ t("Web server load") }}
                 </h2>
-                <p class="mt-0.5 text-caption text-gray-50">
+                <p class="mt-0.5 text-caption text-gray-90">
                   {{
                     wsExpanded
                       ? t("Live Apache, Nginx or FrankenPHP status metrics")
@@ -666,7 +666,7 @@
               />
               <span
                 v-if="wsFetchedAt"
-                class="text-caption text-gray-50"
+                class="text-caption text-gray-90"
               >
                 {{ t("Last updated") }}: {{ formatLastVisit(wsFetchedAt) }}
                 <span
@@ -792,7 +792,7 @@
 
               <p
                 v-if="wsData.status.path"
-                class="text-caption text-gray-50"
+                class="text-caption text-gray-90"
               >
                 <span class="font-semibold">{{ t("Status path") }}:</span>
                 <span class="font-mono">{{ wsData.status.path }}</span>
@@ -807,7 +807,7 @@
                   :key="metric.label"
                   class="rounded-lg border border-gray-25 bg-support-2 p-3"
                 >
-                  <dt class="text-caption font-semibold uppercase tracking-wide text-gray-50">
+                  <dt class="text-caption font-semibold uppercase tracking-wide text-gray-90">
                     {{ metric.label }}
                   </dt>
                   <dd class="mt-1 font-mono text-body-2 text-gray-90">
@@ -818,7 +818,7 @@
             </template>
             <p
               v-else
-              class="text-body-2 text-gray-50"
+              class="text-body-2 text-gray-90"
             >
               {{ wsUnavailableReason }}
             </p>
@@ -1559,7 +1559,7 @@ function cacheStatusLabel(block) {
  * Inline styles for the bar fill.
  *
  * Chamilo's Tailwind config replaces the default color palette, so classes like
- * bg-green-500 do not exist. Dynamic :class utilities can also miss the
+ * the default green shades do not exist. Dynamic :class utilities can also miss the
  * stylesheet when only generated for statically scanned tokens. RGB CSS
  * variables from the active theme always resolve.
  */

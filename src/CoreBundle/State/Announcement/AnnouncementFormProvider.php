@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\Language;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
+use Chamilo\CoreBundle\Repository\TrackECourseAccessRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
 use Chamilo\CourseBundle\Entity\CAnnouncementAttachment;
@@ -29,7 +30,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Tracking;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @implements ProviderInterface<AnnouncementForm>
@@ -48,6 +49,8 @@ final readonly class AnnouncementFormProvider implements ProviderInterface
         private Security $security,
         private SettingsManager $settingsManager,
         private StudentViewHelper $studentViewHelper,
+        private TranslatorInterface $translator,
+        private TrackECourseAccessRepository $trackECourseAccessRepository,
     ) {}
 
     /**
@@ -99,8 +102,11 @@ final readonly class AnnouncementFormProvider implements ProviderInterface
         $result->tags = $this->getTags();
         $result->recipients = ['everyone'];
         $result->sendByEmail = true;
-        $result->sendToSessionsAvailable = null === $session && $this->recipientResolver->hasCourseSessions($course);
-        $result->sendToHrmAvailable = !$this->isSettingEnabled(
+        $canSendBeyondContext = $this->canSendBeyondAnnouncementContext($this->security, $course, $session, $group);
+        $result->sendToSessionsAvailable = $canSendBeyondContext
+            && null === $session
+            && $this->recipientResolver->hasCourseSessions($course);
+        $result->sendToHrmAvailable = $canSendBeyondContext && !$this->isSettingEnabled(
             $this->settingsManager->getSetting('announcement.announcements_hide_send_to_hrm_users', true),
         );
         $result->sendCopyToSelf = true;
@@ -292,63 +298,43 @@ final readonly class AnnouncementFormProvider implements ProviderInterface
         ?Session $session,
         ?CGroup $group,
     ): void {
-        $recipientValues = [];
         $since = 7;
         $never = false;
 
         $inactiveUserId = $request->query->getInt('remind_inactive');
         if ($inactiveUserId > 0) {
-            $recipientValues[] = 'USER:'.$inactiveUserId;
-        } elseif ($request->query->getBoolean('remindallinactives') && class_exists(Tracking::class)) {
+            $inactiveUserIds = [$inactiveUserId];
+        } elseif ($request->query->getBoolean('remindallinactives')) {
             $sinceValue = trim((string) $request->query->get('since', '6'));
             if ('never' === $sinceValue) {
                 $never = true;
                 $since = 0;
-                $trackingSince = 'never';
             } else {
                 $since = max(0, (int) $sinceValue);
-                $trackingSince = $since;
             }
 
-            $inactiveUsers = Tracking::getInactiveStudentsInCourse(
+            $inactiveUserIds = $this->trackECourseAccessRepository->findInactiveUserIds(
                 (int) $course->getId(),
-                $trackingSince,
-                null !== $session ? (int) $session->getId() : 0,
+                (int) $session?->getId(),
+                $never ? null : $since,
             );
-
-            if (\is_array($inactiveUsers)) {
-                foreach ($inactiveUsers as $inactiveUser) {
-                    $inactiveId = (int) $inactiveUser;
-                    if ($inactiveId > 0) {
-                        $recipientValues[] = 'USER:'.$inactiveId;
-                    }
-                }
-            }
-        }
-
-        if ([] === $recipientValues) {
+        } else {
             return;
         }
 
-        $form->recipients = $this->recipientResolver->normalizeSelection(
-            $recipientValues,
-            $course,
-            $session,
-            $group,
-        );
+        // Nobody, and not everyone, when there are no inactive learners.
+        $form->recipients = $this->recipientResolver->getUserSelection($inactiveUserIds, $course, $session, $group);
         $form->sendByEmail = true;
 
         $siteName = $course->getTitle();
-        if (\function_exists('api_get_setting')) {
-            $configuredSiteName = trim((string) api_get_setting('siteName'));
-            if ('' !== $configuredSiteName) {
-                $siteName = $configuredSiteName;
-            }
+        $configuredSiteName = trim((string) $this->settingsManager->getSetting('siteName', true));
+        if ('' !== $configuredSiteName) {
+            $siteName = $configuredSiteName;
         }
 
         $form->title = \sprintf($this->translate('Inactivity on %s'), $siteName);
         if ($never) {
-            $form->content = $this->translate('YourAccountIsActiveYouCanLoginAndCheckYourCourses');
+            $form->content = $this->translate('Your account is active, you can login and check your courses now.');
 
             return;
         }
@@ -362,10 +348,6 @@ final readonly class AnnouncementFormProvider implements ProviderInterface
 
     private function translate(string $message): string
     {
-        if (\function_exists('get_lang')) {
-            return (string) get_lang($message);
-        }
-
-        return $message;
+        return $this->translator->trans($message);
     }
 }

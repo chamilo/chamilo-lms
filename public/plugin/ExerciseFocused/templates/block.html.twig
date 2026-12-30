@@ -7,19 +7,19 @@
     <div id="exercisefocused-block" style="display: none;">
         <div class="exercisefocused-block__container">
             <div class="exercisefocused-block__message card">
-                <p class="h3 text-danger">{{ 'YouHaveLeftTheExercise'|get_plugin_lang('ExerciseFocusedPlugin') }}</p>
+                <p class="h3 text-danger">{{ 'YouHaveLeftTheExercise'|get_plugin_lang('ExerciseFocusedPlugin')|e|replace({'&lt;br&gt;': '<br>', '&lt;br /&gt;': '<br>'})|raw }}</p>
 
                 {% if enable_time_limit %}
                     <div id="time-limit-block">
                         <p class="h4">
-                            {{ 'YouHaveXTimeToReturn'|get_plugin_lang('ExerciseFocusedPlugin')|format(time_limit) }}
+                            {{ 'YouHaveXTimeToReturn'|get_plugin_lang('ExerciseFocusedPlugin')|striptags|e|replace({'%s': '<span class="h3 text-danger" id="time-limit-target">%d</span>'})|format(time_limit)|raw }}
                         </p>
                     </div>
                 {% endif %}
 
                 {% if enable_outfocused_limit %}
                     <div id="outfocused-limit-block">
-                        <p class="h4">{{ 'YouAreAllowedXOutfocused'|get_plugin_lang('ExerciseFocusedPlugin')|format(outfocused_limit) }}</p>
+                        <p class="h4">{{ 'YouAreAllowedXOutfocused'|get_plugin_lang('ExerciseFocusedPlugin')|striptags|e|replace({'%d': '<span class="h3 text-danger" id="outfocused-limit-target">%d</span>'})|format(outfocused_limit)|raw }}</p>
                     </div>
                 {% endif %}
             </div>

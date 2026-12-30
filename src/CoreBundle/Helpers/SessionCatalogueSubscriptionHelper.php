@@ -11,7 +11,8 @@ use Chamilo\CoreBundle\Entity\CatalogueSessionRelAccessUrlRelUsergroup;
 use Chamilo\CoreBundle\Entity\SequenceResource;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
-use Chamilo\CoreBundle\Entity\UsergroupRelUser;
+use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
+use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestSettings;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -23,9 +24,20 @@ final class SessionCatalogueSubscriptionHelper
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly SubscriptionRequestSettings $requestSettings,
+        private readonly UsergroupRepository $usergroupRepository,
     ) {}
 
     public function canSelfSubscribe(Session $session, User $user): bool
+    {
+        // These are requested, and approved, instead.
+        return !$this->requestSettings->requiresRequest($session) && $this->isOpenToUser($session, $user);
+    }
+
+    /**
+     * Whether the catalogue offers this session to the user, to subscribe or to request.
+     */
+    public function isOpenToUser(Session $session, User $user): bool
     {
         return $this->isInCatalogue($session, $user)
             && !$this->isForSale($session)
@@ -46,10 +58,7 @@ final class SessionCatalogueSubscriptionHelper
             return true;
         }
 
-        $userGroupIds = array_map(
-            static fn (UsergroupRelUser $rel): ?int => $rel->getUsergroup()->getId(),
-            $this->em->getRepository(UsergroupRelUser::class)->findBy(['user' => $user])
-        );
+        $userGroupIds = $this->usergroupRepository->getMemberGroupIds((int) $user->getId());
 
         foreach ($relations as $relation) {
             if ($relation->getSession()->getId() !== $session->getId()) {

@@ -182,6 +182,177 @@ function get_top_page_id($idPage)
     return $VDB->fetchValue('SELECT id_parent FROM plugin_oel_tools_teachdoc WHERE id = :id', 'id_parent', ['id' => $idPage]);
 }
 
+/**
+ * Whether the current user may edit the project of this page in the course that owns it.
+ */
+function oel_can_edit_page_project($idPage): bool
+{
+    $idPage = (int) $idPage;
+    if (0 === $idPage) {
+        return false;
+    }
+
+    if (api_is_platform_admin()) {
+        return true;
+    }
+
+    $VDB = new VirtualDatabase();
+    $idProject = (int) get_top_page_id($idPage);
+    if (0 === $idProject) {
+        $idProject = $idPage;
+    }
+
+    $idLp = (int) $VDB->fetchValue(
+        'SELECT lp_id FROM plugin_oel_tools_teachdoc WHERE id = :id',
+        'lp_id',
+        ['id' => $idProject]
+    );
+    if (0 === $idLp) {
+        return false;
+    }
+
+    $userId = api_get_user_id();
+    $links = Database::getManager()->getConnection()->fetchAllAssociative(
+        'SELECT rl.c_id, rl.session_id FROM c_lp lp
+        INNER JOIN resource_link rl ON rl.resource_node_id = lp.resource_node_id
+        WHERE lp.iid = :lp AND rl.deleted_at IS NULL',
+        ['lp' => $idLp]
+    );
+
+    foreach ($links as $link) {
+        $courseId = (int) $link['c_id'];
+        $sessionId = (int) ($link['session_id'] ?? 0);
+        if (CourseManager::isCourseTeacher($userId, $courseId)
+            || ($sessionId > 0 && api_is_coach($sessionId, $courseId, false, $userId))
+        ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Whether the current user may edit the project whose files are stored under this local folder. The caches name the
+ * folder of a project in lower case.
+ */
+function oel_can_edit_project_folder(string $localFolder): bool
+{
+    if ('' === $localFolder) {
+        return false;
+    }
+
+    $VDB = new VirtualDatabase();
+    $idProject = (int) $VDB->fetchValue(
+        'SELECT id FROM plugin_oel_tools_teachdoc WHERE LOWER(local_folder) = :folder AND id_parent = 0',
+        'id',
+        ['folder' => strtolower($localFolder)]
+    );
+
+    return oel_can_edit_page_project($idProject);
+}
+
+/**
+ * Whether a file of the image cache ("folder/name") may be copied for the project of the page $idPage: it is in the
+ * folder of that project, or in the folder of another project the current user may edit.
+ */
+function oel_can_use_img_cache_file(int $idPage, string $imgCachePath): bool
+{
+    $segments = explode('/', str_replace('\\', '/', $imgCachePath));
+    if (count($segments) < 2 || [] !== array_intersect(['', '.', '..'], $segments)) {
+        return false;
+    }
+
+    $ownFolder = $idPage > 0 ? (string) get_local_folder($idPage) : '';
+    if ('' !== $ownFolder && 0 === strcasecmp($segments[0], $ownFolder)) {
+        return true;
+    }
+
+    return oel_can_edit_project_folder($segments[0]);
+}
+
+/**
+ * Whether the current user may VIEW (not necessarily edit) the project whose cached assets are
+ * stored under this local folder - any member of a course or session the project's learning
+ * path is linked into (student or teacher), not only its teachers/coaches. Used by img-cache.php
+ * so it does not blindly serve a project's images to every logged-in user, including an admin
+ * who has no relation to that project at all.
+ */
+function oel_can_view_page_project_by_folder(string $localFolder): bool
+{
+    if ('' === $localFolder) {
+        return false;
+    }
+
+    if (api_is_platform_admin()) {
+        return true;
+    }
+
+    $userId = api_get_user_id();
+    if (0 === $userId) {
+        return false;
+    }
+
+    $VDB = new VirtualDatabase();
+    $idProject = (int) $VDB->fetchValue(
+        'SELECT id FROM plugin_oel_tools_teachdoc WHERE local_folder = :folder AND id_parent = 0',
+        'id',
+        ['folder' => $localFolder]
+    );
+    if (0 === $idProject) {
+        return false;
+    }
+
+    $idLp = (int) $VDB->fetchValue(
+        'SELECT lp_id FROM plugin_oel_tools_teachdoc WHERE id = :id',
+        'lp_id',
+        ['id' => $idProject]
+    );
+    if (0 === $idLp) {
+        return false;
+    }
+
+    $connection = Database::getManager()->getConnection();
+    $links = $connection->fetchAllAssociative(
+        'SELECT rl.c_id, rl.session_id FROM c_lp lp
+        INNER JOIN resource_link rl ON rl.resource_node_id = lp.resource_node_id
+        WHERE lp.iid = :lp AND rl.deleted_at IS NULL',
+        ['lp' => $idLp]
+    );
+
+    foreach ($links as $link) {
+        $courseId = (int) $link['c_id'];
+        $sessionId = (int) ($link['session_id'] ?? 0);
+
+        if (CourseManager::isCourseTeacher($userId, $courseId)) {
+            return true;
+        }
+
+        if ($sessionId > 0) {
+            if (api_is_coach($sessionId, $courseId, false, $userId)) {
+                return true;
+            }
+            $isSessionMember = $connection->fetchOne(
+                'SELECT 1 FROM session_rel_course_rel_user WHERE user_id = :u AND c_id = :c AND session_id = :s',
+                ['u' => $userId, 'c' => $courseId, 's' => $sessionId]
+            );
+            if (false !== $isSessionMember) {
+                return true;
+            }
+        } else {
+            $isCourseMember = $connection->fetchOne(
+                'SELECT 1 FROM course_rel_user WHERE user_id = :u AND c_id = :c',
+                ['u' => $userId, 'c' => $courseId]
+            );
+            if (false !== $isCourseMember) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
 function get_top_page_by_lpid($idLudiLP)
 {
     $idLudiLP = (int) $idLudiLP;
@@ -681,4 +852,29 @@ function hide_oel_tools_page($idPage, $idPageTop): void
         'UPDATE plugin_oel_tools_teachdoc SET type_node = -1 WHERE id = :page AND (id = :top OR id_parent = :top)',
         ['page' => (int) $idPage, 'top' => (int) $idPageTop]
     );
+}
+
+/**
+ * Whether a page of this project was opened in the editor during the current session.
+ */
+function oel_ctr_rights_project($idPage): bool
+{
+    $idPage = (int) $idPage;
+    if ($idPage <= 0 || empty($_SESSION['idsessionedition'])) {
+        return false;
+    }
+
+    $idProject = (int) get_top_page_id($idPage);
+    if (0 === $idProject) {
+        $idProject = $idPage;
+    }
+
+    foreach (explode(';', (string) $_SESSION['idsessionedition']) as $id) {
+        $id = (int) $id;
+        if ($id > 0 && ($id === $idProject || (int) get_top_page_id($id) === $idProject)) {
+            return true;
+        }
+    }
+
+    return false;
 }

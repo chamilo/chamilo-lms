@@ -6,11 +6,15 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\State;
 
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Entity\Tool;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CourseBundle\Entity\CTool;
 use Chamilo\Tests\ChamiloTestTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use JsonException;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 use const JSON_THROW_ON_ERROR;
@@ -118,5 +122,68 @@ final class CToolStateProviderTest extends WebTestCase
             'A ROLE_GLOBAL_ADMIN must receive draft course tools so they can be made visible again.'
         );
         self::assertFalse($document['visibility']);
+    }
+
+    /**
+     * The course home shows every tool at once and never asks for a second page, so the tools
+     * after the default page size of the API must not disappear.
+     *
+     * @throws JsonException
+     */
+    public function testAllTheCourseToolsAreReturnedWhenThereAreMoreThanOnePage(): void
+    {
+        $client = self::createClient();
+        $course = $this->createCourse('Course with many tools');
+        $admin = $this->getAdmin();
+        $client->loginUser($admin);
+
+        $expected = $this->getToolTitles($client, (int) $course->getId());
+        self::assertNotEmpty($expected);
+
+        /** @var EntityManagerInterface $entityManager */
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $course = $entityManager->find(Course::class, $course->getId());
+        $documentTool = $entityManager->getRepository(Tool::class)->findOneBy(['title' => 'document']);
+
+        // Repeated rows are shown once, but they fill the first page of the query.
+        for ($i = 0; $i < 30; $i++) {
+            $courseTool = (new CTool())
+                ->setTool($documentTool)
+                ->setTitle('document')
+                ->setPosition(0)
+                ->setParent($course)
+                ->setCreator($entityManager->getReference(User::class, $admin->getId()))
+                ->addCourseLink($course)
+            ;
+            $course->addTool($courseTool);
+            $entityManager->persist($courseTool);
+        }
+        $entityManager->flush();
+
+        self::assertEqualsCanonicalizing($expected, $this->getToolTitles($client, (int) $course->getId()));
+    }
+
+    /**
+     * @return list<string>
+     *
+     * @throws JsonException
+     */
+    private function getToolTitles(KernelBrowser $client, int $courseId): array
+    {
+        $client->request(
+            'GET',
+            '/api/c_tools?cid='.$courseId.'&sid=0&order[position]=asc',
+            [],
+            [],
+            ['HTTP_ACCEPT' => 'application/ld+json']
+        );
+        self::assertResponseIsSuccessful();
+
+        $data = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+
+        return array_map(
+            static fn (array $courseTool): string => $courseTool['tool']['title'],
+            $data['hydra:member']
+        );
     }
 }

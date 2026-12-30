@@ -8,7 +8,6 @@ namespace Chamilo\CoreBundle\State;
 
 use ApiPlatform\Doctrine\Orm\State\CollectionProvider;
 use ApiPlatform\Metadata\Operation;
-use ApiPlatform\State\Pagination\PartialPaginatorInterface;
 use ApiPlatform\State\ProviderInterface;
 use Chamilo\CoreBundle\ApiResource\CourseTool;
 use Chamilo\CoreBundle\DataTransformer\CourseToolDataTranformer;
@@ -67,7 +66,7 @@ final class CToolStateProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        /** @var PartialPaginatorInterface $result */
+        /** @var iterable<CTool> $result */
         $result = $this->provider->provide($operation, $uriVariables, $context);
 
         $request = $this->requestStack->getMainRequest();

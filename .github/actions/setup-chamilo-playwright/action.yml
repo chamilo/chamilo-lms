@@ -141,9 +141,35 @@ runs:
           shell: bash
           run: node_modules/.bin/bddgen --config=tests/playwright/playwright.config.ts
 
+      # Webpack keeps its work in node_modules/.cache/webpack and only redoes what changed: it checks each source file.
+      # It does not notice a change of its own settings or of a package, so the key does.
+      # Only master saves it, once a day: a pull request can read the caches of master, but not those of another one.
+      # The month in the key makes it start from scratch now and then, so that it does not keep growing.
+      -   name: Get the date for the Encore cache
+          id: encore-cache-date
+          shell: bash
+          run: |
+              echo "month=$(date -u +%Y-%m)" >> $GITHUB_OUTPUT
+              echo "day=$(date -u +%d)" >> $GITHUB_OUTPUT
+
+      -   name: Restore the Encore cache
+          id: encore-cache
+          uses: actions/cache/restore@v6
+          with:
+              path: node_modules/.cache/webpack
+              key: ${{ runner.os }}-encore-${{ hashFiles('yarn.lock', 'package.json', 'webpack.config.js', 'tailwind.config.js', 'tsconfig.json') }}-${{ steps.encore-cache-date.outputs.month }}-${{ steps.encore-cache-date.outputs.day }}
+              restore-keys: ${{ runner.os }}-encore-${{ hashFiles('yarn.lock', 'package.json', 'webpack.config.js', 'tailwind.config.js', 'tsconfig.json') }}-${{ steps.encore-cache-date.outputs.month }}-
+
       -   name: Yarn run encore
           shell: bash
           run: yarn run encore production
+
+      -   name: Save the Encore cache
+          if: github.ref == 'refs/heads/master' && steps.encore-cache.outputs.cache-hit != 'true'
+          uses: actions/cache/save@v6
+          with:
+              path: node_modules/.cache/webpack
+              key: ${{ steps.encore-cache.outputs.cache-primary-key }}
 
       # The browser binary is the single largest download of this job. The key
       # follows yarn.lock, so it changes whenever the Playwright version does.

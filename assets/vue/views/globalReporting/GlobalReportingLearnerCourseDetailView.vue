@@ -380,22 +380,17 @@
           <Column :header="t('Details')">
             <template #body="{ data }">
               <BaseButton
-                v-if="data.resourceNodeId && data.id"
+                v-if="data.canViewDetails"
                 :label="t('Details')"
                 icon="next"
                 only-icon
                 size="small"
                 type="primary-alternative"
-                :route="learningPathReportingRoute(data)"
-              />
-              <BaseButton
-                v-else-if="data.detailsUrl"
-                :label="t('Details')"
-                icon="next"
-                only-icon
-                size="small"
-                type="primary-alternative"
-                :to-url="data.detailsUrl"
+                :route="{
+                  name: 'GlobalReportingLearnerLearningPath',
+                  params: { userId, lpId: data.id },
+                  query: learnerPageQuery,
+                }"
               />
               <span v-else>-</span>
             </template>
@@ -403,13 +398,14 @@
           <Column :header="t('Reset Learning path')">
             <template #body="{ data }">
               <BaseButton
-                v-if="data.resetUrl"
+                v-if="data.canReset"
                 :label="t('Reset Learning path')"
                 icon="broom"
                 only-icon
                 size="small"
                 type="secondary-text"
-                :to-url="data.resetUrl"
+                :is-loading="resettingLearningPathId === data.id"
+                @click="confirmLearningPathReset(data)"
               />
               <span v-else>-</span>
             </template>
@@ -569,6 +565,7 @@ import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import globalReportingService from "../../services/globalReportingService"
+import lpService from "../../services/lpService"
 import GlobalReportingLearnerClasses from "./GlobalReportingLearnerClasses.vue"
 import GlobalReportingLearnerCertificate from "./GlobalReportingLearnerCertificate.vue"
 import GlobalReportingLearnerContacts from "./GlobalReportingLearnerContacts.vue"
@@ -802,33 +799,31 @@ function formatNullablePercent(value) {
   return value === null || value === undefined || value === "" ? "-" : formatPercent(value)
 }
 
-function learningPathReportingRoute(learningPath) {
-  return {
-    name: "LpReporting",
-    params: {
-      node: Number(learningPath.resourceNodeId || 0),
-      lpId: Number(learningPath.id || 0),
-    },
-    query: {
-      cid: courseId.value,
-      sid: sessionId.value || undefined,
-      gid: 0,
-      studentId: userId.value,
-      isStudentView: "false",
-      returnTo: "global-reporting-learner-course-detail",
-      returnUserId: userId.value,
-      returnCourseId: courseId.value,
-      returnSessionId: sessionId.value || undefined,
-      returnPage: route.query.returnPage || undefined,
-      returnItemsPerPage: route.query.returnItemsPerPage || undefined,
-      returnKeyword: route.query.returnKeyword || undefined,
-      returnActive: route.query.returnActive || undefined,
-      returnSleepingDays: route.query.returnSleepingDays || undefined,
-      returnParentTo: route.query.returnTo || undefined,
-      returnOverviewSessionId: sessionReportingQuery(route.query).returnOverviewSessionId,
-      returnList: route.query.returnList || undefined,
-      returnStatus: route.query.returnStatus || undefined,
-    },
+const resettingLearningPathId = ref(0)
+
+function confirmLearningPathReset(learningPath) {
+  requireConfirmation({
+    message: `${t("Are you sure to delete results")} ${learningPath.title}?`,
+    accept: () => resetLearningPath(learningPath.id),
+  })
+}
+
+// The results go to the recycle bin of the learning path report, and the attempts of the tests stay in the course.
+async function resetLearningPath(learningPathId) {
+  resettingLearningPathId.value = learningPathId
+
+  try {
+    await lpService.resetReporting(
+      learningPathId,
+      { cid: courseId.value, sid: sessionId.value || undefined },
+      { userIds: [userId.value], deleteExerciseAttempts: false },
+    )
+    showSuccessNotification(t("Learning path was reset for the learner"))
+    await loadReport(false)
+  } catch (error) {
+    showErrorNotification(error)
+  } finally {
+    resettingLearningPathId.value = 0
   }
 }
 

@@ -160,6 +160,7 @@ final readonly class GlobalReportingSectionQueryService
         private LearnerActivityReport $learnerActivityReport,
         private SessionLearnerReport $sessionLearnerReport,
         private LearnerMessageTracking $learnerMessageTracking,
+        private LearnerLearningPathReport $learnerLearningPathReport,
     ) {}
 
     /**
@@ -1475,7 +1476,6 @@ final readonly class GlobalReportingSectionQueryService
                 $userId,
                 (int) $courseRow['id'],
                 (int) $courseRow['sessionId'],
-                $canManageLearner,
             );
         }
 
@@ -3090,24 +3090,15 @@ final readonly class GlobalReportingSectionQueryService
         int $userId,
         int $courseId,
         int $sessionId,
-        bool $canManageLearner,
     ): array {
         $learningPaths = $this->learningPathDetailRows($userId, $courseId, $sessionId);
+        $canViewLearningPaths = $this->learnerLearningPathReport->canView($context, $userId, $courseId, $sessionId);
+        $canResetLearningPaths = $this->learnerLearningPathReport->canReset($context, $courseId);
         foreach ($learningPaths as &$learningPath) {
-            $learningPath['detailsUrl'] = (int) ($learningPath['resourceNodeId'] ?? 0) > 0
-                ? '/resources/lp/'.(int) $learningPath['resourceNodeId'].'/'.(int) $learningPath['id'].
-                    '/reporting?'.http_build_query([
-                        'cid' => $courseId,
-                        'sid' => $sessionId,
-                        'studentId' => $userId,
-                        'isStudentView' => 'false',
-                        'returnTo' => 'global-reporting-learner-course-detail',
-                        'returnUserId' => $userId,
-                        'returnCourseId' => $courseId,
-                        'returnSessionId' => $sessionId,
-                    ])
-                : null;
-            $learningPath['resetUrl'] = $canManageLearner ? $learningPath['detailsUrl'] : null;
+            // As in the legacy page, only a learning path with results has details to show or to reset.
+            $hasResults = $learningPath['hasResults'];
+            $learningPath['canViewDetails'] = $hasResults && $canViewLearningPaths;
+            $learningPath['canReset'] = $hasResults && $canResetLearningPaths;
             $learningPath['latestAttemptAverageScore'] = $learningPath['score'];
         }
         unset($learningPath);
@@ -3514,6 +3505,7 @@ final readonly class GlobalReportingSectionQueryService
             'SELECT learning_path.iid AS id,
                     learning_path.resource_node_id AS resourceNodeId,
                     learning_path.title,
+                    CASE WHEN selected_view.iid IS NULL THEN 0 ELSE 1 END AS hasResults,
                     COALESCE(selected_view.progress, 0) AS progress,
                     COALESCE(SUM(item_view.total_time), 0) AS timeSeconds,
                     CASE
@@ -3547,7 +3539,7 @@ final readonly class GlobalReportingSectionQueryService
               WHERE resource_link.c_id = :courseId
                 AND resource_link.deleted_at IS NULL
                 AND '.$sessionFilter.'
-           GROUP BY learning_path.iid, learning_path.resource_node_id, learning_path.title, selected_view.progress
+           GROUP BY learning_path.iid, learning_path.resource_node_id, learning_path.title, selected_view.iid, selected_view.progress
            ORDER BY learning_path.title ASC',
             [
                 'userId' => $userId,
@@ -3565,6 +3557,7 @@ final readonly class GlobalReportingSectionQueryService
             $score = null === $row['score'] ? null : round((float) $row['score'], 2);
             $row['id'] = (int) $row['id'];
             $row['resourceNodeId'] = (int) ($row['resourceNodeId'] ?? 0);
+            $row['hasResults'] = 1 === (int) $row['hasResults'];
             $row['progress'] = round((float) $row['progress'], 1);
             $row['timeSeconds'] = (int) $row['timeSeconds'];
             $row['score'] = $score;

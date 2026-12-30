@@ -80,6 +80,12 @@ export default {
       component: () => import("../views/globalReporting/GlobalReportingLearnerConversationView.vue"),
     },
     {
+      path: "learners/:userId(\\d+)/learning-paths/:lpId(\\d+)",
+      name: "GlobalReportingLearnerLearningPath",
+      meta: { breadcrumb: "Learnpath details", breadcrumbParents: (route) => sessionReportingCrumbs(route, true) },
+      component: () => import("../views/globalReporting/GlobalReportingLearnerLearningPathView.vue"),
+    },
+    {
       path: "learners/:userId(\\d+)/courses/:courseId(\\d+)",
       name: "GlobalReportingLearnerCourseDetail",
       meta: {

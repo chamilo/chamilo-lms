@@ -295,47 +295,6 @@ final class SurveyReportAndLpTrackingAccessTest extends AbstractApiTest
     }
 
     /**
-     * Pins, by source, that lp_tracking.php's gate no longer uses the ambient/platform-wide role checks, and
-     * resolves the course from the request's own "course" parameter rather than the ambient context.
-     */
-    public function testLpTrackingSourcePinsTheCourseSpecificCheck(): void
-    {
-        $source = (string) file_get_contents(__DIR__.'/../../../public/main/my_space/lp_tracking.php');
-        self::assertNotSame('', $source, 'lp_tracking.php is missing');
-
-        self::assertStringNotContainsString(
-            '!api_is_platform_admin(true) &&',
-            $source,
-            'api_is_platform_admin(true) admitted ANY session admin unconditionally'
-        );
-        self::assertStringNotContainsString(
-            '!api_is_drh() &&',
-            $source,
-            'api_is_drh() is a platform-wide HRM flag with no relationship to the specific student_id'
-        );
-        self::assertStringNotContainsString(
-            '!api_is_course_tutor() &&',
-            $source,
-            'api_is_course_tutor() reflects the AMBIENT course context, not the course this request names'
-        );
-        self::assertStringNotContainsString(
-            'MySpace::isCourseManagedByUser',
-            $source,
-            'too broad for this gate -- replaced with learnpath::mayViewStatsOfUser(), which requires the '
-            .'student to actually be a learner of the course before any relationship can satisfy it'
-        );
-        self::assertStringContainsString(
-            'learnpath::mayViewStatsOfUser($actorId, $user_id, $courseId, $session_id)',
-            $source
-        );
-        self::assertStringContainsString(
-            'SessionManager::canManageSessionId($session_id)',
-            $source,
-            'the session-admin branch, mirroring lp_stats.php\'s own gate'
-        );
-    }
-
-    /**
      * Round 2 (reviewer), finding 1 (HIGH): the item-view binding check. An authorized actor (already cleared
      * for $user_id/$courseId/$lp_id by the page-level gate) must still be denied a DIFFERENT student's, or a
      * different course's/learning path's, item-view record -- learnpath::itemViewBelongsTo() is what the

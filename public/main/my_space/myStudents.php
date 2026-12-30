@@ -1971,14 +1971,9 @@ if (empty($details)) {
                 $csv_content[] = $contentToExport;
 
                 if (true === $any_result) {
-                    $from = '';
-                    if ($from_myspace) {
-                        $from = '&from=myspace';
-                    }
                     $link = Display::url(
                         Display::getMdiIcon(ActionIcon::VIEW_DETAILS, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Details')),
-                        $codePath.'my_space/lp_tracking.php?cid='.$courseId.'&course='.$courseCode.$from.'&origin='.$origin
-                        .'&lp_id='.$lp_id.'&student_id='.$studentId.'&sid='.$sessionId
+                        '/reporting/learners/'.$studentId.'/learning-paths/'.$lp_id.'?'.http_build_query(['courseId' => $courseId, 'sessionId' => $sessionId])
                     );
                     echo Display::tag('td', $link);
                 }

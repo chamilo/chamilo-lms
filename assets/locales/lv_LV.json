@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Apmekl\u0113t\u012bbas apliecin\u0101jums",
     "Message tracking": "Zi\u0146u izseko\u0161ana",
     "Messages exchange between {0} and {1}": "Zi\u0146u apmai\u0146a starp {0} un {1}",
-    "Learnpath details": "Kursa deta\u013cas"
+    "Learnpath details": "Kursa deta\u013cas",
+    "Test result": "Testa rezult\u0101ts",
+    "Certificate of achievement per learning path": "Sasniedz\u0161anas sertifik\u0101ts par m\u0101c\u012bbu ce\u013cu",
+    "Export LP Quiz results": "Eksport\u0113t LP viktor\u012bnas rezult\u0101tus"
 }

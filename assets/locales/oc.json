@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Atstament de pres\u00e9ncia",
     "Message tracking": "Seguiment dels messatges",
     "Messages exchange between {0} and {1}": "Escambi de messatges entre {0} e {1}",
-    "Learnpath details": "Detalhs del senher d'aprendissatge"
+    "Learnpath details": "Detalhs del senher d'aprendissatge",
+    "Test result": "Resultat del teste",
+    "Certificate of achievement per learning path": "Certificat d'aconissement per camen d'aprendissatge",
+    "Export LP Quiz results": "Exportar resultats LP Quiz"
 }

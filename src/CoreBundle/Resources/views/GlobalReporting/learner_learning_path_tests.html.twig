@@ -1,0 +1,30 @@
+{% extends '@ChamiloCore/GlobalReporting/learner_report_layout.html.twig' %}
+
+{% block content %}
+    <p style="font-weight: bold;">{{ 'You have obtained the following results in the tests:'|trans }}</p>
+    {% for course in courses %}
+        {% for learningPath in course.learningPaths %}
+            {% set tests = learningPath.items|filter(item => item.type == 'quiz') %}
+            {% if tests %}
+                <table style="margin-top: 12px;">
+                    <thead>
+                    <tr>
+                        <th style="width: 60%;">{{ learningPath.title }} ({{ course.title }})</th>
+                        <th style="width: 20%;">{{ 'Score'|trans }}</th>
+                        <th style="width: 20%;">{{ 'Attempts'|trans }}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for test in tests %}
+                        <tr>
+                            <td>{{ test.title }}</td>
+                            <td>{{ test.maxScore > 0 ? (100 * test.score / test.maxScore)|round : 0 }}%</td>
+                            <td>{{ test.attempts|length }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+{% endblock %}

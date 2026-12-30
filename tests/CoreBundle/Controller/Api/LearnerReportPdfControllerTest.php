@@ -6,10 +6,21 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Controller\Api;
 
+use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\Session as CoreSession;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Service\GlobalReporting\LearnerActivityReport;
 use Chamilo\CoreBundle\Service\GlobalReporting\SessionLearnerReport;
+use Chamilo\CoreBundle\Service\GlobalReporting\SessionLearningPathResults;
+use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpItem;
+use Chamilo\CourseBundle\Entity\CLpItemView;
+use Chamilo\CourseBundle\Entity\CLpView;
+use Chamilo\CourseBundle\Entity\CQuiz;
+use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use Chamilo\CourseBundle\Entity\CQuizQuestionCategory;
+use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
 use DateTime;
@@ -65,8 +76,95 @@ final class LearnerReportPdfControllerTest extends WebTestCase
         $this->assertStringStartsWith('%PDF', $this->download($url.$this->learner->getId()));
         $this->assertStringStartsWith('PK', $this->download('/api/global-reporting/sessions/'.$this->sessionId.'/learner-reports.zip'));
 
+        foreach (['learning-path-results', 'learning-path-certificate', 'learning-path-tests'] as $type) {
+            $this->assertStringStartsWith('%PDF', $this->download(str_replace('achievement', $type, $url).$this->learner->getId()));
+        }
+
         $this->client->request('GET', $url.$this->outsider->getId());
         self::assertResponseStatusCodeSame(403);
+        $this->client->request('GET', str_replace('achievement', 'learning-path-results', $url).$this->outsider->getId());
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testTheLearningPathResultsHaveTheAttemptsAndTheirQuestionCategories(): void
+    {
+        $this->bootLegacyHelpers();
+        $em = $this->getEntityManager();
+        $db = $em->getConnection();
+        $course = $em->find(Course::class, $this->courseId);
+        $session = $em->find(CoreSession::class, $this->sessionId);
+        $lp = (new CLp())->setTitle('LRP path')->setParent($course)->setCreator($this->getAdmin())->setLpType(CLp::LP_TYPE)->addCourseLink($course);
+        self::getContainer()->get(CLpRepository::class)->createLp($lp);
+        $quiz = (new CQuiz())->setTitle('LRP quiz')->setParent($course)->setCreator($this->getAdmin())->addCourseLink($course);
+        $em->persist($quiz);
+        $category = (new CQuizQuestionCategory())->setTitle('Geography')->setParent($course)->setCreator($this->getAdmin())->addCourseLink($course);
+        $em->persist($category);
+        $questionIds = [];
+        foreach ([2.0, 3.0, 5.0] as $index => $weighting) {
+            $question = (new CQuizQuestion())->setQuestion('Question '.$index)->setPonderation($weighting)->setType(1)->setPosition($index)->setLevel(1)->setParent($course)->setCreator($this->getAdmin())->addCourseLink($course);
+            if ($index < 2) {
+                $question->addCategory($category);
+            }
+            $em->persist($question);
+            $em->flush();
+            $questionIds[] = (int) $question->getIid();
+        }
+        $item = (new CLpItem())->setTitle('Quiz')->setRef('ref')->setLp($lp)->setItemType('quiz')->setPath((string) $quiz->getIid())->setMaxScore(10.0);
+        $view = (new CLpView())->setLp($lp)->setUser($this->learner)->setCourse($course)->setSession($session)->setViewCount(1)->setLastItem(0)->setProgress(100);
+        $em->persist($item);
+        $em->persist($view);
+        $itemViews = [];
+        foreach ([1, 2] as $attempt) {
+            $itemViews[$attempt] = (new CLpItemView())->setItem($item)->setView($view)->setViewCount($attempt)->setStatus('completed')->setStartTime(1767225600 + $attempt)->setTotalTime(60)->setScore(2.0);
+            $em->persist($itemViews[$attempt]);
+        }
+        $em->flush();
+        foreach ([1 => 2.0, 2 => 8.0] as $attempt => $score) {
+            $db->insert('track_e_exercises', [
+                'exe_user_id' => $this->learner->getId(),
+                'c_id' => $this->courseId,
+                'session_id' => $this->sessionId,
+                'exe_exo_id' => $quiz->getIid(),
+                'exe_date' => '2026-03-1'.$attempt.' 10:00:00',
+                'start_date' => '2026-03-1'.$attempt.' 09:00:00',
+                'score' => $score,
+                'max_score' => 10,
+                'user_ip' => '127.0.0.1',
+                'status' => '',
+                'data_tracking' => implode(',', $questionIds),
+                'steps_counter' => 0,
+                'orig_lp_id' => $lp->getIid(),
+                'orig_lp_item_id' => $item->getIid(),
+                'orig_lp_item_view_id' => $itemViews[$attempt]->getIid(),
+                'exe_duration' => 60,
+                'questions_to_check' => '',
+            ]);
+        }
+        $attemptId = (int) $db->fetchOne('SELECT MAX(exe_id) FROM track_e_exercises WHERE exe_user_id = ?', [$this->learner->getId()]);
+        // The second question has two rows, as an answer with several options, and only the last one counts.
+        foreach ([[$questionIds[0], 2], [$questionIds[1], 0], [$questionIds[1], 1], [$questionIds[2], 5]] as [$questionId, $marks]) {
+            $db->insert('track_e_attempt', [
+                'exe_id' => $attemptId,
+                'user_id' => $this->learner->getId(),
+                'question_id' => $questionId,
+                'answer' => '1',
+                'teacher_comment' => '',
+                'marks' => $marks,
+                'tms' => '2026-03-12 10:00:00',
+                'seconds_spent' => 1,
+            ]);
+        }
+
+        $courses = self::getContainer()->get(SessionLearningPathResults::class)->getCourses($session, $this->learner, false);
+        $this->assertCount(1, $courses);
+        $this->assertSame(['LRP path'], array_column($courses[0]['learningPaths'], 'title'));
+        $learningPath = $courses[0]['learningPaths'][0];
+        $this->assertSame(120, $learningPath['seconds']);
+        $this->assertSame(8.0, $learningPath['items'][0]['score'], 'the last attempt counts');
+        $this->assertTrue($learningPath['items'][0]['done']);
+        $attempts = $learningPath['items'][0]['attempts'];
+        $this->assertSame([2.0, 8.0], array_column($attempts, 'score'));
+        $this->assertSame([['title' => 'Geography', 'score' => 3.0, 'maxScore' => 5.0]], $attempts[1]['categories']);
     }
 
     public function testATeacherOutsideTheSessionAndALearnerExportNothing(): void

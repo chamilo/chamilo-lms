@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Isatifikethi sokubakho",
     "Message tracking": "Ukulandela imiyalezo",
     "Messages exchange between {0} and {1}": "Ukutshintshiselana ngemiyalezo phakathi kuka {0} no {1}",
-    "Learnpath details": "Iinkcukacha zendlela yokufunda"
+    "Learnpath details": "Iinkcukacha zendlela yokufunda",
+    "Test result": "Isiphumo sovavanyo",
+    "Certificate of achievement per learning path": "Isatifikethi sempumelelo ngandlela yokufunda nganye",
+    "Export LP Quiz results": "Thumela iziphumo ze-LP Quiz"
 }

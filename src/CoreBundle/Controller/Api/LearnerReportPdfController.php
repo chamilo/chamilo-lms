@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Service\GlobalReporting\GlobalReportingContextResolver;
 use Chamilo\CoreBundle\Service\GlobalReporting\LearnerActivityReport;
 use Chamilo\CoreBundle\Service\GlobalReporting\LearnerReportPdf;
 use Chamilo\CoreBundle\Service\GlobalReporting\SessionLearnerReport;
+use Chamilo\CoreBundle\Service\GlobalReporting\SessionLearningPathResults;
 use DateTimeImmutable;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -36,10 +37,20 @@ use ZipArchive;
 #[IsGranted('IS_AUTHENTICATED_FULLY')]
 final class LearnerReportPdfController extends BaseController
 {
+    /**
+     * The template and the title of each report about the learning paths of a session.
+     */
+    private const array LEARNING_PATH_REPORTS = [
+        'learning-path-results' => ['learner_learning_path_results.html.twig', 'Test result'],
+        'learning-path-certificate' => ['learner_learning_path_certificate.html.twig', 'Certificate of achievement per learning path'],
+        'learning-path-tests' => ['learner_learning_path_tests.html.twig', 'Learning path results'],
+    ];
+
     public function __construct(
         private readonly GlobalReportingContextResolver $contextResolver,
         private readonly LearnerActivityReport $activityReport,
         private readonly SessionLearnerReport $sessionReport,
+        private readonly SessionLearningPathResults $learningPathResults,
         private readonly LearnerReportPdf $pdf,
         private readonly UserRepository $userRepository,
         private readonly SessionRepository $sessionRepository,
@@ -101,9 +112,11 @@ final class LearnerReportPdfController extends BaseController
         }
         $learner = $this->userRepository->find($userId) ?? throw new NotFoundHttpException('User not found.');
 
+        $title = self::LEARNING_PATH_REPORTS[$request->query->getString('type')][1] ?? null;
+
         return $this->download(
             $this->writeSessionReport($session, $learner, $request),
-            $session->getTitle().'_'.$learner->getFullName().'.pdf',
+            $session->getTitle().'_'.$learner->getFullName().(null === $title ? '' : '_'.$this->translator->trans($title)).'.pdf',
             'application/pdf'
         );
     }
@@ -145,7 +158,19 @@ final class LearnerReportPdfController extends BaseController
 
     private function writeSessionReport(Session $session, User $learner, Request $request): string
     {
-        $attendance = 'attendance' === $request->query->getString('type', 'attendance');
+        $type = $request->query->getString('type', 'attendance');
+        if (isset(self::LEARNING_PATH_REPORTS[$type])) {
+            [$template, $title] = self::LEARNING_PATH_REPORTS[$type];
+
+            return $this->pdf->write($template, $learner, [
+                'title' => $this->translator->trans($title),
+                'subtitle' => $session->getTitle(),
+                'courses' => $this->learningPathResults->getCourses($session, $learner, 'learning-path-results' === $type),
+                'report' => 'learning-path-certificate' === $type ? $this->sessionReport->build($session, $learner) : null,
+            ]);
+        }
+
+        $attendance = 'attendance' === $type;
 
         return $this->pdf->write('learner_session_report.html.twig', $learner, [
             'title' => $this->translator->trans($attendance ? 'Attestation of attendance' : 'Certificate of achievement'),

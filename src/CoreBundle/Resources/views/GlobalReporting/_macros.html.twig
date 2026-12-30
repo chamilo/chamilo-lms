@@ -50,3 +50,14 @@
         </table>
     {% endif %}
 {% endmacro %}
+
+{# "1 / 2 (50%)", or a dash without a score. #}
+{% macro score(score, max_score) %}{% if score is null %}-{% elseif max_score > 0 %}{{ score|round(2) }} / {{ max_score|round(2) }} ({{ (100 * score / max_score)|round(2) }}%){% else %}{{ score|round(2) }}{% endif %}{% endmacro %}
+
+{% macro lesson_status(status) %}{{ {
+    'completed': 'Completed',
+    'incomplete': 'Incomplete',
+    'failed': 'Failed',
+    'passed': 'Passed',
+    'browsed': 'Browsed',
+}[status]|default('Not attempted')|trans }}{% endmacro %}

@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Certificado de asistencia",
     "Message tracking": "Seguimento de mensaxes",
     "Messages exchange between {0} and {1}": "Intercambio de mensaxes entre {0} e {1}",
-    "Learnpath details": "Detalles do itinerario de aprendizaxe"
+    "Learnpath details": "Detalles do itinerario de aprendizaxe",
+    "Test result": "Resultado do test",
+    "Certificate of achievement per learning path": "Certificado de logro por cami\u00f1o de aprendizaxe",
+    "Export LP Quiz results": "Exportar resultados de cuestionarios LP"
 }

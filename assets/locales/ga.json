@@ -6744,5 +6744,8 @@
     "Attestation of attendance": "Fian\u00fa freastail",
     "Message tracking": "Rian\u00fa teachtaireachta\u00ed",
     "Messages exchange between {0} and {1}": "Malart\u00fa teachtaireachta\u00ed idir {0} agus {1}",
-    "Learnpath details": "Sonra\u00ed cos\u00e1n foghlama"
+    "Learnpath details": "Sonra\u00ed cos\u00e1n foghlama",
+    "Test result": "Toradh t\u00e1st\u00e1la",
+    "Certificate of achievement per learning path": "Deimhni\u00fa gn\u00f3thacht\u00e1la in aghaidh conair foghlama",
+    "Export LP Quiz results": "Easport\u00e1il tortha\u00ed Ceisteanna LP"
 }

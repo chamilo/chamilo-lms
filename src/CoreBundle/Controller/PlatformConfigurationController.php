@@ -269,6 +269,7 @@ class PlatformConfigurationController extends AbstractController
                 'workflows.allow_users_to_create_courses',
                 'work.allow_only_one_assignment_per_user',
                 'work.add_fullname_in_file_download',
+                'work.block_assignment_score_edition',
                 'course.course_creation_form_hide_course_code',
                 'course.course_creation_form_set_course_category_mandatory',
                 'display.hide_logout_button',

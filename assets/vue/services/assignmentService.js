@@ -114,6 +114,10 @@ async function updateSubmission(id, data) {
   })
 }
 
+async function deleteCorrection(submissionId) {
+  await baseService.delete(`/assignments/submissions/${submissionId}/correction`, { params: buildCidParams() })
+}
+
 async function uploadComment(submissionId, parentResourceNodeId, formData, sendMail = false) {
   formData.set("submissionId", String(submissionId))
   formData.set("parentResourceNodeId", String(parentResourceNodeId))
@@ -324,6 +328,7 @@ export default {
   deleteAssignmentSubmission,
   updateSubmission,
   updateSubmissionVisibility,
+  deleteCorrection,
   uploadComment,
   loadComments,
   deleteComment,

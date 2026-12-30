@@ -589,7 +589,7 @@ final class CAssignmentTeacherOnlyCommentTest extends AbstractApiTest
     {
         return (int) $this->getEntityManager()
             ->getRepository(Message::class)
-            ->count(['title' => \sprintf('New feedback for your submission "%s"', $submission->getTitle())])
+            ->count(['title' => \sprintf("There's a new feedback in work: %s", $submission->getPublicationParent()?->getTitle())])
         ;
     }
 

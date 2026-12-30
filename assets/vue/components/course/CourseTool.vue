@@ -24,12 +24,6 @@
         aria-hidden="true"
         class="course-tool__icon relative inline-block h-12 w-12"
       >
-        <img
-          :src="tool.customIconUrl"
-          alt=""
-          class="absolute inset-0 h-full w-full object-contain"
-          @error="customIconLoadFailed = true"
-        />
         <span
           :style="customIconStyle"
           class="absolute inset-0 block h-full w-full text-primary"
@@ -91,7 +85,7 @@
 </template>
 
 <script setup>
-import { computed, inject, ref, watch } from "vue"
+import { computed, inject, onBeforeUnmount, ref, watch } from "vue"
 import BaseIcon from "../basecomponents/BaseIcon.vue"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { storeToRefs } from "pinia"
@@ -109,6 +103,7 @@ const isSorting = inject("isSorting")
 const isCustomizing = inject("isCustomizing")
 
 const customIconLoadFailed = ref(false)
+const customIconObjectUrl = ref(null)
 
 const props = defineProps({
   isAllowedToEdit: {
@@ -210,8 +205,8 @@ const resolvedToolUrl = computed(() => {
 })
 
 const customIconStyle = computed(() => {
-  if (!props.tool.customIconUrl) return {}
-  const url = props.tool.customIconUrl
+  if (!customIconObjectUrl.value) return {}
+  const url = customIconObjectUrl.value
   return {
     backgroundColor: "currentColor",
     maskImage: `url("${url}")`,
@@ -226,12 +221,52 @@ const customIconStyle = computed(() => {
   }
 })
 
-watch(
-  () => props.tool.customIconUrl,
-  () => {
-    customIconLoadFailed.value = false
-  },
-)
+// The icon is downloaded once and both uses of it read the local copy: an <img> plus a CSS mask on the
+// same URL made the browser download each custom icon twice. The failed download replaces the
+// <img> error event, so the tool falls back to its standard icon as before.
+let customIconRequest = 0
+
+function releaseCustomIcon() {
+  if (customIconObjectUrl.value) {
+    URL.revokeObjectURL(customIconObjectUrl.value)
+    customIconObjectUrl.value = null
+  }
+}
+
+async function loadCustomIcon(url) {
+  const request = ++customIconRequest
+  releaseCustomIcon()
+  customIconLoadFailed.value = false
+
+  if (!url) {
+    return
+  }
+
+  try {
+    const response = await fetch(url, { credentials: "same-origin" })
+    if (!response.ok) {
+      throw new Error(`Custom icon answered ${response.status}`)
+    }
+    const objectUrl = URL.createObjectURL(await response.blob())
+    if (request !== customIconRequest) {
+      URL.revokeObjectURL(objectUrl)
+
+      return
+    }
+    customIconObjectUrl.value = objectUrl
+  } catch {
+    if (request === customIconRequest) {
+      customIconLoadFailed.value = true
+    }
+  }
+}
+
+watch(() => props.tool.customIconUrl, loadCustomIcon, { immediate: true })
+
+onBeforeUnmount(() => {
+  customIconRequest++
+  releaseCustomIcon()
+})
 
 const isVisible = computed(() => {
   if (typeof props.tool.visibility === "boolean") {

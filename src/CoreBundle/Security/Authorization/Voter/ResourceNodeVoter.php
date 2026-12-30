@@ -223,6 +223,11 @@ class ResourceNodeVoter extends Voter
                     return $this->canViewOthersSubmission($submission, $user);
                 }
 
+                if ($this->isAssignmentFolder($resourceNode, $resourceTypeTitle)) {
+                    return $this->teachesResourceCourse($resourceNode, $user)
+                        || $this->belongsToResourceCourseAndGroup($resourceNode, $user, true);
+                }
+
                 return $this->teachesResourceCourse($resourceNode, $user)
                     || $this->belongsToResourceCourseAndGroup($resourceNode, $user);
             }
@@ -859,6 +864,7 @@ class ResourceNodeVoter extends Voter
     private function belongsToResourceCourse(ResourceNode $resourceNode, User $user): bool
     {
         foreach ($resourceNode->getResourceLinks() as $link) {
+
             // Corrections and feedback are linked to the student they were sent to.
             $linkUser = $link->getUser();
             if ($linkUser instanceof User && $linkUser->getId() === $user->getId()) {
@@ -960,6 +966,23 @@ class ResourceNodeVoter extends Voter
         }
 
         return false;
+    }
+
+    /**
+     * An assignment (folder), as opposed to a learner submission, a correction or a comment.
+     */
+    private function isAssignmentFolder(ResourceNode $resourceNode, string $resourceTypeTitle): bool
+    {
+        if ('student_publications' !== $resourceTypeTitle) {
+            return false;
+        }
+
+        $publication = $this->entityManager
+            ->getRepository(CStudentPublication::class)
+            ->findOneBy(['resourceNode' => $resourceNode])
+        ;
+
+        return $publication instanceof CStudentPublication && 'folder' === $publication->getFiletype();
     }
 
     /**
@@ -1191,9 +1214,13 @@ class ResourceNodeVoter extends Voter
         return false;
     }
 
-    private function belongsToResourceCourseAndGroup(ResourceNode $resourceNode, User $user): bool
+    private function belongsToResourceCourseAndGroup(ResourceNode $resourceNode, User $user, bool $publishedOnly = false): bool
     {
         foreach ($resourceNode->getResourceLinks() as $link) {
+            if ($publishedOnly && !$link->isPublished()) {
+                continue;
+            }
+
             if ($this->belongsToLink($link, $user)
                 && $this->isGroupToolOfLinkOpenTo($link, $resourceNode, $user)
             ) {

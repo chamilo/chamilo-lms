@@ -221,6 +221,12 @@ export default {
       ...adminView("exercise-categories"),
     },
     {
+      path: "admin/administrators",
+      name: "GlobalReportingAdministrators",
+      meta: { breadcrumb: "Administrators" },
+      ...adminView("administrators"),
+    },
+    {
       path: "admin/surveys",
       name: "GlobalReportingSurveys",
       meta: { breadcrumb: "Surveys report" },

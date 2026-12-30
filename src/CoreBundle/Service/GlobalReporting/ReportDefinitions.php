@@ -466,6 +466,14 @@ final class ReportDefinitions
                 'permission' => 'reports.learning_analytics',
             ],
             [
+                'id' => 'global_administrators',
+                'title' => $translate('Administrators'),
+                'category' => self::CATEGORY_LEARNING_ANALYTICS,
+                'url' => '/reporting/admin/administrators',
+                'roles' => $admin,
+                'permission' => 'reports.learning_analytics',
+            ],
+            [
                 'id' => 'global_admin_sessions',
                 'title' => $translate('Sessions overview'),
                 'category' => self::CATEGORY_LEARNING_ANALYTICS,

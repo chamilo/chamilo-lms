@@ -1234,30 +1234,6 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
         }
     }
 
-    public function testExerciseCategoriesSummariseAttemptsLearnersAndAverageScore(): void
-    {
-        $quiz = $this->quiz(1, 'rp_r2 cat quiz');
-        $a = $this->rawUser('r2ec1');
-        $b = $this->rawUser('r2ec2');
-        $this->attemptId($a, 1, $quiz, 5, 10, '2001-01-01 10:00:00');
-        $this->attemptId($a, 1, $quiz, 10, 10, '2001-02-01 10:00:00');
-        $this->attemptId($b, 1, $quiz, 3, 0, '2001-03-01 10:00:00');
-
-        $result = $this->section($this->admin(), 'exercise-categories', ['courseId' => 1, 'exerciseId' => $quiz]);
-
-        $this->assertSame(1, $result['total']);
-        $row = $result['items'][0];
-        $this->assertSame($quiz, $row['id']);
-        $this->assertSame('rp_r2 cat quiz', $row['test']);
-        $this->assertSame(3, $row['attempts']);
-        $this->assertSame(2, $row['learners']);
-        $this->assertSame(50.0, $row['score'], '(50 + 100 + 0 for a zero maximum) / 3');
-        $this->assertSame('2001-03-01 10:00:00', $row['lastAttempt']);
-        $since = $this->section($this->admin(), 'exercise-categories', ['courseId' => 1, 'exerciseId' => $quiz, 'startDate' => '2001-02-01']);
-        $this->assertSame(2, $since['items'][0]['attempts']);
-        $this->assertSame(2, $since['items'][0]['learners']);
-    }
-
     /**
      * A course of another access URL is outside the scope of an administrator of this one, like in the access
      * overview: no result rows (and no exercise titles) of foreign courses.

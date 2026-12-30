@@ -811,6 +811,7 @@ const routeNameBySection = {
   "session-results": "GlobalReportingSessionResults",
   "access-overview": "GlobalReportingAccessOverview",
   "exercise-categories": "GlobalReportingExerciseCategories",
+  administrators: "GlobalReportingAdministrators",
   surveys: "GlobalReportingSurveys",
   "student-bosses": "GlobalReportingStudentBosses",
   "tutor-planning": "GlobalReportingTutorPlanning",

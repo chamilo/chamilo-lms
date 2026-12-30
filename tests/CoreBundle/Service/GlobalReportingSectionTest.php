@@ -145,7 +145,7 @@ final class GlobalReportingSectionTest extends KernelTestCase
     public static function adminOnlySections(): array
     {
         $sections = [
-            'admin-index', 'admin-coaches', 'admin-users', 'admin-sessions', 'admin-courses', 'expired-certificates',
+            'admin-index', 'admin-coaches', 'admin-users', 'administrators', 'admin-sessions', 'admin-courses', 'expired-certificates',
             'learning-results', 'session-results', 'access-overview', 'exercise-categories', 'surveys',
             'student-bosses', 'tutor-planning', 'question-stats', 'question-stats-detail', 'organization',
             'learning-path-authors', 'learning-path-item-authors',

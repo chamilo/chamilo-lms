@@ -6709,5 +6709,15 @@
     "Export badge": "Xu\u1ea5t huy hi\u1ec7u",
     "Issued badge information": "Th\u00f4ng tin huy hi\u1ec7u \u0111\u00e3 c\u1ea5p",
     "Share with your friends": "Chia s\u1ebb v\u1edbi b\u1ea1n b\u00e8 c\u1ee7a b\u1ea1n",
-    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Tr\u00ean thang \u0111i\u1ec3m t\u1eeb 1 \u0111\u1ebfn 10, b\u1ea1n \u0111\u00e1nh gi\u00e1 m\u1ee9c \u0111\u1ed9 n\u00e0o m\u00e0 ng\u01b0\u1eddi n\u00e0y c\u00f3 th\u1ec3 \u00e1p d\u1ee5ng k\u1ef9 n\u0103ng n\u00e0y?"
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Tr\u00ean thang \u0111i\u1ec3m t\u1eeb 1 \u0111\u1ebfn 10, b\u1ea1n \u0111\u00e1nh gi\u00e1 m\u1ee9c \u0111\u1ed9 n\u00e0o m\u00e0 ng\u01b0\u1eddi n\u00e0y c\u00f3 th\u1ec3 \u00e1p d\u1ee5ng k\u1ef9 n\u0103ng n\u00e0y?",
+    "First access": "Truy c\u1eadp l\u1ea7n \u0111\u1ea7u",
+    "Learning path progress": "Ti\u1ebfn \u0111\u1ed9 l\u1ed9 tr\u00ecnh h\u1ecdc t\u1eadp",
+    "Trainers": "Gi\u00e1o vi\u00ean",
+    "Forum threads": "Ch\u1ee7 \u0111\u1ec1 di\u1ec5n \u0111\u00e0n",
+    "Documents most downloaded": "T\u00e0i li\u1ec7u \u0111\u01b0\u1ee3c t\u1ea3i xu\u1ed1ng nhi\u1ec1u nh\u1ea5t",
+    "Tools most used": "C\u00f4ng c\u1ee5 \u0111\u01b0\u1ee3c s\u1eed d\u1ee5ng nhi\u1ec1u nh\u1ea5t",
+    "Links most visited": "Li\u00ean k\u1ebft \u0111\u01b0\u1ee3c truy c\u1eadp nhi\u1ec1u nh\u1ea5t",
+    "Tests score": "\u0110i\u1ec3m ki\u1ec3m tra",
+    "Total learnpath time": "T\u1ed5ng th\u1eddi gian l\u1ed9 tr\u00ecnh h\u1ecdc t\u1eadp",
+    "Connections to the chat during last {0} days": "K\u1ebft n\u1ed1i chat trong {0} ng\u00e0y qua"
 }

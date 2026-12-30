@@ -6709,5 +6709,15 @@
     "Export badge": "Vie haastemerkint\u00e4",
     "Issued badge information": "My\u00f6nnetyn haastemerkinn\u00e4n tiedot",
     "Share with your friends": "Jaa yst\u00e4viesi kanssa",
-    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Arvosanalla 1\u201310, kuinka hyvin havaitsit t\u00e4m\u00e4n henkil\u00f6n soveltaneen t\u00e4t\u00e4 taitoa k\u00e4yt\u00e4nn\u00f6ss\u00e4?"
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "Arvosanalla 1\u201310, kuinka hyvin havaitsit t\u00e4m\u00e4n henkil\u00f6n soveltaneen t\u00e4t\u00e4 taitoa k\u00e4yt\u00e4nn\u00f6ss\u00e4?",
+    "First access": "Ensimm\u00e4inen p\u00e4\u00e4sy",
+    "Learning path progress": "Oppimispolun edistyminen",
+    "Trainers": "Opettajat",
+    "Forum threads": "Keskustelu aiheita",
+    "Documents most downloaded": "Ladatuimmat dokumentit",
+    "Tools most used": "K\u00e4ytetyimm\u00e4t ty\u00f6kalut",
+    "Links most visited": "K\u00e4vetyimm\u00e4t linkit",
+    "Tests score": "Testitulokset",
+    "Total learnpath time": "Oppipolun kokonaisaika",
+    "Connections to the chat during last {0} days": "Yhteydet keskusteluun viimeisen {0} p\u00e4iv\u00e4n aikana"
 }

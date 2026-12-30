@@ -132,6 +132,8 @@ final class CourseReportingQueryService
                 $classes
             ),
             'teachers' => $teachers,
+            // In a session, teachers has its tutors: these are the ones of the course itself.
+            'courseTeachers' => $sessionId > 0 ? $this->getTeachers($context, true) : $teachers,
             'sessions' => $sessions,
             'extraFields' => $extraFields,
             'configuredExercises' => $configuredExercises,
@@ -1569,9 +1571,9 @@ final class CourseReportingQueryService
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function getTeachers(CourseReportingContext $context): array
+    private function getTeachers(CourseReportingContext $context, bool $ofCourse = false): array
     {
-        if ($context->sessionId() > 0) {
+        if (!$ofCourse && $context->sessionId() > 0) {
             $rows = $this->connection->fetchAllAssociative(
                 'SELECT DISTINCT account.id, account.firstname, account.lastname, account.username, account.picture_uri
                    FROM session_rel_course_rel_user subscription

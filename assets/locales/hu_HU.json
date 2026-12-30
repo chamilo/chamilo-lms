@@ -6709,5 +6709,15 @@
     "Export badge": "Jelv\u00e9ny export\u00e1l\u00e1sa",
     "Issued badge information": "Kiadott jelv\u00e9ny inform\u00e1ci\u00f3i",
     "Share with your friends": "Megoszt\u00e1s bar\u00e1taiddal",
-    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "1-t\u0151l 10-ig terjed\u0151 sk\u00e1l\u00e1n mennyire figyelte meg j\u00f3l, hogy ez a szem\u00e9ly hogyan tudta ezt a k\u00e9szs\u00e9get gyakorlatba \u00fcltetni?"
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "1-t\u0151l 10-ig terjed\u0151 sk\u00e1l\u00e1n mennyire figyelte meg j\u00f3l, hogy ez a szem\u00e9ly hogyan tudta ezt a k\u00e9szs\u00e9get gyakorlatba \u00fcltetni?",
+    "First access": "Els\u0151 megtekint\u00e9s",
+    "Learning path progress": "Tanul\u00e1si \u00fatvonal halad\u00e1s",
+    "Trainers": "Oktat\u00f3k",
+    "Forum threads": "F\u00f3rumsz\u00e1lak",
+    "Documents most downloaded": "A legt\u00f6bbet let\u00f6lt\u00f6tt dokumentumok",
+    "Tools most used": "A legt\u00f6bbet haszn\u00e1lt eszk\u00f6z\u00f6k",
+    "Links most visited": "A leggyakrabban l\u00e1togatott linkek",
+    "Tests score": "A gyakorlatok \u00e1tlagos eredm\u00e9nye",
+    "Total learnpath time": "Tananyag teljes ideje",
+    "Connections to the chat during last {0} days": "A cseveg\u00e9shez kapcsol\u00f3d\u00e1sok sz\u00e1ma az elm\u00falt {0} napban"
 }

@@ -233,6 +233,7 @@ import { sessionLearnerCourseRoute } from "../../utils/sessionReportingNavigatio
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import { useRouteCourseContext } from "../../composables/useRouteCourseContext"
+import { useReportingCellFormat } from "../../composables/courseReporting/reportingCellFormat"
 import courseReportingService from "../../services/courseReportingService"
 
 const ReportingDetailSection = defineComponent({
@@ -263,6 +264,7 @@ const ReportingDetailSection = defineComponent({
 })
 
 const { t } = useI18n()
+const { formatValue } = useReportingCellFormat()
 const route = useRoute()
 const { cid, sid, gid, contextQuery } = useRouteCourseContext()
 
@@ -300,12 +302,7 @@ const backRoute = computed(() => {
 })
 
 function formatDateTime(value) {
-  if (!value) {
-    return "-"
-  }
-
-  const parsed = new Date(String(value).replace(" ", "T"))
-  return Number.isNaN(parsed.getTime()) ? String(value) : parsed.toLocaleString()
+  return formatValue(value, "datetime")
 }
 
 function formatAccessDuration(row) {

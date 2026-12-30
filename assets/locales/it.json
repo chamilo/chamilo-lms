@@ -6709,5 +6709,15 @@
     "Export badge": "Esporta badge",
     "Issued badge information": "Rilasciate informazioni sul badge",
     "Share with your friends": "Condividi con i tuoi amici",
-    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "In una scala da 1 a 10, in base a quello che hai potuto osservare, quanto questa persona potrebbe utilizzare questa competenza in pratica?"
+    "On a grade of 1 to 10, how well did you observe that this person could put this skill in practice?": "In una scala da 1 a 10, in base a quello che hai potuto osservare, quanto questa persona potrebbe utilizzare questa competenza in pratica?",
+    "First access": "Primo accesso",
+    "Learning path progress": "Avanzamento nei moduli didattici",
+    "Trainers": "Docenti",
+    "Forum threads": "Argomenti del forum",
+    "Documents most downloaded": "Documenti pi\u00f9 scaricati",
+    "Tools most used": "Sezioni pi\u00f9 visitate",
+    "Links most visited": "Collegamenti pi\u00f9 visitati",
+    "Tests score": "Punteggio nei test",
+    "Total learnpath time": "Tempo totale learnpath",
+    "Connections to the chat during last {0} days": "Numero di connessioni in chat negli ultimi {0} giorni"
 }

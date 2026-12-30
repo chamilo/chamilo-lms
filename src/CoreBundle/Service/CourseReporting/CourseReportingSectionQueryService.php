@@ -6,16 +6,21 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\CourseReporting;
 
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\TrackingStatsHelper;
 use Chamilo\CoreBundle\Service\Reporting\ReportIpVisibility;
 use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
+use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Repository\CLpRepository;
 use DateTimeImmutable;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Tracking;
 
 final class CourseReportingSectionQueryService
 {
@@ -33,7 +38,7 @@ final class CourseReportingSectionQueryService
         'links' => 'Links',
         'course_descriptions' => 'Course description',
         'announcements' => 'Announcements',
-        'thematics' => 'Thematics',
+        'thematics' => 'Thematic',
         'thematic_advance' => 'Thematic advance',
         'thematic_plan' => 'Thematic plan',
     ];
@@ -53,6 +58,8 @@ final class CourseReportingSectionQueryService
         private readonly ReportIpVisibility $reportIpVisibility,
         private readonly SessionTimeLimit $sessionTimeLimit,
         private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly TrackingStatsHelper $trackingStatsHelper,
+        private readonly CLpRepository $learningPathRepository,
     ) {}
 
     /**
@@ -346,7 +353,8 @@ final class CourseReportingSectionQueryService
                 ['key' => 'score', 'label' => 'Score', 'type' => 'percent'],
                 ['key' => 'works', 'label' => 'Assignments', 'type' => 'number'],
                 ['key' => 'messages', 'label' => 'Messages', 'type' => 'number'],
-                ['key' => 'details', 'label' => 'Details', 'type' => 'group-detail'],
+                // The report of a group opens inside the group, where only its course team can enter.
+                ...($context->isAdministrator || $context->isTeacher ? [['key' => 'details', 'label' => 'Details', 'type' => 'group-detail']] : []),
             ],
             $rows
         );
@@ -365,7 +373,7 @@ final class CourseReportingSectionQueryService
             || !$this->tableExists('resource_node')
             || !$this->tableExists('resource_type')
         ) {
-            return $this->emptyResult('resources', 'Resource report', $pagination, 'Resource tables are unavailable.');
+            return $this->emptyResult('resources', 'Report on resources', $pagination, 'Resource tables are unavailable.');
         }
 
         $where = [
@@ -441,6 +449,11 @@ final class CourseReportingSectionQueryService
                     '.$this->dialect()->concatWords('creator.firstname', 'creator.lastname').' AS fullName,
                     session.id AS sessionId,
                     session.title AS session,
+                    (SELECT MIN(tutor.username)
+                       FROM session_rel_user tutor_relation
+                       INNER JOIN user tutor ON tutor.id = tutor_relation.user_id
+                      WHERE tutor_relation.session_id = rl.session_id
+                        AND tutor_relation.relation_type = '.Session::GENERAL_COACH.') AS tutor,
                     '.$ipExpression.' AS userIp,
                     rl.created_at AS date
                FROM resource_link rl
@@ -470,6 +483,13 @@ final class CourseReportingSectionQueryService
                 : (int) $row['parentResourceNodeId'];
             $row['tool'] = self::RESOURCE_TYPE_LABELS[(string) $row['resourceType']] ?? (string) $row['resourceType'];
             $row['eventType'] = 'Created';
+            // The course progress is opened from its parent resource.
+            $row['tutor'] = (string) ($row['tutor'] ?? '');
+            $row['documentUrl'] = \in_array($row['resourceType'], ['thematics', 'thematic_advance', 'thematic_plan'], true) && $row['parentResourceNodeId'] > 0
+                ? '/resources/course-progress/'.$row['parentResourceNodeId'].'/?'.http_build_query(['cid' => $context->courseId(), 'sid' => $context->sessionId(), 'gid' => 0])
+                : null;
+            // Only administrators can open the profile of any user.
+            $row['userUrl'] = $context->isAdministrator && null !== $row['userId'] ? '/social?id='.$row['userId'] : null;
             $row['session'] = (string) ($row['session'] ?? '');
             if ($this->reportIpVisibility->isHidden()) {
                 unset($row['userIp']);
@@ -481,18 +501,18 @@ final class CourseReportingSectionQueryService
 
         return $this->result(
             'resources',
-            'Resource report',
+            'Report on resources',
             $total,
             $pagination['page'],
             $pagination['itemsPerPage'],
             [['key' => 'resources', 'label' => 'Resources', 'value' => $total]],
             [
-                ['key' => 'tool', 'label' => 'Tool', 'type' => 'text', 'sortable' => true],
-                ['key' => 'eventType', 'label' => 'Event type', 'type' => 'text', 'sortable' => true],
-                ['key' => 'session', 'label' => 'Session', 'type' => 'text', 'sortable' => true],
-                ['key' => 'username', 'label' => 'Username', 'type' => 'text', 'sortable' => true],
+                ['key' => 'tool', 'label' => 'Tool', 'type' => 'label', 'sortable' => true],
+                ['key' => 'eventType', 'label' => 'Event type', 'type' => 'label', 'sortable' => true],
+                ['key' => 'session', 'label' => 'Session', 'type' => 'text', 'sortable' => true, 'noteKey' => 'tutor', 'noteLabel' => 'Tutor'],
+                ['key' => 'username', 'label' => 'Username', 'type' => 'link', 'urlKey' => 'userUrl', 'sortable' => true],
                 ...($this->reportIpVisibility->isHidden() ? [] : [['key' => 'userIp', 'label' => 'IP address', 'type' => 'text']]),
-                ['key' => 'document', 'label' => 'Document', 'type' => 'text', 'sortable' => true],
+                ['key' => 'document', 'label' => 'Document', 'type' => 'link', 'urlKey' => 'documentUrl', 'sortable' => true],
                 ['key' => 'date', 'label' => 'Date', 'type' => 'datetime', 'sortable' => true],
             ],
             $rows
@@ -507,7 +527,7 @@ final class CourseReportingSectionQueryService
     private function getTools(CourseReportingContext $context, array $filters): array
     {
         $keyword = mb_strtolower(trim((string) ($filters['keyword'] ?? '')));
-        $metrics = [
+        $metrics = $context->groupId > 0 ? $this->groupForumMetrics($context) : [
             $this->toolMetric('Learning paths', 'c_lp', $context),
             $this->toolMetric('Tests', 'c_quiz', $context),
             $this->toolMetric('Forums', 'c_forum_forum', $context),
@@ -534,10 +554,18 @@ final class CourseReportingSectionQueryService
             $items[] = [
                 'id' => (string) $metric['id'],
                 'title' => (string) $metric['title'],
+                'titleUrl' => str_starts_with((string) $metric['id'], 'c_forum_') ? $this->toolUrl($context, 'forum') : null,
                 'value' => (int) $metric['total'],
             ];
         }
 
+        // Of a group, only its forums are reported.
+        if ($context->groupId > 0) {
+            return $this->toolsResult($items, []);
+        }
+
+        $learnerIds = array_map(static fn (array $learner): int => (int) $learner['id'], $this->getLearners($context));
+        $learnerCount = \count($learnerIds);
         $sections = [];
 
         $learningPathRows = [];
@@ -559,6 +587,9 @@ final class CourseReportingSectionQueryService
             foreach ($learningPathRows as &$row) {
                 $row['id'] = (int) $row['id'];
                 $row = array_merge($row, $this->learningPathStats($context, (int) $row['id']));
+                // The average of all the learners of the course: who did not start counts as 0.
+                $progress = $this->trackingStatsHelper->getLpProgressTotal($learnerIds, $context->course, $context->session, [(int) $row['id']]);
+                $row['averageProgress'] = $learnerCount > 0 ? round((float) ($progress[0] ?? 0) / $learnerCount, 1) : 0.0;
             }
             unset($row);
         }
@@ -593,20 +624,41 @@ final class CourseReportingSectionQueryService
             foreach ($exerciseRows as &$row) {
                 $row['id'] = (int) $row['id'];
                 $row = array_merge($row, $this->exerciseStats($context, (int) $row['id']));
+                $row['averageScore'] = $this->getLearnersExerciseAverage($context, $row['id'], $learnerIds);
+                $row['titleUrl'] = $this->toolUrl($context, 'exercise', $row['id'].'/overview');
             }
             unset($row);
         }
         $sections[] = [
             'key' => 'tests',
-            'title' => 'Test results',
+            'title' => 'Tests score',
             'columns' => [
-                ['key' => 'title', 'label' => 'Test', 'type' => 'text'],
+                ['key' => 'title', 'label' => 'Test', 'type' => 'link', 'urlKey' => 'titleUrl'],
                 ['key' => 'learners', 'label' => 'Learners', 'type' => 'number'],
                 ['key' => 'attempts', 'label' => 'Attempts', 'type' => 'number'],
                 ['key' => 'averageScore', 'label' => 'Average score', 'type' => 'percent'],
                 ['key' => 'bestScore', 'label' => 'Best score', 'type' => 'percent'],
             ],
             'items' => $exerciseRows,
+        ];
+
+        $sections[] = [
+            'key' => 'chat',
+            'title' => 'Chat',
+            'columns' => [
+                ['key' => 'title', 'label' => 'Tool', 'type' => 'label'],
+                ['key' => 'value', 'label' => 'Total', 'type' => 'number'],
+            ],
+            'items' => [[
+                'id' => 'chat',
+                'title' => 'Connections to the chat during last %s days',
+                'titleParameters' => ['7'],
+                'value' => (int) Tracking::chat_connections_during_last_x_days_by_course(
+                    $context->course->getCode(),
+                    7,
+                    $context->sessionId()
+                ),
+            ]],
         ];
 
         $accessRows = [];
@@ -636,9 +688,9 @@ final class CourseReportingSectionQueryService
         }
         $sections[] = [
             'key' => 'usage',
-            'title' => 'Most used tools',
+            'title' => 'Tools most used',
             'columns' => [
-                ['key' => 'title', 'label' => 'Tool', 'type' => 'text'],
+                ['key' => 'title', 'label' => 'Tool', 'type' => 'label'],
                 ['key' => 'accesses', 'label' => 'Number of accesses', 'type' => 'number'],
                 ['key' => 'users', 'label' => 'Learners', 'type' => 'number'],
                 ['key' => 'lastAccess', 'label' => 'Last access', 'type' => 'datetime'],
@@ -667,14 +719,14 @@ final class CourseReportingSectionQueryService
                         ? 'rl.session_id = :sessionId'
                         : 'rl.session_id IS NULL').'
                GROUP BY COALESCE(NULLIF(resource_node.title, \'\'), download.down_doc_path)
-               ORDER BY downloads DESC, title ASC
-                  LIMIT 10',
+               ORDER BY downloads DESC, title ASC',
                 $context->sessionId() > 0
                     ? ['courseId' => $context->courseId(), 'sessionId' => $context->sessionId()]
                     : ['courseId' => $context->courseId()]
             );
             foreach ($downloadRows as $index => &$downloadRow) {
                 $downloadRow['id'] = $index + 1;
+                $downloadRow['titleUrl'] = $this->toolUrl($context, 'document');
                 $downloadRow['downloads'] = (int) $downloadRow['downloads'];
                 $downloadRow['users'] = (int) $downloadRow['users'];
             }
@@ -682,9 +734,9 @@ final class CourseReportingSectionQueryService
         }
         $sections[] = [
             'key' => 'documents',
-            'title' => 'Most downloaded documents',
+            'title' => 'Documents most downloaded',
             'columns' => [
-                ['key' => 'title', 'label' => 'Document', 'type' => 'text'],
+                ['key' => 'title', 'label' => 'Document', 'type' => 'link', 'urlKey' => 'titleUrl'],
                 ['key' => 'downloads', 'label' => 'Downloads', 'type' => 'number'],
                 ['key' => 'users', 'label' => 'Learners', 'type' => 'number'],
                 ['key' => 'lastDownload', 'label' => 'Last download', 'type' => 'datetime'],
@@ -721,9 +773,9 @@ final class CourseReportingSectionQueryService
         }
         $sections[] = [
             'key' => 'links',
-            'title' => 'Most visited links',
+            'title' => 'Links most visited',
             'columns' => [
-                ['key' => 'title', 'label' => 'Link', 'type' => 'text'],
+                ['key' => 'title', 'label' => 'Link', 'type' => 'link', 'urlKey' => 'url'],
                 ['key' => 'url', 'label' => 'URL', 'type' => 'text'],
                 ['key' => 'visits', 'label' => 'Visits', 'type' => 'number'],
                 ['key' => 'users', 'label' => 'Learners', 'type' => 'number'],
@@ -731,6 +783,17 @@ final class CourseReportingSectionQueryService
             'items' => $linkRows,
         ];
 
+        return $this->toolsResult($items, $sections);
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $items
+     * @param array<int, array<string, mixed>> $sections
+     *
+     * @return array<string, mixed>
+     */
+    private function toolsResult(array $items, array $sections): array
+    {
         return $this->result(
             'tools',
             'Course report',
@@ -739,12 +802,70 @@ final class CourseReportingSectionQueryService
             max(1, \count($items)),
             [['key' => 'tools', 'label' => 'Available tools', 'value' => \count($items)]],
             [
-                ['key' => 'title', 'label' => 'Tool', 'type' => 'text'],
+                ['key' => 'title', 'label' => 'Tool', 'type' => 'label', 'urlKey' => 'titleUrl'],
                 ['key' => 'value', 'label' => 'Total', 'type' => 'number'],
             ],
             $items,
             $sections
         );
+    }
+
+    private function toolUrl(CourseReportingContext $context, string $tool, string $path = ''): string
+    {
+        return '/resources/'.$tool.'/'.$context->courseResourceNodeId().'/'.$path.'?'.http_build_query([
+            'cid' => $context->courseId(),
+            'sid' => $context->sessionId(),
+            'gid' => $context->groupId,
+        ]);
+    }
+
+    /**
+     * @return array<int, array<string, bool|int|string>>
+     */
+    private function groupForumMetrics(CourseReportingContext $context): array
+    {
+        $arguments = [$context->courseId(), $context->sessionId(), $context->groupId];
+
+        return [
+            ['id' => 'c_forum_forum', 'title' => 'Forums', 'total' => (int) Tracking::count_number_of_forums_by_course(...$arguments), 'available' => true],
+            ['id' => 'c_forum_thread', 'title' => 'Forum threads', 'total' => (int) Tracking::count_number_of_threads_by_course(...$arguments), 'available' => true],
+            ['id' => 'c_forum_post', 'title' => 'Forum posts', 'total' => (int) Tracking::count_number_of_posts_by_course(...$arguments), 'available' => true],
+        ];
+    }
+
+    /**
+     * Average of the learners of the course in a test: of each one, the average of the finished attempts made outside
+     * the learning paths, and 0 without attempts.
+     *
+     * @param int[] $learnerIds
+     */
+    private function getLearnersExerciseAverage(CourseReportingContext $context, int $exerciseId, array $learnerIds): float
+    {
+        if ([] === $learnerIds) {
+            return 0.0;
+        }
+
+        $averages = $this->connection->fetchFirstColumn(
+            "SELECT AVG(CASE WHEN max_score > 0 THEN score * 100 / max_score ELSE 0 END)
+               FROM track_e_exercises
+              WHERE c_id = :courseId
+                AND COALESCE(session_id, 0) = :sessionId
+                AND exe_exo_id = :exerciseId
+                AND exe_user_id IN (:learnerIds)
+                AND status IN ('', 'completed')
+                AND orig_lp_id = 0
+                AND orig_lp_item_id = 0
+           GROUP BY exe_user_id",
+            [
+                'courseId' => $context->courseId(),
+                'sessionId' => $context->sessionId(),
+                'exerciseId' => $exerciseId,
+                'learnerIds' => $learnerIds,
+            ],
+            ['learnerIds' => ArrayParameterType::INTEGER]
+        );
+
+        return round(array_sum(array_map('floatval', $averages)) / \count($learnerIds), 2);
     }
 
     /**
@@ -846,7 +967,7 @@ final class CourseReportingSectionQueryService
                 $key = (int) $attemptRow['quizId'].'-'.(int) $attemptRow['userId'];
                 $attemptsByPair[$key] = [
                     'attempts' => (int) $attemptRow['attempts'],
-                    'percentage' => round((float) $attemptRow['percentage'], 2),
+                    'percentage' => (int) round((float) $attemptRow['percentage']),
                 ];
             }
         }
@@ -858,11 +979,12 @@ final class CourseReportingSectionQueryService
         foreach ($quizzes as $quiz) {
             $quizId = (int) $quiz['id'];
             $quizTitle = (string) $quiz['title'];
+            $quizItems = [];
 
             foreach ($learners as $learner) {
                 $userId = (int) $learner['id'];
                 $pairKey = $quizId.'-'.$userId;
-                $stats = $attemptsByPair[$pairKey] ?? ['attempts' => 0, 'percentage' => 0.0];
+                $stats = $attemptsByPair[$pairKey] ?? ['attempts' => 0, 'percentage' => null];
 
                 $searchable = mb_strtolower(
                     $quizTitle.' '
@@ -878,7 +1000,7 @@ final class CourseReportingSectionQueryService
                     $status = $stats['percentage'] >= $threshold ? 'Pass' : 'Fail';
                 }
 
-                $items[] = [
+                $quizItems[] = [
                     'id' => $pairKey,
                     'test' => $quizTitle,
                     'userId' => $userId,
@@ -889,6 +1011,10 @@ final class CourseReportingSectionQueryService
                     'attempts' => $stats['attempts'],
                 ];
             }
+
+            // The best results of each test first, and at the end who did not take it.
+            usort($quizItems, static fn (array $a, array $b): int => ($b['percentage'] ?? -1) <=> ($a['percentage'] ?? -1));
+            array_push($items, ...$quizItems);
         }
 
         $total = \count($items);
@@ -1079,8 +1205,12 @@ final class CourseReportingSectionQueryService
     {
         $pagination = $this->pagination($filters);
         $mode = (string) ($filters['mode'] ?? 'paths');
-        if (!\in_array($mode, ['paths', 'users', 'questions'], true)) {
+        if (!\in_array($mode, ['learners', 'paths', 'users', 'questions'], true)) {
             $mode = 'paths';
+        }
+
+        if ('learners' === $mode) {
+            return $this->getLearningPathLearners($context, $filters, $pagination);
         }
 
         if ('questions' === $mode) {
@@ -1160,7 +1290,88 @@ final class CourseReportingSectionQueryService
             ],
             $rows,
             [],
-            ['mode' => $mode, 'modes' => ['paths', 'users', 'questions']]
+            ['mode' => $mode, 'modes' => ['learners', 'paths', 'users', 'questions']]
+        );
+    }
+
+    /**
+     * A row for each learner of the course, whether he started or not, with the progress, the accesses, the time and
+     * the score of each learning path (formerly tracking/lp_report.php).
+     *
+     * @param array<string, mixed>                             $filters
+     * @param array{page: int, itemsPerPage: int, offset: int} $pagination
+     *
+     * @return array<string, mixed>
+     */
+    private function getLearningPathLearners(
+        CourseReportingContext $context,
+        array $filters,
+        array $pagination
+    ): array {
+        $courseId = $context->courseId();
+        $sessionId = $context->sessionId();
+        $courseCode = $context->course->getCode();
+        $columns = [
+            ['key' => 'firstName', 'label' => 'First name', 'type' => 'text'],
+            ['key' => 'lastName', 'label' => 'Last name', 'type' => 'text'],
+            ['key' => 'username', 'label' => 'Username', 'type' => 'text'],
+        ];
+
+        /** @var CLp[] $learningPaths */
+        $learningPaths = $this->learningPathRepository
+            ->findAllByCourse($context->course, $context->session)
+            ->getQuery()
+            ->getResult()
+        ;
+        foreach ($learningPaths as $learningPath) {
+            $prefix = 'lp'.$learningPath->getIid();
+            foreach ([
+                ['Progress', 'Progress', 'percent'],
+                ['First', 'First access', 'datetime'],
+                ['Last', 'Latest access', 'datetime'],
+                ['Time', 'Time spent', 'duration'],
+                ['Score', 'Score', 'percent'],
+            ] as [$suffix, $label, $type]) {
+                $columns[] = ['key' => $prefix.$suffix, 'label' => $label, 'suffix' => $learningPath->getTitle(), 'type' => $type];
+            }
+        }
+
+        $learners = $this->filterLearners($this->getLearners($context), $filters);
+        $usesDetailedTracking = Tracking::minimumTimeAvailable($sessionId, $courseId);
+        $date = static fn (mixed $time): ?string => (int) $time > 0 ? gmdate('Y-m-d H:i:s', (int) $time) : null;
+        $rows = [];
+        foreach (\array_slice($learners, $pagination['offset'], $pagination['itemsPerPage']) as $learner) {
+            $userId = (int) $learner['id'];
+            $row = array_intersect_key($learner, array_flip(['id', 'firstName', 'lastName', 'username']));
+            $times = $usesDetailedTracking ? Tracking::getCalculateTime($userId, $courseId, $sessionId) : [];
+            foreach ($learningPaths as $learningPath) {
+                $id = (int) $learningPath->getIid();
+                $score = Tracking::getAverageStudentScore($userId, $courseCode, [$id], $sessionId);
+                $row['lp'.$id.'Progress'] = (float) Tracking::get_avg_student_progress($userId, $context->course, [$id], $context->session);
+                $row['lp'.$id.'First'] = $date(Tracking::getFirstConnectionTimeInLp($userId, $courseCode, $id, $sessionId));
+                $row['lp'.$id.'Last'] = $date(Tracking::get_last_connection_time_in_lp($userId, $courseCode, $id, $sessionId));
+                $row['lp'.$id.'Time'] = (int) ($usesDetailedTracking
+                    ? $times['learnpath'][$id] ?? 0
+                    : Tracking::get_time_spent_in_lp($userId, $context->course, [$id], $sessionId));
+                $row['lp'.$id.'Score'] = is_numeric($score) ? (float) $score : null;
+            }
+            $rows[] = $row;
+        }
+
+        return $this->result(
+            'learning-paths',
+            'Learning paths generic stats',
+            \count($learners),
+            $pagination['page'],
+            $pagination['itemsPerPage'],
+            [
+                ['key' => 'paths', 'label' => 'Learning paths', 'value' => \count($learningPaths)],
+                ['key' => 'learners', 'label' => 'Learners', 'value' => \count($learners)],
+            ],
+            $columns,
+            $rows,
+            [],
+            ['mode' => 'learners', 'modes' => ['learners', 'paths', 'users', 'questions']]
         );
     }
 
@@ -1181,7 +1392,7 @@ final class CourseReportingSectionQueryService
                 'Learning path results by learner',
                 $pagination,
                 'The learning path view table is unavailable.',
-                ['mode' => 'users', 'modes' => ['paths', 'users', 'questions']]
+                ['mode' => 'users', 'modes' => ['learners', 'paths', 'users', 'questions']]
             );
         }
 
@@ -1321,7 +1532,7 @@ final class CourseReportingSectionQueryService
             ],
             $rows,
             [],
-            ['mode' => 'users', 'modes' => ['paths', 'users', 'questions']]
+            ['mode' => 'users', 'modes' => ['learners', 'paths', 'users', 'questions']]
         );
     }
 
@@ -1346,7 +1557,7 @@ final class CourseReportingSectionQueryService
                 'Question report',
                 $pagination,
                 'Question attempt tables are unavailable.',
-                ['mode' => 'questions', 'modes' => ['paths', 'users', 'questions']]
+                ['mode' => 'questions', 'modes' => ['learners', 'paths', 'users', 'questions']]
             );
         }
 
@@ -1428,7 +1639,7 @@ final class CourseReportingSectionQueryService
             ],
             $rows,
             [],
-            ['mode' => 'questions', 'modes' => ['paths', 'users', 'questions']]
+            ['mode' => 'questions', 'modes' => ['learners', 'paths', 'users', 'questions']]
         );
     }
 
@@ -1441,6 +1652,11 @@ final class CourseReportingSectionQueryService
     {
         $pagination = $this->pagination($filters);
         $learners = $this->filterLearners($this->getLearners($context), $filters);
+        $sort = (string) ($filters['sort'] ?? '');
+        if (\in_array($sort, ['officialCode', 'lastName', 'firstName'], true)) {
+            $direction = 'asc' === strtolower((string) ($filters['direction'] ?? 'desc')) ? 1 : -1;
+            usort($learners, static fn (array $a, array $b): int => $direction * strnatcasecmp((string) $a[$sort], (string) $b[$sort]));
+        }
         $total = \count($learners);
 
         $learnerIds = array_map(static fn (array $learner): int => (int) $learner['id'], $learners);
@@ -1466,14 +1682,14 @@ final class CourseReportingSectionQueryService
                 ['key' => 'time', 'label' => 'Total time', 'value' => $totalCourseTime, 'type' => 'duration'],
             ],
             [
-                ['key' => 'officialCode', 'label' => 'Official code', 'type' => 'text'],
-                ['key' => 'lastName', 'label' => 'Last name', 'type' => 'text'],
-                ['key' => 'firstName', 'label' => 'First name', 'type' => 'text'],
+                ['key' => 'officialCode', 'label' => 'Official code', 'type' => 'text', 'sortable' => true],
+                ['key' => 'lastName', 'label' => 'Last name', 'type' => 'text', 'sortable' => true],
+                ['key' => 'firstName', 'label' => 'First name', 'type' => 'text', 'sortable' => true],
                 ['key' => 'username', 'label' => 'Username', 'type' => 'text'],
-                ['key' => 'courseTime', 'label' => 'Course time', 'type' => 'duration'],
-                ['key' => 'learningPathTime', 'label' => 'Learning path time', 'type' => 'duration'],
-                ['key' => 'firstAccess', 'label' => 'First access', 'type' => 'datetime'],
-                ['key' => 'lastAccess', 'label' => 'Last access', 'type' => 'datetime'],
+                ['key' => 'courseTime', 'label' => 'Time spent in the course', 'type' => 'duration'],
+                ['key' => 'learningPathTime', 'label' => 'Total learnpath time', 'type' => 'duration'],
+                ['key' => 'firstAccess', 'label' => 'First access to course', 'type' => 'datetime'],
+                ['key' => 'lastAccess', 'label' => 'Latest access in course', 'type' => 'datetime'],
                 ['key' => 'details', 'label' => 'Details', 'type' => 'learner-detail'],
             ],
             $pageRows

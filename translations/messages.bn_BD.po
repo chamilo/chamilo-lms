@@ -15150,9 +15150,6 @@ msgstr "এক্সটেনশন কনফিগার করুন"
 msgid "There are not questions for this survey"
 msgstr "এই জরিপের জন্য কোনো প্রশ্ন নেই"
 
-msgid "Allow learners to delete their own publications"
-msgstr "শিক্ষার্থীদকে তাদের নিজস্ব প্রকাশনা মুছে ফেলার অনুমতি দিন"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "আপনার পছন্দ নিশ্চিত করুন। এটি পুনরুদ্ধারের সম্ভাবনা ছাড়াই সকল ফাইল মুছে ফেলবে"
 
@@ -39954,8 +39951,8 @@ msgstr "আইনি নোটিশ সক্রিয় করুন"
 msgid "Agreement content"
 msgstr "চুক্তির বিষয়বস্তু"
 
-msgid "Allow learners to delete their own publication"
-msgstr "শিক্ষার্থীদের নিজস্ব প্রকাশনা মুছে ফেলার অনুমতি দিন"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "শিক্ষার্থীদের নিজস্ব প্রকাশনা সম্পাদনা বা মুছে ফেলার অনুমতি দিন (গ্রেড না দেওয়া পর্যন্ত)"
 
 msgid "Allow learners to edit agenda"
 msgstr "শিক্ষার্থীদের এজেন্ডা সম্পাদনার অনুমতি দিন"

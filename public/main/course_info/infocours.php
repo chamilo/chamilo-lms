@@ -1382,7 +1382,7 @@ $myButton = $form->addButtonSave(get_lang('Save settings'), 'submit_save', true)
 
 $globalGroup = [
     get_lang('Default setting for the visibility of newly posted files') => $group,
-    get_lang('Allow learners to delete their own publications') => $group2,
+    get_lang('Allow learners to edit or delete their own submissions (until graded)') => $group2,
     '' => $myButton,
 ];
 

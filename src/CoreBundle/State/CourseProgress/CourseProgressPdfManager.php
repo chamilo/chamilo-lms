@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\State\CourseProgress;
 
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
@@ -21,7 +22,6 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use IntlDateFormatter;
-use Mpdf\Mpdf;
 use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 use RuntimeException;
@@ -70,7 +70,7 @@ final readonly class CourseProgressPdfManager
         $html = $this->buildHtml($data);
 
         try {
-            $mpdf = new Mpdf([
+            $mpdf = new SafeMpdf([
                 'format' => 'A4',
                 'orientation' => $orientation,
                 'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',

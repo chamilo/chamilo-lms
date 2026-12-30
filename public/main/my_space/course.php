@@ -254,16 +254,7 @@ function get_count_courses()
     if (api_is_drh()) {
         if (api_drh_can_access_all_session_content()) {
             if (null === $session) {
-                $count = SessionManager::getAllCoursesFollowedByUser(
-                    $userId,
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    true,
-                    $keyword
-                );
+                $count = count(SessionManager::getAllCoursesFollowedByDrh($userId, $keyword));
             } else {
                 $count = SessionManager::getCourseCountBySessionId(
                     $session->getId(),
@@ -315,16 +306,24 @@ function get_courses($from, $limit, $column, $direction)
 
     if (api_is_drh()) {
         if (api_drh_can_access_all_session_content()) {
-            $courses = SessionManager::getAllCoursesFollowedByUser(
-                $userId,
-                $sessionId,
-                $from,
-                $limit,
-                $column,
-                $direction,
-                false,
-                $keyword
-            );
+            if (null === $session) {
+                $courses = array_slice(
+                    SessionManager::getAllCoursesFollowedByDrh($userId, $keyword),
+                    (int) $from,
+                    (int) $limit
+                );
+            } else {
+                $courses = SessionManager::getAllCoursesFollowedByUser(
+                    $userId,
+                    $sessionId,
+                    $from,
+                    $limit,
+                    $column,
+                    $direction,
+                    false,
+                    $keyword
+                );
+            }
             $drhLoaded = true;
         }
     }

@@ -75,6 +75,12 @@ class UploadAnswer extends Question
             return;
         }
 
+        $currentUserId = api_get_user_id();
+        $attemptUserId = (int) $attempt->getUser()->getId();
+        if ($currentUserId <= 0 || $attemptUserId !== $currentUserId) {
+            return;
+        }
+
         $questionId = (int) $attempt->getQuestionId();
         $sessionKey = 'upload_answer_assets_'.$questionId;
 
@@ -101,6 +107,14 @@ class UploadAnswer extends Question
             /** @var ResourceNode|null $node */
             $node = $resourceNodeRepo->find($id);
             if (null === $node) {
+                continue;
+            }
+
+            if ('attempt_file' !== $node->getResourceType()?->getTitle()) {
+                continue;
+            }
+
+            if ((int) $node->getCreator()?->getId() !== $attemptUserId) {
                 continue;
             }
 

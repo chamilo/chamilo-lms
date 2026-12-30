@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\User;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -14,13 +15,14 @@ use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 /**
- * Grants write access to a gradebook category based on the course and session
+ * Grants read and write access to a gradebook category based on the course and session
  * the category itself belongs to, not on the ones carried by the request.
  *
- * @extends Voter<'EDIT'|'DELETE', GradebookCategory>
+ * @extends Voter<'VIEW'|'EDIT'|'DELETE', GradebookCategory>
  */
 class GradebookCategoryVoter extends Voter
 {
+    public const string VIEW = 'VIEW';
     public const string EDIT = 'EDIT';
     public const string DELETE = 'DELETE';
 
@@ -31,6 +33,7 @@ class GradebookCategoryVoter extends Voter
     protected function supports(string $attribute, $subject): bool
     {
         $allowed = [
+            self::VIEW,
             self::EDIT,
             self::DELETE,
         ];
@@ -52,11 +55,34 @@ class GradebookCategoryVoter extends Voter
 
         /** @var GradebookCategory $category */
         $category = $subject;
+
+        // Only the admins, granted above, change a locked category or what it contains.
+        if (self::VIEW !== $attribute && 1 === (int) $category->getLocked()) {
+            return false;
+        }
+
         $course = $category->getCourse();
+
+        // Only the admins, granted above, enter a hidden course.
+        if ($course->isHidden()) {
+            return false;
+        }
 
         // Teacher of the base course the category belongs to.
         if ($course->hasUserAsTeacher($user)) {
             return true;
+        }
+
+        // Members of the category's course or session may read it. Keep in sync with GradebookCategoryExtension.
+        if (self::VIEW === $attribute) {
+            $session = $category->getSession();
+
+            // A Closed course stays open to the members of its sessions only.
+            if (null === $session) {
+                return Course::CLOSED !== $course->getVisibility() && $course->hasSubscriptionByUser($user);
+            }
+
+            return $session->hasUserInCourse($user, $course) || $session->hasUserAsGeneralCoach($user);
         }
 
         // Coach of the session the category belongs to.

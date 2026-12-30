@@ -29,7 +29,7 @@ if (null === $parent) {
 
 $parentId = $parent->getIid();
 
-protectWork(api_get_course_info(), $parentId);
+protectWork(api_get_course_info(), $parentId, user_is_author($id));
 
 $action = $_REQUEST['action'] ?? null;
 $page = $_REQUEST['page'] ?? null;
@@ -169,6 +169,16 @@ $isDrhOfCourse = CourseManager::isUserSubscribedInCourseAsDrh(
 );
 
 $isDrhOfSession = false;
+
+// The submission must be published in the current session (or in the base course when there is none), except for
+// platform admins, the author and the DRH of the course.
+if (!api_is_platform_admin()
+    && !$isDrhOfCourse
+    && (null === $work->getUser() || (int) $work->getUser()->getId() !== (int) api_get_user_id())
+    && !workIsInCourseSession($id, api_get_course_int_id(), api_get_session_id())
+) {
+    api_not_allowed(true);
+}
 
 $canViewBecauseScoreIsVisible = (
     0 == $courseInfo['show_score'] &&

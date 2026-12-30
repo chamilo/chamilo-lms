@@ -6,14 +6,19 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
+use ChamiloSession;
+use Database;
 use Doctrine\DBAL\Connection;
 use ExerciseLib;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * Exercise::read(), Question::read() and the attempt helpers do not scope by course, so every page taking an exe_id,
@@ -138,12 +143,12 @@ final class ExerciseAccessControlTest extends KernelTestCase
         return (int) $this->conn->lastInsertId();
     }
 
-    private function attempt(int $courseId, ?int $quizId = null): int
+    private function attempt(int $courseId, ?int $quizId = null, ?int $sessionId = null): int
     {
         $this->conn->insert('track_e_exercises', [
             'exe_user_id' => 1,
             'c_id' => $courseId,
-            'session_id' => null,
+            'session_id' => $sessionId,
             'exe_exo_id' => $quizId,
             'exe_date' => '2020-01-01 10:00:00',
             'score' => 0,
@@ -186,6 +191,99 @@ final class ExerciseAccessControlTest extends KernelTestCase
 
         // No course in the legacy context: the default course id is 0 and nothing matches.
         $this->assertFalse(ExerciseLib::attemptBelongsToCourse($exe));
+    }
+
+    /**
+     * A coach must not open the attempts of another session of the same course, nor those of the base course.
+     */
+    public function testAttemptOfAnotherSessionIsRejected(): void
+    {
+        $sid = $this->session();
+        $inSession = $this->attempt(1, null, $sid);
+        $inBaseCourse = $this->attempt(1);
+
+        $this->assertTrue(ExerciseLib::attemptBelongsToCourse($inSession, 1, $sid));
+        $this->assertFalse(ExerciseLib::attemptBelongsToCourse($inSession, 1, $this->session()));
+        $this->assertFalse(ExerciseLib::attemptBelongsToCourse($inSession, 1, 0));
+        $this->assertTrue(ExerciseLib::attemptBelongsToCourse($inBaseCourse, 1, 0));
+        $this->assertFalse(ExerciseLib::attemptBelongsToCourse($inBaseCourse, 1, $sid));
+    }
+
+    /**
+     * The report of the base course can list the attempts of every session, so the pages it opens must accept them.
+     */
+    public function testBaseCourseOpensSessionAttemptsOnlyWhenTheReportListsThem(): void
+    {
+        $settings = self::getContainer()->get(SettingsManager::class);
+        $exe = $this->attempt(1, null, $this->session());
+
+        ChamiloSession::write('sid', 0);
+        $settings->updateSetting('exercise.show_exercise_session_attempts_in_base_course', 'false');
+        $this->assertFalse(ExerciseLib::attemptBelongsToCourse($exe, 1, ExerciseLib::getSessionIdOfListedAttempts()));
+
+        $settings->updateSetting('exercise.show_exercise_session_attempts_in_base_course', 'true');
+        $this->assertTrue(ExerciseLib::attemptBelongsToCourse($exe, 1, ExerciseLib::getSessionIdOfListedAttempts()));
+        $this->assertFalse(ExerciseLib::attemptBelongsToCourse($exe, 2, ExerciseLib::getSessionIdOfListedAttempts()));
+
+        ChamiloSession::write('sid', $this->session());
+        $this->assertFalse(
+            ExerciseLib::attemptBelongsToCourse($exe, 1, ExerciseLib::getSessionIdOfListedAttempts()),
+            'inside a session the report lists only that session'
+        );
+    }
+
+    /**
+     * The teacher of the base course reads and corrects the listed attempts of a session, but the attempts are removed
+     * or closed by the coach of the session, or by a platform admin.
+     */
+    public function testOnlyAPlatformAdminRemovesSessionAttemptsFromTheBaseCourse(): void
+    {
+        self::getContainer()->get(SettingsManager::class)
+            ->updateSetting('exercise.show_exercise_session_attempts_in_base_course', 'true')
+        ;
+        $sid = $this->session();
+        $inSession = $this->attempt(1, $this->quiz(1), $sid);
+        $inBaseCourse = $this->attempt(1, $this->quiz(1));
+        $canRemove = static fn (int $exe): bool => ExerciseLib::attemptBelongsToCourse($exe, 1, ExerciseLib::getSessionIdOfManageableAttempts());
+
+        $this->loginAs($this->createUser('ea_teacher', '', '', 'ROLE_TEACHER'));
+        ChamiloSession::write('sid', 0);
+        $this->assertNull(ExerciseLib::getSessionIdOfListedAttempts(), 'the teacher still opens the session attempts');
+        $this->assertFalse($canRemove($inSession));
+        $this->assertTrue($canRemove($inBaseCourse));
+        ChamiloSession::write('sid', $sid);
+        $this->assertTrue($canRemove($inSession), 'inside the session of the attempt');
+
+        $this->loginAs($this->getUser('admin'));
+        ChamiloSession::write('sid', 0);
+        $this->assertTrue($canRemove($inSession));
+    }
+
+    private function loginAs(User $user): void
+    {
+        ChamiloSession::write('_user', ['id' => $user->getId()]);
+        self::getContainer()->get('security.token_storage')->setToken(
+            new UsernamePasswordToken($user, 'main', $user->getRoles())
+        );
+    }
+
+    /**
+     * A learner of a session only may not open the base course, so the link must carry the session of the attempt.
+     */
+    public function testTheCorrectionEmailLinksToTheSessionOfTheAttempt(): void
+    {
+        $sid = $this->session();
+        $exe = $this->attempt(1, $this->quiz(1), $sid);
+        Container::$twig = self::getContainer()->get('twig');
+        ChamiloSession::write('_user', api_get_user_info((int) $this->getUser('admin')->getId()));
+        ChamiloSession::write('_course', api_get_course_info_by_id(1));
+        ChamiloSession::write('_real_cid', 1);
+        ChamiloSession::write('sid', 0);
+
+        $message = ExerciseLib::getEmailContentForAttempt($exe)['message'];
+
+        $this->assertStringContainsString('sid='.$sid, $message);
+        $this->assertStringNotContainsString('sid=0', $message);
     }
 
     public function testExerciseOfAnotherCourseIsRejected(): void
@@ -233,12 +331,41 @@ final class ExerciseAccessControlTest extends KernelTestCase
         $this->assertFalse(ExerciseLib::questionBelongsToCourse(0, 1, 0));
     }
 
+    public function testQuestionMustBeOneOfTheAttempt(): void
+    {
+        $quiz = $this->quiz(1);
+        $given = $this->question(1);
+        $notGiven = $this->question(1);
+        $ofAnotherTest = $this->question(1);
+        foreach ([$given, $notGiven] as $position => $question) {
+            $this->conn->insert('c_quiz_rel_question', [
+                'quiz_id' => $quiz,
+                'question_id' => $question,
+                'question_order' => $position + 1,
+            ]);
+        }
+
+        // A random test gives only some of its questions: the solution of the others must stay hidden.
+        $attempt = ['exe_exo_id' => $quiz, 'data_tracking' => $given.',999999'];
+        $this->assertTrue(ExerciseLib::questionBelongsToAttempt($given, $attempt));
+        $this->assertFalse(ExerciseLib::questionBelongsToAttempt($notGiven, $attempt));
+
+        // An old attempt without its question list still shows its result, but only for the questions of its test.
+        foreach (['', null] as $emptyTracking) {
+            $oldAttempt = ['exe_exo_id' => $quiz, 'data_tracking' => $emptyTracking];
+            $this->assertTrue(ExerciseLib::questionBelongsToAttempt($given, $oldAttempt));
+            $this->assertFalse(ExerciseLib::questionBelongsToAttempt($ofAnotherTest, $oldAttempt));
+            $this->assertFalse(ExerciseLib::questionBelongsToAttempt(0, $oldAttempt));
+        }
+    }
+
     public function testExportModeFlagCannotBeSetFromTheRequest(): void
     {
         // exercise_show.php used to trust export_type=all_results|result_pdf from the query string and skipped every
         // access check for it: reading any attempt needed no login at all.
         $_GET = ['action' => 'export', 'export_type' => 'all_results'];
         $_REQUEST = $_GET;
+
         try {
             $this->assertFalse(ExerciseLib::isInternalAttemptExport());
         } finally {
@@ -253,11 +380,11 @@ final class ExerciseAccessControlTest extends KernelTestCase
         // " <escapeField(col)> <op> '<escape_string(val)>' ": a value is quoted and a column name is reduced to
         // [A-Za-z0-9_.], so neither can close the quote or add SQL (audit: no injection found).
         $payload = "x' OR '1'='1' -- \\";
-        $escaped = \Database::escape_string($payload);
+        $escaped = Database::escape_string($payload);
         $this->assertStringNotContainsString("x' OR", $escaped, 'the quote must be escaped');
         $fragment = "te.title = '".$escaped."'";
         $rows = $this->conn->fetchFirstColumn("SELECT te.title FROM (SELECT 'a' AS title) te WHERE 1 = 1 AND ".$fragment);
         $this->assertSame([], $rows, 'the payload is a literal that matches nothing, not extra SQL');
-        $this->assertSame('te.exe_idOR1', \Database::escapeField("te.exe_id OR 1; --"));
+        $this->assertSame('te.exe_idOR1', Database::escapeField('te.exe_id OR 1; --'));
     }
 }

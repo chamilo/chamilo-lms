@@ -56,6 +56,29 @@ class LoginAsAuthorizationCheckerTest extends AbstractApiTest
         $this->assertFalse($this->decide($impersonator, $target));
     }
 
+    public function testWithSeveralUrlsAnAdminOnlyImpersonatesTheUsersOfTheirUrl(): void
+    {
+        $main = $this->getAccessUrl();
+        $child = $this->createUrl('http://login-as-child.example.com/');
+        $other = $this->createUrl('http://login-as-sibling.example.com/');
+        $admin = $this->createUserOnUrl('login_as_child_plain', 'ROLE_ADMIN', $child);
+
+        $this->assertTrue($this->decide($admin, $this->createUserOnUrl('login_as_same_url', 'ROLE_STUDENT', $child)));
+        $this->assertTrue($this->decide($admin, $this->createUserOnUrl('login_as_same_url_admin', 'ROLE_ADMIN', $child)));
+        $this->assertFalse($this->decide($admin, $this->createUserOnUrl('login_as_sibling_url', 'ROLE_STUDENT', $other)));
+        $this->assertFalse($this->decide($admin, $this->createUserOnUrl('login_as_sibling_admin', 'ROLE_ADMIN', $other)));
+        $this->assertFalse($this->decide($admin, $this->createUserOnUrl('login_as_main_admin', 'ROLE_ADMIN', $main)));
+    }
+
+    public function testAGlobalAdminOfTheMainUrlImpersonatesTheUsersOfEveryUrl(): void
+    {
+        $child = $this->createUrl('http://login-as-child.example.com/');
+        $admin = $this->createUserOnUrl('login_as_main_global', 'ROLE_GLOBAL_ADMIN', $this->getAccessUrl());
+
+        $this->assertTrue($this->decide($admin, $this->createUserOnUrl('login_as_child_learner', 'ROLE_STUDENT', $child)));
+        $this->assertTrue($this->decide($admin, $this->createUserOnUrl('login_as_child_admin', 'ROLE_ADMIN', $child)));
+    }
+
     // --- Session administrator paths ---------------------------------------------------
 
     public function testSessionAdminCanImpersonateLearnersOnlyByDefault(): void
@@ -206,6 +229,33 @@ class LoginAsAuthorizationCheckerTest extends AbstractApiTest
         } finally {
             Container::$container = $previous;
         }
+    }
+
+    private function createUrl(string $address): AccessUrl
+    {
+        $url = (new AccessUrl())
+            ->setUrl($address)
+            ->setDescription('')
+            ->setActive(1)
+            ->setCreator($this->getUser('admin'))
+            ->setParent($this->getAccessUrl())
+        ;
+        $em = $this->getEntityManager();
+        $em->persist($url);
+        $em->flush();
+
+        return $url;
+    }
+
+    private function createUserOnUrl(string $username, string $role, AccessUrl $url): User
+    {
+        $user = $this->createUser($username, '', '', $role);
+        foreach ($user->getPortals() as $portal) {
+            $portal->setUrl($url);
+        }
+        $this->getEntityManager()->flush();
+
+        return $user;
     }
 
     private function allowSessionAdminLoginAsTeacher(string $value): void

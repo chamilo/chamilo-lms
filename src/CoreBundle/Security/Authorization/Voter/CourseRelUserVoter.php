@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CourseCatalogueHelper;
+use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
@@ -26,6 +27,7 @@ class CourseRelUserVoter extends Voter
     public function __construct(
         private readonly AccessDecisionManagerInterface $accessDecisionManager,
         private readonly CourseCatalogueHelper $courseCatalogueHelper,
+        private readonly CourseStudentAccessChecker $studentAccessChecker,
     ) {}
 
     protected function supports(string $attribute, $subject): bool
@@ -80,9 +82,11 @@ class CourseRelUserVoter extends Voter
         }
 
         $course = $subject->getCourse();
-        $isMember = Course::CLOSED === $course->getVisibility()
+        // Checked without the session, like the collection: a sid in the URL does not lift the suspension of a learner.
+        $isMember = (Course::CLOSED === $course->getVisibility()
             ? $course->hasUserAsTeacher($user)
-            : $course->hasSubscriptionByUser($user);
+            : $course->hasSubscriptionByUser($user))
+            && !$this->studentAccessChecker->isDisabled($user, $course);
         if (($isMember || $this->accessDecisionManager->decide($token, ['ROLE_ADMIN']))
             && $this->accessDecisionManager->decide($token, [CourseVoter::VIEW], $course)
         ) {

@@ -9,6 +9,9 @@ namespace Chamilo\Tests\CoreBundle\Api;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\Sequence;
+use Chamilo\CoreBundle\Entity\SequenceResource;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
@@ -17,6 +20,7 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Doctrine\ORM\EntityManagerInterface;
+use Fhaculty\Graph\Graph;
 
 class CourseRelUserTest extends AbstractApiTest
 {
@@ -46,10 +50,10 @@ class CourseRelUserTest extends AbstractApiTest
         return $subscription;
     }
 
-    private function assertSubscriptionStatus(int $expected, User $user, CourseRelUser $subscription, string $message = ''): void
+    private function assertSubscriptionStatus(int $expected, User $user, CourseRelUser $subscription, string $message = '', string $query = ''): void
     {
         $status = $this->createClientWithCredentials($this->getUserTokenFromUser($user))
-            ->request('GET', '/api/course_rel_users/'.$subscription->getId())
+            ->request('GET', '/api/course_rel_users/'.$subscription->getId().$query)
             ->getStatusCode()
         ;
         self::assertSame($expected, $status, $message);
@@ -235,6 +239,10 @@ class CourseRelUserTest extends AbstractApiTest
         $other = $this->createUser('cru_suspended_other');
         $course->addUserAsStudent($learner);
         $course->addUserAsStudent($other);
+        $session = $this->createSession('Suspended subscriptions session');
+        $session->addCourse($course);
+        $this->getEntityManager()->flush();
+        $session->addUserInCourse(Session::STUDENT, $learner, $course);
         $this->getEntityManager()->flush();
         $foreign = $this->subscription($course, $other);
         self::getContainer()->get(SettingsManager::class)->updateSetting('workflows.teacher_defined_student_access_to_course', 'true');
@@ -244,6 +252,43 @@ class CourseRelUserTest extends AbstractApiTest
         $this->getEntityManager()->flush();
 
         $this->assertSubscriptionStatus(403, $learner, $foreign);
+        $this->assertSubscriptionStatus(403, $learner, $foreign, 'the session of the learner does not lift the suspension', '?sid='.$session->getId());
+        $this->assertNotContains($other->getId(), $this->listedUsers($learner, (int) $course->getId()));
+    }
+
+    public function testALearnerReadsNoOtherSubscriptionOfACourseLockedByItsPrerequisites(): void
+    {
+        $required = $this->createCourse('Required subscriptions');
+        $locked = $this->createCourse('Locked subscriptions');
+        $learner = $this->createUser('cru_locked_learner');
+        $other = $this->createUser('cru_locked_other');
+        foreach ([$required, $locked] as $course) {
+            $course->setVisibility(Course::REGISTERED);
+            $course->addUserAsStudent($learner);
+            $course->addUserAsStudent($other);
+        }
+        $this->getEntityManager()->flush();
+        $foreign = $this->subscription($locked, $other);
+        $this->assertCount(2, $this->listedUsers($learner, (int) $locked->getId()));
+
+        $graph = new Graph();
+        $graph->createVertex((int) $required->getId())->createEdgeTo($graph->createVertex((int) $locked->getId()));
+        $em = $this->getEntityManager();
+        $sequence = (new Sequence())->setTitle('Prerequisites of the subscriptions')->setGraphAndSerialize($graph);
+        $em->persist($sequence);
+        foreach ([$required, $locked] as $course) {
+            $em->persist(
+                (new SequenceResource())
+                    ->setSequence($sequence)
+                    ->setResourceId((int) $course->getId())
+                    ->setType(SequenceResource::COURSE_TYPE)
+            );
+        }
+        $em->flush();
+
+        $this->assertSubscriptionStatus(403, $learner, $foreign);
+        $this->assertSame([$learner->getId()], $this->listedUsers($learner, (int) $locked->getId()));
+        $this->assertCount(2, $this->listedUsers($learner, (int) $required->getId()), 'the required course is open');
     }
 
     public function testASessionAdminReadsTheSubscriptionsOfTheirSessionsOnly(): void

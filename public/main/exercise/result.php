@@ -14,7 +14,7 @@ require_once __DIR__.'/../inc/global.inc.php';
 $current_course_tool = TOOL_QUIZ;
 
 $id = isset($_REQUEST['id']) ? (int) $_GET['id'] : 0; // exe id
-$show_headers = isset($_REQUEST['show_headers']) ? (int) $_REQUEST['show_headers'] : null;
+$show_headers = !empty($_REQUEST['show_headers']);
 $action = isset($_REQUEST['action']) ? $_REQUEST['action'] : '';
 $requestedLearnpathId = (int) ($_REQUEST['learnpath_id'] ?? $_REQUEST['lp_id'] ?? 0);
 $origin = api_get_origin();
@@ -28,11 +28,6 @@ if (in_array($origin, ['learnpath', 'embeddable', 'mobileapp'])) {
 }
 
 $cid = isset($_REQUEST['cid']) ? (int) $_REQUEST['cid'] : null;
-$sid = isset($_REQUEST['sid']) ? (int) $_REQUEST['sid'] : null;
-// Hack for sid not being picked up by CidReqListener (cid isn't either)
-if (!empty($sid)) {
-    Session::write('sid', $sid);
-}
 
 // A notice for unauthorized people.
 api_protect_course_script($show_headers, false, '', $cid);
@@ -60,6 +55,14 @@ if (!ExerciseLib::attemptBelongsToCourse($id, api_get_course_int_id() ?: (int) $
 $exercise_id = $track_exercise_info['exe_exo_id'];
 $student_id = (int) $track_exercise_info['exe_user_id'];
 $current_user_id = api_get_user_id();
+
+// Outside of platform admins and the owner of the attempt, it must also belong to the current session.
+if (!api_is_platform_admin()
+    && $student_id !== (int) $current_user_id
+    && !ExerciseLib::attemptBelongsToCourse($id, api_get_course_int_id() ?: (int) $cid, ExerciseLib::getSessionIdOfListedAttempts())
+) {
+    api_not_allowed($show_headers);
+}
 
 // Pass cid manually to avoid context issues with cid not being picked up by CidReqListener
 $objExercise = new Exercise($cid);

@@ -126,6 +126,14 @@ switch ($action) {
             api_not_allowed(true);
         }
         $exeIds = explode(',', $idMultiple);
+        // Only attempts of this test, in the current course and session: refuse the whole request, so that the grid
+        // reports an error instead of keeping rows without a reason.
+        foreach ($exeIds as $exeId) {
+            if (!ExerciseLib::attemptBelongsToCourse((int) $exeId, (int) $course_id, ExerciseLib::getSessionIdOfManageableAttempts(), (int) $exercise_id)) {
+                http_response_code(403);
+                exit;
+            }
+        }
         foreach ($exeIds as $exeId) {
             ExerciseLib::deleteExerciseAttempt((int) $exeId);
         }
@@ -244,9 +252,14 @@ if (isset($_REQUEST['comments']) &&
     $id = (int) $_GET['exeid'];
     $track_exercise_info = ExerciseLib::get_exercise_track_exercise_info($id);
 
-    // The attempt must belong to the current course, or a teacher of any course could regrade any attempt.
+    // Same scope as exercise_show.php, which has the form: a teacher must not regrade any other attempt.
     if (empty($track_exercise_info)
-        || !ExerciseLib::attemptBelongsToCourse($id, (int) $course_id)
+        || !ExerciseLib::attemptBelongsToCourse(
+            $id,
+            (int) $course_id,
+            api_is_platform_admin() ? null : ExerciseLib::getSessionIdOfListedAttempts(),
+            (int) $exercise_id
+        )
         || !$exerciseTokenIsValid
     ) {
         api_not_allowed(true);
@@ -582,6 +595,9 @@ if (($is_allowedToEdit || $is_tutor || api_is_coach()) &&
     if (!$exerciseTokenIsValid) {
         api_not_allowed(true);
     }
+    if (!ExerciseLib::attemptBelongsToCourse($exe_id, (int) $course_id, ExerciseLib::getSessionIdOfManageableAttempts(), (int) $exercise_id)) {
+        api_not_allowed(true);
+    }
     if (!empty($exe_id)) {
         ExerciseLib::deleteExerciseAttempt($exe_id);
         header('Location: exercise_report.php?'.api_get_cidreq().'&exerciseId='.$exercise_id);
@@ -619,6 +635,9 @@ if (($is_allowedToEdit || $is_tutor || api_is_coach()) &&
     // Close the user attempt otherwise left pending
     $exe_id = (int) $_GET['id'];
     if (!$exerciseTokenIsValid) {
+        api_not_allowed(true);
+    }
+    if (!ExerciseLib::attemptBelongsToCourse($exe_id, (int) $course_id, ExerciseLib::getSessionIdOfManageableAttempts(), (int) $exercise_id)) {
         api_not_allowed(true);
     }
     $sql = "UPDATE $TBL_TRACK_EXERCISES SET status = ''

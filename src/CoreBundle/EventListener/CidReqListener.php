@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackECourseAccess;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
 use Chamilo\CoreBundle\Helpers\CourseGroupToolFromRequestHelper;
 use Chamilo\CoreBundle\Helpers\RequestExpectsJsonHelper;
@@ -134,6 +135,7 @@ class CidReqListener
 
         // Course reference from the URL: cid (id or code) or the legacy 1.11.x cidReq (code).
         $courseReference = $this->courseFromRequest->getCourseReference($request);
+        $isCodeReference = $this->courseFromRequest->isCodeReference($request);
 
         // Some course routes carry the course id as the {id} route parameter instead of
         // a cid query param (e.g. chamilo_core_course_gettoolintro). Without this fallback
@@ -152,15 +154,18 @@ class CidReqListener
                 /** @var Course $courseFromSession */
                 $courseFromSession = $sessionHandler->get('course');
                 if ($courseFromSession instanceof Course
-                    && ($courseReference === (string) $courseFromSession->getId() || $courseReference === $courseFromSession->getCode())
+                    && ((!$isCodeReference && $courseReference === (string) $courseFromSession->getId())
+                        || (($isCodeReference || !ctype_digit($courseReference)) && $courseReference === $courseFromSession->getCode()))
                 ) {
-                    $course = $courseFromSession;
+                    // The copy kept in the PHP session holds the members of the course as they were
+                    // when it was stored: load the course again.
+                    $course = $this->entityManager->find(Course::class, $courseFromSession->getId());
                     $courseInfo = (array) $sessionHandler->get('_course');
                 }
             }
 
             if (null === $course) {
-                $course = $this->courseFromRequest->resolveByReference($courseReference);
+                $course = $this->courseFromRequest->resolveByReference($courseReference, $isCodeReference);
 
                 if (null === $course) {
                     throw new NotFoundHttpException($this->translator->trans('Course does not exist'));
@@ -173,6 +178,7 @@ class CidReqListener
             $sessionHandler->set('course', $course);
             $sessionHandler->set('_real_cid', $course->getId());
             $sessionHandler->set('cid', $course->getId());
+            $request->attributes->set(CidReqHelper::COURSE_ID_ATTRIBUTE, (int) $course->getId());
             $sessionHandler->set('_cid', $course->getCode());
             $sessionHandler->set('_course', $courseInfo);
             ChamiloSession::write('cid', $course->getId());

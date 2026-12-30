@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
+use Chamilo\CoreBundle\Service\Forum\ForumGroupAccess;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CForum;
@@ -75,6 +76,7 @@ final class ForumPostProcessor implements ProcessorInterface
         private readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
         private readonly CidReqHelper $cidReqHelper,
         private readonly GradebookLinkManager $gradebookLinkManager,
+        private readonly ForumGroupAccess $forumGroupAccess,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): JsonResponse
@@ -189,7 +191,7 @@ final class ForumPostProcessor implements ProcessorInterface
         }
 
         if ($visible) {
-            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper);
+            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->forumGroupAccess);
         }
 
         $this->registerForumEventLog('reply-thread', 'post', (string) $post->getIid());
@@ -397,7 +399,7 @@ final class ForumPostProcessor implements ProcessorInterface
 
         $author = $data->getUser();
         if (!$wasVisible && $author instanceof User) {
-            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $data, $author, $this->messageHelper, $this->cidReqHelper);
+            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $data, $author, $this->messageHelper, $this->cidReqHelper, $this->forumGroupAccess);
         }
 
         $this->registerForumEventLog('approve-post', 'post', (string) $data->getIid());

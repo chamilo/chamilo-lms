@@ -339,6 +339,31 @@ final readonly class CourseSettingsManager
         return [$course, $session];
     }
 
+    /**
+     * Change only course visibility, retaining the regular hosting limit and
+     * administrator-only hidden-course rules without saving unrelated settings.
+     */
+    public function changeVisibilityForAutomation(Course $course, int $visibility): void
+    {
+        $this->assertCanEdit($course);
+        $permissions = $this->getPermissions($course);
+        if (!\in_array($visibility, [Course::CLOSED, Course::REGISTERED, Course::OPEN_PLATFORM, Course::OPEN_WORLD, Course::HIDDEN], true)) {
+            throw new BadRequestHttpException('Invalid course visibility.');
+        }
+        if (Course::HIDDEN === $visibility && empty($permissions['canUseHiddenVisibility'])) {
+            throw new AccessDeniedHttpException('Only platform administrators can hide a course.');
+        }
+        if ($visibility !== $course->getVisibility() && empty($permissions['canChangeVisibility'])) {
+            throw new AccessDeniedHttpException('You are not allowed to change course visibility.');
+        }
+        $this->validateActiveCourseLimit($course, $visibility);
+
+        if ($visibility !== $course->getVisibility()) {
+            $course->setVisibility($visibility);
+            $this->entityManager->flush();
+        }
+    }
+
     public function assertCanEdit(Course $course): void
     {
         if (!$this->security->isGranted(CourseVoter::EDIT, $course)) {
@@ -780,7 +805,7 @@ final readonly class CourseSettingsManager
                 ['label' => 'New documents are visible for all users', 'value' => 0],
                 ['label' => 'New documents are only visible for the teacher(s)', 'value' => 1],
             ]),
-            $this->field('student_delete_own_publication', 'Allow learners to delete their own publication', 'radio', options: $this->yesNoOptions(1, 0)),
+            $this->field('student_delete_own_publication', 'Allow learners to edit or delete their own submissions (until graded)', 'radio', options: $this->yesNoOptions(1, 0)),
         ], collapsed: true);
 
         $sections[] = $this->section('attendance', 'Attendance', 'account-check', [

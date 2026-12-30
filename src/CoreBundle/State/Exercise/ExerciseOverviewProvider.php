@@ -123,7 +123,10 @@ final readonly class ExerciseOverviewProvider implements ProviderInterface
 
         $availabilityStatus = $this->getAvailabilityStatus($quiz->getStartTime(), $quiz->getEndTime());
         $canOpen = $canManage || ($effectiveVisible && 'open' === $availabilityStatus);
-        $canStart = $canOpen && !$attemptLimitReached && (!$newAttemptsDisabled || $hasIncompleteAttempt || $canManage);
+        $startDenialReason = $canManage || $hasIncompleteAttempt
+            ? null
+            : $this->exerciseLearnpathVisibilityHelper->getStartDenialReason($quiz, $course, $session);
+        $canStart = $canOpen && null === $startDenialReason && !$attemptLimitReached && (!$newAttemptsDisabled || $hasIncompleteAttempt || $canManage);
 
         $overview = new ExerciseOverview();
         $overview->exerciseId = (int) $quiz->getIid();
@@ -159,7 +162,8 @@ final readonly class ExerciseOverviewProvider implements ProviderInterface
         $overview->attemptLimitReached = $attemptLimitReached;
         $overview->startButtonLabel = $currentUserAttemptCount > 0 || $hasIncompleteAttempt ? 'Proceed with the test' : 'Start test';
         $overview->browserCheckEnabled = $this->isSettingEnabled('exercise.quiz_check_button_enable');
-        $overview->notice = $this->getOverviewNotice($currentUserAttemptCount, $newAttemptsDisabled, $hasIncompleteAttempt, $canManage);
+        $overview->notice = $startDenialReason
+            ?? $this->getOverviewNotice($currentUserAttemptCount, $newAttemptsDisabled, $hasIncompleteAttempt, $canManage);
 
         return $overview;
     }

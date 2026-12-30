@@ -134,12 +134,12 @@ class SysAnnouncementRepository extends ServiceEntityRepository
                 $announcementData = [
                     'id' => $announcement->getId(),
                     'title' => $announcement->getTitle(),
-                    'content' => $announcement->getContent(),
+                    'content' => \Security::remove_XSS($announcement->getContent(), COURSEMANAGER),
                     'readMore' => null,
                 ];
 
                 if (api_strlen(strip_tags($announcement->getContent())) > $cutSize) {
-                    $announcementData['content'] = cut($announcement->getContent(), $cutSize);
+                    $announcementData['content'] = cut(\Security::remove_XSS($announcement->getContent(), COURSEMANAGER), $cutSize);
                     $announcementData['readMore'] = true;
                 }
                 $list[] = $announcementData;

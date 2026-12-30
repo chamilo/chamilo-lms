@@ -312,6 +312,40 @@ final class GradebookLinkSecurityTest extends AbstractApiTest
         }
     }
 
+    /**
+     * Only the admins enter a hidden course, so its gradebook is closed to its teacher and its learners.
+     */
+    public function testNobodyReadsTheGradebookOfAHiddenCourse(): void
+    {
+        $ctx = $this->bootstrap('hidden');
+        $linkUri = '/api/gradebook_links/'.$ctx['link']->getId();
+        $categoryUri = '/api/gradebook_categories/'.$ctx['category']->getId();
+        $courseId = (int) $ctx['courseB']->getId();
+        $this->request($ctx['studentB'], 'GET', $categoryUri);
+        $this->assertResponseStatusCodeSame(200);
+
+        $em = $this->getEntityManager();
+        $em->find(Course::class, $courseId)->setVisibility(Course::HIDDEN);
+        $em->flush();
+
+        foreach ([$ctx['teacherB'], $ctx['studentB']] as $user) {
+            $this->request($user, 'GET', $linkUri);
+            $this->assertResponseStatusCodeSame(403);
+            $this->request($user, 'GET', $categoryUri);
+            $this->assertResponseStatusCodeSame(403);
+
+            foreach (['/api/gradebook_links', '/api/gradebook_categories'] as $collectionUri) {
+                $this->request($user, 'GET', $collectionUri);
+                $this->assertResponseStatusCodeSame(200);
+                $this->assertSame([], json_decode((string) self::getClient()->getResponse()->getContent(), true)['hydra:member'], $collectionUri);
+            }
+        }
+
+        $this->request($ctx['teacherB'], 'DELETE', $linkUri);
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertTrue($this->linkExists($ctx['link']));
+    }
+
     public function testCollectionOnlyListsTheLinksOfTheCoursesOfTheUser(): void
     {
         $ctx = $this->bootstrap('get_collection');

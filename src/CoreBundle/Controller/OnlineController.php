@@ -30,6 +30,10 @@ class OnlineController extends BaseController
     #[Route(path: '/', name: 'users_online', methods: ['GET'], options: ['expose' => true])]
     public function index(): Response
     {
+        if (!accessToWhoIsOnline()) {
+            throw $this->createAccessDeniedException();
+        }
+
         // @todo don't use legacy code
         $users = who_is_online(0, MAX_ONLINE_USERS);
         $users = SocialManager::display_user_list($users);
@@ -48,6 +52,9 @@ class OnlineController extends BaseController
         // The {code} route parameter maps to Course::$code via the EntityValueResolver
         // (404 if unknown). Require membership before disclosing who is online in it.
         $this->denyAccessUnlessGranted(CourseVoter::VIEW, $course);
+        if (!accessToWhoIsOnline(true)) {
+            throw $this->createAccessDeniedException();
+        }
 
         // @todo don't use legacy code
         $users = who_is_online_in_this_course(
@@ -64,6 +71,7 @@ class OnlineController extends BaseController
             '@ChamiloCore/Online/index.html.twig',
             [
                 'whoisonline' => $users,
+                'course_code' => $course->getCode(),
             ]
         );
     }
@@ -79,6 +87,9 @@ class OnlineController extends BaseController
             throw $this->createNotFoundException('Course not found');
         }
         $this->denyAccessUnlessGranted(CourseVoter::VIEW, $course);
+        if (!accessToWhoIsOnline(true)) {
+            throw $this->createAccessDeniedException();
+        }
 
         $users = who_is_online_in_this_course(
             0,
@@ -94,6 +105,7 @@ class OnlineController extends BaseController
             '@ChamiloCore/Online/index.html.twig',
             [
                 'whoisonline' => $users,
+                'course_code' => $course->getCode(),
             ]
         );
     }

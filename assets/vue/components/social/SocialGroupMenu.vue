@@ -19,8 +19,11 @@
           {{ t("Home") }}
         </BaseAppLink>
       </li>
-      <li class="menu-item">
-        <BaseAppLink :to="{ name: '', params: { group_id: groupInfo.id } }">
+      <li
+        v-if="[1, 5].includes(groupInfo.role)"
+        class="menu-item"
+      >
+        <BaseAppLink :url="`/main/social/group_waiting_list.php?id=${groupInfo.id}`">
           <i
             aria-hidden="true"
             class="mdi mdi-account-multiple-outline"

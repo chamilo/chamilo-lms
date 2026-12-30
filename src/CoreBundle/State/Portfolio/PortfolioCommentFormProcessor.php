@@ -167,7 +167,10 @@ final readonly class PortfolioCommentFormProcessor implements ProcessorInterface
                 }
             }
 
-            $content = $this->sanitizePortfolioHtml((string) ($payload['content'] ?? ''));
+            $content = $this->sanitizePortfolioHtml(
+                (string) ($payload['content'] ?? ''),
+                $this->isPortfolioTeacherAuthor($currentUser, $course, $session),
+            );
             if ('' === trim(strip_tags($content))) {
                 throw new BadRequestHttpException('Portfolio comment content is required.');
             }

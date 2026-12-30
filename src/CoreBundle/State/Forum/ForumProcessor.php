@@ -373,13 +373,21 @@ final class ForumProcessor implements ProcessorInterface
             ->setAllowAttachments($this->getBooleanAsInt($payload, 'allowAttachments', 1))
             ->setAllowNewThreads($this->getBooleanAsInt($payload, 'allowNewThreads', 1))
             ->setDefaultView($this->getDefaultView($payload, $forum, $isCreate))
-            ->setForumOfGroup((string) $this->getOptionalInt($payload, 'groupForum'))
-            ->setForumGroupPublicPrivate($this->getGroupVisibility($payload, $forum))
             ->setModerated($this->getBoolean($payload, 'moderated'))
             ->setLocked($this->getBooleanAsInt($payload, 'locked'))
             ->setStartTime($startTime)
             ->setEndTime($endTime)
         ;
+
+        // The form only offers the group when it is opened from a group. From anywhere else, or from another
+        // group, an update must not take the forum out of its group: that would open it to the whole course.
+        $forumGroupId = (int) $forum->getForumOfGroup();
+        if ($isCreate || ($group instanceof CGroup && \in_array($forumGroupId, [0, (int) $group->getIid()], true))) {
+            $forum
+                ->setForumOfGroup((string) $this->getOptionalInt($payload, 'groupForum'))
+                ->setForumGroupPublicPrivate($this->getGroupVisibility($payload, $forum))
+            ;
+        }
 
         if ($isCreate) {
             $forum

@@ -30,6 +30,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Mapping\Annotation as Gedmo;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -42,15 +43,18 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiResource(
     operations: [
         new Get(security: "is_granted('VIEW', object)"),
-        new Put(security: "is_granted('EDIT', object)"),
-        new Patch(security: "is_granted('EDIT', object)"), new Delete(security: "is_granted('DELETE', object)"),
+        new Put(security: "is_granted('EDIT', object)", securityPostDenormalize: "is_granted('CREATE', object)"),
+        new Patch(security: "is_granted('EDIT', object)", securityPostDenormalize: "is_granted('CREATE', object)"), new Delete(security: "is_granted('DELETE', object)"),
         new GetCollection(
             uriTemplate: '/messages',
             security: "is_granted('ROLE_USER')",
             name: 'get_all_messages',
             provider: MessageStateProvider::class
         ),
-        new Post(securityPostDenormalize: "is_granted('CREATE', object)"),
+        new Post(
+            denormalizationContext: ['groups' => ['message:write', 'message:create']],
+            securityPostDenormalize: "is_granted('CREATE', object)"
+        ),
     ],
     normalizationContext: [
         'groups' => ['message:read'],
@@ -123,10 +127,12 @@ class Message
     protected ?User $sender = null;
 
     /**
+     * Only writable on creation: afterwards each row belongs to its receiver (see MessageRelUserVoter).
+     *
      * @var Collection<int, MessageRelUser>
      */
     #[ORM\OneToMany(mappedBy: 'message', targetEntity: MessageRelUser::class, cascade: ['persist', 'remove'])]
-    #[Groups(['message:write'])]
+    #[Groups(['message:create'])]
     protected Collection $receivers;
 
     #[Assert\NotBlank]
@@ -294,6 +300,10 @@ class Message
     public function addReceiver(MessageRelUser $messageRelUser): self
     {
         if (!$this->receivers->contains($messageRelUser)) {
+            if (null !== $messageRelUser->getId()) {
+                throw new AccessDeniedHttpException('Cannot reassign an existing message receiver.');
+            }
+
             $this->receivers->add($messageRelUser);
 
             $messageRelUser->setMessage($this);
@@ -421,6 +431,10 @@ class Message
     public function addAttachment(MessageAttachment $attachment): static
     {
         if (!$this->attachments->contains($attachment)) {
+            if (null !== $attachment->getId()) {
+                throw new AccessDeniedHttpException('Cannot reassign an existing message attachment.');
+            }
+
             $this->attachments->add($attachment);
             $attachment
                 ->setMessage($this)

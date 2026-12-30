@@ -14,6 +14,7 @@ use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CStudentPublicationAssignment;
 use Chamilo\CourseBundle\Entity\CStudentPublicationComment;
 use ChamiloSession as Session;
+use Doctrine\ORM\QueryBuilder;
 
 /**
  *  @author Thomas, Hugues, Christophe - original version
@@ -25,6 +26,43 @@ use ChamiloSession as Session;
  *
  *  @todo   this lib should be convert in a static class and moved to main/inc/lib
  */
+
+/**
+ * Restricts a query on the resource link of a work to the session: the base course (no session) also matches the
+ * links without a session, like api_get_session_condition() did.
+ */
+function workAddLinkSessionCondition(QueryBuilder $qb, int $sessionId, string $link = 'link'): void
+{
+    if (empty($sessionId)) {
+        $qb->andWhere('(IDENTITY('.$link.'.session) = 0 OR '.$link.'.session IS NULL)');
+
+        return;
+    }
+
+    $qb->andWhere('IDENTITY('.$link.'.session) = :linkSessionId')->setParameter('linkSessionId', $sessionId);
+}
+
+/**
+ * Checks the exact course/session link, including the base-course (no session) case.
+ */
+function workIsInCourseSession(int $workId, int $courseId, int $sessionId): bool
+{
+    $qb = Container::getEntityManager()->createQueryBuilder()
+        ->select('w.iid')
+        ->from(CStudentPublication::class, 'w')
+        ->innerJoin('w.resourceNode', 'node')
+        ->innerJoin('node.resourceLinks', 'link')
+        ->where('w.iid = :workId')
+        ->andWhere('IDENTITY(link.course) = :courseId')
+        ->andWhere('link.deletedAt IS NULL')
+        ->setParameter('workId', $workId)
+        ->setParameter('courseId', $courseId)
+        ->setMaxResults(1)
+    ;
+    workAddLinkSessionCondition($qb, $sessionId);
+
+    return null !== $qb->getQuery()->getOneOrNullResult();
+}
 
 /**
  * Displays action links (for admins, authorized groups members and authorized students).
@@ -6582,12 +6620,41 @@ function getWorkCreatedByUser($userId, $courseId, $sessionId)
 }
 
 /**
+ * Tells whether the user may use an assignment as far as its group is concerned: one of its links in the course
+ * has no group, or has a group whose assignment tool is open to the user. The gid of the request does not count.
+ * The coaches of the session and the HR managers of the course read the assignments of every group.
+ */
+function workGroupIsOpenToUser(int $workId, int $courseId, int $sessionId, int $userId): bool
+{
+    $links = Container::getStudentPublicationRepository()->find($workId)?->getResourceNode()?->getResourceLinks() ?? [];
+    $readsAllGroups = ($sessionId > 0 && api_is_coach($sessionId, $courseId, false, $userId))
+        || CourseManager::isUserSubscribedInCourseAsDrh($userId, api_get_course_info_by_id($courseId));
+    foreach ($links as $link) {
+        $linkSessionId = (int) $link->getSession()?->getId();
+        if ($link->getCourse()?->getId() !== $courseId || (0 !== $linkSessionId && $linkSessionId !== $sessionId)) {
+            continue;
+        }
+
+        $group = $link->getGroup();
+        if (null === $group || $readsAllGroups
+            || GroupManager::userHasAccess($userId, $group, GroupManager::GROUP_TOOL_WORK)
+        ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
  * @param array $courseInfo
  * @param int   $workId
+ * @param bool  $isOwnSubmission The page only shows a submission of the current user, who keeps reading it after
+ *                               leaving the group
  *
  * @return bool
  */
-function protectWork($courseInfo, $workId)
+function protectWork($courseInfo, $workId, bool $isOwnSubmission = false)
 {
     $userId = api_get_user_id();
     $groupId = api_get_group_id();
@@ -6615,6 +6682,12 @@ function protectWork($courseInfo, $workId)
 
     $isAllow = allowOnlySubscribedUser($userId, $workId, $courseInfo['real_id']);
     if (empty($isAllow)) {
+        api_not_allowed(true);
+    }
+    if ($isOwnSubmission) {
+        return true;
+    }
+    if (!workGroupIsOpenToUser((int) $workId, (int) $courseInfo['real_id'], (int) $sessionId, (int) $userId)) {
         api_not_allowed(true);
     }
     if (!empty($groupId)) {

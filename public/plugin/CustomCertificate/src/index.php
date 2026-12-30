@@ -76,7 +76,11 @@ if ($enableCourse && $useDefault) {
     exit;
 }
 
-$allow = api_is_platform_admin() || api_is_teacher();
+if (1 === $isDefault) {
+    $allow = api_is_platform_admin();
+} else {
+    $allow = api_is_platform_admin() || ($courseId > 0 && api_is_allowed_to_edit(false, true));
+}
 if (!$allow) {
     api_not_allowed(true);
 }

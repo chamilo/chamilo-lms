@@ -96,6 +96,7 @@
             v-model="form.email"
             :label="t('E-mail')"
             :required="data.emailRequired"
+            :disabled="!data.canManageCredentials"
             name="email"
           />
         </div>
@@ -126,7 +127,7 @@
             {{ t("Authentication methods") }}: {{ authSourceOptions[0]?.label }}
           </p>
           <BaseMultiSelect
-            v-else
+            v-else-if="data.canManageCredentials"
             v-model="form.authSource"
             :label="t('Authentication methods')"
             :options="authSourceOptions"
@@ -136,7 +137,7 @@
           />
 
           <div
-            v-if="hasPlatformAuth"
+            v-if="hasPlatformAuth && data.canManageCredentials"
             class="rounded-xl border border-gray-25 bg-gray-5 p-4"
           >
             <p class="mb-3 text-body-1 font-semibold text-gray-90">{{ t("Password") }}</p>
@@ -175,6 +176,7 @@
       <Fieldset :legend="t('Account')">
         <div class="flex flex-col gap-4">
           <BaseMultiSelect
+            v-if="data.canManageCredentials"
             v-model="form.roles"
             :label="t('Roles')"
             :options="data.roleOptions"
@@ -429,6 +431,7 @@ const data = ref({
   studentBossOptions: [],
   loginAsToken: "",
   canLoginAs: false,
+  canManageCredentials: false,
   emailTemplateTypes: [],
   user: {
     creator: null,

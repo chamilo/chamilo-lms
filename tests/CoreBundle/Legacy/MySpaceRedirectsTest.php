@@ -35,6 +35,10 @@ final class MySpaceRedirectsTest extends TestCase
     }
     public static function links(): iterable
     {
+        yield ['access_details.php', ['student' => '5', 'course' => 'ABC', 'origin' => 'tracking', 'cid' => '3', 'id_session' => '7'], '/reporting/learners/5/courses/3/access-details?sid=7'];
+
+        yield ['access_details.php', ['student' => '5', 'cid' => '3', 'from' => '2026-01-01', 'to' => '2026-02-01', 'type' => 'month'], '/reporting/learners/5/courses/3/access-details?startDate=2026-01-01&endDate=2026-02-01&mode=month'];
+
         yield ['admin.php', [], '/reporting/admin'];
 
         yield ['company_reports.php', [], '/reporting/company'];

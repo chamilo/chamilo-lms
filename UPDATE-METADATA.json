@@ -404,6 +404,7 @@
         "public/main/my_space/session_filter.php",
         "public/main/my_space/tc_report.php",
         "public/main/my_space/works_in_session_report.php",
+        "public/main/my_space/access_details.php",
         "public/main/my_space/admin.php",
         "public/main/my_space/company_reports.php",
         "public/main/my_space/company_reports_resumed.php",

@@ -50,6 +50,8 @@ use const SORT_NUMERIC;
 
 final readonly class GlobalReportingSectionQueryService
 {
+    private const int ACCESS_DETAILS_MAXIMUM_CHART_DAYS = 93;
+    private const int ACCESS_DETAILS_MAXIMUM_DAYS = 7320;
     private const int USER_STATUS_TEACHER = 1;
     private const int USER_STATUS_HUMAN_RESOURCES = 4;
     private const int USER_STATUS_STUDENT = 5;
@@ -94,6 +96,7 @@ final readonly class GlobalReportingSectionQueryService
         'my-progress',
         'learners',
         'learner-detail',
+        'learner-access-details',
         'teachers',
         'users',
         'courses',
@@ -168,6 +171,7 @@ final readonly class GlobalReportingSectionQueryService
                 $filters,
                 false,
             ),
+            'learner-access-details' => $this->getLearnerAccessDetails($context, $filters, $forExport),
             'learners' => $this->getUsers($context, $filters, self::USER_STATUS_STUDENT, 'Learners', true),
             'teachers' => $this->getUsers($context, $filters, self::USER_STATUS_TEACHER, 'Teachers', true),
             'student-bosses' => $this->getStudentBossesReport($context, $filters),
@@ -2860,13 +2864,7 @@ final readonly class GlobalReportingSectionQueryService
                     'sid' => $sessionId,
                     'gid' => 0,
                 ]),
-                'accessDetailsUrl' => '/main/my_space/access_details.php?'.http_build_query([
-                    'student' => $userId,
-                    'course' => (string) $courseRow['code'],
-                    'origin' => 'tracking',
-                    'cid' => $courseId,
-                    'id_session' => $sessionId,
-                ]),
+                'canViewAccessDetails' => $this->canViewAccessDetails($context, $courseId, $sessionId),
                 'attendanceUrl' => $canManageLearner
                     ? '/main/my_space/myStudents.php?'.http_build_query([
                         'action' => 'all_attendance',
@@ -2876,6 +2874,185 @@ final readonly class GlobalReportingSectionQueryService
             ],
             'showEmail' => $context->showEmailAddresses,
         ];
+    }
+
+    /**
+     * The connections of a learner to a course between two dates of the current user's time zone.
+     *
+     * @param array<string, mixed> $filters
+     *
+     * @return array<string, mixed>
+     */
+    private function getLearnerAccessDetails(GlobalReportingContext $context, array $filters, bool $forExport): array
+    {
+        $userId = (int) $filters['userId'];
+        $courseId = (int) $filters['courseId'];
+        $sessionId = (int) $filters['sessionId'];
+        $learner = $userId > 0 ? $this->userRepository->find($userId) : null;
+        $course = $courseId > 0 ? $this->courseRepository->find($courseId) : null;
+        if (
+            !$learner instanceof User
+            || !$course instanceof Course
+            || !$this->dashboardQueryService->isUserInScope($context, $userId)
+            || !$this->canViewAccessDetails($context, $courseId, $sessionId)
+        ) {
+            throw new AccessDeniedHttpException('You are not allowed to see the connections of this learner to this course.');
+        }
+
+        $timezone = $this->getViewerTimezone($context);
+        $utc = new DateTimeZone('UTC');
+        $today = new DateTimeImmutable('today', $timezone);
+        $start = new DateTimeImmutable(($filters['startDate'] ?? $today->modify('first day of this month'))->format('Y-m-d'), $timezone);
+        $end = new DateTimeImmutable(($filters['endDate'] ?? $today)->format('Y-m-d'), $timezone);
+        $days = (int) $start->diff($end)->format('%r%a') + 1;
+        if ($days < 1 || $days > self::ACCESS_DETAILS_MAXIMUM_DAYS) {
+            throw new BadRequestHttpException('Invalid date range.');
+        }
+
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT access_log.course_access_id AS id,
+                    access_log.login_course_date AS loginDate,
+                    '.$this->sessionTimeLimit->sql('access_log.login_course_date', 'access_log.logout_course_date').' AS durationSeconds,
+                    access_log.user_ip AS ip
+               FROM track_e_course_access access_log
+              WHERE access_log.user_id = :userId
+                AND access_log.c_id = :courseId
+                AND access_log.session_id = :sessionId
+                AND access_log.login_course_date >= :start
+                AND access_log.login_course_date < :end
+                AND access_log.logout_course_date < :end
+           ORDER BY access_log.login_course_date ASC, access_log.course_access_id ASC',
+            [
+                'userId' => $userId,
+                'courseId' => $courseId,
+                'sessionId' => $sessionId,
+                'start' => $start->setTimezone($utc),
+                'end' => $end->modify('+1 day')->setTimezone($utc),
+            ],
+            [
+                'userId' => Types::INTEGER,
+                'courseId' => Types::INTEGER,
+                'sessionId' => Types::INTEGER,
+                'start' => Types::DATETIME_IMMUTABLE,
+                'end' => Types::DATETIME_IMMUTABLE,
+            ],
+        );
+
+        // A bar for each day of a long range could not be read.
+        $byMonth = 'month' === $filters['mode'] || $days > self::ACCESS_DETAILS_MAXIMUM_CHART_DAYS;
+        $period = $byMonth ? 'Y-m' : 'Y-m-d';
+        $chart = [];
+        for ($date = $byMonth ? $start->modify('first day of this month') : $start; $date <= $end; $date = $date->modify($byMonth ? '+1 month' : '+1 day')) {
+            $chart[$date->format($period)] = 0;
+        }
+
+        $totalSeconds = 0;
+        $hideIp = $this->reportIpVisibility->isHidden();
+        foreach ($rows as &$row) {
+            $login = (new DateTimeImmutable((string) $row['loginDate'], $utc))->setTimezone($timezone);
+            $row['id'] = (int) $row['id'];
+            $row['durationSeconds'] = (int) $row['durationSeconds'];
+            $totalSeconds += $row['durationSeconds'];
+            $chart[$login->format($period)] += $row['durationSeconds'];
+            if ($forExport) {
+                $row['loginDate'] = $login->format('Y-m-d H:i:s');
+            }
+            if ($hideIp) {
+                unset($row['ip']);
+            }
+        }
+        unset($row);
+
+        $columns = [
+            ['key' => 'loginDate', 'label' => 'Login date', 'type' => 'datetime'],
+            ['key' => 'durationSeconds', 'label' => 'Duration', 'type' => 'duration'],
+        ];
+        if (!$hideIp) {
+            $columns[] = ['key' => 'ip', 'label' => 'IP', 'type' => 'text'];
+        }
+
+        $total = \count($rows);
+
+        return $this->result(
+            $filters,
+            'Access details',
+            $total,
+            [],
+            $columns,
+            \array_slice($rows, (int) $filters['offset'], (int) $filters['itemsPerPage']),
+            [],
+            [
+                'user' => $this->nameConventionHelper->getPersonName($learner),
+                'course' => $course->getTitle(),
+                'startDate' => $start->format('Y-m-d'),
+                'endDate' => $end->format('Y-m-d'),
+                'mode' => $byMonth ? 'month' : 'day',
+                'totals' => [
+                    'totalSeconds' => $totalSeconds,
+                    'averageSeconds' => $total > 0 ? intdiv($totalSeconds, $total) : 0,
+                    'connections' => $total,
+                ],
+                'chart' => $chart,
+                'canExportCsv' => true,
+                'canExportXlsx' => true,
+            ],
+        );
+    }
+
+    /**
+     * The administrators and the human resources managers, or who teaches the course or coaches it in the session.
+     */
+    private function canViewAccessDetails(GlobalReportingContext $context, int $courseId, int $sessionId): bool
+    {
+        if ($context->isAdministrator || $context->isSessionAdministrator || $context->isHumanResourcesManager) {
+            return true;
+        }
+
+        return false !== $this->connection->fetchOne(
+            'SELECT 1
+               FROM course
+              WHERE course.id = :courseId
+                AND (
+                    EXISTS (
+                        SELECT 1
+                          FROM course_rel_user teacher
+                         WHERE teacher.c_id = course.id
+                           AND teacher.user_id = :viewerId
+                           AND teacher.status = :teacherStatus
+                    )
+                    OR EXISTS (
+                        SELECT 1
+                          FROM session_rel_course_rel_user course_coach
+                         WHERE course_coach.c_id = course.id
+                           AND course_coach.session_id = :sessionId
+                           AND course_coach.user_id = :viewerId
+                           AND course_coach.status = :courseCoach
+                    )
+                    OR EXISTS (
+                        SELECT 1
+                          FROM session_rel_user general_coach
+                         WHERE general_coach.session_id = :sessionId
+                           AND general_coach.user_id = :viewerId
+                           AND general_coach.relation_type = :generalCoach
+                    )
+                )',
+            [
+                'courseId' => $courseId,
+                'sessionId' => $sessionId,
+                'viewerId' => $context->currentUserId(),
+                'teacherStatus' => CourseRelUser::TEACHER,
+                'courseCoach' => Session::COURSE_COACH,
+                'generalCoach' => Session::GENERAL_COACH,
+            ],
+            [
+                'courseId' => Types::INTEGER,
+                'sessionId' => Types::INTEGER,
+                'viewerId' => Types::INTEGER,
+                'teacherStatus' => Types::INTEGER,
+                'courseCoach' => Types::INTEGER,
+                'generalCoach' => Types::INTEGER,
+            ],
+        );
     }
 
     /**

@@ -18,7 +18,7 @@ use SessionManager;
  *
  * The helper short-circuits on zero ids without touching the database. The
  * session-scoped grant itself is Session::hasUserAsGeneralCoach(), pinned
- * here in memory. The three tracking entry points are pinned by source so a
+ * here in memory. The tracking entry points are pinned by source so a
  * later edit cannot drop the grant or widen it to a session the coach does
  * not own.
  */
@@ -81,13 +81,6 @@ final class SessionGeneralCoachTrackingAccessTest extends TestCase
     public static function trackingPages(): array
     {
         return [
-            'access_details.php is scoped to the requested session' => [
-                'public/main/my_space/access_details.php',
-                [
-                    'SessionManager::sessionHasGeneralCoach($session_id, api_get_user_id())',
-                    'Tracking::is_allowed_to_coach_student(api_get_user_id(), $user_id)',
-                ],
-            ],
             'access_details_session.php allows a coach of that student' => [
                 'public/main/my_space/access_details_session.php',
                 [

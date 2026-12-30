@@ -2225,7 +2225,7 @@ class Category implements GradebookItem
         if (!empty($my_certificate)) {
             $pathToCertificate = '';
             try {
-                $document = $category->getDocument();
+                $document = $category->getCertificateTemplate();
                 if ($document && $document->getResourceNode()) {
                     $resourceFile = $document->getResourceNode()->getResourceFiles()->first();
                     if ($resourceFile && method_exists($resourceFile, 'getFile') && $resourceFile->getFile()) {

@@ -54,8 +54,16 @@ readonly class IsAllowedToEditHelper
 
         // The entities the HTTP session carries come back detached, and the collections walked
         // below (coach and teacher subscriptions) need a live manager.
-        $course ??= $this->cidReqHelper->getDoctrineCourseEntity();
-        $session ??= $this->cidReqHelper->getDoctrineSessionEntity();
+        $currentCourse = $this->cidReqHelper->getDoctrineCourseEntity();
+        $currentSession = $this->cidReqHelper->getDoctrineSessionEntity();
+        $course ??= $currentCourse;
+
+        // The contextual roles and the session of the request speak only about the course of the
+        // request, never about another course that the caller passes.
+        $isCurrentCourse = $course?->getId() === $currentCourse?->getId();
+        if ($isCurrentCourse) {
+            $session ??= $currentSession;
+        }
 
         $studentViewIsActive = $checkStudentView && $this->studentViewHelper->isActive();
 
@@ -81,15 +89,20 @@ readonly class IsAllowedToEditHelper
         $isCoachAllowedToEdit = $session instanceof Session
             && !$studentViewIsActive
             && Session::READ_ONLY !== $this->sessionVisibilityHelper->getSessionVisibility($session, $user)
-            && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course));
+            && (
+                ($session->hasUserAsGeneralCoach($user) && (null === $course || $session->hasCourse($course)))
+                || $session->hasCourseCoachInCourse($user, $course)
+            );
 
         $coachMayEdit = $isCoachAllowedToEdit
             && 'true' === $this->settingsManager->getSetting('session.allow_coach_to_edit_course_session', true);
 
+        $isCurrentSession = $isCurrentCourse && $session?->getId() === $currentSession?->getId();
+
         // The entity term covers a CLOSED course, where CourseAccessResolver grants no contextual
         // role at all even though CourseVoter still lets the subscribed teacher in.
-        $isCourseAdmin = $this->security->isGranted('ROLE_CURRENT_COURSE_TEACHER')
-            || $this->security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER')
+        $isCourseAdmin = ($isCurrentCourse && $this->security->isGranted('ROLE_CURRENT_COURSE_TEACHER'))
+            || ($isCurrentSession && $this->security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER'))
             || ($course instanceof Course && !$course->isHidden() && $course->hasUserAsTeacher($user));
 
         if (!$isCourseAdmin && $tutor) {

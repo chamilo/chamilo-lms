@@ -61,7 +61,7 @@ class ImsLtiServiceReplaceRequest extends ImsLtiServiceRequest
         /** @var User $user */
         $user = $em->find('ChamiloUserBundle:User', $sourcedParts['u']);
 
-        if (empty($evaluation) || empty($user)) {
+        if (empty($evaluation) || empty($user) || !$this->isAllowedTarget($evaluation, $user)) {
             $this->statusInfo
                 ->setSeverity(ImsLtiServiceResponseStatus::SEVERITY_STATUS)
                 ->setCodeMajor(ImsLtiServiceResponseStatus::CODEMAJOR_FAILURE);

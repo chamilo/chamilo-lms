@@ -7,10 +7,14 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Service\LearningPath\LearningPathAccessChecker;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Repository\CLpItemRepository;
 use Chamilo\CourseBundle\Repository\CLpItemViewRepository;
+use Chamilo\CourseBundle\Repository\CQuizRepository;
 use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -32,6 +36,9 @@ readonly class ExerciseLearnpathVisibilityHelper
         private UserHelper $userHelper,
         private CLpItemRepository $lpItemRepository,
         private CLpItemViewRepository $lpItemViewRepository,
+        private CQuizRepository $quizRepository,
+        private CidReqHelper $cidReqHelper,
+        private LearningPathAccessChecker $learningPathAccessChecker,
     ) {}
 
     /**
@@ -100,5 +107,90 @@ readonly class ExerciseLearnpathVisibilityHelper
             $sessionId,
             (int) $user->getId()
         );
+    }
+
+    /**
+     * Why a learner cannot start a new attempt of this exercise now, or null when its visibility allows it.
+     *
+     * An unpublished exercise only starts from a learning path that the learner may open at this moment, with the
+     * same rule as the learning path player: dates, prerequisite, category and subscriptions. Ask it for a new
+     * attempt only: a running one must be able to go on after the learning path closes.
+     */
+    public function getStartDenialReason(CQuiz $quiz, Course $course, ?Session $session): ?string
+    {
+        $context = $this->quizRepository->findInCourseContextWithVisibility((int) $quiz->getIid(), $course, $session);
+        if (ResourceLink::VISIBILITY_PUBLISHED === ($context['visibility'] ?? null)) {
+            return null;
+        }
+
+        $query = $this->requestStack->getCurrentRequest()?->query;
+        $user = $this->userHelper->getCurrent();
+        if (null === $query || null === $user || !$this->isVisibleThroughLearnpath($quiz, $course, $session)) {
+            return 'The requested exercise is not visible.';
+        }
+
+        $learnpathItem = $this->lpItemRepository->find((int) ($query->get('learnpath_item_id') ?: $query->get('lp_item_id')));
+        if (null === $learnpathItem) {
+            return 'The requested exercise is not visible.';
+        }
+
+        return $this->learningPathAccessChecker->getLearningPathAccessDenialReason(
+            $learnpathItem->getLp(),
+            $course,
+            $session,
+            $this->cidReqHelper->getDoctrineGroupEntity(),
+            $user,
+            checkResourcePermission: false,
+        );
+    }
+
+    /**
+     * @return array{lpId: int, lpItemId: int, lpItemViewId: int}
+     */
+    public function resolveValidatedAttemptTriple(CQuiz $quiz, Course $course, ?Session $session, User $user): array
+    {
+        $emptyContext = ['lpId' => 0, 'lpItemId' => 0, 'lpItemViewId' => 0];
+
+        $request = $this->requestStack->getCurrentRequest();
+        if (null === $request) {
+            return $emptyContext;
+        }
+
+        $learnpathId = (int) ($request->query->get('learnpath_id') ?: $request->query->get('lp_id'));
+        $learnpathItemId = (int) ($request->query->get('learnpath_item_id') ?: $request->query->get('lp_item_id'));
+        $learnpathItemViewId = (int) $request->query->get('learnpath_item_view_id');
+
+        if ($learnpathId <= 0 || $learnpathItemId <= 0 || $learnpathItemViewId <= 0) {
+            return $emptyContext;
+        }
+
+        $exerciseId = (int) ($quiz->getIid() ?? 0);
+        if ($exerciseId <= 0) {
+            return $emptyContext;
+        }
+
+        $courseId = (int) $course->getId();
+        $sessionId = null !== $session ? (int) $session->getId() : null;
+
+        if (!$this->lpItemRepository->hasPublishedQuizItem($learnpathItemId, $learnpathId, $exerciseId, $courseId, $sessionId)) {
+            return $emptyContext;
+        }
+
+        if (!$this->lpItemViewRepository->belongsToUserLearnpathView(
+            $learnpathItemViewId,
+            $learnpathItemId,
+            $learnpathId,
+            $courseId,
+            $sessionId,
+            (int) $user->getId()
+        )) {
+            return $emptyContext;
+        }
+
+        return [
+            'lpId' => $learnpathId,
+            'lpItemId' => $learnpathItemId,
+            'lpItemViewId' => $learnpathItemViewId,
+        ];
     }
 }

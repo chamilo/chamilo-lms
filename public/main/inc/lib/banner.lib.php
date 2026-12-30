@@ -1,7 +1,9 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use ChamiloSession as Session;
 
@@ -69,38 +71,88 @@ function return_logo($theme = '', $responsive = true)
 }
 
 /**
- * Check if user have access to "who is online" page.
+ * Check if the current user may see who is online.
+ *
+ * The "course" level of the "showonline" setting only opens the list of one course, so a caller asks for it
+ * with $inCourse, after it checked that the user can enter that course.
+ *
+ * @param bool $inCourse True for the list of one course, false for the list of the whole platform
  *
  * @return bool
  */
-function accessToWhoIsOnline()
+function accessToWhoIsOnline(bool $inCourse = false)
 {
-    $user_id = api_get_user_id();
-    $course_id = api_get_course_int_id();
-    $access = false;
-    if (('true' === api_get_setting('showonline', 'world') && !$user_id) ||
-        ('true' === api_get_setting('showonline', 'users') && $user_id) ||
-        ('true' === api_get_setting('showonline', 'course') && $user_id && $course_id)
+    // The lists show names and pictures, and /online/ requires a login: a visitor never gets them.
+    if (!api_get_user_id() || api_is_anonymous()) {
+        return false;
+    }
+
+    // showonline is a single value or a comma-separated list (world, users, course).
+    $levels = array_map('trim', explode(',', strtolower((string) api_get_setting('showonline'))));
+    if (!in_array('world', $levels, true)
+        && !in_array('users', $levels, true)
+        && !($inCourse && in_array('course', $levels, true))
     ) {
-        $access = true;
+        return false;
     }
 
-    if (true === $access) {
-        $profileList = api_get_setting('security.allow_online_users_by_status', true);
-        if (!empty($profileList) && isset($profileList['status'])) {
-            $userInfo = api_get_user_info();
-            if ($userInfo['is_admin']) {
-                $userInfo['status'] = PLATFORM_ADMIN;
-            }
-            $profileList = $profileList['status'];
-            $access = false;
-            if (in_array($userInfo['status'], $profileList)) {
-                $access = true;
-            }
-        }
+    $profileList = api_get_setting('security.allow_online_users_by_status', true);
+    if (empty($profileList) || !isset($profileList['status'])) {
+        return true;
     }
 
-    return $access;
+    $userInfo = api_get_user_info();
+    $statuses = [(int) $userInfo['status']];
+    if ($userInfo['is_admin']) {
+        $statuses[] = PLATFORM_ADMIN;
+    }
+
+    return [] !== array_intersect($statuses, array_map('intval', (array) $profileList['status']));
+}
+
+/**
+ * Keep only the user IDs whose online status the current user may see: all of them
+ * when the who-is-online policy allows it, otherwise only the user and their friends.
+ *
+ * @param int[] $ids
+ *
+ * @return int[]
+ */
+function whoIsOnlineFilterUserIds(array $ids): array
+{
+    $ids = array_values(array_unique(array_map('intval', $ids)));
+    if (empty($ids) || accessToWhoIsOnline()) {
+        return $ids;
+    }
+
+    $userId = (int) api_get_user_id();
+    if ($userId <= 0) {
+        return [];
+    }
+
+    // Some friendships have a row in one direction only.
+    $rows = Container::getEntityManager()->createQueryBuilder()
+        ->select('IDENTITY(r.user) AS user_id', 'IDENTITY(r.friend) AS friend_id')
+        ->from(UserRelUser::class, 'r')
+        ->where('(IDENTITY(r.user) = :userId AND IDENTITY(r.friend) IN (:ids)) OR (IDENTITY(r.friend) = :userId AND IDENTITY(r.user) IN (:ids))')
+        ->andWhere('r.relationType IN (:types)')
+        ->setParameter('userId', $userId)
+        ->setParameter('types', [
+            UserRelUser::USER_RELATION_TYPE_FRIEND,
+            UserRelUser::USER_RELATION_TYPE_GOODFRIEND,
+        ])
+        ->setParameter('ids', $ids)
+        ->getQuery()
+        ->getArrayResult()
+    ;
+
+    $allowed = [$userId => true];
+    foreach ($rows as $row) {
+        $allowed[(int) $row['user_id']] = true;
+        $allowed[(int) $row['friend_id']] = true;
+    }
+
+    return array_values(array_filter($ids, static fn (int $id): bool => isset($allowed[$id])));
 }
 
 /**
@@ -115,30 +167,22 @@ function returnNotificationMenu()
     $sessionId = api_get_session_id();
     $html = '';
 
-    if (accessToWhoIsOnline()) {
+    if (accessToWhoIsOnline(!empty($courseInfo))) {
         $number = getOnlineUsersCount();
         $number_online_in_course = getOnlineUsersInCourseCount($user_id, $courseInfo);
 
         // Display the who's online of the platform
-        if ($number &&
-            ('true' == api_get_setting('showonline', 'world') && !$user_id) ||
-            ('true' == api_get_setting('showonline', 'users') && $user_id)
-        ) {
-            $html .= '<li class="user-online"><a href="'.api_get_path(WEB_PATH).'whoisonline.php" target="_self" title="'
+        if ($number && accessToWhoIsOnline()) {
+            $html .= '<li class="user-online"><a href="'.api_get_path(WEB_PATH).'online/" target="_self" title="'
                 .get_lang('Users online').'" >'
                 .Display::getMdiIcon(ObjectIcon::USER, 'ch-tool-icon', null, ICON_SIZE_TINY, get_lang('Users online'))
                 .' '.$number.'</a></li>';
         }
 
         // Display the who's online for the course
-        if ($number_online_in_course &&
-            (
-                is_array($courseInfo) &&
-                'true' == api_get_setting('showonline', 'course') && isset($courseInfo['sysCode'])
-            )
-        ) {
-            $html .= '<li class="user-online-course"><a href="'.api_get_path(WEB_PATH).'whoisonline.php?cidReq='.$courseInfo['sysCode']
-                .'" target="_self">'
+        if ($number_online_in_course && is_array($courseInfo) && isset($courseInfo['sysCode'])) {
+            $html .= '<li class="user-online-course"><a href="'.api_get_path(WEB_PATH).'online/in_course/'.$courseInfo['sysCode']
+                .(empty($sessionId) ? '' : '?sid='.$sessionId).'" target="_self">'
                 .Display::getMdiIcon(ObjectIcon::COURSE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Users online').' '.get_lang('in this course'), [], ICON_SIZE_TINY)
                 .' '.$number_online_in_course.' </a></li>';
         }

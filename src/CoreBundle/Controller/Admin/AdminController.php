@@ -80,6 +80,8 @@ class AdminController extends BaseController
         CourseRepository $courseRepository,
         TicketMessageAttachmentRepository $ticketMessageAttachmentRepository
     ): Response {
+        $this->denyAccessUnlessAllUrlsAdmin();
+
         $page = $request->query->getInt('page', 1);
         $search = $request->query->get('search', '');
         $offset = ($page - 1) * self::ITEMS_PER_PAGE;
@@ -209,6 +211,8 @@ class AdminController extends BaseController
         EntityManagerInterface $em,
         TranslatorInterface $translator
     ): Response {
+        $this->denyAccessUnlessAllUrlsAdmin();
+
         $token = (string) $request->request->get('_token', '');
         if (!$this->isCsrfTokenValid('attach_orphan_file', $token)) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
@@ -398,6 +402,8 @@ class AdminController extends BaseController
         EntityManagerInterface $em,
         TranslatorInterface $translator
     ): Response {
+        $this->denyAccessUnlessAllUrlsAdmin();
+
         $token = (string) $request->request->get('_token', '');
         if (!$this->isCsrfTokenValid('detach_file_from_course', $token)) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
@@ -481,6 +487,8 @@ class AdminController extends BaseController
         EntityManagerInterface $em,
         TranslatorInterface $translator
     ): Response {
+        $this->denyAccessUnlessAllUrlsAdmin();
+
         $token = (string) $request->request->get('_token', '');
         if (!$this->isCsrfTokenValid('delete_orphan_file', $token)) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
@@ -556,6 +564,8 @@ class AdminController extends BaseController
         ResourceNodeRepository $resourceNodeRepo,
         EntityManagerInterface $em
     ): Response {
+        $this->denyAccessUnlessAllUrlsAdmin();
+
         $resourceTypeId = $request->query->getInt('type');
         $resourceTypes = $em->getRepository(ResourceType::class)->findAll();
 
@@ -1072,5 +1082,21 @@ class AdminController extends BaseController
     private static function makeKey(int $cid, int $sid): string
     {
         return $sid > 0 ? ('s'.$sid.'-'.$cid) : ('c'.$cid);
+    }
+
+    /**
+     * These pages show and change the files and resources of all the access URLs, so with several access URLs
+     * they are reserved to the administrators of all of them.
+     */
+    private function denyAccessUnlessAllUrlsAdmin(): void
+    {
+        if (!$this->accessUrlHelper->isMultiple()) {
+            return;
+        }
+
+        $user = $this->userHelper->getCurrent();
+        if (null === $user || !Container::getAccessUrlScopeHelper()->isUnrestricted($user)) {
+            throw $this->createAccessDeniedException();
+        }
     }
 }

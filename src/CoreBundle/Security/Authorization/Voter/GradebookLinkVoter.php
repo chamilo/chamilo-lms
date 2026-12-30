@@ -61,6 +61,11 @@ final class GradebookLinkVoter extends Voter
                 return false;
             }
 
+            // Only the admins, granted above, enter a hidden course.
+            if ($category->getCourse()->isHidden()) {
+                return false;
+            }
+
             if (self::VIEW === $attribute) {
                 return $this->isMemberOfLinkContext($user, $subject);
             }

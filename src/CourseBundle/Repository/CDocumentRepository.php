@@ -51,6 +51,31 @@ final class CDocumentRepository extends ResourceRepository
         return null;
     }
 
+    /**
+     * The document itself and, for a folder, everything below it (see ResourceListener::preRemove()).
+     *
+     * @return array<int, int>
+     */
+    public function findIidsDeletedWith(int $iid): array
+    {
+        $iids = [];
+        $level = [$iid];
+        while ([] !== $level) {
+            $iids = [...$iids, ...$level];
+            $level = $this->createQueryBuilder('child')
+                ->select('child.iid')
+                ->innerJoin('child.resourceNode', 'node')
+                ->innerJoin(CDocument::class, 'folder', Join::ON, 'folder.resourceNode = node.parent')
+                ->where('folder.iid IN (:folders)')
+                ->setParameter('folders', $level)
+                ->getQuery()
+                ->getSingleColumnResult()
+            ;
+        }
+
+        return $iids;
+    }
+
     public function updateStoredFileContent(CDocument $document, string $content, string $mimeType): bool
     {
         $resourceNode = $document->getResourceNode();

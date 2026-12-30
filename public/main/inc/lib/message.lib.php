@@ -9,6 +9,7 @@ use Chamilo\CoreBundle\Entity\MessageRelUser;
 use Chamilo\CoreBundle\Entity\SocialPost;
 use Chamilo\CoreBundle\Entity\SocialPostFeedback;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use ChamiloSession as Session;
@@ -286,6 +287,15 @@ class MessageManager
             //@todo it's possible to edit a message? yes, only for groups
             if (!empty($editMessageId)) {
                 $message = $repo->find($editMessageId);
+                if (null === $message
+                    || Message::MESSAGE_TYPE_GROUP !== $message->getMsgType()
+                    || $group_id !== (int) $message->getGroup()?->getId()
+                    || !($user_sender_id === (int) $message->getSender()?->getId()
+                        || api_is_platform_admin()
+                        || Container::getUsergroupRepository()->isGroupModerator($group_id, $user_sender_id))
+                ) {
+                    return false;
+                }
                 if (null !== $message) {
                     $message->setTitle($subject);
                     $message->setContent($content);
@@ -395,10 +405,17 @@ class MessageManager
                     $group_info['topic_id'] = $topic_id;
                     $group_info['msg_id'] = $messageId;
 
+                    // Only the members: not the users who are invited or who asked to join.
                     $user_list = $usergroup->get_users_by_group(
                         $group_id,
                         false,
-                        [],
+                        [
+                            GROUP_USER_PERMISSION_READER,
+                            Usergroup::GROUP_USER_PERMISSION_ADMIN,
+                            Usergroup::GROUP_USER_PERMISSION_READER,
+                            Usergroup::GROUP_USER_PERMISSION_MODERATOR,
+                            Usergroup::GROUP_USER_PERMISSION_HRM,
+                        ],
                         0,
                         1000
                     );

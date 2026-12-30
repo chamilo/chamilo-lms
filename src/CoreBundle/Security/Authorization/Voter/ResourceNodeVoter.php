@@ -9,6 +9,8 @@ namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 use Chamilo\CoreBundle\Entity\AttemptFeedback;
 use Chamilo\CoreBundle\Entity\AttemptFile;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\GradebookCertificate;
+use Chamilo\CoreBundle\Entity\PersonalFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\ResourceRight;
@@ -21,6 +23,8 @@ use Chamilo\CoreBundle\Helpers\ResourceAclHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CoreBundle\Security\CourseGroupToolAccess;
 use Chamilo\CoreBundle\Security\ResourceAccessResolver;
+use Chamilo\CoreBundle\Service\Forum\ForumGroupAccess;
+use Chamilo\CoreBundle\Service\Forum\ForumPostVisibility;
 use Chamilo\CoreBundle\Service\LearningPath\LearningPathAccessChecker;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
@@ -79,6 +83,8 @@ class ResourceNodeVoter extends Voter
         private readonly ResourceAccessResolver $resourceAccessResolver,
         private readonly LearningPathAccessChecker $learningPathAccessChecker,
         private readonly CourseGroupToolAccess $groupToolAccess,
+        private readonly ForumGroupAccess $forumGroupAccess,
+        private readonly ForumPostVisibility $forumPostVisibility,
     ) {}
 
     public static function getReaderMask(): int
@@ -144,6 +150,18 @@ class ResourceNodeVoter extends Voter
         // Checking admin role.
         if ($isAdmin) {
             return true;
+        }
+
+        if ('files' === $resourceTypeName && $this->isDeletedFile($resourceNode)) {
+            return false;
+        }
+
+        if (!$this->forumGroupAccess->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {
+            return false;
+        }
+
+        if (!$this->forumPostVisibility->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {
+            return false;
         }
 
         if (self::VIEW === $attribute && $this->canViewOwnStudentPublicationRelatedResource($resourceNode, $token)) {
@@ -761,6 +779,24 @@ class ResourceNodeVoter extends Voter
     }
 
     /**
+     * Deleting a document or a personal file keeps its node and its file, which then belong to no resource.
+     */
+    private function isDeletedFile(ResourceNode $resourceNode): bool
+    {
+        if (null === $resourceNode->getId() || !$resourceNode->hasResourceFile()) {
+            return false;
+        }
+
+        foreach ([CDocument::class, PersonalFile::class, GradebookCertificate::class] as $owner) {
+            if ($this->entityManager->getRepository($owner)->count(['resourceNode' => $resourceNode->getId()]) > 0) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * VISIBILITY_PUBLISHED means published inside its own course, never portal-wide: the course's
      * own visibility answers that. The course id reaching this point falls back to the resource's
      * first link, so the link-matching loop also matches a request carrying no context, and the
@@ -772,6 +808,11 @@ class ResourceNodeVoter extends Voter
         $linkCourse = $link->getCourse();
         if (!$linkCourse instanceof Course) {
             return true;
+        }
+
+        // A hidden course is not visible to anyone except admins, who are granted earlier.
+        if ($linkCourse->isHidden()) {
+            return $user instanceof User && $this->resourceAccessResolver->mayReadPublishedLink($link, $user);
         }
 
         if ($linkCourse->isPublic()) {
@@ -864,7 +905,7 @@ class ResourceNodeVoter extends Voter
     {
         foreach ($resourceNode->getResourceLinks() as $link) {
             $linkCourse = $link->getCourse();
-            if (!$linkCourse instanceof Course) {
+            if (!$linkCourse instanceof Course || $linkCourse->isHidden()) {
                 continue;
             }
 
@@ -979,7 +1020,7 @@ class ResourceNodeVoter extends Voter
     {
         foreach ($submission->getResourceNode()?->getResourceLinks() ?? [] as $link) {
             $course = $link->getCourse();
-            if (!$course instanceof Course) {
+            if (!$course instanceof Course || $course->isHidden()) {
                 continue;
             }
 

@@ -15155,9 +15155,6 @@ msgstr "Konfigura l-estensjonijiet"
 msgid "There are not questions for this survey"
 msgstr "M'hemmx mistoqsijiet għal din l-istħarriġ"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Ħalli l-istudenti jħassru l-pubblikazzjonijiet tagħhom stess"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Jekk jogħġbok ikkonferma l-għażla tiegħek. Dan se jħassar il-fajls kollha mingħajr possibbiltà ta' rkupru"
 
@@ -39959,8 +39956,8 @@ msgstr "Attiva l-avviż legali"
 msgid "Agreement content"
 msgstr "Kontenut tal-ftehim"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Ħalli l-istudenti jħassru l-pubblikazzjoni tagħhom stess"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Ħalli l-istudenti jeditjaw jew jħassru l-pubblikazzjonijiet tagħhom stess (sakemm ma jkunux ikklassifikati)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Ħalli l-istudenti jeditjaw l-aġenda"

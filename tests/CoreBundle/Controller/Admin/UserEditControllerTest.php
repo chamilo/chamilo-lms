@@ -193,7 +193,7 @@ class UserEditControllerTest extends WebTestCase
 
         $sessionAdmin = $this->createUser('user_edit_ctrl_session_admin_expiry', '', '', 'ROLE_SESSION_MANAGER');
         $client->loginUser($sessionAdmin);
-        $target = $this->createUser('user_edit_ctrl_target_expiry');
+        $target = $this->createUser('user_edit_ctrl_target_expiry', '', '', 'ROLE_STUDENT');
 
         $client->request(
             'POST',
@@ -544,5 +544,142 @@ class UserEditControllerTest extends WebTestCase
         $em = $this->getEntityManager();
         $em->clear();
         $this->assertSame('EditedBySessionAdmin', $em->getRepository(User::class)->find($target->getId())->getFirstname());
+    }
+
+    /**
+     * An account that the session administrator may not log in as stays out of reach through its
+     * password, through the e-mail that receives a password reset, and through a temporary change of role.
+     *
+     * @param array<string, mixed> $changes
+     *
+     * @dataProvider credentialChanges
+     */
+    public function testSessionAdminCannotTakeOverAnAccountTheyMayNotLogInAs(string $targetRole, array $changes): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUser('user_edit_credentials_actor', '', '', 'ROLE_SESSION_MANAGER'));
+        $target = $this->createAccount('user_edit_credentials_target', $targetRole);
+        $before = $this->readCredentials($target);
+
+        $client->request('POST', '/admin/user-edit-action', $changes + $this->unchangedAccount($target, $targetRole), [], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame($before, $this->readCredentials($target));
+    }
+
+    public static function credentialChanges(): iterable
+    {
+        foreach (['ROLE_HR', 'ROLE_SESSION_MANAGER', 'ROLE_TEACHER'] as $role) {
+            yield $role.', new password' => [$role, ['resetPassword' => '2', 'password' => 'Str0ng-Passw0rd!']];
+
+            yield $role.', generated password' => [$role, ['resetPassword' => '1']];
+
+            yield $role.', e-mail' => [$role, ['email' => 'somebody.else@example.com']];
+
+            yield $role.', role' => [$role, ['roles' => ['ROLE_STUDENT']]];
+        }
+    }
+
+    public function testSessionAdminStillEditsTheProfileOfAnAccountTheyMayNotLogInAs(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUser('user_edit_profile_actor', '', '', 'ROLE_SESSION_MANAGER'));
+        $target = $this->createAccount('user_edit_profile_target', 'ROLE_HR');
+        $before = $this->readCredentials($target);
+
+        $client->request('GET', '/admin/user-edit-data', ['user_id' => $target->getId()], [], ['HTTP_ACCEPT' => 'application/json']);
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
+        $this->assertFalse($data['canManageCredentials']);
+        $this->assertFalse($data['canLoginAs']);
+
+        $client->request('POST', '/admin/user-edit-action', ['phone' => '555-0100'] + $this->unchangedAccount($target, 'ROLE_HR'), [], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame($before, $this->readCredentials($target));
+        $this->assertSame('555-0100', $this->getEntityManager()->getConnection()->fetchOne('SELECT phone FROM user WHERE id = ?', [$target->getId()]));
+    }
+
+    /**
+     * The credentials follow the login as: a learner always, a teacher when the setting allows it.
+     *
+     * @dataProvider accountsOpenToSessionAdmins
+     */
+    public function testSessionAdminChangesThePasswordOfAnAccountTheyMayLogInAs(string $targetRole, string $loginAsTeacher): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUser('user_edit_open_actor', '', '', 'ROLE_SESSION_MANAGER'));
+        static::getContainer()->get(SettingsManager::class)->updateSetting('session.allow_session_admin_login_as_teacher', $loginAsTeacher);
+        $target = $this->createAccount('user_edit_open_target', $targetRole);
+        $before = $this->readCredentials($target);
+
+        $client->request('POST', '/admin/user-edit-action', ['resetPassword' => '1'] + $this->unchangedAccount($target, $targetRole), [], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertNotSame($before['password'], $this->readCredentials($target)['password']);
+    }
+
+    public static function accountsOpenToSessionAdmins(): iterable
+    {
+        yield 'learner' => ['ROLE_STUDENT', 'false'];
+
+        yield 'teacher, with the setting' => ['ROLE_TEACHER', 'true'];
+    }
+
+    public function testAdminChangesThePasswordOfAnHrManager(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->getUser('admin'));
+        $target = $this->createAccount('user_edit_admin_hr_target', 'ROLE_HR');
+        $before = $this->readCredentials($target);
+
+        $client->request('POST', '/admin/user-edit-action', ['resetPassword' => '1'] + $this->unchangedAccount($target, 'ROLE_HR'), [], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertNotSame($before['password'], $this->readCredentials($target)['password']);
+    }
+
+    /**
+     * createUser() gives every account the status of a teacher, whatever its role.
+     */
+    private function createAccount(string $username, string $role): User
+    {
+        $user = $this->createUser($username, '', '', $role)->setStatus(api_status_from_roles([$role]));
+        $this->getEntityManager()->flush();
+
+        return $user;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function unchangedAccount(User $user, string $role): array
+    {
+        return [
+            'user_id' => $user->getId(),
+            'firstname' => $user->getFirstname(),
+            'lastname' => $user->getLastname(),
+            'email' => $user->getEmail(),
+            'username' => $user->getUsername(),
+            'authSource' => ['platform'],
+            'roles' => [$role],
+            'locale' => 'en_US',
+            'sendMail' => '0',
+            'active' => '1',
+            'resetPassword' => '0',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function readCredentials(User $user): array
+    {
+        $credentials = $this->getEntityManager()->getConnection()->fetchAssociative(
+            'SELECT password, email, status, roles FROM user WHERE id = ?',
+            [$user->getId()]
+        );
+        $this->assertIsArray($credentials);
+
+        return $credentials;
     }
 }

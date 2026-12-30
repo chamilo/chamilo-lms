@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Display;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -26,6 +28,8 @@ class UserListActionController extends AbstractController
 
     public function __construct(
         private readonly EntityManagerInterface $em,
+        private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly AccessUrlScopeHelper $accessUrlScope,
     ) {}
 
     #[Route('/admin/user-list-action', name: 'admin_user_list_action', methods: ['POST'])]
@@ -66,6 +70,10 @@ class UserListActionController extends AbstractController
 
             $user = $userRepo->find($userId);
             if (!$user) {
+                continue;
+            }
+
+            if (!$this->canManageUser($user)) {
                 continue;
             }
 
@@ -145,6 +153,10 @@ class UserListActionController extends AbstractController
             return $this->json(['error' => 'User not found.'], Response::HTTP_NOT_FOUND);
         }
 
+        if (!$this->canManageUser($user)) {
+            return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
+        }
+
         switch ($action) {
             case 'delete_user':
                 if (!$this->isGranted('ROLE_ADMIN')) {
@@ -190,5 +202,22 @@ class UserListActionController extends AbstractController
         }
 
         return $this->json(['success' => true]);
+    }
+
+    /**
+     * With several access URLs, an administrator only acts on the users they may edit.
+     */
+    private function canManageUser(User $target): bool
+    {
+        $actor = $this->getUser();
+        if (!$actor instanceof User) {
+            return false;
+        }
+
+        if (!$this->accessUrlHelper->isMultiple()) {
+            return true;
+        }
+
+        return $this->accessUrlScope->canEditUser($actor, $target);
     }
 }

@@ -118,6 +118,11 @@ class SocialController extends AbstractController
         UserRepository $userRepo,
         LanguageRepository $languageRepo
     ): JsonResponse {
+        $currentUser = $this->getUser();
+        if (!$currentUser instanceof User || ($userId !== $currentUser->getId() && !$this->isGranted('ROLE_ADMIN'))) {
+            throw $this->createAccessDeniedException();
+        }
+
         if (!$this->isTermsConditionsEnabled($settingsManager)) {
             return $this->json($this->getEmptyTermsResponse('1' === (string) $request->query->get('accepted', '0')));
         }
@@ -704,8 +709,9 @@ class SocialController extends AbstractController
             }
         }
 
-        $isUserOnline = $trackOnlineRepository->isUserOnline($userId);
-        $userOnlyInChat = $this->checkUserStatus($userId, $userRepository);
+        $canSeeStatus = [] !== whoIsOnlineFilterUserIds([$userId]);
+        $isUserOnline = $canSeeStatus && $trackOnlineRepository->isUserOnline($userId);
+        $userOnlyInChat = $canSeeStatus && $this->checkUserStatus($userId, $userRepository);
         $extraFields = $this->getExtraFieldBlock($userId, $userRepository, $settingsManager, $extraFieldRepository, $extraFieldOptionsRepository);
 
         $response = [
@@ -851,7 +857,7 @@ class SocialController extends AbstractController
                 'itemPicture' => $usergroupRepository->getUsergroupPicture($group->getId()),
                 'content' => $group->getDescription(),
                 'date' => $group->getCreatedAt()->format('Y-m-d H:i:s'),
-                'canAccept' => $isGroupVisible,
+                'canAccept' => true,
                 'canDeny' => true,
             ];
         }
@@ -899,8 +905,9 @@ class SocialController extends AbstractController
         if ('user' === $type) {
             $user = $this->userHelper->getCurrent();
             $results = $userRepository->searchUsersByTags($query, $user->getId(), 0, $from, $numberOfItems);
+            $visibleIds = array_flip(whoIsOnlineFilterUserIds(array_column($results, 'id')));
             foreach ($results as $item) {
-                $isUserOnline = $trackOnlineRepository->isUserOnline($item['id']);
+                $isUserOnline = isset($visibleIds[$item['id']]) && $trackOnlineRepository->isUserOnline($item['id']);
                 $relation = $userRepository->getUserRelationWithType($user->getId(), $item['id']);
                 $userReceiver = $userRepository->find($item['id']);
                 $existingInvitations = $messageRepository->existingInvitations($user, $userReceiver);
@@ -1017,7 +1024,7 @@ class SocialController extends AbstractController
             return $this->json(['error' => 'Missing parameters'], Response::HTTP_BAD_REQUEST);
         }
 
-        $group = $usergroupRepository->find((int) $groupId);
+        $group = $usergroupRepository->findGroupById((int) $groupId);
         if (null === $group) {
             return $this->json(['error' => 'Group not found'], Response::HTTP_NOT_FOUND);
         }
@@ -1032,21 +1039,36 @@ class SocialController extends AbstractController
         try {
             switch ($action) {
                 case 'accept':
-                    $userRole = $usergroupRepository->getUserGroupRole($groupId, $userId);
-                    if (\in_array(
-                        $userRole,
-                        [
-                            Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
-                            Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
-                        ]
-                    )) {
+                    $userRole = $usergroupRepository->getUserGroupRole((int) $groupId, $userId);
+                    // Only an invitation sent by a group admin or moderator can be accepted by the user.
+                    if (Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION === $userRole) {
                         $usergroupRepository->updateUserRole($userId, $groupId, Usergroup::GROUP_USER_PERMISSION_READER);
                     }
 
                     break;
 
                 case 'join':
-                    $usergroupRepository->addUserToGroup($userId, $groupId);
+                    if (Usergroup::SOCIAL_CLASS !== $group->getGroupType()) {
+                        return $this->json(['error' => 'Not allowed'], Response::HTTP_FORBIDDEN);
+                    }
+
+                    $isOpen = Usergroup::GROUP_PERMISSION_OPEN === (int) $group->getVisibility();
+                    $newRole = match ($usergroupRepository->getUserGroupRole((int) $groupId, $userId)) {
+                        null => $isOpen
+                            ? Usergroup::GROUP_USER_PERMISSION_READER
+                            : Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
+                        // The legacy pages store a reader as 0. An invited user accepts the invitation.
+                        0, Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION => Usergroup::GROUP_USER_PERMISSION_READER,
+                        // A request to a closed group waits for a moderator.
+                        Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER => $isOpen
+                            ? Usergroup::GROUP_USER_PERMISSION_READER
+                            : null,
+                        default => null,
+                    };
+
+                    if (null !== $newRole) {
+                        $usergroupRepository->updateUserRole($userId, (int) $groupId, $newRole);
+                    }
 
                     break;
 
@@ -1262,11 +1284,12 @@ class SocialController extends AbstractController
     public function getOnlineStatus(Request $request, TrackEOnlineRepository $trackOnlineRepository): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
-        $userIds = $data['userIds'] ?? [];
+        $userIds = \is_array($data['userIds'] ?? null) ? array_map('intval', $data['userIds']) : [];
+        $visibleIds = array_flip(whoIsOnlineFilterUserIds($userIds));
 
         $onlineStatuses = [];
         foreach ($userIds as $userId) {
-            $onlineStatuses[$userId] = $trackOnlineRepository->isUserOnline($userId);
+            $onlineStatuses[$userId] = isset($visibleIds[$userId]) && $trackOnlineRepository->isUserOnline($userId);
         }
 
         return $this->json($onlineStatuses);
@@ -1308,6 +1331,11 @@ class SocialController extends AbstractController
         TranslatorInterface $translator,
         SettingsManager $settingsManager
     ): JsonResponse {
+        $currentUser = $this->userHelper->getCurrent();
+        if (null === $currentUser || ($userId !== $currentUser->getId() && !$this->isGranted('ROLE_ADMIN'))) {
+            throw $this->createAccessDeniedException();
+        }
+
         /** @var User $user */
         $user = $userRepo->find($userId);
 

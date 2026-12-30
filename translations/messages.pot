@@ -15151,9 +15151,6 @@ msgstr ""
 msgid "There are not questions for this survey"
 msgstr ""
 
-msgid "Allow learners to delete their own publications"
-msgstr ""
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr ""
 
@@ -39884,7 +39881,7 @@ msgstr ""
 msgid "Agreement content"
 msgstr ""
 
-msgid "Allow learners to delete their own publication"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
 msgstr ""
 
 msgid "Allow learners to edit agenda"

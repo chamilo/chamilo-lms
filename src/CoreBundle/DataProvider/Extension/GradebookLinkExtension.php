@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\DataProvider\Extension;
 use ApiPlatform\Doctrine\Orm\Extension\QueryCollectionExtensionInterface;
 use ApiPlatform\Doctrine\Orm\Util\QueryNameGeneratorInterface;
 use ApiPlatform\Metadata\Operation;
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\GradebookLink;
 use Chamilo\CoreBundle\Entity\Session;
@@ -49,6 +50,8 @@ final readonly class GradebookLinkExtension implements QueryCollectionExtensionI
 
         $queryBuilder
             ->innerJoin("$alias.category", 'glx_category')
+            ->innerJoin('glx_category.course', 'glx_course')
+            ->andWhere('glx_course.visibility <> :glx_hidden')
             ->andWhere(\sprintf(
                 '(EXISTS (SELECT 1 FROM %1$s glx_teacher WHERE glx_teacher.course = %2$s.course AND glx_teacher.user = :glx_user AND glx_teacher.status = :glx_teacher_status)
                 OR (glx_category.session IS NULL AND EXISTS (SELECT 1 FROM %1$s glx_member WHERE glx_member.course = %2$s.course AND glx_member.user = :glx_user))
@@ -64,6 +67,7 @@ final readonly class GradebookLinkExtension implements QueryCollectionExtensionI
             ->setParameter('glx_user', (int) $user->getId())
             ->setParameter('glx_teacher_status', CourseRelUser::TEACHER)
             ->setParameter('glx_coach_type', Session::GENERAL_COACH)
+            ->setParameter('glx_hidden', Course::HIDDEN)
         ;
     }
 }

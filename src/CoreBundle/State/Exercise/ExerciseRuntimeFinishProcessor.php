@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseHotspotGeometryHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseLearnpathVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\TrackEExerciseRepository;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptScoringService;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseNotificationManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -29,6 +30,7 @@ use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizDestinationResult;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizQuestionCategory;
+use Chamilo\CourseBundle\Repository\CLpItemRepository;
 use Chamilo\CourseBundle\Repository\CQuizRepository;
 use DateTime;
 use DateTimeInterface;
@@ -104,6 +106,8 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
         private ExerciseHotspotGeometryHelper $exerciseHotspotGeometryHelper,
         private ExerciseAttemptScoringService $exerciseAttemptScoringService,
         private ExerciseNotificationManager $exerciseNotificationManager,
+        private TrackEExerciseRepository $trackEExerciseRepository,
+        private CLpItemRepository $lpItemRepository,
     ) {}
 
     /**
@@ -263,6 +267,11 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
             return [];
         }
 
+        $lpContext = ['lpId' => $lpId, 'lpItemId' => $lpItemId, 'lpItemViewId' => (int) $lpItemView->getIid()];
+        if (!$this->canCountInLearnpath($attempt, $lpContext, $quiz, $course, $session, $user)) {
+            return [];
+        }
+
         $lpView = $lpItemView->getView();
         $status = $this->getLearnpathExerciseStatus($quiz, $attempt->getScore(), $attempt->getMaxScore());
 
@@ -294,6 +303,51 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
             'progress' => $progressData['progress'],
             'progressMode' => $progressData['progressMode'],
         ];
+    }
+
+    /**
+     * Attempts are limited per learning path context. An attempt that started in another context only moves to this
+     * one if it could start here and there is room; otherwise finishing with other ids in the URL would free the
+     * limit where it started.
+     *
+     * @param array{lpId: int, lpItemId: int, lpItemViewId: int} $lpContext
+     */
+    private function canCountInLearnpath(
+        TrackEExercise $attempt,
+        array $lpContext,
+        CQuiz $quiz,
+        Course $course,
+        ?Session $session,
+        User $user,
+    ): bool {
+        $maxAttempt = (int) $quiz->getMaxAttempt();
+        $startContext = [
+            'lpId' => (int) $attempt->getOrigLpId(),
+            'lpItemId' => (int) $attempt->getOrigLpItemId(),
+            'lpItemViewId' => (int) $attempt->getOrigLpItemViewId(),
+        ];
+        if ($maxAttempt <= 0 || $startContext === $lpContext) {
+            return true;
+        }
+
+        $sessionId = null !== $session ? (int) $session->getId() : null;
+        if (!$this->lpItemRepository->hasPublishedQuizItem(
+            $lpContext['lpItemId'],
+            $lpContext['lpId'],
+            (int) $quiz->getIid(),
+            (int) $course->getId(),
+            $sessionId,
+        )) {
+            return false;
+        }
+
+        return $this->trackEExerciseRepository->countUserAttemptsInContext(
+            (int) $quiz->getIid(),
+            (int) $course->getId(),
+            $sessionId,
+            (int) $user->getId(),
+            $lpContext,
+        ) < $maxAttempt;
     }
 
     private function isLearnpathRuntimeRequest(Request $request, TrackEExercise $attempt): bool

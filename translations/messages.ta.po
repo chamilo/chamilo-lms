@@ -15154,9 +15154,6 @@ msgstr "இருப்புகளை அமைக்கவும்"
 msgid "There are not questions for this survey"
 msgstr "இந்த ஆய்வுக்கு கேள்விகள் இல்லை"
 
-msgid "Allow learners to delete their own publications"
-msgstr "கற்றவர்களுக்கு தங்கள் சொந்த பிரசுரங்களை நீக்க அனுமதிக்கவும்"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "உங்கள் தேர்வை உறுதிப்படுத்தவும். இது மீட்பு சாத்தியமின்றி அனைத்து கோப்புகளையும் நீக்கும்"
 
@@ -39958,8 +39955,8 @@ msgstr "சட்ட அறிவிப்பை செயல்படுத்�
 msgid "Agreement content"
 msgstr "ஒப்பந்த உள்ளடக்கம்"
 
-msgid "Allow learners to delete their own publication"
-msgstr "கற்றவர்கள் தங்கள் சொந்த வெளியீட்டை நீக்க அனுமதி"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "கற்றவர்கள் தங்கள் சொந்த வெளியீடுகளைத் திருத்த அல்லது நீக்க அனுமதி (மதிப்பிடப்படும் வரை)"
 
 msgid "Allow learners to edit agenda"
 msgstr "கற்றவர்கள் நிகழ்ச்சி நிரல் திருத்த அனுமதி"

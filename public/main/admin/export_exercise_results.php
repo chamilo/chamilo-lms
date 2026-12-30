@@ -74,6 +74,49 @@ $courseRepo      = Container::getCourseRepository();
 $cQuizRepo       = Container::getQuizRepository();
 $isPlatformAdmin = api_is_platform_admin();
 
+/**
+ * Whether the current user may reach the given session and course on this page.
+ */
+function can_access_export_context(int $sessionId, int $courseId): bool
+{
+    global $isPlatformAdmin, $user, $sessionRepo;
+
+    if ($isPlatformAdmin) {
+        return true;
+    }
+
+    if ($sessionId > 0) {
+        $session = $sessionRepo->find($sessionId);
+        if (null === $session || !SessionManager::canManageSessionId($sessionId)) {
+            return false;
+        }
+
+        if ($courseId <= 0) {
+            return true;
+        }
+
+        foreach ($session->getCourses() as $sessionCourse) {
+            if ((int) $sessionCourse->getCourse()->getId() === $courseId) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    if ($courseId <= 0) {
+        return true;
+    }
+
+    foreach (CourseManager::get_course_list_of_user_as_course_admin(api_get_user_id()) as $c) {
+        if ((int) $c['id'] === $courseId) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 // -----------------------------------------------------------------------------
 // AJAX endpoints (no full-page reload).
 // -----------------------------------------------------------------------------
@@ -87,6 +130,9 @@ if (isset($_GET['ajax'])) {
     try {
         if ($ajax === 'courses') {
             $sessionId = isset($_GET['session_id']) ? (int) $_GET['session_id'] : 0;
+            if (!can_access_export_context($sessionId, 0)) {
+                send_json(['ok' => false, 'message' => get_lang('Not allowed')], 403);
+            }
             $options = [];
 
             if ($sessionId > 0) {
@@ -123,7 +169,7 @@ if (isset($_GET['ajax'])) {
                         $mine = CourseManager::get_course_list_of_user_as_course_admin(api_get_user_id());
                         foreach ($mine as $c) {
                             $options[] = [
-                                'id'   => (int) $c['real_id'],
+                                'id'   => (int) $c['id'],
                                 'text' => clean_label((string) $c['title']),
                             ];
                         }
@@ -142,6 +188,10 @@ if (isset($_GET['ajax'])) {
 
             if ($courseId <= 0) {
                 send_json(['ok' => true, 'options' => []]);
+            }
+
+            if (!can_access_export_context($sessionId, $courseId)) {
+                send_json(['ok' => false, 'message' => get_lang('Not allowed')], 403);
             }
 
             $course  = $courseRepo->find($courseId);
@@ -181,6 +231,11 @@ if (isset($_GET['ajax'])) {
 $sessionId  = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : 0;
 $courseId   = isset($_REQUEST['selected_course']) ? (int) $_REQUEST['selected_course'] : 0;
 $exerciseId = isset($_REQUEST['exerciseId']) ? (int) $_REQUEST['exerciseId'] : 0;
+
+// The first paint lists the courses and tests of these ids, so they need the same check as the AJAX lists.
+if (!can_access_export_context($sessionId, $courseId)) {
+    $sessionId = $courseId = $exerciseId = 0;
+}
 
 // -----------------------------------------------------------------------------
 // Initial lists (first paint) – apply same normalization to avoid mismatches
@@ -225,7 +280,7 @@ try {
             if (class_exists('CourseManager') && method_exists('CourseManager', 'get_course_list_of_user_as_course_admin')) {
                 $mine = CourseManager::get_course_list_of_user_as_course_admin(api_get_user_id());
                 foreach ($mine as $c) {
-                    $courseSelectList[(int) $c['real_id']] = clean_label((string) $c['title']); // decode
+                    $courseSelectList[(int) $c['id']] = clean_label((string) $c['title']); // decode
                 }
             }
         }
@@ -625,6 +680,8 @@ if ($form->validate()) {
     // Early validation error → notify parent (page) via postMessage; do not use Flash in iframe.
     if ($courseId === 0 || $exerciseId === 0) {
         iframe_post_message(get_lang('Required field'), false);
+    } elseif (!can_access_export_context($sessionId, $courseId)) {
+        iframe_post_message(get_lang('Not allowed'), false);
     } else {
         $filterDates = [
             'start_date' => !empty($values['start_date']) ? $values['start_date'] : '',

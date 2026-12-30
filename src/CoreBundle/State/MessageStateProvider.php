@@ -110,7 +110,8 @@ final class MessageStateProvider implements ProviderInterface
         $queryBuilder = $this->createQueryWithFilters($filters);
 
         // Apply pagination and sorting
-        $order = $context['filters']['order']['sendDate'] ?? 'ASC';
+        $rawOrder = $context['filters']['order']['sendDate'] ?? 'ASC';
+        $order = \is_string($rawOrder) && 'DESC' === strtoupper($rawOrder) ? 'DESC' : 'ASC';
         $queryBuilder->orderBy('m.sendDate', $order);
 
         $itemsPerPage = (int) ($context['filters']['itemsPerPage'] ?? 10);

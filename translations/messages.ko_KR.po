@@ -15153,9 +15153,6 @@ msgstr "확장 기능 구성"
 msgid "There are not questions for this survey"
 msgstr "이 설문조사에 질문이 없습니다"
 
-msgid "Allow learners to delete their own publications"
-msgstr "학습자가 자신의 게시물을 삭제할 수 있도록 허용"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "선택을 확인하세요. 모든 파일이 복구 불가능하게 삭제됩니다"
 
@@ -39958,8 +39955,8 @@ msgstr "법적 고지 활성화"
 msgid "Agreement content"
 msgstr "동의 내용"
 
-msgid "Allow learners to delete their own publication"
-msgstr "학습자가 자신의 게시물을 삭제하도록 허용"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "학습자가 자신의 게시물을 편집하거나 삭제하도록 허용 (채점될 때까지)"
 
 msgid "Allow learners to edit agenda"
 msgstr "학습자가 일정을 편집하도록 허용"

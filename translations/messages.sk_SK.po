@@ -15163,9 +15163,6 @@ msgstr "Konfigurovať rozšírenia"
 msgid "There are not questions for this survey"
 msgstr "Nie sú otázky pre tento prieskum"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Povoliť študentom odstrániť svoje vlastné publikácie"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Prosím potvrďte svoju voľbu. Tým dôjde k vymazaniu všetkých súborov bez možnosti ich obnovy"
 
@@ -39973,8 +39970,8 @@ msgstr "Aktivovať právne oznámenie"
 msgid "Agreement content"
 msgstr "Obsah súhlasu"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Povoliť študentom odstrániť vlastnú publikáciu"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Povoliť študentom upravovať alebo odstrániť vlastnú publikáciu (kým nie je ohodnotená)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Povoliť študentom upravovať agendu"

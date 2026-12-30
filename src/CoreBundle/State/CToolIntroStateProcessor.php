@@ -14,9 +14,12 @@ use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CToolIntroHelper;
 use Chamilo\CourseBundle\Entity\CToolIntro;
 use Doctrine\ORM\EntityManagerInterface;
+use Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+use const COURSEMANAGERLOWSECURITY;
 
 /**
  * @implements ProcessorInterface<CToolIntro, CToolIntro>
@@ -75,7 +78,7 @@ final class CToolIntroStateProcessor implements ProcessorInterface
         }
 
         if ($data instanceof CToolIntro) {
-            $data->setIntroText((string) \Security::remove_XSS((string) $data->getIntroText(), \COURSEMANAGERLOWSECURITY));
+            $data->setIntroText((string) Security::remove_XSS((string) $data->getIntroText(), COURSEMANAGERLOWSECURITY));
         }
 
         return $this->persistProcessor->process($data, $operation, $uriVariables, $context);

@@ -827,7 +827,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             ? '<p><br><strong><b><em><i><u><ul><ol><li><a><blockquote><span><div><h1><h2><h3><h4><h5><h6><table><thead><tbody><tr><th><td>>'
             : '<p><br><strong><b><em><i><u><ul><ol><li><a><blockquote>>';
 
-        $text = \Security::remove_XSS($text, $strict ? STUDENT : COURSEMANAGERLOWSECURITY);
+        $text = LegacySecurity::remove_XSS($text, $strict ? STUDENT : COURSEMANAGERLOWSECURITY);
 
         return strip_tags($text, $allowedTags);
     }

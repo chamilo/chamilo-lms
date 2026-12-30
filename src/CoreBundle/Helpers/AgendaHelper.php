@@ -94,11 +94,12 @@ readonly class AgendaHelper
 
     /**
      * Whether a member of the course gets its events: nobody does in a hidden course, and only the teachers and
-     * the coaches of the session do in a Closed one. The administrators always do.
+     * the coaches of the session do in a Closed one. The administrators always do. The user may be other than
+     * the current one, as in the reminders sent from the console.
      */
     public function followsCourseEvents(User $user, Course $course, ?Session $session = null): bool
     {
-        if ($this->security->isGranted('ROLE_ADMIN')) {
+        if ($this->security->isGrantedForUser($user, 'ROLE_ADMIN')) {
             return true;
         }
 

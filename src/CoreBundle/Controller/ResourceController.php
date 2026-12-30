@@ -598,19 +598,34 @@ class ResourceController extends AbstractResourceController implements CourseCon
             }
         }
 
-        // Defense-in-depth: social post attachments must never render HTML inline (XSS mitigation).
+        // Defense-in-depth: the files that the users upload must never render HTML inline (XSS mitigation).
         // This covers files uploaded before the MIME-type allowlist was introduced.
-        $isSocialAttachment = 'social_post_attachments' === (string) $request->attributes->get('type');
         $isPersonalFile = $resourceNodeRepo->isPersonalFileNode($resourceNode);
         $isMessageAttachment = 'message_attachments' === $resourceNode->getResourceType()?->getTitle()
             || 'message_attachments' === (string) $request->attributes->get('type');
-        // Same for the files learners share through the dropbox, the forum and the portfolio.
-        $isLearnerSharedFile = \in_array(
+        // Same for every other type of file that a user uploads as an attachment, and not as a page.
+        // The node type is checked, not the type in the URL, because the node is found by its UUID only.
+        $isUserUpload = \in_array(
             $resourceNode->getResourceType()?->getTitle(),
-            ['dropbox', 'forum_attachments', 'portfolio_items', 'portfolio_comments'],
+            [
+                'social_post_attachments',
+                'blog',
+                'attempt_file',
+                'student_publications',
+                'student_publications_comments',
+                'student_publications_corrections',
+                'attempt_feedback',
+                'dropbox',
+                'forum_attachments',
+                'portfolio_items',
+                'portfolio_comments',
+                'ticket_message_attachments',
+                'event_attachments',
+                'announcements_attachments',
+            ],
             true
         );
-        $forceHtmlDownload = ($isPersonalFile || $isMessageAttachment || $isLearnerSharedFile)
+        $forceHtmlDownload = ($isPersonalFile || $isMessageAttachment || $isUserUpload)
             && (str_contains($mimeType, 'html')
                 || (str_contains($mimeType, 'xml') && !str_contains($mimeType, 'svg')));
         if ($forceHtmlDownload) {
@@ -681,7 +696,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
                 }
 
                 // Modify the HTML content before displaying it.
-                if (str_contains($mimeType, 'html') && !$isSocialAttachment) {
+                if (str_contains($mimeType, 'html')) {
                     $content = $resourceNodeRepo->getResourceNodeFileContent($resourceNode, $resourceFile);
 
                     if (null !== $allUserInfo) {

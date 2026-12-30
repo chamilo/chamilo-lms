@@ -358,9 +358,8 @@ Feature: Special case 2 — tutor workflow
     # only "tutor"/"tutors" ones throughout). Its own former filter-icon
     # step is likewise gone: Start/End date fields plus Search/Reset are
     # always visible now, no icon needed to reveal them.
-    When I am on "/main/my_space/index.php"
+    When I am on "/reporting/admin"
     And I wait for the page to be loaded
-    And I click the "i.mdi-star-outline" element
     And I wait for the page content to settle
     And I follow "General tutor planning"
     And I wait for the page to be loaded

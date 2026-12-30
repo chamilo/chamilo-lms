@@ -950,7 +950,7 @@ function learnerDetailRoute(data) {
       returnActive: filters.active ?? undefined,
       returnSleepingDays: filters.sleepingDays ?? undefined,
       returnTo: route.query.returnTo || undefined,
-      returnList: isUserList.value ? "users" : "learners",
+      returnList: props.section,
       returnStatus: filters.status || undefined,
     },
   }

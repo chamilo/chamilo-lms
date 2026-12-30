@@ -169,7 +169,7 @@ final readonly class GlobalReportingSectionQueryService
                 false,
             ),
             'learners' => $this->getUsers($context, $filters, self::USER_STATUS_STUDENT, 'Learners', true),
-            'teachers' => $this->getUsers($context, $filters, self::USER_STATUS_TEACHER, 'Teachers'),
+            'teachers' => $this->getUsers($context, $filters, self::USER_STATUS_TEACHER, 'Teachers', true),
             'student-bosses' => $this->getStudentBossesReport($context, $filters),
             'users' => $this->getUsers(
                 $context,

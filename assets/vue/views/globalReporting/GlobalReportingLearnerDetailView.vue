@@ -704,8 +704,10 @@ const backRoute = computed(() => {
     }
   }
 
+  const lists = { users: "GlobalReportingUsers", teachers: "GlobalReportingTeachers" }
+
   return {
-    name: route.query.returnList === "users" ? "GlobalReportingUsers" : "GlobalReportingLearners",
+    name: lists[route.query.returnList] || "GlobalReportingLearners",
     query: {
       page: route.query.returnPage || undefined,
       itemsPerPage: route.query.returnItemsPerPage || undefined,

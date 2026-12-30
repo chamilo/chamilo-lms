@@ -752,112 +752,7 @@ switch ($action) {
         }
         break;
     case 'all_attendance':
-        /* Display all attendances */
-        $startDate = new DateTime();
-        $startDate = $startDate->modify('-1 week');
-        if (isset($_GET['startDate'])) {
-            $startDate = new DateTime($_GET['startDate']);
-        }
-        $startDate = $startDate->setTime(0, 0, 0);
-
-        $endDate = new DateTime();
-        if (isset($_GET['endDate'])) {
-            $endDate = new DateTime($_GET['endDate']);
-        }
-        $endDate = $endDate->setTime(23, 59, 0);
-
-        if ($startDate > $endDate) {
-            $dataTemp = $startDate;
-            $startDate = $endDate;
-            $endDate = $dataTemp;
-        }
-        $startDateText = api_get_local_time($startDate);
-        $endDateText = api_get_local_time($endDate);
-
-        $defaults['startDate'] = $startDateText;
-        $defaults['endDate'] = $endDateText;
-        $form = new FormValidator(
-            'all_attendance_list',
-            'GET',
-            'myStudents.php?action=all_attendance&student='.$studentId.'&startDate='.$defaults['startDate'].'&endDate='.$defaults['endDate'].'&'.api_get_cidreq()
-        );
-        $form->addElement('html', '<input type="hidden" name="student" value="'.$studentId.'" >');
-        $form->addElement('html', '<input type="hidden" name="action" value="all_attendance" >');
-
-        $form->addDateTimePicker(
-            'startDate',
-            [
-                get_lang('Start date'),
-            ],
-            [
-                'form_name' => 'attendance_calendar_edit',
-            ],
-            5
-        );
-        $form->addDateTimePicker(
-            'endDate',
-            [
-                get_lang('End date'),
-            ],
-            [
-                'form_name' => 'attendance_calendar_edit',
-            ],
-            5
-        );
-
-        $form->addButtonSave(get_lang('Submit'));
-        $form->setDefaults($defaults);
-
-        Display::display_header($nameTools);
-        $form->display();
-
-        $attendance = new Attendance();
-        $data = $attendance->getCoursesWithAttendance($studentId, $startDate, $endDate);
-
-        $title = sprintf(get_lang('Attendance from %s to %s'), $startDateText, $endDateText);
-        echo '<h3>'.$title.'</h3>';
-        echo '<div class="">
-        <table class="table table-striped table-hover table-responsive">
-            <thead>
-                <tr>
-                    <th>'.get_lang('Date').'</th>
-                    <th>'.get_lang('Course').'</th>
-                    <th>'.get_lang('Present').'</th>
-                </tr>
-            </thead>
-        <tbody>';
-
-        foreach ($data as $attendanceData => $attendanceSheet) {
-            $totalAttendance = count($attendanceSheet);
-            for ($i = 0; $i < $totalAttendance; $i++) {
-                $attendanceWork = $attendanceSheet[$i];
-                $courseInfoItem = api_get_course_info_by_id($attendanceWork['courseId']);
-                $date = api_get_local_time($attendanceWork[1]);
-                $sId = $attendanceWork['session'];
-                $printSession = '';
-                if (0 != $sId) {
-                    $printSession = '('.
-                        $attendanceWork['sessionName'].')';
-                }
-                echo '
-                <tr>
-                    <td>'.$date.'</td>
-                    <td>'
-                    .'<a
-                        title="'.get_lang('Go to attendances').'"
-                        href="'.api_get_path(WEB_CODE_PATH).
-                    'attendance/index.php?cid='.$attendanceWork['courseId'].'&sid='.$sId.'&student_id='.$studentId.'">'
-                    .$attendanceWork['courseTitle'].' '.$printSession.'
-                        </a>
-                    </td>
-                    <td>'.$attendanceWork['presence'].'</td>
-                </tr>';
-            }
-        }
-        echo '</tbody>
-        </table></div>';
-        Display::display_footer();
-        exit();
+        api_location('/reporting/learners/'.$studentId.'/attendances');
     default:
         break;
 }
@@ -1172,7 +1067,7 @@ if (SkillModel::isAllowed($studentId, false)) {
 if (SkillModel::isAllowed($studentId, false)) {
     $actions .= Display::url(
         Display::getMdiIcon(ObjectIcon::ATTENDANCE, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('# attended')),
-        api_get_path(WEB_CODE_PATH).'my_space/myStudents.php?action=all_attendance&student='.$studentId
+        '/reporting/learners/'.$studentId.'/attendances'
     );
 }
 
@@ -2584,7 +2479,7 @@ if ($allow && (api_is_hrm() || api_is_platform_admin())) {
     $row++;
     foreach ($users as $userFollowed) {
         $followedUserId = $userFollowed['user_id'];
-        $url = api_get_path(WEB_CODE_PATH).'tracking/messages.php?from_user='.$studentId.'&to_user='.$followedUserId;
+        $url = '/reporting/learners/'.$studentId.'/conversations/'.$followedUserId;
         $link = Display::url(
             htmlspecialchars((string) $userFollowed['complete_name'], ENT_QUOTES, 'UTF-8'),
             $url

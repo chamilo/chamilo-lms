@@ -6741,5 +6741,7 @@
     "Hide connection time": "Folaigh am ceangail",
     "Reduced report": "Tuairisc laghdaithe",
     "Certificate of achievement by day": "Deimhni\u00fa gn\u00f3thacht\u00e1la de r\u00e9ir lae",
-    "Attestation of attendance": "Fian\u00fa freastail"
+    "Attestation of attendance": "Fian\u00fa freastail",
+    "Message tracking": "Rian\u00fa teachtaireachta\u00ed",
+    "Messages exchange between {0} and {1}": "Malart\u00fa teachtaireachta\u00ed idir {0} agus {1}"
 }

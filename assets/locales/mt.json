@@ -6741,5 +6741,7 @@
     "Hide connection time": "A\u0127bi l-\u0127in tal-konnessjoni",
     "Reduced report": "Rapport imnaqqas",
     "Certificate of achievement by day": "\u010aertifikat ta' kisba kuljum",
-    "Attestation of attendance": "Attestazzjoni ta' attendenza"
+    "Attestation of attendance": "Attestazzjoni ta' attendenza",
+    "Message tracking": "Tra\u010b\u010bar tal-messa\u0121\u0121i",
+    "Messages exchange between {0} and {1}": "Skambju ta' messa\u0121\u0121i bejn {0} u {1}"
 }

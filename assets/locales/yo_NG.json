@@ -6741,5 +6741,7 @@
     "Hide connection time": "Fi \u00e0k\u00f3k\u00f2 \u00ecsop\u1ecd\u0300 pam\u1ecd\u0301",
     "Reduced report": "\u00ccr\u00f2y\u00ecn d\u00ednk\u00f9",
     "Certificate of achievement by day": "\u00ccj\u1eb9\u0301r\u1eb9\u0301 \u00ec\u1e63\u00e0t\u00fan\u1e63e \u00ecd\u00e0gb\u00e0s\u00f3k\u00e8 l\u1ecd\u0301j\u1ecd\u0301",
-    "Attestation of attendance": "\u00ccj\u1eb9\u0301r\u00ec\u00ed \u00ecdarap\u1ecd\u0300"
+    "Attestation of attendance": "\u00ccj\u1eb9\u0301r\u00ec\u00ed \u00ecdarap\u1ecd\u0300",
+    "Message tracking": "\u00cct\u00fapal\u1eb9\u0300 \u00ecfi \u00ecr\u00f2y\u00ecn",
+    "Messages exchange between {0} and {1}": "P\u00e0\u1e63\u00edp\u00e0\u1e63\u00e0 \u00ecfi \u00ecr\u00f2y\u00ecn l\u00e1\u00e0\u00e1r\u00edn {0} \u00e0ti {1}"
 }

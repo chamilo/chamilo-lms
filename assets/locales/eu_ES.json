@@ -6741,5 +6741,7 @@
     "Hide connection time": "Ezkutatu konexio denbora",
     "Reduced report": "Txostena murriztua",
     "Certificate of achievement by day": "Egunkako arrakasta ziurtagiria",
-    "Attestation of attendance": "Asistentzaren egiaztagiri"
+    "Attestation of attendance": "Asistentzaren egiaztagiri",
+    "Message tracking": "Mezuen jarraipena",
+    "Messages exchange between {0} and {1}": "{0} eta {1} arteko mezu trukaketa"
 }

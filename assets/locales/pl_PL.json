@@ -6741,5 +6741,7 @@
     "Hide connection time": "Ukryj czas po\u0142\u0105czenia",
     "Reduced report": "Skr\u00f3cony raport",
     "Certificate of achievement by day": "Certyfikat osi\u0105gni\u0119\u0107 wed\u0142ug dnia",
-    "Attestation of attendance": "Za\u015bwiadczenie o uczestnictwie"
+    "Attestation of attendance": "Za\u015bwiadczenie o uczestnictwie",
+    "Message tracking": "\u015aledzenie wiadomo\u015bci",
+    "Messages exchange between {0} and {1}": "Wymiana wiadomo\u015bci mi\u0119dzy {0} a {1}"
 }

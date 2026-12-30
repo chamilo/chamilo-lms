@@ -68,6 +68,18 @@ export default {
       component: () => import("../views/globalReporting/GlobalReportingLearnerActivityReportView.vue"),
     },
     {
+      path: "learners/:userId(\\d+)/attendances",
+      name: "GlobalReportingLearnerAttendances",
+      meta: { breadcrumb: "Attendances", breadcrumbParents: (route) => sessionReportingCrumbs(route, true) },
+      component: () => import("../views/globalReporting/GlobalReportingLearnerAttendancesView.vue"),
+    },
+    {
+      path: "learners/:userId(\\d+)/conversations/:contactId(\\d+)",
+      name: "GlobalReportingLearnerConversation",
+      meta: { breadcrumb: "Message tracking", breadcrumbParents: (route) => sessionReportingCrumbs(route, true) },
+      component: () => import("../views/globalReporting/GlobalReportingLearnerConversationView.vue"),
+    },
+    {
       path: "learners/:userId(\\d+)/courses/:courseId(\\d+)",
       name: "GlobalReportingLearnerCourseDetail",
       meta: {

@@ -6997,5 +6997,7 @@
     "Hide connection time": "Masquer les temps de connection",
     "Reduced report": "Rapport r\u00e9duit",
     "Certificate of achievement by day": "Certificat de r\u00e9alisation par jour",
-    "Attestation of attendance": "Attestation d'assiduit\u00e9"
+    "Attestation of attendance": "Attestation d'assiduit\u00e9",
+    "Message tracking": "Suivi des messages",
+    "Messages exchange between {0} and {1}": "\u00c9change de messages entre {0} et {1}"
 }

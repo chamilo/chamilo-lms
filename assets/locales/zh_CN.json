@@ -6741,5 +6741,7 @@
     "Hide connection time": "\u9690\u85cf\u8fde\u63a5\u65f6\u95f4",
     "Reduced report": "\u7cbe\u7b80\u62a5\u544a",
     "Certificate of achievement by day": "\u6309\u5929\u7edf\u8ba1\u6210\u5c31\u8bc1\u4e66",
-    "Attestation of attendance": "\u51fa\u52e4\u8bc1\u660e"
+    "Attestation of attendance": "\u51fa\u52e4\u8bc1\u660e",
+    "Message tracking": "\u6d88\u606f\u8ddf\u8e2a",
+    "Messages exchange between {0} and {1}": "{0} \u548c {1} \u4e4b\u95f4\u7684\u6d88\u606f\u4ea4\u6362"
 }

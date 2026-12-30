@@ -6741,5 +6741,7 @@
     "Hide connection time": "Skry\u0165 \u010das pripojenia",
     "Reduced report": "Zredukovan\u00e1 spr\u00e1va",
     "Certificate of achievement by day": "Certifik\u00e1t \u00faspechu pod\u013ea d\u0148a",
-    "Attestation of attendance": "Potvrdenie \u00fa\u010dasti"
+    "Attestation of attendance": "Potvrdenie \u00fa\u010dasti",
+    "Message tracking": "Sledovanie spr\u00e1v",
+    "Messages exchange between {0} and {1}": "V\u00fdmena spr\u00e1v medzi {0} a {1}"
 }

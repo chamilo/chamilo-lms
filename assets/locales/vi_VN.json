@@ -6741,5 +6741,7 @@
     "Hide connection time": "\u1ea8n th\u1eddi gian k\u1ebft n\u1ed1i",
     "Reduced report": "B\u00e1o c\u00e1o r\u00fat g\u1ecdn",
     "Certificate of achievement by day": "Ch\u1ee9ng ch\u1ec9 th\u00e0nh t\u00edch theo ng\u00e0y",
-    "Attestation of attendance": "Ch\u1ee9ng nh\u1eadn tham d\u1ef1"
+    "Attestation of attendance": "Ch\u1ee9ng nh\u1eadn tham d\u1ef1",
+    "Message tracking": "Theo d\u00f5i tin nh\u1eafn",
+    "Messages exchange between {0} and {1}": "Trao \u0111\u1ed5i tin nh\u1eafn gi\u1eefa {0} v\u00e0 {1}"
 }

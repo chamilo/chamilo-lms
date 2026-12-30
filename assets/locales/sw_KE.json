@@ -6741,5 +6741,7 @@
     "Hide connection time": "Ficha wakati wa muunganisho",
     "Reduced report": "Ripoti iliyopunguzwa",
     "Certificate of achievement by day": "Cheti cha mafanikio kwa siku",
-    "Attestation of attendance": "Cheti cha kuhudhuria"
+    "Attestation of attendance": "Cheti cha kuhudhuria",
+    "Message tracking": "Ufuatiliaji wa ujumbe",
+    "Messages exchange between {0} and {1}": "Mabadilishano ya ujumbe kati ya {0} na {1}"
 }

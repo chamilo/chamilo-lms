@@ -6741,5 +6741,7 @@
     "Hide connection time": "Skr\u00fdt \u010das p\u0159ipojen\u00ed",
     "Reduced report": "Zkr\u00e1cen\u00e1 zpr\u00e1va",
     "Certificate of achievement by day": "Certifik\u00e1t \u00fasp\u011bchu podle dne",
-    "Attestation of attendance": "Potvrzen\u00ed o \u00fa\u010dasti"
+    "Attestation of attendance": "Potvrzen\u00ed o \u00fa\u010dasti",
+    "Message tracking": "Sledov\u00e1n\u00ed zpr\u00e1v",
+    "Messages exchange between {0} and {1}": "V\u00fdm\u011bna zpr\u00e1v mezi {0} a {1}"
 }

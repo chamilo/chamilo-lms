@@ -84,12 +84,12 @@
         :to-url="report.meta.actions.assignSkillUrl"
       />
       <BaseButton
-        v-if="report.meta.actions?.attendanceUrl"
+        v-if="report.meta.actions?.canViewAttendances"
         :label="t('# attended')"
         icon="tracking"
         only-icon
         type="tertiary-alternative"
-        :to-url="report.meta.actions.attendanceUrl"
+        :route="{ name: 'GlobalReportingLearnerAttendances', params: { userId }, query: route.query }"
       />
       <BaseButton
         v-if="report.meta.actions?.blogUrl"
@@ -249,27 +249,10 @@
             </div>
           </article>
 
-          <article
-            v-if="report.meta.certificate?.canGenerate"
-            class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm"
-          >
-            <div class="flex items-start gap-3">
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-support-1 text-primary">
-                <BaseIcon icon="certificate-selected" />
-              </span>
-              <div class="min-w-0 flex-1">
-                <h2 class="text-body-2 font-semibold text-gray-90">{{ t("Certificate") }}</h2>
-                <BaseButton
-                  class="mt-3"
-                  :label="t('Generate')"
-                  icon="certificate-selected"
-                  size="small"
-                  type="success"
-                  :to-url="report.meta.certificate.actionUrl"
-                />
-              </div>
-            </div>
-          </article>
+          <GlobalReportingLearnerCertificate
+            v-if="report.meta.canGenerateCertificate"
+            :user-id="userId"
+          />
         </aside>
       </section>
 
@@ -552,6 +535,13 @@
         :messages="messages"
         @changed="loadReport(false)"
       />
+
+      <GlobalReportingLearnerContacts
+        v-if="report.meta.messageContacts"
+        :user-id="userId"
+        :contacts="report.meta.messageContacts"
+        :query="route.query"
+      />
     </template>
 
     <BaseDialogConfirmCancel
@@ -591,7 +581,9 @@ import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import globalReportingService from "../../services/globalReportingService"
+import GlobalReportingLearnerCertificate from "./GlobalReportingLearnerCertificate.vue"
 import GlobalReportingLearnerClasses from "./GlobalReportingLearnerClasses.vue"
+import GlobalReportingLearnerContacts from "./GlobalReportingLearnerContacts.vue"
 import GlobalReportingLearnerMessages from "./GlobalReportingLearnerMessages.vue"
 import GlobalReportingLearnerSkillTree from "./GlobalReportingLearnerSkillTree.vue"
 import GlobalReportingLearnerSynthesis from "./GlobalReportingLearnerSynthesis.vue"

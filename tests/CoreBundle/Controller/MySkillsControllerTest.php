@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
+use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -150,7 +151,7 @@ final class MySkillsControllerTest extends WebTestCase
 
     private function acquire(User $user, Skill $skill, ?Course $course, string $date, int $status = SkillRelUser::STATUS_ACQUIRED): void
     {
-        $acquired = (new SkillRelUser())->setUser($user)->setSkill($skill)->setAcquiredSkillAt(new DateTime($date))->setStatus($status)->setArgumentation('')->setArgumentationAuthorId(0);
+        $acquired = (new SkillRelUser())->setUser($user)->setSkill($skill)->setAcquiredSkillAt(new DateTime($date, new DateTimeZone('UTC')))->setStatus($status)->setArgumentation('')->setArgumentationAuthorId(0);
         if (null !== $course) {
             $acquired->setCourse($course);
         }

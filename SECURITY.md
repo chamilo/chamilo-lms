@@ -28,6 +28,14 @@ person who can trigger it. The default trust levels are:
 | Teacher / course manager (and session coach where they may edit) | Lower than administrators, higher than learners | Trusted to author course content and manage users in their courses. Not trusted to administer the platform or to reach data of courses they do not manage. By default, they can author and edit content, including HTML with CSS and JS. |
 | Learner, invitee, anonymous visitor | Untrusted | Their input must always be filtered. |
 
+### Administrators in multi-URL installations
+
+In installations with multiple access URLs, administrators of the main URL (id 1) are global administrators.
+An administrator who is not global may only act on objects (users, courses, sessions, files/resources, etc.)
+available in the access URLs where that administrator is registered as a user. Any way for such an
+administrator to read or change objects of another URL, including using "login as" on another URL's users,
+is **a vulnerability**.
+
 ### Teacher-authored HTML and JavaScript (by default)
 
 Teachers are expected to publish rich content, so by default **a teacher can store HTML, including

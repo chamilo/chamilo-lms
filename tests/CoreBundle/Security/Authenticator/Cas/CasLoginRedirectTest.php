@@ -42,7 +42,7 @@ final class CasLoginRedirectTest extends WebTestCase
         $user = $this->createUser('cas_redirect_none');
         $user->setRoles(['ROLE_STUDENT']);
 
-        self::assertSame('/', $this->runOnAuthenticationSuccess($user)->getTargetUrl());
+        self::assertSame('/home', $this->runOnAuthenticationSuccess($user)->getTargetUrl());
     }
 
     private function runOnAuthenticationSuccess(User $user): RedirectResponse

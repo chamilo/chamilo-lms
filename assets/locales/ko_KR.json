@@ -4257,5 +4257,6 @@
     "Course tracking details": "\uac15\uc758 \ucd94\uc801 \uc0c1\uc138 \uc815\ubcf4",
     "Learner details in course": "\ucf54\uc2a4 \ub0b4 \ud559\uc2b5\uc790 \uc0c1\uc138 \uc815\ubcf4",
     "Start test": "\uc2dc\ud5d8 \uc2dc\uc791",
-    "Proceed with the test": "\uc2dc\ud5d8 \uc9c4\ud589"
+    "Proceed with the test": "\uc2dc\ud5d8 \uc9c4\ud589",
+    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "편집은 등록된 사용자에게만 제한됩니다. 먼저 코스 카탈로그에서 이 코스에 공식적으로 등록해 주세요. 현재 게스트로 사용 중입니다."
 }

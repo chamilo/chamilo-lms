@@ -4257,5 +4257,6 @@
     "Course tracking details": "Detalls de seguiment del curs",
     "Learner details in course": "Detalls de l'alumne en el curs",
     "Start test": "Inicia la prova",
-    "Proceed with the test": "Continua amb l'exercici"
+    "Proceed with the test": "Continua amb l'exercici",
+    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "L'edició està limitada als usuaris registrats. Si us plau, assegureu-vos de subscriure-us oficialment a aquest curs primer des del catàleg de cursos. Actualment l'esteu utilitzant com a convidat."
 }

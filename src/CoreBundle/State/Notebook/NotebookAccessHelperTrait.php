@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
+use Chamilo\CoreBundle\Security\CourseRegistrationTrait;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CNotebook;
 use Chamilo\CourseBundle\Repository\CNotebookRepository;
@@ -27,6 +28,8 @@ use Throwable;
 
 trait NotebookAccessHelperTrait
 {
+    use CourseRegistrationTrait;
+
     private function assertNotebookSessionBelongsToCourse(?Session $session, Course $course): void
     {
         if (!$session instanceof Session || $session->hasCourse($course)) {
@@ -131,7 +134,8 @@ trait NotebookAccessHelperTrait
             || $security->isGranted('ROLE_CURRENT_COURSE_TEACHER');
 
         if (!$session instanceof Session) {
-            return true;
+            // Writing needs a real subscription: a guest of an open course may only read.
+            return $isCourseTeacher || $this->isRegisteredInCourse($user, $course);
         }
 
         if (Session::READ_ONLY === $session->getVisibility()) {
@@ -153,8 +157,8 @@ trait NotebookAccessHelperTrait
                 );
         }
 
-        if (!$security->isGranted('ROLE_HR')
-            && !$security->isGranted('ROLE_CURRENT_COURSE_SESSION_STUDENT')
+        if (!$security->isGranted('ROLE_CURRENT_COURSE_SESSION_STUDENT')
+            && !$session->hasUserInCourse($user, $course)
         ) {
             return false;
         }
@@ -162,6 +166,16 @@ trait NotebookAccessHelperTrait
         $visibility = $session->setAccessVisibilityByUser($user);
 
         return \in_array($visibility, [Session::VISIBLE, Session::AVAILABLE], true);
+    }
+
+    private function getNotebookWriteDeniedMessage(UserHelper $userHelper, Course $course, ?Session $session): string
+    {
+        $user = $userHelper->getCurrent();
+        if ($user instanceof User && !$this->isRegisteredInCourse($user, $course, $session)) {
+            return $this->getGuestWriteMessage();
+        }
+
+        return 'Notebook is read-only in this context.';
     }
 
     private function canUseFullNotebookEditor(

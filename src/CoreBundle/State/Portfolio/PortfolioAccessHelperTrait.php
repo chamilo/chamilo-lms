@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
+use Chamilo\CoreBundle\Security\CourseRegistrationTrait;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
@@ -38,6 +39,8 @@ use const STUDENT;
 
 trait PortfolioAccessHelperTrait
 {
+    use CourseRegistrationTrait;
+
     private function getPortfolioCurrentUser(UserHelper $userHelper): User
     {
         $user = $userHelper->getCurrent();
@@ -150,7 +153,33 @@ trait PortfolioAccessHelperTrait
             return false;
         }
 
-        return true;
+        return $this->canWritePortfolioCourse($security, $currentUser, $course, $session);
+    }
+
+    /**
+     * Writing needs a real subscription: a guest of an open course may only read.
+     */
+    private function canWritePortfolioCourse(
+        Security $security,
+        User $currentUser,
+        Course $course,
+        ?Session $session,
+    ): bool {
+        return $security->isGranted('ROLE_ADMIN')
+            || $security->isGranted('ROLE_SESSION_MANAGER')
+            || $this->canManagePortfolioCourse($security, $currentUser, $course, $session)
+            || $this->isRegisteredInCourse($currentUser, $course, $session);
+    }
+
+    private function assertPortfolioWriteAccess(
+        Security $security,
+        User $currentUser,
+        ?Course $course,
+        ?Session $session,
+    ): void {
+        if ($course instanceof Course && !$this->canWritePortfolioCourse($security, $currentUser, $course, $session)) {
+            throw new AccessDeniedHttpException($this->getGuestWriteMessage());
+        }
     }
 
     private function isPortfolioCourseUser(User $user, Course $course, ?Session $session): bool

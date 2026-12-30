@@ -4257,5 +4257,6 @@
     "Course tracking details": "\u041f\u043e\u0434\u0440\u043e\u0431\u043d\u043e\u0441\u0442\u0438 \u0437\u0430 \u043f\u0440\u043e\u0441\u043b\u0435\u0434\u044f\u0432\u0430\u043d\u0435\u0442\u043e \u043d\u0430 \u043a\u0443\u0440\u0441\u0430",
     "Learner details in course": "\u041f\u043e\u0434\u0440\u043e\u0431\u043d\u043e \u0437\u0430 \u043a\u0443\u0440\u0441\u0438\u0441\u0442\u0430 \u0432 \u0442\u043e\u0437\u0438 \u043a\u0443\u0440\u0441",
     "Start test": "\u0417\u0430\u043f\u043e\u0447\u043d\u0438 \u0442\u0435\u0441\u0442\u0430",
-    "Proceed with the test": "\u041d\u0430\u043f\u0440\u0435\u0434\u043d\u0438 \u0441 \u0442\u0435\u0441\u0442\u0430"
+    "Proceed with the test": "\u041d\u0430\u043f\u0440\u0435\u0434\u043d\u0438 \u0441 \u0442\u0435\u0441\u0442\u0430",
+    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "Редактирането е ограничено до регистрирани потребители. Моля, уверете се, че първо официално се абонирате за този курс от каталога с курсове. В момента го използвате като гост."
 }

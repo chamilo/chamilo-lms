@@ -1275,14 +1275,19 @@ class ZoomPlugin extends Plugin
                 }
 
                 if ($meeting->isCourseMeeting()) {
-                    if ($this->userIsCourseConferenceManager()) {
+                    if ($this->userIsConferenceManager($meeting)) {
                         return $meeting instanceof Webinar
                             ? $meeting->getWebinarSchema()->start_url
                             : $meeting->getMeetingInfoGet()->start_url;
                     }
 
-                    $sessionId = api_get_session_id();
-                    $courseCode = api_get_course_id();
+                    $course = $meeting->getCourse();
+                    if (null === $course) {
+                        throw new Exception($this->get_lang('YouAreNotRegisteredToThisMeeting'));
+                    }
+                    $courseCode = $course->getCode();
+                    $session = $meeting->getSession();
+                    $sessionId = null !== $session ? (int) $session->getId() : 0;
 
                     if (empty($sessionId)) {
                         $isSubscribed = CourseManager::is_user_subscribed_in_course(
@@ -1343,18 +1348,64 @@ class ZoomPlugin extends Plugin
      * @return bool whether the logged-in user can manage conferences in this context, that is either
      *              the current course or session coach, the platform admin or the current course admin
      */
+    /**
+     * Verify that a course meeting belongs to the active course/session/group context.
+     *
+     * @param Meeting $meeting
+     *
+     * @return bool
+     */
+    public function meetingMatchesCurrentCourseContext($meeting)
+    {
+        if (null === $meeting || !$meeting->isCourseMeeting()) {
+            return true;
+        }
+
+        $course = $meeting->getCourse();
+        if (null === $course || (int) $course->getId() !== api_get_course_int_id()) {
+            return false;
+        }
+
+        $session = $meeting->getSession();
+        $expectedSessionId = null !== $session ? (int) $session->getId() : 0;
+        if ($expectedSessionId !== api_get_session_id()) {
+            return false;
+        }
+
+        $group = $meeting->getGroup();
+        $expectedGroupId = 0;
+        if (null !== $group) {
+            if (method_exists($group, 'getIid')) {
+                $expectedGroupId = (int) $group->getIid();
+            } elseif (method_exists($group, 'getId')) {
+                $expectedGroupId = (int) $group->getId();
+            }
+        }
+        if ($expectedGroupId !== api_get_group_id()) {
+            return false;
+        }
+
+        return true;
+    }
+
     public function userIsConferenceManager($meeting)
     {
         if (null === $meeting) {
             return false;
         }
 
-        if (api_is_coach() || api_is_platform_admin()) {
+        if (api_is_platform_admin()) {
             return true;
         }
 
-        if ($meeting->isCourseMeeting() && api_get_course_id() && api_is_course_admin()) {
-            return true;
+        if ($meeting->isCourseMeeting()) {
+            if (!$this->meetingMatchesCurrentCourseContext($meeting)) {
+                return false;
+            }
+
+            if (api_is_coach() || (api_get_course_id() && api_is_course_admin())) {
+                return true;
+            }
         }
 
         $currentUser = api_get_user_entity(api_get_user_id());
@@ -1367,7 +1418,7 @@ class ZoomPlugin extends Plugin
             return true;
         }
 
-        return $meeting->isUserMeeting() && $meeting->getUser()->getId() == api_get_user_id();
+        return $meeting->isUserMeeting() && null !== $meeting->getUser() && $meeting->getUser()->getId() == api_get_user_id();
     }
 
     /**

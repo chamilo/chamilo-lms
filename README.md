@@ -107,8 +107,8 @@ sudo apt install -y apache2 libapache2-mod-php mariadb-client mariadb-server php
 sudo mysql -e "CREATE USER chamilo@localhost IDENTIFIED BY 'chamilo';"
 sudo mysql -e "GRANT ALL PRIVILEGES ON chamilo.* TO chamilo@localhost;"
 cd /var/www
-sudo wget https://github.com/chamilo/chamilo-lms/releases/download/v2.0.3/chamilo-2.0.3.tar.gz
-sudo tar zxf chamilo-2.0.3.tar.gz
+sudo wget https://github.com/chamilo/chamilo-lms/releases/download/v3.0.2/chamilo-3.0.2.zip
+sudo unzip -q chamilo-3.0.2.zip -d chamilo
 cd chamilo
 sudo cp public/main/install/apache.dist.conf /etc/apache2/sites-available/my.chamilo.net.conf
 # Edit /etc/apache2/sites-available/my.chamilo.net.conf to match your domain name

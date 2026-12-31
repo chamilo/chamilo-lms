@@ -240,6 +240,9 @@ const LOG_RESOURCE_LINK_DELETE = 'resource_link_deleted';
 const LOG_RESOURCE_LINK_SOFT_DELETE = 'resource_link_soft_deleted';
 const LOG_RESOURCE_NODE = 'resource_node_id';
 const LOG_RESOURCE_LINK = 'resource_link_id';
+const LOG_DOCUMENT_RESTORE = 'document_restored';
+const LOG_DOCUMENT_PURGE = 'document_purged';
+const LOG_DOCUMENT_DATA = 'document_data_array';
 const LOG_RESOURCE_NODE_AND_RESOURCE_LINK = 'resource_node_id_and_resource_link_id';
 
 define('LOG_USER_DELETE', 'user_deleted');

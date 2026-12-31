@@ -188,7 +188,7 @@
         @click="loadDocumentRecycleBin"
       />
     </header>
-    <p class="text-sm text-gray-60">
+    <p class="text-caption text-gray-90">
       {{ t("Deleted documents can be restored until they are permanently removed.") }}
     </p>
     <BaseTable
@@ -959,6 +959,8 @@ const { cid, sid, gid } = getCourseContext()
 const { isImage, isHtml, isFile } = useFileUtils()
 const { relativeDatetime } = useFormatDate()
 const { isAllowedToEdit } = useIsAllowedToEdit({ tutor: true, coach: true, sessionCoach: true })
+// Course tutors may edit documents, but the recycle bin belongs to teachers and coaches.
+const { isAllowedToEdit: canManageRecycleBin } = useIsAllowedToEdit({ coach: true, sessionCoach: true })
 const recycleBinVisible = ref(false)
 const recycleBinLoading = ref(false)
 const recycledDocuments = ref([])
@@ -1077,7 +1079,7 @@ const isCertificateMode = computed(() => {
 })
 
 const showDocumentRecycleBin = computed(
-  () => isAllowedToEdit.value && !isCertificateMode.value && !platformConfigStore.isStudentViewActive,
+  () => canManageRecycleBin.value && !isCertificateMode.value && !platformConfigStore.isStudentViewActive,
 )
 
 const gradebookReturnRoute = computed(() => {

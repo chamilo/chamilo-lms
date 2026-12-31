@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Service\Document;
 
 use Chamilo\CoreBundle\Cache\DocumentListCacheInvalidator;
+use Chamilo\CoreBundle\Doctrine\Filter\DeletedCourseFilter;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
@@ -28,6 +29,7 @@ use Event;
 use League\Flysystem\UnableToDeleteDirectory;
 use League\Flysystem\UnableToDeleteFile;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -53,6 +55,7 @@ final class DocumentRecycleBin
         private readonly GlideHelper $glide,
         private readonly CidReqHelper $cidReqHelper,
         private readonly UserHelper $userHelper,
+        private readonly RequestStack $requestStack,
     ) {}
 
     public function archiveFromRequest(CDocument $document): void
@@ -69,14 +72,12 @@ final class DocumentRecycleBin
             return;
         }
 
-        if ([] === $courses) {
+        // A deletion takes effect in one course only. Without a course in the request, it must be obvious which one.
+        if (null !== $this->requestStack->getCurrentRequest()?->query->get('cid') || 1 !== \count($courses)) {
             throw new BadRequestHttpException('A valid course id is required.');
         }
 
-        // An API client may delete without a course context: the document then leaves every course that shows it.
-        foreach ($courses as $course) {
-            $this->archiveInCourse($document, $course);
-        }
+        $this->archiveInCourse($document, reset($courses));
     }
 
     /**
@@ -109,6 +110,7 @@ final class DocumentRecycleBin
         foreach ($links as $link) {
             $link->setDeletedAt($deletedAt);
         }
+        $this->detachCertificateTemplates($nodeIds, (int) $course->getId());
         $this->entityManager->flush();
 
         foreach ($links as $link) {
@@ -184,6 +186,7 @@ final class DocumentRecycleBin
             $this->placeRestoredNode($node, $course);
         });
 
+        $this->log(LOG_DOCUMENT_RESTORE, $documentId, (string) $node->getTitle(), $course, $session);
         $this->rememberSearch($nodeIds);
         $this->cache->invalidate();
     }
@@ -191,9 +194,11 @@ final class DocumentRecycleBin
     public function purge(int $documentId, Course $course, User $user, ?Session $session): void
     {
         $node = $this->binnedNode($documentId, $course, $user, $session);
+        $title = (string) $node->getTitle();
         $this->forgetSearch($this->entityManager->wrapInTransaction(
             fn (): array => $this->destroy($node, $course),
         ));
+        $this->log(LOG_DOCUMENT_PURGE, $documentId, $title, $course, $session);
         $this->cache->invalidate();
     }
 
@@ -229,22 +234,25 @@ final class DocumentRecycleBin
             ++$stats['scanned'];
             $stats['last_id'] = (int) $row['id'];
 
-            // Gone already when its folder was purged just before.
-            $node = $this->entityManager->find(CDocument::class, (int) $row['id'])?->getResourceNode();
-            $course = $this->entityManager->find(Course::class, (int) $row['course']);
-            if (!$node instanceof ResourceNode || !$course instanceof Course) {
-                ++$stats['protected'];
+            // A deleted course keeps its documents until they are purged, so it must be found too.
+            DeletedCourseFilter::withDeletedCourses($this->entityManager, function () use ($row, $execute, &$stats): void {
+                // Gone already when its folder was purged just before.
+                $node = $this->entityManager->find(CDocument::class, (int) $row['id'])?->getResourceNode();
+                $course = $this->entityManager->find(Course::class, (int) $row['course']);
+                if (!$node instanceof ResourceNode || !$course instanceof Course) {
+                    ++$stats['protected'];
 
-                continue;
-            }
+                    return;
+                }
 
-            ++$stats['eligible'];
-            if ($execute) {
-                $this->forgetSearch($this->entityManager->wrapInTransaction(
-                    fn (): array => $this->destroy($node, $course),
-                ));
-                ++$stats['purged'];
-            }
+                ++$stats['eligible'];
+                if ($execute) {
+                    $this->forgetSearch($this->entityManager->wrapInTransaction(
+                        fn (): array => $this->destroy($node, $course),
+                    ));
+                    ++$stats['purged'];
+                }
+            });
         }
 
         if ($stats['purged'] > 0) {
@@ -252,6 +260,35 @@ final class DocumentRecycleBin
         }
 
         return ['document_recycle_bin' => $stats];
+    }
+
+    /**
+     * A deleted document must not stay the certificate template of a gradebook category of the course.
+     *
+     * @param list<int> $nodeIds
+     */
+    private function detachCertificateTemplates(array $nodeIds, int $courseId): void
+    {
+        foreach ($this->documents->findBy(['resourceNode' => $nodeIds]) as $document) {
+            foreach ($document->getGradebookCategories() as $category) {
+                if ((int) $category->getCourse()->getId() === $courseId) {
+                    $category->setDocument(null);
+                }
+            }
+        }
+    }
+
+    private function log(string $event, int $documentId, string $title, Course $course, ?Session $session): void
+    {
+        Event::addEvent(
+            $event,
+            LOG_DOCUMENT_DATA,
+            ['iid' => $documentId, 'title' => $title],
+            null,
+            (int) $this->userHelper->getCurrent()?->getId(),
+            (int) $course->getId(),
+            (int) $session?->getId(),
+        );
     }
 
     /**
@@ -371,6 +408,7 @@ final class DocumentRecycleBin
     private function destroy(ResourceNode $root, Course $course): array
     {
         $nodeIds = $this->documentNodeIds($root);
+        $loadedLinks = $this->courseLinks($nodeIds, (int) $course->getId(), true);
         $destroy = [];
         $keep = [];
         foreach ($this->entityManager->getRepository(ResourceNode::class)->findBy(['id' => $nodeIds]) as $node) {
@@ -436,6 +474,11 @@ final class DocumentRecycleBin
             $this->entityManager->remove($node);
         }
         $this->entityManager->flush();
+
+        // Their rows are gone, with their node or by the statement above: a later flush must not look at them.
+        foreach ($loadedLinks as $link) {
+            $this->entityManager->detach($link);
+        }
 
         return array_keys($destroy);
     }

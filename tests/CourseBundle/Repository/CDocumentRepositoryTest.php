@@ -194,16 +194,14 @@ class CDocumentRepositoryTest extends AbstractApiTest
         $this->assertResponseIsSuccessful();
         $this->assertResponseStatusCodeSame(204);
 
-        $this->createClientWithCredentials($token)->request(
-            'GET',
-            $iri,
-            [
-                'query' => [
-                    'getFile' => true,
-                ],
-            ]
-        );
-        $this->assertResponseStatusCodeSame(404);
+        $binned = $this->createClientWithCredentials($token)
+            ->request('GET', '/api/documents/recycle-bin?cid='.$courseId)
+            ->toArray()['items']
+        ;
+        $this->assertSame([$folderName], array_column($binned, 'title'));
+        $this->assertNotContains($iri, array_column($this->createClientWithCredentials($token)->request('GET', '/api/documents', [
+            'query' => ['cid' => $courseId, 'loadNode' => 1, 'resourceNode.parent' => $course->getResourceNode()->getId()],
+        ])->toArray()['hydra:member'], '@id'));
     }
 
     public function testAccessFolder(): void

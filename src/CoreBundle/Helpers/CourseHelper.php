@@ -1523,11 +1523,24 @@ class CourseHelper
             )
             ';
 
-        return $this->entityManager
-            ->createQuery($dql)
-            ->setParameter('course', $course)
-            ->getResult()
-        ;
+        // The documents of the recycle bin only have soft-deleted links.
+        $filters = $this->entityManager->getFilters();
+        $hidesDeleted = $filters->isEnabled('softdeleteable');
+        if ($hidesDeleted) {
+            $filters->disable('softdeleteable');
+        }
+
+        try {
+            return $this->entityManager
+                ->createQuery($dql)
+                ->setParameter('course', $course)
+                ->getResult()
+            ;
+        } finally {
+            if ($hidesDeleted) {
+                $filters->enable('softdeleteable');
+            }
+        }
     }
 
     /**

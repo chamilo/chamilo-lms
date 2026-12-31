@@ -7,10 +7,12 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CourseBundle\Api;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
@@ -19,10 +21,14 @@ use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
-
-/**
+/*
  * The recycle bin of the documents tool, through the API and with real stored files.
  */
+use DateTime;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+
 final class CDocumentRecycleBinTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
@@ -80,7 +86,13 @@ final class CDocumentRecycleBinTest extends AbstractApiTest
         $sessionRepo = self::getContainer()->get(SessionRepository::class);
         $session = $this->createSession('Recycle bin session');
         // A new session is read only for its coaches.
-        $session->setVisibility(Session::AVAILABLE);
+        $session
+            ->setAccessStartDate(new DateTime('-1 month'))
+            ->setAccessEndDate(new DateTime('+1 month'))
+            ->setCoachAccessStartDate(new DateTime('-1 month'))
+            ->setCoachAccessEndDate(new DateTime('+1 month'))
+            ->setVisibility(Session::AVAILABLE)
+        ;
         $session->addCourse($course);
         $sessionRepo->update($session);
         $sessionRepo->addUserInCourse(Session::COURSE_COACH, $coach, $course, $session);
@@ -248,6 +260,98 @@ final class CDocumentRecycleBinTest extends AbstractApiTest
 
         $this->assertSame([], $this->entries($token, $courseA));
         $this->assertSame(200, $this->binAction($token, $this->onlyEntry($token, $courseB), 'restore', $courseB));
+    }
+
+    public function testAnyTeacherOfTheCourseCanPurgeAndItIsLogged(): void
+    {
+        [$course, $author] = $this->courseWithTeacher('author');
+        $other = $this->createUser('bin_teacher_other');
+        $course->addUserAsTeacher($other);
+        self::getContainer()->get(CourseRepository::class)->update($course);
+        $document = $this->fileIn('theirs.txt', [$course], $author);
+        $documentId = (int) $document->getIid();
+        $this->assertSame(204, $this->delete($this->getUserTokenFromUser($author), $document, $course));
+        $token = $this->getUserTokenFromUser($other);
+
+        $this->assertSame(200, $this->binAction($token, $this->onlyEntry($token, $course), 'purge', $course));
+
+        $log = $this->getEntityManager()->getConnection()->fetchAssociative(
+            "SELECT default_user_id, c_id, default_value FROM track_e_default WHERE default_event_type = 'document_purged' ORDER BY default_id DESC",
+        );
+        $this->assertSame([(int) $other->getId(), (int) $course->getId()], [(int) $log['default_user_id'], (int) $log['c_id']]);
+        $this->assertSame(['iid' => $documentId, 'title' => 'theirs.txt'], unserialize($log['default_value']));
+    }
+
+    public function testDeletingWithoutACourseIsRefusedForASharedDocument(): void
+    {
+        [$courseA] = $this->courseWithTeacher('nocid_a');
+        [$courseB] = $this->courseWithTeacher('nocid_b');
+        $document = $this->fileIn('nocid.txt', [$courseA, $courseB], $this->getAdmin());
+        $token = $this->getUserToken([], true);
+
+        $this->createClientWithCredentials($token)->request('DELETE', '/api/documents/'.$document->getIid());
+
+        $this->assertResponseStatusCodeSame(400);
+        $this->assertSame([], $this->entries($token, $courseA));
+        $this->assertSame([], $this->entries($token, $courseB));
+    }
+
+    public function testTheContentOfADeletedCourseIsStillPurged(): void
+    {
+        [$course, $teacher] = $this->courseWithTeacher('gone');
+        $document = $this->fileIn('gone.txt', [$course], $teacher);
+        [$documentId, $nodeId, $courseId] = [(int) $document->getIid(), (int) $document->getResourceNode()->getId(), (int) $course->getId()];
+        $this->assertSame(204, $this->delete($this->getUserTokenFromUser($teacher), $document, $course));
+        $db = $this->getEntityManager()->getConnection();
+        $db->executeStatement("UPDATE resource_link SET deleted_at = '2000-01-01 00:00:00' WHERE resource_node_id = ?", [$nodeId]);
+        $db->executeStatement("UPDATE course SET deleted_at = '2000-01-01 00:00:00' WHERE id = ?", [$courseId]);
+        $this->getEntityManager()->clear();
+
+        self::getContainer()->get(DocumentRecycleBin::class)->run(24, 100, true, 0);
+
+        $this->assertSame(0, (int) $db->fetchOne('SELECT COUNT(*) FROM c_document WHERE iid = ?', [$documentId]));
+    }
+
+    public function testDeletingACourseRemovesTheFilesOfItsRecycleBin(): void
+    {
+        [$course, $teacher] = $this->courseWithTeacher('course_delete');
+        $document = $this->fileIn('course-delete.txt', [$course], $teacher);
+        $file = $document->getResourceNode()->getResourceFiles()->first();
+        $path = (string) self::getContainer()->get(ResourceNodeRepository::class)->getFilename($file);
+        $courseId = (int) $course->getId();
+        $this->assertSame(204, $this->delete($this->getUserTokenFromUser($teacher), $document, $course));
+        $this->getEntityManager()->clear();
+
+        $request = new Request();
+        $request->setSession(new HttpSession(new MockArraySessionStorage()));
+        self::getContainer()->get('request_stack')->push($request);
+
+        self::getContainer()->get(CourseHelper::class)->deleteCourse($this->getEntityManager()->find(Course::class, $courseId), true);
+
+        $this->assertFalse($this->isStored($path));
+    }
+
+    public function testADeletedFolderIsNotReusedAndNoLongerACertificateTemplate(): void
+    {
+        [$course, $teacher] = $this->courseWithTeacher('reuse');
+        $folder = $this->folderIn('chat_conversations', $course, $teacher);
+        $template = $this->fileIn('certificate.html', [$course], $teacher);
+        $category = (new GradebookCategory())->setTitle('Scores')->setCourse($course)->setUser($teacher)->setWeight(100)->setVisible(true)->setDocument($template);
+        $this->getEntityManager()->persist($category);
+        $this->getEntityManager()->flush();
+        [$folderNodeId, $categoryId] = [(int) $folder->getResourceNode()->getId(), (int) $category->getId()];
+        $token = $this->getUserTokenFromUser($teacher);
+        $this->assertSame(204, $this->delete($token, $folder, $course));
+        $this->assertSame(204, $this->delete($token, $template, $course));
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $repo = self::getContainer()->get(CDocumentRepository::class);
+        $courseNode = $em->find(Course::class, $course->getId())->getResourceNode();
+
+        $this->assertNotSame($folderNodeId, $repo->findChildDocumentFolderByTitle($courseNode, 'chat_conversations')?->getId());
+        $this->assertNotSame($folderNodeId, $repo->findChildNodeByTitle($courseNode, 'chat_conversations')?->getId());
+        $this->assertNull($em->find(GradebookCategory::class, $categoryId)->getDocument());
     }
 
     private function assertDeleteAndRestoreListsAgain(

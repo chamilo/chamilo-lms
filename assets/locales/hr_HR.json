@@ -6750,5 +6750,7 @@
     "Export LP Quiz results": "Izvezi rezultate kviza LP-a",
     "Time of reception": "Vrijeme predaje",
     "Delete all papers": "Obri\u0161i sve dokumente",
-    "Download documents first": "Prvo preuzmite dokumente"
+    "Download documents first": "Prvo preuzmite dokumente",
+    "Others": "Ostali",
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Ve\u0107 ste poslali ovu datoteku ili drugu datoteku s istim nazivom. Provjerite \u0161aljete li svaku datoteku samo jednom."
 }

@@ -6750,5 +6750,7 @@
     "Export LP Quiz results": "Easport\u00e1il tortha\u00ed Ceisteanna LP",
     "Time of reception": "Am glactha",
     "Delete all papers": "Scrios gach p\u00e1ip\u00e9ar",
-    "Download documents first": "\u00cdosl\u00f3d\u00e1il na doicim\u00e9id ar dt\u00fas"
+    "Download documents first": "\u00cdosl\u00f3d\u00e1il na doicim\u00e9id ar dt\u00fas",
+    "Others": "Eile",
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Sheol t\u00fa an comhad seo cheana n\u00f3 comhad eile leis an ainm c\u00e9anna. D\u00e9an cinnte nach n-uploade\u00e1il t\u00fa gach comhad ach uair amh\u00e1in."
 }

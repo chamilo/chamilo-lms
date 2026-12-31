@@ -6750,5 +6750,7 @@
     "Export LP Quiz results": "Exportar resultats de quizzes d'itineraris",
     "Time of reception": "Data de recepci\u00f3",
     "Delete all papers": "Eliminar tot",
-    "Download documents first": "Baixa documents primer"
+    "Download documents first": "Baixa documents primer",
+    "Others": "Altres",
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Ja va enviar aquest o un altre arxiu amb el mateix nom. Si us plau assegureu-vos d'enviar cada arxiu una sola vegada."
 }

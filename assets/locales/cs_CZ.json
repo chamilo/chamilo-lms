@@ -6750,5 +6750,7 @@
     "Export LP Quiz results": "Export v\u00fdsledk\u016f kv\u00edz\u016f u\u010debn\u00ed cesty",
     "Time of reception": "\u010cas p\u0159ijet\u00ed",
     "Delete all papers": "Smazat v\u0161echny pr\u00e1ce",
-    "Download documents first": "Nejprve st\u00e1hn\u011bte dokumenty"
+    "Download documents first": "Nejprve st\u00e1hn\u011bte dokumenty",
+    "Others": "Ostatn\u00ed",
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Tento soubor nebo jin\u00fd soubor se stejn\u00fdm n\u00e1zvem jste ji\u017e odeslali. Ujist\u011bte se, \u017ee nahr\u00e1v\u00e1te ka\u017ed\u00fd soubor pouze jednou."
 }

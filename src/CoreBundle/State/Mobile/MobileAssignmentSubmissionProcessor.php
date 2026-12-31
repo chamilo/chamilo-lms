@@ -101,6 +101,9 @@ final readonly class MobileAssignmentSubmissionProcessor implements ProcessorInt
         [$description, $fileName, $mimeType, $fileContent] = 'file' === $data->kind
             ? $this->prepareFileSubmission($assignment, $data)
             : $this->prepareTextSubmission($assignment, $data, $title);
+        if ('file' === $data->kind) {
+            $this->submissionLimit->assertNotDuplicated($assignment, $fileName);
+        }
 
         $submission = (new CAssignment())
             ->setTitle($title)

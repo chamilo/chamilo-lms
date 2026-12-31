@@ -6750,5 +6750,7 @@
     "Export LP Quiz results": "Dhoof natiijooyinka LP Quiz",
     "Time of reception": "Waqtiga soo dhawaynta",
     "Delete all papers": "Tirtir dhammaan warqadaha",
-    "Download documents first": "Dukumentiyada marka hore soo dejiso"
+    "Download documents first": "Dukumentiyada marka hore soo dejiso",
+    "Others": "Kuwa kale",
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Durba waxaad dirtay faylkan ama fayl kale oo magac isku leh. Fadlan hubi inaad kaliya soo dejiso fayl kasta hal mar."
 }

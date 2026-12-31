@@ -6750,5 +6750,7 @@
     "Export LP Quiz results": "Ekspordi \u00f5pitee testide tulemused",
     "Time of reception": "Vastuv\u00f5tu aeg",
     "Delete all papers": "Kustuta k\u00f5ik t\u00f6\u00f6d",
-    "Download documents first": "Laadi dokumendid esmalt alla"
+    "Download documents first": "Laadi dokumendid esmalt alla",
+    "Others": "Muud",
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Olete selle faili v\u00f5i teise sama nimega faili juba saatnud. Veenduge, et laadite iga faili \u00fcles ainult \u00fcks kord."
 }

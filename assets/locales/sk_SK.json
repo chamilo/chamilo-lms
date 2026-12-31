@@ -6750,5 +6750,7 @@
     "Export LP Quiz results": "Exportova\u0165 v\u00fdsledky kv\u00edzov u\u010debnej cesty",
     "Time of reception": "\u010cas prij\u00edmania",
     "Delete all papers": "Odstr\u00e1ni\u0165 v\u0161etky papiere",
-    "Download documents first": "Najprv stiahnu\u0165 dokumenty"
+    "Download documents first": "Najprv stiahnu\u0165 dokumenty",
+    "Others": "Ostatn\u00e9",
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Tento s\u00fabor alebo in\u00fd s\u00fabor s rovnak\u00fdm n\u00e1zvom ste u\u017e odoslali. Uistite sa, \u017ee nahr\u00e1vate ka\u017ed\u00fd s\u00fabor iba raz."
 }

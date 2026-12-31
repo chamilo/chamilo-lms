@@ -6750,5 +6750,7 @@
     "Export LP Quiz results": "Esportatu LP Galdera emaitzak",
     "Time of reception": "Jasotze denbora",
     "Delete all papers": "Ezabatu lan guztiak",
-    "Download documents first": "Deskargatu dokumentuak lehen"
+    "Download documents first": "Deskargatu dokumentuak lehen",
+    "Others": "Beste batzuk",
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Fitxategi hau edo beste bat izen berdinarekin bidali duzu jadanik. Mesedez, ziurtatu fitxategi bakoitza behin bakarrik igo dezazula."
 }

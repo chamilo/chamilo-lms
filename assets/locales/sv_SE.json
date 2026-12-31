@@ -6750,5 +6750,7 @@
     "Export LP Quiz results": "Exportera LP-kvissresultat",
     "Time of reception": "Mottagningstid",
     "Delete all papers": "Radera alla papper",
-    "Download documents first": "Ladda ner dokument f\u00f6rst"
+    "Download documents first": "Ladda ner dokument f\u00f6rst",
+    "Others": "\u00d6vrigt",
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Du har redan skickat denna fil eller en annan fil med samma namn. Se till att du laddar upp varje fil endast en g\u00e5ng."
 }

@@ -6750,5 +6750,7 @@
     "Export LP Quiz results": "LP Test sonu\u00e7lar\u0131n\u0131 d\u0131\u015fa aktar",
     "Time of reception": "Al\u0131m zaman\u0131",
     "Delete all papers": "T\u00fcm sayfalar\u0131 sil",
-    "Download documents first": "\u00d6nce belgeleri indirin"
+    "Download documents first": "\u00d6nce belgeleri indirin",
+    "Others": "Di\u011ferleri",
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Bu dosyay\u0131 veya ayn\u0131 ada sahip ba\u015fka bir dosyay\u0131 zaten g\u00f6nderdiniz. L\u00fctfen her dosyay\u0131 yaln\u0131zca bir kez y\u00fckledi\u011finizden emin olun."
 }

@@ -135,6 +135,11 @@ async function saveExtraFiles(assignmentId, files) {
   await baseService.post(`/assignments/${assignmentId}/extra-files`, formData, {}, { params: buildCidParams() })
 }
 
+/** What the other learners handed in for an assignment, when the course shows it to everybody. */
+async function getSubmissionsOfOthers(assignmentId, params) {
+  return baseService.get(`/assignments/${assignmentId}/submissions/others`, { ...buildCidParams(), ...params })
+}
+
 /** What a learner handed in, in all the assignments of the course or session. */
 async function getLearnerSubmissions(userId) {
   return baseService.get(`/assignments/learners/${userId}`, buildCidParams())
@@ -388,6 +393,7 @@ export default {
   getExtraFieldOptions,
   getExtraFields,
   saveExtraFiles,
+  getSubmissionsOfOthers,
   getLearnerSubmissions,
   getLearnerDownloadUrl,
   getSubmissionDownloadUrl,

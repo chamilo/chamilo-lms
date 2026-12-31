@@ -65,6 +65,22 @@
         {{ abbreviatedDatetime(slotProps.data.sentDate) || "-" }}
       </template>
     </Column>
+
+    <Column
+      v-if="othersVisible"
+      :header="t('Others')"
+    >
+      <template #body="slotProps">
+        <BaseButton
+          :label="t('Others')"
+          :route="getOthersLink(slotProps.data)"
+          icon="account-group"
+          only-icon
+          size="small"
+          type="primary-text"
+        />
+      </template>
+    </Column>
   </BaseTable>
 
   <CorrectAndRateModal
@@ -98,6 +114,7 @@ const { cid, sid, gid } = getCourseContext()
 
 const assignments = ref([])
 const loading = ref(false)
+const othersVisible = ref(false)
 
 const showCorrectAndRateDialog = ref(false)
 const correctingItem = ref(null)
@@ -126,6 +143,7 @@ async function loadAssignments() {
       ...item,
       id: item.iid,
     }))
+    othersVisible.value = response.othersVisible === true
   } catch (e) {
     showErrorNotification(e)
   } finally {
@@ -171,6 +189,14 @@ function getAssignmentDetailLink(assignment) {
   return {
     name: "AssignmentDetail",
     params: { id: assignment.id, node: getNodeIdFromAssignment(assignment) },
+    query: { cid, ...(sid && { sid }), ...(gid && { gid }) },
+  }
+}
+
+function getOthersLink(assignment) {
+  return {
+    name: "AssignmentOthers",
+    params: { id: assignment.id, node: route.params.node },
     query: { cid, ...(sid && { sid }), ...(gid && { gid }) },
   }
 }

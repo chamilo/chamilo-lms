@@ -909,6 +909,8 @@ watch(
     const requestId = ++htmlPreviewRequest
     htmlFilePreview.value = ""
     if (!isOpen || !id || !isHtmlSubmissionFile.value) return
+    // The server only renders the file to its author and the teachers: a classmate reads the text, or downloads it.
+    if (forceStudentView.value && props.item.user && props.item.user.id !== currentUserId.value) return
 
     try {
       const preview = await assignmentService.getSubmissionHtmlPreview(id)

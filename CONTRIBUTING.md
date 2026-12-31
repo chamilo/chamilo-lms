@@ -87,8 +87,7 @@ sudo cp public/main/install/apache.dist.conf /etc/apache2/sites-available/my.cha
 # edit if you want to change the local domain name
 sudo a2ensite my.chamilo.net
 sudo systemctl restart apache2
-yarn set version stable
-yarn up && yarn install && NODE_OPTIONS="--max-old-space-size=4096" yarn dev
+yarn install && NODE_OPTIONS="--max-old-space-size=4096" yarn dev
 # The NODE_OPTIONS is to avoid "FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory", use this instead of only "yarn dev"
 sudo touch .env
 sudo chown -R www-data: var/ .env config/
@@ -190,9 +189,8 @@ When asked whether you want to execute the recipes or install plugins for some o
 you can safely type 'n' (for 'no').
 
 ~~~~
-yarn set version stable
-# delete yarn.lock if present, as it might contain restrictive packages from a different context
-yarn up && yarn install && yarn dev
+# yarn itself and all the packages are installed in the versions tested by the CI (.yarnrc.yml and yarn.lock)
+yarn install && yarn dev
 # you can safely ignore any "warning" mentioned by yarn dev
 sudo touch .env
 sudo chown -R www-data: var/ .env config/

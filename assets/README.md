@@ -14,9 +14,9 @@ After the installation run this command in the Chamilo root:
 
 yarn will read the dependencies in the **packages.json** file and save the dependencies in the 'node_modules' folder (which must **NOT** be committed** to the Chamilo repository).
 
-To upgrade packages:
+To upgrade a package:
 
-``yarn up``
+``yarn up <package>``
 
 # Configuring Encore/Webpack
 

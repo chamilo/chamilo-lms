@@ -6754,5 +6754,7 @@
     "Others": "O\u0127rajn",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Di\u0121\u00e0 bg\u0127att dan il-fajl jew fajl ie\u0127or bl-istess isem. Kun \u017cgur li ttella' kull fajl darba biss.",
     "Upload from template": "Tella' minn mudell",
-    "Expiry date already passed": "Id-data tal-iskadenza di\u0121\u00e0 g\u0127addiet"
+    "Expiry date already passed": "Id-data tal-iskadenza di\u0121\u00e0 g\u0127addiet",
+    "Edit session duration": "Editja t-tul tas-sessjoni",
+    "Additional access days for this user": "Jiem addizzjonali ta' a\u010b\u010bess g\u0127al dan l-utent"
 }

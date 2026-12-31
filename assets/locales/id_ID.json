@@ -6754,5 +6754,7 @@
     "Others": "Lainnya",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Anda sudah mengirim file ini atau file lain dengan nama yang sama. Pastikan Anda hanya mengunggah setiap file sekali.",
     "Upload from template": "Unggah dari template",
-    "Expiry date already passed": "Tanggal kedaluwarsa sudah lewat"
+    "Expiry date already passed": "Tanggal kedaluwarsa sudah lewat",
+    "Edit session duration": "Edit durasi sesi",
+    "Additional access days for this user": "Hari akses tambahan untuk pengguna ini"
 }

@@ -6754,5 +6754,7 @@
     "Others": "Alti",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "A\u021bi trimis deja acest fi\u0219ier sau un alt fi\u0219ier cu acela\u0219i nume. V\u0103 rug\u0103m s\u0103 v\u0103 asigura\u021bi c\u0103 \u00eenc\u0103rca\u021bi fiecare fi\u0219ier o singur\u0103 dat\u0103.",
     "Upload from template": "\u00cenc\u0103rca\u021bi de la \u0219ablon",
-    "Expiry date already passed": "Data de inchidere e expirata."
+    "Expiry date already passed": "Data de inchidere e expirata.",
+    "Edit session duration": "Edita\u021bi durata sesiunii",
+    "Additional access days for this user": "Zilele de acces suplimentar pentru acest utilizator."
 }

@@ -11,6 +11,13 @@ $add = isset($_GET['add']) ? 1 : 0;
 $session = api_get_session_entity($sessionId);
 SessionManager::protectSession($session);
 
+// The administrators have this page in Vue. The links of the legacy pages still arrive here.
+if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true) && SessionManager::isManagedInVue($session)) {
+    header('Location: /admin/session-add-courses?id_session='.$sessionId.($add ? '&add=1' : ''));
+
+    exit;
+}
+
 // Setting the section (for the tabs)
 $this_section = SECTION_PLATFORM_ADMIN;
 

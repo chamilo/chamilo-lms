@@ -5,7 +5,10 @@ import { useI18n } from "vue-i18n"
 import Message from "primevue/message"
 import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
+import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import LayoutFormButtons from "../../components/layout/LayoutFormButtons.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { sanitizeHtmlWithSafeLinks } from "../../utils/sanitizeHtml"
@@ -29,6 +32,8 @@ const error = ref("")
 const uncertain = ref(false)
 const courseRows = ref(20)
 const userRows = ref(20)
+const duration = ref(null)
+const showDuration = ref(false)
 let sequence = 0
 
 const properties = computed(() => {
@@ -102,13 +107,13 @@ async function load() {
   }
 }
 
-async function runAction(action, id) {
+async function runAction(action, id, extra = {}) {
   if (!data.value || data.value.readOnly || saving.value || loading.value || uncertain.value) return
   const targetSession = sessionId.value
   saving.value = true
   error.value = ""
   try {
-    await baseService.post(endpoint.value, { action, id }, {}, { ...config, params: context })
+    await baseService.post(endpoint.value, { action, id, ...extra }, {}, { ...config, params: context })
     if (targetSession === sessionId.value) await load()
   } catch (exception) {
     if (targetSession !== sessionId.value) return
@@ -128,6 +133,27 @@ function confirmRemove(action, id, label) {
       if (sessionId.value === targetSession) runAction(action, id)
     },
   })
+}
+
+async function openDuration(user) {
+  error.value = ""
+  try {
+    const response = await baseService.get(
+      `/admin/session-user-duration-data/${sessionId.value}/${user.userId}`,
+      context,
+      config,
+    )
+    duration.value = { ...response, userId: user.userId, label: user.label }
+    showDuration.value = true
+  } catch (exception) {
+    error.value = t(exception?.response?.data?.error || "An error occurred. Please try again.")
+  }
+}
+
+async function saveDuration() {
+  const { userId, days } = duration.value
+  showDuration.value = false
+  await runAction("user-duration", userId, { days: days ?? 0 })
 }
 
 function courseLinks(course) {
@@ -153,6 +179,7 @@ watch(
   sessionId,
   () => {
     data.value = null
+    showDuration.value = false
     uncertain.value = false
     load()
   },
@@ -523,6 +550,15 @@ watch(
               size="small"
               type="primary-text"
             />
+            <BaseButton
+              v-if="data.users.some((user) => !user.isDrh)"
+              :label="t('Certificate of achievement')"
+              :to-url="`/api/global-reporting/sessions/${sessionId}/learner-reports.zip?type=achievement`"
+              icon="file-pdf"
+              only-icon
+              size="small"
+              type="primary-text"
+            />
           </div>
         </SectionHeader>
         <BaseTable
@@ -591,6 +627,16 @@ watch(
                     type="primary-text"
                   />
                   <BaseButton
+                    v-if="user.canEditDuration && !data.readOnly"
+                    :label="t('Edit session duration')"
+                    icon="calendar-clock"
+                    only-icon
+                    size="small"
+                    type="secondary-text"
+                    :disabled="saving || uncertain"
+                    @click="openDuration(user)"
+                  />
+                  <BaseButton
                     v-if="user.canRemove && !data.readOnly"
                     :label="t('Delete')"
                     icon="delete"
@@ -630,5 +676,36 @@ watch(
         </template>
       </section>
     </template>
+    <BaseDialog
+      v-model:is-visible="showDuration"
+      :title="t('Edit session duration')"
+      header-icon="calendar-clock"
+    >
+      <form
+        v-if="duration"
+        class="flex flex-col gap-4"
+        data-testid="session-user-duration-form"
+        @submit.prevent="saveDuration"
+      >
+        <p class="font-semibold">{{ duration.label }}</p>
+        <p>{{ duration.message }}</p>
+        <BaseInputNumber
+          id="session-user-duration"
+          v-model="duration.days"
+          name="duration"
+          :label="t('Additional access days for this user')"
+          :min="-36500"
+          :max="36500"
+        />
+        <LayoutFormButtons>
+          <BaseButton
+            :label="t('Save')"
+            icon="save"
+            is-submit
+            type="success"
+          />
+        </LayoutFormButtons>
+      </form>
+    </BaseDialog>
   </div>
 </template>

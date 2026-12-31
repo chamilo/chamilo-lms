@@ -6754,5 +6754,7 @@
     "Others": "Otros",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Xa enviou este ficheiro ou outro ficheiro co mesmo nome. Aseg\u00farese de s\u00f3 enviar cada ficheiro unha vez.",
     "Upload from template": "Subir dende plantilla",
-    "Expiry date already passed": "A data de expiraci\u00f3n xa finalizou"
+    "Expiry date already passed": "A data de expiraci\u00f3n xa finalizou",
+    "Edit session duration": "Editar duraci\u00f3n da sesi\u00f3n",
+    "Additional access days for this user": "D\u00edas adicionais de acceso para este usuario"
 }

@@ -38,6 +38,13 @@ if (empty($userSubscription) || empty($sessionInfo['duration'])) {
     api_not_allowed(true);
 }
 
+// The administrators have this page in Vue. The links of the legacy pages still arrive here.
+if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true) && SessionManager::isManagedInVue(api_get_session_entity($sessionId))) {
+    header('Location: /admin/session-overview?id_session='.$sessionId);
+
+    exit;
+}
+
 $interbreadcrumb[] = ['url' => '/admin/session-list', 'name' => get_lang('Session list')];
 $interbreadcrumb[] = [
     'url' => 'resume_session.php?id_session='.$sessionId,

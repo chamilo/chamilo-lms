@@ -6754,5 +6754,7 @@
     "Others": "\uae30\ud0c0",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "\uc774\ubbf8 \uc774 \ud30c\uc77c \ub610\ub294 \ub3d9\uc77c\ud55c \uc774\ub984\uc758 \ub2e4\ub978 \ud30c\uc77c\uc744 \ubcf4\ub0c8\uc2b5\ub2c8\ub2e4. \uac01 \ud30c\uc77c\uc744 \ud55c \ubc88\ub9cc \uc5c5\ub85c\ub4dc\ud588\ub294\uc9c0 \ud655\uc778\ud558\uc138\uc694.",
     "Upload from template": "\ud15c\ud50c\ub9bf\uc5d0\uc11c \uc5c5\ub85c\ub4dc",
-    "Expiry date already passed": "\ub9cc\ub8cc\uc77c\uc774 \uc774\ubbf8 \uc9c0\ub0ac\uc2b5\ub2c8\ub2e4"
+    "Expiry date already passed": "\ub9cc\ub8cc\uc77c\uc774 \uc774\ubbf8 \uc9c0\ub0ac\uc2b5\ub2c8\ub2e4",
+    "Edit session duration": "\uc138\uc158 \uae30\uac04 \ud3b8\uc9d1",
+    "Additional access days for this user": "\uc774 \uc0ac\uc6a9\uc790\uc5d0 \ub300\ud55c \ucd94\uac00 \uc561\uc138\uc2a4 \uc77c\uc218"
 }

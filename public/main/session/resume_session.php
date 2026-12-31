@@ -27,7 +27,17 @@ if (empty($sessionId)) {
 }
 
 $session = api_get_session_entity($sessionId);
+if (null === $session) {
+    api_not_allowed(true);
+}
 SessionManager::protectSession($session);
+
+// The administrators have this page in Vue. The links of the legacy pages still arrive here.
+if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true) && SessionManager::isManagedInVue($session)) {
+    header('Location: /admin/session-overview?id_session='.$sessionId);
+
+    exit;
+}
 
 $codePath = api_get_path(WEB_CODE_PATH);
 $tool_name = get_lang('Session overview');

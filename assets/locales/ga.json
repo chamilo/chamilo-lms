@@ -6754,5 +6754,7 @@
     "Others": "Eile",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Sheol t\u00fa an comhad seo cheana n\u00f3 comhad eile leis an ainm c\u00e9anna. D\u00e9an cinnte nach n-uploade\u00e1il t\u00fa gach comhad ach uair amh\u00e1in.",
     "Upload from template": "Uasl\u00f3d\u00e1il \u00f3 teimpl\u00e9ad",
-    "Expiry date already passed": "T\u00e1 an d\u00e1ta \u00e9aga caite cheana"
+    "Expiry date already passed": "T\u00e1 an d\u00e1ta \u00e9aga caite cheana",
+    "Edit session duration": "Cuir fad an tseisi\u00fain in eagar",
+    "Additional access days for this user": "Laethanta rochtana breise don \u00fas\u00e1ideoir seo"
 }

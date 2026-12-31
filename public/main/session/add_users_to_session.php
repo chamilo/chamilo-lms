@@ -23,6 +23,13 @@ $addProcess = isset($_GET['add']) ? Security::remove_XSS($_GET['add']) : null;
 $session = api_get_session_entity($sessionId);
 SessionManager::protectSession($session);
 
+// The administrators have this page in Vue. The links of the legacy pages still arrive here.
+if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true) && SessionManager::isManagedInVue($session)) {
+    header('Location: /admin/session-add-users?id_session='.$sessionId.($addProcess ? '&add=1' : ''));
+
+    exit;
+}
+
 // setting breadcrumbs
 $interbreadcrumb[] = ['url' => '/admin/session-list', 'name' => get_lang('Session list')];
 $interbreadcrumb[] = [

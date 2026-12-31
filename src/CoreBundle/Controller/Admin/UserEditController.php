@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
+use Chamilo\CoreBundle\Helpers\User\UserConditionFields;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
@@ -105,6 +106,7 @@ final class UserEditController extends AbstractController
         private readonly TagRepository $tagRepository,
         private readonly LoginAsAuthorizationChecker $loginAsChecker,
         private readonly PasswordPolicyValidator $passwordPolicy,
+        private readonly UserConditionFields $userConditionFields,
     ) {}
 
     #[Route('/admin/user-edit-data', name: 'admin_user_edit_data', methods: ['GET'])]
@@ -158,7 +160,7 @@ final class UserEditController extends AbstractController
             'roleOptions' => $this->buildRoleOptions(),
             'extraFields' => $this->buildExtraFieldDefinitions(),
             'extraValues' => $this->buildExtraFieldValues($userId),
-            'frozenExtraFieldVariables' => $this->buildFrozenExtraFieldVariables(),
+            'frozenExtraFieldVariables' => $this->userConditionFields->getVariables(),
             'studentBossOptions' => $this->buildStudentBossOptions(),
             'emailTemplateTypes' => $this->buildEmailTemplateTypes(),
             'loginAsToken' => $this->csrfTokenManager->getToken('login_as')->getValue(),
@@ -1049,27 +1051,6 @@ final class UserEditController extends AbstractController
         }
 
         return $values;
-    }
-
-    /**
-     * Mirrors the legacy page's "freeze user conditions, admin cannot update them" behaviour,
-     * driven by the profile.show_conditions_to_user setting (a JSON-ish array with a
-     * 'conditions' list of extra-field variables that must be shown read-only once a user
-     * has already answered them -- e.g. GDPR-style consent fields).
-     *
-     * @return list<string>
-     */
-    private function buildFrozenExtraFieldVariables(): array
-    {
-        $extraConditions = $this->settingsManager->getDecodedSetting('profile.show_conditions_to_user');
-        if (!\is_array($extraConditions) || !isset($extraConditions['conditions'])) {
-            return [];
-        }
-
-        return array_values(array_filter(array_map(
-            static fn ($condition) => \is_array($condition) ? ($condition['variable'] ?? null) : null,
-            (array) $extraConditions['conditions']
-        )));
     }
 
     /**

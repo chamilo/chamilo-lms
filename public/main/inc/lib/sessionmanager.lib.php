@@ -1224,6 +1224,33 @@ class SessionManager
     }
 
     /**
+     * Whether the survey is a resource of the course: it has a live resource link with the course, in the base
+     * course or in the given session.
+     */
+    public static function surveyBelongsToCourseSession(int $surveyId, int $courseId, int $sessionId): bool
+    {
+        if ($surveyId <= 0 || $courseId <= 0) {
+            return false;
+        }
+
+        $count = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(l.id)')
+            ->from(CSurvey::class, 'sv')
+            ->innerJoin('sv.resourceNode', 'n')
+            ->innerJoin('n.resourceLinks', 'l')
+            ->where('sv.iid = :surveyId')
+            ->andWhere('IDENTITY(l.course) = :courseId')
+            ->andWhere('l.session IS NULL OR IDENTITY(l.session) = :sessionId')
+            ->setParameter('surveyId', $surveyId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('sessionId', $sessionId)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $count > 0;
+    }
+
+    /**
      * Gets the progress of the given session.
      *
      * @param int $sessionId

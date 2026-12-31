@@ -24,6 +24,11 @@ if ('true' != $plugin->get('active')) {
     api_not_allowed(true);
 }
 
+// Tasks run from GET links: legacy pages are not covered by CsrfProtectionListener.
+if ('' !== $action && !Security::check_token('get')) {
+    api_not_allowed(true);
+}
+
 $menuTasks = [
     '_' => [
         'course_categories',
@@ -189,7 +194,7 @@ function displayMenu(array $menu, $type = 'Task', $parent = '_')
 
     $isParentDone = $parent === '_' ? true : $plugin->isTaskDone($parent);
 
-    $baseUrl = api_get_self()."?action=";
+    $baseUrl = api_get_self()."?sec_token=".Security::get_existing_token()."&action=";
 
     $html = '<ol class="fa-ul">';
 

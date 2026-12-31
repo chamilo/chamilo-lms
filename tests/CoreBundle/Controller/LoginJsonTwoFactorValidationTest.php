@@ -21,7 +21,7 @@ final class LoginJsonTwoFactorValidationTest extends WebTestCase
 {
     use ChamiloTestTrait;
 
-    private const string SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
+    private const SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
 
     public function testLegacyStoredSecretStillAllowsLoginAfterTheSecondFactor(): void
     {

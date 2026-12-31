@@ -34,8 +34,8 @@ final class ExerciseQuestionGradingApiTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
 
-    private const int FREE_ANSWER = 5;
-    private const int UNIQUE_ANSWER = 1;
+    private const FREE_ANSWER = 5;
+    private const UNIQUE_ANSWER = 1;
 
     public function testTeacherListsAnswersOfOneQuestionSortedAndFiltered(): void
     {

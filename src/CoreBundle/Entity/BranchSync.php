@@ -60,7 +60,7 @@ class BranchSync
      * Any logged-in user reads a branch (title and floor plan) to pick a room. The contact,
      * network and synchronisation data are for administrators only.
      */
-    private const string ADMIN_ONLY = "is_granted('ROLE_ADMIN')";
+    private const ADMIN_ONLY = "is_granted('ROLE_ADMIN')";
 
     #[Groups(['branch:list', 'branch:read', 'room:list', 'room:read'])]
     #[ORM\Column(name: 'id', type: 'integer')]

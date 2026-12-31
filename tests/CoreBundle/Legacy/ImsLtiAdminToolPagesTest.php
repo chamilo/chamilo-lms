@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class ImsLtiAdminToolPagesTest extends TestCase
 {
-    private const string PLUGIN_DIR = __DIR__.'/../../../public/plugin/ImsLti/';
+    private const PLUGIN_DIR = __DIR__.'/../../../public/plugin/ImsLti/';
 
     public function testEveryPageLinkedFromTheAdminTemplateExists(): void
     {

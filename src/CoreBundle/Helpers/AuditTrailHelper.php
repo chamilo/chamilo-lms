@@ -17,9 +17,9 @@ use Doctrine\DBAL\Types\Types;
  */
 class AuditTrailHelper
 {
-    public const string USER_LOGIN_AS = 'user_login_as';
-    public const string USER_LOGIN_AS_EXIT = 'user_login_as_exit';
-    public const string USER_ROLES_UPDATE = 'user_roles_updated';
+    public const USER_LOGIN_AS = 'user_login_as';
+    public const USER_LOGIN_AS_EXIT = 'user_login_as_exit';
+    public const USER_ROLES_UPDATE = 'user_roles_updated';
 
     public function __construct(
         private readonly Connection $connection,

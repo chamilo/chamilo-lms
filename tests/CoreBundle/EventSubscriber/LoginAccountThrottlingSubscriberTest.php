@@ -18,8 +18,8 @@ class LoginAccountThrottlingSubscriberTest extends WebTestCase
 {
     use ChamiloTestTrait;
 
-    private const int LIMIT = 20;
-    private const string BLOCKED = 'Too many failed login attempts';
+    private const LIMIT = 20;
+    private const BLOCKED = 'Too many failed login attempts';
 
     private int $address = 0;
 

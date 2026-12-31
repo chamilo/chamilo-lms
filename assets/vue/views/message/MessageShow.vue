@@ -154,10 +154,8 @@
 </template>
 
 <script setup>
-import { useStore } from "vuex"
 import Loading from "../../components/Loading.vue"
 import { computed, nextTick, ref, watch } from "vue"
-import isEmpty from "lodash/isEmpty"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
@@ -167,6 +165,7 @@ import BaseAutocomplete from "../../components/basecomponents/BaseAutocomplete.v
 import { useFormatDate } from "../../composables/formatDate"
 import { useMessageRelUserStore } from "../../store/messageRelUserStore"
 import { searchUserTags } from "../../services/messageTagService"
+import { messageService } from "../../services/message"
 import messageRelUserService from "../../services/messagereluser"
 import { useSecurityStore } from "../../store/securityStore"
 import BaseCard from "../../components/basecomponents/BaseCard.vue"
@@ -176,6 +175,7 @@ import BaseAppLink from "../../components/basecomponents/BaseAppLink.vue"
 import { useNotification } from "../../composables/notification"
 import { useMessageReceiverFormatter } from "../../composables/message/messageFormatter"
 import { MESSAGE_TYPE_INBOX } from "../../constants/entity/message"
+import { getResourceIri } from "../../utils/resourceIri"
 import { sanitizeHtml } from "../../utils/sanitizeHtml"
 import { renderMessageFunctionGraphs } from "../../utils/messageFunctionGraph"
 
@@ -183,7 +183,6 @@ const { requireConfirmation } = useConfirmation()
 const { t } = useI18n()
 
 const isLoadingSelect = ref(false)
-const store = useStore()
 const securityStore = useSecurityStore()
 const route = useRoute()
 const router = useRouter()
@@ -193,12 +192,7 @@ const { abbreviatedDatetime } = useFormatDate()
 
 const { mapReceiverListToUsers } = useMessageReceiverFormatter()
 
-let id = route.params.id
-if (isEmpty(id)) {
-  id = route.query.id
-}
-
-const isLoading = computed(() => store.state.message.isLoading)
+const isLoading = ref(true)
 
 const item = ref(null)
 
@@ -228,8 +222,31 @@ function goBackToList() {
   router.push({ name: "MessageList", query: listQuery.value })
 }
 
-const receiverType = route.query.receiverType ? parseInt(route.query.receiverType) : MESSAGE_TYPE_INBOX
-store.dispatch("message/load", id).then((responseItem) => {
+/**
+ * Loads the message of the URL, and marks it as read.
+ * @returns {Promise<void>}
+ */
+async function loadMessage() {
+  const iri = getResourceIri(route.query.id, "messages")
+
+  if (!iri) {
+    await router.replace({ name: "MessageList", query: listQuery.value })
+
+    return
+  }
+
+  let responseItem
+
+  try {
+    responseItem = await messageService.find(iri)
+  } catch (e) {
+    notification.showErrorNotification(e)
+
+    return
+  } finally {
+    isLoading.value = false
+  }
+
   item.value = responseItem
 
   const rawRt = route.query.receiverType ? Number(route.query.receiverType) : undefined
@@ -254,7 +271,9 @@ store.dispatch("message/load", id).then((responseItem) => {
       )
     })
   }
-})
+}
+
+loadMessage()
 
 function findMyReceiver(message, receiverType) {
   const receivers = [...message.receiversTo, ...message.receiversCc, ...message.receiversSender]
@@ -268,7 +287,7 @@ function findMyReceiver(message, receiverType) {
 async function deleteMessage() {
   try {
     if (myReceiver.value) {
-      await store.dispatch("messagereluser/del", myReceiver.value)
+      await messageRelUserService.deleteMessageRelUser(myReceiver.value["@id"])
 
       notification.showSuccessNotification(t("Message deleted"))
     }

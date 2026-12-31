@@ -21,8 +21,6 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
-import { useStore } from "vuex"
-import isEmpty from "lodash/isEmpty"
 import CCalendarEventForm from "../../components/ccalendarevent/CCalendarEventForm.vue"
 import Loading from "../../components/Loading.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -32,12 +30,14 @@ import { usePlatformConfig } from "../../store/platformConfig"
 import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
 import baseService from "../../services/baseService"
+import cCalendarEventService from "../../services/ccalendarevent"
+import { messageService } from "../../services/message"
+import { getResourceIri } from "../../utils/resourceIri"
 
 const item = ref({})
 const careerOptions = ref([])
 const promotionOptions = ref([])
 
-const store = useStore()
 const securityStore = useSecurityStore()
 const platformConfigStore = usePlatformConfig()
 const route = useRoute()
@@ -64,19 +64,21 @@ function extractResourceLanguage(resource) {
   return String(resource?.resourceNode?.language?.isocode || resource?.language || "").trim()
 }
 
-let id = route.params.id
-if (isEmpty(id)) {
-  id = route.query.id
-}
-
 onMounted(async () => {
+  const messageIri = getResourceIri(route.query.id, "messages")
+
+  if (!messageIri) {
+    await router.replace({ name: "CCalendarEventList" })
+
+    return
+  }
+
   isLoading.value = true
 
   try {
-    const response = await store.dispatch("message/load", id)
     const currentUser = securityStore.user
 
-    item.value = await response
+    item.value = await messageService.find(messageIri)
 
     delete item.value.status
     delete item.value.msgType
@@ -178,7 +180,9 @@ const onClickCreateEvent = async () => {
   }
 
   try {
-    await store.dispatch("ccalendarevent/create", itemModel)
+    const created = await cCalendarEventService.createEvent(itemModel)
+
+    notification.showSuccessNotification(t("{0} created", [created.title]))
     await router.push({ name: "CCalendarEventList", query: route.query })
   } catch (e) {
     notification.showErrorNotification(e)
@@ -211,15 +215,4 @@ async function loadCareerAndPromotionOptions() {
     promotionOptions.value = []
   }
 }
-
-watch(
-  () => store.state.ccalendarevent.created,
-  (created) => {
-    if (!created?.resourceNode?.title) {
-      return
-    }
-
-    notification.showSuccessNotification(t("{0} created", [created.resourceNode.title]))
-  },
-)
 </script>

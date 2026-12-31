@@ -1,9 +1,19 @@
-import api from "../config/api"
+import baseService from "./baseService"
 
 export default {
+  /**
+   * @param {Object} params
+   * @returns {Promise<Object>}
+   */
   async create(params) {
-    const { data } = await api.post("/api/resource_links", params)
+    return await baseService.post("/api/resource_links", params)
+  },
 
-    return data
+  /**
+   * @param {string} iri
+   * @returns {Promise<void>}
+   */
+  async deleteLink(iri) {
+    await baseService.delete(iri)
   },
 }

@@ -49,22 +49,6 @@ final class LegacyGetMutatorTokenTest extends TestCase
         $this->assertStringContainsString('sec_token=', substr($source, (int) $from, 400), $file.': link without token: '.$linkStart);
     }
 
-    /**
-     * @return array<string, array{string, string}>
-     */
-    public static function gradebookAdminPageActions(): array
-    {
-        return [
-            'createallcategories' => ["isset(\$_GET['createallcategories'])", '->add()'],
-            'visiblecat' => ["isset(\$_GET['visiblecat'])", '->save()'],
-            'deletecat' => ["isset(\$_GET['deletecat'])", '->delete_all()'],
-            'visibleeval' => ["isset(\$_GET['visibleeval'])", '->save()'],
-            'deleteeval' => ["isset(\$_GET['deleteeval'])", '->delete_with_results()'],
-            'visiblelink' => ["isset(\$_GET['visiblelink'])", '->save()'],
-            'deletelink' => ["isset(\$_GET['deletelink'])", '->delete()'],
-        ];
-    }
-
     public function testQuestionRemovalAndCopyNeedTheTokenAndTheirLinksCarryIt(): void
     {
         $this->assertTokenBefore('public/main/exercise/admin.php', "if ((!empty(\$_GET['deleteQuestion'])", 'api_not_allowed(', 300);

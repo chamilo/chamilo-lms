@@ -549,31 +549,6 @@ class UsergroupRepository extends ResourceRepository
         return null !== $qb->getQuery()->getOneOrNullResult();
     }
 
-    /**
-     * Ids of the classes and social groups the user belongs to, without the pending invitations and requests.
-     *
-     * @return int[]
-     */
-    public function getMemberGroupIds(int $userId): array
-    {
-        $ids = $this->getEntityManager()->createQueryBuilder()
-            ->select('IDENTITY(gu.usergroup)')
-            ->from(UsergroupRelUser::class, 'gu')
-            ->where('gu.user = :userId')
-            ->andWhere('gu.relationType NOT IN (:notMemberTypes)')
-            ->setParameter('userId', $userId)
-            ->setParameter('notMemberTypes', [
-                Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
-                Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
-                Usergroup::GROUP_USER_PERMISSION_ANONYMOUS,
-            ])
-            ->getQuery()
-            ->getSingleColumnResult()
-        ;
-
-        return array_map('intval', $ids);
-    }
-
     public function isGroupModerator(int $groupId, int $userId): bool
     {
         $relationType = $this->getUserGroupRole($groupId, $userId);

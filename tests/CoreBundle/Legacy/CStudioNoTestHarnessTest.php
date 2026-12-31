@@ -20,7 +20,8 @@ final class CStudioNoTestHarnessTest extends TestCase
         foreach (['test_src.php', 'test-fail.html', 'test_out.html'] as $file) {
             $path = 'public/plugin/CStudio/inc/'.$file;
 
-            $this->assertFileDoesNotExist($root.'/'.$path);        }
+            $this->assertFileDoesNotExist($root.'/'.$path);
+        }
 
         // The library it exercised is still used by the editor.
         $this->assertFileExists($root.'/public/plugin/CStudio/inc/tranformSource.php');

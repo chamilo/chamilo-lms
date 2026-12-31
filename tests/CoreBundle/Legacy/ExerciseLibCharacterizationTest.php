@@ -9,14 +9,12 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\User;
-use Chamilo\CoreBundle\Exception\NotAllowedException;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use ChamiloSession;
 use Doctrine\DBAL\Connection;
 use ExerciseLib;
-use ReflectionMethod;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -39,7 +37,10 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
 
     private Connection $conn;
     private int $seq = 0;
-    /** @var int[]|null */
+
+    /**
+     * @var int[]|null
+     */
     private ?array $spare = null;
 
     protected function setUp(): void
@@ -81,10 +82,14 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $this->setContext($this->getUser('admin'), $this->getCourse($this->courseId(1)), $sessionId);
     }
 
-    /** @var array<int, int> */
+    /**
+     * @var array<int, int>
+     */
     private array $courseIds = [];
 
-    /** The test database of 2.0 has no demo courses: 1 is the current course of the test, 2 is another one. */
+    /**
+     * The test database of 2.0 has no demo courses: 1 is the current course of the test, 2 is another one.
+     */
     private function courseId(int $n): int
     {
         return $this->courseIds[$n] ??= (int) $this->createCourse('qs_course_'.$n)->getId();
@@ -153,7 +158,9 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         ]);
     }
 
-    /** A quiz linked to the course through a live (or soft-deleted) resource_link on a spare node. */
+    /**
+     * A quiz linked to the course through a live (or soft-deleted) resource_link on a spare node.
+     */
     private function quiz(array $o = [], ?int $courseId = 1, ?string $deletedAt = null, int $nodeIdx = 0): int
     {
         $this->spare ??= $this->conn->fetchFirstColumn(
@@ -285,7 +292,9 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         return (int) $this->conn->fetchOne("SELECT COUNT(*) FROM $table WHERE $where", $params);
     }
 
-    /** @return int[] exe ids of the rows (key 'exe_id') returned by get_exam_results_data */
+    /**
+     * @return int[] exe ids of the rows (key 'exe_id') returned by get_exam_results_data
+     */
     private function results(int $quizId, string $where = '', ?string $column = 'exe_id', string $dir = 'asc', int $courseId = 1): array
     {
         $rows = ExerciseLib::get_exam_results_data(0, 100, $column, $dir, $quizId, $where, false, $courseId, false, true);

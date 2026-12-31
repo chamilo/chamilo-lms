@@ -26,6 +26,7 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Repository\CCourseDescriptionRepository;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
+use Security;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -314,8 +315,8 @@ class SessionAdminController extends BaseController
 
         $descriptions = array_map(static function ($d) {
             return [
-                'title' => \Security::remove_XSS((string) $d->getTitle(), COURSEMANAGER),
-                'content' => \Security::remove_XSS((string) $d->getContent(), COURSEMANAGER),
+                'title' => Security::remove_XSS((string) $d->getTitle(), COURSEMANAGER),
+                'content' => Security::remove_XSS((string) $d->getContent(), COURSEMANAGER),
             ];
         }, $items);
 

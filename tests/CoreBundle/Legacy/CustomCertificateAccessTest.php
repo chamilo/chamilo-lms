@@ -21,6 +21,7 @@ final class CustomCertificateAccessTest extends PluginCharacterizationTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         require_once api_get_path(SYS_PLUGIN_PATH).'CustomCertificate/src/CustomCertificatePlugin.php';
     }
 

@@ -6,16 +6,8 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
-use Chamilo\CoreBundle\Entity\TrackEExercise;
-use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Repository\CQuizRepository;
 use Chamilo\Tests\ChamiloTestTrait;
-use DateTime;
-use ExerciseLib;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-
-use const ENT_QUOTES;
 
 /**
  * A learner's own firstname/lastname is stored without sanitizing. exercise.ajax.php's

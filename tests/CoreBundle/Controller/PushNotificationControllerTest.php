@@ -7,8 +7,8 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller;
 
 use Chamilo\Tests\AbstractApiTest;
-use Chamilo\Tests\SessionLoginTrait;
 use Chamilo\Tests\ChamiloTestTrait;
+use Chamilo\Tests\SessionLoginTrait;
 
 /**
  * ctrl-m-z-05: /push-notifications/send-gotify accepted any HTTP method (so a plain CSRF GET
@@ -17,8 +17,8 @@ use Chamilo\Tests\ChamiloTestTrait;
  */
 final class PushNotificationControllerTest extends AbstractApiTest
 {
-    use SessionLoginTrait;
     use ChamiloTestTrait;
+    use SessionLoginTrait;
 
     public function testSendGotifyRequiresAdmin(): void
     {

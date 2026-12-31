@@ -24,8 +24,8 @@ use ZipArchive;
  */
 final class StudentPublicationCorrectionsPackageTest extends AbstractApiTest
 {
-    use SessionLoginTrait;
     use ChamiloTestTrait;
+    use SessionLoginTrait;
 
     /**
      * @return array{teacher: User, assignment: CStudentPublication}

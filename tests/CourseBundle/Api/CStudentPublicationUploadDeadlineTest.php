@@ -106,8 +106,7 @@ final class CStudentPublicationUploadDeadlineTest extends AbstractApiTest
         User $learner,
         CStudentPublication $assignment,
         array $resourceLinkList = [['visibility' => 2]]
-    ): void
-    {
+    ): void {
         $this->createClientWithCredentials($this->getUserTokenFromUser($learner))->request(
             'POST',
             '/api/c_student_publications/upload?cid='.$course->getId(),

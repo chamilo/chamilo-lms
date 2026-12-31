@@ -22,6 +22,7 @@ use Chamilo\CourseBundle\Entity\CCourseDescription;
 use Chamilo\CourseBundle\Repository\CCourseDescriptionRepository;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
+use Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -95,7 +96,7 @@ readonly class PublicCatalogueCourseStateProvider implements ProviderInterface
             /** @var CCourseDescription $description */
             foreach ($descriptions as $description) {
                 $title = trim((string) $description->getTitle());
-                $content = trim((string) \Security::remove_XSS(
+                $content = trim((string) Security::remove_XSS(
                     $this->normalizeHtmlContent((string) $description->getContent()),
                     $readerHtmlProfile
                 ));

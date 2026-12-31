@@ -19,9 +19,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
-use function forumIsOpenToLearners;
-use function isForumNotificationRecipient;
-
 /**
  * A learner only opens a published forum, within its dates.
  */
@@ -57,19 +54,19 @@ final class ForumLearnerAccessTest extends KernelTestCase
         ;
         $container->get(CForumRepository::class)->create($forum);
 
-        $this->assertTrue(forumIsOpenToLearners($forum), 'published, without dates');
+        $this->assertTrue(\forumIsOpenToLearners($forum), 'published, without dates');
 
         $forum->setStartTime(new DateTime('+1 day'));
-        $this->assertFalse(forumIsOpenToLearners($forum), 'not open yet');
+        $this->assertFalse(\forumIsOpenToLearners($forum), 'not open yet');
 
         $forum->setStartTime(new DateTime('-2 days'))->setEndTime(new DateTime('-1 day'));
-        $this->assertFalse(forumIsOpenToLearners($forum), 'already closed');
+        $this->assertFalse(\forumIsOpenToLearners($forum), 'already closed');
 
         $forum->setEndTime(new DateTime('+1 day'));
-        $this->assertTrue(forumIsOpenToLearners($forum));
+        $this->assertTrue(\forumIsOpenToLearners($forum));
 
         $forum->getFirstResourceLink()->setVisibility(ResourceLink::VISIBILITY_DRAFT);
-        $this->assertFalse(forumIsOpenToLearners($forum), 'hidden');
+        $this->assertFalse(\forumIsOpenToLearners($forum), 'hidden');
     }
 
     public function testOnlyCurrentMembersGetTheForumMessages(): void
@@ -92,7 +89,7 @@ final class ForumLearnerAccessTest extends KernelTestCase
         $this->getEntityManager()->flush();
         ChamiloSession::write('_real_cid', $course->getId());
 
-        $this->assertTrue(isForumNotificationRecipient((int) $member->getId()));
-        $this->assertFalse(isForumNotificationRecipient((int) $former->getId()));
+        $this->assertTrue(\isForumNotificationRecipient((int) $member->getId()));
+        $this->assertFalse(\isForumNotificationRecipient((int) $former->getId()));
     }
 }

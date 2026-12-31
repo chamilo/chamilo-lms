@@ -11,13 +11,13 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
 use Chamilo\Tests\AbstractApiTest;
-use Chamilo\Tests\SessionLoginTrait;
 use Chamilo\Tests\ChamiloTestTrait;
+use Chamilo\Tests\SessionLoginTrait;
 
 class SessionControllerTest extends AbstractApiTest
 {
-    use SessionLoginTrait;
     use ChamiloTestTrait;
+    use SessionLoginTrait;
 
     public function testAbout(): void
     {

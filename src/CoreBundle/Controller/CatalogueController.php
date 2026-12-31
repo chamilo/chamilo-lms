@@ -93,8 +93,7 @@ class CatalogueController extends AbstractController
         UsergroupRepository $usergroupRepository,
         SettingsManager $settingsManager,
         ExtraFieldRepository $extraFieldRepository
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $user = $this->userHelper->getCurrent();
 
         // Same gate as the course catalogue: anonymous users only see a published catalogue.

@@ -64,8 +64,7 @@ final class ResourceNodeVoterPublicCourseTest extends AbstractApiTest
     private function bootstrapScenario(
         string $suffix,
         int $visibility = ResourceLink::VISIBILITY_PUBLISHED
-    ): array
-    {
+    ): array {
         $_SERVER['REMOTE_ADDR'] = 'localhost';
 
         /** @var CourseRepository $courseRepo */

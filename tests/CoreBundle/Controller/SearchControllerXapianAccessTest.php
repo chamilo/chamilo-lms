@@ -7,8 +7,8 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller;
 
 use Chamilo\Tests\AbstractApiTest;
-use Chamilo\Tests\SessionLoginTrait;
 use Chamilo\Tests\ChamiloTestTrait;
+use Chamilo\Tests\SessionLoginTrait;
 
 /**
  * ctrl-m-z-05: POST /search/xapian/demo-index was only gated by the controller's class-level
@@ -16,8 +16,8 @@ use Chamilo\Tests\ChamiloTestTrait;
  */
 final class SearchControllerXapianAccessTest extends AbstractApiTest
 {
-    use SessionLoginTrait;
     use ChamiloTestTrait;
+    use SessionLoginTrait;
 
     public function testXapianDemoIndexRequiresAdmin(): void
     {

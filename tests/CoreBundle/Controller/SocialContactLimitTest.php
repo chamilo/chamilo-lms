@@ -10,8 +10,8 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\AbstractApiTest;
-use Chamilo\Tests\SessionLoginTrait;
 use Chamilo\Tests\ChamiloTestTrait;
+use Chamilo\Tests\SessionLoginTrait;
 use Symfony\Component\RateLimiter\LimiterInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
@@ -21,8 +21,8 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
  */
 final class SocialContactLimitTest extends AbstractApiTest
 {
-    use SessionLoginTrait;
     use ChamiloTestTrait;
+    use SessionLoginTrait;
 
     public function testInvitationsAreRefusedOnceTheSenderReachedTheLimit(): void
     {

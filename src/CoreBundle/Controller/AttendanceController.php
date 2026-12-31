@@ -40,6 +40,8 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+use const ARRAY_FILTER_USE_KEY;
+
 #[IsGranted('ROLE_USER')]
 #[Route('/attendance')]
 class AttendanceController extends AbstractController
@@ -102,7 +104,7 @@ class AttendanceController extends AbstractController
                     $data[$field] = array_filter(
                         $data[$field],
                         static fn (string $key): bool => \in_array((int) strstr($key, '-', true), $userIds, true),
-                        \ARRAY_FILTER_USE_KEY
+                        ARRAY_FILTER_USE_KEY
                     );
                 }
             }

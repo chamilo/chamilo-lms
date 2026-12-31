@@ -611,5 +611,4 @@ final class MyStudentsTrackingAccessTest extends AbstractApiTest
             'session_id'
         );
     }
-
 }

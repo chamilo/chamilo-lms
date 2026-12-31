@@ -12,8 +12,8 @@ use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
 use Chamilo\Tests\AbstractApiTest;
-use Chamilo\Tests\SessionLoginTrait;
 use Chamilo\Tests\ChamiloTestTrait;
+use Chamilo\Tests\SessionLoginTrait;
 
 /**
  * ctrl-m-z-01: a closed social group must not be self-joinable without moderator approval,
@@ -21,8 +21,8 @@ use Chamilo\Tests\ChamiloTestTrait;
  */
 final class SocialGroupJoinSecurityTest extends AbstractApiTest
 {
-    use SessionLoginTrait;
     use ChamiloTestTrait;
+    use SessionLoginTrait;
 
     public function testSelfJoinOnClosedGroupCannotSelfAccept(): void
     {

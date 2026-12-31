@@ -9,8 +9,8 @@ namespace Chamilo\Tests\CoreBundle\Controller;
 use Chamilo\CoreBundle\Helpers\ThemeHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\AbstractApiTest;
-use Chamilo\Tests\SessionLoginTrait;
 use Chamilo\Tests\ChamiloTestTrait;
+use Chamilo\Tests\SessionLoginTrait;
 use League\Flysystem\FilesystemOperator;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
@@ -20,8 +20,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  */
 final class ThemeLogoUploadTest extends AbstractApiTest
 {
-    use SessionLoginTrait;
     use ChamiloTestTrait;
+    use SessionLoginTrait;
 
     public function testLogosOfAnotherThemeCannotBeChanged(): void
     {

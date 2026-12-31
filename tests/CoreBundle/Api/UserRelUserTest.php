@@ -265,12 +265,15 @@ class UserRelUserTest extends AbstractApiTest
 
         $em = $this->getEntityManager();
         $relation = (new UserRelUser())->setUser($user)->setFriend($friend)
-            ->setRelationType(UserRelUser::USER_RELATION_TYPE_GOODFRIEND);
+            ->setRelationType(UserRelUser::USER_RELATION_TYPE_GOODFRIEND)
+        ;
         $inverse = (new UserRelUser())->setUser($friend)->setFriend($user)
-            ->setRelationType(UserRelUser::USER_RELATION_TYPE_FRIEND);
+            ->setRelationType(UserRelUser::USER_RELATION_TYPE_FRIEND)
+        ;
         // Only one side is stored: the other user no longer holds this friendship.
         $leftover = (new UserRelUser())->setUser($user)->setFriend($other)
-            ->setRelationType(UserRelUser::USER_RELATION_TYPE_GOODFRIEND);
+            ->setRelationType(UserRelUser::USER_RELATION_TYPE_GOODFRIEND)
+        ;
         $em->persist($relation);
         $em->persist($inverse);
         $em->persist($leftover);

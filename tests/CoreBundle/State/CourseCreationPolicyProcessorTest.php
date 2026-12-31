@@ -6,14 +6,14 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\State;
 
-use Symfony\Bundle\SecurityBundle\Security;
-use Chamilo\CoreBundle\Settings\SettingsManager;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\State\CourseCreationPolicyProcessor;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class CourseCreationPolicyProcessorTest extends TestCase

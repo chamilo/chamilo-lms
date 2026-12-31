@@ -177,7 +177,7 @@ final class ExerciseSaveDeleteCharacterizationTest extends KernelTestCase
     {
         $exercise = $this->newExercise($title);
         foreach ($props as $k => $v) {
-            $exercise->$k = $v;
+            $exercise->{$k} = $v;
         }
         $exercise->save();
         $this->assertGreaterThan(0, $exercise->getId());

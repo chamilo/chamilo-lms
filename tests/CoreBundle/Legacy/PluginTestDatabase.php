@@ -44,6 +44,7 @@ final class PluginTestDatabase
     public static function pdo(): PDO
     {
         self::skipUnlessMySql();
+
         // Releases the metadata locks of the test transaction before the DDL, then opens a new one for the
         // PHPUnit extension to roll back. Outside a test there is no transaction to release.
         try {

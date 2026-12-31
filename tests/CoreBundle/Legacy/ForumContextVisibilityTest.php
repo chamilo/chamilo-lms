@@ -12,8 +12,7 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CourseBundle\Entity\CForum;
 use PHPUnit\Framework\TestCase;
-
-use function isResourcePublishedInContext;
+use ReflectionProperty;
 
 /**
  * The visibility a learner gets is the one of the session when it has its own link, else the base course one.
@@ -29,16 +28,16 @@ final class ForumContextVisibilityTest extends TestCase
         $draft = ResourceLink::VISIBILITY_DRAFT;
 
         $hiddenInSession = $this->forum($course, [[null, $published], [$session, $draft]]);
-        $this->assertTrue(isResourcePublishedInContext($hiddenInSession, $course, null));
-        $this->assertFalse(isResourcePublishedInContext($hiddenInSession, $course, $session));
-        $this->assertTrue(isResourcePublishedInContext($hiddenInSession, $course, $otherSession));
+        $this->assertTrue(\isResourcePublishedInContext($hiddenInSession, $course, null));
+        $this->assertFalse(\isResourcePublishedInContext($hiddenInSession, $course, $session));
+        $this->assertTrue(\isResourcePublishedInContext($hiddenInSession, $course, $otherSession));
 
         $shownInSession = $this->forum($course, [[$session, $published], [null, $draft]]);
-        $this->assertTrue(isResourcePublishedInContext($shownInSession, $course, $session));
-        $this->assertFalse(isResourcePublishedInContext($shownInSession, $course, null));
-        $this->assertFalse(isResourcePublishedInContext($shownInSession, $course, $otherSession));
+        $this->assertTrue(\isResourcePublishedInContext($shownInSession, $course, $session));
+        $this->assertFalse(\isResourcePublishedInContext($shownInSession, $course, null));
+        $this->assertFalse(\isResourcePublishedInContext($shownInSession, $course, $otherSession));
 
-        $this->assertFalse(isResourcePublishedInContext($this->forum($course, []), $course, null));
+        $this->assertFalse(\isResourcePublishedInContext($this->forum($course, []), $course, null));
     }
 
     /**
@@ -57,7 +56,7 @@ final class ForumContextVisibilityTest extends TestCase
 
     private function withId(object $entity, int $id): object
     {
-        (new \ReflectionProperty($entity, 'id'))->setValue($entity, $id);
+        (new ReflectionProperty($entity, 'id'))->setValue($entity, $id);
 
         return $entity;
     }

@@ -118,6 +118,17 @@ final class LpAccessControlTest extends KernelTestCase
         $this->assertLessThan(strpos($code, '->flush('), $match[0][1], $path);
     }
 
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function subscriptionPages(): array
+    {
+        return [
+            'lp_subscribe_users' => ['public/main/lp/lp_subscribe_users.php', 'learnpath::lpBelongsToCurrentCourse($lpId)'],
+            'lp_subscribe_users_to_category' => ['public/main/lp/lp_subscribe_users_to_category.php', 'learnpath::categoryBelongsToCurrentCourse($categoryId)'],
+        ];
+    }
+
     public function testCategoryOfAnotherCourseCannotBeChangedOrDeleted(): void
     {
         $foreign = $this->category($this->otherCourse());
@@ -148,17 +159,6 @@ final class LpAccessControlTest extends KernelTestCase
         $this->assertNotFalse($guard);
         $this->assertLessThan(strpos($code, 'switch ($action) {'."\n    case 'recalculate':"), $guard);
         $this->assertStringContainsString('CsrfProtectionListener::isSameOrigin($request)', $code);
-    }
-
-    /**
-     * @return array<string, array{string, string}>
-     */
-    public static function subscriptionPages(): array
-    {
-        return [
-            'lp_subscribe_users' => ['public/main/lp/lp_subscribe_users.php', 'learnpath::lpBelongsToCurrentCourse($lpId)'],
-            'lp_subscribe_users_to_category' => ['public/main/lp/lp_subscribe_users_to_category.php', 'learnpath::categoryBelongsToCurrentCourse($categoryId)'],
-        ];
     }
 
     /**

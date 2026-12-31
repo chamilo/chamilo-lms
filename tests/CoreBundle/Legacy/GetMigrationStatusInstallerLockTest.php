@@ -9,12 +9,8 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 use PHPUnit\Framework\TestCase;
 
 /**
- * legacy-admin-08: get_migration_status.php called checkMigrationStatus() completely
- * unauthenticated, with no isInstallerLocked() guard, even on a fully-installed instance -- unlike
- * its sibling migrate.php, which already added that guard (see GHSA-mfgc-693v-xq5v) so an
- * anonymous caller cannot keep hitting install-time logic post-install. This endpoint does no DB
- * write, but it did leak internal migration/version state (current migration name + progress
- * percentage) to anyone, unauthenticated, on every installed instance.
+ * get_migration_status.php and migrate.php have no authentication of their own, so both must
+ * refuse to run once the platform is installed and up to date.
  *
  * Executing either legacy script in-process is not practical here: both exit()/die() on the locked
  * path and read the real environment/database, which a unit test must not depend on. As with other
@@ -61,8 +57,7 @@ final class GetMigrationStatusInstallerLockTest extends TestCase
         foreach (
             [
                 "'status' => false,",
-                "InstallerState::UpgradeNotAuthorised => 'No '.InstallerGate::UPGRADE_FLAG_FILE.' found in the project root.',",
-                "InstallerState::RecoveryNotAuthorised => 'The installer is unavailable.',",
+                "'message' => 'Chamilo is already installed.',",
                 "'progress_percentage' => 0,",
                 "'current_migration' => '',",
                 "'redirect_to_step7' => false,",

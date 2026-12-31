@@ -67,6 +67,60 @@ function isAlreadyInstalledSystem()
 }
 
 /**
+ * Whether the anonymous installer endpoints must refuse to run: the platform is installed
+ * and either up to date, or its database cannot be reached. Same rule as the wizard (index.php).
+ */
+function isInstallerLocked(): bool
+{
+    $envFile = api_get_path(SYMFONY_SYS_PATH).'.env';
+    if (!file_exists($envFile)) {
+        return false;
+    }
+
+    try {
+        (new Dotenv())->loadEnv($envFile);
+    } catch (\Throwable) {
+        return true;
+    }
+
+    if ('1' !== (string) ($_ENV['APP_INSTALLED'] ?? $_SERVER['APP_INSTALLED'] ?? '')) {
+        return false;
+    }
+
+    try {
+        connectToDatabase(
+            $_ENV['DATABASE_HOST'] ?? 'localhost',
+            $_ENV['DATABASE_USER'] ?? '',
+            $_ENV['DATABASE_PASSWORD'] ?? '',
+            $_ENV['DATABASE_NAME'] ?? '',
+            (int) ($_ENV['DATABASE_PORT'] ?? 3306)
+        );
+        $connection = Database::getManager()->getConnection();
+        $connection->executeQuery('SELECT 1');
+    } catch (\Throwable) {
+        return true;
+    }
+
+    $dbVersion = '';
+    // An upgrade from 1.11 still has the "settings" table.
+    foreach (['settings_current', 'settings'] as $table) {
+        try {
+            $dbVersion = trim((string) $connection->fetchOne(
+                "SELECT selected_value FROM $table WHERE variable = 'chamilo_database_version' LIMIT 1"
+            ));
+
+            break;
+        } catch (\Throwable) {
+            // Try the next table.
+        }
+    }
+
+    $newVersion = (require __DIR__.'/version.php')['new_version'];
+
+    return '' !== $dbVersion && version_compare($dbVersion, $newVersion, '>=');
+}
+
+/**
  * This function checks if a php extension exists or not and returns an HTML status string.
  *
  * @param string $extensionName Name of the PHP extension to be checked

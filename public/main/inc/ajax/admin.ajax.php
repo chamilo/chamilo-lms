@@ -143,7 +143,6 @@ function check_system_version()
 
     $url = 'https://version.chamilo.org';
     $options = [
-        'verify' => false,
     ];
 
     $urlValidated = false;
@@ -277,7 +276,6 @@ function getLatestNews(): string
     $url = 'https://version.chamilo.org/c/news/latest.php';
 
     $client = new Client([
-        'verify'      => false,
         'timeout'     => 6,
         'http_errors' => false,
         'headers'     => ['Accept' => 'application/json'],
@@ -310,7 +308,6 @@ function getProSupport(): string
     $url = 'https://version.chamilo.org/c/support/latest.php';
 
     $client = new Client([
-        'verify'      => false,
         'timeout'     => 6,
         'http_errors' => false,
         'headers'     => ['Accept' => 'application/json'],

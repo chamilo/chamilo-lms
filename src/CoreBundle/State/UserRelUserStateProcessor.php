@@ -113,5 +113,20 @@ final class UserRelUserStateProcessor implements ProcessorInterface
         ) {
             throw new AccessDeniedHttpException('Only the recipient can accept a friend request.');
         }
+
+        // Without a request to accept, the other user must still hold the friendship.
+        if (UserRelUser::USER_RELATION_TYPE_FRIEND === $relation->getRelationType()
+            && UserRelUser::USER_RELATION_TYPE_FRIEND_REQUEST !== $previous->getRelationType()
+            && null === $this->entityManager->getRepository(UserRelUser::class)->findOneBy([
+                'user' => $relation->getFriend(),
+                'friend' => $relation->getUser(),
+                'relationType' => [
+                    UserRelUser::USER_RELATION_TYPE_FRIEND,
+                    UserRelUser::USER_RELATION_TYPE_GOODFRIEND,
+                ],
+            ])
+        ) {
+            throw new AccessDeniedHttpException('A friendship needs the consent of both users.');
+        }
     }
 }

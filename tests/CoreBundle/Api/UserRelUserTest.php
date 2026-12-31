@@ -256,6 +256,43 @@ class UserRelUserTest extends AbstractApiTest
         $this->assertResponseIsSuccessful();
     }
 
+    public function testAFriendshipIsEndedForBothSidesAndNeedsBothToComeBack(): void
+    {
+        $suffix = uniqid();
+        $user = $this->createUser('pair_user_'.$suffix);
+        $friend = $this->createUser('pair_friend_'.$suffix);
+        $other = $this->createUser('pair_other_'.$suffix);
+
+        $em = $this->getEntityManager();
+        $relation = (new UserRelUser())->setUser($user)->setFriend($friend)
+            ->setRelationType(UserRelUser::USER_RELATION_TYPE_GOODFRIEND);
+        $inverse = (new UserRelUser())->setUser($friend)->setFriend($user)
+            ->setRelationType(UserRelUser::USER_RELATION_TYPE_FRIEND);
+        // Only one side is stored: the other user no longer holds this friendship.
+        $leftover = (new UserRelUser())->setUser($user)->setFriend($other)
+            ->setRelationType(UserRelUser::USER_RELATION_TYPE_GOODFRIEND);
+        $em->persist($relation);
+        $em->persist($inverse);
+        $em->persist($leftover);
+        $em->flush();
+
+        $relationId = $relation->getId();
+        $inverseId = $inverse->getId();
+        $leftoverId = $leftover->getId();
+        $token = $this->getUserTokenFromUser($user);
+
+        $this->createClientWithCredentials($token)->request(
+            'PUT',
+            '/api/user_rel_users/'.$leftoverId,
+            ['json' => ['relationType' => UserRelUser::USER_RELATION_TYPE_FRIEND]]
+        );
+        $this->assertResponseStatusCodeSame(403);
+
+        $this->createClientWithCredentials($token)->request('DELETE', '/api/user_rel_users/'.$relationId);
+        $this->assertResponseStatusCodeSame(204);
+        $this->assertNull($this->getEntityManager()->find(UserRelUser::class, $inverseId));
+    }
+
     public function testSupervisionRelationCannotBeChangedByItsParties(): void
     {
         $learner = $this->createUser('learner_supervised');

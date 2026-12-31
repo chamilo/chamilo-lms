@@ -44,7 +44,6 @@ switch ($action) {
 
                 $url = 'https://version.chamilo.org/contactv2.php';
                 $options = [
-                    'verify' => false,
                 ];
 
                 $urlValidated = false;

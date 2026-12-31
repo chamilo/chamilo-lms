@@ -213,6 +213,7 @@ class CidReqListener
 
             if (empty($groupId)) {
                 $sessionHandler->remove('gid');
+                $sessionHandler->remove('group');
                 ChamiloSession::erase('gid');
                 $request->attributes->set(CidReqHelper::GROUP_ID_ATTRIBUTE, 0);
             } else {
@@ -222,7 +223,11 @@ class CidReqListener
                     throw new NotFoundHttpException($this->translator->trans('Group not found'));
                 }
 
-                $group->setParent($course);
+                // A gid only has a meaning for a group of that course. GroupVoter checks the
+                // user's role in the group's own course, not in the requested one.
+                if (!$group->isDirectChildOfCourse($course)) {
+                    throw new AccessDeniedHttpException($this->translator->trans("You're not allowed in this group"));
+                }
 
                 // The tool the request works in decides, as each tool of the group has its own state.
                 $groupTool = $this->groupToolFromRequest->getTool($request);
@@ -346,6 +351,7 @@ class CidReqListener
         $sessionHandler->remove('gid');
         $sessionHandler->remove('is_allowed_in_course');
         $sessionHandler->remove('_real_cid');
+        $sessionHandler->remove('group');
         $sessionHandler->remove('_course');
         $sessionHandler->remove('_locale_course');
         $sessionHandler->remove('course');

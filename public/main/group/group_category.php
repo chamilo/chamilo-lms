@@ -4,6 +4,7 @@
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ToolIcon;
+use Chamilo\CourseBundle\Entity\CGroupCategory;
 
 require_once __DIR__.'/../inc/global.inc.php';
 
@@ -60,6 +61,11 @@ function check_groups_per_user($value)
 }
 
 if (isset($_GET['id'])) {
+    $categoryEntity = Database::getManager()->getRepository(CGroupCategory::class)->find((int) $_GET['id']);
+    if (null === $categoryEntity || !$categoryEntity->isDirectChildOfCourse(api_get_course_entity())) {
+        api_not_allowed(true);
+    }
+
     $category = GroupManager::get_category($_GET['id']);
     $nameTools = get_lang('Edit group category').': '.$category['title'];
 } else {

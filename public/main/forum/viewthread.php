@@ -172,7 +172,9 @@ switch ($my_action) {
             && $attachPost->getThread()?->getIid() === $threadEntity->getIid()
             && Security::check_token('get')
             && (
-                (1 == $threadEntity->getForum()->getAllowEdit() && $attachPost->getUser()->getId() === api_get_user_id())
+                (1 == $threadEntity->getForum()->getAllowEdit()
+                    && $attachPost->getUser()->getId() === api_get_user_id()
+                    && forumIsOpenToLearners($threadEntity->getForum(), $threadEntity))
                 || (api_is_allowed_to_edit(false, true) && !api_is_session_general_coach())
             )
         ) {

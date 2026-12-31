@@ -147,6 +147,12 @@ if (!api_is_allowed_to_edit(false, true)
 ) {
     api_not_allowed();
 }
+// The forum of another course, or one hidden or closed for learners (with its category), takes no new thread.
+if (!forumBelongsToCurrentContext($forumEntity)
+    || (!api_is_allowed_to_edit(false, true) && !forumIsOpenToLearners($forumEntity))
+) {
+    api_not_allowed(true);
+}
 // 4. anonymous posts are not allowed and the user is not logged in
 if (!$_user['user_id'] && 1 != $forumEntity->getAllowAnonymous()) {
     api_not_allowed();

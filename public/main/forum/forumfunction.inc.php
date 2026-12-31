@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumAttachment;
@@ -1846,7 +1847,7 @@ function saveThread(
         ->setForum($forum)
         ->setUser($user)
         ->setThreadDate($post_date)
-        ->setThreadSticky((bool) ($values['thread_sticky'] ?? false))
+        ->setThreadSticky(api_is_allowed_to_edit(null, true) && !empty($values['thread_sticky']))
         ->setThreadTitleQualify($values['calification_notebook_title'] ?? '')
         ->setThreadQualifyMax(api_float_val($values['numeric_calification'] ?? 0))
         ->setThreadWeight(api_float_val($values['weight_calification'] ?? 0))
@@ -3237,12 +3238,20 @@ function store_edit_post(CForum $forum, $values)
 
     if (!empty($first_post) && $first_post['post_id'] == $values['post_id']) {
         // Simple edit
-        $params = [
-            'title' => $values['post_title'],
-            'thread_sticky' => isset($values['thread_sticky']) ? $values['thread_sticky'] : 0,
-        ];
-        $where = ['iid = ?' => [$values['thread_id']]];
-        Database::update($threadTable, $params, $where);
+        $isTeacher = api_is_allowed_to_edit(null, true);
+        $params = [];
+        // A title waiting for approval must not show as the title of the thread.
+        if ($isTeacher || !$forum->isModerated()) {
+            $params['title'] = $values['post_title'];
+        }
+        // Only teachers set or remove the sticky flag.
+        if ($isTeacher) {
+            $params['thread_sticky'] = isset($values['thread_sticky']) ? $values['thread_sticky'] : 0;
+        }
+        if (!empty($params)) {
+            $where = ['iid = ?' => [$values['thread_id']]];
+            Database::update($threadTable, $params, $where);
+        }
     }
 
     $status = '';
@@ -3565,11 +3574,43 @@ function handle_mail_cue($content, $id)
 }
 
 /**
+ * Whether a forum subscriber still gets the messages: a subscription outlives the enrolment. An open course is
+ * read by anyone, and a session keeps its own subscriber list.
+ */
+function isForumNotificationRecipient(int $userId): bool
+{
+    $course = api_get_course_entity();
+    if (null === $course
+        || api_get_session_id() > 0
+        || $course->isPublic()
+        || Course::OPEN_PLATFORM === $course->getVisibility()
+    ) {
+        return true;
+    }
+
+    $user = api_get_user_entity($userId);
+    if (null === $user) {
+        return false;
+    }
+
+    // The base course forums are also shown in the sessions of the course.
+    return $user->isAdmin()
+        || $course->hasSubscriptionByUser($user)
+        || Database::getManager()
+            ->getRepository(SessionRelCourseRelUser::class)
+            ->count(['user' => $user, 'course' => $course]) > 0;
+}
+
+/**
  * This function sends the mails for the mail notification.
  */
 function send_mail($userInfo, CForum $forum, CForumThread $thread, CForumPost $postInfo = null)
 {
     if (empty($userInfo) || empty($forum) || empty($thread)) {
+        return false;
+    }
+
+    if (!isForumNotificationRecipient((int) $userInfo['user_id'])) {
         return false;
     }
 

@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CForum;
@@ -19,6 +20,7 @@ use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 use function forumIsOpenToLearners;
+use function isForumNotificationRecipient;
 
 /**
  * A learner only opens a published forum, within its dates.
@@ -68,5 +70,29 @@ final class ForumLearnerAccessTest extends KernelTestCase
 
         $forum->getFirstResourceLink()->setVisibility(ResourceLink::VISIBILITY_DRAFT);
         $this->assertFalse(forumIsOpenToLearners($forum), 'hidden');
+    }
+
+    public function testOnlyCurrentMembersGetTheForumMessages(): void
+    {
+        self::bootKernel();
+        $container = self::getContainer();
+        Container::setContainer($container);
+        Container::setLegacyServices($container);
+        $httpSession = new HttpSession(new MockArraySessionStorage());
+        Container::setSession($httpSession);
+        $request = Request::create('/main/forum/viewthread.php');
+        $request->setSession($httpSession);
+        Container::setRequest($request);
+
+        $course = $this->createCourse('forum_subscriber_access');
+        $course->setVisibility(Course::REGISTERED);
+        $member = $this->createUser('forum_subscriber_member');
+        $former = $this->createUser('forum_subscriber_former');
+        $course->addUserAsStudent($member);
+        $this->getEntityManager()->flush();
+        ChamiloSession::write('_real_cid', $course->getId());
+
+        $this->assertTrue(isForumNotificationRecipient((int) $member->getId()));
+        $this->assertFalse(isForumNotificationRecipient((int) $former->getId()));
     }
 }

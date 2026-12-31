@@ -6454,3 +6454,24 @@ Then("I delete the social group I just created", async ({ page }) => {
   )
   expect(status).toBe(200)
 })
+
+async function getOwnResourceNodeId(page: Page): Promise<number> {
+  const response = await page.request.get("/check-session", { headers: { Accept: "application/json" } })
+  const { user } = await response.json()
+
+  return user.resourceNode.id
+}
+
+Given("I am on the personal files page {string}", async ({ page }, name: string) => {
+  await gotoReliably(page, `/resources/personal_files/${await getOwnResourceNodeId(page)}/${name}`)
+})
+
+When("I open the {string} page of my personal file {string}", async ({ page }, name: string, title: string) => {
+  const nodeId = await getOwnResourceNodeId(page)
+  const response = await page.request.get("/api/personal_files", {
+    headers: { Accept: "application/ld+json" },
+    params: { title, "resourceNode.parent": nodeId },
+  })
+  const [file] = (await response.json())["hydra:member"]
+  await gotoReliably(page, `/resources/personal_files/${nodeId}/${name}?id=${encodeURIComponent(file["@id"])}`)
+})

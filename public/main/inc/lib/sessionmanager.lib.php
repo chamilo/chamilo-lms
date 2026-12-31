@@ -1190,6 +1190,15 @@ class SessionManager
             $limit = " LIMIT ".$options['limit'];
         }
 
+        /** @var CSurvey $survey */
+        $survey = Container::getSurveyRepository()->find($surveyId);
+        $anonymous = 1 == $survey->getAnonymous();
+
+        // The grid filters and order of an anonymous survey would let the viewer re-identify the rows.
+        if ($anonymous) {
+            unset($options['where'], $options['order']);
+        }
+
         if (!empty($options['where'])) {
             $where .= ' '.$options['where'];
         }
@@ -1209,11 +1218,7 @@ class SessionManager
         while ($user = Database::fetch_array($rs)) {
             $users[$user['user_id']] = $user;
         }
-        $repo = Container::getSurveyRepository();
-        /** @var CSurvey $survey */
-        $survey = $repo->find($surveyId);
         $questions = $survey->getQuestions();
-        $anonymous = (1 == $survey->getAnonymous()) ? true : false;
 
         $table = [];
         foreach ($users as $user) {

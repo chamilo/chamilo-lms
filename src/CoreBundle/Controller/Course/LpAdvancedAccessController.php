@@ -12,13 +12,13 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpRelUser;
 use DateTime;
-use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
@@ -26,7 +26,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
-use Throwable;
 
 #[Route('/resources/lp/{lpId}/advanced-access')]
 final class LpAdvancedAccessController extends AbstractController
@@ -949,23 +948,19 @@ final class LpAdvancedAccessController extends AbstractController
         ;
     }
 
-    private function parseDate(mixed $value): ?DateTimeInterface
+    /**
+     * The page sends and shows the dates in the time zone of the user, and they are saved in UTC.
+     */
+    private function parseDate(mixed $value): ?DateTime
     {
-        $value = trim((string) $value);
-        if ('' === $value) {
-            return null;
-        }
-
-        try {
-            return new DateTimeImmutable($value);
-        } catch (Throwable) {
-            return null;
-        }
+        return DateTimeHelper::localToUtc(trim((string) $value));
     }
 
     private function formatDateTime(?DateTimeInterface $date): ?string
     {
-        return $date instanceof DateTimeInterface ? $date->format('Y-m-d\TH:i') : null;
+        return $date instanceof DateTimeInterface
+            ? DateTimeHelper::localTime($date, format: 'Y-m-d\TH:i')
+            : null;
     }
 
     /**

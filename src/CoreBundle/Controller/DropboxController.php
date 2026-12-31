@@ -22,6 +22,7 @@ use Symfony\Component\HttpFoundation\{BinaryFileResponse,
     Response,
     ResponseHeaderBag,
     StreamedResponse};
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Mime\MimeTypes;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -74,10 +75,16 @@ class DropboxController extends AbstractController
 
     /**
      * Pull Chamilo context (cid/sid/gid) from query string.
+     *
+     * cid is mandatory: every dropbox endpoint operates on a course, and CidReqListener
+     * only authorizes (CourseVoter::VIEW) when ?cid is present and non-zero.
      */
     private function context(Request $r): array
     {
         $cid = (int) $r->query->get('cid', 0);
+        if ($cid <= 0) {
+            throw new BadRequestHttpException('Missing or invalid cid');
+        }
         $sid = $r->query->get('sid') ? (int) $r->query->get('sid') : null;
         $gid = $r->query->get('gid') ? (int) $r->query->get('gid') : null;
 
@@ -89,16 +96,6 @@ class DropboxController extends AbstractController
     {
         [$cid, $sid, $gid] = $this->context($r);
         $me = (int) $this->getUser()?->getId();
-
-        if ($cid <= 0) {
-            $ref = (string) $r->headers->get('referer', '');
-            if ($ref && preg_match('#/resources/dropbox/(\d+)/#', $ref, $m)) {
-                $cid = (int) $m[1];
-            }
-        }
-        if ($cid <= 0) {
-            return $this->json(['message' => 'Missing course id (cid)'], 400);
-        }
 
         $conn = $this->em->getConnection();
         $userRows = [];

@@ -1,85 +1,86 @@
-import { computed, ref, watch } from "vue"
-import { useStore } from "vuex"
+import { ref } from "vue"
 import { useRoute } from "vue-router"
-import { isEmpty } from "lodash"
 import { useI18n } from "vue-i18n"
 import { useNotification } from "./notification"
+import documentsService from "../services/documents"
+import pageService from "../services/pageService"
+import { getResourceIri } from "../utils/resourceIri"
+
+const services = {
+  Documents: {
+    collection: "documents",
+    find: (iri) => documentsService.getDocumentByIri(iri, { getFile: true }),
+    updateWithFormData: async (item) => (await documentsService.updateWithFormData(item)).json(),
+  },
+  Page: {
+    collection: "pages",
+    find: (iri) => pageService.findPage(iri),
+  },
+}
 
 export function useDatatableUpdate(servicePrefix) {
-  const moduleName = servicePrefix.toLowerCase()
+  const service = services[servicePrefix]
 
-  const store = useStore()
   const route = useRoute()
   const { t } = useI18n()
 
-  const { showSuccessNotification } = useNotification()
+  const { showErrorNotification, showSuccessNotification } = useNotification()
 
-  const isLoading = computed(() => store.getters[`${moduleName}/isLoading`])
+  const isLoading = ref(false)
 
   const item = ref({})
 
+  /**
+   * Loads the item of the current route.
+   * @returns {Promise<void>}
+   */
   async function retrieve() {
-    let id = route.params.id
+    const iri = getResourceIri(route.params.id || route.query.id, service.collection)
 
-    if (isEmpty(id)) {
-      id = route.query.id
-    }
-
-    if (isEmpty(id)) {
+    if (!iri) {
       return
     }
 
-    await store.dispatch(`${moduleName}/load`, decodeURIComponent(id))
+    isLoading.value = true
+
+    try {
+      item.value = await service.find(iri)
+    } catch (error) {
+      showErrorNotification(error)
+    } finally {
+      isLoading.value = false
+    }
   }
 
-  const retrievedItem = computed(() => {
-    let id = route.params.id
-
-    if (isEmpty(id)) {
-      id = route.query.id
-    }
-
-    if (isEmpty(id)) {
-      return null
-    }
-
-    return store.getters[`${moduleName}/find`](id)
-  })
-
-  watch(retrievedItem, (newValue) => {
-    item.value = newValue
-  })
-
-  async function updateItem(item) {
-    await store.dispatch(`${moduleName}/update`, item)
-  }
-
-  const updated = computed(() => store.state[moduleName].updated)
-
-  watch(updated, (newValue) => {
-    if (!newValue) {
-      return
-    }
-
-    onUpdated(item)
-  })
-
+  /**
+   * Saves the item. It rejects when the request fails.
+   * @param {Object} item
+   * @returns {Promise<void>}
+   */
   async function updateItemWithFormData(item) {
-    await store.dispatch(`${moduleName}/updateWithFormData`, item)
+    isLoading.value = true
+
+    try {
+      onUpdated(await service.updateWithFormData(item))
+    } finally {
+      isLoading.value = false
+    }
   }
 
+  /**
+   * Shows the notice of the update.
+   * @param {Object} item The updated item.
+   * @returns {void}
+   */
   function onUpdated(item) {
-    showSuccessNotification(t("{0} updated", [item["@id"]]))
+    showSuccessNotification(t("{0} updated", [item.resourceNode?.title ?? item.title]))
   }
 
   return {
     isLoading,
     item,
     retrieve,
-    retrievedItem,
-    updateItem,
     updateItemWithFormData,
-    updated,
     onUpdated,
   }
 }

@@ -783,7 +783,6 @@
 </template>
 
 <script setup>
-import { useStore } from "vuex"
 import { RESOURCE_LINK_DRAFT, RESOURCE_LINK_PUBLISHED } from "../../constants/entity/resourcelink"
 import { isEmpty } from "lodash"
 import { useRoute, useRouter } from "vue-router"
@@ -823,8 +822,10 @@ import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import { useCourseSettings } from "../../store/courseSettingStore"
 import { storeToRefs } from "pinia"
 import { useCidReqStore } from "../../store/cidReq"
+import { useResourceNodeStore } from "../../store/resourceNodeStore"
 
-const store = useStore()
+const resourceNodeStore = useResourceNodeStore()
+const { resourceNode } = storeToRefs(resourceNodeStore)
 const route = useRoute()
 const router = useRouter()
 const securityStore = useSecurityStore()
@@ -887,7 +888,15 @@ const hideDownloadIcon = computed(() => {
   return platformConfigStore.getSetting("document.documents_hide_download_icon") === "true"
 })
 
-const { filters, options, onUpdateOptions, deleteItem } = useDatatableList("Documents")
+const {
+  items: rawItems,
+  totalItems,
+  isLoading,
+  filters,
+  options,
+  onUpdateOptions,
+  deleteItem,
+} = useDatatableList("Documents")
 const { cid, sid, gid } = getCourseContext()
 const { isImage, isHtml, isFile } = useFileUtils()
 const { relativeDatetime } = useFormatDate()
@@ -961,8 +970,6 @@ function getVisibilityIcon(doc) {
   return ""
 }
 
-const rawItems = computed(() => store.getters["documents/getRecents"] || [])
-
 /**
  * Student view / learner visibility filter.
  * Note: We keep all existing behaviors and only filter the UI list for learners/student-view.
@@ -988,10 +995,6 @@ const items = computed(() => {
 
   return list
 })
-
-const isLoading = computed(() => store.getters["documents/isLoading"])
-const totalItems = computed(() => store.getters["documents/getTotalItems"])
-const resourceNode = computed(() => store.getters["resourcenode/getResourceNode"])
 
 const tableRenderKey = computed(() => {
   const rawNode = route.params.node || route.query.node || "root"
@@ -1201,28 +1204,23 @@ function resetTableStateForFolderChange() {
     page: 1,
   }
 
-  store.commit("documents/updateField", {
-    path: "resetList",
-    value: true,
-  })
-
   unselectAll()
 }
 
-// Keep local loading in sync with the store loading state.
+// Keep local loading in sync with the loading state of the list.
 watch(isLoading, (val) => {
   if (val) {
     tableLoading.value = true
     return
   }
 
-  // If we already triggered at least one load and the store is not loading anymore, hide spinner.
+  // If we already triggered at least one load and the list is not loading anymore, hide spinner.
   if (hasRequestedList.value) {
     tableLoading.value = false
   }
 })
 
-// If store loading toggles late (or not at all), stop local loading when data changes.
+// If the list loading toggles late (or not at all), stop local loading when data changes.
 watch([items, totalItems], () => {
   if (!hasRequestedList.value) return
   if (!isLoading.value) {
@@ -1288,7 +1286,7 @@ onMounted(async () => {
     nodeId = route.query.node
   }
 
-  await store.dispatch("resourcenode/findResourceNode", { id: `/api/resource_nodes/${nodeId}`, cid, sid, gid })
+  await resourceNodeStore.findResourceNode({ id: `/api/resource_nodes/${nodeId}`, cid, sid, gid })
 
   options.value.itemsPerPage = resolveDefaultRows(0)
   options.value.page = 1
@@ -1345,7 +1343,7 @@ watch(
     resetTableStateForFolderChange()
 
     const finderParams = { id: `/api/resource_nodes/${nodeId}`, cid, sid, gid }
-    await store.dispatch("resourcenode/findResourceNode", finderParams)
+    await resourceNodeStore.findResourceNode(finderParams)
     if ("DocumentsList" === routeName) {
       triggerTableLoad()
     }
@@ -1420,10 +1418,16 @@ function createNewFolder() {
       item.value.parentResourceNodeId = route.params.node
 
       tableLoading.value = true
-      store.dispatch("documents/createWithFormData", item.value).then(() => {
-        notification.showSuccessNotification(t("Saved"))
-        triggerTableLoad()
-      })
+      documentsService
+        .createWithFormData(item.value)
+        .then(() => {
+          notification.showSuccessNotification(t("Saved"))
+          triggerTableLoad()
+        })
+        .catch((error) => {
+          tableLoading.value = false
+          notification.showErrorNotification(error)
+        })
     }
 
     isNewFolderDialogVisible.value = false
@@ -1551,11 +1555,15 @@ async function deleteMultipleItems() {
 
   const documentsWithLp = Object.values(documentsWithLpMap)
 
+  let isDeleted = true
+
   if (itemsWithoutLp.length > 0) {
     try {
-      await store.dispatch("documents/delMultiple", itemsWithoutLp)
+      await Promise.all(itemsWithoutLp.map((document) => documentsService.deleteDocument(document.iid)))
     } catch (e) {
+      isDeleted = false
       console.error("[Documents] Error deleting documents without LP:", e)
+      notification.showErrorNotification(e)
     }
   }
 
@@ -1571,7 +1579,10 @@ async function deleteMultipleItems() {
     item.value = {}
     isDeleteWarningLpDialogVisible.value = true
   } else {
-    notification.showSuccessNotification(t("Documents deleted"))
+    if (isDeleted) {
+      notification.showSuccessNotification(t("Documents deleted"))
+    }
+
     unselectAll()
   }
 
@@ -1583,12 +1594,21 @@ function unselectAll() {
   selectedItems.value = []
 }
 
-function deleteSingleItem() {
-  tableLoading.value = true
-  deleteItem(item)
-  item.value = {}
+/**
+ * Deletes the document of the confirmation dialog. The list is loaded again after the deletion.
+ */
+async function deleteSingleItem() {
   isDeleteItemDialogVisible.value = false
-  triggerTableLoad()
+  tableLoading.value = true
+
+  try {
+    await deleteItem(item)
+  } catch (error) {
+    tableLoading.value = false
+    notification.showErrorNotification(error)
+  } finally {
+    item.value = {}
+  }
 }
 
 function onPage(event) {

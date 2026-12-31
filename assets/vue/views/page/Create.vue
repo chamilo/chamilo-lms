@@ -2,15 +2,14 @@
   <div>
     <PageForm
       v-model="item"
-      @submit="createItem"
+      @submit="create"
     />
     <Loading :visible="isLoading" />
   </div>
 </template>
 
 <script setup>
-import { computed, ref, watch } from "vue"
-import { useStore } from "vuex"
+import { ref } from "vue"
 import { useSecurityStore } from "../../store/securityStore"
 
 import PageForm from "../../components/page/Form.vue"
@@ -19,16 +18,11 @@ import Loading from "../../components/Loading.vue"
 import { useDatatableCreate } from "../../composables/datatableCreate"
 import { useNotification } from "../../composables/notification"
 
-const store = useStore()
 const securityStore = useSecurityStore()
 
-const { createItem, onCreated } = useDatatableCreate("Page")
+const { isLoading, createItem, onCreated } = useDatatableCreate("Page")
 
 const { showErrorNotification } = useNotification()
-
-const error = computed(() => store.state["page"].error)
-const isLoading = computed(() => store.state["page"].isLoading)
-const created = computed(() => store.state["page"].created)
 
 const item = ref({
   enabled: true,
@@ -36,19 +30,16 @@ const item = ref({
   url: "/api/access_urls/" + window.access_url_id,
 })
 
-watch(created, (newCreated) => {
-  if (!newCreated) {
-    return
+/**
+ * Creates the page and goes back to the list of pages.
+ * @param {Object} page
+ * @returns {Promise<void>}
+ */
+async function create(page) {
+  try {
+    onCreated(await createItem(page))
+  } catch (error) {
+    showErrorNotification(error)
   }
-
-  onCreated(item)
-})
-
-watch(error, (newError) => {
-  if (!newError) {
-    return
-  }
-
-  showErrorNotification(newError)
-})
+}
 </script>

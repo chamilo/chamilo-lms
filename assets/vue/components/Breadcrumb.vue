@@ -43,10 +43,10 @@
 import { computed, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { storeToRefs } from "pinia"
-import { useStore } from "vuex"
 import { useI18n } from "vue-i18n"
 import Breadcrumb from "primevue/breadcrumb"
 import { useCidReqStore } from "../store/cidReq"
+import { useResourceNodeStore } from "../store/resourceNodeStore"
 import { formatToolName, getQueryInt, normalizeLegacyUrl, stripHtml } from "../utils/breadcrumb"
 import BaseIcon from "./basecomponents/BaseIcon.vue"
 
@@ -57,7 +57,8 @@ const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 const { course, session } = storeToRefs(cidReqStore)
-const store = useStore()
+const resourceNodeStore = useResourceNodeStore()
+const { resourceNode } = storeToRefs(resourceNodeStore)
 
 // Personal pages that live outside any course. The cidReq store can still hold the course the
 // user came from, so these names keep that stale course out of their trail.
@@ -75,8 +76,6 @@ const personalRouteNames = [
 
 let legacyItems = []
 const calculatedList = ref([])
-
-const resourceNode = computed(() => store.getters["resourcenode/getResourceNode"])
 
 /**
  * Group breadcrumb support (no API calls)
@@ -553,10 +552,10 @@ async function loadResourceNodeIfNeeded() {
 
   if (needsNode) {
     try {
-      store.commit("resourcenode/ADD_RESOURCE_NODE", null)
+      resourceNodeStore.clear()
       const resourceApiId = nodeId.startsWith("/api/") ? nodeId : `/api/resource_nodes/${nodeId}`
 
-      await store.dispatch("resourcenode/findResourceNode", {
+      await resourceNodeStore.findResourceNode({
         id: resourceApiId,
         cid: course.value?.id,
         sid: session.value?.id,
@@ -565,7 +564,7 @@ async function loadResourceNodeIfNeeded() {
       console.error("[Breadcrumb] failed to load resourceNode", e)
     }
   } else {
-    store.commit("resourcenode/ADD_RESOURCE_NODE", null)
+    resourceNodeStore.clear()
   }
 }
 

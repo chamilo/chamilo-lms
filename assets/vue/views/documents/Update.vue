@@ -46,6 +46,7 @@ import DocumentsForm from "../../components/documents/Form.vue"
 import Loading from "../../components/Loading.vue"
 import EditLinks from "../../components/resource_links/EditLinks.vue"
 import { useDatatableUpdate } from "../../composables/datatableUpdate"
+import { useNotification } from "../../composables/notification"
 import { useSecurityStore } from "../../store/securityStore"
 import { useIsAllowedToEdit } from "../../composables/userPermissions"
 
@@ -53,6 +54,7 @@ const securityStore = useSecurityStore()
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const { isAllowedToEdit } = useIsAllowedToEdit({ tutor: true, coach: true, sessionCoach: true })
 const isCurrentTeacher = computed(() => securityStore.isCurrentTeacher || isAllowedToEdit.value)
 const { item, retrieve, updateItemWithFormData, isLoading } = useDatatableUpdate("Documents")
@@ -162,7 +164,12 @@ async function handleBack() {
 }
 
 async function updateAndReturnToList(payload) {
-  await updateItemWithFormData(payload)
+  try {
+    await updateItemWithFormData(payload)
+  } catch (error) {
+    showErrorNotification(error)
+    return
+  }
 
   if (isLearningPathContext.value) {
     await router.push(buildLearningPathBuilderRoute())

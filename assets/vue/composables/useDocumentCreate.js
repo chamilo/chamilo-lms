@@ -1,24 +1,39 @@
-import { computed, onBeforeUnmount, watch } from "vue"
-import { useStore } from "vuex"
+import { ref } from "vue"
 import { useNotification } from "./notification"
-
-const MODULE = "documents"
+import documentsService from "../services/documents"
+import SubmissionError from "../error/SubmissionError"
 
 export function useDocumentCreate() {
-  const store = useStore()
   const { showErrorNotification } = useNotification()
 
-  const isLoading = computed(() => store.state[MODULE].isLoading)
-  const error = computed(() => store.state[MODULE].error)
-  const created = computed(() => store.state[MODULE].created)
-  const violations = computed(() => store.state[MODULE].violations)
+  const isLoading = ref(false)
+  const error = ref("")
+  const created = ref(null)
+  const violations = ref(null)
 
-  watch(error, (message) => {
-    if (message) showErrorNotification(message)
-  })
+  /**
+   * Creates a document. It rejects when the request fails.
+   * @param {Object} payload
+   * @returns {Promise<void>}
+   */
+  async function createWithFormData(payload) {
+    error.value = ""
+    violations.value = null
+    isLoading.value = true
 
-  function createWithFormData(payload) {
-    return store.dispatch(`${MODULE}/createWithFormData`, payload)
+    try {
+      const response = await documentsService.createWithFormData(payload)
+
+      created.value = await response.json()
+    } catch (e) {
+      error.value = e.message
+      violations.value = e instanceof SubmissionError ? e.errors : null
+      showErrorNotification(e)
+
+      throw e
+    } finally {
+      isLoading.value = false
+    }
   }
 
   function onSendFormData(formRef) {
@@ -42,10 +57,6 @@ export function useDocumentCreate() {
     if (formRef) formRef.v$.$reset()
     if (itemRef) itemRef.value = {}
   }
-
-  onBeforeUnmount(() => {
-    store.dispatch(`${MODULE}/resetCreate`)
-  })
 
   return {
     isLoading,

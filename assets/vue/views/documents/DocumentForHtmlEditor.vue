@@ -228,9 +228,7 @@
 </template>
 
 <script>
-import { mapActions, mapGetters } from "vuex"
-import { mapFields } from "vuex-map-fields"
-import ListMixin from "../../mixins/ListMixin"
+import documentsService from "../../services/documents"
 import resourceNodeService from "../../services/resourcenode"
 import { useI18n } from "vue-i18n"
 import { useFormatDate } from "../../composables/formatDate"
@@ -250,7 +248,6 @@ import DocumentEntryThumbnail from "../../components/documents/DocumentEntryThum
 
 export default {
   name: "DocumentForHtmlEditor",
-  servicePrefix: "Documents",
   components: {
     BaseTable,
     BaseDialogConfirmCancel,
@@ -261,11 +258,10 @@ export default {
     SectionHeader,
     DocumentEntryThumbnail,
   },
-  mixins: [ListMixin],
   setup() {
     const { t } = useI18n()
     const { relativeDatetime } = useFormatDate()
-    const { showErrorNotification } = useNotification()
+    const { showErrorNotification, showSuccessNotification } = useNotification()
     const route = useRoute()
     const { isAllowedToEdit } = useIsAllowedToEdit()
     const isCertificateMode = computed(() => route.query.filetype === "certificate")
@@ -276,6 +272,7 @@ export default {
       t,
       relativeDatetime,
       showErrorNotification,
+      showSuccessNotification,
       prettyBytes,
       showNewFolderButton,
       showUploadButton,
@@ -295,13 +292,21 @@ export default {
       nodeCache: new Map(),
     }
   },
+  data() {
+    return {
+      items: [],
+      totalItems: 0,
+      isLoading: false,
+      lastRequest: 0,
+    }
+  },
   created() {
     this.filters.loadNode = 1
   },
   async mounted() {
     this.filters.loadNode = 1
     await this.refreshNavigation()
-    this.onUpdateOptions(this.options)
+    await this.loadItems()
   },
   watch: {
     async currentRouteNodeParam(newVal, oldVal) {
@@ -314,25 +319,14 @@ export default {
       this.options.page = 1
       this.filters.loadNode = 1
 
+      // The user left the picker.
+      if (null === newVal) return
+
       await this.refreshNavigation()
-      this.onUpdateOptions(this.options)
+      await this.loadItems()
     },
   },
   computed: {
-    ...mapGetters("resourcenode", {
-      resourceNode: "getResourceNode",
-    }),
-    ...mapGetters("documents", {
-      items: "list",
-    }),
-    ...mapFields("documents", {
-      deletedResource: "deleted",
-      error: "error",
-      isLoading: "isLoading",
-      resetList: "resetList",
-      totalItems: "totalItems",
-      view: "view",
-    }),
     currentRouteNodeParam() {
       return this.$route?.params?.node ?? this.$route?.params?.id ?? null
     },
@@ -397,18 +391,53 @@ export default {
     },
   },
   methods: {
+    /**
+     * Loads one page of the current folder. An answer that arrives after a newer request is ignored.
+     * @returns {Promise<void>}
+     */
+    async loadItems() {
+      const { page, itemsPerPage, sortBy, sortDesc } = this.options
+      const params = {
+        ...this.filters,
+        "resourceNode.parent": this.getCurrentNodeId(),
+        page,
+        itemsPerPage,
+        type: this.$route.query.type,
+      }
+
+      if (sortBy) {
+        params[`order[${sortBy}]`] = sortDesc ? "desc" : "asc"
+      }
+
+      const request = ++this.lastRequest
+      this.isLoading = true
+
+      try {
+        const { items, totalItems } = await documentsService.listDocuments(params)
+
+        if (request === this.lastRequest) {
+          this.items = items
+          this.totalItems = totalItems ?? 0
+        }
+      } catch (error) {
+        if (request === this.lastRequest) {
+          this.showErrorNotification(error)
+        }
+      } finally {
+        if (request === this.lastRequest) {
+          this.isLoading = false
+        }
+      }
+    },
     onPage(event) {
       this.options.itemsPerPage = event.rows
       this.options.page = event.page + 1
-
-      this.$store.commit("documents/RESET_LIST")
-      this.resetList = true
-      this.onUpdateOptions(this.options)
+      this.loadItems()
     },
     sortingChanged(event) {
       this.options.sortBy = event.sortField
       this.options.sortDesc = event.sortOrder === -1
-      this.onUpdateOptions(this.options)
+      this.loadItems()
     },
 
     isFolderEntry(entry) {
@@ -667,16 +696,17 @@ export default {
         // Course context and default visibility derived server-side from the gated session course.
         this.item.parentResourceNodeId = this.getCurrentNodeId()
 
-        await this.create(this.item)
+        await documentsService.createWithFormData(this.item)
 
-        this.showMessage("Saved")
+        this.showSuccessNotification(this.t("Saved"))
         this.itemDialog = false
         this.item = {}
 
         await this.refreshNavigation()
-        this.onUpdateOptions(this.options)
+        await this.loadItems()
       } catch (e) {
         console.error("[DOC PICKER] Failed to create folder:", e)
+        this.showErrorNotification(e)
       }
     },
     uploadDocumentHandler() {
@@ -718,14 +748,15 @@ export default {
       }
 
       try {
-        await this.create(payload)
-        this.showMessage("Saved")
+        await documentsService.createWithFormData(payload)
+        this.showSuccessNotification(this.t("Saved"))
         this.resetUploadInput(e?.target)
 
         await this.refreshNavigation()
-        this.onUpdateOptions(this.options)
+        await this.loadItems()
       } catch (err) {
         console.error("[DOC PICKER] Upload failed:", err)
+        this.showErrorNotification(err)
       }
     },
     toAbsoluteUrl(url) {
@@ -797,29 +828,6 @@ export default {
         console.warn("[DOC MANAGER] CKEditor callback failed", e)
       }
     },
-    async fetchItems() {
-      if (this.items.length === this.totalItems) return
-      this.isBusy = true
-      let currentPage = this.options.page
-      currentPage++
-      this.options.page = currentPage
-      await this.fetchNewItems(this.options)
-      this.isBusy = false
-      return true
-    },
-    onRowSelected(items) {
-      this.selected = items
-    },
-
-    ...mapActions("documents", {
-      getPage: "fetchAll",
-      create: "createWithFormData",
-      deleteItem: "del",
-      deleteMultipleAction: "delMultiple",
-    }),
-    ...mapActions("resourcenode", {
-      findResourceNode: "findResourceNode",
-    }),
   },
 }
 </script>

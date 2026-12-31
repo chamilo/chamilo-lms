@@ -1006,7 +1006,7 @@ class AdminController extends BaseController
 
     /**
      * These pages show and change the files and resources of all the access URLs, so with several access URLs
-     * they are reserved to the administrators of the main URL.
+     * they are reserved to the administrators of all of them.
      */
     private function denyAccessUnlessAllUrlsAdmin(): void
     {
@@ -1015,20 +1015,8 @@ class AdminController extends BaseController
         }
 
         $user = $this->userHelper->getCurrent();
-        if (null === $user) {
+        if (null === $user || !Container::getAccessUrlScopeHelper()->isUnrestricted($user)) {
             throw $this->createAccessDeniedException();
         }
-
-        if ($user->isSuperAdmin()) {
-            return;
-        }
-
-        foreach ($user->getPortals() as $portal) {
-            if (1 === $portal->getUrl()?->getId()) {
-                return;
-            }
-        }
-
-        throw $this->createAccessDeniedException();
     }
 }

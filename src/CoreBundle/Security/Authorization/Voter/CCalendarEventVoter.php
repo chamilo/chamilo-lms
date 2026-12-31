@@ -93,7 +93,8 @@ class CCalendarEventVoter extends Voter
                     return true;
                 }
 
-                break;
+                // VIEW and EDIT also reach this case.
+                return self::DELETE === $attribute && $this->agendaHelper->canDeleteCourseEvent($event);
         }
 
         return false;

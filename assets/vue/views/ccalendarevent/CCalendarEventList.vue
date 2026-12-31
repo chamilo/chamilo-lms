@@ -80,14 +80,14 @@
         />
 
         <BaseButton
-          v-if="allowToEdit && showDeleteButton"
+          v-if="canDeleteEvent || userLink"
           :label="t('Delete')"
           icon="delete"
           type="danger"
           @click="confirmDelete"
         />
         <BaseButton
-          v-if="allowToEdit && showDeleteButton && item.seriesId"
+          v-if="canDeleteEvent && item.seriesId"
           :label="t('Delete all items')"
           icon="delete"
           type="danger"
@@ -177,7 +177,8 @@ const { course, session, group } = storeToRefs(cidReqStore)
 const { abbreviatedDatetime, getCurrentTimezone } = useFormatDate()
 const { showAddButton } = useCalendarActionButtons()
 
-const { isEditableByUser, allowSubscribeToEvent, allowUnsubscribeToEvent, getCalendarEvents } = useCalendarEvent()
+const { findUserLink, isEditableByUser, allowSubscribeToEvent, allowUnsubscribeToEvent, getCalendarEvents } =
+  useCalendarEvent()
 
 const item = ref({})
 const dialog = ref(false)
@@ -810,11 +811,11 @@ const showEditButton = computed(() => {
   return allowToEdit.value && allowAction(item.value.type)
 })
 
-const showDeleteButton = computed(() => {
-  return (
-    (isEditableByUser(item.value, securityStore.user.id) || allowUserEditAgenda.value) && allowAction(item.value.type)
-  )
-})
+// The creator and the course administrators delete the event itself.
+const canDeleteEvent = computed(() => allowToEdit.value && allowAction(item.value.type))
+
+// Any other user it was sent to only removes it from their own agenda, as an invitation.
+const userLink = computed(() => (allowToEdit.value ? undefined : findUserLink(item.value, securityStore.user.id)))
 
 const cal = ref(null)
 
@@ -822,29 +823,21 @@ function reFetch() {
   cal.value.getApi().refetchEvents()
 }
 
+/**
+ * Deletes the event, or only the link of the current user when they cannot delete the event.
+ */
 function confirmDelete() {
   requireConfirmation({
     title: t("Delete"),
     message: t("Are you sure you want to delete"),
     async accept() {
-      const isOwner = item.value.parentResourceNodeId === securityStore.user.id
-      const isAdmin = securityStore.isCourseAdmin || securityStore.isSessionAdmin
-      const resourceLinks = Array.isArray(item.value.resourceLinkListFromEntity)
-        ? item.value.resourceLinkListFromEntity
-        : []
-      const userLink = resourceLinks.find((link) => link?.user?.id === securityStore.user.id)
-
-      if (!isOwner && !isAdmin && !userLink) {
-        return
-      }
-
       isLoading.value = true
 
       try {
-        if (isOwner || isAdmin) {
+        if (canDeleteEvent.value) {
           await cCalendarEventService.deleteEvent(item.value["@id"])
         } else {
-          await resourceLinkService.deleteLink(`/api/resource_links/${userLink.id}`)
+          await resourceLinkService.deleteLink(`/api/resource_links/${userLink.value.id}`)
           currentEvent.remove()
         }
 

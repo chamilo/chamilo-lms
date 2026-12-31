@@ -25,7 +25,7 @@ export function useCalendarEvent() {
  * @returns {Object|undefined}
  */
 function findUserLink(event, userId) {
-  return event.resourceLinkListFromEntity.find((linkEntity) => linkEntity.user.id === userId)
+  return event.resourceLinkListFromEntity?.find((linkEntity) => linkEntity.user?.id === userId)
 }
 
 /**

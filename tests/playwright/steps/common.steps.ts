@@ -4960,6 +4960,35 @@ Given(
   },
 )
 
+// New, for calendarEventInvitation.feature: the form of the personal agenda only offers the contacts of
+// the user, and the test users are not contacts of each other. In-page fetch (not page.request.post):
+// CsrfProtectionListener needs the origin headers of the browser.
+Given("I created today the personal event {string} and invited the resolved user", async ({ page }, title: string) => {
+  const status = await page.evaluate(
+    async ({ title, uid, parentResourceNode }) => {
+      const day = new Date().toISOString().slice(0, 10)
+      const response = await fetch("/api/c_calendar_events", {
+        method: "POST",
+        headers: { "Content-Type": "application/ld+json" },
+        body: JSON.stringify({
+          title,
+          content: `<p>Content of ${title}</p>`,
+          startDate: `${day}T12:00:00+00:00`,
+          endDate: `${day}T13:00:00+00:00`,
+          allDay: false,
+          collective: false,
+          parentResourceNode,
+          resourceLinkList: [{ uid, visibility: 2 }],
+        }),
+      })
+
+      return response.status
+    },
+    { title, uid: Number(lastResolvedUserId), parentResourceNode: await getOwnResourceNodeId(page) },
+  )
+  expect(status).toBe(201)
+})
+
 // New, for calendarEventRepeat.feature: types a date relative to today into a
 // BaseCalendar date field (mm/dd/yyyy, the format of the English interface),
 // then closes its overlay by clicking the dialog title, as Escape would close

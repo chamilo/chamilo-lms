@@ -79,7 +79,8 @@
 </template>
 <script setup>
 import UserProfileCard from "../social/UserProfileCard.vue"
-import { onMounted, provide, ref } from "vue"
+import { onMounted, provide, ref, watch } from "vue"
+import { useRoute } from "vue-router"
 import { useSocialInfo } from "../../composables/useSocialInfo"
 import SocialGroupMenu from "../social/SocialGroupMenu.vue"
 import GroupInfoCard from "../social/GroupInfoCard.vue"
@@ -89,7 +90,8 @@ import { useI18n } from "vue-i18n"
 import BaseCard from "../../components/basecomponents/BaseCard.vue"
 
 const { t } = useI18n()
-const { user, isCurrentUser, groupInfo, isGroup, loadUser, isLoading } = useSocialInfo()
+const route = useRoute()
+const { user, isCurrentUser, groupInfo, isGroup, loadGroup, loadUser, isLoading } = useSocialInfo()
 
 const pendingInvitations = ref([])
 
@@ -127,6 +129,9 @@ provide("social-user", user)
 provide("is-current-user", isCurrentUser)
 provide("group-info", groupInfo)
 provide("is-group", isGroup)
+
+// The card and the menu of the group follow the page, without a reload.
+watch(() => route.params.group_id, loadGroup)
 
 onMounted(async () => {
   await loadUser()

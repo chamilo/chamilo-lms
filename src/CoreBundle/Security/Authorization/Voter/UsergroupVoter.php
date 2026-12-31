@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
@@ -27,7 +28,8 @@ class UsergroupVoter extends Voter
 
     public function __construct(
         private AccessDecisionManagerInterface $accessDecisionManager,
-        private UsergroupRepository $usergroupRepository
+        private UsergroupRepository $usergroupRepository,
+        private SettingsManager $settingsManager
     ) {}
 
     protected function supports(string $attribute, $subject): bool
@@ -73,10 +75,22 @@ class UsergroupVoter extends Voter
         }
 
         return match ($attribute) {
+            self::CREATE => $this->canCreate($usergroup),
             self::EDIT => $this->canEdit($usergroup, $currentUser),
             self::VIEW => $this->canView($usergroup, $currentUser),
             default => false,
         };
+    }
+
+    /**
+     * The users create social groups when the platform lets them. The classes are only for administrators. It reads the
+     * settings of now, not the ones that the session of the user keeps, as the page that shows the button does.
+     */
+    private function canCreate(Usergroup $usergroup): bool
+    {
+        return Usergroup::SOCIAL_CLASS === $usergroup->getGroupType()
+            && 'true' === $this->settingsManager->getSetting('social.allow_social_tool', true)
+            && 'true' === $this->settingsManager->getSetting('social.allow_students_to_create_groups_in_social', true);
     }
 
     private function canEdit(Usergroup $usergroup, $currentUser): bool

@@ -258,6 +258,7 @@ class PlatformConfigurationController extends AbstractController
                 'display.table_default_row',
                 'display.table_row_list',
                 'social.allow_social_tool',
+                'social.allow_students_to_create_groups_in_social',
                 'chat.allow_global_chat',
                 'chat.hide_chat_video',
                 'survey.show_pending_survey_in_menu',

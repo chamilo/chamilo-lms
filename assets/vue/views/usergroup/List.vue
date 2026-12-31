@@ -2,6 +2,7 @@
   <div class="p-4 social-groups">
     <SectionHeader :title="t('Social groups')">
       <BaseButton
+        v-if="canCreateGroup"
         type="success"
         icon="plus"
         :label="$t('Create group')"
@@ -287,7 +288,8 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue"
+import { computed, onMounted, ref } from "vue"
+import { useRouter } from "vue-router"
 import useVuelidate from "@vuelidate/core"
 import { required } from "@vuelidate/validators"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
@@ -298,10 +300,22 @@ import { useI18n } from "vue-i18n"
 import usergroupService from "../../services/usergroupService"
 import GroupSearch from "../../components/usergroup/GroupSearch.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import { useNotification } from "../../composables/notification"
+import { usePlatformConfig } from "../../store/platformConfig"
+import { useSecurityStore } from "../../store/securityStore"
 
 defineOptions({ name: "SocialGroupList" })
 
 const { t } = useI18n()
+const router = useRouter()
+const platformConfig = usePlatformConfig()
+const securityStore = useSecurityStore()
+const { showSuccessNotification, showErrorNotification } = useNotification()
+// The other users only create groups when the platform lets them.
+const canCreateGroup = computed(
+  () =>
+    securityStore.isAdmin || "true" === platformConfig.getSetting("social.allow_students_to_create_groups_in_social"),
+)
 const newestGroups = ref([])
 const popularGroups = ref([])
 const myGroups = ref([])
@@ -381,9 +395,10 @@ const createGroup = async () => {
 
       showCreateGroupDialog.value = false
       resetForm()
-      updateGroupsList()
+      showSuccessNotification(t("Group added"))
+      await router.push({ name: "UserGroupShow", params: { group_id: newGroup.id } })
     } catch (error) {
-      console.error("Failed to create group or upload picture:", error.response.data)
+      showErrorNotification(error)
     }
   }
 }

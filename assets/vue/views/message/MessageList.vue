@@ -234,7 +234,6 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from "vue"
-import { useStore } from "vuex"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import { useFormatDate } from "../../composables/formatDate"
@@ -253,6 +252,7 @@ import { useSecurityStore } from "../../store/securityStore"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import InputGroup from "primevue/inputgroup"
 import InputText from "primevue/inputtext"
+import { messageService } from "../../services/message"
 import messageRelUserService from "../../services/messagereluser"
 import { findAll as findAllMessageTags } from "../../services/messageTagService"
 import { useMessageReceiverFormatter } from "../../composables/message/messageFormatter"
@@ -261,7 +261,6 @@ import { deleteMailboxSelection } from "../../utils/deleteMailboxSelection"
 
 const route = useRoute()
 const router = useRouter()
-const store = useStore()
 const securityStore = useSecurityStore()
 const { t } = useI18n()
 
@@ -336,9 +335,9 @@ const goToCompose = () => {
 
 const tags = ref([])
 
-const items = computed(() => store.getters["message/getRecents"])
-const isLoading = computed(() => store.getters["message/isLoading"])
-const totalItems = computed(() => store.getters["message/getTotalItems"])
+const items = ref([])
+const isLoading = ref(false)
+const totalItems = ref(0)
 const hasEmailOpenTracking = computed(() => items.value?.some?.((message) => message.emailOpenTrackingActive) ?? false)
 
 const title = ref(null)
@@ -368,10 +367,16 @@ let fetchPayload = {}
 
 const rows = ref(initialRowsPerPage)
 
-function loadMessages(reset = true) {
+let lastRequestId = 0
+
+/**
+ * Loads the messages of the current folder. Only the answer of the last request is shown.
+ * @param {boolean} [reset=true] Clear the selection and go back to the first page.
+ * @returns {Promise<void>}
+ */
+async function loadMessages(reset = true) {
   if (reset) {
     selectedItems.value = []
-    store.dispatch("message/resetList")
     fetchPayload.page = 1
     rows.value = fetchPayload.itemsPerPage ?? initialRowsPerPage
     sortField.value = fetchPayload["order[title]"] ? "title" : "sendDate"
@@ -396,7 +401,25 @@ function loadMessages(reset = true) {
     fetchPayload.search = searchText.value
   }
 
-  return store.dispatch("message/fetchAll", { ...fetchPayload })
+  const requestId = ++lastRequestId
+  isLoading.value = true
+
+  try {
+    const result = await messageService.findAll({ ...fetchPayload })
+
+    if (requestId === lastRequestId) {
+      items.value = result.items
+      totalItems.value = result.totalItems ?? 0
+    }
+  } catch (e) {
+    if (mounted && requestId === lastRequestId) {
+      notification.showErrorNotification(e)
+    }
+  } finally {
+    if (requestId === lastRequestId) {
+      isLoading.value = false
+    }
+  }
 }
 
 const showingInbox = ref(false)
@@ -526,7 +549,7 @@ async function deleteMessages(messages, receiverType, multiple = false) {
     const result = await deleteMailboxSelection(
       messages,
       (message) => findMyReceiver(message, receiverType),
-      (receiver) => store.dispatch("messagereluser/del", receiver),
+      (receiver) => messageRelUserService.deleteMessageRelUser(receiver["@id"]),
       (progress) => (deleteProgress.value = progress),
       () => mounted,
     )

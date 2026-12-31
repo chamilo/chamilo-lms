@@ -10,6 +10,22 @@ import baseService from "./baseService"
 export default makeService("messages")
 
 /**
+ * @param {string} iri
+ * @returns {Promise<Object>}
+ */
+async function find(iri) {
+  return await baseService.get(iri)
+}
+
+/**
+ * @param {Object} params
+ * @returns {Promise<{totalItems: number, items: Object[]}>}
+ */
+async function findAll(params) {
+  return await baseService.getCollection("/api/messages", params)
+}
+
+/**
  * @param {Object} message
  * @returns {Promise<Object>}
  */
@@ -25,6 +41,8 @@ async function countUnreadMessages(params) {
 }
 
 export const messageService = {
+  find,
+  findAll,
   create,
   countUnreadMessages,
 }

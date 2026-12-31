@@ -6,23 +6,39 @@ name: PHPUnit 🐛
 #
 # Changes to the documentation or to the instructions for coding agents only are not
 # tested: no test reads these files. A workflow is skipped only when all the changed
-# files are listed. Same definition of documentation as in .github/labeler-files.yml.
+# files are left out with '!'. Same definition of documentation as in .github/labeler-files.yml.
+# These tests only run when a change can affect them: not for the Playwright tests or for the other workflows. The order
+# of 'paths' matters, the last pattern that matches a file wins.
 on:
   push:
     branches: [ master, '[0-9]+.*' ]
-    paths-ignore:
-      - '**/*.md'
-      - 'public/documentation/**'
-      - '.claude/**'
-      - '.agents/**'
+    paths:
+      - '**'
+      - '!**/*.md'
+      - '!public/documentation/**'
+      - '!.claude/**'
+      - '!.agents/**'
+      - '!.github/dependabot.yml'
+      - '!.github/workflows/**'
+      - '.github/workflows/phpunit.yml'
+      - '!.github/actions/setup-chamilo-playwright/**'
+      - '!tests/playwright/**'
+      - 'tests/playwright/fixtures/**' # used by some PHPUnit tests
   pull_request:
     # 'closed' only cancels the runs of the pull request, see 'concurrency' below
     types: [ opened, synchronize, reopened, closed ]
-    paths-ignore:
-      - '**/*.md'
-      - 'public/documentation/**'
-      - '.claude/**'
-      - '.agents/**'
+    paths:
+      - '**'
+      - '!**/*.md'
+      - '!public/documentation/**'
+      - '!.claude/**'
+      - '!.agents/**'
+      - '!.github/dependabot.yml'
+      - '!.github/workflows/**'
+      - '.github/workflows/phpunit.yml'
+      - '!.github/actions/setup-chamilo-playwright/**'
+      - '!tests/playwright/**'
+      - 'tests/playwright/fixtures/**' # used by some PHPUnit tests
   workflow_dispatch:
 
 permissions:

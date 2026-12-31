@@ -150,26 +150,47 @@ elseif ('POST' === $_SERVER['REQUEST_METHOD']
             return false;
     }
 } elseif ('POST' === $_SERVER['REQUEST_METHOD']) {
-    // Fallback: import from an existing file in /upload/ (no $_FILES)
-
+    // Fallback: import from an existing file in /archive/ (no $_FILES).
     if (!isset($_POST['file_name'])) {
         return false;
     }
 
-    // Escape path to ensure it only targets /archive/
-    $s = api_get_path(SYS_ARCHIVE_PATH).basename($_POST['file_name']);
+    if ('true' !== api_get_setting('lp.scorm_upload_from_cache')) {
+        Display::addFlash(
+            Display::return_message(get_lang('Not allowed'), 'error')
+        );
 
-    // Derive filename info
-    $info           = pathinfo($s);
-    $filename       = $info['basename'];
-    $extension      = $info['extension'] ?? '';
-    $file_base_name = str_replace('.'.$extension, '', $filename);
-    $new_dir        = api_replace_dangerous_char(trim($file_base_name));
+        return false;
+    }
+
+    if (!api_is_platform_admin() && !api_is_course_admin()) {
+        api_not_allowed(true);
+    }
+
+    $fileName = basename((string) $_POST['file_name']);
+    if ('' === $fileName) {
+        return false;
+    }
+
+    $s = api_get_path(SYS_ARCHIVE_PATH).$fileName;
+
+    if (!is_file($s) || !is_readable($s)) {
+        Display::addFlash(
+            Display::return_message(get_lang('File not found'), 'error')
+        );
+
+        return false;
+    }
 
     $result = learnpath::verify_document_size($s);
     if ($result) {
-        Display::addFlash(Display::return_message(get_lang('The file is too big to upload.')));
+        Display::addFlash(
+            Display::return_message(get_lang('The file is too big to upload.'))
+        );
+
+        return false;
     }
+
     $type = learnpath::getPackageType($s, basename($s));
 
     switch ($type) {

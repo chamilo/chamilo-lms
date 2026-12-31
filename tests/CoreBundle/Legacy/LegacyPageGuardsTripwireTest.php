@@ -62,6 +62,14 @@ final class LegacyPageGuardsTripwireTest extends TestCase
         }
     }
 
+    public function testTheAdminQuestionPreviewIsFiltered(): void
+    {
+        $this->assertStringContainsString(
+            'Security::remove_XSS($question->questionData, COURSEMANAGER)',
+            $this->page('admin/questions.php')
+        );
+    }
+
     private function page(string $path): string
     {
         return (string) file_get_contents(__DIR__.'/../../../public/main/'.$path);

@@ -324,11 +324,12 @@ export default {
   },
 
   /**
-   * Builds the PDF export URL for generated Gradebook certificates.
+   * Builds the export URL for generated Gradebook certificates.
    * @param {Object} params Course context and optional category/official-code filters.
-   * @returns {string} Certificate PDF export URL.
+   * @param {string} file export.pdf (the certificates) or report.csv (the list of their learners).
+   * @returns {string} Certificate export URL.
    */
-  buildCertificateExportUrl(params = {}) {
+  buildCertificateExportUrl(params = {}, file = "export.pdf") {
     const query = new URLSearchParams()
     Object.entries(params).forEach(([key, value]) => {
       if (value === null || value === undefined || value === "") {
@@ -338,7 +339,7 @@ export default {
     })
 
     const queryString = query.toString()
-    return `/api/gradebook/certificates/export.pdf${queryString ? `?${queryString}` : ""}`
+    return `/api/gradebook/certificates/${file}${queryString ? `?${queryString}` : ""}`
   },
 
   /**

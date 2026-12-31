@@ -6781,5 +6781,9 @@
     "Only numbers": "Ch\u1ec9 s\u1ed1",
     "Portrait": "D\u1ecdc",
     "Landscape": "Ngang",
-    "Export all to PDF": "Xu\u1ea5t t\u1ea5t c\u1ea3 sang PDF"
+    "Export all to PDF": "Xu\u1ea5t t\u1ea5t c\u1ea3 sang PDF",
+    "Delete all certificates": "X\u00f3a t\u1ea5t c\u1ea3 ch\u1ee9ng ch\u1ec9",
+    "Send certificate notification to all users": "G\u1eedi th\u00f4ng b\u00e1o ch\u1ee9ng ch\u1ec9 \u0111\u1ebfn t\u1ea5t c\u1ea3 ng\u01b0\u1eddi d\u00f9ng",
+    "Certificates report": "B\u00e1o c\u00e1o ch\u1ee9ng ch\u1ec9",
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "T\u1ed5ng tr\u1ecdng s\u1ed1 c\u1ee7a t\u1ea5t c\u1ea3 ho\u1ea1t \u0111\u1ed9ng ph\u1ea3i b\u1eb1ng t\u1ed5ng tr\u1ecdng s\u1ed1 \u0111\u01b0\u1ee3c ch\u1ec9 \u0111\u1ecbnh trong c\u00e0i \u0111\u1eb7t \u0111\u00e1nh gi\u00e1 c\u1ee7a b\u1ea1n, n\u1ebfu kh\u00f4ng ng\u01b0\u1eddi h\u1ecdc s\u1ebd kh\u00f4ng \u0111\u1ea1t \u0111\u01b0\u1ee3c \u0111i\u1ec3m \u0111\u1ee7 \u0111\u1ec3 ch\u1ee9ng nh\u1eadn."
 }

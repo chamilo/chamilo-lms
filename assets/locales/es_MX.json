@@ -6984,5 +6984,9 @@
     "Only numbers": "Solo n\u00fameros",
     "Portrait": "Vertical",
     "Landscape": "Horizontal",
-    "Export all to PDF": "Exportar todo a PDF"
+    "Export all to PDF": "Exportar todo a PDF",
+    "Delete all certificates": "Eliminar todos los certificados",
+    "Send certificate notification to all users": "Enviar notificaci\u00f3n de certificado a todos los usuarios",
+    "Certificates report": "Reporte de certificados",
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "La suma de todos los pesos de las actividades debe ser igual al peso total indicado en la configuraci\u00f3n de evaluaci\u00f3n, de lo contrario los aprendices no podr\u00e1n alcanzar la puntuaci\u00f3n suficiente para obtener su certificaci\u00f3n."
 }

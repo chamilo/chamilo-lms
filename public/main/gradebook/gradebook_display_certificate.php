@@ -5,6 +5,8 @@
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Service\Gradebook\GradebookCertificateGenerator;
 
 require_once __DIR__.'/../inc/global.inc.php';
 $current_course_tool = TOOL_GRADEBOOK;
@@ -44,6 +46,19 @@ if (!empty($categoryId)) {
     $category = $repo->find($categoryId);
 }
 $action = isset($_GET['action']) && $_GET['action'] ? $_GET['action'] : null;
+
+// The teachers have this page in Vue. The student bosses, the courses that use the CustomCertificate plugin and the
+// direct downloads still need this one.
+if (!$isBossOnly
+    && !in_array($action, ['export_all_certificates', 'export_all_certificates_zip'], true)
+    && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)
+    && Container::$container->get(IsAllowedToEditHelper::class)->check(coach: true)
+    && !Container::$container->get(GradebookCertificateGenerator::class)->usesCustomCertificate(api_get_course_entity())
+) {
+    header('Location: /gradebook/redirect?'.http_build_query(['view' => 'certificates'] + $_GET));
+
+    exit;
+}
 $filterOfficialCode = isset($_POST['filter']) ? Security::remove_XSS($_POST['filter']) : null;
 $filterOfficialCodeGet = isset($_GET['filter']) ? Security::remove_XSS($_GET['filter']) : null;
 

@@ -445,7 +445,7 @@ Feature: Assessments tool
     Then I should see "Minimum certification score"
     Then I press "Certificate"
     And I wait for the page content to settle
-    Then I press "Generate"
+    Then I press "Generate certificates"
     And I wait for the page content to settle
     Then I should see "Noa Orizales"
     And I should see "Certificate"

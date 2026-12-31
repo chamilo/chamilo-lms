@@ -6781,5 +6781,9 @@
     "Only numbers": "Tikai skait\u013ci",
     "Portrait": "Portrets",
     "Landscape": "Ainava",
-    "Export all to PDF": "Eksport\u0113t visu uz PDF"
+    "Export all to PDF": "Eksport\u0113t visu uz PDF",
+    "Delete all certificates": "Dz\u0113st visus sertifik\u0101tus",
+    "Send certificate notification to all users": "Nos\u016bt\u012bt sertifik\u0101ta pazi\u0146ojumu visiem lietot\u0101jiem",
+    "Certificates report": "Sertifik\u0101tu p\u0101rskats",
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Visu darb\u012bbu v\u0113rt\u0113jumu summai, j\u0101b\u016bt vien\u0101dai ar kop\u0113jo v\u0113rt\u012bbu, kura nor\u0101d\u012bta v\u0113rt\u0113juma iestat\u012bjumos, pret\u0113j\u0101 gad\u012bjum\u0101 skol\u0113ni nevar\u0113s sasniegt pietiekamu punktu skaitu, lai sasniegtu sertifik\u0101ciju."
 }

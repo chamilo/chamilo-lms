@@ -6781,5 +6781,9 @@
     "Only numbers": "Nur nombroj",
     "Portrait": "Portreto",
     "Landscape": "Pejza\u011do",
-    "Export all to PDF": "Eksporti \u0109ion al PDF"
+    "Export all to PDF": "Eksporti \u0109ion al PDF",
+    "Delete all certificates": "Forigi \u0109iujn atestilojn",
+    "Send certificate notification to all users": "Sendi atentigon pri atestilo al \u0109iuj uzantoj",
+    "Certificates report": "Raporto pri atestiloj",
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "La sumo de \u0109iuj pezoj de agadoj devas esti egala al la totala pezo indikita en viaj agordoj de takso, alie la lernantoj ne povos atingi la sufi\u0109an poentaron por akiri sian atestilon."
 }

@@ -6781,5 +6781,9 @@
     "Only numbers": "Numri biss",
     "Portrait": "Ritratt",
     "Landscape": "Pajsa\u0121\u0121",
-    "Export all to PDF": "Esporta kollox g\u0127al PDF"
+    "Export all to PDF": "Esporta kollox g\u0127al PDF",
+    "Delete all certificates": "\u0126assar i\u010b-\u010bertifikati kollha",
+    "Send certificate notification to all users": "Ibg\u0127at notifika ta\u010b-\u010bertifikat lill-utenti kollha",
+    "Certificates report": "Rapport ta\u010b-\u010bertifikati",
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Is-somma tal-pi\u017cijiet kollha tal-attivitajiet trid tkun ugwali g\u0127all-pi\u017c totali indikat fis-settings tal-valutazzjoni tieg\u0127ek, inkella l-istudenti ma jkunux jistg\u0127u jil\u0127qu l-punte\u0121\u0121 suffi\u010bjenti biex jiksbu \u010b-\u010bertifikazzjoni tag\u0127hom."
 }

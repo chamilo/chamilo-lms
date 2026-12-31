@@ -47,7 +47,7 @@
       />
       <BaseButton
         v-if="certificates?.canManage && certificates?.settings?.customCertificateFallback"
-        :label="t('Generate')"
+        :label="t('Generate certificates')"
         :to-url="certificates.customCertificateFallbackUrl"
         icon="gradebook"
         only-icon
@@ -58,7 +58,7 @@
         v-else-if="certificates?.canManage"
         :disabled="isRunningAction"
         :is-loading="isRunningAction && currentAction === 'generate_all'"
-        :label="t('Generate')"
+        :label="t('Generate certificates')"
         icon="gradebook"
         only-icon
         size="normal"
@@ -68,7 +68,7 @@
       <BaseButton
         v-if="certificates?.canManage"
         :disabled="isRunningAction"
-        :label="t('Delete')"
+        :label="t('Delete all certificates')"
         icon="delete"
         only-icon
         size="normal"
@@ -78,7 +78,7 @@
       <BaseButton
         v-if="certificates?.canManage && hasGeneratedCertificates"
         :disabled="isRunningAction"
-        :label="t('Notify')"
+        :label="t('Send certificate notification to all users')"
         icon="send"
         only-icon
         size="normal"
@@ -92,9 +92,18 @@
           !certificates?.settings?.hideExport &&
           !certificates?.settings?.customCertificateFallback
         "
-        :label="t('Export to PDF')"
+        :label="t('Export all certificates to PDF')"
         :to-url="gradebookService.buildCertificateExportUrl(exportContextParams)"
         icon="file-pdf"
+        only-icon
+        size="normal"
+        type="primary-text"
+      />
+      <BaseButton
+        v-if="certificates?.canManage && hasGeneratedCertificates && !certificates?.settings?.hideExport"
+        :label="t('Certificates report')"
+        :to-url="gradebookService.buildCertificateExportUrl(exportContextParams, 'report.csv')"
+        icon="file-delimited-outline"
         only-icon
         size="normal"
         type="primary-text"
@@ -160,7 +169,12 @@
       type="warning"
     >
       <span class="font-semibold">{{ t("Warning") }}:</span>
-      {{ t("Weight") }} {{ formatNumber(certificates.category.resourceWeight) }} /
+      {{
+        t(
+          "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.",
+        )
+      }}
+      {{ t("Weight") }}: {{ formatNumber(certificates.category.resourceWeight) }} /
       {{ formatNumber(certificates.category.weight) }}
     </BaseMessage>
 
@@ -412,12 +426,12 @@
       header-icon="send"
     >
       <div class="flex flex-col gap-4">
-        <BaseTextArea
-          id="gradebook-certificate-notification-message"
+        <BaseTinyEditor
           v-model="notificationMessage"
-          :label="t('Message')"
-          name="gradebook_certificate_notification_message"
-          rows="8"
+          :full-page="false"
+          :title="t('Message')"
+          compact-toolbar
+          editor-id="gradebook-certificate-notification-message"
         />
         <div class="rounded-lg bg-gray-10 p-3 text-xs text-gray-90">
           <div class="mb-1 font-semibold">{{ t("Tags") }}</div>
@@ -432,7 +446,7 @@
       </div>
       <template #footer>
         <BaseButton
-          :disabled="isRunningAction || !notificationMessage.trim()"
+          :disabled="isRunningAction || !hasNotificationText"
           :is-loading="isRunningAction && currentAction === 'notify_all'"
           :label="t('Send message')"
           icon="send"
@@ -478,7 +492,7 @@ import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
-import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
@@ -526,6 +540,15 @@ const learners = computed(() =>
     ...row,
     id: Number(row.user?.id || 0),
   })),
+)
+const hasNotificationText = computed(
+  () =>
+    /<img/i.test(notificationMessage.value) ||
+    "" !==
+      notificationMessage.value
+        .replace(/<[^>]*>/g, "")
+        .replace(/&nbsp;/g, " ")
+        .trim(),
 )
 const hasGeneratedCertificates = computed(() => learners.value.some((row) => Boolean(row.certificate)))
 const hasAttachedCertificateTemplate = computed(
@@ -830,7 +853,7 @@ function openNotificationDialog() {
 }
 
 async function sendNotifications() {
-  if (!notificationMessage.value.trim()) {
+  if (!hasNotificationText.value) {
     return
   }
 
@@ -867,7 +890,8 @@ function confirmDeleteOne(row) {
 
 function confirmDeleteAll() {
   requireConfirmation({
-    message: t("Are you sure you want to delete this item?"),
+    title: t("Delete all certificates"),
+    message: `${t("Are you sure you want to delete")}?`,
     accept: () => runAction("delete_all"),
   })
 }

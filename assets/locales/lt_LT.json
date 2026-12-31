@@ -6781,5 +6781,9 @@
     "Only numbers": "Tik skai\u010diai",
     "Portrait": "Portretin\u0117",
     "Landscape": "Gulstin\u0117",
-    "Export all to PDF": "Eksportuoti visk\u0105 \u012f PDF"
+    "Export all to PDF": "Eksportuoti visk\u0105 \u012f PDF",
+    "Delete all certificates": "I\u0161trinti visus pa\u017eym\u0117jimus",
+    "Send certificate notification to all users": "Si\u0173sti sertifikato prane\u0161im\u0105 visiems vartotojams",
+    "Certificates report": "Pa\u017eym\u0117jim\u0173 ataskaita",
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Vis\u0173 veikl\u0173 svori\u0173 suma turi b\u016bti lygi bendram svoriui, nurodytam j\u016bs\u0173 vertinimo nustatymuose, kitaip besimokantieji negal\u0117s pasiekti pakankamo balo sertifikatui gauti."
 }

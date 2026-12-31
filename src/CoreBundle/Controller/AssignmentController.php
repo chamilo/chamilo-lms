@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Helpers\AssignmentCommentVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookEvaluationResultsHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\ResourceHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -28,6 +29,7 @@ use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentHtmlSubmission;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentScoreLock;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionCoachAccess;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentSkills;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSubmissionLimit;
 use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -1043,6 +1045,81 @@ class AssignmentController extends AbstractController
         ]);
     }
 
+    /**
+     * The skills that the form of an assignment offers, null when they are disabled.
+     */
+    #[Route('/skill-options', name: 'chamilo_core_assignment_skill_options', methods: ['GET'], priority: 1)]
+    public function getSkillOptions(Request $request, CAssignmentRepository $repo, AssignmentSkills $skills): JsonResponse
+    {
+        if (!$this->isGranted('ROLE_CURRENT_COURSE_TEACHER') && !$this->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER')) {
+            throw $this->createAccessDeniedException('Only the teachers of the course link skills to its assignments.');
+        }
+        $course = $this->cidReqHelper->requireDoctrineCourseEntity();
+        $session = $this->cidReqHelper->getDoctrineSessionEntity();
+        $assignment = $request->query->getInt('assignment') > 0 ? $repo->find($request->query->getInt('assignment')) : null;
+        if ($assignment instanceof CAssignment) {
+            $this->assertPublicationContext($assignment);
+        }
+
+        return new JsonResponse([
+            'options' => $skills->isEnabled() ? $skills->getOptions($course, $session, $assignment) : null,
+            'selected' => $skills->getSkillIds($assignment),
+        ]);
+    }
+
+    /**
+     * What a teacher needs to correct a submission: the skills linked to its assignment and the scores of the score model.
+     */
+    #[Route('/submissions/{id}/correction-options', name: 'chamilo_core_assignment_correction_options', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function getCorrectionOptions(
+        int $id,
+        CAssignmentRepository $repo,
+        AssignmentSkills $skills,
+        GradebookEvaluationResultsHelper $evaluationResults,
+    ): JsonResponse {
+        $submission = $this->getSubmissionToCorrect($id, $repo);
+        $course = $submission->getFirstResourceLink()?->getCourse();
+        $maximumScore = (float) $submission->getPublicationParent()?->getQualification();
+
+        return new JsonResponse([
+            'skills' => $skills->getLearnerSkills($submission),
+            'scoreOptions' => null !== $course && $maximumScore > 0
+                ? $evaluationResults->getScoreOptions($course, $maximumScore)
+                : [],
+        ]);
+    }
+
+    #[Route('/submissions/{id}/skills/{skillId}', name: 'chamilo_core_assignment_submission_skill', requirements: ['id' => '\d+', 'skillId' => '\d+'], methods: ['PUT'])]
+    public function setSubmissionSkill(
+        int $id,
+        int $skillId,
+        Request $request,
+        CAssignmentRepository $repo,
+        AssignmentSkills $skills,
+        UserHelper $userHelper,
+    ): JsonResponse {
+        $submission = $this->getSubmissionToCorrect($id, $repo);
+        $teacher = $userHelper->getCurrent() ?? throw $this->createAccessDeniedException();
+        $skills->setAcquired($submission, $skillId, true === ($request->toArray()['acquired'] ?? null), $teacher);
+
+        return new JsonResponse(['skills' => $skills->getLearnerSkills($submission)]);
+    }
+
+    /**
+     * On the assignment, which the learner who owns the submission cannot edit.
+     */
+    private function getSubmissionToCorrect(int $id, CAssignmentRepository $repo): CAssignment
+    {
+        $submission = $repo->find($id);
+        if (!$submission instanceof CAssignment) {
+            throw $this->createNotFoundException('Assignment submission not found.');
+        }
+        $this->assertSubmissionContext($submission);
+        $this->denyAccessUnlessGranted('EDIT', $submission->getPublicationParent()?->getResourceNode());
+
+        return $submission;
+    }
+
     #[Route('/submissions/{id}/correction', name: 'chamilo_core_assignment_delete_correction', requirements: ['id' => '\d+'], methods: ['DELETE'])]
     public function deleteCorrection(
         int $id,
@@ -1050,13 +1127,7 @@ class AssignmentController extends AbstractController
         CAssignmentRepository $repo,
         AssignmentScoreLock $scoreLock,
     ): JsonResponse {
-        $submission = $repo->find($id);
-        if (!$submission instanceof CAssignment) {
-            throw $this->createNotFoundException('Assignment submission not found.');
-        }
-        // As the deletion of every correction: on the assignment, which the learner who owns the submission cannot edit.
-        $this->assertSubmissionContext($submission);
-        $this->denyAccessUnlessGranted('EDIT', $submission->getPublicationParent()?->getResourceNode());
+        $submission = $this->getSubmissionToCorrect($id, $repo);
         if ($scoreLock->isLocked($submission->getQualification())) {
             throw $this->createAccessDeniedException('The correction of this submission can no longer be changed.');
         }

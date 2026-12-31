@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Event\AssignmentCreatedEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentScoreLock;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentSkills;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\State\CourseGroup\CourseGroupManager;
@@ -61,6 +62,7 @@ final class CAssignmentPostStateProcessor implements ProcessorInterface
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly SettingsCourseManager $courseSettings,
         private readonly AssignmentScoreLock $scoreLock,
+        private readonly AssignmentSkills $assignmentSkills,
     ) {}
 
     public function process(
@@ -155,6 +157,9 @@ final class CAssignmentPostStateProcessor implements ProcessorInterface
                         throw new BadRequestHttpException('The submission limit must be between 0 and 1000.');
                     }
                     $assignment->setMaxSubmissions($limit);
+                }
+                if (\is_array($payload['skillIds'] ?? null) && null !== $course && null !== $currentUser) {
+                    $this->assignmentSkills->save($publication, array_map(intval(...), $payload['skillIds']), $course, $session, $currentUser);
                 }
             }
 

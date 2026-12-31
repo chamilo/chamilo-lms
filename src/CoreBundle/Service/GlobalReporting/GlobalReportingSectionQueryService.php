@@ -3327,8 +3327,9 @@ final readonly class GlobalReportingSectionQueryService
             $types,
         );
         $canOpenResults = $this->learnerLearningPathReport->canOpenResults($context, $userId, $courseId, $sessionId);
-        // The assignments in Vue do not show the submissions to the human resources managers of the course.
-        $usesLegacyPage = !$canOpenResults && api_is_hrm_of_course($courseId, 0);
+        // The assignments in Vue do not show the submissions to the human resources managers of the course, who only open
+        // them outside the sessions.
+        $usesLegacyPage = !$canOpenResults && 0 === $sessionId && api_is_hrm_of_course($courseId, 0);
         $courseNodeId = (int) $this->connection->fetchOne('SELECT resource_node_id FROM course WHERE id = ?', [$courseId]);
         foreach ($rows as &$row) {
             $row['id'] = (int) $row['id'];

@@ -114,6 +114,24 @@ async function updateSubmission(id, data) {
   })
 }
 
+/** Skills that the form of an assignment offers: `options` is null when they are disabled. */
+async function getSkillOptions(assignmentId = 0) {
+  return baseService.get("/assignments/skill-options", { ...buildCidParams(), assignment: assignmentId })
+}
+
+/** Skills linked to the assignment of a submission and scores of the score model of the course. */
+async function getCorrectionOptions(submissionId) {
+  return baseService.get(`/assignments/submissions/${submissionId}/correction-options`, buildCidParams())
+}
+
+async function setSubmissionSkill(submissionId, skillId, acquired) {
+  return baseService.put(
+    `/assignments/submissions/${submissionId}/skills/${skillId}`,
+    { acquired },
+    { params: buildCidParams() },
+  )
+}
+
 async function deleteCorrection(submissionId) {
   await baseService.delete(`/assignments/submissions/${submissionId}/correction`, { params: buildCidParams() })
 }
@@ -328,6 +346,9 @@ export default {
   deleteAssignmentSubmission,
   updateSubmission,
   updateSubmissionVisibility,
+  getSkillOptions,
+  getCorrectionOptions,
+  setSubmissionSkill,
   deleteCorrection,
   uploadComment,
   loadComments,

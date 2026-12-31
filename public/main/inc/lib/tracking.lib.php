@@ -7268,7 +7268,7 @@ class Tracking
 
         $currentUrlId = (int) api_get_current_access_url_id();
         foreach ($session->getUrls() as $url) {
-            if ($currentUrlId === (int) $url->getId()) {
+            if ($currentUrlId === (int) $url->getUrl()?->getId()) {
                 return true;
             }
         }

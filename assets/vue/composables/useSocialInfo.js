@@ -1,12 +1,10 @@
 import { onMounted, readonly, ref } from "vue"
-import { useStore } from "vuex"
 import { useRoute } from "vue-router"
 import socialService from "../services/socialService"
 import userService from "../services/userService"
 import { useSecurityStore } from "../store/securityStore"
 
 export function useSocialInfo() {
-  const store = useStore()
   const securityStore = useSecurityStore()
   const route = useRoute()
   const user = ref({})

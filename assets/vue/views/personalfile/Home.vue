@@ -3,7 +3,6 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex"
 import Loading from "../../components/Loading.vue"
 import Toolbar from "../../components/Toolbar.vue"
 import { useRoute, useRouter } from "vue-router"
@@ -36,12 +35,6 @@ export default {
       isAdmin,
       isAuthenticated,
     }
-  },
-  computed: {
-    // From crud.js list function
-    ...mapGetters("resourcenode", {
-      resourceNode: "getResourceNode",
-    }),
   },
 }
 </script>

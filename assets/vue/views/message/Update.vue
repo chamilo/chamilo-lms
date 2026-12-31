@@ -1,67 +1,72 @@
 <template>
-  <div v-if="!isLoading && item && isCurrentTeacher">
-    <!--      :handle-delete="del"-->
-    <Toolbar
-      :handle-reset="resetForm"
-      :handle-submit="onSendForm"
-    />
+  <template v-if="item && securityStore.isCurrentTeacher">
     <DocumentsForm
-      ref="updateForm"
-      :errors="violations"
-      :values="item"
+      v-model="item"
+      @submit="save"
     >
       <EditLinks
         v-model="item"
+        :show-share-with-user="true"
         links-type="users"
       />
     </DocumentsForm>
-    <Loading :visible="isLoading || deleteLoading" />
-  </div>
+  </template>
+
+  <Loading :visible="isLoading" />
 </template>
 
-<script>
-import { mapActions, mapGetters } from "vuex"
-import { mapState } from "pinia"
-import { mapFields } from "vuex-map-fields"
+<script setup>
+import { onMounted, ref } from "vue"
+import { useI18n } from "vue-i18n"
+import { useRoute, useRouter } from "vue-router"
 import DocumentsForm from "../../components/documents/Form.vue"
 import Loading from "../../components/Loading.vue"
-import Toolbar from "../../components/Toolbar.vue"
-import UpdateMixin from "../../mixins/UpdateMixin"
 import EditLinks from "../../components/resource_links/EditLinks.vue"
+import { useNotification } from "../../composables/notification"
+import documentsService from "../../services/documents"
 import { useSecurityStore } from "../../store/securityStore"
+import { getResourceIri } from "../../utils/resourceIri"
 
-const servicePrefix = "Documents"
+defineOptions({ name: "DocumentsUpdate" })
 
-export default {
-  name: "DocumentsUpdate",
-  servicePrefix,
-  components: {
-    EditLinks,
-    Loading,
-    Toolbar,
-    DocumentsForm,
-  },
-  mixins: [UpdateMixin],
-  computed: {
-    ...mapFields("documents", {
-      deleteLoading: "isLoading",
-      isLoading: "isLoading",
-      error: "error",
-      updated: "updated",
-      violations: "violations",
-    }),
-    ...mapGetters("documents", ["find"]),
-    ...mapState(useSecurityStore, ["isCurrentTeacher"]),
-  },
-  methods: {
-    ...mapActions("documents", {
-      createReset: "resetCreate",
-      deleteItem: "del",
-      delReset: "resetDelete",
-      retrieve: "load",
-      update: "update",
-      updateReset: "resetUpdate",
-    }),
-  },
+const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
+const { showErrorNotification, showSuccessNotification } = useNotification()
+const securityStore = useSecurityStore()
+
+const item = ref(null)
+const isLoading = ref(true)
+
+/**
+ * Saves the document and goes back to the previous page.
+ * @param {Object} document
+ */
+async function save(document) {
+  isLoading.value = true
+
+  try {
+    await documentsService.update(document)
+    showSuccessNotification(t("Saved"))
+    router.go(-1)
+  } catch (error) {
+    showErrorNotification(error)
+  } finally {
+    isLoading.value = false
+  }
 }
+
+onMounted(async () => {
+  const iri = getResourceIri(route.params.id || route.query.id, "documents")
+
+  try {
+    if (iri) {
+      item.value = await documentsService.getDocumentByIri(iri)
+    }
+  } catch (error) {
+    showErrorNotification(error)
+  } finally {
+    isLoading.value = false
+  }
+})
 </script>

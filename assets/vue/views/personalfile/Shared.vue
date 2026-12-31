@@ -1,70 +1,75 @@
 <template>
-  <Button
-    :label="$t('Back')"
-    icon="mdi mdi-chevron-left rtl:rotate-180"
-    @click="goBack"
-  />
+  <SectionHeader
+    :show-student-view-button="false"
+    :title="t('Shared files')"
+    size="3"
+  >
+    <BaseButton
+      :label="t('Back')"
+      :route="{ name: 'PersonalFileList', params: { node: route.params.node } }"
+      icon="back"
+      only-icon
+      type="tertiary-alternative-text"
+    />
+  </SectionHeader>
+
   <BaseTable
-    v-model:filters="filters"
-    v-model:selected-items="selectedItems"
-    :global-filter-fields="['resourceNode.title', 'resourceNode.updatedAt']"
-    lazy
+    v-model:rows="pageSize"
+    v-model:sort-field="sortField"
+    v-model:sort-order="sortOrder"
     :is-loading="isLoading"
+    :text-for-empty="t('No data available')"
     :total-items="totalItems"
-    :values="itemsShared"
-    data-key="iid"
+    :values="files"
+    data-key="@id"
+    lazy
     @page="onPage"
-    @sort="sortingChanged"
+    @sort="onSort"
   >
     <Column
-      :header="$t('Title')"
-      :sortable="true"
+      :header="t('Title')"
       field="resourceNode.title"
+      sortable
     >
-      <template #body="slotProps">
-        <div v-if="slotProps.data && slotProps.data.resourceNode && slotProps.data.resourceNode.firstResourceFile">
-          <ResourceFileLink :resource="slotProps.data" />
-        </div>
-        <div v-else>
-          <BaseAppLink v-if="slotProps.data">
-            <v-icon icon="mdi-folder" />
-            {{ slotProps.data.resourceNode.title }}
-          </BaseAppLink>
-        </div>
+      <template #body="{ data }">
+        <ResourceFileLink
+          v-if="data.resourceNode.firstResourceFile"
+          :resource="data"
+        />
+        <template v-else>
+          <BaseIcon icon="folder-generic" />
+          {{ data.resourceNode.title }}
+        </template>
       </template>
     </Column>
-
     <Column
-      :header="$t('Size')"
-      :sortable="true"
+      :header="t('Size')"
       field="resourceNode.firstResourceFile.size"
+      sortable
     >
-      <template #body="slotProps">
-        {{
-          slotProps.data.resourceNode.firstResourceFile
-            ? prettyBytes(slotProps.data.resourceNode.firstResourceFile.size)
-            : ""
-        }}
+      <template #body="{ data }">
+        {{ data.resourceNode.firstResourceFile ? prettyBytes(data.resourceNode.firstResourceFile.size) : "" }}
       </template>
     </Column>
-
     <Column
-      :header="$t('Modified')"
-      :sortable="true"
+      :header="t('Modified')"
       field="resourceNode.updatedAt"
+      sortable
     >
-      <template #body="slotProps">
-        {{ relativeDatetime(slotProps.data.resourceNode.updatedAt) }}
+      <template #body="{ data }">
+        {{ relativeDatetime(data.resourceNode.updatedAt) }}
       </template>
     </Column>
-
-    <Column :exportable="false">
-      <template #body="slotProps">
-        <div class="flex flex-row gap-2">
-          <Button
-            class="btn btn--primary"
-            icon="mdi mdi-information"
-            @click="showHandler(slotProps.data)"
+    <Column>
+      <template #body="{ data }">
+        <div class="flex justify-end">
+          <BaseButton
+            :label="t('Details')"
+            :route="{ name: 'PersonalFileShow', params: { node: route.params.node }, query: { id: data['@id'] } }"
+            icon="information"
+            only-icon
+            size="small"
+            type="primary-text"
           />
         </div>
       </template>
@@ -72,182 +77,74 @@
   </BaseTable>
 </template>
 
-<script>
-import { mapActions, mapGetters } from "vuex"
-import { mapFields } from "vuex-map-fields"
-import ActionCell from "../../components/ActionCell.vue"
-import ResourceIcon from "../../components/documents/ResourceIcon.vue"
-import ResourceFileLink from "../../components/documents/ResourceFileLink.vue"
-import DataFilter from "../../components/DataFilter"
-import isEmpty from "lodash/isEmpty"
-import { useFormatDate } from "../../composables/formatDate"
+<script setup>
 import prettyBytes from "pretty-bytes"
+import { onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
-import { useSecurityStore } from "../../store/securityStore"
-import { storeToRefs } from "pinia"
+import { useRoute } from "vue-router"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import ResourceFileLink from "../../components/documents/ResourceFileLink.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useFormatDate } from "../../composables/formatDate"
+import { useNotification } from "../../composables/notification"
+import personalFileService from "../../services/personalfile"
 
-export default {
-  name: "PersonalFileShared",
-  servicePrefix: "PersonalFile",
-  components: {
-    BaseTable,
-    //8Toolbar,
-    ActionCell,
-    ResourceIcon,
-    ResourceFileLink,
-    DataFilter,
-  },
-  data() {
-    const securityStore = useSecurityStore()
-    const { t } = useI18n()
-    const { relativeDatetime } = useFormatDate()
+defineOptions({ name: "PersonalFileShared" })
 
-    const { isAdmin, user, isAuthenticated } = storeToRefs(securityStore)
+const { t } = useI18n()
+const route = useRoute()
+const { relativeDatetime } = useFormatDate()
+const { showErrorNotification } = useNotification()
 
-    return {
-      sortBy: "title",
-      sortDesc: false,
-      columns: [
-        { label: t("Title"), field: "title", name: "title", sortable: true },
-        { label: t("Modified"), field: "resourceNode.updatedAt", name: "updatedAt", sortable: true },
-        { label: t("Size"), field: "resourceNode.firstResourceFile.size", name: "size", sortable: true },
-        { label: t("Actions"), name: "action", sortable: false },
-      ],
-      pageOptions: [10, 20, 50, t("All")],
-      selected: [],
-      isBusy: true,
-      options: [],
-      selectedItems: [],
-      // prime vue
-      itemDialog: false,
-      deleteItemDialog: false,
-      deleteMultipleDialog: false,
-      item: {},
-      filters: { shared: 1, loadNode: 0 },
-      submitted: false,
-      relativeDatetime,
-      prettyBytes,
-      t,
-      isAuthenticated,
-      isAdmin,
-      currentUser: user,
-    }
-  },
-  created() {
-    this.resetList = true
-    console.log("CREATED SHARED")
-  },
-  mounted() {
-    console.log("MOUNTED SHARED")
-    this.resetList = true
-  },
-  computed: {
-    // From crud.js list function
-    ...mapGetters("resourcenode", {
-      resourceNode: "getResourceNode",
-    }),
+const files = ref([])
+const totalItems = ref(0)
+const isLoading = ref(false)
+const page = ref(1)
+const pageSize = ref(20)
+const sortField = ref("resourceNode.title")
+const sortOrder = ref(1)
 
-    ...mapGetters("personalfile", {
-      itemsShared: "list",
-    }),
+/**
+ * Loads the current page of the files that other users share with the current user.
+ */
+async function load() {
+  isLoading.value = true
 
-    //...getters
+  try {
+    const result = await personalFileService.list({
+      shared: 1,
+      page: page.value,
+      itemsPerPage: pageSize.value,
+      [`order[${sortField.value}]`]: -1 === sortOrder.value ? "desc" : "asc",
+    })
 
-    // From ListMixin
-    ...mapFields("personalfile", {
-      deletedResource: "deleted",
-      error: "error",
-      isLoading: "isLoading",
-      resetList: "resetList",
-      totalItems: "totalItems",
-      view: "view",
-    }),
-  },
-  methods: {
-    goBack() {
-      this.$router.go(-1)
-    },
-    // This is a copy of the ListMixin, it doesnt adds the resourceNode
-    onUpdateOptions({ page, itemsPerPage, sortBy, sortDesc, totalItems } = {}) {
-      console.log("onUpdateOptions")
-      this.resetList = true
-      let params = {
-        ...this.filters,
-      }
-
-      if (itemsPerPage > 0) {
-        params = { ...params, itemsPerPage, page }
-      }
-
-      // prime
-      if (!isEmpty(sortBy)) {
-        params[`order[${sortBy}]`] = sortDesc ? "desc" : "asc"
-      }
-
-      let type = this.$route.query.type
-
-      params = { ...params, type }
-
-      /*if (!isEmpty(sortBy) && !isEmpty(sortDesc)) {
-        params[`order[${sortBy[0]}]`] = sortDesc[0] ? 'desc' : 'asc'
-      }*/
-      console.log(params)
-
-      this.getPage(params).then(() => {
-        this.options.sortBy = sortBy
-        this.options.sortDesc = sortDesc
-        this.options.itemsPerPage = itemsPerPage
-        this.options.totalItems = totalItems
-      })
-    },
-    showHandler(item) {
-      let folderParams = this.$route.query
-      if (item) {
-        folderParams["id"] = item["@id"]
-      }
-      console.log(folderParams)
-
-      this.$router.push({
-        name: `${this.$options.servicePrefix}Show`,
-        query: folderParams,
-      })
-    },
-    // prime
-    onPage(event) {
-      console.log("onPage")
-      console.log(event)
-      console.log(event.page)
-      console.log(event.sortField)
-      console.log(event.sortOrder)
-
-      this.options.itemsPerPage = event.rows
-      this.options.page = event.page + 1
-      this.options.sortBy = event.sortField
-      this.options.sortDesc = event.sortOrder === -1
-
-      this.onUpdateOptions(this.options)
-    },
-    sortingChanged(event) {
-      console.log("sortingChanged")
-      console.log(event)
-      this.options.sortBy = event.sortField
-      this.options.sortDesc = event.sortOrder === -1
-
-      this.onUpdateOptions(this.options)
-      // ctx.sortBy   ==> Field key for sorting by (or null for no sorting)
-      // ctx.sortDesc ==> true if sorting descending, false otherwise
-    },
-    //...actions,
-    // From ListMixin
-    ...mapActions("personalfile", {
-      getPage: "fetchAll",
-      deleteItem: "del",
-      deleteMultipleAction: "delMultiple",
-    }),
-    ...mapActions("resourcenode", {
-      findResourceNode: "findResourceNode",
-    }),
-  },
+    files.value = result.items
+    totalItems.value = result.totalItems
+  } catch (error) {
+    showErrorNotification(error)
+  } finally {
+    isLoading.value = false
+  }
 }
+
+/**
+ * @param {{page: number, rows: number}} event
+ */
+function onPage(event) {
+  page.value = event.page + 1
+  pageSize.value = event.rows
+  load()
+}
+
+/**
+ * Goes back to the first page with the new order.
+ */
+function onSort() {
+  page.value = 1
+  load()
+}
+
+onMounted(load)
 </script>

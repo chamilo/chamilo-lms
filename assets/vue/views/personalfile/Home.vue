@@ -26,7 +26,10 @@ export default {
 
     const { isAuthenticated, isAdmin, user } = storeToRefs(securityStore)
 
-    router.push({ name: `PersonalFileList`, params: { node: user.value.resourceNode["id"] } }).catch(() => {})
+    // The other child pages open at their own URL.
+    if (["personal_files", "PersonalFileList"].includes(route.name)) {
+      router.push({ name: `PersonalFileList`, params: { node: user.value.resourceNode["id"] } }).catch(() => {})
+    }
 
     return {
       currentUser: user,

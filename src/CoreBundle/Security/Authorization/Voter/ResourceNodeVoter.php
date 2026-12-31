@@ -88,6 +88,39 @@ class ResourceNodeVoter extends Voter
         return ResourceAclHelper::getPermissionMask([self::VIEW, self::EDIT]);
     }
 
+    /**
+     * Whether the user can follow the resource from a request that carries no course context, such as the
+     * files of a SCORM package: its teachers and coaches, even while it is a draft, anybody for a published
+     * base content of a public course, and whoever may read one of its published links.
+     */
+    public function canReadWithoutCourseContext(ResourceNode $resourceNode, ?User $user): bool
+    {
+        if ($user instanceof User && $this->teachesResourceCourse($resourceNode, $user)) {
+            return true;
+        }
+
+        foreach ($resourceNode->getResourceLinks() as $link) {
+            $course = $link->getCourse();
+            if (!$course instanceof Course || ResourceLink::VISIBILITY_PUBLISHED !== $link->getVisibility()) {
+                continue;
+            }
+
+            if ($course->isPublic()
+                && null === $link->getSession()
+                && null === $link->getGroup()
+                && null === $link->getUser()
+            ) {
+                return true;
+            }
+
+            if ($user instanceof User && $this->mayUseDefaultReadFallback($link, $user)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     protected function supports(string $attribute, $subject): bool
     {
         $options = [

@@ -295,6 +295,11 @@ function import_exercise($file)
 
                         $isCorrect = in_array($key, $correctAnswerIds, true);
 
+                        // Matching answers are displayed without filtering: clean them on import.
+                        if (MATCHING == $question->type) {
+                            $answerValue = QtiImportHtmlSanitizer::sanitize($answerValue);
+                        }
+
                         $weight = $defaultWeight;
                         if (isset($question_array['weighting']) && is_array($question_array['weighting']) && isset($question_array['weighting'][$key])) {
                             $weight = (float) $question_array['weighting'][$key];

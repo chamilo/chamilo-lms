@@ -802,6 +802,11 @@ final readonly class ExerciseQti2ImportService
                 $weight = $this->scoreFromValue($questionData['weighting'][(string) $key]);
             }
 
+            // Matching answers are displayed without filtering: clean them on import.
+            if (4 === (int) $question->getType()) {
+                $answerValue = QtiImportHtmlSanitizer::sanitize($answerValue);
+            }
+
             $this->createSingleAnswer($question, $answerValue, $isCorrect ? 1 : 0, $answerFeedback, $weight, $position);
             if ($isCorrect) {
                 $totalCorrectWeight += $weight;

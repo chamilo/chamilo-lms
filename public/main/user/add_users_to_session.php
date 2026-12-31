@@ -504,7 +504,7 @@ if ('true' === $allowTutors) {
             if (is_array($new_field_list) && count($new_field_list) > 0) {
                 echo '<h3>'.get_lang('Filter users').'</h3>';
                 foreach ($new_field_list as $new_field) {
-                    echo $new_field['name'];
+                    echo htmlspecialchars((string) $new_field['name'], ENT_QUOTES);
                     $varname = 'field_'.$new_field['variable'];
                     echo '&nbsp;<select name="'.$varname.'">';
                     echo '<option value="0">--'.get_lang('Select').'--</option>';
@@ -515,7 +515,8 @@ if ('true' === $allowTutors) {
                                 $checked = 'selected="true"';
                             }
                         }
-                        echo '<option value="'.$option[1].'" '.$checked.'>'.$option[1].'</option>';
+                        $optionValue = htmlspecialchars((string) $option[1], ENT_QUOTES);
+                        echo '<option value="'.$optionValue.'" '.$checked.'>'.$optionValue.'</option>';
                     }
                     echo '</select>';
                     echo '&nbsp;&nbsp;';

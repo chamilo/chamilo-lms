@@ -27,7 +27,7 @@ final class AiDocumentFeedbackInboxAccessTest extends AbstractApiTest
 
     private const URI = '/ai/document_feedback/save_to_inbox';
 
-    protected function setUp(): void
+    public function setUp(): void
     {
         parent::setUp();
 

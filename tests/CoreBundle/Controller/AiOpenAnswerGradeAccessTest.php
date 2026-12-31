@@ -38,7 +38,7 @@ final class AiOpenAnswerGradeAccessTest extends AbstractApiTest
     private const URI = '/ai/open_answer_grade';
     private const PROVIDER_NOT_CONFIGURED = 'AI provider is not supported or not configured.';
 
-    protected function setUp(): void
+    public function setUp(): void
     {
         parent::setUp();
 

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Api;
 
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
+use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingContextResolver;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingHeaderTranslator;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingQueryService;
@@ -28,6 +29,7 @@ final readonly class CourseReportingLearnersCsvController
         private CourseReportingContextResolver $contextResolver,
         private CourseReportingQueryService $queryService,
         private CourseReportingHeaderTranslator $headerTranslator,
+        private SessionLabelHelper $sessionLabelHelper,
     ) {}
 
     public function __invoke(Request $request): StreamedResponse
@@ -125,6 +127,15 @@ final readonly class CourseReportingLearnersCsvController
                 $headers[] = (string) $field['label'];
             }
 
+            if (null !== $context->session) {
+                foreach ([
+                    'Session name' => $context->session->getTitle(),
+                    'Date' => $this->sessionLabelHelper->getDates($context->session)['access'],
+                ] as $label => $value) {
+                    fputcsv($output, CsvFormulaEscaper::escapeRow([$this->headerTranslator->translate($label, $exportLocale), $value]));
+                }
+            }
+
             fputcsv($output, CsvFormulaEscaper::escapeRow($headers));
 
             foreach ($rows as $row) {
@@ -152,11 +163,11 @@ final readonly class CourseReportingLearnersCsvController
                     $row['assignments'],
                     $row['messages'],
                     implode(', ', $row['classes']),
-                    0 === $context->sessionId() ? $row['survey'] : ($row['registeredAt'] ?? ''),
-                    $row['firstAccess'] ?? '',
-                    $row['latestAccess'] ?? '',
-                    $row['learningPathFinalizationDate'] ?? '',
-                    $row['quizFinalizationDate'] ?? ''
+                    0 === $context->sessionId() ? $row['survey'] : $this->localTime($row['registeredAt'] ?? null),
+                    $this->localTime($row['firstAccess'] ?? null),
+                    $this->localTime($row['latestAccess'] ?? null),
+                    $this->localTime($row['learningPathFinalizationDate'] ?? null),
+                    $this->localTime($row['quizFinalizationDate'] ?? null)
                 );
 
                 if ($context->showEmailAddresses) {
@@ -182,6 +193,12 @@ final readonly class CourseReportingLearnersCsvController
         $response->headers->set('Cache-Control', 'private, no-store');
 
         return $response;
+    }
+
+    private function localTime(?string $utcDate): string
+    {
+        // A date without time has no time zone to convert.
+        return 10 === \strlen((string) $utcDate) ? (string) $utcDate : (string) api_get_local_time($utcDate, null, null, true);
     }
 
     private function formatDuration(int $seconds): string

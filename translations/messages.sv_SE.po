@@ -15170,9 +15170,6 @@ msgstr "Konfigurera tillägg"
 msgid "There are not questions for this survey"
 msgstr "Det finns inga frågor för denna undersökning"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Tillåt elever att radera sina egna publikationer"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Bekräfta ditt val. Detta kommer att radera alla filer utan möjlighet till återställning"
 
@@ -39990,8 +39987,8 @@ msgstr "Aktivera juridisk information"
 msgid "Agreement content"
 msgstr "Avtalsinnehåll"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Tillåt deltagare att radera sina egna publikationer"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Tillåt deltagare att redigera eller radera sina egna publikationer (tills de är betygsatta)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Tillåt deltagare att redigera agenda"
@@ -47282,6 +47279,9 @@ msgstr "Rad %s: användare '%s' hittades inte."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Rad %s: användare '%s' borttagen från '%s'."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Redigering är begränsad till registrerade användare. Vänligen se till att du officiellt prenumererar på denna kurs först från kurskatalogen. Du använder den för närvarande som gäst."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Rad %s: användare '%s' tilldelades framgångsrikt till '%s'."
 
@@ -47372,3 +47372,8 @@ msgstr "Termer"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Generera ordlistsförslag med AI, granska/redigera resultatet och importera det sedan till kursens ordlista."
 
+msgid "Display users' online status"
+msgstr "Visa användares online-status"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Vem som kan se listan över användare som är online. Med ”Nej” ser användare bara online-status för sina vänner och chattkontakter."

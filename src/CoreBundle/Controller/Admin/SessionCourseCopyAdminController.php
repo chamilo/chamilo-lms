@@ -29,7 +29,6 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
-use SplObjectStorage;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Lock\LockFactory;
@@ -115,7 +114,7 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
 
         try {
             RuntimeLimitsHelper::raiseFor(1800, '256M');
-            $builder = $this->buildSource($origin, $source, $payload['onlySession']);
+            $builder = $this->buildSource($origin, $source, $payload['onlySession'], $target);
             $course = $builder->course;
 
             return $this->reply([
@@ -165,15 +164,11 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
             $this->em->refresh($target);
             [$origin, $source, $destination, $target] = $this->pair($payload, $url);
             RuntimeLimitsHelper::raiseFor(1800, '256M');
-            $builder = $this->buildSource($origin, $source, $payload['onlySession']);
+            $builder = $this->buildSource($origin, $source, $payload['onlySession'], $target);
             $course = $builder->course;
             if ('select_items' === $payload['mode']) {
                 $selection = $this->validateSelection($course, $payload['resources']);
-                $this->selectResources($course, $selection);
-                // Include documents referenced by the selected content, not by every resource in the source.
-                $builder->documentsAddedInText = [];
-                $this->collectDocumentReferences($builder, $course->resources, new SplObjectStorage());
-                $builder->restoreDocumentsFromList($source, $origin);
+                $this->selectResourcesWithDocuments($course, $selection);
             }
             if (!$course->has_resources() || !array_filter($course->resources)) {
                 return $this->reply(['error' => 'Source course has no resources.'], 422);
@@ -331,13 +326,16 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
         return $data;
     }
 
-    private function buildSource(Session $session, Course $course, bool $onlySession): CourseBuilder
+    private function buildSource(Session $session, Course $course, bool $onlySession, Course $target): CourseBuilder
     {
         $info = api_get_course_info($course->getCode());
         // CourseBuilder recognizes constructor-provided info by official_code.
         $info['official_code'] = ($info['official_code'] ?? '') ?: $course->getCode();
         $builder = new CourseBuilder('partial', $info);
         $builder->build((int) $session->getId(), $course->getCode(), !$onlySession);
+        if ($onlySession && $target->getId() !== $course->getId()) {
+            $builder->addBaseContentInUse($course, $session);
+        }
         // The existing builder falls back to a base homepage introduction if the session has none.
         // That fallback contradicts the explicit session-only option in this administrative tool.
         if ($onlySession && $builder->course->has_resources(RESOURCE_TOOL_INTRO)) {
@@ -419,24 +417,6 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
         }
 
         return $selected;
-    }
-
-    private function collectDocumentReferences(CourseBuilder $builder, mixed $value, SplObjectStorage $seen): void
-    {
-        if (\is_object($value)) {
-            if ($seen->contains($value)) {
-                return;
-            }
-            $seen->attach($value);
-            $value = get_object_vars($value);
-        }
-        if (\is_array($value)) {
-            foreach ($value as $item) {
-                $this->collectDocumentReferences($builder, $item, $seen);
-            }
-        } elseif (\is_string($value) && str_contains($value, '<')) {
-            $builder->findAndSetDocumentsInText($value);
-        }
     }
 
     private function reply(array $data, int $status = 200): JsonResponse

@@ -15165,9 +15165,6 @@ msgstr "Konfiguriši ekstenzije"
 msgid "There are not questions for this survey"
 msgstr "Nema pitanja za ovu anketu"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Dozvoli polaznicima da brišu svoje objave"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Molimo potvrdite svoj izbor. Ovo će obrisati sve datoteke bez mogućnosti oporavka"
 
@@ -39984,8 +39981,8 @@ msgstr "Aktiviraj pravnu napomenu"
 msgid "Agreement content"
 msgstr "Sadržaj sporazuma"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Dozvoli polaznicima da obrišu vlastitu objavu"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Dozvoli polaznicima da uređuju ili brišu vlastitu objavu (dok nije ocijenjeno)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Dozvoli polaznicima da uređuju agendu"
@@ -47276,6 +47273,9 @@ msgstr "Linija %s: korisnik '%s' nije pronađen."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Linija %s: korisnik '%s' uklonjen s '%s'."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Uređivanje je ograničeno na registrovane korisnike. Molimo vas da se prvo zvanično pretplatite na ovaj kurs iz kataloga kurseva. Trenutno ga koristite kao gost."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Linija %s: korisnik '%s' uspješno dodijeljen na '%s'."
 
@@ -47366,3 +47366,8 @@ msgstr "Pojmovi"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Generišite prijedloge rječnika pomoću AI, pregledajte/uredite rezultat, zatim ga uvezite u rječnik kursa."
 
+msgid "Display users' online status"
+msgstr "Prikaži online status korisnika"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Ko može vidjeti listu korisnika na mreži. Uz opciju „Ne“ korisnici vide samo online status svojih prijatelja i kontakata za chat."

@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentBatchUpload;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentFileUploadValidator;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentHtmlSubmission;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentSubmissionLimit;
 use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Repository\CAssignmentRepository;
@@ -42,6 +43,7 @@ class CreateAssignmentFileAction extends BaseResourceFileAction
         AssignmentFileUploadValidator $uploadValidator,
         AssignmentBatchUpload $batchUpload,
         MobileAssignmentSubmissionAccess $submissionAccess,
+        AssignmentSubmissionLimit $submissionLimit,
     ): CAssignment {
         $cid = (int) $request->query->get('cid', '0');
         if ($cid > 0) {
@@ -112,13 +114,22 @@ class CreateAssignmentFileAction extends BaseResourceFileAction
                     $request->request->getInt('uploadCount'),
                     $assignment->getExtensions(),
                 );
+                // Several files are kept as one ZIP named after the first one.
+                $submissionLimit->assertNotDuplicated($assignment, (string) $request->request->get('title', ''));
             } else {
                 $uploadedFile = $files['uploadFile'] ?? null;
                 if (!$uploadedFile instanceof UploadedFile) {
                     throw new UnprocessableEntityHttpException('A submission file is required.');
                 }
                 $uploadValidator->validate($uploadedFile, $assignment->getExtensions());
+                $submissionLimit->assertNotDuplicated($assignment, $uploadedFile->getClientOriginalName());
             }
+        }
+
+        // The document of the assignment that this submission answers.
+        $documentId = $request->request->getInt('documentId');
+        if ($documentId > 0 && null === $repo->findDocumentOfAssignment($assignment, $documentId)) {
+            throw new UnprocessableEntityHttpException('This document does not belong to the assignment.');
         }
 
         $resourceLinkList = $this->buildResourceLinkListFromContext($cidReqHelper, []);
@@ -155,6 +166,7 @@ class CreateAssignmentFileAction extends BaseResourceFileAction
 
         $submission->setUser($managedUser);
         $submission->setPublicationParent($assignment);
+        $submission->setDocumentId($documentId);
 
         return $submission;
     }

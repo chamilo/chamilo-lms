@@ -74,20 +74,14 @@ onMounted(load)
       <Column :header="t('Detail')">
         <template #body="{ data }">
           <BaseButton
-            v-if="routes[data.type]"
             :label="t('List')"
             icon="list"
             type="primary-text"
-            :route="{ name: routes[data.type] }"
-            only-icon
-            size="small"
-          />
-          <BaseButton
-            v-else
-            :label="t('List')"
-            icon="list"
-            type="primary-text"
-            :to-url="`/main/admin/extra_fields.php?type=${encodeURIComponent(data.type)}`"
+            :route="
+              routes[data.type]
+                ? { name: routes[data.type] }
+                : { name: 'AdminItemExtraFields', params: { handler: data.type } }
+            "
             only-icon
             size="small"
           />

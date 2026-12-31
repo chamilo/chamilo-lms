@@ -15170,9 +15170,6 @@ msgstr "กำหนดค่าการขยาย"
 msgid "There are not questions for this survey"
 msgstr "ไม่มีคำถามสำหรับการสำรวจนี้"
 
-msgid "Allow learners to delete their own publications"
-msgstr "อนุญาตให้ผู้เรียนลบการเผยแพร่ของตนเอง"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "กรุณายืนยันการเลือกของคุณ นี่จะลบไฟล์ทั้งหมดโดยไม่สามารถกู้คืนได้"
 
@@ -39990,8 +39987,8 @@ msgstr "เปิดใช้งานประกาศทางกฎหมา
 msgid "Agreement content"
 msgstr "เนื้อหาข้อตกลง"
 
-msgid "Allow learners to delete their own publication"
-msgstr "อนุญาตให้ผู้เรียนลบผลงานของตนเอง"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "อนุญาตให้ผู้เรียนแก้ไขหรือลบผลงานของตนเอง (จนกว่าจะให้คะแนน)"
 
 msgid "Allow learners to edit agenda"
 msgstr "อนุญาตให้ผู้เรียนแก้ไขวาระ"
@@ -47282,6 +47279,9 @@ msgstr "บรรทัด %s: ไม่พบผู้ใช้ '%s'"
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "บรรทัด %s: นำผู้ใช้ '%s' ออกจาก '%s' แล้ว"
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "การแก้ไขจำกัดเฉพาะผู้ใช้ที่ลงทะเบียนแล้ว โปรดตรวจสอบให้แน่ใจว่าคุณได้ลงทะเบียนอย่างเป็นทางการในหลักสูตรนี้ก่อนจากแคตตาล็อกหลักสูตร คุณกำลังใช้งานในฐานะแขกอยู่ในขณะนี้"
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "บรรทัด %s: มอบหมายผู้ใช้ '%s' ให้กับ '%s' สำเร็จแล้ว"
 
@@ -47372,3 +47372,8 @@ msgstr "คำศัพท์"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "สร้างคำแนะนำอภิธานศัพท์ด้วย AI ตรวจทาน/แก้ไขผลลัพธ์ จากนั้นนำเข้าสู่คำศัพท์ของรายวิชา"
 
+msgid "Display users' online status"
+msgstr "แสดงสถานะออนไลน์ของผู้ใช้"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "ผู้ที่สามารถเห็นรายชื่อผู้ใช้ออนไลน์ เมื่อเลือก \"ไม่\" ผู้ใช้จะเห็นเฉพาะสถานะออนไลน์ของเพื่อนและผู้ติดต่อแชทของตนเท่านั้น"

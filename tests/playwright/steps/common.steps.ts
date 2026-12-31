@@ -793,7 +793,7 @@ Given("I am not logged", async ({ page }) => {
 const looksLikeIdentifier = (value: string) => /^[\w-]+$/.test(value)
 
 // The installer writes the default AccessUrl as http://localhost/ (the host
-// the web installer itself was browsed on — CI's gh-apache ServerName, and
+// the web installer itself was browsed on — CI's Apache ServerName, and
 // a typical first-run). Admins then change that row to the real public URL.
 // Tests that assert the URL as it appears on /admin/urls must follow the
 // same rule: the displayed value is whatever we store, not the browser's
@@ -3816,7 +3816,7 @@ When(
 )
 
 // Not ported — new, for specialCase2TutorWorkflow.feature. Several legacy
-// pages a tutor navigates to (myStudents.php, the "send legal agreement"
+// pages a tutor navigates to (the learner report, the "send legal agreement"
 // action, the diagnostic-finalization message link) are only reachable with
 // the LEARNER's real numeric id in the URL/query string — never "67" or any
 // other literal, which is only ever true by coincidence of one specific
@@ -3914,17 +3914,16 @@ Given("I am on {string} with the resolved user id", async ({ page }, pathTemplat
   await gotoReliably(page, pathTemplate.replace("USER_ID", lastResolvedUserId))
 })
 
-// Not ported — new, for specialCase2TutorWorkflow.feature's "generate
-// certificate" action (myStudents.php?action=generate_certificate). Unlike
-// every other legacy action addressed via the step above, this one never
-// returns a page — it's a real file download, confirmed live: page.goto()
+// Not ported — new, for the PDF exports of the learner report. Unlike
+// every other address opened via the step above, these ones never
+// return a page — it's a real file download, confirmed live: page.goto()
 // on this URL throws "Download is starting" (Playwright cancels the
 // navigation itself in favor of the download), which "I am on ... with the
 // resolved user id" has no way to tolerate. Racing page.goto() against
 // waitForEvent("download") and treating that specific error as the expected
 // outcome — rather than a real failure — lets the scenario assert the
 // action succeeded (a download actually started) without saving the file
-// anywhere; the certificate's own content isn't what this scenario checks.
+// anywhere; the file's own content isn't what this scenario checks.
 When("I trigger the download at {string} with the resolved user id", async ({ page }, pathTemplate: string) => {
   if (!lastResolvedUserId) {
     throw new Error('No user id resolved — run "I resolve the user id for ..." right before this.')
@@ -3938,6 +3937,12 @@ When("I trigger the download at {string} with the resolved user id", async ({ pa
       }
     }),
   ])
+  await download.cancel()
+})
+
+// New, for the certificate of the learner report: the Vue button asks the server for the file and then saves it.
+When("I download a file by clicking the {string} element", async ({ page }, selector: string) => {
+  const [download] = await Promise.all([page.waitForEvent("download"), page.locator(selector).click()])
   await download.cancel()
 })
 
@@ -5812,6 +5817,14 @@ When("I restore the remembered value of the field {string}", async ({ page }, fi
   await fillReliably(await resolveField(page, field), rememberedFieldValues[field])
 })
 
+// New, for toolLp.feature: a date chosen in a calendar depends on the day of the run.
+Then("the field {string} should have the remembered value", async ({ page }, field: string) => {
+  if (!(field in rememberedFieldValues)) {
+    throw new Error(`No value remembered for "${field}" — run "I remember the value of the field ..." first.`)
+  }
+  await expect(await resolveField(page, field)).toHaveValue(rememberedFieldValues[field])
+})
+
 // Turns on main menu entries (comma-separated keys) in the "Main menu entries" JSON (display.show_tabs),
 // keeping every other entry as it is.
 When("I enable the menu entries {string} in the field {string}", async ({ page }, keys: string, field: string) => {
@@ -6498,6 +6511,26 @@ When(/^(?:|I )log out and open the link "([^"]*)" shown on the page$/, async ({ 
 
 When("I open the social group I just created", async ({ page }) => {
   await gotoReliably(page, `/resources/usergroups/show/${lastCreatedGroupId}`)
+})
+
+// A group with several pages of members needs dozens of accounts: only the answers of the API are simulated here,
+// SocialGroupMembersApiTest checks the real pages.
+Given("the social group I just created has {int} simulated members", async ({ page }, total: number) => {
+  await page.context().route(`**/api/usergroups/${lastCreatedGroupId}/members*`, async (route) => {
+    const query = new URL(route.request().url()).searchParams
+    const size = Number(query.get("itemsPerPage"))
+    const first = (Number(query.get("page")) - 1) * size
+    const members = Array.from({ length: total }, (_, index) => ({
+      id: 9332000 + index,
+      username: `member-${index + 1}.`,
+      relationType: 2,
+    }))
+    await route.fulfill({
+      status: 200,
+      contentType: "application/ld+json",
+      body: JSON.stringify({ "hydra:member": members.slice(first, first + size), "hydra:totalItems": total }),
+    })
+  })
 })
 
 When("I open the waiting list of the social group I just created", async ({ page }) => {

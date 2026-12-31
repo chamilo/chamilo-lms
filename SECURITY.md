@@ -24,7 +24,7 @@ person who can trigger it. The default trust levels are:
 | Role | Trust | Notes |
 | ---- | ----- | ----- |
 | Platform administrator | Full | Can do anything on the platform, including running code through plugins and themes. |
-| Other administrators | Lower than administrators, higher than teachers | Can take care of some limited administrative tasks on the platform, like manage sessions, questions, or users (for HRMs). They are usually not meant to create content, though (in contrast with teachers) |
+| Other administrators | Lower than administrators, higher than teachers | Can take care of some limited administrative tasks on the platform, like manage sessions, questions, or users (for HRMs). They are usually not meant to create content, though (in contrast with teachers). HR managers may edit and change the password of learner and teacher accounts they follow, but not of administrators or other manager roles (session, question or HR managers). |
 | Teacher / course manager (and session coach where they may edit) | Lower than administrators, higher than learners | Trusted to author course content and manage users in their courses. Not trusted to administer the platform or to reach data of courses they do not manage. By default, they can author and edit content, including HTML with CSS and JS. |
 | Learner, invitee, anonymous visitor | Untrusted | Their input must always be filtered. |
 

@@ -255,7 +255,7 @@ if ('true' === $allowTutors) {
                         '.$user_link.'
                     </td>
                     <td>
-                        <a href="../my_space/myStudents.php?student='.$user['user_id'].''.$orig_param.'">'.
+                        <a href="/reporting/learners/'.$user['user_id'].'">'.
                         Display::getMdiIcon('chart-box', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Reporting')).'</a>&nbsp;
                         <a href="'.api_get_path(WEB_CODE_PATH).'session/session_course_user.php?id_user='.$user['user_id'].'&id_session='.$id_session.'">'.
                         Display::getMdiIcon('book-open-page-variant', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Block user from courses in this session')).'</a>&nbsp;

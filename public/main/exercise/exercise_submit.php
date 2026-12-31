@@ -564,6 +564,25 @@ if (ONE_PER_PAGE == $objExercise->type) {
 
 $clock_expired_time = null;
 if (empty($exercise_stat_info)) {
+    // Only a test that the learner may see now starts an attempt. A running one goes on, so that it can end
+    // and get its result after the closing date.
+    $visibility = $objExercise->is_visible($learnpath_id, $learnpath_item_id, $learnpath_item_view_id);
+    if (empty($visibility['value']) || !api_is_allowed_to_session_edit()) {
+        Exercise::cleanSessionVariables();
+        if (in_array($origin, ['learnpath', 'embeddable'], true)) {
+            ob_start();
+            Display::$legacyTemplate = $embeddedLegacyTemplate;
+        } else {
+            Display::display_header(get_lang('Tests'));
+        }
+        echo empty($visibility['value'])
+            ? ($visibility['message'] ?? '')
+            : Display::return_message(get_lang('The session is read only'), 'warning');
+        Display::display_footer();
+
+        exit;
+    }
+
     $disable = ('true' === api_get_setting('exercise.exercises_disable_new_attempts'));
     if ($disable) {
         api_not_allowed(true);

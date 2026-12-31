@@ -6606,7 +6606,7 @@ class Exercise
             class_exists('ExerciseSignaturePlugin')
             && ExerciseSignaturePlugin::exerciseHasSignatureActivated($this)
         ) {
-            $signature = ExerciseSignaturePlugin::getSignature($trackExerciseInfo['exe_user_id'], $trackExerciseInfo);
+            $signature = ExerciseSignaturePlugin::getSignature(api_get_user_id(), $trackExerciseInfo);
         }
 
         $signatureAjaxUrl = api_get_path(WEB_AJAX_PATH).'exercise.ajax.php?'.api_get_cidreq().'&a=sign_attempt&exe_id='.$exeId;
@@ -6726,16 +6726,15 @@ class Exercise
         }
 
         $course = api_get_course_entity($this->course_id);
-        $link = $exercise->getFirstResourceLinkFromCourseSession($course);
-
-        if ($link && $link->isDraft()) {
-            $this->active = 0;
-        }
+        $session = api_get_session_entity();
+        $context = $repo->findInCourseContextWithVisibility((int) $this->iId, $course, $session);
+        // Not kept in $this->active: this object stays in the PHP session and another session may show the test.
+        $isHidden = 0 == $this->active || ResourceLink::VISIBILITY_DRAFT === ($context['visibility'] ?? null);
 
         // 2. If the exercise is not active.
         if (empty($lpId)) {
             // 2.1 LP is OFF
-            if (0 == $this->active) {
+            if ($isHidden) {
                 return [
                     'value' => false,
                     'message' => Display::return_message(
@@ -6749,8 +6748,8 @@ class Exercise
         } else {
             $lp = Container::getLpRepository()->find($lpId);
             // 2.1 LP is loaded
-            if ($lp && 0 == $this->active &&
-                !learnpath::is_lp_visible_for_student($lp, api_get_user_id(), $course)
+            if ($lp && $isHidden &&
+                !learnpath::is_lp_visible_for_student($lp, api_get_user_id(), $course, $session)
             ) {
                 return [
                     'value' => false,

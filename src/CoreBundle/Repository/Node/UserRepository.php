@@ -228,7 +228,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             } else {
                 // Soft delete the user
                 $connection->executeStatement(
-                    'UPDATE user SET active = :softDeleted WHERE id = :userId',
+                    'UPDATE user SET active = :softDeleted, confirmation_token = CASE WHEN confirmation_token LIKE \'emailconfirm%\' THEN NULL ELSE confirmation_token END WHERE id = :userId',
                     ['softDeleted' => User::SOFT_DELETED, 'userId' => $user->getId()]
                 );
             }
@@ -877,20 +877,22 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
      */
     public function getUsersFollowedByHrm(int $hrmId, int $accessUrlId, bool $firstNameFirst): array
     {
-        $order = $firstNameFirst ? ['u.firstname', 'u.lastname'] : ['u.lastname', 'u.firstname'];
+        return $this->getFollowedUsersQueryBuilder($hrmId, UserRelUser::USER_RELATION_TYPE_HRM, $accessUrlId, $firstNameFirst)
+            ->getQuery()
+            ->getResult()
+        ;
+    }
 
-        return $this->createQueryBuilder('u')
-            ->innerJoin('u.portals', 'p')
-            ->innerJoin(UserRelUser::class, 'uru', 'WITH', 'uru.user = u')
-            ->where('p.url = :url')
-            ->andWhere('uru.friend = :hrm')
-            ->andWhere('uru.relationType = :relationType')
-            ->setParameter('url', $accessUrlId)
-            ->setParameter('hrm', $hrmId)
-            ->setParameter('relationType', UserRelUser::USER_RELATION_TYPE_HRM)
-            ->orderBy($order[0], 'ASC')
-            ->addOrderBy($order[1], 'ASC')
-            ->addOrderBy('u.id', 'ASC')
+    /**
+     * Users of an access URL followed by a student boss, ordered by name. The soft-deleted ones are left out.
+     *
+     * @return list<User>
+     */
+    public function getUsersFollowedByStudentBoss(int $bossId, int $accessUrlId, bool $firstNameFirst): array
+    {
+        return $this->getFollowedUsersQueryBuilder($bossId, UserRelUser::USER_RELATION_TYPE_BOSS, $accessUrlId, $firstNameFirst)
+            ->andWhere('u.active <> :softDeleted')
+            ->setParameter('softDeleted', User::SOFT_DELETED)
             ->getQuery()
             ->getResult()
         ;
@@ -2237,5 +2239,24 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         }
 
         return $qb->getQuery()->getResult();
+    }
+
+    private function getFollowedUsersQueryBuilder(int $followerId, int $relationType, int $accessUrlId, bool $firstNameFirst): QueryBuilder
+    {
+        $order = $firstNameFirst ? ['u.firstname', 'u.lastname'] : ['u.lastname', 'u.firstname'];
+
+        return $this->createQueryBuilder('u')
+            ->innerJoin('u.portals', 'p')
+            ->innerJoin(UserRelUser::class, 'uru', 'WITH', 'uru.user = u')
+            ->where('p.url = :url')
+            ->andWhere('uru.friend = :follower')
+            ->andWhere('uru.relationType = :relationType')
+            ->setParameter('url', $accessUrlId)
+            ->setParameter('follower', $followerId)
+            ->setParameter('relationType', $relationType)
+            ->orderBy($order[0], 'ASC')
+            ->addOrderBy($order[1], 'ASC')
+            ->addOrderBy('u.id', 'ASC')
+        ;
     }
 }

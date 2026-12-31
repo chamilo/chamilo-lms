@@ -15170,9 +15170,6 @@ msgstr "Seadista laiendused"
 msgid "There are not questions for this survey"
 msgstr "Selle küsitluse jaoks pole küsimusi"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Luba õppijatel kustutada oma väljaandeid"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Palun kinnitage oma valik. See kustutab kõik failid ilma taastamisvõimaluseta"
 
@@ -39989,8 +39986,8 @@ msgstr "Aktiveeri õigusteade"
 msgid "Agreement content"
 msgstr "Lepingu sisu"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Luba õppijatel oma publikatsioon kustutada"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Luba õppijatel oma publikatsiooni redigeerida või kustutada (kuni hinnatud)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Luba õppijatel päevakava muuta"
@@ -47281,6 +47278,9 @@ msgstr "Rida %s: kasutajat '%s' ei leitud."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Rida %s: kasutaja '%s' eemaldati aadressilt '%s'."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Redigeerimine on piiratud registreeritud kasutajatega. Palun veendu, et oled esmalt ametlikult selle kursusega liitunud kursuste kataloogist. Praegu kasutad seda külalisena."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Rida %s: kasutaja '%s' määrati edukalt aadressile '%s'."
 
@@ -47371,3 +47371,8 @@ msgstr "Terminid"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Looge tehisintellektiga sõnastiku soovitusi, vaadake/muutke tulemust ja importige see seejärel kursuse sõnastikku."
 
+msgid "Display users' online status"
+msgstr "Kuva kasutajate võrgusoleku olek"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Kes näeb võrgus olevate kasutajate nimekirja. Valikuga „Ei“ näevad kasutajad ainult oma sõprade ja vestluskontaktide võrgusoleku olekut."

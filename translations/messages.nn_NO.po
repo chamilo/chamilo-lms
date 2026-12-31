@@ -15168,9 +15168,6 @@ msgstr "Konfigurer utvidelser"
 msgid "There are not questions for this survey"
 msgstr "Det finst ikkje spørsmål for denne spørreundersøkinga"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Tillat elever å sletta sine eigne publikasjonar"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Stadfeste valet ditt. Dette vil sletta alle filer utan moglegheit for gjenoppretting"
 
@@ -39988,8 +39985,8 @@ msgstr "Aktiver juridisk merknad"
 msgid "Agreement content"
 msgstr "Avtaleinnhald"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Tillat læringar å slette eiga publisering"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Tillat læringar å redigera eller slette eiga publisering (inntil dei er vurderte)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Tillat læringar å redigere agenda"
@@ -47280,6 +47277,9 @@ msgstr "Linje %s: brukar '%s' ikkje funnen."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Linje %s: brukar '%s' fjerna frå '%s'."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Redigering er begrensa til registrerte brukarar. Ver venleg og abonner offisielt på dette kurset frå kurskatalogen først. Du brukar det no som gjest."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Linje %s: brukar '%s' tildelt '%s' med hell."
 
@@ -47370,3 +47370,8 @@ msgstr "Termar"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Generer ordboksforslag med KI, gå gjennom/rediger resultatet, og importer det deretter til kursordboka."
 
+msgid "Display users' online status"
+msgstr "Vis onlinestatusen til brukarane"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Kven som kan sjå lista over brukarar som er online. Med «Nei» ser brukarane berre onlinestatusen til vennene og chat-kontaktane sine."

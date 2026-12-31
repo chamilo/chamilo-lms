@@ -2567,7 +2567,7 @@ function sendEmailToStudentsOnHomeworkCreation($workId, $courseId, $sessionId = 
         foreach ($students as $student) {
             $user_info = api_get_user_info($student['user_id']);
             if (!empty($user_info)) {
-                $link = api_get_path(WEB_CODE_PATH).'work/work_list.php?'.api_get_cidreq().'&id='.$workId;
+                $link = getWorkVueUrl('submission/'.$workId);
                 $emailbody = get_lang('Dear').' '.$user_info['complete_name'].",\n\n";
                 $emailbody .= get_lang('An assignment has been added to course').' '.$courseCode.'. '."\n\n".
                     '<a href="'.$link.'">'.get_lang('Please check the assignments page.').'</a>';
@@ -3712,6 +3712,67 @@ function getWorkPageUrl(int $workId, string $page): string
 }
 
 /**
+ * URL of the assignments in Vue: the list, or one of its pages ("submission/12", "edit/12", "new").
+ *
+ * @param array<string, int|string> $params More parameters of the address
+ */
+function getWorkVueUrl(string $page = '', array $params = [], ?int $courseId = null, ?int $sessionId = null, ?int $groupId = null): string
+{
+    $courseId ??= (int) api_get_course_int_id();
+    $nodeId = (int) api_get_course_entity($courseId)?->getResourceNode()?->getId();
+
+    return api_get_path(WEB_PATH).'resources/assignment/'.$nodeId.('' === $page ? '' : '/'.$page).'?'.http_build_query([
+        'cid' => $courseId,
+        'sid' => $sessionId ?? (int) api_get_session_id(),
+        'gid' => $groupId ?? (int) api_get_group_id(),
+    ] + $params);
+}
+
+/**
+ * Sends an old address of the assignments to its page in Vue. In a learning path, the page must know that it is there.
+ *
+ * @param array<string, int|string> $params
+ */
+function redirectToWorkInVue(string $page = '', array $params = []): never
+{
+    foreach (['lp_id', 'lp_item_id', 'lp_item_view_id'] as $name) {
+        if (!empty($_GET[$name])) {
+            $params[$name] = (int) $_GET[$name];
+        }
+    }
+    if ('learnpath' === api_get_origin()) {
+        $params['origin'] = 'learnpath';
+    }
+
+    header('Location: '.getWorkVueUrl($page, $params));
+
+    exit;
+}
+
+/**
+ * Who still needs the old lists of assignments: the human resources managers of the course, who do not see the
+ * submissions in Vue, and the teachers when Compilatio is enabled.
+ */
+function workNeedsLegacyLists(): bool
+{
+    if (api_is_platform_admin() || api_is_coach() || api_is_allowed_to_edit(false, false, true)) {
+        return 'true' === api_get_setting('work.allow_compilatio_tool');
+    }
+
+    return (bool) CourseManager::isUserSubscribedInCourseAsDrh(api_get_user_id(), api_get_course_info());
+}
+
+/**
+ * A learner who is a tutor of the group creates its assignments, which the assignments in Vue do not allow.
+ */
+function workIsForGroupTutor(): bool
+{
+    return api_get_group_id() > 0
+        && !api_is_allowed_to_edit()
+        && GroupManager::isTutorOfGroup(api_get_user_id(), api_get_group_entity());
+}
+
+/**
  * URL of the Vue page where a learner submits their work to an assignment.
  */
 function getWorkSubmitUrl(CAssignment $assignment, int $courseId, int $sessionId, int $groupId): ?string
@@ -4015,10 +4076,9 @@ function sendAlertToUsers($workInfo, $workId, $courseInfo, $sessionId = 0)
     }
 
     if ($send) {
-        $folderUrl = api_get_path(WEB_CODE_PATH).
-            "work/work_list_all.php?cid=".$courseInfo['real_id']."&sid=".$sessionId."&id=".$workInfo['iid'];
-        $fileUrl = api_get_path(WEB_CODE_PATH).
-            "work/view.php?cid=".$courseInfo['real_id']."&sid=".$sessionId."&id=".$workData['iid'];
+        $workPage = 'submission/'.$workInfo['iid'];
+        $folderUrl = getWorkVueUrl($workPage, [], (int) $courseInfo['real_id'], (int) $sessionId);
+        $fileUrl = getWorkVueUrl($workPage, ['submission' => (int) $workData['iid']], (int) $courseInfo['real_id'], (int) $sessionId);
 
         foreach ($userList as $userData) {
             $userId = $userData['user_id'];
@@ -4534,7 +4594,7 @@ function updatePublicationAssignment($workId, $params, $courseInfo, $groupId)
 
         $title = sprintf(get_lang('Handing over of task %s'), $params['new_dir']);
         $description = $params['description'] ?? '';
-        $content = '<a href="'.api_get_path(WEB_CODE_PATH).'work/work_list.php?'.api_get_cidreq().'&id='.$workId.'">'
+        $content = '<a href="'.getWorkVueUrl('submission/'.$workId).'">'
             .$params['new_dir'].'</a>'.$description;
 
         $agendaId = agendaExistsForWork($workId, $courseInfo);
@@ -5328,7 +5388,7 @@ function getWorkUserListData(
     if (!empty($userList)) {
         foreach ($userList as $userId) {
             $user = api_get_user_info($userId);
-            $link = api_get_path(WEB_CODE_PATH).'work/student_work.php?'.api_get_cidreq().'&studentId='.$user['user_id'];
+            $link = api_get_path(WEB_PATH).'resources/assignment/'.(int) api_get_course_entity()?->getResourceNode()?->getId().'/learner/'.$user['user_id'].'?'.api_get_cidreq();
             $url = Display::url(api_get_person_name($user['firstname'], $user['lastname']), $link);
             $userWorks = 0;
             if (!empty($workIdList)) {
@@ -5938,10 +5998,12 @@ function protectWork($courseInfo, $workId, bool $isOwnSubmission = false)
         api_not_allowed(true);
     }
 
-    /*$visibility = api_get_item_visibility($courseInfo, 'work', $workId, $sessionId);
-    if ($visibility != 1) {
+    // The coaches of the session read the hidden assignments too, even when they may not edit them.
+    if (!($sessionId > 0 && api_is_coach($sessionId, (int) $courseInfo['real_id'], false))
+        && !workIsPublishedInCourseSession((int) $workId, (int) $courseInfo['real_id'], (int) $sessionId)
+    ) {
         api_not_allowed(true);
-    }*/
+    }
 
     $isAllow = allowOnlySubscribedUser($userId, $workId, $courseInfo['real_id']);
     if (empty($isAllow)) {
@@ -5967,6 +6029,45 @@ function protectWork($courseInfo, $workId, bool $isOwnSubmission = false)
             api_not_allowed(true);
         }
     }
+}
+
+/**
+ * Tells whether the assignment is published (not hidden) in the given course and session context. Inside a session
+ * the session's own links decide when there are some, otherwise the base course links do.
+ */
+function workIsPublishedInCourseSession(int $workId, int $courseId, int $sessionId): bool
+{
+    $work = Container::getAssignmentRepository()->find($workId);
+    $node = $work?->getResourceNode();
+    if (null === $node) {
+        return false;
+    }
+
+    $sessionLinks = [];
+    $baseLinks = [];
+    foreach ($node->getResourceLinks() as $link) {
+        if (null !== $link->getUser()
+            || null !== $link->getDeletedAt()
+            || $link->getCourse()?->getId() !== $courseId
+        ) {
+            continue;
+        }
+        $linkSessionId = (int) $link->getSession()?->getId();
+        if ($sessionId > 0 && $linkSessionId === $sessionId) {
+            $sessionLinks[] = $link;
+        } elseif (0 === $linkSessionId) {
+            $baseLinks[] = $link;
+        }
+    }
+
+    $links = !empty($sessionLinks) ? $sessionLinks : $baseLinks;
+    foreach ($links as $link) {
+        if ($link->isPublished()) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 function deleteCorrection(CAssignment $work)

@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\GradebookCertificateRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookCertificateGenerator;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -262,12 +263,14 @@ SQL,
 
         $requestBasePath = rtrim($request->getBaseUrl(), '/');
         $publicPrefix = $publicPath.DIRECTORY_SEPARATOR;
+        $resourceImageDataUri = $this->getResourceImageDataUri(...);
 
         $localizeUrl = static function (array $matches) use (
             $allowedHosts,
             $publicPath,
             $publicPrefix,
             $requestBasePath,
+            $resourceImageDataUri,
         ): string {
             $url = html_entity_decode($matches['url'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
             $urlPath = $url;
@@ -292,6 +295,12 @@ SQL,
                 $urlPath = substr($urlPath, \strlen($requestBasePath));
             }
 
+            // An image of a resource (a personal file, a document) needs the session, which mPDF does not have.
+            $dataUri = $resourceImageDataUri($urlPath);
+            if (null !== $dataUri) {
+                return $matches['prefix'].$dataUri.$matches['suffix'];
+            }
+
             $localPath = realpath($publicPath.'/'.ltrim($urlPath, '/'));
 
             if (false === $localPath || !is_file($localPath) || !str_starts_with($localPath, $publicPrefix)) {
@@ -314,6 +323,36 @@ SQL,
             $localizeUrl,
             $localizedHtml,
         ) ?? $localizedHtml;
+    }
+
+    /**
+     * The image behind a resource address (/r/{tool}/{type}/{uuid}/view) as a data URI, when the
+     * current user may view it; null otherwise, so that the address is left as it is.
+     */
+    private function getResourceImageDataUri(string $urlPath): ?string
+    {
+        if (!preg_match('~^/r/[^/]+/[^/]+/([0-9a-fA-F-]{32,36})/view/?$~', $urlPath, $matches)) {
+            return null;
+        }
+
+        try {
+            $resourceNode = $this->resourceNodeRepository->findOneBy(['uuid' => $matches[1]]);
+            if (null === $resourceNode || !$this->isGranted(ResourceNodeVoter::VIEW, $resourceNode)) {
+                return null;
+            }
+
+            $resourceFile = $resourceNode->getResourceFiles()->first();
+            $mimeType = $resourceFile ? (string) $resourceFile->getMimeType() : '';
+            if (!str_starts_with($mimeType, 'image/') || str_contains($mimeType, 'svg')) {
+                return null;
+            }
+
+            $content = $this->resourceNodeRepository->getResourceNodeFileContent($resourceNode, $resourceFile);
+        } catch (Throwable) {
+            return null;
+        }
+
+        return '' === $content ? null : 'data:'.$mimeType.';base64,'.base64_encode($content);
     }
 
     /**

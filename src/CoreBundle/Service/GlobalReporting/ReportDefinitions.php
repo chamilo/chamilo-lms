@@ -466,6 +466,14 @@ final class ReportDefinitions
                 'permission' => 'reports.learning_analytics',
             ],
             [
+                'id' => 'global_administrators',
+                'title' => $translate('Administrators'),
+                'category' => self::CATEGORY_LEARNING_ANALYTICS,
+                'url' => '/reporting/admin/administrators',
+                'roles' => $admin,
+                'permission' => 'reports.learning_analytics',
+            ],
+            [
                 'id' => 'global_admin_sessions',
                 'title' => $translate('Sessions overview'),
                 'category' => self::CATEGORY_LEARNING_ANALYTICS,
@@ -1082,7 +1090,7 @@ final class ReportDefinitions
                 'title' => $translate('Skills report'),
                 'description' => $translate('User skills report.'),
                 'category' => self::CATEGORY_SOCIAL,
-                'url' => '/main/social/my_skills_report.php',
+                'url' => '/skill/my-skills',
                 'roles' => $learningFollowUp,
                 'permission' => 'reports.learning_analytics',
             ],

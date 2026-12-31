@@ -266,6 +266,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         ),
         new Get(security: "is_granted('VIEW', object.resourceNode)"),
         new GetCollection(
+            paginationEnabled: false,
             provider: ForumThreadCollectionStateProvider::class,
             parameters: [
                 'cid' => new QueryParameter(

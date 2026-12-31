@@ -15170,9 +15170,6 @@ msgstr "Stilla viðbætur"
 msgid "There are not questions for this survey"
 msgstr "Engar spurningar fyrir þessa könnun"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Leyfa nemendum að eyða eigin birtingum"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Vinsamlegast staðfestu val þitt. Þetta mun eyða öllum skrám án möguleika á endurheimt"
 
@@ -39989,8 +39986,8 @@ msgstr "Virkja lagalega tilkynningu"
 msgid "Agreement content"
 msgstr "Efni samnings"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Leyfa nemendum að eyða eigin birtingu"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Leyfa nemendum að breyta eða eyða eigin birtingum (þangað til þær eru gefnar einkunnir)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Leyfa nemendum að breyta dagskrá"
@@ -47281,6 +47278,9 @@ msgstr "Lína %s: notandinn '%s' fannst ekki."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Lína %s: notandinn '%s' fjarlægður af '%s'."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Breytingar eru takmarkaðar við skráða notendur. Vinsamlegast gangið úr skugga um að þið gerist opinberlega áskrifendur að þessu námskeiði fyrst í námskeiðaskránni. Þið eruð nú að nota það sem gestur."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Lína %s: notandanum '%s' úthlutað á '%s' með góðum árangri."
 
@@ -47371,3 +47371,8 @@ msgstr "Hugtök"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Búðu til tillögur að orðasafni með gervigreind, yfirfarðu/breyttu niðurstöðunni og flyttu hana síðan inn í orðasafn námskeiðsins."
 
+msgid "Display users' online status"
+msgstr "Sýna nettengingarstöðu notenda"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Hverjir geta séð lista yfir notendur á netinu. Með „Nei“ sjá notendur aðeins nettengingarstöðu vina sinna og spjallsambanda."

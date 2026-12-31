@@ -137,7 +137,10 @@ final readonly class ExerciseOverviewProvider implements ProviderInterface
             && Session::READ_ONLY === $this->sessionVisibilityHelper->getSessionVisibility($session, $user);
         $finalExamAccess = $canManage ? null : $this->finalExamAccessHelper->evaluate($quiz, $user, $course, $session);
         $finalExamAccessAllowed = null === $finalExamAccess || $finalExamAccess['allowed'];
-        $canStart = $canOpen && !$sessionReadOnly && !$attemptLimitReached && (!$newAttemptsDisabled || $hasIncompleteAttempt || $canManage)
+        $startDenialReason = $canManage || $hasIncompleteAttempt
+            ? null
+            : $this->exerciseLearnpathVisibilityHelper->getStartDenialReason($quiz, $course, $session);
+        $canStart = $canOpen && null === $startDenialReason && !$sessionReadOnly && !$attemptLimitReached && (!$newAttemptsDisabled || $hasIncompleteAttempt || $canManage)
             && $finalExamAccessAllowed;
 
         $overview = new ExerciseOverview();
@@ -177,7 +180,7 @@ final readonly class ExerciseOverviewProvider implements ProviderInterface
         $overview->browserCheckEnabled = $this->isSettingEnabled('exercise.quiz_check_button_enable');
         $overview->notice = $sessionReadOnly
             ? 'The session is read only'
-            : $this->getOverviewNotice($currentUserAttemptCount, $newAttemptsDisabled, $hasIncompleteAttempt, $canManage);
+            : $startDenialReason ?? $this->getOverviewNotice($currentUserAttemptCount, $newAttemptsDisabled, $hasIncompleteAttempt, $canManage);
         if (null !== $finalExamAccess && !$finalExamAccessAllowed) {
             $overview->accessConditions = [
                 'timeRequirementMet' => $finalExamAccess['time_requirement_met'],

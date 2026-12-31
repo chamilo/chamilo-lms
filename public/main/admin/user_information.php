@@ -81,9 +81,7 @@ $actions = [
             ICON_SIZE_MEDIUM,
             get_lang('Reporting')
         ),
-        api_get_path(WEB_CODE_PATH).'my_space/myStudents.php?'.http_build_query([
-            'student' => $userId,
-        ]),
+        '/reporting/learners/'.$userId,
         ['title' => get_lang('Reporting')]
     ),
 ];
@@ -204,7 +202,7 @@ if (api_is_platform_admin()) {
                 ICON_SIZE_MEDIUM,
                 get_lang('Add skill')
             ),
-            api_get_path(WEB_CODE_PATH).'skills/assign.php?user='.$userId
+            '/skill/assign/'.$userId
         );
     }
 }
@@ -370,7 +368,7 @@ if (count($sessions) > 0) {
 
             $tools = Display::url(
                 Display::getMdiIcon(ToolIcon::TRACKING, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Statistics')),
-                api_get_path(WEB_CODE_PATH).'my_space/myStudents.php?details=true&student='.$userId.'&sid='.$sessionId.'&course='.$courseCode
+                '/reporting/learners/'.$userId.'/courses/'.(int) $courseId.'?sid='.$sessionId
             );
             $tools .= '&nbsp;<a href="/admin/course-information/'.(int) $courseId.'">'.
                 Display::getMdiIcon(ActionIcon::INFORMATION, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Overview')).'</a>'.
@@ -412,15 +410,7 @@ if (count($sessions) > 0) {
 
         $certificateLink = Display::url(
             Display::getMdiIcon(ActionIcon::EXPORT_PDF, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Certificate of achievement')),
-            api_get_path(WEB_CODE_PATH).'my_space/session.php?'
-            .http_build_query(
-                [
-                    'action' => 'export_to_pdf',
-                    'type' => 'achievement',
-                    'session_to_export' => $sessionId,
-                    'student' => $userId,
-                ]
-            ),
+            '/api/global-reporting/sessions/'.$sessionId.'/learner-report.pdf?type=achievement&userId='.$userId,
             ['target' => '_blank']
         );
         $sessionInformation .= Display::page_subheader(
@@ -474,7 +464,7 @@ if (count($courseRelUserList) > 0) {
         $courseUrl = api_get_course_url($courseId);
         $tools = Display::url(
             Display::getMdiIcon(ToolIcon::TRACKING, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Statistics')),
-            api_get_path(WEB_CODE_PATH).'my_space/myStudents.php?details=true&student='.$userId.'&sid=0&course='.$courseCode
+            '/reporting/learners/'.$userId.'/courses/'.(int) $courseId
         );
         $tools .= '&nbsp;<a href="/admin/course-information/'.(int) $courseId.'">'.
             Display::getMdiIcon(ActionIcon::INFORMATION, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Overview')).'</a>'.
@@ -772,9 +762,9 @@ echo '<script>
       var a = document.createElement("a");
       a.className = "group flex flex-col items-center text-center p-3 rounded-2xl border border-gray-30 bg-white hover:bg-gray-15 hover:border-gray-25 transition";
       a.title = name || "";
-      a.href = "/main/skills/issued_all.php?skill=" + encodeURIComponent(id) +
-        "&user=" + encodeURIComponent(userId) +
-        "&origin=" + encodeURIComponent(origin);
+      a.href = "/badge/" + encodeURIComponent(id) +
+        "/user/" + encodeURIComponent(userId) +
+        "?origin=" + encodeURIComponent(origin);
 
       var badgeWrap = createEl("div", "w-16 h-16 sm:w-18 sm:h-18 flex items-center justify-center rounded-2xl bg-gray-15 border border-gray-30 shadow-sm overflow-hidden");
 

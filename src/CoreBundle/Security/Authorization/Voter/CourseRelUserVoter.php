@@ -6,9 +6,11 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CourseCatalogueHelper;
+use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
@@ -25,6 +27,7 @@ class CourseRelUserVoter extends Voter
     public function __construct(
         private readonly AccessDecisionManagerInterface $accessDecisionManager,
         private readonly CourseCatalogueHelper $courseCatalogueHelper,
+        private readonly CourseStudentAccessChecker $studentAccessChecker,
     ) {}
 
     protected function supports(string $attribute, $subject): bool
@@ -72,12 +75,25 @@ class CourseRelUserVoter extends Voter
 
     private function canView(TokenInterface $token, CourseRelUser $subject, User $user): bool
     {
-        // Teachers and session managers (and admins, who inherit both) may view any subscription;
-        // any other user only their own.
-        if ($this->accessDecisionManager->decide($token, ['ROLE_TEACHER']) || $this->accessDecisionManager->decide($token, ['ROLE_SESSION_MANAGER'])) {
+        // Same scope as the collection: the user's own subscriptions, and the ones of the courses that they are
+        // subscribed to and can enter. The course voter also confines the admins to their own access URL.
+        if ($subject->getUser() === $user) {
             return true;
         }
 
-        return $subject->getUser() === $user;
+        $course = $subject->getCourse();
+        // Checked without the session, like the collection: a sid in the URL does not lift the suspension of a learner.
+        $isMember = (Course::CLOSED === $course->getVisibility()
+            ? $course->hasUserAsTeacher($user)
+            : $course->hasSubscriptionByUser($user))
+            && !$this->studentAccessChecker->isDisabled($user, $course);
+        if (($isMember || $this->accessDecisionManager->decide($token, ['ROLE_ADMIN']))
+            && $this->accessDecisionManager->decide($token, [CourseVoter::VIEW], $course)
+        ) {
+            return true;
+        }
+
+        // Session admins keep the subscriptions of the courses of the sessions they manage.
+        return $this->accessDecisionManager->decide($token, [SessionManagerApiReadVoter::VIEW], $course);
     }
 }

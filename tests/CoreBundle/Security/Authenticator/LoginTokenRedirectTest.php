@@ -44,7 +44,7 @@ final class LoginTokenRedirectTest extends WebTestCase
 
         $data = $this->checkToken($client, self::getContainer()->get(JWTTokenManagerInterface::class)->create($user));
 
-        self::assertSame('/', $data['afterLogin']);
+        self::assertSame('/home', $data['afterLogin']);
     }
 
     private function checkToken(KernelBrowser $client, string $token): array

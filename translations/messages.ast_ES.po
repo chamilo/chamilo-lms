@@ -15170,9 +15170,6 @@ msgstr "Configurar estensiones"
 msgid "There are not questions for this survey"
 msgstr "Nun ahi entrugues pa esta encuesta"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Permitir a los escolinos desaniciar les sos propies tarees"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Confirma la to eleición, desaniciaránse tolos ficheros y nun se podrán recuperar"
 
@@ -39990,8 +39987,8 @@ msgstr "Activar l'avisu llegal"
 msgid "Agreement content"
 msgstr "Conteníu del alcuerdu"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Permitir a los alumnos desaniciar la so propia publicación"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Permitir a los alumnos editar o desaniciar la so propia publicación (hasta que se califique)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Permitir a los alumnos editar l'axenda"
@@ -47282,6 +47279,9 @@ msgstr "Llinia %s: nun s'atopó l'usuariu '%s'."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Llinia %s: l'usuariu '%s' quitóse de '%s'."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "La edición ta llendada a los usuarios rexistrados. Por favor, asegúrate de soscribite oficialmente a esti cursu primero dende'l catálogu de cursos. Estás usándolo anguaño como convidáu."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Llinia %s: l'usuariu '%s' asignóse correutamente a '%s'."
 
@@ -47372,3 +47372,8 @@ msgstr "Términos"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Xenera suxerencies de glosariu con IA, revisa/edita'l resultáu y dempués impórtalu nel glosariu del cursu."
 
+msgid "Display users' online status"
+msgstr "Amosar l'estáu en llinia de los usuarios"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Quién pue ver la llista d'usuarios en llinia. Col valor «Non», los usuarios namái ven l'estáu en llinia de los sos amigos y contautos de chat."

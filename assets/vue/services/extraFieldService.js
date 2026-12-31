@@ -1,9 +1,7 @@
 import baseService from "./baseService"
 
 export async function getAll(params = {}) {
-  const { items } = await baseService.getCollection("/api/extra_fields", { pagination: false, ...params })
-
-  return items
+  return baseService.getAllItems("/api/extra_fields", params)
 }
 
 export async function getByItemType(itemType, params = {}) {

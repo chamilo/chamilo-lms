@@ -309,7 +309,7 @@ class CourseManager
                 ->executeQuery()
         );
 
-        return $result['is_tutor'];
+        return $result['is_tutor'] ?? null;
     }
 
     /**

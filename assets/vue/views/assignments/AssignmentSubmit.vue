@@ -93,17 +93,21 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { usePlatformConfig } from "../../store/platformConfig"
 import { useUppyLocale } from "../../composables/uppyLocale"
 const { t } = useI18n()
 const { uppyLocale } = useUppyLocale()
 const route = useRoute()
 const router = useRouter()
+const platformConfigStore = usePlatformConfig()
 const { cid, sid, gid } = getCourseContext()
 const { showSuccessNotification, showErrorNotification } = useNotification()
 const allowText = route.query.allowText === "1"
 const allowFile = route.query.allowFile === "1"
 const publicationId = Number(route.params.id)
 const parentResourceNodeId = Number(route.params.node)
+// The document of the assignment that is answered, if any.
+const documentId = Number(route.query.document || 0)
 const publicationTitle = ref("")
 const text = ref("")
 const submissionTitle = ref("")
@@ -122,6 +126,7 @@ const v$ = useVuelidate(
 )
 const returnQuery = () => ({
   ...route.query,
+  document: undefined,
   cid,
   ...(sid && { sid }),
   ...(gid && { gid }),
@@ -140,7 +145,15 @@ async function loadPublicationTitle() {
       ...(gid && { gid }),
     })
     publicationTitle.value = data.title
-    submissionTitle.value = data.title
+    // What was written while the page was loading is kept.
+    submissionTitle.value ||= data.title
+    if (documentId) {
+      const template = await assignmentService.getTemplate(publicationId, documentId)
+      submissionTitle.value = template.title
+      text.value = template.html
+      // Without a text to start from, the file is uploaded already filled.
+      if (allowText && allowFile && !template.html) activeTab.value = "file"
+    }
 
     if (data.extensions) {
       allowedExtensions.value = data.extensions
@@ -231,6 +244,7 @@ async function submitFiles() {
     formData.append("uploadCount", String(files.length))
   }
   formData.append("title", files[0].name)
+  if (documentId) formData.append("documentId", String(documentId))
   formData.append("filetype", "file")
   formData.append("parentId", publicationId)
   formData.append("parentResourceNodeId", parentResourceNodeId)
@@ -239,7 +253,7 @@ async function submitFiles() {
   try {
     await assignmentService.uploadStudentAssignment(formData, queryParams)
     showSuccessNotification(t("File uploaded successfully"))
-    goBack()
+    leaveAfterSubmitting()
   } catch (e) {
     const detail = e?.response?.data?.detail
     showErrorNotification(typeof detail === "string" ? t(detail) : e)
@@ -257,6 +271,7 @@ async function submitText() {
   formData.append("submissionFormat", "html")
   formData.append("title", submissionTitle.value.trim())
   formData.append("comment", text.value)
+  if (documentId) formData.append("documentId", String(documentId))
   formData.append("filetype", "file")
   formData.append("parentId", publicationId)
   formData.append("parentResourceNodeId", parentResourceNodeId)
@@ -265,11 +280,7 @@ async function submitText() {
   try {
     await assignmentService.uploadStudentAssignment(formData, queryParams)
     showSuccessNotification(t("Text submitted successfully"))
-    router.push({
-      name: "AssignmentDetail",
-      params: { id: publicationId, node: parentResourceNodeId },
-      query: returnQuery(),
-    })
+    leaveAfterSubmitting()
   } catch (e) {
     const detail = e?.response?.data?.detail
     showErrorNotification(typeof detail === "string" ? t(detail) : e)
@@ -288,6 +299,17 @@ function submit() {
     return submitText()
   }
   return submitFiles()
+}
+// With work.allow_redirect_to_main_page_after_work_upload, to the list of assignments; never out of a learning path.
+function leaveAfterSubmitting() {
+  if (
+    route.query.origin !== "learnpath" &&
+    platformConfigStore.getSetting("work.allow_redirect_to_main_page_after_work_upload") === "true"
+  ) {
+    router.push({ name: "AssignmentsList", params: { node: parentResourceNodeId }, query: { cid, sid, gid } })
+    return
+  }
+  goBack()
 }
 function goBack() {
   router.push({

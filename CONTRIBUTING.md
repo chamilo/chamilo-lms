@@ -57,7 +57,7 @@ We recommend developing Chamilo on a machine with at least
 
 ## Quick step-by-step
 
-You will need PHP8.3, 8.4 or 8.5 and NodeJS v20+ to run Chamilo 2.
+You will need PHP8.3, 8.4 or 8.5 and NodeJS v20+ to run this version of Chamilo.
 
 On Ubuntu 24.04+, the following should take care of all dependencies (certbot is optional).
 
@@ -114,8 +114,18 @@ On older Ubuntu versions (like 22.04), you have to install PHP through third-par
 ~~~~
 sudo apt update
 sudo apt -y upgrade
-sudo apt -y install ca-certificates curl gnupg software-properties-common
-sudo add-apt-repository ppa:ondrej/php
+sudo apt -y install ca-certificates curl gnupg
+curl -fsSLo /tmp/sury-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb
+echo "7511384559c9ddf1d5ce5f60be429ae9d4e7d01d9480d6f1b7a30c0810cf8b60  /tmp/sury-keyring.deb" | sha256sum -c - \
+  && dpkg-deb --fsys-tarfile /tmp/sury-keyring.deb | tar -xO ./usr/share/keyrings/debsuryorg-archive-keyring.gpg \
+  | sudo tee /usr/share/keyrings/debsuryorg-archive-keyring.gpg > /dev/null
+sudo tee /etc/apt/sources.list.d/php.sources > /dev/null <<EOF
+Types: deb
+URIs: https://packages.sury.org/php/
+Suites: $(. /etc/os-release && echo $VERSION_CODENAME)
+Components: main
+Signed-By: /usr/share/keyrings/debsuryorg-archive-keyring.gpg
+EOF
 sudo apt update
 sudo apt install apache2 libapache2-mod-php8.3 mariadb-client mariadb-server php-pear php8.3-{apcu,bcmath,cli,curl,dev,gd,intl,ldap,mbstring,mysql,soap,xml,zip} git unzip curl
 sudo mysql
@@ -350,10 +360,10 @@ is in charge of changing url assets as needed.
 
 ### Supporting PHP 7.4 and 8.3 in parallel
 
-You might want to support PHP 8.3 (for Chamilo 2) and PHP 7.4 (for all other
-things) on the same server simultaneously. On Ubuntu, you could do it this way:
+You might want to support PHP 8.3 (for Chamilo 2 and later) and PHP 7.4 (for all other
+things) on the same server simultaneously. On Ubuntu, first add the packages.sury.org
+repository as shown above for older Ubuntu versions, then:
 ```
-sudo add-apt-repository ppa:ondrej/php
 sudo apt update
 sudo apt install php8.3 libapache2-mod-php7.4 php8.3-{modules} php7.4-{modules}
 sudo apt remove libapache2-mod-php8.3 php7.4-fpm
@@ -484,7 +494,7 @@ However, we do not accept contributions openly promoting or referring to one spe
 
 ## Big changes from 1.x (for developers)
 
-This is a list of structural changes to help developers/maintainers of Chamilo 1.11 find their way in Chamilo 2. It is *not* a features list (refer to `public/documentation/changelog.html` for that).
+This is a list of structural changes to help developers/maintainers of Chamilo 1.11 find their way in Chamilo 2 and later. It is *not* a features list (refer to `public/documentation/changelog.html` for that).
 
 * in general, the `main/` folder has been moved to `public/main/`
 * a big part of the frontend has been migrated to VueJS + Tailwind CSS (see `assets/vue/`)

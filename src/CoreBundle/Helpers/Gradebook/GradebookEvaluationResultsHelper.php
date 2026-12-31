@@ -313,11 +313,13 @@ final readonly class GradebookEvaluationResultsHelper
     }
 
     /**
+     * The scores of the score model of the course (exercise.score_grade_model), none when it has no model.
+     *
      * @return list<array<string, mixed>>
      */
-    private function getScoreOptions(Course $course, float $maxScore): array
+    public function getScoreOptions(Course $course, float $maxScore): array
     {
-        $setting = $this->settingsManager->getSetting('exercise.score_grade_model', true);
+        $setting = $this->settingsManager->getDecodedSetting('exercise.score_grade_model');
         if (!\is_array($setting) || !isset($setting['models']) || !\is_array($setting['models']) || [] === $setting['models']) {
             return [];
         }

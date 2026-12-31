@@ -21,7 +21,6 @@ use Chamilo\CoreBundle\Controller\AddVariantResourceFileAction;
 use Chamilo\CoreBundle\Controller\CreateResourceFileAction;
 use Chamilo\CoreBundle\Repository\ResourceFileRepository;
 use DateTime;
-use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Mapping\Annotation as Gedmo;
 use Gedmo\Timestampable\Traits\TimestampableEntity;
@@ -30,6 +29,7 @@ use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
+use Vich\UploaderBundle\FileAbstraction\ReplacingFile;
 use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
 //
@@ -185,7 +185,7 @@ class ResourceFile implements Stringable
     protected ?string $description = null;
 
     /**
-     * @var DateTime|DateTimeImmutable
+     * @var DateTime
      */
     #[Gedmo\Timestampable(on: 'update')]
     #[ORM\Column(type: 'datetime')]
@@ -414,10 +414,14 @@ class ResourceFile implements Stringable
     public function setFile(File|UploadedFile|null $file = null): self
     {
         $this->file = $file;
-        if (null !== $file) {
-            // It is required that at least one field changes if you are using doctrine
-            // otherwise the event listeners won't be called and the file is lost
-            $this->updatedAt = new DateTimeImmutable();
+        // It is required that at least one field changes if you are using doctrine
+        // otherwise the event listeners won't be called and the file is lost.
+        // Only for a new file: VichUploader also calls this method with the stored file (a plain File)
+        // each time the entity is loaded, and bumping the date then made every loaded resource file
+        // dirty, so the next flush of the request rewrote its updated_at.
+        if ($file instanceof UploadedFile || $file instanceof ReplacingFile) {
+            // Not a DateTimeImmutable: this column type would save it without converting it to UTC.
+            $this->updatedAt = new DateTime();
         }
 
         return $this;

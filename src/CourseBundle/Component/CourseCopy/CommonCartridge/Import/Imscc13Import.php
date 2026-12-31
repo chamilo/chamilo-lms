@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Import;
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\RuntimeLimitsHelper;
 use Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Import\Base\Validator\ManifestValidator;
 use DOMDocument;
 use DOMXPath;
@@ -210,7 +211,7 @@ class Imscc13Import
      */
     public static function unzip(string $file, ?string $to = null): string
     {
-        @ini_set('memory_limit', '512M');
+        RuntimeLimitsHelper::raiseMemoryLimit('512M');
 
         $to = $to ?: (rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.'cc13_'.date('Ymd_His').'_'.bin2hex(random_bytes(3)));
         if (!is_dir($to) && !@mkdir($to, 0777, true) && !is_dir($to)) {

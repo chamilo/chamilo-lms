@@ -14,6 +14,8 @@ use Doctrine\ORM\Mapping as ORM;
  * Track Login Record.
  */
 #[ORM\Table(name: 'track_e_login_record')]
+#[ORM\Index(columns: ['login_date'], name: 'idx_telr_login_date')]
+#[ORM\Index(columns: ['username', 'login_date'], name: 'idx_telr_username_date', options: ['lengths' => [100, null]])]
 #[ORM\Entity(repositoryClass: TrackELoginRecordRepository::class)]
 class TrackELoginRecord
 {

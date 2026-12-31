@@ -915,7 +915,7 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                         'STUDENT' => 'courses',
                         'HRM' => '',
                         'SESSIONADMIN' => 'admin-dashboard',
-                        'STUDENT_BOSS' => 'main/my_space/student.php',
+                        'STUDENT_BOSS' => 'reporting/learners',
                         'INVITEE' => 'courses',
                         'ADMIN' => 'admin',
                     ],

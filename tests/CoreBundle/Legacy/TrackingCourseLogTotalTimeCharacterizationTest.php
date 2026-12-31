@@ -240,7 +240,7 @@ final class TrackingCourseLogTotalTimeCharacterizationTest extends KernelTestCas
         sort($names);
         $this->assertSame(['Fname', 'Lname'], $names);
         $this->assertStringStartsWith('ttr_a', (string) $row[3]);
-        $this->assertStringContainsString('student='.$a.'&', (string) $row[8]);
+        $this->assertStringContainsString('/reporting/learners/'.$a.'/', (string) $row[8]);
     }
 
     public function testAnUnknownColumnFallsBackToTheOfficialCodeInsteadOfFailing(): void

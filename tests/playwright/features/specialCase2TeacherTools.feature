@@ -195,9 +195,10 @@ Feature: Special case 2 — teacher tools
     # Signing in as parkur01 with the terms on recorded her acceptance of the legal agreement. Put it back to
     # "not accepted", which is what specialCase2TutorWorkflow starts from when its tutor sends the agreement.
     And I resolve the user id for "parkur01"
-    When I am on "/main/my_space/myStudents.php?student=USER_ID&course=" with the resolved user id
-    And I wait for the page to be loaded
-    And I click the "form[action$='/delete'] button" element
+    When I am on "/reporting/learners/USER_ID" with the resolved user id
+    And I wait up to 30 seconds for the element "[data-testid='learner-legal-action']" to appear
+    And I click the "[data-testid='learner-legal-action']" element
+    And I click the ".p-confirmdialog-accept-button" element
     And I wait for the page to be loaded
     Then I should not see an error
     And I delete the just-created course

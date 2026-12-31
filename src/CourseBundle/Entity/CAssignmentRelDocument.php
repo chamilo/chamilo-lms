@@ -13,6 +13,7 @@ use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
+use Chamilo\CoreBundle\State\CAssignmentRelDocumentProcessor;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
@@ -23,6 +24,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
         new Post(
             security: "is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_CURRENT_COURSE_SESSION_TEACHER')",
             securityPostDenormalize: "object.getPublication() != null and is_granted('EDIT', object.getPublication().resourceNode) and object.getDocument() != null and is_granted('VIEW', object.getDocument().resourceNode)",
+            processor: CAssignmentRelDocumentProcessor::class,
         ),
         new GetCollection(security: "is_granted('ROLE_CURRENT_COURSE_STUDENT') or is_granted('ROLE_CURRENT_COURSE_SESSION_STUDENT')"),
     ],

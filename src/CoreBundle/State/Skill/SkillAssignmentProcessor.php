@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\ApiResource\Skill\SkillAssignment;
 use Chamilo\CoreBundle\Entity\Skill;
 use Chamilo\CoreBundle\Entity\SkillRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Service\Skill\SkillAssignmentNotifier;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -30,6 +31,7 @@ final readonly class SkillAssignmentProcessor implements ProcessorInterface
         private SettingsManager $settingsManager,
         private SkillAssignmentAccessChecker $accessChecker,
         private SkillAssignmentLevelResolver $levelResolver,
+        private SkillAssignmentNotifier $notifier,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): SkillAssignment
@@ -121,7 +123,11 @@ final readonly class SkillAssignmentProcessor implements ProcessorInterface
         $this->entityManager->persist($assignment);
         $this->entityManager->flush();
 
-        return $this->response($assignment);
+        $this->notifier->notifyUser($user, $skill, $actor);
+        $response = $this->response($assignment);
+        $response->bossesNotified = $this->notifier->notifyBosses($user, $skill, $actor);
+
+        return $response;
     }
 
     private function remove(User $actor, User $user, Skill $skill): SkillAssignment

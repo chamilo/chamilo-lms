@@ -17,6 +17,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(columns: ['c_id'], name: 'course')]
 #[ORM\Index(columns: ['session_id'], name: 'session')]
 #[ORM\Index(columns: ['default_user_id'], name: 'idx_default_user_id')]
+#[ORM\Index(columns: ['default_event_type', 'default_date'], name: 'idx_ted_event_type_date', options: ['lengths' => [100, null]])]
 #[ORM\Entity(repositoryClass: TrackEDefaultRepository::class)]
 class TrackEDefault
 {

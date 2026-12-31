@@ -11,6 +11,7 @@ use ApiPlatform\State\ProviderInterface;
 use Chamilo\CoreBundle\ApiResource\CourseReporting\CourseReportingLearners;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingContextResolver;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingQueryService;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -22,6 +23,8 @@ final readonly class CourseReportingLearnersProvider implements ProviderInterfac
         private CourseReportingContextResolver $contextResolver,
         private CourseReportingQueryService $queryService,
         private RequestStack $requestStack,
+        #[Autowire('%api_platform.collection.pagination.maximum_items_per_page%')]
+        private int $maximumItemsPerPage,
     ) {}
 
     /**
@@ -42,7 +45,7 @@ final readonly class CourseReportingLearnersProvider implements ProviderInterfac
             $this->contextResolver->resolve(),
             [
                 'page' => $request->query->getInt('page', 1),
-                'itemsPerPage' => $request->query->getInt('itemsPerPage', 20),
+                'itemsPerPage' => min($this->maximumItemsPerPage, $request->query->getInt('itemsPerPage', 20)),
                 'keyword' => (string) $request->query->get('keyword', ''),
                 'groupFilter' => (string) $request->query->get('groupFilter', ''),
                 'showTeachers' => $request->query->getBoolean('showTeachers'),

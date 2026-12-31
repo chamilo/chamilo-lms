@@ -37,21 +37,6 @@ export default {
   },
 
   /**
-   * @param {Object} searchParams
-   * @param {boolean} disablePagination
-   * @returns {Promise<{totalItems, items}>}
-   */
-  listAll: async (searchParams = {}, disablePagination = false) => {
-    const params = { ...searchParams }
-
-    if (disablePagination) {
-      params.pagination = false
-    }
-
-    return await baseService.getCollection("/api/courses", params)
-  },
-
-  /**
    * @param {number} cid
    * @param {object} params
    * @returns {Promise<Object>}

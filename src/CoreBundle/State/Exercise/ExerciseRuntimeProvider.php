@@ -290,6 +290,12 @@ final readonly class ExerciseRuntimeProvider implements ProviderInterface
             return true;
         }
 
+        if (!$this->userHelper->isTeacherOfCurrentCourse()
+            && null !== $this->exerciseLearnpathVisibilityHelper->getStartDenialReason($quiz, $course, $session)
+        ) {
+            return false;
+        }
+
         $maxAttempt = (int) $quiz->getMaxAttempt();
         if ($maxAttempt <= 0) {
             return true;

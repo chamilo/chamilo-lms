@@ -4377,7 +4377,7 @@ class CourseRestorer
             $endDate = null;
             if ('' !== $rawDate) {
                 try {
-                    $endDate = new DateTime($rawDate);
+                    $endDate = new DateTime($rawDate, new DateTimeZone('UTC'));
                 } catch (Throwable) {
                     $endDate = null;
                     $this->dlog('restore_announcements: invalid end date, ignoring', [
@@ -4807,8 +4807,8 @@ class CourseRestorer
                 ->setDisplayChartDegreeCertaintyCategory((int) ($quiz->display_chart_degree_certainty_category ?? 0))
                 ->setGatherQuestionsCategories((int) ($quiz->gather_questions_categories ?? 0))
                 ->setDuration(isset($quiz->duration) ? (int) $quiz->duration : null)
-                ->setStartTime(!empty($quiz->start_time) ? new DateTime((string) $quiz->start_time) : null)
-                ->setEndTime(!empty($quiz->end_time) ? new DateTime((string) $quiz->end_time) : null)
+                ->setStartTime(!empty($quiz->start_time) ? new DateTime((string) $quiz->start_time, new DateTimeZone('UTC')) : null)
+                ->setEndTime(!empty($quiz->end_time) ? new DateTime((string) $quiz->end_time, new DateTimeZone('UTC')) : null)
             ;
 
             if (isset($quiz->access_condition) && '' !== (string) $quiz->access_condition) {
@@ -5421,19 +5421,19 @@ class CourseRestorer
                 $anonymous = (string) ((int) ($surveyObj->anonymous ?? 0));
 
                 try {
-                    $creationDate = !empty($surveyObj->creation_date) ? new DateTime((string) $surveyObj->creation_date) : new DateTime();
+                    $creationDate = !empty($surveyObj->creation_date) ? new DateTime((string) $surveyObj->creation_date, new DateTimeZone('UTC')) : new DateTime();
                 } catch (Throwable) {
                     $creationDate = new DateTime();
                 }
 
                 try {
-                    $availFrom = !empty($surveyObj->avail_from) ? new DateTime((string) $surveyObj->avail_from) : null;
+                    $availFrom = !empty($surveyObj->avail_from) ? new DateTime((string) $surveyObj->avail_from, new DateTimeZone('UTC')) : null;
                 } catch (Throwable) {
                     $availFrom = null;
                 }
 
                 try {
-                    $availTill = !empty($surveyObj->avail_till) ? new DateTime((string) $surveyObj->avail_till) : null;
+                    $availTill = !empty($surveyObj->avail_till) ? new DateTime((string) $surveyObj->avail_till, new DateTimeZone('UTC')) : null;
                 } catch (Throwable) {
                     $availTill = null;
                 }
@@ -6341,13 +6341,6 @@ class CourseRestorer
         $docRepo = Container::getDocumentRepository();
         $lpCatRepo = method_exists(Container::class, 'getLpCategoryRepository') ? Container::getLpCategoryRepository() : null;
 
-        // Optional repos for title fallbacks (defensive)
-        $quizRepo = method_exists(Container::class, 'getQuizRepository') ? Container::getQuizRepository() : null;
-        $linkRepo = method_exists(Container::class, 'getLinkRepository') ? Container::getLinkRepository() : null;
-        $forumRepo = method_exists(Container::class, 'getForumRepository') ? Container::getForumRepository() : null;
-        $surveyRepo = method_exists(Container::class, 'getSurveyRepository') ? Container::getSurveyRepository() : null;
-        $workRepo = method_exists(Container::class, 'getAssignmentRepository') ? Container::getAssignmentRepository() : null;
-
         /**
          * Resolve source/backup resource id → destination iid after restore.
          *
@@ -6477,86 +6470,50 @@ class CourseRestorer
             }
         };
 
-        // Generic title finders (defensive: method_exists checks)
-        $findByTitle = [
-            'quiz' => function (string $title) use ($quizRepo, $courseEnt, $sessionEnt): int {
-                if (!$quizRepo || '' === $title) {
-                    return 0;
+        $isIn = static function (?object $resource, ?SessionEntity $session) use ($courseEnt): bool {
+            foreach ($resource?->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+                if ($link->getCourse()?->getId() === $courseEnt->getId() && $link->getSession()?->getId() === $session?->getId()) {
+                    return true;
                 }
+            }
 
-                try {
-                    $hit = method_exists($quizRepo, 'findOneByTitleInCourse')
-                        ? $quizRepo->findOneByTitleInCourse($title, $courseEnt, $sessionEnt)
-                        : $quizRepo->findOneBy(['title' => $title]);
+            return false;
+        };
 
-                    return ($hit && method_exists($hit, 'getIid')) ? (int) $hit->getIid() : 0;
-                } catch (Throwable $e) {
-                    return 0;
+        // Several resources of the platform can have the same title: only those of this course are valid.
+        $findByTitle = static function (object $repo, string $title) use ($isIn, $sessionEnt): int {
+            $found = 0;
+            foreach ('' === $title ? [] : $repo->findBy(['title' => $title]) as $resource) {
+                if ($isIn($resource, $sessionEnt)) {
+                    return (int) $resource->getIid();
                 }
-            },
-            'link' => function (string $title) use ($linkRepo, $courseEnt): int {
-                if (!$linkRepo || '' === $title) {
-                    return 0;
+                if (0 === $found && $isIn($resource, null)) {
+                    $found = (int) $resource->getIid();
                 }
+            }
 
-                try {
-                    $hit = method_exists($linkRepo, 'findOneByTitleInCourse')
-                        ? $linkRepo->findOneByTitleInCourse($title, $courseEnt, null)
-                        : $linkRepo->findOneBy(['title' => $title]);
+            return $found;
+        };
 
-                    return ($hit && method_exists($hit, 'getIid')) ? (int) $hit->getIid() : 0;
-                } catch (Throwable $e) {
-                    return 0;
-                }
-            },
-            'forum' => function (string $title) use ($forumRepo, $courseEnt): int {
-                if (!$forumRepo || '' === $title) {
-                    return 0;
-                }
+        // A learning path of a session can use the resources of its course. In a copy to another session of the same
+        // course they are not copied, and the new learning path uses the same ones.
+        $isSameCourse = $this->isDirectCopy() && (int) $this->course_origin_id === (int) $courseEnt->getId();
+        $findResource = static function (string $bag, object $repo, array $it) use ($getDst, $findByTitle, $isSameCourse, $isIn): string {
+            $raw = (string) ($it['path'] ?? ($it['ref'] ?? ($it['identifierref'] ?? '')));
+            $id = ctype_digit($raw) ? (int) $raw : 0;
+            $found = $id > 0 ? $getDst($bag, $id) : 0;
+            if (0 === $found && $id > 0 && $isSameCourse && $isIn($repo->find($id), null)) {
+                $found = $id;
+            }
+            if (0 === $found) {
+                $title = trim((string) ($it['title'] ?? ''));
+                $found = $findByTitle($repo, '' !== $title ? $title : $raw);
+            }
 
-                try {
-                    $hit = method_exists($forumRepo, 'findOneByTitleInCourse')
-                        ? $forumRepo->findOneByTitleInCourse($title, $courseEnt, null)
-                        : ($forumRepo->findOneBy(['forum_title' => $title]) ?? $forumRepo->findOneBy(['title' => $title]));
+            return $found > 0 ? (string) $found : '';
+        };
 
-                    return ($hit && method_exists($hit, 'getIid')) ? (int) $hit->getIid() : 0;
-                } catch (Throwable $e) {
-                    return 0;
-                }
-            },
-            'survey' => function (string $title) use ($surveyRepo, $courseEnt): int {
-                if (!$surveyRepo || '' === $title) {
-                    return 0;
-                }
-
-                try {
-                    $hit = method_exists($surveyRepo, 'findOneByTitleInCourse')
-                        ? $surveyRepo->findOneByTitleInCourse($title, $courseEnt, null)
-                        : $surveyRepo->findOneBy(['title' => $title]);
-
-                    return ($hit && method_exists($hit, 'getIid')) ? (int) $hit->getIid() : 0;
-                } catch (Throwable $e) {
-                    return 0;
-                }
-            },
-            'work' => function (string $title) use ($workRepo, $courseEnt): int {
-                if (!$workRepo || '' === $title) {
-                    return 0;
-                }
-
-                try {
-                    $hit = method_exists($workRepo, 'findOneByTitleInCourse')
-                        ? $workRepo->findOneByTitleInCourse($title, $courseEnt, null)
-                        : $workRepo->findOneBy(['title' => $title]);
-
-                    return ($hit && method_exists($hit, 'getIid')) ? (int) $hit->getIid() : 0;
-                } catch (Throwable $e) {
-                    return 0;
-                }
-            },
-        ];
-
-        $resolvePath = function (array $it) use ($getDst, $findDocIidByTitle, $findByTitle): string {
+        $resolvePath = static function (array $it) use ($getDst, $findDocIidByTitle, $findResource): string {
             $itype = strtolower((string) ($it['item_type'] ?? ''));
             $raw = $it['path'] ?? ($it['ref'] ?? ($it['identifierref'] ?? ''));
             $title = trim((string) ($it['title'] ?? ''));
@@ -6595,64 +6552,36 @@ class CourseRestorer
 
                 case 'quiz':
                 case 'exercise':
-                    $id = ctype_digit((string) $raw) ? (int) $raw : 0;
-                    $nid = $id ? $getDst(RESOURCE_QUIZ, $id) : 0;
-                    if ($nid) {
-                        return (string) $nid;
-                    }
-                    $nid = $findByTitle['quiz']('' !== $title ? $title : (string) $raw);
-
-                    return $nid ? (string) $nid : '';
+                    return $findResource(RESOURCE_QUIZ, Container::getQuizRepository(), $it);
 
                 case 'link':
                 case 'weblink':
                 case 'url':
-                    $id = ctype_digit((string) $raw) ? (int) $raw : 0;
-                    $nid = $id ? $getDst(RESOURCE_LINK, $id) : 0;
-                    if ($nid) {
-                        return (string) $nid;
-                    }
-                    $nid = $findByTitle['link']('' !== $title ? $title : (string) $raw);
-
-                    return $nid ? (string) $nid : '';
+                    return $findResource(RESOURCE_LINK, Container::getLinkRepository(), $it);
 
                 case 'work':
                 case 'assignment':
                 case 'student_publication': // backups of older versions
-                    $id = ctype_digit((string) $raw) ? (int) $raw : 0;
-                    $nid = $id ? $getDst(RESOURCE_WORK, $id) : 0;
-                    if ($nid) {
-                        return (string) $nid;
-                    }
-                    $nid = $findByTitle['work']('' !== $title ? $title : (string) $raw);
-
-                    return $nid ? (string) $nid : '';
+                    return $findResource(RESOURCE_WORK, Container::getAssignmentRepository(), $it);
 
                 case 'survey':
-                    $id = ctype_digit((string) $raw) ? (int) $raw : 0;
-                    $nid = $id ? $getDst(RESOURCE_SURVEY, $id) : 0;
-                    if ($nid) {
-                        return (string) $nid;
-                    }
-                    $nid = $findByTitle['survey']('' !== $title ? $title : (string) $raw);
-
-                    return $nid ? (string) $nid : '';
+                    return $findResource(RESOURCE_SURVEY, Container::getSurveyRepository(), $it);
 
                 case 'forum':
-                    $id = ctype_digit((string) $raw) ? (int) $raw : 0;
-                    $nid = $id ? $getDst('forum', $id) : 0;
-                    if ($nid) {
-                        return (string) $nid;
-                    }
-                    $nid = $findByTitle['forum']('' !== $title ? $title : (string) $raw);
-
-                    return $nid ? (string) $nid : '';
+                    return $findResource('forum', Container::getForumRepository(), $it);
 
                 default:
                     // Keep whatever was exported (SCORM/SCO, directories, unknown types, etc.)
                     return (string) $raw;
             }
         };
+
+        $restoredQuizzes = [];
+        foreach ([$quizBag, $this->course->resources[RESOURCE_QUIZ] ?? []] as $quizzes) {
+            foreach ($quizzes as $quiz) {
+                $restoredQuizzes[(int) ($quiz->destination_id ?? $quiz->obj->destination_id ?? 0)] = true;
+            }
+        }
 
         foreach ($lpBag as $srcLpId => $lpWrap) {
             // Support both object and array wrappers
@@ -6818,13 +6747,16 @@ class CourseRestorer
                     $path = $resolvePath($it);
                     $ref = (string) ($it['ref'] ?? ($it['identifier'] ?? ''));
 
-                    $this->setLearningPathQuizVisibilityToDraft(
-                        $itype,
-                        $path,
-                        $courseEnt,
-                        $sessionEnt,
-                        $em
-                    );
+                    // The tests that were already in the course keep their visibility.
+                    if (isset($restoredQuizzes[(int) $path])) {
+                        $this->setLearningPathQuizVisibilityToDraft(
+                            $itype,
+                            $path,
+                            $courseEnt,
+                            $sessionEnt,
+                            $em
+                        );
+                    }
 
                     $item = (new CLpItem())
                         ->setLp($lp)
@@ -7103,10 +7035,10 @@ class CourseRestorer
 
         try {
             if (!empty($source->published_on)) {
-                $lp->setPublishedOn(new DateTime((string) $source->published_on));
+                $lp->setPublishedOn(new DateTime((string) $source->published_on, new DateTimeZone('UTC')));
             }
             if (!empty($source->expired_on)) {
-                $lp->setExpiredOn(new DateTime((string) $source->expired_on));
+                $lp->setExpiredOn(new DateTime((string) $source->expired_on, new DateTimeZone('UTC')));
             }
         } catch (Throwable $e) {
             $this->dlog('LP: date not restored', ['error' => $e->getMessage()]);
@@ -7912,7 +7844,7 @@ class CourseRestorer
 
                 try {
                     $dtimeStr = (string) ($src->dtime ?? '');
-                    $wiki->setDtime('' !== trim($dtimeStr) ? new DateTime($dtimeStr) : new DateTime('now', new DateTimeZone('UTC')));
+                    $wiki->setDtime('' !== trim($dtimeStr) ? new DateTime($dtimeStr, new DateTimeZone('UTC')) : new DateTime('now', new DateTimeZone('UTC')));
                 } catch (Throwable) {
                     $wiki->setDtime(new DateTime('now', new DateTimeZone('UTC')));
                 }
@@ -8011,13 +7943,13 @@ class CourseRestorer
                         $conf->setMaxVersion(isset($src->max_version) ? (int) $src->max_version : 0);
 
                         try {
-                            $conf->setStartdateAssig(!empty($src->startdate_assig) ? new DateTime((string) $src->startdate_assig) : null);
+                            $conf->setStartdateAssig(!empty($src->startdate_assig) ? new DateTime((string) $src->startdate_assig, new DateTimeZone('UTC')) : null);
                         } catch (Throwable) {
                             $conf->setStartdateAssig(null);
                         }
 
                         try {
-                            $conf->setEnddateAssig(!empty($src->enddate_assig) ? new DateTime((string) $src->enddate_assig) : null);
+                            $conf->setEnddateAssig(!empty($src->enddate_assig) ? new DateTime((string) $src->enddate_assig, new DateTimeZone('UTC')) : null);
                         } catch (Throwable) {
                             $conf->setEnddateAssig(null);
                         }
@@ -8047,7 +7979,7 @@ class CourseRestorer
                         $discussion->setPScore((string) ($discussionData['score'] ?? '-'));
 
                         try {
-                            $discussion->setDtime(new DateTime((string) ($discussionData['dtime'] ?? 'now')));
+                            $discussion->setDtime(new DateTime((string) ($discussionData['dtime'] ?? 'now'), new DateTimeZone('UTC')));
                         } catch (Throwable) {
                             $discussion->setDtime(new DateTime('now', new DateTimeZone('UTC')));
                         }
@@ -8882,7 +8814,7 @@ class CourseRestorer
                 $expiresOn = null;
                 if (!empty($p['expires_on'])) {
                     try {
-                        $expiresOn = new DateTime((string) $p['expires_on']);
+                        $expiresOn = new DateTime((string) $p['expires_on'], new DateTimeZone('UTC'));
                     } catch (Throwable) {
                         $expiresOn = null;
                     }
@@ -8891,7 +8823,7 @@ class CourseRestorer
                 $endsOn = null;
                 if (!empty($p['ends_on'])) {
                     try {
-                        $endsOn = new DateTime((string) $p['ends_on']);
+                        $endsOn = new DateTime((string) $p['ends_on'], new DateTimeZone('UTC'));
                     } catch (Throwable) {
                         $endsOn = null;
                     }

@@ -753,7 +753,6 @@ const load = async (notifyOnError = true) => {
       "resourceNode.parent": route.params?.node ?? 0,
       sid: legacyContext.value.sid ?? 0,
       gid: legacyContext.value.gid ?? 0,
-      pagination: false,
     })
 
     categories.value = mergeCategoriesFromLearningPaths(apiCategories, raw)

@@ -11,6 +11,12 @@ $current_course_tool = TOOL_ASSIGNMENT;
 
 api_protect_course_script(true);
 
+// Only who can not do it in Vue yet stays here.
+if (!workNeedsLegacyLists()) {
+    $vueWorkId = (int) ($_GET['id'] ?? 0);
+    redirectToWorkInVue($vueWorkId > 0 ? 'submission/'.$vueWorkId : '');
+}
+
 $this_section = SECTION_COURSES;
 
 $workId = isset($_GET['id']) ? (int) $_GET['id'] : null;

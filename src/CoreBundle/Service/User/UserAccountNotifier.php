@@ -239,7 +239,7 @@ final class UserAccountNotifier
      */
     public function askConfirmation(User $user): void
     {
-        $token = bin2hex(random_bytes(32));
+        $token = 'emailconfirm'.bin2hex(random_bytes(32));
         $user->setConfirmationToken($token);
         $this->entityManager->flush();
 

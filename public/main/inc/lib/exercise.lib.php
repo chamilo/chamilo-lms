@@ -2151,7 +2151,7 @@ HOTSPOT;
      *
      * @param int    $from
      * @param int    $number_of_items
-     * @param int    $column
+     * @param string|null $column
      * @param string $direction
      * @param int    $exercise_id
      * @param array  $extra_where_conditions structured conditions (filters, group_operator, search_filter, user_id,
@@ -2489,6 +2489,10 @@ HOTSPOT;
                                 $actions .= Display::getMdiIcon('human-male-board', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Trainer'));
                             }
                         }
+                        // No link to an action that the report refuses.
+                        $manageableSessionId = self::getSessionIdOfManageableAttempts();
+                        $canManageAttempt = null === $manageableSessionId
+                            || $manageableSessionId === (int) $results[$i]['session_id'];
                         $revisedLabel = '';
                         switch ($revised) {
                             case 0:
@@ -2511,15 +2515,17 @@ HOTSPOT;
                                 );
                                 break;
                             case 2: //finished but not marked as such
-                                $actions .= '<a href="exercise_report.php?'
-                                    .api_get_cidreq()
-                                    .'&exerciseId='
-                                    .$exercise_id
-                                    .'&a=close&exercise_sec_token='.Security::get_existing_token('exercise').'&id='
-                                    .$id
-                                    .'">'.
-                                    Display::getMdiIcon(ActionIcon::LOCK, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Mark attempt as closed'));
-                                $actions .= '</a>';
+                                if ($canManageAttempt) {
+                                    $actions .= '<a href="exercise_report.php?'
+                                        .api_get_cidreq()
+                                        .'&exerciseId='
+                                        .$exercise_id
+                                        .'&a=close&exercise_sec_token='.Security::get_existing_token('exercise').'&id='
+                                        .$id
+                                        .'">'.
+                                        Display::getMdiIcon(ActionIcon::LOCK, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Mark attempt as closed'));
+                                    $actions .= '</a>';
+                                }
                                 $revisedLabel = Display::label(
                                     get_lang('Unclosed'),
                                     'warning'
@@ -2598,7 +2604,7 @@ HOTSPOT;
                             if (api_is_session_admin()) {
                                 $delete_link = '';
                             }
-                            if (3 == $revised) {
+                            if (3 == $revised || !$canManageAttempt) {
                                 $delete_link = null;
                             }
                             if (1 !== $revised) {
@@ -2647,7 +2653,10 @@ HOTSPOT;
                             $sessionInfo = api_get_session_info($results[$i]['session_id']);
                             if (!empty($sessionInfo)) {
                                 $sessionName = $sessionInfo['title'];
-                                $sessionStartAccessDate = api_get_local_time($sessionInfo['access_start_date']);
+                                // Without a date, api_get_local_time() is the current time.
+                                $sessionStartAccessDate = empty($sessionInfo['access_start_date'])
+                                    ? ''
+                                    : api_get_local_time($sessionInfo['access_start_date']);
                             }
                         }
 
@@ -3060,16 +3069,17 @@ HOTSPOT;
         $courseInfo = api_get_course_info();
         $teacherId = api_get_user_id();
 
+        // The learner opens the attempt in its own session, which the report of the base course may not be in.
+        $attemptCidReq = api_get_cidreq(false).'&sid='.(int) $trackExerciseInfo['session_id'];
         if (
             empty($trackExerciseInfo['orig_lp_id']) ||
             empty($trackExerciseInfo['orig_lp_item_id'])
         ) {
-            $url = api_get_path(WEB_CODE_PATH).'exercise/result.php?id='.$trackExerciseInfo['exe_id'].'&'.api_get_cidreq()
-                .'&show_headers=1&id_session='.api_get_session_id();
+            $url = api_get_path(WEB_CODE_PATH).'exercise/result.php?id='.$trackExerciseInfo['exe_id'].'&'.$attemptCidReq
+                .'&show_headers=1';
         } else {
             $url = api_get_path(WEB_CODE_PATH).'lp/lp_controller.php?action=view&item_id='
-                .$trackExerciseInfo['orig_lp_item_id'].'&lp_id='.$trackExerciseInfo['orig_lp_id'].'&'.api_get_cidreq()
-                .'&id_session='.api_get_session_id();
+                .$trackExerciseInfo['orig_lp_item_id'].'&lp_id='.$trackExerciseInfo['orig_lp_id'].'&'.$attemptCidReq;
         }
 
         $message = self::getEmailNotification(
@@ -6661,6 +6671,31 @@ EOT;
         $found = Database::getManager()->getConnection()->fetchOne($sql.' LIMIT 1', $params);
 
         return false !== $found;
+    }
+
+    /**
+     * The session whose attempts the current page may open, for attemptBelongsToCourse(): null means any session,
+     * when the report of the base course also lists the attempts of the sessions.
+     */
+    public static function getSessionIdOfListedAttempts(): ?int
+    {
+        $sessionId = api_get_session_id();
+        if (empty($sessionId)
+            && 'true' === api_get_setting('exercise.show_exercise_session_attempts_in_base_course')
+        ) {
+            return null;
+        }
+
+        return $sessionId;
+    }
+
+    /**
+     * The session whose attempts the current user can delete or close, null for any session. The report of the base
+     * course can list the attempts of the sessions, but only a platform admin removes them from there.
+     */
+    public static function getSessionIdOfManageableAttempts(): ?int
+    {
+        return api_is_platform_admin() ? self::getSessionIdOfListedAttempts() : api_get_session_id();
     }
 
     /**

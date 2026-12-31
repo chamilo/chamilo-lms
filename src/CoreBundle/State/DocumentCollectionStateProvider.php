@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\State;
 
 use ApiPlatform\Metadata\Operation;
+use ApiPlatform\State\Pagination\Pagination;
 use ApiPlatform\State\Pagination\TraversablePaginator;
 use ApiPlatform\State\ProviderInterface;
 use ArrayIterator;
@@ -56,6 +57,7 @@ final class DocumentCollectionStateProvider implements ProviderInterface
         private readonly string $appSecret,
         private readonly CidReqHelper $cidReqHelper,
         private readonly TranslatorInterface $translator,
+        private readonly Pagination $pagination,
     ) {}
 
     /**
@@ -89,14 +91,8 @@ final class DocumentCollectionStateProvider implements ProviderInterface
         $session = $this->cidReqHelper->getSessionEntity();
         $group = $this->cidReqHelper->getGroupEntity();
 
-        $page = max(1, (int) ($query['page'] ?? 1));
-        $itemsPerPage = (int) ($query['itemsPerPage'] ?? 20);
-        if ($itemsPerPage <= 0) {
-            $itemsPerPage = 20;
-        }
-        if ($itemsPerPage > 5000) {
-            $itemsPerPage = 5000;
-        }
+        // PaginationExtension cannot be used here: the IDs of the page are cached before the documents are loaded.
+        [$page, $offset, $itemsPerPage] = $this->pagination->getPagination($operation, $context);
 
         $hasContext = $course || $session || $group;
 
@@ -541,7 +537,7 @@ final class DocumentCollectionStateProvider implements ProviderInterface
         // which is a simple indexed lookup — no DISTINCT, no complex WHERE.
         $cached = $this->documentListCache->get(
             $cacheKey,
-            static function (ItemInterface $item) use ($qb, $orderClauses, $page, $itemsPerPage): array {
+            static function (ItemInterface $item) use ($qb, $orderClauses, $offset, $itemsPerPage): array {
                 $item->expiresAfter(120);
 
                 $countQb = clone $qb;
@@ -565,7 +561,7 @@ final class DocumentCollectionStateProvider implements ProviderInterface
                 $rows = $iidQb
                     ->select($iidSelect)
                     ->distinct()
-                    ->setFirstResult(($page - 1) * $itemsPerPage)
+                    ->setFirstResult($offset)
                     ->setMaxResults($itemsPerPage)
                     ->getQuery()
                     ->getArrayResult()

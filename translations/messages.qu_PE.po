@@ -15170,9 +15170,6 @@ msgstr "Yapaykuna kuraq"
 msgid "There are not questions for this survey"
 msgstr "Manam preguntakuna kanchu kay enquistapi"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Yachasqakunaq willakuykunata q'echayta munay"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr " electionkunaq qhispichiy. Kayqa tukuy willakuykunata q'echay phatkichisqalla"
 
@@ -39990,8 +39987,8 @@ msgstr "Kamachiy willayta kachariy"
 msgid "Agreement content"
 msgstr "Rimanakuy qillqa"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Yachakuqkuna kikinkupa willayninkuta chinkachinankupaq saqiy"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Yachakuqkuna kikinkupa willayninkuta huknachanankupaq utaq chinkachinankupaq saqiy (chaninchakunankama)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Yachakuqkuna agenda ruwanankupaq saqiy"
@@ -47282,6 +47279,9 @@ msgstr "Siqi %s: usuario '%s' mana tarisqachu."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Siqi %s: usuario '%s' '%s' manta horqosqa."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Llamk'apuyqa qillqasqa ruraqkunallapaqmi. Ama hina kaychu, ñawpaqtaqa kay yachachinata qillqachikuy kawsay qillqachina wasimanta. Kunanqa qhawaykachkaqmi kanki."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Siqi %s: usuario '%s' allinta '%s' man asignasqa."
 
@@ -47372,3 +47372,8 @@ msgstr "Simikuna"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "AIwan glosario yuyaychasqakunata ruway, resultadota qhaway/allichay, chaymantataq kursu glosarioman importay."
 
+msgid "Display users' online status"
+msgstr ""
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr ""

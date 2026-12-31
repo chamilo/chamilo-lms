@@ -77,6 +77,9 @@ on:
             - '.agents/**'
     workflow_dispatch:
 
+permissions:
+    contents: read
+
 # Cancel a still-running job when a newer commit lands on the same branch.
 # On master, a run that has started always finishes, but only the newest waiting run
 # is kept: GitHub cancels the older ones, so some commits there get no result.
@@ -101,16 +104,11 @@ jobs:
             fail-fast: false
             matrix:
                 # Pinned, where the other workflows still say ubuntu-latest: this
-                # job is the only one installing PHP with apt, from the
-                # ondrej/php PPA, because it needs a real Apache and
-                # libapache2-mod-php. That PPA publishes nothing for Ubuntu
-                # 26.04 ("resolute"), which ubuntu-latest became on 2026-11-06,
-                # so `apt-get update` answers 404 and the whole step dies before
-                # anything is installed. Moving to packages.sury.org/php, which
-                # the PPA itself now names as the canonical channel, is what
-                # lifts this pin — the other workflows need none of it, since
-                # shivammathur/setup-php works on 26.04.
-                operating-system: [ ubuntu-24.04 ]
+                # job is the only one installing PHP with apt, from
+                # packages.sury.org, because it needs a real Apache and
+                # libapache2-mod-php. A new Ubuntu release can become
+                # ubuntu-latest before that repository has packages for it.
+                operating-system: [ ubuntu-26.04 ]
                 # 8.4/8.5 temporarily disabled: focusing on getting the full suite green on
                 # 8.3 first, then re-enabling the rest — that split also makes any future
                 # failure easier to read as "version-specific" instead of muddying it with
@@ -229,7 +227,7 @@ jobs:
             fail-fast: false
             matrix:
                 # Pinned for the same reason as the "build" job above.
-                operating-system: [ ubuntu-24.04 ]
+                operating-system: [ ubuntu-26.04 ]
                 php-versions: [ '8.3' ] # , '8.4', '8.5'
 
         # Same service container as the "build" job above, for the same reason —

@@ -40,6 +40,7 @@ use DateTimeInterface;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use QuestionOptionsEvaluationPlugin;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -207,13 +208,19 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
             $totalWeight = (float) $attempt->getMaxScore();
         }
 
+        // Persist the scored question list and marks first so the plugin formula reads this attempt.
+        $attempt
+            ->setMaxScore($totalWeight)
+            ->setDataTracking(implode(',', $questionIds))
+        ;
+        $this->entityManager->flush();
+        $totalScore = $this->applyQuestionOptionsEvaluation($quiz, $attempt, $totalScore, $totalWeight);
+
         $finishedAt = $this->getFinishedAt($attempt);
         $duration = max(0, $finishedAt->getTimestamp() - $attempt->getStartDate()->getTimestamp());
 
         $attempt
             ->setScore($totalScore)
-            ->setMaxScore($totalWeight)
-            ->setDataTracking(implode(',', $questionIds))
             ->setStatus(self::STATUS_COMPLETED)
             ->setExeDate($finishedAt)
             ->setExeDuration($duration)
@@ -715,6 +722,24 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
         }
 
         return null;
+    }
+
+    private function applyQuestionOptionsEvaluation(
+        CQuiz $quiz,
+        TrackEExercise $attempt,
+        float $nativeScore,
+        float $maxScore,
+    ): float {
+        if (!class_exists(QuestionOptionsEvaluationPlugin::class)) {
+            return $nativeScore;
+        }
+
+        return QuestionOptionsEvaluationPlugin::create()->applyFormulaToNativeScore(
+            (int) $quiz->getIid(),
+            (int) $attempt->getExeId(),
+            $nativeScore,
+            $maxScore,
+        );
     }
 
     private function getFinishedAt(TrackEExercise $attempt): DateTime

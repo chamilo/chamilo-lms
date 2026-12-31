@@ -13,7 +13,8 @@ $request = Container::getRequest();
 
 $exerciseId = $request->query->getInt('exerciseId');
 
-$renderRegion = $plugin->isEnableForExercise($exerciseId, $request);
+// Without an attempt, the page only shows why the test is refused.
+$renderRegion = $plugin->isEnableForExercise($exerciseId, $request) && !empty(ChamiloSession::read('exe_id'));
 
 if ($renderRegion) {
     $_template['show_region'] = true;

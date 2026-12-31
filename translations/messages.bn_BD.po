@@ -15165,9 +15165,6 @@ msgstr "এক্সটেনশন কনফিগার করুন"
 msgid "There are not questions for this survey"
 msgstr "এই জরিপের জন্য কোনো প্রশ্ন নেই"
 
-msgid "Allow learners to delete their own publications"
-msgstr "শিক্ষার্থীদকে তাদের নিজস্ব প্রকাশনা মুছে ফেলার অনুমতি দিন"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "আপনার পছন্দ নিশ্চিত করুন। এটি পুনরুদ্ধারের সম্ভাবনা ছাড়াই সকল ফাইল মুছে ফেলবে"
 
@@ -39984,8 +39981,8 @@ msgstr "আইনি নোটিশ সক্রিয় করুন"
 msgid "Agreement content"
 msgstr "চুক্তির বিষয়বস্তু"
 
-msgid "Allow learners to delete their own publication"
-msgstr "শিক্ষার্থীদের নিজস্ব প্রকাশনা মুছে ফেলার অনুমতি দিন"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "শিক্ষার্থীদের নিজস্ব প্রকাশনা সম্পাদনা বা মুছে ফেলার অনুমতি দিন (গ্রেড না দেওয়া পর্যন্ত)"
 
 msgid "Allow learners to edit agenda"
 msgstr "শিক্ষার্থীদের এজেন্ডা সম্পাদনার অনুমতি দিন"
@@ -47276,6 +47273,9 @@ msgstr "লাইন %s: ব্যবহারকারী '%s' পাওয়�
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "লাইন %s: ব্যবহারকারী '%s' '%s' থেকে সরানো হয়েছে।"
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "সম্পাদনা শুধুমাত্র নিবন্ধিত ব্যবহারকারীদের জন্য সীমাবদ্ধ। অনুগ্রহ করে কোর্স ক্যাটালগ থেকে প্রথমে এই কোর্সে আনুষ্ঠানিকভাবে সাবস্ক্রাইব করুন। আপনি বর্তমানে এটি অতিথি হিসেবে ব্যবহার করছেন।"
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "লাইন %s: ব্যবহারকারী '%s' সফলভাবে '%s'-এ অ্যাসাইন করা হয়েছে।"
 
@@ -47366,3 +47366,8 @@ msgstr "টার্ম"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "AI দিয়ে গ্লসারি সাজেশন তৈরি করুন, ফলাফল পর্যালোচনা/সম্পাদনা করুন, তারপর কোর্স গ্লসারিতে আমদানি করুন।"
 
+msgid "Display users' online status"
+msgstr "ব্যবহারকারীদের অনলাইন অবস্থা দেখান"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "কারা অনলাইন ব্যবহারকারীদের তালিকা দেখতে পারবে। \"না\" নির্বাচন করলে ব্যবহারকারীরা শুধু তাদের বন্ধু ও চ্যাট পরিচিতদের অনলাইন অবস্থা দেখতে পাবে।"

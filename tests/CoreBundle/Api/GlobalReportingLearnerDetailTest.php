@@ -6,12 +6,14 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Api;
 
+use ApiPlatform\Symfony\Bundle\Test\Client;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\Skill;
 use Chamilo\CoreBundle\Entity\SkillRelSkill;
 use Chamilo\CoreBundle\Entity\SkillRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -82,6 +84,103 @@ final class GlobalReportingLearnerDetailTest extends AbstractApiTest
             'headers' => ['Accept' => 'application/json'],
         ]);
         $this->assertResponseStatusCodeSame(403);
+    }
+
+    /**
+     * The connections to a course (formerly main/my_space/access_details.php): the days are those of the user's
+     * time zone, and the base course and each session are counted apart.
+     */
+    public function testTheConnectionsOfTheLearnerToTheCourseAreListed(): void
+    {
+        $this->setSetting('use_users_timezone', 'true');
+        $this->setSetting('hide_ip_address', 'false');
+        $this->client();
+        $this->getEntityManager()->getConnection()->update('user', ['timezone' => 'America/Lima'], ['id' => $this->admin->getId()]);
+        $learner = $this->createUser('report_learner');
+        $course = $this->createCourse('Visited course');
+        $course->addUserAsStudent($learner);
+        $this->getEntityManager()->flush();
+        // 2 March, 20:00 in Lima; 3 March, 09:00; 1 April at 00:30, out of the range; and a session.
+        $this->visit($learner, $course, 0, '2026-03-03 01:00:00', '2026-03-03 01:10:00');
+        $this->visit($learner, $course, 0, '2026-03-03 14:00:00', '2026-03-03 14:20:00');
+        $this->visit($learner, $course, 0, '2026-04-01 05:30:00', '2026-04-01 05:40:00');
+        $this->visit($learner, $course, 9, '2026-03-03 15:00:00', '2026-03-03 15:20:00');
+
+        $query = ['userId' => (int) $learner->getId(), 'courseId' => (int) $course->getId(), 'startDate' => '2026-03-02', 'endDate' => '2026-03-31'];
+        $report = $this->getAccessDetails($this->client(), $query);
+
+        $this->assertSame(['2026-03-03 01:00:00', '2026-03-03 14:00:00'], array_column($report['items'], 'loginDate'));
+        $this->assertSame(['totalSeconds' => 1800, 'averageSeconds' => 900, 'connections' => 2], $report['meta']['totals']);
+        $this->assertSame(['2026-03-02' => 600, '2026-03-03' => 1200], array_filter($report['meta']['chart']));
+        $this->assertCount(30, $report['meta']['chart']);
+        $this->assertSame(['loginDate', 'durationSeconds', 'ip'], array_column($report['columns'], 'key'));
+        $this->assertSame('10.0.0.1', $report['items'][0]['ip']);
+
+        $report = $this->getAccessDetails($this->client(), ['mode' => 'month', 'endDate' => '2026-04-30'] + $query);
+        $this->assertSame(['2026-03' => 1800, '2026-04' => 600], $report['meta']['chart']);
+
+        $this->setSetting('hide_ip_address', 'true');
+        $report = $this->getAccessDetails($this->client(), $query);
+        $this->assertSame(['loginDate', 'durationSeconds'], array_column($report['columns'], 'key'));
+        $this->assertArrayNotHasKey('ip', $report['items'][0]);
+
+        $this->client()->request('GET', '/api/global-reporting/report', [
+            'query' => ['section' => 'learner-access-details', 'endDate' => '2026-03-01'] + $query,
+            'headers' => ['Accept' => 'application/json'],
+        ]);
+        $this->assertResponseStatusCodeSame(400);
+    }
+
+    public function testOnlyWhoFollowsTheCourseSeesTheConnectionsToIt(): void
+    {
+        $learner = $this->createUser('report_learner');
+        $course = $this->createCourse('Visited course');
+        $session = $this->subscribeToSession($learner, $course, 'Visited session');
+        $course->addUserAsStudent($learner);
+        $otherCourse = $this->createCourse('Other course');
+        $otherCourse->addUserAsStudent($learner);
+
+        $teacher = $this->createUser('report_teacher', '', '', 'ROLE_TEACHER');
+        $course->addUserAsTeacher($teacher);
+        $coach = $this->createUser('report_coach', '', '', 'ROLE_TEACHER');
+        $session->addGeneralCoach($coach);
+        $stranger = $this->createUser('report_stranger', '', '', 'ROLE_TEACHER');
+        $otherCourse->addUserAsTeacher($stranger);
+        $boss = $this->createUser('report_boss', '', '', 'ROLE_STUDENT_BOSS');
+        $manager = $this->createUser('report_hr', '', '', 'ROLE_HR');
+        $strangeManager = $this->createUser('report_other_hr', '', '', 'ROLE_HR');
+        $em = $this->getEntityManager();
+        foreach ([[$boss, UserRelUser::USER_RELATION_TYPE_BOSS], [$manager, UserRelUser::USER_RELATION_TYPE_HRM]] as [$follower, $type]) {
+            $em->persist((new UserRelUser())->setUser($learner)->setFriend($follower)->setRelationType($type));
+        }
+        $em->flush();
+
+        $seen = [];
+        foreach (compact('teacher', 'coach', 'stranger', 'boss', 'manager', 'strangeManager', 'learner') as $name => $user) {
+            foreach (['course' => 0, 'session' => $session->getId()] as $place => $sessionId) {
+                $client = $this->createClientWithCredentials($this->getUserTokenFromUser($user));
+                $client->request('GET', '/api/global-reporting/report', [
+                    'query' => [
+                        'section' => 'learner-access-details',
+                        'userId' => $learner->getId(),
+                        'courseId' => $course->getId(),
+                        'sessionId' => $sessionId,
+                    ],
+                    'headers' => ['Accept' => 'application/json'],
+                ]);
+                $seen[$name][$place] = $client->getResponse()->getStatusCode();
+            }
+        }
+
+        $this->assertSame([
+            'teacher' => ['course' => 200, 'session' => 200],
+            'coach' => ['course' => 403, 'session' => 200],
+            'stranger' => ['course' => 403, 'session' => 403],
+            'boss' => ['course' => 403, 'session' => 403],
+            'manager' => ['course' => 200, 'session' => 200],
+            'strangeManager' => ['course' => 403, 'session' => 403],
+            'learner' => ['course' => 403, 'session' => 403],
+        ], $seen);
     }
 
     public function testTheLearnerClassesAreListed(): void
@@ -213,6 +312,30 @@ final class GlobalReportingLearnerDetailTest extends AbstractApiTest
             "SELECT COUNT(*) FROM track_e_default WHERE default_event_type = 'msg_deleted' AND default_value LIKE :value",
             ['value' => '%'.$messages[0]['id'].' - Follow-up%']
         ));
+    }
+
+    private function visit(User $learner, Course $course, int $sessionId, string $login, string $logout): void
+    {
+        $this->getEntityManager()->getConnection()->insert('track_e_course_access', [
+            'c_id' => $course->getId(),
+            'user_id' => $learner->getId(),
+            'login_course_date' => $login,
+            'logout_course_date' => $logout,
+            'counter' => 1,
+            'session_id' => $sessionId,
+            'user_ip' => '10.0.0.1',
+        ]);
+    }
+
+    /**
+     * @param array<string, int|string> $query
+     */
+    private function getAccessDetails(Client $client, array $query): array
+    {
+        return $client->request('GET', '/api/global-reporting/report', [
+            'query' => ['section' => 'learner-access-details'] + $query,
+            'headers' => ['Accept' => 'application/json'],
+        ])->toArray();
     }
 
     private function subscribeToSession(User $learner, Course $course, string $title): Session

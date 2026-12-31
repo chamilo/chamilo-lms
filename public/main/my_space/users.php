@@ -70,6 +70,7 @@ function get_count_users()
 
 function get_users($from, $limit, $column, $direction)
 {
+    $exportCsv = isset($_GET['export']) && 'csv' === $_GET['export'];
     $active = isset($_GET['active']) ? $_GET['active'] : 1;
     $keyword = isset($_GET['keyword']) ? Security::remove_XSS($_GET['keyword']) : null;
     $sleepingDays = isset($_GET['sleeping_days']) ? (int) $_GET['sleeping_days'] : null;
@@ -168,11 +169,11 @@ function get_users($from, $limit, $column, $direction)
 
         $row = [];
         if ($is_western_name_order) {
-            $row[] = $student_data['firstname'];
-            $row[] = $student_data['lastname'];
+            $row[] = $exportCsv ? $student_data['firstname'] : htmlspecialchars((string) $student_data['firstname'], ENT_QUOTES, 'UTF-8');
+            $row[] = $exportCsv ? $student_data['lastname'] : htmlspecialchars((string) $student_data['lastname'], ENT_QUOTES, 'UTF-8');
         } else {
-            $row[] = $student_data['lastname'];
-            $row[] = $student_data['firstname'];
+            $row[] = $exportCsv ? $student_data['lastname'] : htmlspecialchars((string) $student_data['lastname'], ENT_QUOTES, 'UTF-8');
+            $row[] = $exportCsv ? $student_data['firstname'] : htmlspecialchars((string) $student_data['firstname'], ENT_QUOTES, 'UTF-8');
         }
 
         $string_date = Tracking::get_last_connection_date($student_id, true);
@@ -181,10 +182,10 @@ function get_users($from, $limit, $column, $direction)
         $row[] = $string_date;
 
         if (isset($_GET['id_coach']) && 0 != intval($_GET['id_coach'])) {
-            $detailsLink = '<a href="myStudents.php?student='.$student_id.'&id_coach='.$coach_id.'&id_session='.$sessionId.'">
+            $detailsLink = '<a href="/reporting/learners/'.$student_id.'">
 				            '.Display::getMdiIcon(ActionIcon::VIEW_DETAILS, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Details')).'</a>';
         } else {
-            $detailsLink = '<a href="myStudents.php?student='.$student_id.'">
+            $detailsLink = '<a href="/reporting/learners/'.$student_id.'">
 				            '.Display::getMdiIcon(ActionIcon::VIEW_DETAILS, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Details')).'</a>';
         }
 
@@ -229,7 +230,7 @@ if (api_is_hrm()) {
         ),
         Display::url(
             Display::getMdiIcon(ObjectIcon::BADGE, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Skills')),
-            $webCodePath.'social/my_skills_report.php'
+            api_get_path(WEB_PATH).'skill/my-skills'
         ),
     ];
 
@@ -250,7 +251,7 @@ if (api_is_hrm()) {
     );
     $actionsLeft .= Display::url(
         Display::getMdiIcon(ObjectIcon::BADGE, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Skills')),
-        $webCodePath.'social/my_skills_report.php'
+        api_get_path(WEB_PATH).'skill/my-skills'
     );
     $actionsLeft .= Display::url(
         Display::getMdiIcon(ToolIcon::TRACKING, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang("Corporate report")),

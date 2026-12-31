@@ -33,6 +33,8 @@ api_platform:
     messenger: true
     defaults:
         pagination_client_items_per_page: true
+        # A larger itemsPerPage is reduced to this value.
+        pagination_maximum_items_per_page: 500
         extra_properties:
             # Return API errors as RFC 7807 (application/problem+json), which is the API Platform 4 default.
             rfc_7807_compliant_errors: true

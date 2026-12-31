@@ -15185,9 +15185,6 @@ msgstr "ຕັ້ງຄ່າສ່ວນຂະຫຍາຍ"
 msgid "There are not questions for this survey"
 msgstr "ບໍ່ມີຄຳຖາມສຳລັບແບບສຳຫຼວດນີ້"
 
-msgid "Allow learners to delete their own publications"
-msgstr "ອະນຸຍາດໃຫ້ຜູ້ຮຽນລຶບສິ່ງພິມຂອງຕົນເອງ"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "ກະລຸນາຢືນຢັນການເລືອກຂອງທ່ານ. ນີ້ຈະລຶບໄຟລ໌ທັງໝົດໂດຍບໍ່ສາມາດກູ້ຄືນໄດ້"
 
@@ -40033,8 +40030,8 @@ msgstr "ເປີດໃຊ້ແຈ້ງການທາງກົດໝາຍ"
 msgid "Agreement content"
 msgstr "ເນື້ອໃນຂໍ້ຕົກລົງ"
 
-msgid "Allow learners to delete their own publication"
-msgstr "ອະນຸຍາດໃຫ້ຜູ້ຮຽນລຶບຜົນງານຂອງຕົນເອງ"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "ອະນຸຍາດໃຫ້ຜູ້ຮຽນແກ້ໄຂ ຫຼືລຶບຜົນງານຂອງຕົນເອງ (ຈົນກວ່າຈະໄດ້ຮັບການປະເມີນ)"
 
 msgid "Allow learners to edit agenda"
 msgstr "ອະນຸຍາດໃຫ້ຜູ້ຮຽນແກ້ໄຂວາລະ"
@@ -47325,6 +47322,9 @@ msgstr "ແຖວ %s: ບໍ່ພົບຜູ້ໃຊ້ '%s'."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "ແຖວ %s: ລຶບຜູ້ໃຊ້ '%s' ອອກຈາກ '%s' ແລ້ວ."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "ການແກ້ໄຂຖືກຈຳກັດພຽງແຕ່ຜູ້ໃຊ້ທີ່ລົງທະບຽນເທົ່ານັ້ນ. ກະລຸນາໃຫ້ແນ່ໃຈວ່າທ່ານໄດ້ສະໝັກຮຽນຫຼັກສູດນີ້ກ່ອນຈາກຄາຕາລັກຫຼັກສູດ. ທ່ານກຳລັງໃຊ້ມັນເປັນແຂກຢູ່ປະຈຸບັນ."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "ແຖວ %s: ມອບໝາຍຜູ້ໃຊ້ '%s' ໃຫ້ '%s' ສຳເລັດແລ້ວ."
 
@@ -47415,3 +47415,8 @@ msgstr "ຄຳສັບ"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "ສ້າງຄຳແນະນຳຄຳສັບດ້ວຍ AI, ກວດສອບ/ແກ້ໄຂຜົນ, ແລ້ວນຳເຂົ້າໃສ່ຄຳສັບຂອງຫຼັກສູດ."
 
+msgid "Display users' online status"
+msgstr ""
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr ""

@@ -150,6 +150,30 @@
         :max="1000"
       />
 
+      <BaseMultiSelect
+        v-if="skillOptions.length"
+        v-model="assignment.skillIds"
+        :label="t('Skills')"
+        :options="skillOptions"
+        input-id="assignment-skills"
+        name="skills"
+        option-label="label"
+        option-value="value"
+      />
+
+      <div
+        v-if="extraFields.length"
+        class="mb-4 grid grid-cols-1 items-start gap-4 md:grid-cols-2"
+      >
+        <ExtraFieldInput
+          v-for="field in extraFields"
+          :key="field.id"
+          v-model="extraValues[field.variable]"
+          :disabled="field.readOnly"
+          :field="field"
+        />
+      </div>
+
       <BaseCheckbox
         id="require_extension"
         v-model="chkRequireExtension"
@@ -196,6 +220,7 @@ import BaseSelect from "../basecomponents/BaseSelect.vue"
 import BaseMultiSelect from "../basecomponents/BaseMultiSelect.vue"
 import BaseInputNumber from "../basecomponents/BaseInputNumber.vue"
 import BaseTinyEditor from "../basecomponents/BaseTinyEditor.vue"
+import ExtraFieldInput from "../admin/ExtraFieldInput.vue"
 import ResourceLanguageSelector from "../resources/ResourceLanguageSelector.vue"
 import useVuelidate from "@vuelidate/core"
 import { computed, onMounted, reactive, ref, watchEffect } from "vue"
@@ -204,8 +229,10 @@ import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import { RESOURCE_LINK_PUBLISHED } from "../../constants/entity/resourcelink"
 import { getCourseContext } from "../../utils/courseContext"
+import { getInitialExtraValues, serializeExtraValues } from "../../utils/extraFieldValues"
 import { useNotification } from "../../composables/notification"
 import gradebookService from "../../services/gradebookService"
+import assignmentService from "../../services/assignmentService"
 import courseGroupService from "../../services/courseGroupService"
 
 const props = defineProps({
@@ -269,6 +296,7 @@ const assignment = reactive({
   customExtensions: "",
   language: "",
   groupCategoryWorkId: null,
+  skillIds: [],
 })
 
 function extractResourceLanguage(resource) {
@@ -446,8 +474,35 @@ async function loadGradebookConfiguration() {
   }
 }
 
+// The skills of the course, with skill.allow_skill_rel_items.
+const skillOptions = ref([])
+
+async function loadSkillOptions() {
+  try {
+    const { options, selected } = await assignmentService.getSkillOptions(extractNumericId(route.params.id))
+    skillOptions.value = options || []
+    assignment.skillIds = selected
+  } catch (error) {
+    showErrorNotification(error)
+  }
+}
+
+// The extra fields of the type "work" that the administrator made visible.
+const extraFields = ref([])
+const extraValues = ref({})
+
+async function loadExtraFields() {
+  try {
+    const { fields } = await assignmentService.getExtraFieldOptions(extractNumericId(route.params.id))
+    extraValues.value = getInitialExtraValues(fields)
+    extraFields.value = fields
+  } catch (error) {
+    showErrorNotification(error)
+  }
+}
+
 onMounted(async () => {
-  await Promise.all([loadGradebookConfiguration(), loadGroupAssignmentOptions()])
+  await Promise.all([loadGradebookConfiguration(), loadGroupAssignmentOptions(), loadSkillOptions(), loadExtraFields()])
 })
 
 function truncateToMinute(date) {
@@ -515,6 +570,19 @@ async function onSubmit() {
     language: assignment.language || "",
   }
 
+  // Without options the skills are disabled, or could not be read: the server keeps the ones it has.
+  if (skillOptions.value.length) {
+    payload.skillIds = assignment.skillIds.map(Number)
+  }
+
+  // Without fields there are none, or they could not be read: the server keeps the values it has.
+  let extraFiles = {}
+  if (extraFields.value.length) {
+    const { values, files } = serializeExtraValues(extraFields.value, extraValues.value)
+    payload.extraFields = values
+    extraFiles = files
+  }
+
   payload.addToGradebook = chkAddToGradebook.value
   payload.gradebookCategoryId = chkAddToGradebook.value ? Number(assignment.gradebookId) : 0
   payload.weight = chkAddToGradebook.value ? Number(assignment.weight) : 0
@@ -554,6 +622,6 @@ async function onSubmit() {
     payload["@id"] = props.defaultAssignment["@id"]
   }
 
-  emit("submit", payload)
+  emit("submit", payload, extraFiles)
 }
 </script>

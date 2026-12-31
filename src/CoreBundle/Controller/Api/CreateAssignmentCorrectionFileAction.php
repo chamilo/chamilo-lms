@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Controller\Api;
 
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentScoreLock;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAssignmentCorrection;
 use Chamilo\CourseBundle\Repository\CAssignmentCorrectionRepository;
@@ -31,7 +32,8 @@ class CreateAssignmentCorrectionFileAction extends BaseResourceFileAction
         KernelInterface $kernel,
         TranslatorInterface $translator,
         CidReqHelper $cidReqHelper,
-        Security $security
+        Security $security,
+        AssignmentScoreLock $scoreLock
     ): CAssignmentCorrection {
         $submissionId = (int) $request->request->get('submissionId');
 
@@ -50,6 +52,9 @@ class CreateAssignmentCorrectionFileAction extends BaseResourceFileAction
         // other course. Checked before any file handling to prevent cross-course tampering.
         if (!$security->isGranted(ResourceNodeVoter::EDIT, $submission->getResourceNode())) {
             throw new AccessDeniedHttpException('Not allowed to grade this submission.');
+        }
+        if ($scoreLock->isLocked($submission->getQualification())) {
+            throw new AccessDeniedHttpException('The correction of this submission can no longer be changed.');
         }
 
         $fileExistsOption = $request->request->get('fileExistsOption', 'rename');

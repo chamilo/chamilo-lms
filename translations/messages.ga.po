@@ -15169,9 +15169,6 @@ msgstr "Cumraigh eisíontais"
 msgid "There are not questions for this survey"
 msgstr "Níl ceisteanna ar bith don suirbhé seo"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Lig do fhoghlaimeoirí a gcuid foilseachán féin a scriosadh"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Deimhnigh do rogha le do thoil. Scriosfaidh sé seo gach comhad gan deis téarnaimh"
 
@@ -39988,8 +39985,8 @@ msgstr "Gníomhachtaigh fógra dlíthiúil"
 msgid "Agreement content"
 msgstr "Ábhar an chomhaontaithe"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Lig d’fhoghlaimeoirí a bhfoilseachán féin a scriosadh"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Lig d’fhoghlaimeoirí a gcuid foilseachán féin a chur in eagar nó a scriosadh (go dtí go ngrádáiltear)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Lig d’fhoghlaimeoirí an clár oibre a chur in eagar"
@@ -47280,6 +47277,9 @@ msgstr "Líne %s: níor aimsíodh an t-úsáideoir '%s'."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Líne %s: baineadh an t-úsáideoir '%s' de '%s'."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Tá an eagarthóireacht teoranta d’úsáideoirí cláraithe. Cinntigh go gcláraíonn tú go hoifigiúil don chúrsa seo ar dtús ón gcatalóg cúrsaí. Tá tú á úsáid mar aoi faoi láthair."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Líne %s: sannadh an t-úsáideoir '%s' go rathúil do '%s'."
 
@@ -47370,3 +47370,8 @@ msgstr "Téarmaí"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Gin moltaí gluais le AI, athbhreithnigh/cuir an toradh in eagar, ansin allmhairigh é isteach i ngluais an chúrsa."
 
+msgid "Display users' online status"
+msgstr "Taispeáin stádas ar líne na n-úsáideoirí"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Cé a fhéadfaidh liosta na n-úsáideoirí ar líne a fheiceáil. Leis an rogha „Níl“, ní fheiceann úsáideoirí ach stádas ar líne a gcairde agus a dteagmhálaithe comhrá."

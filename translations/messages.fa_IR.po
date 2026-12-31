@@ -15168,9 +15168,6 @@ msgstr "پیکربندی افزونه‌ها"
 msgid "There are not questions for this survey"
 msgstr "هیچ سؤالی برای این نظرسنجی وجود ندارد"
 
-msgid "Allow learners to delete their own publications"
-msgstr "به دانشجویان اجازه حذف نشریاتشان را بده"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "لطفا انتخاب خود را تایید کنید. این عمل تمامی فایل ها را بدون امکان بازیابی حذف می کند"
 
@@ -39988,8 +39985,8 @@ msgstr "فعال‌سازی اطلاعیه قانونی"
 msgid "Agreement content"
 msgstr "محتوای توافق‌نامه"
 
-msgid "Allow learners to delete their own publication"
-msgstr "اجازه به فراگیران برای حذف انتشار خود"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "اجازه به فراگیران برای ویرایش یا حذف انتشار خود (تا زمان نمره‌دهی)"
 
 msgid "Allow learners to edit agenda"
 msgstr "اجازه به فراگیران برای ویرایش برنامه"
@@ -47280,6 +47277,9 @@ msgstr "خط %s: کاربر «%s» یافت نشد."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "خط %s: کاربر «%s» از «%s» حذف شد."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "ویرایش به کاربران ثبت‌نام‌شده محدود است. لطفاً ابتدا از فهرست دوره‌ها به طور رسمی در این دوره ثبت‌نام کنید. در حال حاضر به عنوان مهمان از آن استفاده می‌کنید."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "خط %s: کاربر «%s» با موفقیت به «%s» اختصاص داده شد."
 
@@ -47370,3 +47370,8 @@ msgstr "اصطلاحات"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "پیشنهادهای واژه‌نامه را با هوش مصنوعی تولید کنید، نتیجه را بررسی/ویرایش کنید، سپس آن را به واژه‌نامه دوره درون‌ریزی کنید."
 
+msgid "Display users' online status"
+msgstr "نمایش وضعیت آنلاین کاربران"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "چه کسانی می‌توانند فهرست کاربران آنلاین را ببینند. با گزینه «خیر»، کاربران فقط وضعیت آنلاین دوستان و مخاطبان گفت‌وگوی خود را می‌بینند."

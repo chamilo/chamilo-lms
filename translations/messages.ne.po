@@ -15169,9 +15169,6 @@ msgstr "विस्तारहरू कन्फिगर गर्नुह�
 msgid "There are not questions for this survey"
 msgstr "यो सर्वेक्षणका लागि कुनै प्रश्नहरू छैनन्"
 
-msgid "Allow learners to delete their own publications"
-msgstr "प्रशिक्षार्थीहरूलाई आफ्नै प्रकाशनहरू मेटाउन अनुमति दिनुहोस्"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "कृपया आफ्नो छनोट पुष्टि गर्नुहोस्। यसले पुनर्प्राप्ति सम्भावना बिना सबै फाइलहरू मेटाउनेछ"
 
@@ -39988,8 +39985,8 @@ msgstr "कानुनी सूचना सक्रिय गर्नुह
 msgid "Agreement content"
 msgstr "सम्झौताको सामग्री"
 
-msgid "Allow learners to delete their own publication"
-msgstr "शिक्षार्थीहरूलाई आफ्नै प्रकाशन मेटाउन अनुमति दिनुहोस्"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "शिक्षार्थीहरूलाई आफ्नै प्रकाशन सम्पादन वा मेटाउन अनुमति दिनुहोस् (ग्रेड नभएसम्म)"
 
 msgid "Allow learners to edit agenda"
 msgstr "शिक्षार्थीहरूलाई एजेन्डा सम्पादन गर्न अनुमति दिनुहोस्"
@@ -47280,6 +47277,9 @@ msgstr "लाइन %s: प्रयोगकर्ता '%s' फेला प
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "लाइन %s: प्रयोगकर्ता '%s' '%s' बाट हटाइयो।"
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "सम्पादन दर्ता गरिएका प्रयोगकर्ताहरूमा मात्र सीमित छ। कृपया पहिले पाठ्यक्रम क्याटलगबाट यो पाठ्यक्रममा आधिकारिक रूपमा सदस्यता लिनुहोस्। तपाईं हाल यसलाई अतिथिको रूपमा प्रयोग गर्दै हुनुहुन्छ।"
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "लाइन %s: प्रयोगकर्ता '%s' सफलतापूर्वक '%s' मा असाइन गरियो।"
 
@@ -47370,3 +47370,8 @@ msgstr "पदहरू"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "AI सँग शब्दावली सुझावहरू उत्पन्न गर्नुहोस्, परिणाम समीक्षा/सम्पादन गर्नुहोस्, त्यसपछि पाठ्यक्रम शब्दावलीमा आयात गर्नुहोस्।"
 
+msgid "Display users' online status"
+msgstr "प्रयोगकर्ताहरूको अनलाइन स्थिति देखाउनुहोस्"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "अनलाइन प्रयोगकर्ताहरूको सूची कसले हेर्न सक्छ। \"होइन\" छानिएमा प्रयोगकर्ताहरूले आफ्ना साथीहरू र च्याट सम्पर्कहरूको अनलाइन स्थिति मात्र देख्छन्।"

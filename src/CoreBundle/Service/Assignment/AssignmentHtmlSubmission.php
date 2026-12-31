@@ -31,6 +31,14 @@ final readonly class AssignmentHtmlSubmission
     }
 
     /**
+     * The file that is stored for a text written online.
+     */
+    public function createDocument(string $description): string
+    {
+        return '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>'.$description.'</body></html>';
+    }
+
+    /**
      * @return array{fileName: string, description: string, document: string}
      */
     public function prepare(string $title, string $html): array
@@ -59,7 +67,7 @@ final readonly class AssignmentHtmlSubmission
         return [
             'fileName' => $fileName.'.html',
             'description' => $description,
-            'document' => '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>'.$description.'</body></html>',
+            'document' => $this->createDocument($description),
         ];
     }
 }

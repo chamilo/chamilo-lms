@@ -73,12 +73,12 @@
           @click="downloadExport('xlsx')"
         />
         <BaseButton
-          v-if="course.actions?.accessDetailsUrl"
+          v-if="course.actions?.canViewAccessDetails"
           :label="t('Access details')"
           icon="tracking"
           only-icon
           type="primary-alternative"
-          :to-url="course.actions.accessDetailsUrl"
+          :route="accessDetailsRoute"
         />
         <BaseButton
           :label="t('Course tracking details')"
@@ -112,12 +112,20 @@
           :to-url="report.meta.actions.assignSkillUrl"
         />
         <BaseButton
-          v-if="course.actions?.attendanceUrl"
+          v-if="report.meta.actions?.canViewAttendances"
           :label="t('# attended')"
           icon="tracking"
           only-icon
           type="primary-alternative"
-          :to-url="course.actions.attendanceUrl"
+          :route="{ name: 'GlobalReportingLearnerAttendances', params: { userId }, query: learnerPageQuery }"
+        />
+        <BaseButton
+          v-if="course.actions?.notebookUrl"
+          :label="t('Notebook')"
+          icon="note"
+          only-icon
+          type="primary-alternative"
+          :to-url="course.actions.notebookUrl"
         />
         <BaseButton
           v-if="report.meta.actions?.blogUrl"
@@ -273,6 +281,7 @@
                   </p>
                   <BaseButton
                     v-if="report.meta.legal.actionUrl"
+                    data-testid="learner-legal-action"
                     class="mt-2"
                     :label="t(report.meta.legal.actionLabel)"
                     :icon="report.meta.legal.accepted ? 'delete' : 'send'"
@@ -284,6 +293,10 @@
                 </div>
               </div>
             </article>
+            <GlobalReportingLearnerCertificate
+              v-if="report.meta.canGenerateCertificate"
+              :user-id="userId"
+            />
           </aside>
         </div>
       </section>
@@ -340,34 +353,40 @@
           :text-for-empty="t(learningPathsSection.emptyText)"
         >
           <Column
+            v-if="showsLearningPathColumn('title')"
             field="title"
             :header="t('Learning paths')"
           />
           <Column
+            v-if="showsLearningPathColumn('timeSeconds')"
             field="timeSeconds"
             :header="t('Time')"
           >
             <template #body="{ data }">{{ formatDuration(data.timeSeconds) }}</template>
           </Column>
           <Column
+            v-if="showsLearningPathColumn('bestScore')"
             field="bestScore"
             :header="t('Best score')"
           >
             <template #body="{ data }">{{ formatNullablePercent(data.bestScore) }}</template>
           </Column>
           <Column
+            v-if="showsLearningPathColumn('latestAttemptAverageScore')"
             field="latestAttemptAverageScore"
             :header="t('Latest attempt average score')"
           >
             <template #body="{ data }">{{ formatNullablePercent(data.latestAttemptAverageScore) }}</template>
           </Column>
           <Column
+            v-if="showsLearningPathColumn('progress')"
             field="progress"
             :header="t('Progress')"
           >
             <template #body="{ data }">{{ formatPercent(data.progress) }}</template>
           </Column>
           <Column
+            v-if="showsLearningPathColumn('lastAccess')"
             field="lastAccess"
             :header="t('Latest login')"
           >
@@ -376,22 +395,17 @@
           <Column :header="t('Details')">
             <template #body="{ data }">
               <BaseButton
-                v-if="data.resourceNodeId && data.id"
+                v-if="data.canViewDetails"
                 :label="t('Details')"
                 icon="next"
                 only-icon
                 size="small"
                 type="primary-alternative"
-                :route="learningPathReportingRoute(data)"
-              />
-              <BaseButton
-                v-else-if="data.detailsUrl"
-                :label="t('Details')"
-                icon="next"
-                only-icon
-                size="small"
-                type="primary-alternative"
-                :to-url="data.detailsUrl"
+                :route="{
+                  name: 'GlobalReportingLearnerLearningPath',
+                  params: { userId, lpId: data.id },
+                  query: learnerPageQuery,
+                }"
               />
               <span v-else>-</span>
             </template>
@@ -399,13 +413,14 @@
           <Column :header="t('Reset Learning path')">
             <template #body="{ data }">
               <BaseButton
-                v-if="data.resetUrl"
+                v-if="data.canReset"
                 :label="t('Reset Learning path')"
                 icon="broom"
                 only-icon
                 size="small"
                 type="secondary-text"
-                :to-url="data.resetUrl"
+                :is-loading="resettingLearningPathId === data.id"
+                @click="confirmLearningPathReset(data)"
               />
               <span v-else>-</span>
             </template>
@@ -516,7 +531,29 @@
             field="workTime"
             :header="t('Assignment work time')"
           >
-            <template #body="{ data }">{{ formatDuration(data.workTime) }}</template>
+            <template #body="{ data }">
+              {{ data.workTime || "-" }}
+              <template v-if="data.canEditWorkTime">
+                <BaseButton
+                  :label="t('Add time')"
+                  icon="plus"
+                  only-icon
+                  size="small"
+                  type="success-text"
+                  :disabled="changingWorkTime"
+                  @click="changeWorkTime(data, 'add')"
+                />
+                <BaseButton
+                  :label="t('Remove time')"
+                  icon="minus"
+                  only-icon
+                  size="small"
+                  type="danger-text"
+                  :disabled="changingWorkTime"
+                  @click="changeWorkTime(data, 'remove')"
+                />
+              </template>
+            </template>
           </Column>
           <Column :header="t('Details')">
             <template #body="{ data }">
@@ -541,6 +578,13 @@
         :messages="messages"
         @changed="loadReport(false)"
       />
+
+      <GlobalReportingLearnerContacts
+        v-if="report.meta.messageContacts"
+        :user-id="userId"
+        :contacts="report.meta.messageContacts"
+        :query="learnerPageQuery"
+      />
     </template>
   </div>
 </template>
@@ -558,7 +602,10 @@ import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import globalReportingService from "../../services/globalReportingService"
+import lpService from "../../services/lpService"
 import GlobalReportingLearnerClasses from "./GlobalReportingLearnerClasses.vue"
+import GlobalReportingLearnerCertificate from "./GlobalReportingLearnerCertificate.vue"
+import GlobalReportingLearnerContacts from "./GlobalReportingLearnerContacts.vue"
 import GlobalReportingLearnerMessages from "./GlobalReportingLearnerMessages.vue"
 import GlobalReportingLearnerSkillTree from "./GlobalReportingLearnerSkillTree.vue"
 import legalAgreementService from "../../services/legalAgreementService"
@@ -726,6 +773,17 @@ const courseTrackingDetailsRoute = computed(() => ({
           : {}),
       },
 }))
+// The attendances and the conversations of the learner come back to this course.
+const learnerPageQuery = computed(() => ({
+  ...sessionReportingQuery(route.query),
+  courseId: String(courseId.value),
+  sessionId: route.query.sid || "0",
+}))
+const accessDetailsRoute = computed(() => ({
+  name: isCourseContext.value ? "CourseReportingLearnerAccessDetails" : "GlobalReportingLearnerAccessDetails",
+  params: route.params,
+  query: route.query,
+}))
 const backRoute = computed(() => {
   if (isCourseContext.value) {
     return { name: "CourseReportingLearners", query: route.query }
@@ -778,33 +836,56 @@ function formatNullablePercent(value) {
   return value === null || value === undefined || value === "" ? "-" : formatPercent(value)
 }
 
-function learningPathReportingRoute(learningPath) {
-  return {
-    name: "LpReporting",
-    params: {
-      node: Number(learningPath.resourceNodeId || 0),
-      lpId: Number(learningPath.id || 0),
-    },
-    query: {
-      cid: courseId.value,
-      sid: sessionId.value || undefined,
-      gid: 0,
-      studentId: userId.value,
-      isStudentView: "false",
-      returnTo: "global-reporting-learner-course-detail",
-      returnUserId: userId.value,
-      returnCourseId: courseId.value,
-      returnSessionId: sessionId.value || undefined,
-      returnPage: route.query.returnPage || undefined,
-      returnItemsPerPage: route.query.returnItemsPerPage || undefined,
-      returnKeyword: route.query.returnKeyword || undefined,
-      returnActive: route.query.returnActive || undefined,
-      returnSleepingDays: route.query.returnSleepingDays || undefined,
-      returnParentTo: route.query.returnTo || undefined,
-      returnOverviewSessionId: sessionReportingQuery(route.query).returnOverviewSessionId,
-      returnList: route.query.returnList || undefined,
-      returnStatus: route.query.returnStatus || undefined,
-    },
+// session.tracking_columns may turn some of them off.
+function showsLearningPathColumn(key) {
+  return learningPathsSection.value.columns.some((column) => column.key === key)
+}
+
+const changingWorkTime = ref(false)
+
+async function changeWorkTime(assignment, action) {
+  changingWorkTime.value = true
+
+  try {
+    await globalReportingService.changeLearnerWorkTime(userId.value, assignment.assignmentId, {
+      action,
+      courseId: courseId.value,
+      sessionId: sessionId.value,
+    })
+    showSuccessNotification(t("Updated"))
+    await loadReport(false)
+  } catch (error) {
+    showErrorNotification(error)
+  } finally {
+    changingWorkTime.value = false
+  }
+}
+
+const resettingLearningPathId = ref(0)
+
+function confirmLearningPathReset(learningPath) {
+  requireConfirmation({
+    message: `${t("Are you sure to delete results")} ${learningPath.title}?`,
+    accept: () => resetLearningPath(learningPath.id),
+  })
+}
+
+// The results go to the recycle bin of the learning path report, and the attempts of the tests stay in the course.
+async function resetLearningPath(learningPathId) {
+  resettingLearningPathId.value = learningPathId
+
+  try {
+    await lpService.resetReporting(
+      learningPathId,
+      { cid: courseId.value, sid: sessionId.value || undefined },
+      { userIds: [userId.value], deleteExerciseAttempts: false },
+    )
+    showSuccessNotification(t("Learning path was reset for the learner"))
+    await loadReport(false)
+  } catch (error) {
+    showErrorNotification(error)
+  } finally {
+    resettingLearningPathId.value = 0
   }
 }
 

@@ -713,12 +713,6 @@ class TrackingCourseLog
             }
         }
 
-        $urlBase = api_get_path(WEB_CODE_PATH).'my_space/myStudents.php?details=true'
-            .'&cid='.$courseId
-            .'&course='.$courseCode
-            .'&origin=tracking_course'
-            .'&sid='.$sessionId;
-
         Session::write('user_id_list', []);
         $userIdList = [];
 
@@ -902,7 +896,7 @@ class TrackingCourseLog
                     : '0 / 0';
             }
 
-            $url = $urlBase.'&student='.$user['user_id'];
+            $url = '/reporting/learners/'.$user['user_id'].'/courses/'.$courseId.'?sid='.$sessionId;
             $trackingDetailsUrl = api_get_path(WEB_CODE_PATH).'tracking/course_user_details.php?'
                 .api_get_cidreq()
                 .'&student='.(int) $user['user_id'];
@@ -1206,7 +1200,7 @@ class TrackingCourseLog
             );
 
             $user['link'] = '<center>
-                             <a href="../my_space/myStudents.php?student='.$user['user_id'].'&details=true&cid='.$courseId.'&sid='.$session_id.'&course='.$course_code.'&origin=tracking_course&id_session='.$session_id.'">
+                             <a href="/reporting/learners/'.$user['user_id'].'/courses/'.$courseId.'?sid='.$session_id.'">
                              '.Display::return_icon('2rightarrow.png', get_lang('Details')).'
                              </a>
                          </center>';

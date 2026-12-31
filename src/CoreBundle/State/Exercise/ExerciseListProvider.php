@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseList;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
@@ -122,6 +123,15 @@ final readonly class ExerciseListProvider implements ProviderInterface
         if (null !== $session) {
             $queryBuilder
                 ->andWhere('(IDENTITY(links.session) = :sessionId OR links.session IS NULL)')
+                // The link of the session replaces the one of the base course, as the runtime reads it
+                ->andWhere('links.session IS NOT NULL OR NOT EXISTS (
+                    SELECT 1 FROM '.ResourceLink::class.' ownLink
+                    WHERE ownLink.resourceNode = node
+                    AND IDENTITY(ownLink.course) = :courseId
+                    AND IDENTITY(ownLink.session) = :sessionId
+                    AND ownLink.deletedAt IS NULL
+                    AND ownLink.endVisibilityAt IS NULL
+                )')
                 ->setParameter('sessionId', (int) $session->getId(), Types::INTEGER)
             ;
         } else {

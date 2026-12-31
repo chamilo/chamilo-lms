@@ -1,0 +1,39 @@
+name: Clean caches 🧹
+
+# Delete the caches of closed pull requests. Only the pull request that saved a cache can use it, so they are useless
+# once it is closed, but GitHub keeps them until the 10 GB of the repository are full.
+#
+# Every day rather than when a pull request is closed: the token of a pull request from a fork cannot delete caches, and
+# one job a day takes less of the runners that all the workflows share.
+
+on:
+    schedule:
+        -   cron: '23 3 * * *'
+    workflow_dispatch:
+
+permissions:
+    actions: write # to delete the caches
+    pull-requests: read
+
+jobs:
+    clean:
+        if: github.repository == 'chamilo/chamilo-lms'
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            -   name: Delete the caches of closed pull requests
+                env:
+                    GH_TOKEN: ${{ github.token }}
+                    GH_REPO: ${{ github.repository }}
+                run: |
+                    # The caches first: a pull request opened in the meantime then has none in the list.
+                    gh api --paginate "repos/$GH_REPO/actions/caches?per_page=100" \
+                        --jq '.actions_caches[] | select(.ref | test("^refs/pull/[0-9]+/")) | [.id, (.ref | split("/")[2]), .size_in_bytes] | @tsv' > caches
+                    gh api --paginate "repos/$GH_REPO/pulls?state=open&per_page=100" --jq '.[].number' > open
+
+                    awk 'NR == FNR { open[$1]; next } !($2 in open)' open caches > closed
+                    while read -r id _; do
+                        # A cache can disappear in the meantime: GitHub also deletes some.
+                        gh api -X DELETE "repos/$GH_REPO/actions/caches/$id" --silent || echo "::warning::Cache $id was not deleted"
+                    done < closed
+                    awk '{ size += $3 } END { printf "Found %d caches of closed pull requests, %.1f GB\n", NR, size / 1024 ^ 3 }' closed

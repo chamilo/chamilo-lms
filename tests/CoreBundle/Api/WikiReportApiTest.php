@@ -324,8 +324,16 @@ final class WikiReportApiTest extends AbstractApiTest
         $this->getEntityManager()->flush();
 
         $this->assertSame(403, $this->report($f, 'all', $outsider)['status']);
-        $this->assertSame(200, $this->report($f, 'all', $f['learner'])['status']);
+        $this->assertSame(403, $this->report($f, 'all', $f['learner'])['status'], 'Only the teachers enter a Closed course.');
+        $this->assertSame(200, $this->report($f, 'all', $f['teacher'])['status']);
         $this->assertSame(403, $this->report($f, 'statistics', $outsider)['status']);
+
+        $course = $this->getEntityManager()->find(Course::class, $f['course']->getId());
+        $course->setVisibility(Course::REGISTERED);
+        $this->getEntityManager()->flush();
+
+        $this->assertSame(403, $this->report($f, 'all', $outsider)['status']);
+        $this->assertSame(200, $this->report($f, 'all', $f['learner'])['status']);
     }
 
     public function testTheReportMustBeAskedForTheNodeOfTheCourseAndAKnownReport(): void

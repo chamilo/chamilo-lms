@@ -62,8 +62,9 @@ final class CourseAccessResolver
                 return [ResourceNodeVoter::ROLE_CURRENT_COURSE_SESSION_TEACHER];
             }
 
-            if ($session->hasUserInCourse($user, $course, Session::STUDENT)
-                || ($session->hasUserAsHrManager($user) && $session->hasCourse($course))
+            if (Course::CLOSED !== $course->getVisibility()
+                && ($session->hasUserInCourse($user, $course, Session::STUDENT)
+                    || ($session->hasUserAsHrManager($user) && $session->hasCourse($course)))
             ) {
                 return [ResourceNodeVoter::ROLE_CURRENT_COURSE_SESSION_STUDENT];
             }
@@ -134,6 +135,16 @@ final class CourseAccessResolver
 
         if (Course::REGISTERED === $course->getVisibility()
             && false === $course->hasSubscriptionByUser($user)
+        ) {
+            return [];
+        }
+
+        // A Closed course is only open to its teachers and to the coaches of the session.
+        if (Course::CLOSED === $course->getVisibility()
+            && !$course->hasUserAsTeacher($user)
+            && !(null !== $session
+                && $session->hasCourse($course)
+                && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course)))
         ) {
             return [];
         }

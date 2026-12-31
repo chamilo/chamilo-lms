@@ -8,39 +8,39 @@ namespace Chamilo\Tests\CoreBundle\Service;
 
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingHeaderTranslator;
 use PHPUnit\Framework\TestCase;
-use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\Component\Translation\Loader\PoFileLoader;
+use Symfony\Component\Translation\Translator;
 
+/**
+ * The headers come from the .po files that Chamilo ships. A production installation
+ * can leave out assets/locales/, which only the build of the front-end needs.
+ */
 final class CourseReportingHeaderTranslatorTest extends TestCase
 {
-    public function testFallsBackToVueCatalogueWhenSymfonyDoesNotTranslate(): void
+    private CourseReportingHeaderTranslator $service;
+
+    protected function setUp(): void
     {
-        $root = sys_get_temp_dir().'/chamilo-reporting-'.bin2hex(random_bytes(8));
-        mkdir($root.'/assets/locales', 0700, true);
-        file_put_contents($root.'/assets/locales/fr_FR.json', json_encode(['Last name' => 'Nom', 'First name' => 'Prénom']));
+        $translator = new Translator('en_US');
+        $translator->addLoader('po', new PoFileLoader());
+        $translator->addResource('po', \dirname(__DIR__, 3).'/translations/messages.fr_FR.po', 'fr_FR');
 
-        try {
-            $translator = $this->createStub(TranslatorInterface::class);
-            $translator->method('trans')->willReturnCallback(static fn (string $label): string => $label);
-            $service = new CourseReportingHeaderTranslator($translator, $root);
-
-            self::assertSame('Nom', $service->translate('Last name', 'fr_FR'));
-            self::assertSame('Prénom', $service->translate('First name', 'fr-FR'));
-            self::assertSame('No translation', $service->translate('No translation', 'fr_FR'));
-            self::assertSame('Last name', $service->translate('Last name', '../../fr_FR'));
-        } finally {
-            unlink($root.'/assets/locales/fr_FR.json');
-            rmdir($root.'/assets/locales');
-            rmdir($root.'/assets');
-            rmdir($root);
-        }
+        $this->service = new CourseReportingHeaderTranslator($translator);
     }
 
-    public function testPrefersExistingSymfonyTranslation(): void
+    public function testTranslatesIntoTheLanguageOfTheExport(): void
     {
-        $translator = $this->createStub(TranslatorInterface::class);
-        $translator->method('trans')->willReturn('Nom traduit côté serveur');
-        $service = new CourseReportingHeaderTranslator($translator, sys_get_temp_dir());
+        self::assertSame('Nom', $this->service->translate('Last name', 'fr_FR'));
+        self::assertSame('Prénom', $this->service->translate('First name', 'fr-FR'));
+    }
 
-        self::assertSame('Nom traduit côté serveur', $service->translate('Last name', 'fr_FR'));
+    public function testKeepsTheLabelWithoutTranslation(): void
+    {
+        self::assertSame('No such header', $this->service->translate('No such header', 'fr_FR'));
+    }
+
+    public function testUsesTheCurrentLanguageWhenTheLocaleIsInvalid(): void
+    {
+        self::assertSame('Last name', $this->service->translate('Last name', '../../fr_FR'));
     }
 }

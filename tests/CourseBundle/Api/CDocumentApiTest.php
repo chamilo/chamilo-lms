@@ -233,6 +233,23 @@ final class CDocumentApiTest extends AbstractApiTest
     // Unauthenticated access
     // -------------------------------------------------------------------------
 
+    /**
+     * The number of documents of a page is limited, and the total still counts all of them.
+     */
+    public function testListDocumentsByPages(): void
+    {
+        $ctx = $this->bootstrapDocumentScenario('pages');
+        $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacher']));
+        $url = '/api/documents?cid='.$ctx['course']->getId().'&resourceNode.parent='.$ctx['course']->getResourceNode()->getId();
+
+        $first = $client->request('GET', $url.'&itemsPerPage=1&page=1')->toArray();
+        $second = $client->request('GET', $url.'&itemsPerPage=1&page=2')->toArray();
+        $this->assertCount(1, $first['hydra:member']);
+        $this->assertCount(1, $second['hydra:member']);
+        $this->assertNotSame($first['hydra:member'][0]['iid'], $second['hydra:member'][0]['iid']);
+        $this->assertSame(2, $first['hydra:totalItems']);
+    }
+
     public function testListDocumentsRequiresAuthentication(): void
     {
         $ctx = $this->bootstrapDocumentScenario('auth_required');

@@ -15169,9 +15169,6 @@ msgstr "Genişlənmələri tənzimlə"
 msgid "There are not questions for this survey"
 msgstr "Bu sorğuda sual yoxdur"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Təhsilalanların öz nəşrlərini silməsinə icazə ver"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Seçiminizi təsdiqləyin. Bu, bütün faylları bərpa imkanı olmadan siləcək"
 
@@ -39988,8 +39985,8 @@ msgstr "Hüquqi bildirişi aktivləşdir"
 msgid "Agreement content"
 msgstr "Razılaşmanın məzmunu"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Tələbələrə öz dərc etdikləri materialı silməyə icazə ver"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Tələbələrə öz nəşrlərini redaktə etməyə və ya silməyə icazə ver (qiymətləndirilənə qədər)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Tələbələrə gündəliyi redaktə etməyə icazə ver"
@@ -47280,6 +47277,9 @@ msgstr "Sətir %s: '%s' istifadəçisi tapılmadı."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Sətir %s: '%s' istifadəçisi '%s'-dən silindi."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Redaktə yalnız qeydiyyatdan keçmiş istifadəçilər üçün məhduddur. Zəhmət olmasa, əvvəlcə kurslar kataloqundan bu kursa rəsmi olaraq abunə olun. Hazırda siz onu qonaq kimi istifadə edirsiniz."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Sətir %s: '%s' istifadəçisi uğurla '%s'-ə təyin edildi."
 
@@ -47370,3 +47370,8 @@ msgstr "Terminlər"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "AI ilə lüğət təklifləri yaradın, nəticəni yoxlayın/redaktə edin, sonra kurs lüğətinə idxal edin."
 
+msgid "Display users' online status"
+msgstr "İstifadəçilərin onlayn statusunu göstər"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Onlayn istifadəçilərin siyahısını kimlərin görə biləcəyi. «Xeyr» seçildikdə istifadəçilər yalnız dostlarının və çat kontaktlarının onlayn statusunu görür."

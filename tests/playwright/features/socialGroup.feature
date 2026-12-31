@@ -104,3 +104,22 @@ Feature: Social Group
     And I open the social group I just created
     Then I should see "Closed group with a cancelled request"
     And I delete the social group I just created
+
+  Scenario: Browse the pages of the members of a group
+    Given I am a platform administrator
+    And I am on "/main/social/group_add.php"
+    And I wait for the page to be loaded
+    When I fill in the following:
+      | title | Group with many members |
+    And I press "submit"
+    And wait very long for the page to be loaded
+    And I remember the created group id
+    And the social group I just created has 30 simulated members
+    And I open the social group I just created
+    And I click the "ul.tabs li:has-text('Members')" element
+    Then I should see "member-24."
+    And I should not see "member-25."
+    When I click the ".group-members .p-paginator-next" element
+    Then I should see "member-30."
+    And I should not see "member-24."
+    And I delete the social group I just created

@@ -871,7 +871,7 @@ final readonly class CourseSettingsManager
                 ['label' => 'New documents are visible for all users', 'value' => 0],
                 ['label' => 'New documents are only visible for the teacher(s)', 'value' => 1],
             ]),
-            $this->field('student_delete_own_publication', 'Allow learners to delete their own publication', 'radio', options: $this->yesNoOptions(1, 0)),
+            $this->field('student_delete_own_publication', 'Allow learners to edit or delete their own submissions (until graded)', 'radio', options: $this->yesNoOptions(1, 0)),
         ], collapsed: true);
 
         $sections[] = $this->section('attendance', 'Attendance', 'account-check', [

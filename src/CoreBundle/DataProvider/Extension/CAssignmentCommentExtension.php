@@ -18,10 +18,8 @@ use Doctrine\ORM\QueryBuilder;
 use Symfony\Bundle\SecurityBundle\Security;
 
 /**
- * Hides the teacher-only comments of a submission from whoever is not one of its teachers.
- *
- * The teachers are those of the filtered submissions (publication.iid). A list that is not
- * narrowed to known submissions never carries private comments, whoever asks for it.
+ * Lists the comments of one submission (publication.iid) to the users who may read that submission, and its
+ * teacher-only comments to its teachers. Except for an administrator, a list without that filter is empty.
  */
 final readonly class CAssignmentCommentExtension implements QueryCollectionExtensionInterface
 {
@@ -41,7 +39,19 @@ final readonly class CAssignmentCommentExtension implements QueryCollectionExten
             return;
         }
 
-        if ($this->maySeeTeacherOnlyComments($context['filters']['publication.iid'] ?? null)) {
+        $publicationFilter = $context['filters']['publication.iid'] ?? null;
+        if ($this->maySeeTeacherOnlyComments($publicationFilter)) {
+            return;
+        }
+
+        // Others only get the comments of one submission they may see.
+        $submission = $this->findFilteredSubmission($publicationFilter);
+        if (null === $submission
+            || null === $submission->getResourceNode()
+            || !$this->security->isGranted('VIEW', $submission->getResourceNode())
+        ) {
+            $queryBuilder->andWhere('1 = 0');
+
             return;
         }
 
@@ -65,8 +75,16 @@ final readonly class CAssignmentCommentExtension implements QueryCollectionExten
             return true;
         }
 
+        $submission = $this->findFilteredSubmission($publicationFilter);
+
+        return null !== $submission
+            && AssignmentCommentVisibilityHelper::canSeeTeacherOnlyComments($submission, $user);
+    }
+
+    private function findFilteredSubmission(mixed $publicationFilter): ?CAssignment
+    {
         // The Vue client always asks for one submission by its plain numeric id. Anything else
-        // (no filter, several ids, nested arrays, IRIs) gets the public list only.
+        // (no filter, several ids, nested arrays, IRIs) gets no submission.
         if (\is_array($publicationFilter) && 1 === \count($publicationFilter)) {
             $publicationFilter = reset($publicationFilter);
         }
@@ -75,12 +93,11 @@ final readonly class CAssignmentCommentExtension implements QueryCollectionExten
             || !ctype_digit((string) $publicationFilter)
             || (int) $publicationFilter <= 0
         ) {
-            return false;
+            return null;
         }
 
         $submission = $this->entityManager->find(CAssignment::class, (int) $publicationFilter);
 
-        return $submission instanceof CAssignment
-            && AssignmentCommentVisibilityHelper::canSeeTeacherOnlyComments($submission, $user);
+        return $submission instanceof CAssignment ? $submission : null;
     }
 }

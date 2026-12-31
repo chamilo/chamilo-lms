@@ -15179,9 +15179,6 @@ msgstr "Configura le estensioni"
 msgid "There are not questions for this survey"
 msgstr "Non ci sono domande nel questionario"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Consenti agli studenti di eliminare i documenti da loro inviati"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "TUTTI I FILE SARANNO ELIMINATI E NON POTRANNO ESSERE RECUPERATI CONFERMANDO LA SCELTA"
 
@@ -40004,8 +40001,8 @@ msgstr "Attiva avviso legale"
 msgid "Agreement content"
 msgstr "Contenuto dell'accordo"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Consenti agli studenti di eliminare le proprie pubblicazioni"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Consenti agli studenti di modificare o eliminare i propri documenti inviati (fino alla valutazione)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Consenti agli studenti di modificare l'agenda"
@@ -47296,6 +47293,9 @@ msgstr "Riga %s: utente '%s' non trovato."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Riga %s: utente '%s' rimosso da '%s'."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "La modifica è limitata agli utenti registrati. Assicurati di iscriverti ufficialmente a questo corso prima dal catalogo dei corsi. Lo stai attualmente utilizzando come ospite."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Riga %s: utente '%s' assegnato con successo a '%s'."
 
@@ -47386,3 +47386,8 @@ msgstr "Termini"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Genera suggerimenti per il glossario con l'IA, rivedi/modifica il risultato, quindi importalo nel glossario del corso."
 
+msgid "Display users' online status"
+msgstr "Mostra lo stato online degli utenti"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Chi può vedere l'elenco degli utenti online. Con «No», gli utenti vedono solo lo stato online dei propri amici e dei contatti della chat."

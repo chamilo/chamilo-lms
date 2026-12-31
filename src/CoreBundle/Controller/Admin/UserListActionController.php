@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\UserAnonymizationHelper;
 use Chamilo\CoreBundle\Service\User\UserAccountNotifier;
@@ -37,6 +38,7 @@ class UserListActionController extends AbstractController
         private readonly UserWriter $userWriter,
         private readonly UserAnonymizationHelper $userAnonymization,
         private readonly TranslatorInterface $translator,
+        private readonly AccessUrlHelper $accessUrlHelper,
         private readonly AccessUrlScopeHelper $accessUrlScope,
         private readonly SettingsManager $settingsManager,
         private readonly UserAccountNotifier $accountNotifier,
@@ -76,7 +78,10 @@ class UserListActionController extends AbstractController
 
         $isAllowed = $this->isGranted('ROLE_ADMIN')
             || 'true' === $this->settingsManager->getSetting('session.allow_disable_user_for_session_admin', true);
-        if (!$isAllowed || !$this->accessUrlScope->canManageAccount($actor, $user, true)) {
+        if (!$isAllowed
+            || !$this->accessUrlScope->canManageAccount($actor, $user, true)
+            || !$this->isInUrlScope($actor, $user)
+        ) {
             return $this->json(
                 ['error' => $this->translator->trans('Not allowed')],
                 Response::HTTP_FORBIDDEN
@@ -273,14 +278,25 @@ class UserListActionController extends AbstractController
     }
 
     /**
+     * With several access URLs, an administrator only acts on the users they may edit.
+     */
+    private function isInUrlScope(User $actor, User $target): bool
+    {
+        return !$this->accessUrlHelper->isMultiple() || $this->accessUrlScope->canEditUser($actor, $target);
+    }
+
+    /**
      * Same rule as the other admin user pages: global administrator accounts are left to
-     * global administrators.
+     * global administrators, and the users of other access URLs to the administrators of those.
      */
     private function canManageUser(int $targetId, int $currentUserId): bool
     {
         $target = $this->em->find(User::class, $targetId);
         $actor = $this->em->find(User::class, $currentUserId);
 
-        return null !== $target && null !== $actor && $this->accessUrlScope->canManageAccount($actor, $target);
+        return null !== $target
+            && null !== $actor
+            && $this->accessUrlScope->canManageAccount($actor, $target)
+            && $this->isInUrlScope($actor, $target);
     }
 }

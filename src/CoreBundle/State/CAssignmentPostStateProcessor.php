@@ -15,7 +15,10 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Event\AssignmentCreatedEvent;
 use Chamilo\CoreBundle\Event\Events;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentExtraFields;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentScoreLock;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentSkills;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\State\CourseGroup\CourseGroupManager;
@@ -31,11 +34,14 @@ use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
+
+use const COURSEMANAGERLOWSECURITY;
 
 /**
  * @implements ProcessorInterface<CAssignment, CAssignment>
@@ -56,6 +62,9 @@ final class CAssignmentPostStateProcessor implements ProcessorInterface
         private readonly CAssignmentFollowRepository $followRepository,
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly SettingsCourseManager $courseSettings,
+        private readonly AssignmentScoreLock $scoreLock,
+        private readonly AssignmentSkills $assignmentSkills,
+        private readonly AssignmentExtraFields $extraFields,
     ) {}
 
     public function process(
@@ -66,9 +75,18 @@ final class CAssignmentPostStateProcessor implements ProcessorInterface
     ): CAssignment {
         /** @var CAssignment $publication */
         $publication = $data;
+        $publication->setDescription((string) \Security::remove_XSS((string) $publication->getDescription(), COURSEMANAGERLOWSECURITY));
         $isUpdate = null !== $publication->getIid();
         $previous = $context['previous_data'] ?? null;
         $originalUser = $previous instanceof CAssignment ? $previous->getUser() : null;
+
+        if ($isUpdate
+            && 'folder' === $publication->getFiletype()
+            && 'true' === $this->settingsManager->getSetting('work.block_assignment_edition', true)
+            && !$this->security->isGranted('ROLE_ADMIN')
+        ) {
+            throw new AccessDeniedHttpException('The assignments can no longer be edited.');
+        }
 
         /** @var User|null $currentUser */
         $currentUser = $this->security->getUser();
@@ -150,12 +168,25 @@ final class CAssignmentPostStateProcessor implements ProcessorInterface
                     }
                     $assignment->setMaxSubmissions($limit);
                 }
+                if (\is_array($payload['skillIds'] ?? null) && null !== $course && null !== $currentUser) {
+                    $this->assignmentSkills->save($publication, array_map(intval(...), $payload['skillIds']), $course, $session, $currentUser);
+                }
+                if (\is_array($payload['extraFields'] ?? null)) {
+                    $this->extraFields->saveValues((int) $publication->getIid(), $payload['extraFields']);
+                }
             }
 
             $this->applyGroupAssignmentConfig($publication, $course, $session, $requestGroup, $payload);
             $this->applyResourceLanguage($publication, $payload);
 
             if (\array_key_exists('qualification', $payload)) {
+                if ('file' === $publication->getFiletype()
+                    && $previous instanceof CAssignment
+                    && (float) $payload['qualification'] !== $previous->getQualification()
+                    && $this->scoreLock->isLocked($previous->getQualification())
+                ) {
+                    throw new AccessDeniedHttpException('The score of this submission can no longer be changed.');
+                }
                 $publication->setQualification((float) $payload['qualification']);
 
                 // Store who graded (qualificator) and when.

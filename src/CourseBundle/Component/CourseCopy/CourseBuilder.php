@@ -816,6 +816,55 @@ class CourseBuilder
     }
 
     /**
+     * Without the base content, a learning path of a session loses the tests, links, forums, assignments and surveys
+     * of the course that it uses, and the texts lose their images. In another course they are not available, so this
+     * adds them. To be called after build().
+     */
+    public function addBaseContentInUse(CourseEntity $course, SessionEntity $session): void
+    {
+        $used = [];
+        foreach ($this->course->resources[RESOURCE_LEARNPATH] ?? [] as $learningPath) {
+            foreach ($learningPath->linked_resources ?? [] as $type => $ids) {
+                $used[$type] = [...$used[$type] ?? [], ...$ids];
+            }
+        }
+        $missing = fn (string $type, string $bucket): array => array_values(
+            array_diff($used[$type] ?? [], array_keys($this->course->resources[$bucket] ?? []))
+        );
+
+        $withBaseContent = $this->withBaseContent;
+        $this->withBaseContent = true;
+
+        try {
+            if ($ids = $missing('quiz', RESOURCE_QUIZ)) {
+                $this->build_quiz_questions($this->course, $course, $session, $this->build_quizzes($this->course, $course, $session, $ids));
+            }
+            if ($ids = $missing('link', RESOURCE_LINK)) {
+                $this->build_links($this->course, $course, $session, $ids);
+            }
+            if ($ids = $missing('assignment', RESOURCE_WORK)) {
+                $this->build_works($this->course, $course, $session, $ids);
+            }
+            if ($ids = $missing('survey', RESOURCE_SURVEY)) {
+                $questionIds = $this->build_surveys($this->course, $course, $session, $ids);
+                if ($questionIds) {
+                    $this->build_survey_questions($this->course, $course, $session, $questionIds);
+                }
+            }
+            if ($ids = $missing('forum', RESOURCE_FORUM)) {
+                $this->build_forums($this->course, $course, $session, $ids);
+            }
+            // The announcements and the wiki have a path in their text: these are the addresses that they had.
+            foreach ($this->course->documentAddresses as $address) {
+                $this->addDocumentList([[$address, 'local', 'abs']]);
+            }
+            $this->restoreDocumentsFromList($course, $session);
+        } finally {
+            $this->withBaseContent = $withBaseContent;
+        }
+    }
+
+    /**
      * Export Learnpath categories (CLpCategory).
      *
      * @param array<int> $ids
@@ -2359,7 +2408,7 @@ class CourseBuilder
                 'template' => (string) ($s->getTemplate() ?? 'template'),
                 'intro' => (string) ($s->getIntro() ?? ''),
                 'surveythanks' => (string) ($s->getSurveythanks() ?? ''),
-                'creation_date' => $s->getCreationDate()?->format('Y-m-d H:i:s') ?: date('Y-m-d H:i:s'),
+                'creation_date' => $s->getCreationDate()?->format('Y-m-d H:i:s') ?: gmdate('Y-m-d H:i:s'),
                 'invited' => (int) $s->getInvited(),
                 'answered' => (int) $s->getAnswered(),
                 'invite_mail' => (string) $s->getInviteMail(),

@@ -29,7 +29,10 @@ final readonly class CourseReportingOverviewProvider implements ProviderInterfac
         array $uriVariables = [],
         array $context = []
     ): CourseReportingOverview {
-        $data = $this->queryService->getOverview($this->contextResolver->resolve());
+        $data = $this->queryService->getOverview(
+            $this->contextResolver->resolve(),
+            (array) ($context['filters'] ?? [])
+        );
 
         $resource = new CourseReportingOverview();
         $resource->numberStudents = (int) $data['numberStudents'];

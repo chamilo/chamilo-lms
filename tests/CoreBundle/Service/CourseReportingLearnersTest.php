@@ -7,10 +7,15 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Service;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ExtraField as ExtraFieldEntity;
+use Chamilo\CoreBundle\Entity\ExtraFieldOptions;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingContext;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingQueryService;
 use Chamilo\Tests\ChamiloTestTrait;
+use Database;
+use ExtraField;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -30,6 +35,9 @@ final class CourseReportingLearnersTest extends KernelTestCase
     protected function setUp(): void
     {
         self::bootKernel();
+        Container::setContainer(self::getContainer());
+        Database::setManager($this->getEntityManager());
+        Database::setConnection($this->getEntityManager()->getConnection());
         $this->service = self::getContainer()->get(CourseReportingQueryService::class);
     }
 
@@ -185,6 +193,81 @@ final class CourseReportingLearnersTest extends KernelTestCase
         $this->assertSame('student', $roles[$enrolled], 'an enrolled visitor is listed once, as a student');
         $this->assertArrayNotHasKey($deletedVisitor, $roles);
         $this->assertSame(1, array_count_values(array_column($with['items'], 'id'))[$enrolled]);
+    }
+
+    /**
+     * The teachers of the course are not "free users": they are enrolled, although the list leaves them out.
+     */
+    public function testActiveUsersOptionDoesNotTakeTheTeachersForVisitors(): void
+    {
+        $teacher = $this->learner('r1fta', status: 1);
+        $visitor = $this->rawUser('r1ftb');
+        foreach ([$teacher, $visitor] as $userId) {
+            $this->conn()->executeStatement(
+                "INSERT INTO track_e_course_access (c_id, user_id, login_course_date, logout_course_date, counter, session_id, user_ip)
+                 VALUES (1, ?, '2026-01-01 10:00:00', '2026-01-01 10:10:00', 1, 0, '')",
+                [$userId]
+            );
+        }
+
+        $result = $this->service->getLearners($this->ctx(), ['showActiveUsers' => true, 'itemsPerPage' => 500]);
+
+        $this->assertContains($visitor, $this->ids($result));
+        $this->assertNotContains($teacher, $this->ids($result));
+    }
+
+    /**
+     * The additional profile fields: shown as columns, and filtered by the whole option (select) or a part (text).
+     */
+    public function testProfileFieldsAreShownAndFilterTheLearnersAndTheFigures(): void
+    {
+        $a = $this->learner('r1pfa');
+        $b = $this->learner('r1pfb');
+        $fields = [];
+        foreach (['r1_select' => ExtraField::FIELD_TYPE_SELECT, 'r1_text' => ExtraField::FIELD_TYPE_TEXT, 'r1_tag' => ExtraField::FIELD_TYPE_TAG] as $variable => $type) {
+            $field = (new ExtraFieldEntity())
+                ->setItemType(ExtraFieldEntity::USER_FIELD_TYPE)
+                ->setValueType($type)
+                ->setVariable($variable)
+                ->setDisplayText($variable)
+                ->setFilter(true)
+                ->setVisibleToSelf(true)
+            ;
+            $this->getEntityManager()->persist($field);
+            $fields[$variable] = $field;
+        }
+        foreach (['1', '10'] as $value) {
+            $option = (new ExtraFieldOptions())->setField($fields['r1_select'])->setValue($value)->setDisplayText('Option '.$value);
+            $this->getEntityManager()->persist($option);
+        }
+        $this->getEntityManager()->flush();
+        $select = (int) $fields['r1_select']->getId();
+        $text = (int) $fields['r1_text']->getId();
+        foreach ([[$select, $a, '1'], [$select, $b, '10'], [$text, $a, 'Lima centro'], [$text, $b, 'Bruselas']] as [$fieldId, $userId, $value]) {
+            $this->conn()->insert('extra_field_values', [
+                'field_id' => $fieldId, 'item_id' => $userId, 'field_value' => $value,
+                'created_at' => '2026-01-01 00:00:00', 'updated_at' => '2026-01-01 00:00:00',
+            ]);
+        }
+
+        $tagField = (int) $fields['r1_tag']->getId();
+        $this->conn()->insert('tag', ['field_id' => $tagField, 'tag' => 'chess', 'count' => 1]);
+        $this->conn()->insert('user_rel_tag', ['user_id' => $a, 'tag_id' => (int) $this->conn()->lastInsertId()]);
+
+        $all = $this->service->getLearners($this->ctx(), ['itemsPerPage' => 500, 'extraFieldIds' => "$select,$text,$tagField"]);
+        $rows = array_column($all['items'], 'extraFields', 'id');
+        ksort($rows[$a]);
+        $this->assertSame(['r1_select' => '1', 'r1_tag' => 'chess', 'r1_text' => 'Lima centro'], $rows[$a]);
+
+        foreach ([[$select, '1'], [$text, 'centro'], [$tagField, 'ches']] as [$fieldId, $value]) {
+            $filters = ['itemsPerPage' => 500, 'extraFieldFilters' => json_encode([$fieldId => $value])];
+            $this->assertSame([$a], $this->ids($this->service->getLearners($this->ctx(), $filters)));
+            $this->assertSame(1, $this->service->getOverview($this->ctx(), $filters)['numberStudents']);
+        }
+
+        $options = array_column($this->service->getConfiguration($this->ctx())['extraFields'], 'options', 'variable');
+        $this->assertCount(2, $options['r1_select']);
+        $this->assertSame([], $options['r1_text']);
     }
 
     public function testOverviewCountsTheEnrolledLearnersAndDistributesTheirScores(): void

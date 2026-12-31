@@ -297,12 +297,24 @@ const internalActions = computed(() => {
         route: { name: "GlobalReportingCertificates" },
       },
     )
+    if (["GlobalReportingCompany", "GlobalReportingCompanySummary"].includes(route.name)) {
+      actions.push(
+        { label: "Corporate report", icon: "tracking", route: { name: "GlobalReportingCompany" } },
+        { label: "Corporate report, short version", icon: "graph", route: { name: "GlobalReportingCompanySummary" } },
+      )
+    }
   }
 
   return actions
 })
 
 const externalActions = computed(() => {
+  const skills =
+    (route.name === "GlobalReportingLearners" && (dashboard.isHumanResourcesManager || dashboard.isStudentBoss)) ||
+    (route.name === "GlobalReportingTeachers" && dashboard.isHumanResourcesManager)
+      ? [{ label: "Skills", icon: "shield-star", route: { name: "MySkills" } }]
+      : []
+
   if (route.name === "GlobalReportingMyProgress") {
     return []
   }
@@ -339,7 +351,7 @@ const externalActions = computed(() => {
     return []
   }
 
-  const actions = []
+  const actions = [...skills]
 
   if (dashboard.learningCalendarEnabled) {
     actions.push({ label: "Learning calendar", icon: "agenda-plan", url: "/plugin/LearningCalendar/start.php" })

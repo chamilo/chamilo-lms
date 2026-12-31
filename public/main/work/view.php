@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentSubmissionUrl;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAssignmentCorrection;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -189,6 +190,19 @@ $canViewWork = $isDrhOfCourse || $allowEdition || $isDrhOfSession || user_is_aut
 
 if (!$canViewWork) {
     api_not_allowed(true);
+}
+
+// The assignments in Vue show the submission to everybody but the human resources managers of the course.
+if (null === $action && !($isDrhOfCourse && !$isCourseManager && !user_is_author($id))) {
+    header('Location: '.AssignmentSubmissionUrl::create(
+        (int) api_get_course_entity()?->getResourceNode()?->getId(),
+        (int) $parentId,
+        (int) $id,
+        api_get_course_int_id(),
+        api_get_session_id(),
+        api_get_group_id(),
+    ));
+    exit;
 }
 
 if ((api_is_allowed_to_edit() || api_is_coach()) || api_is_drh()) {

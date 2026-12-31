@@ -304,32 +304,23 @@ class UsergroupRepository extends ResourceRepository
         return $qb->getQuery()->getResult();
     }
 
-    public function getUsersByGroup(int $groupID, bool $includeNormalClass = false): array
-    {
-        $qb = $this->createQueryBuilder('g')
-            ->innerJoin('g.users', 'gu')
-            ->innerJoin('gu.user', 'u')
-            ->where('g.id = :groupID')
-            ->setParameter('groupID', $groupID)
-        ;
-
-        $relationTypes = [
-            Usergroup::GROUP_USER_PERMISSION_ADMIN,
-            Usergroup::GROUP_USER_PERMISSION_READER,
-            Usergroup::GROUP_USER_PERMISSION_MODERATOR,
-            Usergroup::GROUP_USER_PERMISSION_HRM,
-        ];
-
-        if ($includeNormalClass) {
-            $relationTypes[] = 0;
-        }
-
-        $qb->andWhere('gu.relationType IN (:relationTypes)')
-            ->setParameter('relationTypes', $relationTypes)
+    /**
+     * @param int|null $limit the page size, null returns all the users
+     */
+    public function getUsersByGroup(
+        int $groupID,
+        bool $includeNormalClass = false,
+        int $offset = 0,
+        ?int $limit = null,
+    ): array {
+        $results = $this->createUsersByGroupQueryBuilder($groupID, $includeNormalClass)
             ->select('u.id, u.username, u.email, gu.relationType, u.pictureUri, u.firstname, u.lastname')
+            ->orderBy('u.username', 'ASC')
+            ->setFirstResult($offset)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult()
         ;
-
-        $results = $qb->getQuery()->getResult();
 
         $userRepository = $this->getEntityManager()->getRepository(User::class);
 
@@ -338,6 +329,18 @@ class UsergroupRepository extends ResourceRepository
         }
 
         return $results;
+    }
+
+    /**
+     * Counts the users that getUsersByGroup() lists: countMembers() also counts the pending invitations.
+     */
+    public function countUsersByGroup(int $groupID): int
+    {
+        return (int) $this->createUsersByGroupQueryBuilder($groupID)
+            ->select('COUNT(gu.id)')
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
     }
 
     public function addUserToGroup(int $userId, int $groupId, int $relationType = Usergroup::GROUP_USER_PERMISSION_READER): void
@@ -722,6 +725,29 @@ class UsergroupRepository extends ResourceRepository
             ->setParameter('title', $title)
             ->getQuery()
             ->getOneOrNullResult()
+        ;
+    }
+
+    private function createUsersByGroupQueryBuilder(int $groupID, bool $includeNormalClass = false): QueryBuilder
+    {
+        $relationTypes = [
+            Usergroup::GROUP_USER_PERMISSION_ADMIN,
+            Usergroup::GROUP_USER_PERMISSION_READER,
+            Usergroup::GROUP_USER_PERMISSION_MODERATOR,
+            Usergroup::GROUP_USER_PERMISSION_HRM,
+        ];
+
+        if ($includeNormalClass) {
+            $relationTypes[] = 0;
+        }
+
+        return $this->createQueryBuilder('g')
+            ->innerJoin('g.users', 'gu')
+            ->innerJoin('gu.user', 'u')
+            ->where('g.id = :groupID')
+            ->andWhere('gu.relationType IN (:relationTypes)')
+            ->setParameter('groupID', $groupID)
+            ->setParameter('relationTypes', $relationTypes)
         ;
     }
 }

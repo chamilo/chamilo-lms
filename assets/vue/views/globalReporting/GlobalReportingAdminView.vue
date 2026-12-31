@@ -665,6 +665,13 @@
           >
             {{ report.meta.selectedUser.fullName }} · @{{ report.meta.selectedUser.username }}
           </p>
+          <p
+            v-for="notice in report.meta.notices || []"
+            :key="notice"
+            class="mt-1 text-body-2 text-gray-90"
+          >
+            {{ t(notice) }}
+          </p>
         </div>
         <span class="text-body-2 text-gray-90">{{ report.total }} {{ t("Results") }}</span>
       </header>
@@ -690,7 +697,7 @@
             :sortable="Boolean(column.sortable)"
           >
             <template #header>
-              <span>{{ t(column.label) }}</span>
+              <span>{{ column.prefix ? `${column.prefix} (${t(column.label)})` : t(column.label) }}</span>
             </template>
             <template #body="{ data }">
               <BaseTag
@@ -720,7 +727,12 @@
               >
                 {{ formatDateTime(data[column.key], true) }}
               </span>
-              <span v-else>{{ formatValue(data[column.key], column.type) }}</span>
+              <span
+                v-else
+                :class="{ 'font-semibold': data.isSummary }"
+              >
+                {{ formatValue(data[column.key], column.type) }}
+              </span>
             </template>
           </Column>
         </BaseTable>
@@ -811,6 +823,7 @@ const routeNameBySection = {
   "session-results": "GlobalReportingSessionResults",
   "access-overview": "GlobalReportingAccessOverview",
   "exercise-categories": "GlobalReportingExerciseCategories",
+  administrators: "GlobalReportingAdministrators",
   surveys: "GlobalReportingSurveys",
   "student-bosses": "GlobalReportingStudentBosses",
   "tutor-planning": "GlobalReportingTutorPlanning",
@@ -950,6 +963,9 @@ async function loadReport() {
     report.columns = Array.isArray(data.columns) ? data.columns : []
     report.items = Array.isArray(data.items) ? data.items : []
     report.meta = data.meta || {}
+    if (report.meta.selectedSessionId) {
+      filters.sessionId = Number(report.meta.selectedSessionId)
+    }
   } catch (error) {
     errorMessage.value = error?.response?.data?.detail || error?.message || t("Unable to load the report")
   } finally {

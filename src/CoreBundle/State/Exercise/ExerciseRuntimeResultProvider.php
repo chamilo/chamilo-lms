@@ -822,17 +822,12 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             return '';
         }
 
-        $allowedTags = $this->isSettingEnabled('exercise.exercise_result_end_text_html_strict_filtering')
+        $strict = $this->isSettingEnabled('exercise.exercise_result_end_text_html_strict_filtering');
+        $allowedTags = $strict
             ? '<p><br><strong><b><em><i><u><ul><ol><li><a><blockquote><span><div><h1><h2><h3><h4><h5><h6><table><thead><tbody><tr><th><td>>'
             : '<p><br><strong><b><em><i><u><ul><ol><li><a><blockquote>>';
 
-        $text = (string) preg_replace(
-            '/<(script|iframe|object|embed|form|input|button|textarea|select)\b[^>]*>.*?<\/\1>/is',
-            '',
-            $text
-        );
-        $text = (string) preg_replace('/\s+on[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $text);
-        $text = (string) preg_replace('/(href|src)\s*=\s*("|\')\s*javascript:[^"\']*("|\')/i', '$1="#"', $text);
+        $text = LegacySecurity::remove_XSS($text, $strict ? STUDENT : COURSEMANAGERLOWSECURITY);
 
         return strip_tags($text, $allowedTags);
     }
@@ -2534,7 +2529,10 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
 
         $lp = $this->entityManager->find(CLp::class, $lpContext['lpId']);
 
-        return $lp instanceof CLp && !$lp->getPreventReinit();
+        return $lp instanceof CLp
+            && !$lp->getPreventReinit()
+            && ($this->isAllowedToEditHelper->check(tutor: true, coach: true)
+                || null === $this->exerciseLearnpathVisibilityHelper->getStartDenialReason($quiz, $course, $session));
     }
 
     private function getAttemptCountForResultContext(CQuiz $quiz, TrackEExercise $attempt, Course $course, ?Session $session): int

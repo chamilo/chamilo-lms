@@ -32,6 +32,14 @@ const sectionCrumbs = (section) => [
 // Question managers and session admins can access a few tools but not their admin-only blocks.
 const adminOnlyCrumbs = (section) => () => (useSecurityStore().isAdmin ? sectionCrumbs(section) : [adminCrumb])
 
+// The list of the types of items is only for global administrators.
+const extraFieldCrumbs = () => [
+  ...sectionCrumbs("platform"),
+  ...(useSecurityStore().isGranted("ROLE_GLOBAL_ADMIN")
+    ? [{ label: "Extra fields", route: { name: "AdminExtraFieldDirectory" } }]
+    : []),
+]
+
 const sectionRoutes = Object.entries(sectionDefinitions).map(([section, config]) => ({
   name: config.name,
   path: config.path,
@@ -1460,6 +1468,17 @@ export default {
       props: { kind: "system", mode: "form" },
     },
     {
+      name: "AdminCommonFiles",
+      path: "common-files",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("platform")],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Common files",
+      },
+      component: () => import("../views/admin/AdminCommonFiles.vue"),
+    },
+    {
       name: "AdminMailTemplates",
       path: "mail-templates",
       meta: {
@@ -1575,6 +1594,74 @@ export default {
         breadcrumb: "Extra fields",
       },
       component: () => import("../views/admin/ExtraFieldDirectory.vue"),
+    },
+    // The fields of the other items: assignments, learning paths, careers...
+    {
+      name: "AdminItemExtraFields",
+      path: ":handler([a-z_]+)-extra-fields",
+      meta: {
+        breadcrumbParents: extraFieldCrumbs,
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "List",
+      },
+      component: () => import("../views/admin/SessionExtraFields.vue"),
+      props: (route) => ({ handler: route.params.handler, mode: "list" }),
+    },
+    {
+      name: "AdminItemExtraFieldAdd",
+      path: ":handler([a-z_]+)-extra-field-add",
+      meta: {
+        breadcrumbParents: (route) => [
+          ...extraFieldCrumbs(),
+          {
+            label: route.params.handler,
+            route: { name: "AdminItemExtraFields", params: { handler: route.params.handler } },
+          },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add",
+      },
+      component: () => import("../views/admin/SessionExtraFields.vue"),
+      props: (route) => ({ handler: route.params.handler, mode: "form" }),
+    },
+    {
+      name: "AdminItemExtraFieldEdit",
+      path: ":handler([a-z_]+)-extra-field-edit/:id(\\d+)",
+      meta: {
+        breadcrumbParents: (route) => [
+          ...extraFieldCrumbs(),
+          {
+            label: route.params.handler,
+            route: { name: "AdminItemExtraFields", params: { handler: route.params.handler } },
+          },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit",
+      },
+      component: () => import("../views/admin/SessionExtraFields.vue"),
+      props: (route) => ({ handler: route.params.handler, mode: "form" }),
+    },
+    {
+      name: "AdminItemExtraFieldOptions",
+      path: ":handler([a-z_]+)-extra-field-options/:id(\\d+)",
+      meta: {
+        breadcrumbParents: (route) => [
+          ...extraFieldCrumbs(),
+          {
+            label: route.params.handler,
+            route: { name: "AdminItemExtraFields", params: { handler: route.params.handler } },
+          },
+          { label: "Edit", route: { name: "AdminItemExtraFieldEdit", params: route.params } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit extra field options",
+      },
+      component: () => import("../views/admin/SessionExtraFields.vue"),
+      props: (route) => ({ handler: route.params.handler, mode: "options" }),
     },
     {
       name: "AdminUserExtraFields",

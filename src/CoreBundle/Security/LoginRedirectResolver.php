@@ -33,7 +33,7 @@ final class LoginRedirectResolver
     {
         return $this->resolveCoursePath($user)
             ?? $this->resolveProfilePath($user)
-            ?? $this->router->generate('index');
+            ?? $this->router->generate('home');
     }
 
     /**

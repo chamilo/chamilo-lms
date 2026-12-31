@@ -160,7 +160,7 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
             'STUDENT' => 'courses',
             'HRM' => '',
             'SESSIONADMIN' => 'admin-dashboard',
-            'STUDENT_BOSS' => 'main/my_space/student.php',
+            'STUDENT_BOSS' => 'reporting/learners',
             'INVITEE' => 'courses',
             'ADMIN' => 'admin',
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -744,11 +744,6 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'name' => 'show_number_of_courses',
                     'title' => 'Show courses number',
                     'comment' => 'Show the number of courses in each category in the courses categories on the homepage',
-                ],
-                [
-                    'name' => 'showonline',
-                    'title' => "Who's Online",
-                    'comment' => 'Display the number of persons that are online?',
                 ],
                 [
                     'name' => 'time_limit_whosonline',
@@ -3401,6 +3396,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'name' => 'allow_online_users_by_status',
                     'title' => 'Filter users that can be seen as online',
                     'comment' => 'Limits online user visibility to specific user roles.',
+                ],
+                [
+                    'name' => 'showonline',
+                    'title' => "Display users' online status",
+                    'comment' => 'Who can see the list of online users. With "No", users only see the online status of their friends and chat contacts.',
                 ],
                 [
                     'name' => 'anonymous_autoprovisioning',

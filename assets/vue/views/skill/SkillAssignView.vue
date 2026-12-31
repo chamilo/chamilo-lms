@@ -68,7 +68,8 @@ function selectSkillLevel(index, value) {
   skillId.value = value || context.value?.skillLevels?.[index - 1]?.value || null
 }
 
-async function save() {
+// With addAnother, the form is left ready for another skill, as the "Save and add new item" button of the legacy page.
+async function save(addAnother = false) {
   if (!skillId.value || argumentationInvalid.value || alreadyAcquired.value) {
     return
   }
@@ -76,7 +77,7 @@ async function save() {
   saving.value = true
 
   try {
-    await skillService.updateAssignment(userId.value, {
+    const { bossesNotified } = await skillService.updateAssignment(userId.value, {
       action: "assign",
       skillId: Number(skillId.value),
       acquiredLevelId: Number(acquiredLevelId.value || 0),
@@ -84,7 +85,15 @@ async function save() {
     })
 
     showSuccessNotification(t("Saved."))
-    await loadContext(Number(skillId.value))
+    if (bossesNotified) {
+      showSuccessNotification(t("Message Sent"))
+    }
+    if (addAnother) {
+      // The watcher empties the rest of the form.
+      skillId.value = null
+    } else {
+      await loadContext(Number(skillId.value))
+    }
   } catch (error) {
     showErrorNotification(error)
   } finally {
@@ -236,7 +245,15 @@ watch(
             :label="t('Save')"
             icon="check"
             type="primary"
-            @click="save"
+            @click="save()"
+          />
+
+          <BaseButton
+            :disabled="loading || saving || alreadyAcquired || argumentationInvalid"
+            :label="t('Save and add new item')"
+            icon="plus"
+            type="secondary"
+            @click="save(true)"
           />
 
           <BaseButton

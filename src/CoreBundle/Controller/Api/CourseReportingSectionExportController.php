@@ -59,7 +59,7 @@ final readonly class CourseReportingSectionExportController
     }
 
     /**
-     * @return array{columns: array<int, array<string, mixed>>, items: array<int, array<string, mixed>>}
+     * @return array{columns: array<int, array<string, mixed>>, items: array<int, array<string, mixed>>, sections: array<int, array<string, mixed>>}
      */
     private function loadExportData(
         CourseReportingContext $context,
@@ -91,16 +91,17 @@ final readonly class CourseReportingSectionExportController
         return [
             'columns' => $columns,
             'items' => $items,
+            'sections' => $firstPage['sections'] ?? [],
         ];
     }
 
     /**
-     * @param array{columns: array<int, array<string, mixed>>, items: array<int, array<string, mixed>>} $data
+     * @param array{columns: array<int, array<string, mixed>>, items: array<int, array<string, mixed>>, sections: array<int, array<string, mixed>>} $data
      */
     private function createCsvResponse(array $data, string $filename, string $locale): StreamedResponse
     {
         $headers = $this->getTranslatedHeaders($data['columns'], $locale);
-        $response = new StreamedResponse(function () use ($data, $headers): void {
+        $response = new StreamedResponse(function () use ($data, $headers, $locale): void {
             $handle = fopen('php://output', 'wb');
             if (!\is_resource($handle)) {
                 return;
@@ -110,7 +111,17 @@ final readonly class CourseReportingSectionExportController
             fputcsv($handle, CsvFormulaEscaper::escapeRow($headers));
 
             foreach ($data['items'] as $item) {
-                fputcsv($handle, CsvFormulaEscaper::escapeRow($this->formatRow($data['columns'], $item)));
+                fputcsv($handle, CsvFormulaEscaper::escapeRow($this->formatRow($data['columns'], $item, $locale)));
+            }
+
+            // The other tables of the report, each one after a blank line and its title.
+            foreach ($data['sections'] as $section) {
+                fputcsv($handle, ['']);
+                fputcsv($handle, CsvFormulaEscaper::escapeRow([$this->headerTranslator->translate((string) $section['title'], $locale)]));
+                fputcsv($handle, CsvFormulaEscaper::escapeRow($this->getTranslatedHeaders($section['columns'], $locale)));
+                foreach ($section['items'] as $item) {
+                    fputcsv($handle, CsvFormulaEscaper::escapeRow($this->formatRow($section['columns'], $item, $locale)));
+                }
             }
 
             fclose($handle);
@@ -126,7 +137,7 @@ final readonly class CourseReportingSectionExportController
     }
 
     /**
-     * @param array{columns: array<int, array<string, mixed>>, items: array<int, array<string, mixed>>} $data
+     * @param array{columns: array<int, array<string, mixed>>, items: array<int, array<string, mixed>>, sections: array<int, array<string, mixed>>} $data
      */
     private function createXlsxResponse(array $data, string $filename, string $locale): BinaryFileResponse
     {
@@ -138,7 +149,7 @@ final readonly class CourseReportingSectionExportController
 
         $rowNumber = 2;
         foreach ($data['items'] as $item) {
-            $sheet->fromArray($this->formatRow($data['columns'], $item), null, 'A'.$rowNumber);
+            $sheet->fromArray($this->formatRow($data['columns'], $item, $locale), null, 'A'.$rowNumber);
             ++$rowNumber;
         }
 
@@ -174,7 +185,7 @@ final readonly class CourseReportingSectionExportController
             fn (array $column): string => $this->headerTranslator->translate(
                 (string) ($column['label'] ?? $column['key'] ?? ''),
                 $locale
-            ),
+            ).('' === (string) ($column['suffix'] ?? '') ? '' : ': '.$column['suffix']),
             $columns
         );
     }
@@ -185,13 +196,22 @@ final readonly class CourseReportingSectionExportController
      *
      * @return array<int, int|float|string>
      */
-    private function formatRow(array $columns, array $item): array
+    private function formatRow(array $columns, array $item, string $locale): array
     {
         $row = [];
         foreach ($columns as $column) {
             $key = (string) ($column['key'] ?? '');
             $type = (string) ($column['type'] ?? '');
             $value = $this->formatExportValue($item[$key] ?? '', $type);
+            if (\is_string($value) && '' !== $value && \in_array($type, ['label', 'status'], true)) {
+                $value = $this->headerTranslator->translate(ucfirst($value), $locale);
+                if (isset($item[$key.'Parameters'])) {
+                    $value = vsprintf($value, $item[$key.'Parameters']);
+                }
+            }
+            if (isset($column['noteKey']) && '' !== (string) ($item[$column['noteKey']] ?? '')) {
+                $value .= ' ('.$this->headerTranslator->translate((string) $column['noteLabel'], $locale).': '.$item[$column['noteKey']].')';
+            }
             if (!\is_int($value) && !\is_float($value)) {
                 $value = SpreadsheetFormulaEscaper::escapeCell((string) $value);
             }
@@ -220,7 +240,11 @@ final readonly class CourseReportingSectionExportController
 
             return \sprintf('%02d:%02d:%02d', $hours, $minutes, $remainingSeconds);
         }
-        if ('percent' === $type) {
+        if ('datetime' === $type) {
+            // A date without time has no time zone to convert.
+            return 10 === \strlen((string) $value) ? (string) $value : (string) api_get_local_time($value, null, null, true);
+        }
+        if ('percent' === $type && '' !== $value) {
             return round((float) $value, 2).'%';
         }
         if (\is_int($value) || \is_float($value)) {
@@ -237,7 +261,7 @@ final readonly class CourseReportingSectionExportController
             'tools', 'total-time' => 'csv' === $format,
             'exams' => 'xlsx' === $format,
             'learning-paths' => match ($mode) {
-                'paths' => 'xlsx' === $format,
+                'learners', 'paths' => 'xlsx' === $format,
                 'users' => \in_array($format, ['csv', 'xlsx'], true),
                 default => false,
             },

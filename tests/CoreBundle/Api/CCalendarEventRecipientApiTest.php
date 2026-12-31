@@ -8,13 +8,17 @@ namespace Chamilo\Tests\CoreBundle\Api;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AgendaHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use DateTime;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * A course event can be sent to the whole course, to one user or to one group (legacy
@@ -51,6 +55,72 @@ final class CCalendarEventRecipientApiTest extends AbstractApiTest
             $this->visibleTitles($ctx['member'], '', 'Cr')
         );
         $this->assertSame(['CrEveryone'], $this->visibleTitles($ctx['other'], '', 'Cr'));
+    }
+
+    /**
+     * Only the teachers and coaches enter a Closed course, so its events leave the agenda of the learners,
+     * except the ones sent to them personally.
+     */
+    public function testPersonalAgendaKeepsTheEventsOfAClosedCourseForItsTeachersOnly(): void
+    {
+        $ctx = $this->bootstrapScenario('closed');
+        $em = $this->getEntityManager();
+        $em->find(Course::class, $ctx['course']->getId())->setVisibility(Course::CLOSED);
+        $em->flush();
+
+        $this->assertSame([], $this->visibleTitles($ctx['other'], '', 'Cr'));
+        $this->assertSame(['CrToUser'], $this->visibleTitles($ctx['member'], '', 'Cr'));
+        $this->assertContains('CrEveryone', $this->visibleTitles($ctx['teacher'], '', 'Cr'));
+    }
+
+    /**
+     * Only the administrators enter a hidden course, so it also takes back the events sent to one user.
+     */
+    public function testAHiddenCourseTakesBackTheEventsSentToAUser(): void
+    {
+        $ctx = $this->bootstrapScenario('hidden');
+        $this->assertTrue($this->canViewEvent($ctx['member'], 'CrToUser'));
+
+        $em = $this->getEntityManager();
+        $em->find(Course::class, $ctx['course']->getId())->setVisibility(Course::HIDDEN);
+        $em->flush();
+
+        $this->assertSame([], $this->visibleTitles($ctx['member'], '', 'Cr'));
+        $this->assertFalse($this->canViewEvent($ctx['member'], 'CrToUser'));
+        $this->assertTrue($this->canViewEvent($this->getUser('admin'), 'CrToUser'));
+    }
+
+    /**
+     * A coach of one session of a Closed course can be a learner of the same course in another session.
+     */
+    public function testPersonalAgendaKeepsTheEventsOfTheCoachedSessionOfAClosedCourseOnly(): void
+    {
+        $ctx = $this->bootstrapScenario('sessions');
+        $em = $this->getEntityManager();
+        $course = $em->find(Course::class, $ctx['course']->getId());
+        $user = $em->find(User::class, $ctx['other']->getId());
+
+        foreach (['Coached' => Session::COURSE_COACH, 'Learned' => Session::STUDENT] as $name => $status) {
+            $session = $this->createSession('CER '.$name);
+            $session->addCourse($course)->addUserInSession($status, $user)->addUserInCourse($status, $user, $course);
+            $em->persist(
+                (new CCalendarEvent())
+                    ->setTitle('Cs'.$name)
+                    ->setContent('')
+                    ->setStartDate(new DateTime('2040-06-30 11:00:00'))
+                    ->setEndDate(new DateTime('2040-06-30 15:00:00'))
+                    ->setParent($course)
+                    ->setCreator($this->getUser('admin'))
+                    ->addCourseLink($course, $session)
+            );
+        }
+        $em->flush();
+        $this->assertSame(['CsCoached', 'CsLearned'], $this->visibleTitles($user, '', 'Cs'));
+
+        $em = $this->getEntityManager();
+        $em->find(Course::class, $ctx['course']->getId())->setVisibility(Course::CLOSED);
+        $em->flush();
+        $this->assertSame(['CsCoached'], $this->visibleTitles($user, '', 'Cs'));
     }
 
     public function testGroupAgendaShowsTheEventSentToTheGroup(): void
@@ -319,6 +389,21 @@ final class CCalendarEventRecipientApiTest extends AbstractApiTest
         sort($titles);
 
         return array_values($titles);
+    }
+
+    /**
+     * The answer that opens the attachments of the event.
+     */
+    private function canViewEvent(User $user, string $title): bool
+    {
+        $em = $this->getEntityManager();
+        $em->clear();
+        $user = $em->find(User::class, $user->getId());
+        self::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
+
+        return self::getContainer()->get(AgendaHelper::class)->canViewEvent(
+            $em->getRepository(CCalendarEvent::class)->findOneBy(['title' => $title])
+        );
     }
 
     /**

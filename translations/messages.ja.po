@@ -15234,9 +15234,6 @@ msgstr "拡張機能の設定"
 msgid "There are not questions for this survey"
 msgstr "この調査には質問がありません"
 
-msgid "Allow learners to delete their own publications"
-msgstr "学生に自身の提出物の削除を許可"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "選択を確認してください。これによりすべてのファイルが回復不能で削除されます"
 
@@ -40054,8 +40051,8 @@ msgstr "法的通知を有効にする"
 msgid "Agreement content"
 msgstr "同意内容"
 
-msgid "Allow learners to delete their own publication"
-msgstr "学習者が自分の投稿を削除できるようにする"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "学習者が自分の投稿を編集または削除できるようにする（採点されるまで）"
 
 msgid "Allow learners to edit agenda"
 msgstr "学習者が予定表を編集できるようにする"
@@ -47346,6 +47343,9 @@ msgstr "行 %s: ユーザー '%s' が見つかりません。"
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "行 %s: ユーザー '%s' を '%s' から削除しました。"
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "編集は登録ユーザーに限定されています。まずコースカタログからこのコースに正式に登録してください。現在、ゲストとして使用しています。"
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "行 %s: ユーザー '%s' を '%s' に正常に割り当てました。"
 
@@ -47436,3 +47436,8 @@ msgstr "用語"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "AI で用語集の候補を生成し、結果を確認・編集してからコースの用語集にインポートします。"
 
+msgid "Display users' online status"
+msgstr "ユーザーのオンライン状態を表示"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "オンラインユーザーの一覧を誰が見られるかを設定します。「いいえ」の場合、ユーザーには友達とチャット連絡先のオンライン状態のみが表示されます。"

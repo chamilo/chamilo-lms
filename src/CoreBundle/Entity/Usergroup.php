@@ -41,6 +41,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Patch(security: "is_granted('EDIT', object)"), new Delete(security: "is_granted('DELETE', object)"),
         new GetCollection(
             uriTemplate: '/usergroup/list/my',
+            paginationEnabled: false,
             normalizationContext: ['groups' => ['usergroup:read']],
             security: "is_granted('ROLE_USER')",
             name: 'get_my_usergroups',
@@ -48,6 +49,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         ),
         new GetCollection(
             uriTemplate: '/usergroup/list/newest',
+            paginationEnabled: false,
             normalizationContext: ['groups' => ['usergroup:read']],
             security: "is_granted('ROLE_USER')",
             name: 'get_newest_usergroups',
@@ -55,6 +57,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         ),
         new GetCollection(
             uriTemplate: '/usergroup/list/popular',
+            paginationEnabled: false,
             normalizationContext: ['groups' => ['usergroup:read']],
             security: "is_granted('ROLE_USER')",
             name: 'get_popular_usergroups',
@@ -62,6 +65,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         ),
         new GetCollection(
             uriTemplate: '/usergroups/search',
+            paginationEnabled: false,
             normalizationContext: ['groups' => ['usergroup:read']],
             security: "is_granted('ROLE_USER')",
             name: 'search_usergroups',

@@ -22,7 +22,9 @@ use Chamilo\CoreBundle\Entity\ResourceType;
 use Chamilo\CoreBundle\Entity\ResourceWithAccessUrlInterface;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\ResourceHelper;
+use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Tool\ToolChain;
 use Chamilo\CoreBundle\Traits\AccessUrlListenerTrait;
 use Chamilo\CourseBundle\Entity\CAssignment;
@@ -58,7 +60,8 @@ class ResourceListener
         protected ToolChain $toolChain,
         protected RequestStack $request,
         protected Security $security,
-        protected ResourceHelper $trackEDefaultHelper
+        protected ResourceHelper $trackEDefaultHelper,
+        private readonly IsAllowedToEditHelper $isAllowedToEditHelper,
     ) {}
 
     /**
@@ -192,7 +195,6 @@ class ResourceListener
             $nodeRepo = $em->getRepository(ResourceNode::class);
             $parent = $nodeRepo->find($resource->getParentResourceNode());
             if (null !== $parent) {
-                $this->assertParentNodeBelongsToRequestCourse($resource, $parent);
                 $parentNode = $parent;
             }
         }
@@ -223,7 +225,6 @@ class ResourceListener
                     $nodeRepo = $em->getRepository(ResourceNode::class);
                     $parent = $nodeRepo->find($resourceNodeIdFromRequest);
                     if (null !== $parent) {
-                        $this->assertParentNodeBelongsToRequestCourse($resource, $parent);
                         $parentNode = $parent;
                     }
                 }
@@ -235,6 +236,8 @@ class ResourceListener
 
             throw new InvalidArgumentException($msg);
         }
+
+        $this->assertParentNodeInCurrentCourse($resource, $parentNode, $em);
 
         if ($resource instanceof PersonalFile) {
             // In CLI/migrations there is no authenticated user, so fallback to the parent node creator.
@@ -316,7 +319,11 @@ class ResourceListener
         // Bind a single-entry resourceLinkList to the session-resolved course
         // context before the links are materialized, so the request body cannot
         // target a foreign course (IDOR).
-        $this->normalizeSingleLinkContextFromSession($resource);
+        $this->normalizeSingleLinkContextFromSession($resource, $em);
+
+        if ($resource instanceof CCalendarEvent) {
+            $this->assertEventParentNode($resource, $parentNode, $em);
+        }
 
         BaseResourceFileAction::setLinks($resource, $em);
 
@@ -384,49 +391,42 @@ class ResourceListener
      *
      * Only the link visibility is taken from the request body; the cid/sid/gid
      * are overwritten with the session context, so a request body cannot bind a
-     * resource to a foreign course (IDOR). Requests carrying more than one link
-     * are an explicit multi-context write and are left untouched, as are
-     * user/usergroup-scoped links (e.g. personal files) and any non-API or
-     * out-of-course-context persist (course copy, fixtures, CLI commands).
-     *
-     * CAssignment and CAttendance have no legitimate multi-course/multi-session use case
-     * (unlike CCalendarEvent, which a teacher may send to several courses at once), so for
-     * those two the context always wins, however many entries the body sent: otherwise a
-     * second, attacker-chosen entry let a teacher plant an assignment or attendance sheet
-     * in any other course (api-coursebundle-02).
+     * resource to a foreign course (IDOR). Requests carrying more than one link,
+     * or a link to a user or usergroup, keep their entries, because a resource
+     * may belong to several courses, but each entry that names a course other than
+     * the current one needs edit rights there: otherwise the answer is 403.
+     * Calendar events are left to CCalendarEventVoter, which checks each link.
+     * Assignments and attendance sheets belong to one course and session only, so
+     * their context always wins, however many entries the body sent.
+     * Any non-API or out-of-course-context persist (course copy, fixtures, CLI
+     * commands) is left untouched.
      */
-    public function normalizeSingleLinkContextFromSession(AbstractResource $resource): void
+    public function normalizeSingleLinkContextFromSession(AbstractResource $resource, ObjectManager $em): void
     {
-        $links = $resource->getResourceLinkArray();
+        $links = array_values($resource->getResourceLinkArray());
         $forceSingleContext = $resource instanceof CAssignment || $resource instanceof CAttendance;
-
-        // Multiple entries are an explicit multi-context request: honor as-is.
-        if (!$forceSingleContext && 1 !== \count($links)) {
-            return;
-        }
-
-        $entry = $links[0] ?? [];
-        if (!\is_array($entry)) {
-            if (!$forceSingleContext) {
-                return;
-            }
-            $entry = [];
-        }
-
-        // User/usergroup-scoped links (e.g. personal files) are not course links.
-        if (!$forceSingleContext && (!empty($entry['uid']) || !empty($entry['ugid']))) {
-            return;
-        }
-
-        $request = $this->request->getMainRequest();
-        if (null === $request || !$request->hasSession()) {
+        if ([] === $links && !$forceSingleContext) {
             return;
         }
 
         // Restrict to API Platform requests: the only path where the
         // resourceLinkList originates from untrusted request input. Programmatic
         // persists must keep their explicit context.
-        if (!str_starts_with($request->getPathInfo(), '/api/')) {
+        $request = $this->request->getMainRequest();
+        if (null === $request || !$request->hasSession() || !str_starts_with($request->getPathInfo(), '/api/')) {
+            return;
+        }
+
+        $resource->setResourceLinkArray($links);
+
+        $entry = $links[0] ?? [];
+        if (!$forceSingleContext
+            && (1 !== \count($links) || !\is_array($entry) || !empty($entry['uid']) || !empty($entry['ugid']))
+        ) {
+            if (!$resource instanceof CCalendarEvent) {
+                $this->assertLinksAllowed($links, $em);
+            }
+
             return;
         }
 
@@ -461,17 +461,85 @@ class ResourceListener
     }
 
     /**
-     * CDocument/CLink/CGlossary nodes are created from a dedicated controller that already
-     * calls BaseResourceFileAction::assertParentNodeIsInCurrentCourse() before the body reaches
-     * the processor. CAssignment (via its own parentResourceNode in assignment:write) and
-     * CAttendance (via the unchecked parentResourceNodeId fallback below, which its own frontend
-     * relies on) are the two AbstractResource types that reach a parent node without going
-     * through such a controller, so without this a teacher could nest a new assignment's or
-     * attendance sheet's node under another course's tree while its resource link stayed bound to
-     * their own course, corrupting that course's path and quota (api-coursebundle-02).
+     * @param array<int, mixed> $links
      */
-    private function assertParentNodeBelongsToRequestCourse(AbstractResource $resource, ResourceNode $parentNode): void
+    private function assertLinksAllowed(array $links, ObjectManager $em): void
     {
+        foreach ($links as $link) {
+            // A link to a user only (a shared personal file) names no course.
+            if (\is_array($link) && empty($link['cid']) && empty($link['sid']) && empty($link['gid'])) {
+                continue;
+            }
+
+            if (!\is_array($link) || !$this->isCourseLinkAllowed($link, $em)) {
+                throw new AccessDeniedHttpException('The user may not publish in the course of the resource link.');
+            }
+        }
+    }
+
+    /**
+     * The operation already authorized the current context. Any other course needs its teacher, and
+     * any other session must have the course and needs its teacher or a coach who may edit it.
+     *
+     * @param array<string, mixed> $link
+     */
+    private function isCourseLinkAllowed(array $link, ObjectManager $em): bool
+    {
+        $courseId = (int) ($link['cid'] ?? 0);
+        $sessionId = (int) ($link['sid'] ?? 0);
+        $course = $em->find(Course::class, $courseId);
+
+        if (!$course instanceof Course
+            || (!empty($link['gid']) && !$this->isGroupOfCourse($em, (int) $link['gid'], $courseId))
+        ) {
+            return false;
+        }
+
+        $httpSession = $this->request->getMainRequest()?->getSession();
+        $currentCourse = $httpSession?->get('course');
+        $currentSession = $httpSession?->get('session');
+
+        if ($currentCourse instanceof Course
+            && $courseId === $currentCourse->getId()
+            && $sessionId === ($currentSession instanceof Session ? (int) $currentSession->getId() : 0)
+        ) {
+            return true;
+        }
+
+        $isTeacher = $this->security->isGranted(CourseVoter::EDIT, $course);
+        if (0 === $sessionId) {
+            return $isTeacher;
+        }
+
+        $session = $em->find(Session::class, $sessionId);
+
+        return $session instanceof Session
+            && $session->hasCourse($course)
+            && ($isTeacher || $this->isAllowedToEditHelper->check(course: $course, session: $session));
+    }
+
+    private function isGroupOfCourse(ObjectManager $em, int $groupId, int $courseId): bool
+    {
+        $group = $em->find(CGroup::class, $groupId);
+
+        foreach ($group?->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            if ($courseId === $link->getCourse()?->getId()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * API Platform creates assignments and attendance sheets straight from the request body, so no
+     * controller checked the parent node: it must be inside the course that gated the request.
+     */
+    private function assertParentNodeInCurrentCourse(
+        AbstractResource $resource,
+        ?ResourceNode $parentNode,
+        ObjectManager $em
+    ): void {
         if (!$resource instanceof CAssignment && !$resource instanceof CAttendance) {
             return;
         }
@@ -486,16 +554,40 @@ class ResourceListener
             return;
         }
 
-        $courseNode = $course->getResourceNode();
-        if (null === $courseNode || (int) $parentNode->getId() === (int) $courseNode->getId()) {
+        $courseNode = $em->find(Course::class, (int) $course->getId())?->getResourceNode();
+
+        // Materialized paths end each segment with "-<id>/", so the prefix cannot match another tree.
+        if (null === $courseNode || !str_starts_with((string) $parentNode?->getPath(), (string) $courseNode->getPath())) {
+            throw new AccessDeniedHttpException('The parent resource node does not belong to the current course.');
+        }
+    }
+
+    /**
+     * An event sent to the API hangs from the node of its author, as the agenda form does, or from the
+     * tree of one of the courses in its links, which CCalendarEventVoter already checked.
+     */
+    private function assertEventParentNode(CCalendarEvent $event, ?ResourceNode $parentNode, ObjectManager $em): void
+    {
+        // An event that the code creates (for an assignment, an announcement) names its parent resource.
+        $request = $this->request->getMainRequest();
+        if (null !== $event->getParent() || null === $request || !str_starts_with($request->getPathInfo(), '/api/')) {
             return;
         }
 
-        // Materialized paths end each segment with "-<id>/", so the prefix cannot match a
-        // different course by accident.
-        if (!str_starts_with((string) $parentNode->getPath(), (string) $courseNode->getPath())) {
-            throw new AccessDeniedHttpException('The parent resource node does not belong to the current course.');
+        $user = $this->security->getUser();
+        if ($user instanceof User && $parentNode?->getId() === $user->getResourceNode()?->getId()) {
+            return;
         }
+
+        foreach ($event->getResourceLinkArray() as $link) {
+            $courseNode = empty($link['cid']) ? null : $em->find(Course::class, (int) $link['cid'])?->getResourceNode();
+
+            if (null !== $courseNode && str_starts_with((string) $parentNode?->getPath(), (string) $courseNode->getPath())) {
+                return;
+            }
+        }
+
+        throw new AccessDeniedHttpException('The parent resource node does not belong to a course of the event.');
     }
 
     private function applyResourceLanguageFromRequest(AbstractResource $resource, LifecycleEventArgs $eventArgs): void

@@ -164,6 +164,7 @@
               type="success-text"
             />
             <BaseButton
+              v-if="!editionBlocked"
               icon="edit"
               size="small"
               only-icon
@@ -221,6 +222,24 @@
           type="danger-text"
           data-testid="assignment-submissions-delete-selected"
           @click="deleteSelectedSubmissions"
+        />
+        <BaseButton
+          :disabled="0 === selected.length || loading"
+          :label="t('Set visible')"
+          icon="eye-on"
+          size="small"
+          type="tertiary-text"
+          data-testid="assignment-submissions-show-selected"
+          @click="setSelectedVisibility(RESOURCE_LINK_PUBLISHED)"
+        />
+        <BaseButton
+          :disabled="0 === selected.length || loading"
+          :label="t('Set invisible')"
+          icon="eye-off"
+          size="small"
+          type="tertiary-text"
+          data-testid="assignment-submissions-hide-selected"
+          @click="setSelectedVisibility(RESOURCE_LINK_DRAFT)"
         />
       </template>
     </BaseTable>
@@ -331,6 +350,10 @@ const { course, session } = storeToRefs(cidReqStore)
 const platform = usePlatformConfig()
 const courseSettingsStore = useCourseSettings()
 const securityStore = useSecurityStore()
+// With work.block_assignment_edition, only an administrator edits a submission.
+const editionBlocked = computed(
+  () => platform.getSetting("work.block_assignment_edition") === "true" && !securityStore.isAdmin,
+)
 const sortableFields = ["user.fullName", "title", "sentDate"]
 const sortStorageKey = computed(() => getAssignmentSortStorageKey("files", securityStore.user?.id, getCourseContext()))
 
@@ -483,17 +506,42 @@ function closeUploader() {
   showUploader.value = false
 }
 
-async function viewSubmission(item) {
+function getResourceLinkId(item) {
   const link = item?.firstResourceLink
-  const currentVisibility = Number(link?.visibility)
+  const iriId = String(link?.["@id"] || "").match(/\/resource_links\/(\d+)$/)?.[1]
+
+  return Number(iriId || link?.id || item?.resourceLinkListFromEntity?.[0]?.id)
+}
+
+async function setSelectedVisibility(visibility) {
+  loading.value = true
+  try {
+    for (const item of selected.value) {
+      if (Number(item.firstResourceLink?.visibility) !== visibility) {
+        await assignmentService.updateSubmissionVisibility(
+          props.assignmentId,
+          item.iid,
+          getResourceLinkId(item),
+          visibility,
+        )
+      }
+    }
+    notification.showSuccessNotification(t("Visibility updated successfully!"))
+  } catch (error) {
+    notification.showErrorNotification(error)
+  } finally {
+    await loadData()
+  }
+}
+
+async function viewSubmission(item) {
+  const currentVisibility = Number(item?.firstResourceLink?.visibility)
   if (![RESOURCE_LINK_DRAFT, RESOURCE_LINK_PUBLISHED].includes(currentVisibility)) {
     notification.showErrorNotification(t("Can not change visibility"))
     return
   }
 
-  const linkIri = String(link?.["@id"] || "")
-  const iriId = linkIri.match(/\/resource_links\/(\d+)$/)?.[1]
-  const resourceLinkId = Number(iriId || link?.id || item?.resourceLinkListFromEntity?.[0]?.id)
+  const resourceLinkId = getResourceLinkId(item)
   if (!Number.isSafeInteger(resourceLinkId) || resourceLinkId <= 0) {
     notification.showErrorNotification(t("Invalid resource link ID"))
     return

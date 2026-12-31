@@ -16,6 +16,17 @@
         type="primary"
         :route="backRoute"
       />
+      <BaseButton
+        :label="t('Learner details')"
+        icon="tracking"
+        only-icon
+        type="primary-alternative"
+        :route="{
+          name: 'CourseReportingLearnerCourseDetail',
+          params: { userId: route.params.userId },
+          query: contextQuery,
+        }"
+      />
     </div>
 
     <div
@@ -38,6 +49,14 @@
               {{ detail.user.fullName }}
             </h1>
             <div class="mt-2 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2">
+              <div>
+                <strong>{{ t("Course") }}:</strong>
+                {{ detail.user.courseTitle }}
+              </div>
+              <div v-if="detail.user.sessionTitle">
+                <strong>{{ t("Session") }}:</strong>
+                {{ detail.user.sessionTitle }}
+              </div>
               <div>
                 <strong>{{ t("Username") }}:</strong>
                 {{ detail.user.username || "-" }}
@@ -74,7 +93,17 @@
               :key="row.down_id"
               class="border-b border-gray-15 last:border-b-0"
             >
-              <td class="px-3 py-2">{{ downloadTitle(row) }}</td>
+              <td class="px-3 py-2">
+                <BaseAppLink
+                  v-if="row.document_url"
+                  :url="row.document_url"
+                  target="_blank"
+                  class="text-primary hover:underline"
+                >
+                  {{ downloadTitle(row) }}
+                </BaseAppLink>
+                <span v-else>{{ downloadTitle(row) }}</span>
+              </td>
               <td class="px-3 py-2">{{ row.resource_path || row.down_doc_path || "-" }}</td>
               <td class="px-3 py-2">{{ formatDateTime(row.down_date) }}</td>
             </tr>
@@ -103,7 +132,16 @@
               :key="row.thread_id"
               class="border-b border-gray-15 last:border-b-0"
             >
-              <td class="px-3 py-2">{{ row.thread_title || "-" }}</td>
+              <td class="px-3 py-2">
+                <BaseAppLink
+                  v-if="threadRoute(row)"
+                  :to="threadRoute(row)"
+                  class="text-primary hover:underline"
+                >
+                  {{ row.thread_title || "-" }}
+                </BaseAppLink>
+                <span v-else>{{ row.thread_title || "-" }}</span>
+              </td>
               <td class="px-3 py-2">{{ row.forum_title || "-" }}</td>
               <td class="px-3 py-2">{{ Number(row.thread_replies || 0) }}</td>
               <td class="px-3 py-2">{{ Number(row.thread_views || 0) }}</td>
@@ -133,8 +171,26 @@
               :key="row.post_id"
               class="border-b border-gray-15 last:border-b-0"
             >
-              <td class="px-3 py-2">{{ row.post_title || row.thread_title || "-" }}</td>
-              <td class="px-3 py-2">{{ row.thread_title || "-" }}</td>
+              <td class="px-3 py-2">
+                <BaseAppLink
+                  v-if="threadRoute(row, row.post_id)"
+                  :to="threadRoute(row, row.post_id)"
+                  class="text-primary hover:underline"
+                >
+                  {{ row.post_title || row.thread_title || "-" }}
+                </BaseAppLink>
+                <span v-else>{{ row.post_title || row.thread_title || "-" }}</span>
+              </td>
+              <td class="px-3 py-2">
+                <BaseAppLink
+                  v-if="threadRoute(row)"
+                  :to="threadRoute(row)"
+                  class="text-primary hover:underline"
+                >
+                  {{ row.thread_title || "-" }}
+                </BaseAppLink>
+                <span v-else>{{ row.thread_title || "-" }}</span>
+              </td>
               <td class="px-3 py-2">{{ row.forum_title || "-" }}</td>
               <td class="px-3 py-2">{{ formatDateTime(row.post_date) }}</td>
             </tr>
@@ -230,9 +286,11 @@ import { computed, defineComponent, h, onMounted, reactive, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import { sessionLearnerCourseRoute } from "../../utils/sessionReportingNavigation"
+import BaseAppLink from "../../components/basecomponents/BaseAppLink.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import { useRouteCourseContext } from "../../composables/useRouteCourseContext"
+import { useReportingCellFormat } from "../../composables/courseReporting/reportingCellFormat"
 import courseReportingService from "../../services/courseReportingService"
 
 const ReportingDetailSection = defineComponent({
@@ -263,6 +321,7 @@ const ReportingDetailSection = defineComponent({
 })
 
 const { t } = useI18n()
+const { formatValue } = useReportingCellFormat()
 const route = useRoute()
 const { cid, sid, gid, contextQuery } = useRouteCourseContext()
 
@@ -300,12 +359,7 @@ const backRoute = computed(() => {
 })
 
 function formatDateTime(value) {
-  if (!value) {
-    return "-"
-  }
-
-  const parsed = new Date(String(value).replace(" ", "T"))
-  return Number.isNaN(parsed.getTime()) ? String(value) : parsed.toLocaleString()
+  return formatValue(value, "datetime")
 }
 
 function formatAccessDuration(row) {
@@ -325,6 +379,17 @@ function formatAccessDuration(row) {
   const remaining = seconds % 60
 
   return [hours, minutes, remaining].map((value) => String(value).padStart(2, "0")).join(":")
+}
+
+function threadRoute(row, postId = 0) {
+  return row.forum_id && row.thread_id
+    ? {
+        name: "ForumPostList",
+        params: { node: detail.user.courseResourceNodeId, forumId: row.forum_id, threadId: row.thread_id },
+        query: contextQuery.value,
+        hash: postId ? `#post-${postId}` : "",
+      }
+    : null
 }
 
 function downloadTitle(row) {

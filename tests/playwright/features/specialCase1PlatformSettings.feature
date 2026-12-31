@@ -991,19 +991,10 @@ Feature: Special admin settings flows (platform searches, extra fields, teardown
     And I should see "SubSkill"
 
     # Assign parent skill and check subskill list appears for user.
-    # NOTE: "SubSkill" itself can't be asserted via plain text — it only
-    # exists as a native <select><option>, and Playwright's toBeVisible()
-    # always reports <option> nodes as hidden regardless of the enclosing
-    # <select>'s own visibility (confirmed live: a real CI failure resolved
-    # `getByText("SubSkill")` straight to `<option value="2">SubSkill</option>`
-    # and reported it "hidden", even though the sub-skill <select> itself had
-    # genuinely just appeared). Asserting the sub-skill <select> itself
-    # renders is the faithful equivalent of the original intent.
-    Given I am on "main/skills/assign.php?user=1"
-    And I wait for the page to be loaded
-    When I select "NewSkill" from "skill"
-    And I wait for the page to be loaded
-    Then I should see the "select[id^='sub_skill_id_']" element
+    Given I am on "/skill/assign/1"
+    And I wait up to 30 seconds for the element "#skill-assignment-skillId" to appear
+    When I select the dropdown option "NewSkill" in "skill-assignment-skillId"
+    Then I wait up to 30 seconds for the element "#skill-assignment-subSkillId1" to appear
 
     Given I am on "/admin/settings/search_settings?keyword=social_enable_messages_feedback"
     And I wait for the page to be loaded

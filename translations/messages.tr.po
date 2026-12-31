@@ -15170,9 +15170,6 @@ msgstr "Eklentileri yapılandır"
 msgid "There are not questions for this survey"
 msgstr "Bu anket için soru yok"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Öğrencilerin kendi yayınlarını silmelerine izin ver"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Lğtfen seçiminizi onaylayınız. Tüm dosyalar geri kurtarma şansı olmadan silinecektir."
 
@@ -39990,8 +39987,8 @@ msgstr "Yasal bildirimi etkinleştir"
 msgid "Agreement content"
 msgstr "Sözleşme içeriği"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Öğrenenlerin kendi yayınlarını silmesine izin ver"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Öğrenenlerin kendi yayınlarını düzenlemesine veya silmesine izin ver (not verilene kadar)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Öğrenenlerin ajandayı düzenlemesine izin ver"
@@ -47282,6 +47279,9 @@ msgstr "Satır %s: kullanıcı '%s' bulunamadı."
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Satır %s: kullanıcı '%s', '%s' adresinden kaldırıldı."
 
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Düzenleme yalnızca kayıtlı kullanıcılarla sınırlıdır. Lütfen önce kurs kataloğundan bu kursa resmen abone olun. Şu anda misafir olarak kullanıyorsunuz."
+
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Satır %s: kullanıcı '%s' başarıyla '%s' adresine atandı."
 
@@ -47372,3 +47372,8 @@ msgstr "Terimler"
 msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr "Yapay zekâ ile sözlük önerileri oluşturun, sonucu gözden geçirip/düzenleyin, ardından ders sözlüğüne aktarın."
 
+msgid "Display users' online status"
+msgstr "Kullanıcıların çevrimiçi durumunu göster"
+
+msgid "Who can see the list of online users. With \"No\", users only see the online status of their friends and chat contacts."
+msgstr "Çevrimiçi kullanıcı listesini kimlerin görebileceği. \"Hayır\" seçildiğinde kullanıcılar yalnızca arkadaşlarının ve sohbet kişilerinin çevrimiçi durumunu görür."

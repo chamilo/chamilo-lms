@@ -401,19 +401,21 @@ class CustomCertificatePlugin extends Plugin
     }
 
     /**
-     * Whether the gradebook category belongs to the course (guards a category id coming from the request).
+     * Whether the gradebook category belongs to the course and session, 0 for the base course (guards a
+     * category id coming from the request).
      */
-    public static function categoryBelongsToCourse($categoryId, $courseId)
+    public static function categoryBelongsToCourse($categoryId, $courseId, $sessionId)
     {
         $categoryId = (int) $categoryId;
         $courseId = (int) $courseId;
+        $sessionId = (int) $sessionId;
 
         if ($categoryId <= 0 || $courseId <= 0) {
             return false;
         }
 
         $sql = 'SELECT 1 FROM '.Database::get_main_table('gradebook_category').'
-                WHERE id = '.$categoryId.' AND c_id = '.$courseId.' LIMIT 1';
+                WHERE id = '.$categoryId.' AND c_id = '.$courseId.' AND COALESCE(session_id, 0) = '.$sessionId.' LIMIT 1';
 
         return Database::num_rows(Database::query($sql)) > 0;
     }

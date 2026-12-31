@@ -72,8 +72,8 @@ if (1 !== $default) {
     $isManager = $isAdmin || CustomCertificatePlugin::canManageCourseCertificates($viewerId, $courseId, $sessionId);
 
     if (!empty($_GET['export_all']) || !empty($_GET['export_all_in_one'])) {
-        // Exporting every certificate of a category: the teachers and coaches of its own course only.
-        if (!$isManager || (!$isAdmin && !CustomCertificatePlugin::categoryBelongsToCourse($categoryId, $courseId))) {
+        // Exporting every certificate of a category: the teachers and coaches of its own course and session only.
+        if (!$isManager || (!$isAdmin && !CustomCertificatePlugin::categoryBelongsToCourse($categoryId, $courseId, $sessionId))) {
             api_not_allowed(true);
         }
     } elseif (!$isManager) {

@@ -111,8 +111,14 @@ final class CustomCertificateAccessTest extends PluginCharacterizationTestCase
         $courseId = $this->course();
         $category = $this->category($courseId, 0);
 
-        $this->assertTrue(CustomCertificatePlugin::categoryBelongsToCourse($category, $courseId));
-        $this->assertFalse(CustomCertificatePlugin::categoryBelongsToCourse($category, $this->course()));
-        $this->assertFalse(CustomCertificatePlugin::categoryBelongsToCourse(0, $courseId));
+        $sessionId = (int) $this->createSession('cu_session '.uniqid())->getId();
+        $inSession = $this->category($courseId, $sessionId);
+
+        $this->assertTrue(CustomCertificatePlugin::categoryBelongsToCourse($category, $courseId, 0));
+        $this->assertFalse(CustomCertificatePlugin::categoryBelongsToCourse($category, $this->course(), 0));
+        $this->assertFalse(CustomCertificatePlugin::categoryBelongsToCourse($category, $courseId, $sessionId));
+        $this->assertTrue(CustomCertificatePlugin::categoryBelongsToCourse($inSession, $courseId, $sessionId));
+        $this->assertFalse(CustomCertificatePlugin::categoryBelongsToCourse($inSession, $courseId, 0));
+        $this->assertFalse(CustomCertificatePlugin::categoryBelongsToCourse(0, $courseId, 0));
     }
 }

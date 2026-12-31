@@ -169,6 +169,39 @@
           v-html="assignment.description"
         />
       </section>
+      <section
+        v-if="extraItems.length"
+        class="rounded border border-gray-25 bg-gray-10 p-4"
+        data-testid="assignment-extra-fields"
+      >
+        <p
+          v-for="item in extraItems"
+          :key="item.variable"
+        >
+          {{ item.label }}:
+          <a
+            v-if="item.url"
+            :href="item.url"
+            class="text-primary hover:underline"
+            rel="noopener"
+            target="_blank"
+            @click="extraFileDownloaded = true"
+          >
+            <img
+              v-if="FIELD_TYPE_FILE_IMAGE === item.type"
+              :alt="item.label"
+              :src="item.url"
+              class="mt-1 w-72"
+            />
+            <span v-else>{{ t("Download") }}</span>
+          </a>
+          <strong
+            v-else
+            class="whitespace-pre-line"
+            >{{ formatExtraValue(item) }}</strong
+          >
+        </p>
+      </section>
       <section v-if="addedDocuments.length">
         <SectionHeader
           :show-student-view-button="false"
@@ -250,6 +283,7 @@ import { useSecurityStore } from "../../store/securityStore"
 import { usePlatformConfig } from "../../store/platformConfig"
 import assignmentService from "../../services/assignmentService"
 import { useNotification } from "../../composables/notification"
+import { useLocale } from "../../composables/locale"
 import { useConfirmation } from "../../composables/useConfirmation"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
@@ -272,6 +306,7 @@ const router = useRouter()
 const securityStore = useSecurityStore()
 const platformConfigStore = usePlatformConfig()
 const notification = useNotification()
+const { appParentLocale } = useLocale()
 const { requireConfirmation } = useConfirmation()
 
 const assignmentId = parseInt(route.params.id, 10)
@@ -369,6 +404,38 @@ async function loadAddedDocuments() {
     notification.showErrorNotification(e)
   }
 }
+const FIELD_TYPE_DATE = 6
+const FIELD_TYPE_DATETIME = 7
+const FIELD_TYPE_FILE_IMAGE = 16
+const extraItems = ref([])
+// With work.force_download_doc_before_upload_work, the file of the assignment is downloaded before submitting.
+const mustDownloadFirst = ref(false)
+const extraFileDownloaded = ref(false)
+
+async function loadExtraFields() {
+  try {
+    const { items, downloadFirst } = await assignmentService.getExtraFields(assignmentId)
+    extraItems.value = items
+    mustDownloadFirst.value = downloadFirst
+  } catch (e) {
+    notification.showErrorNotification(e)
+  }
+}
+
+function formatExtraValue({ type, value }) {
+  // They have no timezone: shown as they were written.
+  if (FIELD_TYPE_DATE === type) {
+    return new Date(`${value}T00:00:00`).toLocaleDateString(appParentLocale.value, { dateStyle: "long" })
+  }
+  if (FIELD_TYPE_DATETIME === type) {
+    return new Date(value.replace(" ", "T")).toLocaleString(appParentLocale.value, {
+      dateStyle: "long",
+      timeStyle: "short",
+    })
+  }
+  return value
+}
+
 async function loadFollowStatus() {
   if (!isTeacherUI.value) return
   try {
@@ -386,7 +453,7 @@ onMounted(async () => {
     notification.showErrorNotification(e)
     return
   }
-  await Promise.all([loadAddedDocuments(), loadFollowStatus(), openLinkedSubmission()])
+  await Promise.all([loadAddedDocuments(), loadExtraFields(), loadFollowStatus(), openLinkedSubmission()])
 })
 
 const linkedSubmission = ref(null)
@@ -437,6 +504,10 @@ function goBack() {
   router.push({ name: "AssignmentsList", query: { cid, sid, gid } })
 }
 function goToSubmit(flags) {
+  if (mustDownloadFirst.value && !extraFileDownloaded.value) {
+    notification.showWarningNotification(t("Download documents first"))
+    return
+  }
   router.push({
     name: "AssignmentSubmit",
     params: { id: assignmentId, node: route.params.node },

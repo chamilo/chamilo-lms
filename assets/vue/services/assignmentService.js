@@ -114,6 +114,27 @@ async function updateSubmission(id, data) {
   })
 }
 
+/** The extra fields that the form of an assignment offers, with its values. */
+async function getExtraFieldOptions(assignmentId = 0) {
+  return baseService.get(`/assignments/extra-field-options`, {
+    ...buildCidParams(),
+    ...(assignmentId ? { assignment: assignmentId } : {}),
+  })
+}
+
+/** The extra fields that the page of an assignment shows. */
+async function getExtraFields(assignmentId) {
+  return baseService.get(`/assignments/${assignmentId}/extra-fields`, buildCidParams())
+}
+
+/** The files of the extra fields, once the assignment is saved. */
+async function saveExtraFiles(assignmentId, files) {
+  if (!Object.keys(files).length) return
+  const formData = new FormData()
+  Object.entries(files).forEach(([key, value]) => formData.append(key, value))
+  await baseService.post(`/assignments/${assignmentId}/extra-files`, formData, {}, { params: buildCidParams() })
+}
+
 /** What a learner handed in, in all the assignments of the course or session. */
 async function getLearnerSubmissions(userId) {
   return baseService.get(`/assignments/learners/${userId}`, buildCidParams())
@@ -364,6 +385,9 @@ export default {
   deleteAssignmentSubmission,
   updateSubmission,
   updateSubmissionVisibility,
+  getExtraFieldOptions,
+  getExtraFields,
+  saveExtraFiles,
   getLearnerSubmissions,
   getLearnerDownloadUrl,
   getSubmissionDownloadUrl,

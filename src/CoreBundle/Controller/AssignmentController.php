@@ -25,12 +25,14 @@ use Chamilo\CoreBundle\Helpers\ResourceHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentExtraFields;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentHtmlSubmission;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentScoreLock;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionCoachAccess;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSkills;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSubmissionLimit;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentWorkTime;
 use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CAssignment;
@@ -139,41 +141,9 @@ class AssignmentController extends AbstractController
         int $assignmentId,
         SerializerInterface $serializer,
         CAssignmentRepository $repo,
-        Security $security,
         MobileAssignmentSubmissionAccess $submissionAccess
     ): JsonResponse {
-        $course = $this->cidReqHelper->getCourseEntity();
-        $session = $this->cidReqHelper->getSessionEntity();
-        $assignment = null;
-
-        try {
-            $managementContext = $submissionAccess->resolveCourseContext(
-                $course->getId(),
-                $session?->getId(),
-            );
-            $assignment = $submissionAccess->resolveVisibleAssignment(
-                $assignmentId,
-                $managementContext['course'],
-                $managementContext['session'],
-                (int) ($this->cidReqHelper->getGroupId() ?? 0),
-            );
-        } catch (AccessDeniedHttpException $exception) {
-            $assignment = $repo->find($assignmentId);
-
-            if (
-                !$assignment instanceof CAssignment
-                || 'folder' !== $assignment->getFiletype()
-                || !$submissionAccess->hasExactCourseSessionLink($assignment, $course, $session)
-            ) {
-                throw new NotFoundHttpException('Assignment not found in the current course context.');
-            }
-
-            if (!$security->isGranted('VIEW', $assignment->getResourceNode())) {
-                throw $exception;
-            }
-        }
-
-        $this->assertPublicationContext($assignment);
+        $assignment = $this->getReadableAssignment($assignmentId, $repo, $submissionAccess);
 
         $data = json_decode($serializer->serialize(
             $assignment,
@@ -621,6 +591,7 @@ class AssignmentController extends AbstractController
         ResourceHelper $trackHelper,
         MobileAssignmentSubmissionAccess $submissionAccess,
         UserHelper $userHelper,
+        AssignmentWorkTime $workTime,
     ): JsonResponse {
         $submission = $repo->find($id);
 
@@ -637,6 +608,7 @@ class AssignmentController extends AbstractController
             $trackHelper->createAndSaveResourceEvent($resourceNode, 'deletion');
         }
 
+        $workTime->removeWithSubmissions([$submission]);
         $em->remove($resourceNode);
         $em->flush();
 
@@ -1069,6 +1041,77 @@ class AssignmentController extends AbstractController
             'options' => $skills->isEnabled() ? $skills->getOptions($course, $session, $assignment) : null,
             'selected' => $skills->getSkillIds($assignment),
         ]);
+    }
+
+    /**
+     * The extra fields that the form of an assignment offers.
+     */
+    #[Route('/extra-field-options', name: 'chamilo_core_assignment_extra_field_options', methods: ['GET'], priority: 1)]
+    public function getExtraFieldOptions(Request $request, CAssignmentRepository $repo, AssignmentExtraFields $extraFields): JsonResponse
+    {
+        if (!$this->isGranted('ROLE_CURRENT_COURSE_TEACHER') && !$this->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER')) {
+            throw $this->createAccessDeniedException('Only the teachers of the course fill the extra fields of its assignments.');
+        }
+        $assignment = $request->query->getInt('assignment') > 0 ? $repo->find($request->query->getInt('assignment')) : null;
+        if ($assignment instanceof CAssignment) {
+            $this->assertPublicationContext($assignment);
+        }
+
+        return new JsonResponse(['fields' => $extraFields->getDefinitions($assignment?->getIid())]);
+    }
+
+    /**
+     * The extra fields shown in the page of an assignment, to whoever can open it.
+     */
+    #[Route('/{assignmentId}/extra-fields', name: 'chamilo_core_assignment_extra_fields', requirements: ['assignmentId' => '\d+'], methods: ['GET'])]
+    public function getExtraFields(
+        int $assignmentId,
+        CAssignmentRepository $repo,
+        MobileAssignmentSubmissionAccess $submissionAccess,
+        AssignmentExtraFields $extraFields,
+    ): JsonResponse {
+        $assignment = $this->getReadableAssignment($assignmentId, $repo, $submissionAccess);
+
+        return new JsonResponse($extraFields->getDisplay((int) $assignment->getIid()));
+    }
+
+    /**
+     * The files of the extra fields: the other values are saved with the assignment.
+     */
+    #[Route('/{assignmentId}/extra-files', name: 'chamilo_core_assignment_extra_files', requirements: ['assignmentId' => '\d+'], methods: ['POST'])]
+    public function saveExtraFiles(
+        int $assignmentId,
+        Request $request,
+        CAssignmentRepository $repo,
+        AssignmentExtraFields $extraFields,
+        SettingsManager $settingsManager,
+        UserHelper $userHelper,
+    ): JsonResponse {
+        $assignment = $repo->find($assignmentId);
+        if (!$assignment instanceof CAssignment || 'folder' !== $assignment->getFiletype()) {
+            throw $this->createNotFoundException('Assignment not found.');
+        }
+        $this->assertPublicationContext($assignment);
+        if (!$this->isGranted('ROLE_CURRENT_COURSE_TEACHER') && !$this->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER')) {
+            throw $this->createAccessDeniedException('Only the teachers of the course fill the extra fields of its assignments.');
+        }
+        $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
+        // Whoever creates an assignment sends its files right after, even when it can not be edited later.
+        if ('true' === $settingsManager->getSetting('work.block_assignment_edition', true)
+            && !$this->isGranted('ROLE_ADMIN')
+            && ($assignment->getUser()->getId() !== $userHelper->getCurrent()?->getId() || $extraFields->hasFiles($assignmentId))
+        ) {
+            throw $this->createAccessDeniedException('The assignments can no longer be edited.');
+        }
+
+        try {
+            $extraFields->saveFiles($assignmentId, $request);
+        } catch (BadRequestHttpException $exception) {
+            // Says which file was refused, and why.
+            return new JsonResponse(['error' => $exception->getMessage()], 400);
+        }
+
+        return new JsonResponse(null, 204);
     }
 
     /**
@@ -1663,6 +1706,46 @@ class AssignmentController extends AbstractController
         }
 
         return null;
+    }
+
+    /**
+     * An assignment of the course, or of the session, that the current user is allowed to open.
+     */
+    private function getReadableAssignment(int $assignmentId, CAssignmentRepository $repo, MobileAssignmentSubmissionAccess $submissionAccess): CAssignment
+    {
+        $course = $this->cidReqHelper->getCourseEntity();
+        $session = $this->cidReqHelper->getSessionEntity();
+
+        try {
+            $managementContext = $submissionAccess->resolveCourseContext(
+                $course->getId(),
+                $session?->getId(),
+            );
+            $assignment = $submissionAccess->resolveVisibleAssignment(
+                $assignmentId,
+                $managementContext['course'],
+                $managementContext['session'],
+                (int) ($this->cidReqHelper->getGroupId() ?? 0),
+            );
+        } catch (AccessDeniedHttpException $exception) {
+            $assignment = $repo->find($assignmentId);
+
+            if (
+                !$assignment instanceof CAssignment
+                || 'folder' !== $assignment->getFiletype()
+                || !$submissionAccess->hasExactCourseSessionLink($assignment, $course, $session)
+            ) {
+                throw new NotFoundHttpException('Assignment not found in the current course context.');
+            }
+
+            if (!$this->isGranted('VIEW', $assignment->getResourceNode())) {
+                throw $exception;
+            }
+        }
+
+        $this->assertPublicationContext($assignment);
+
+        return $assignment;
     }
 
     private function assertPublicationContext(CAssignment $publication): void

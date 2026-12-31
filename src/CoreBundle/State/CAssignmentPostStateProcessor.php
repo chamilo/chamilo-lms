@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Event\AssignmentCreatedEvent;
 use Chamilo\CoreBundle\Event\Events;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentExtraFields;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentScoreLock;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSkills;
@@ -63,6 +64,7 @@ final class CAssignmentPostStateProcessor implements ProcessorInterface
         private readonly SettingsCourseManager $courseSettings,
         private readonly AssignmentScoreLock $scoreLock,
         private readonly AssignmentSkills $assignmentSkills,
+        private readonly AssignmentExtraFields $extraFields,
     ) {}
 
     public function process(
@@ -168,6 +170,9 @@ final class CAssignmentPostStateProcessor implements ProcessorInterface
                 }
                 if (\is_array($payload['skillIds'] ?? null) && null !== $course && null !== $currentUser) {
                     $this->assignmentSkills->save($publication, array_map(intval(...), $payload['skillIds']), $course, $session, $currentUser);
+                }
+                if (\is_array($payload['extraFields'] ?? null)) {
+                    $this->extraFields->saveValues((int) $publication->getIid(), $payload['extraFields']);
                 }
             }
 

@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSubmissionLimit;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentWorkTime;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use DateTime;
@@ -48,6 +49,7 @@ final readonly class MobileAssignmentSubmissionProcessor implements ProcessorInt
         private CAssignmentRepository $assignmentRepository,
         private EntityManagerInterface $entityManager,
         private AssignmentSubmissionLimit $submissionLimit,
+        private AssignmentWorkTime $workTime,
         private Security $security,
         private UserHelper $userHelper,
         private UploadFilenamePolicy $uploadFilenamePolicy,
@@ -127,6 +129,7 @@ final readonly class MobileAssignmentSubmissionProcessor implements ProcessorInt
                 throw new RuntimeException('The assignment submission file could not be created.');
             }
         });
+        $this->workTime->addWithSubmission($submission);
 
         return MobileAssignmentSubmission::fromSubmission($submission);
     }

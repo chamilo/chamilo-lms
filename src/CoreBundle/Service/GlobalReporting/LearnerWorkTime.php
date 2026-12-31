@@ -67,7 +67,18 @@ final readonly class LearnerWorkTime
 
         $value = $this->extraFieldValuesRepository->getValueByVariableAndItem($variable, $assignmentId, ExtraField::WORK_FIELD_TYPE);
 
-        return trim((string) $value?->getFieldValue());
+        $workTime = trim((string) $value?->getFieldValue());
+        if ('0' === $workTime) {
+            return '';
+        }
+        // The durations are stored in seconds.
+        if (ctype_digit($workTime) && ExtraField::FIELD_TYPE_DURATION === $value?->getField()->getValueType()) {
+            $seconds = (int) $workTime;
+
+            return \sprintf('%02d:%02d:%02d', intdiv($seconds, 3600), intdiv($seconds % 3600, 60), $seconds % 60);
+        }
+
+        return $workTime;
     }
 
     /**

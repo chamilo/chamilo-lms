@@ -412,12 +412,11 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
       4.8 generates the keys that use it.<br>
       Then record the version of your database server. Without it, Doctrine assumes MySQL 8.0.32 even
       on MariaDB, and generates SQL for the wrong server. The installer detects it; from the command
-      line, add it to .env yourself, with the version that <em>SELECT VERSION();</em> answers on your
-      database server:
+      line, this command does the same and writes DATABASE_SERVER_VERSION into .env:
     <pre>
-        DATABASE_SERVER_VERSION='10.11.6-MariaDB'
+        cd [/var/www/chamilo3]
+        php bin/console chamilo:database:detect-server-version
     </pre>
-      A MySQL version is written without suffix, for example '8.4.0'.
 
     <h3>4.6. Running the migrations</h3>
     <a id="cli-upgrade-exec" class="anchor"></a>
@@ -569,9 +568,13 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
       In the status output, "Executed" must equal "Available" and "New" must be 0. The first command
       creates the history table; the second one fails on its own if that table does not exist yet, so
       do not skip it.<br>
-      Now copy the Chamilo 3 code over your installation. An upgrade keeps your .env file: if it has no
-      DATABASE_SERVER_VERSION line, add one as in section 4.5 before running the migrations. Update it
-      whenever you change your database server or upgrade it to a new major version.<br>
+      Now copy the Chamilo 3 code over your installation. Before running the migrations, record the
+      version of your database server: an upgrade keeps your .env file, which may have no
+      DATABASE_SERVER_VERSION line. This command detects the version and writes it into .env:
+    <pre>
+        php bin/console chamilo:database:detect-server-version
+    </pre>
+      Run it again whenever you change your database server or upgrade it to a new major version.<br>
       Then run the migrations as in section 4.6, without UPDATE_PATH, and follow sections 4.7 and 4.8.
 
     <h3>4.11. Recovering when you copied the new code first</h3>

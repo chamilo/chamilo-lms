@@ -1,7 +1,6 @@
 <template>
   <SessionTabs class="mb-4" />
   <SessionsLoading :is-loading="isLoading" />
-  <!--  <SessionListWrapper :sessions="sessions"/>-->
   <SessionCategoryView
     v-if="!isLoading"
     :categories="categories"

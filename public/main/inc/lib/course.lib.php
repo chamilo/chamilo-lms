@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Event\AbstractEvent;
 use Chamilo\CoreBundle\Event\CourseCreatedEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Search\Xapian\XapianIndexService;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
@@ -6462,7 +6463,13 @@ class CourseManager
 
         $originTemplateId = 0;
 
-        if ($teacherCanSelectCourseTemplate && $selectedTemplateId > 0) {
+        // A template picked by the user copies the whole course, so they must be allowed to copy it.
+        if ($teacherCanSelectCourseTemplate && $selectedTemplateId > 0
+            && ($selectedTemplateId === $globalTemplateId || Container::getAuthorizationChecker()->isGranted(
+                CourseVoter::USE_AS_TEMPLATE,
+                api_get_course_entity($selectedTemplateId)
+            ))
+        ) {
             $originTemplateId = $selectedTemplateId;
         } elseif ($globalTemplateId > 0) {
             $originTemplateId = $globalTemplateId;

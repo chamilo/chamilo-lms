@@ -6,11 +6,15 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\SequenceResource;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -20,13 +24,23 @@ use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * @extends Voter<'VIEW'|'EDIT'|'DELETE', Course>
+ * @extends Voter<'VIEW'|'EDIT'|'DELETE'|'COPY_CONTENT'|'USE_AS_TEMPLATE', Course>
  */
 class CourseVoter extends Voter
 {
     public const VIEW = 'VIEW';
     public const EDIT = 'EDIT';
     public const DELETE = 'DELETE';
+
+    /**
+     * Copy the whole content of the course, unpublished items included, into another course.
+     */
+    public const COPY_CONTENT = 'COPY_CONTENT';
+
+    /**
+     * Pick the course as the template of a new course (COPY_CONTENT, or a course of the model category).
+     */
+    public const USE_AS_TEMPLATE = 'USE_AS_TEMPLATE';
 
     private RequestStack $requestStack;
     private EntityManagerInterface $entityManager;
@@ -36,6 +50,8 @@ class CourseVoter extends Voter
         private readonly TranslatorInterface $translator,
         RequestStack $requestStack,
         EntityManagerInterface $entityManager,
+        private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly SettingsManager $settingsManager,
     ) {
         $this->requestStack = $requestStack;
         $this->entityManager = $entityManager;
@@ -47,6 +63,8 @@ class CourseVoter extends Voter
             self::VIEW,
             self::EDIT,
             self::DELETE,
+            self::COPY_CONTENT,
+            self::USE_AS_TEMPLATE,
         ];
 
         // if the attribute isn't one we support, return false
@@ -61,6 +79,11 @@ class CourseVoter extends Voter
     protected function voteOnAttribute(string $attribute, $subject, TokenInterface $token): bool
     {
         $user = $token->getUser();
+
+        // Before the admin shortcut: only a global admin copies content from another access URL.
+        if (self::COPY_CONTENT === $attribute || self::USE_AS_TEMPLATE === $attribute) {
+            return $this->canCopyContent($attribute, $subject, $token);
+        }
 
         // Admins have access to everything.
         if ($this->security->isGranted('ROLE_ADMIN')) {
@@ -158,6 +181,58 @@ class CourseVoter extends Voter
             case self::EDIT:
             case self::DELETE:
                 return $user instanceof User && $course->hasUserAsTeacher($user);
+        }
+
+        return false;
+    }
+
+    private function canCopyContent(string $attribute, Course $course, TokenInterface $token): bool
+    {
+        if ($this->security->isGranted('ROLE_GLOBAL_ADMIN')) {
+            return true;
+        }
+
+        $accessUrl = $this->accessUrlHelper->getCurrent();
+        if (null === $accessUrl || !$this->belongsToAccessUrl($course, $accessUrl)) {
+            return false;
+        }
+
+        $user = $token->getUser();
+        if ($this->security->isGranted('ROLE_ADMIN')
+            || ($user instanceof User && $course->hasUserAsTeacher($user))
+        ) {
+            return true;
+        }
+
+        return self::USE_AS_TEMPLATE === $attribute
+            && $user instanceof User
+            && $this->isModelCourse($course);
+    }
+
+    /**
+     * The courses of the category set in course.course_category_code_to_use_as_model are templates for
+     * everybody who creates a course, unless they are closed or hidden (as in the legacy course picker).
+     */
+    private function isModelCourse(Course $course): bool
+    {
+        $modelCategoryCode = trim((string) $this->settingsManager->getSetting('course.course_category_code_to_use_as_model', true));
+        if ('' === $modelCategoryCode
+            || \in_array($course->getVisibility(), [Course::CLOSED, Course::HIDDEN], true)
+        ) {
+            return false;
+        }
+
+        return $course->getCategories()->exists(
+            static fn (int|string $key, CourseCategory $category): bool => $modelCategoryCode === $category->getCode()
+        );
+    }
+
+    private function belongsToAccessUrl(Course $course, AccessUrl $accessUrl): bool
+    {
+        foreach ($course->getUrls() as $relation) {
+            if ($relation->getUrl()?->getId() === $accessUrl->getId()) {
+                return true;
+            }
         }
 
         return false;

@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\ContactCategory;
 use Chamilo\CoreBundle\Form\ContactCategoryType;
+use Chamilo\CoreBundle\Security\Authorization\Voter\ContactCategoryVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,7 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(ContactCategoryVoter::MANAGE)]
 #[Route('/contact/category')]
 class ContactCategoryController extends AbstractController
 {

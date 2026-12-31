@@ -392,7 +392,6 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ['table' => 'reset_password_request', 'field' => 'user_id', 'action' => 'delete'],
             ['table' => 'user_career', 'field' => 'user_id', 'action' => 'delete'],
             ['table' => 'xapi_internal_log', 'field' => 'user_id', 'action' => 'update'],
-            ['table' => 'support_bot_tree', 'field' => 'created_by_id', 'action' => 'update'],
         ];
     }
 

@@ -35,7 +35,7 @@ trait RawReportingFixturesTrait
             'INSERT INTO user (username, username_canonical, email, email_canonical, firstname, lastname, locale,
                 password, timezone, locked, expired, credentials_expired, salt, roles, status, active, uuid,
                 mfa_enabled, created_at, updated_at, official_code)
-             VALUES (?, ?, ?, ?, ?, ?, \'en_US\', \'x\', \'UTC\', 0, 0, 0, \'x\', \'[]\', ?, ?,
+             VALUES (?, ?, ?, ?, ?, ?, \'en_US\', \'x\', \'UTC\', 0, 0, 0, \'x\', \'a:0:{}\', ?, ?,
                 UNHEX(REPLACE(UUID(), \'-\', \'\')), 0, \'2020-01-01 00:00:00\', \'2020-01-01 00:00:00\', \'\')',
             [$name, $name, $name.'@example.com', $name.'@example.com', 'First'.$suffix, 'Last'.$suffix, $status, $active]
         );

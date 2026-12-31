@@ -16,8 +16,7 @@ use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use DateTime;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
-use League\Flysystem\FilesystemException;
-use RuntimeException;
+use Symfony\Component\HttpFoundation\File\Exception\CannotWriteFileException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -84,11 +83,6 @@ class ReplaceDocumentFileAction extends BaseResourceFileAction
             throw new BadRequestHttpException('File path could not be resolved.');
         }
 
-        $stream = fopen($uploadedFile->getPathname(), 'r');
-        if (false === $stream) {
-            throw new RuntimeException('The uploaded file could not be read.');
-        }
-
         // Only HTML documents keep versions, as in the editor.
         $isHtml = static fn (string $name): bool => \in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), ['html', 'htm'], true);
         $before = 'file' === $document->getFiletype()
@@ -96,34 +90,27 @@ class ReplaceDocumentFileAction extends BaseResourceFileAction
             && ('text/html' === $resourceFile->getMimeType() || $isHtml((string) $resourceFile->getOriginalName()))
             && $resourceNodeRepository->getFileSystem()->fileExists($rel) ? $resourceNodeRepository->getFileSystem()->read($rel) : false;
 
-        try {
-            $resourceNodeRepository->getFileSystem()->writeStream($rel, $stream);
-        } catch (FilesystemException $e) {
-            throw new BadRequestHttpException(\sprintf('Failed to store the file: %s', $e->getMessage()));
-        } finally {
-            if (\is_resource($stream)) {
-                fclose($stream);
-            }
-        }
-
-        $resourceFile->setSize($newBytes);
         $newFileName = (string) $uploadedFile->getClientOriginalName();
         $document->setTitle($newFileName);
         $resourceNode->setTitle($newFileName);
 
-        $resourceFile->setOriginalName($newFileName);
+        // VichUploader stores the new file, under a new name, when Doctrine saves this change.
+        $resourceFile->setFile($uploadedFile);
         $resourceNode->setUpdatedAt(new DateTime());
 
-        $em->wrapInTransaction(static function () use ($em, $document, $resourceNode, $resourceFile, $resourceNodeRepository, $rel, $before, $history): void {
-            $em->persist($document);
-            $em->persist($resourceNode);
-            $em->persist($resourceFile);
-            $after = false !== $before ? $resourceNodeRepository->getFileSystem()->read($rel) : false;
-            if (false !== $before && false !== $after) {
-                $em->lock($resourceNode, LockMode::PESSIMISTIC_WRITE);
-                $history->record($resourceNode, $resourceFile, $before, $after, 'replace');
-            }
-        });
+        try {
+            $em->wrapInTransaction(static function () use ($em, $resourceNode, $resourceFile, $uploadedFile, $before, $history): void {
+                if (false !== $before) {
+                    $em->lock($resourceNode, LockMode::PESSIMISTIC_WRITE);
+                    $history->record($resourceNode, $resourceFile, $before, $uploadedFile->getContent(), 'replace');
+                    // VichUploader detects the type while it saves, and an HTML fragment looks like plain text.
+                    $em->flush();
+                    $resourceFile->setMimeType('text/html');
+                }
+            });
+        } catch (CannotWriteFileException $e) {
+            throw new BadRequestHttpException(\sprintf('Failed to store the file: %s', $e->getMessage()));
+        }
 
         return new Response('Document replaced successfully.', Response::HTTP_OK);
     }

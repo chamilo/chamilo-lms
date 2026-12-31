@@ -133,7 +133,9 @@ if (empty($ticket)) {
     api_not_allowed(true);
 }
 $projectId = (int) $ticket['ticket']['project_id'];
-$userIsAllowInProject = true; //TicketManager::userIsAllowInProject($projectId);
+// A project role alone is platform-wide: it only opens the tickets of the categories the user is responsible for.
+$userIsAllowInProject = TicketManager::userIsAllowInProject($projectId)
+    && TicketManager::userIsAssignedToCategory($user_id, (int) $ticket['ticket']['category_id']);
 $allowEdition = $ticket['ticket']['assigned_last_user'] == $user_id
     || $ticket['ticket']['sys_insert_user_id']
     == $user_id

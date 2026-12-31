@@ -6835,10 +6835,16 @@ class SessionManager
                     }
                 }
 
+                // A manager who follows no session (or no course) sees the users of none: the condition is
+                // never dropped.
+                $sessionConditions = ' AND 1 = 0 ';
                 if (!empty($sessionIdList)) {
                     $sessionIdList = array_map('intval', $sessionIdList);
                     $sessionsListSql = "'".implode("','", $sessionIdList)."'";
                     $sessionConditions = " AND s.id IN ($sessionsListSql) ";
+                }
+                if (empty($courseList)) {
+                    $courseConditions = ' AND 1 = 0 ';
                 }
 
                 break;

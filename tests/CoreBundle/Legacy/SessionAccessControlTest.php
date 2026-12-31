@@ -64,6 +64,24 @@ final class SessionAccessControlTest extends AbstractApiTest
         $this->assertStringContainsString('SessionManager::canManageSessionId($reportSessionId)', $ajax);
     }
 
+    /**
+     * A manager who follows no session, no course and no student must not get the users of every session
+     * and course: an empty list of followed sessions or courses selects nobody.
+     */
+    public function testDrhAllWithoutFollowedSessionsOrCoursesSeesNobody(): void
+    {
+        $hrm = $this->createUser('sa2_hrm_follows_nothing');
+        $course = $this->createCourse('sa2 drh all course');
+        $course->addUserAsStudent($this->createUser('sa2_drh_all_student'));
+        $this->getEntityManager()->flush();
+
+        $this->assertSame([], SessionManager::getAllUsersFromCoursesFromAllSessionFromStatus('drh_all', $hrm->getId()));
+        $this->assertSame(
+            0,
+            (int) SessionManager::getAllUsersFromCoursesFromAllSessionFromStatus('drh_all', $hrm->getId(), true)
+        );
+    }
+
     private function conn(): Connection
     {
         return $this->getEntityManager()->getConnection();

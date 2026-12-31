@@ -6766,7 +6766,10 @@ function workIsPublishedInCourseSession(int $workId, int $courseId, int $session
     $sessionLinks = [];
     $baseLinks = [];
     foreach ($node->getResourceLinks() as $link) {
-        if (null !== $link->getUser() || $link->getCourse()?->getId() !== $courseId) {
+        if (null !== $link->getUser()
+            || null !== $link->getDeletedAt()
+            || $link->getCourse()?->getId() !== $courseId
+        ) {
             continue;
         }
         $linkSessionId = (int) $link->getSession()?->getId();

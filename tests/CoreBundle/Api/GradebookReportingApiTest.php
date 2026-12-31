@@ -189,6 +189,7 @@ final class GradebookReportingApiTest extends AbstractApiTest
         $this->assertEquals(75, $asTeacher['rows'][0]['percentage']);
         $this->assertEquals(75, $asTeacher['total']['percentage']);
         $this->assertSame('Assessment', $asTeacher['rows'][0]['typeLabel']);
+        $this->assertSame('', $asTeacher['rows'][0]['categoryTitle'], 'The main category has no title of its own.');
         $this->assertNotEmpty($asTeacher['learner']['avatar']);
 
         $asLearner = $this->gbGet($this->gbClient($ctx['s1']), '/api/gradebook/learner-report', $ctx['course']);

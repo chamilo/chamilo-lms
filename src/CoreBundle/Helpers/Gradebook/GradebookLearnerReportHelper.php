@@ -14,7 +14,6 @@ use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookComment;
 use Chamilo\CoreBundle\Entity\GradebookEvaluation;
 use Chamilo\CoreBundle\Entity\GradebookLink;
-use Chamilo\CoreBundle\Entity\GradebookScoreDisplay;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
@@ -44,6 +43,7 @@ final readonly class GradebookLearnerReportHelper
         private SettingsManager $settingsManager,
         private CsrfTokenManagerInterface $csrfTokenManager,
         private IllustrationRepository $illustrationRepository,
+        private GradebookRankingHelper $rankingHelper,
     ) {}
 
     public function buildReport(GradebookContext $resolved, GradebookLearnerReportCriteria $criteria): GradebookLearnerReport
@@ -74,9 +74,8 @@ final readonly class GradebookLearnerReportHelper
 
         $includeHidden = $resolved->canManage;
         $students = $this->contextResolver->getStudents($resolved->course, $resolved->session);
-        $customScoring = $this->contextResolver->isSettingEnabled('gradebook.gradebook_score_display_custom');
-        $ranges = $customScoring ? $this->getScoreDisplayRanges($category) : [];
-        $upperLimitIncluded = $this->contextResolver->isSettingEnabled('gradebook.gradebook_score_display_upperlimit');
+        $customScoring = $this->rankingHelper->isEnabled();
+        $ranges = $this->rankingHelper->getRanges($rootCategory);
 
         $resource = new GradebookLearnerReport();
         $resource->context = $this->buildContext($criteria, $resolved->course, $resolved->session, $resolved->groupId);
@@ -133,15 +132,14 @@ final readonly class GradebookLearnerReportHelper
                 'icon' => $icon,
                 'courseTitle' => $resolved->course->getTitle(),
                 'categoryId' => (int) $itemCategory->getId(),
-                'categoryTitle' => $itemCategory->getTitle(),
+                // The main category of a Gradebook has no title of its own: it holds the code of the course.
+                'categoryTitle' => null === $itemCategory->getParent() ? '' : $itemCategory->getTitle(),
                 'score' => $result['score'],
                 'maxScore' => $result['maxScore'],
                 'percentage' => $result['percentage'],
                 'averageScore' => $average['score'],
                 'averageMaxScore' => $average['maxScore'],
-                'ranking' => $customScoring
-                    ? $this->resolveScoreDisplay($result['percentage'], $ranges, $upperLimitIncluded)
-                    : null,
+                'ranking' => $this->rankingHelper->resolve($result['percentage'], $ranges),
                 'url' => $url,
                 'hasResult' => $result['hasResult'],
             ];
@@ -273,52 +271,6 @@ final readonly class GradebookLearnerReportHelper
             'score' => ($sumPercent / $count) * $maxScore,
             'maxScore' => $maxScore,
         ];
-    }
-
-    /**
-     * @return list<array{score: float, display: string}>
-     */
-    private function getScoreDisplayRanges(GradebookCategory $category): array
-    {
-        $rows = $this->entityManager->getRepository(GradebookScoreDisplay::class)->findBy(
-            ['category' => $category],
-            ['score' => 'ASC'],
-        );
-        $ranges = [];
-        foreach ($rows as $row) {
-            if (!$row instanceof GradebookScoreDisplay) {
-                continue;
-            }
-
-            $ranges[] = [
-                'score' => (float) $row->getScore(),
-                'display' => (string) $row->getDisplay(),
-            ];
-        }
-
-        return $ranges;
-    }
-
-    /**
-     * @param list<array{score: float, display: string}> $ranges
-     */
-    private function resolveScoreDisplay(?float $percentage, array $ranges, bool $upperLimitIncluded): ?string
-    {
-        if (null === $percentage || [] === $ranges) {
-            return null;
-        }
-
-        $score = max(0.0, min(100.0, $percentage));
-        foreach ($ranges as $range) {
-            $limit = $range['score'];
-            if (($upperLimitIncluded && $score <= $limit)
-                || (!$upperLimitIncluded && ($score < $limit || 100.0 === $limit))
-            ) {
-                return $range['display'];
-            }
-        }
-
-        return $ranges[array_key_last($ranges)]['display'];
     }
 
     /**

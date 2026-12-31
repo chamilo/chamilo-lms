@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookEvaluation;
 use Chamilo\CoreBundle\Entity\GradebookResult;
+use Chamilo\CoreBundle\Entity\GradebookResultLog;
 use Chamilo\CoreBundle\Entity\GradebookScoreDisplay;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
@@ -431,6 +432,47 @@ final class GradebookEvaluationApiTest extends AbstractApiTest
         $this->assertSame(0, $this->getEntityManager()->getRepository(GradebookResult::class)->count(['evaluation' => $id]));
     }
 
+    public function testSavingTheChangedScoresLeavesTheOtherLearnersWithoutOneAndKeepsTheHistory(): void
+    {
+        $ctx = $this->bootstrap('changed');
+        $id = $this->createEvaluation($ctx['client'], $ctx['course'], $ctx['rootId'])['evaluationId'];
+        $s1 = (int) $ctx['student1']->getId();
+        $s2 = (int) $ctx['student2']->getId();
+        foreach ([12, 15, 15] as $score) {
+            $this->resultAction($ctx['client'], $ctx['course'], $id, ['action' => 'save_scores', 'scores' => [$s1 => $score, $s2 => null]]);
+            $this->assertResponseIsSuccessful();
+        }
+
+        $scores = $this->scoresByUser($ctx['client'], $ctx['course'], $id);
+        $this->assertEquals(15, $scores[$s1]);
+        $this->assertNull($scores[$s2]);
+        // Only the change from 12 to 15.
+        $logs = $this->getEntityManager()->getRepository(GradebookResultLog::class)->findBy(['evaluation' => $id]);
+        $this->assertCount(1, $logs);
+        $this->assertEquals(12, $logs[0]->getScore());
+    }
+
+    public function testTheSelectedScoresAreDeleted(): void
+    {
+        $ctx = $this->bootstrap('selected');
+        $id = $this->createEvaluation($ctx['client'], $ctx['course'], $ctx['rootId'])['evaluationId'];
+        $s1 = (int) $ctx['student1']->getId();
+        $s2 = (int) $ctx['student2']->getId();
+        $this->resultAction($ctx['client'], $ctx['course'], $id, ['action' => 'save_scores', 'scores' => [$s1 => 12, $s2 => 7]]);
+
+        $this->resultAction($ctx['client'], $ctx['course'], $id, ['action' => 'delete_scores', 'userIds' => []]);
+        $this->assertResponseStatusCodeSame(400);
+        $this->resultAction($ctx['client'], $ctx['course'], $id, ['action' => 'delete_scores', 'userIds' => [$s1, (int) $ctx['otherTeacher']->getId()]]);
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertEquals(12, $this->scoresByUser($ctx['client'], $ctx['course'], $id)[$s1]);
+
+        $this->resultAction($ctx['client'], $ctx['course'], $id, ['action' => 'delete_scores', 'userIds' => [$s1]]);
+        $this->assertResponseIsSuccessful();
+        $scores = $this->scoresByUser($ctx['client'], $ctx['course'], $id);
+        $this->assertNull($scores[$s1]);
+        $this->assertEquals(7, $scores[$s2]);
+    }
+
     /**
      * @param array<string, mixed> $payload
      */
@@ -652,6 +694,11 @@ final class GradebookEvaluationApiTest extends AbstractApiTest
         $this->assertSame($id, $data['evaluation']['id']);
         $this->assertEquals(20, $data['evaluation']['maxScore']);
         $this->assertEquals(9, $data['evaluation']['averageScore']);
+
+        // The list of results names each score with the same ranges.
+        $results = $this->results($ctx['client'], $ctx['course'], $id)['results'];
+        $this->assertEquals([40, 50], array_column($results, 'percentage'));
+        $this->assertSame(['Fail', 'Pass'], array_column($results, 'ranking'));
     }
 
     public function testStatisticsStayEmptyWhenCustomScoreDisplayIsOff(): void

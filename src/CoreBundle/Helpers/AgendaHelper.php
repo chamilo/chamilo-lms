@@ -99,6 +99,43 @@ readonly class AgendaHelper
     }
 
     /**
+     * Whether the current user edits every course that the event was sent to. Deleting the event removes it from
+     * all of them, and an event that is also in the agenda of a user outside a course is not a course event.
+     */
+    public function canDeleteCourseEvent(CCalendarEvent $event): bool
+    {
+        $user = $this->userHelper->getCurrent();
+        $links = $event->getResourceNode()?->getResourceLinks();
+
+        if (null === $user || null === $links || $links->isEmpty()) {
+            return false;
+        }
+
+        foreach ($links as $link) {
+            $course = $link->getCourse();
+            if (null === $course) {
+                return false;
+            }
+
+            $session = $link->getSession();
+
+            // check() completes a missing session with the one of the request, whose coaches do not edit the base course.
+            if (null === $session
+                && null !== $this->cidReqHelper->getDoctrineSessionEntity()
+                && !$course->hasUserAsTeacher($user)
+            ) {
+                return false;
+            }
+
+            if (!$this->isAllowedToEditHelper->check(coach: true, course: $course, session: $session)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Whether the current user sees the event in their agenda, as Agenda::getCourseEvents() decided:
      * the teachers of a course see all its events, a member sees the events of the whole course,
      * of their groups and the events sent to them.

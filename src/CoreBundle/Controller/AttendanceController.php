@@ -713,6 +713,18 @@ class AttendanceController extends AbstractController
                 return $this->json(['error' => 'Attendance date not available in this course'], 403);
             }
 
+            if ($calendar->getBlocked()) {
+                return $this->json(['error' => 'This attendance date is blocked'], 403);
+            }
+
+            if ($calendar->getDoneAttendance()) {
+                return $this->json(['error' => 'This attendance date was already recorded by the teacher'], 403);
+            }
+
+            if ($calendar->getDateTime() > new DateTime()) {
+                return $this->json(['error' => 'This attendance date is in the future'], 403);
+            }
+
             $presenceByCalendar[] = [$calendar, $presence];
         }
 

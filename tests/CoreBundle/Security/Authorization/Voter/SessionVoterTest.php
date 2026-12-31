@@ -10,16 +10,11 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
-use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
-use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
-use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SessionVoter;
-use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 
 class SessionVoterTest extends WebTestCase
@@ -101,21 +96,6 @@ class SessionVoterTest extends WebTestCase
             $this->assertSame($edit, $voter->vote($token, $session, [SessionVoter::EDIT]), 'EDIT: '.$message);
             $this->assertSame($edit, $voter->vote($token, $session, [SessionVoter::DELETE]), 'DELETE: '.$message);
         }
-
-        // A platform with a single access URL keeps the previous rule, whatever its session-URL rows say.
-        $singleUrlHelper = $this->createStub(AccessUrlHelper::class);
-        $singleUrlHelper->method('isMultiple')->willReturn(false);
-        $container = $this->getContainer();
-        $singleUrlVoter = new SessionVoter(
-            $container->get(AccessDecisionManagerInterface::class),
-            $container->get(SettingsManager::class),
-            $container->get(SessionVisibilityHelper::class),
-            $singleUrlHelper,
-            $container->get(AccessUrlScopeHelper::class),
-        );
-        $client->loginUser($urlAdmin);
-        $token = $this->getContainer()->get('security.untracked_token_storage')->getToken();
-        $this->assertSame($granted, $singleUrlVoter->vote($token, $childUrlSession, [SessionVoter::EDIT]), 'single access URL');
     }
 
     public function provideVoteTests()

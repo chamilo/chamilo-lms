@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\EventListener;
 use Chamilo\CoreBundle\Entity\User;
 use DateTime;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
+use Symfony\Component\Security\Http\Authenticator\JsonLoginAuthenticator;
 use Symfony\Component\Security\Http\Event\CheckPassportEvent;
 
 /**
@@ -18,13 +19,19 @@ use Symfony\Component\Security\Http\Event\CheckPassportEvent;
  * account on every later request with no such check either (authz-core-01).
  *
  * No dispatcher is set, so this bubbles to every firewall's own CheckPassportEvent dispatcher
- * (see RegisterGlobalSecurityEventListenersPass), covering interactive logins and every
- * stateless JWT-authenticated request alike.
+ * (see RegisterGlobalSecurityEventListenersPass). It is the backstop of AccountStatusListener, which
+ * runs first and only covers some firewalls and kinds of login: the LDAP password login, for one, is
+ * only checked here. JSON logins are left to AccountStatusListener on the api firewall and to
+ * SecurityController::loginJson() on the main one, so that each keeps its message.
  */
 final readonly class AccountStatusAuthenticationListener
 {
     public function checkAccountStatus(CheckPassportEvent $event): void
     {
+        if ($event->getAuthenticator() instanceof JsonLoginAuthenticator) {
+            return;
+        }
+
         $user = $event->getPassport()->getUser();
         if (!$user instanceof User) {
             return;

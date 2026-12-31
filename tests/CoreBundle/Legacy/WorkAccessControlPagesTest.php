@@ -11,6 +11,9 @@ use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * view.php only ran protectWork() on the parent folder: the submission itself must also belong to the
@@ -70,6 +73,7 @@ final class WorkAccessControlPagesTest extends AbstractApiTest
 
     public function testActionTokenIsStableAndChecked(): void
     {
+        $this->pushLegacySession();
         $token = workActionToken();
         $this->assertNotSame('', $token);
         $this->assertSame($token, workActionToken(), 'opening a second tab must not invalidate the links of the first');
@@ -84,7 +88,17 @@ final class WorkAccessControlPagesTest extends AbstractApiTest
 
     public function testActionUrlCarriesTheToken(): void
     {
+        $this->pushLegacySession();
         $url = workActionUrl('http://x.test/main/work/work_list_all.php?cid=1&action=delete');
         $this->assertStringContainsString('&work_sec_token='.workActionToken(), $url);
+    }
+    private function pushLegacySession(): void
+    {
+        require_once __DIR__.'/../../../public/main/work/work.lib.php';
+        self::bootKernel();
+        Container::setContainer(self::getContainer());
+        $request = new Request();
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        self::getContainer()->get('request_stack')->push($request);
     }
 }

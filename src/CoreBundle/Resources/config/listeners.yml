@@ -173,12 +173,13 @@ services:
 
     # Refuses a disabled, soft-deleted or expired account on every firewall (no dispatcher:
     # bubbles to all of them, see AccountStatusAuthenticationListener's own docblock). Priority
-    # -5: after CheckCredentialsListener (0), so a wrong password on an inactive/expired/
+    # -15: after CheckCredentialsListener (0), so a wrong password on an inactive/expired/
     # soft-deleted account still gets the same generic response as an unknown username instead
-    # of revealing the account's status before the password is even verified.
+    # of revealing the account's status before the password is even verified; after
+    # AccountStatusListener (-10), which keeps its own message where it applies.
     Chamilo\CoreBundle\EventListener\AccountStatusAuthenticationListener:
         tags:
-            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\CheckPassportEvent, method: checkAccountStatus, priority: -5 }
+            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\CheckPassportEvent, method: checkAccountStatus, priority: -15 }
 
     Chamilo\CoreBundle\EventListener\ApiPasswordLoginMfaListener:
         tags:

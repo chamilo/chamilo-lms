@@ -164,7 +164,13 @@ class ExtraFieldType extends AbstractType
 
             $values = $this->extraFieldValuesRepository->getExtraFieldValuesFromItem($item, $extraFieldType);
             foreach ($values as $value) {
-                $data[$value->getField()->getVariable()] = $value->getFieldValue();
+                $variable = $value->getField()->getVariable();
+                if (ExtraField::FIELD_TYPE_SELECT_MULTIPLE === $value->getField()->getValueType()) {
+                    $data[$variable] = [...($data[$variable] ?? []), (string) $value->getFieldValue()];
+
+                    continue;
+                }
+                $data[$variable] = $value->getFieldValue();
             }
         }
 
@@ -338,6 +344,7 @@ class ExtraFieldType extends AbstractType
 
                 case ExtraField::FIELD_TYPE_CHECKBOX:
                     $defaultOptions['data'] = '1' === (string) $value || 1 === (int) $value;
+                    $defaultOptions['false_values'] = [null, '', '0'];
                     $builder->add($variable, CheckboxType::class, $defaultOptions);
 
                     break;
@@ -378,93 +385,31 @@ class ExtraFieldType extends AbstractType
             }
         }
 
-        $builder->addEventListener(
-            FormEvents::PRE_SUBMIT,
-            function (FormEvent $event) use ($item, $extraFields, $excludedVariables): void {
-                if (!$item instanceof User) {
-                    return;
-                }
-
-                $submittedData = $event->getData() ?? [];
-                if (!\is_array($submittedData)) {
-                    $submittedData = [];
-                }
-
-                foreach (['pause_formation', 'disable_emails'] as $checkboxVariable) {
-                    if (!$event->getForm()->has($checkboxVariable)) {
-                        continue;
-                    }
-
-                    if (!\array_key_exists($checkboxVariable, $submittedData)) {
-                        $submittedData[$checkboxVariable] = '0';
-                    } else {
-                        $submittedData[$checkboxVariable] = empty($submittedData[$checkboxVariable]) ? '0' : '1';
-                    }
-                }
-
-                foreach (['start_pause_date', 'end_pause_date'] as $dateVariable) {
-                    if (\array_key_exists($dateVariable, $submittedData)) {
-                        $value = $submittedData[$dateVariable];
-
-                        if (null === $value || '' === $value) {
-                            $submittedData[$dateVariable] = null;
-                        } else {
-                            $submittedData[$dateVariable] = (string) $value;
-                        }
-                    }
-                }
-
-                $event->setData($submittedData);
-
-                foreach ($extraFields as $extraField) {
-                    $variable = $extraField->getVariable();
-
-                    if (\in_array($variable, $excludedVariables, true)) {
-                        continue;
-                    }
-
-                    if (!\array_key_exists($variable, $submittedData)) {
-                        continue;
-                    }
-
-                    $newValue = $submittedData[$variable];
-
-                    switch ($extraField->getValueType()) {
-                        case ExtraField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES:
-                        case ExtraField::FIELD_TYPE_GEOLOCALIZATION:
-                            if (!empty($newValue) && \is_array($newValue)) {
-                                $newValue = ($newValue['address'] ?? '').'::'.($newValue['latitude'] ?? '').','.($newValue['longitude'] ?? '');
-                            }
-                            $this->extraFieldValuesRepository->updateItemData($extraField, $item, $newValue);
-
-                            break;
-
-                        case ExtraField::FIELD_TYPE_TAG:
-                            $formItem = $event->getForm()->get($variable);
-                            $fieldOptions = $formItem->getConfig()->getOptions();
-                            $fieldOptions['choices'] = $newValue;
-                            $event->getForm()->add($variable, ChoiceType::class, $fieldOptions);
-
-                            if (!empty($newValue)) {
-                                foreach ((array) $newValue as $tag) {
-                                    $this->tagRepository->addTagToUser($extraField, $item, $tag);
-                                }
-                            }
-
-                            break;
-
-                        default:
-                            if (null !== $newValue && !\is_string($newValue)) {
-                                $newValue = (string) $newValue;
-                            }
-
-                            $this->extraFieldValuesRepository->updateItemData($extraField, $item, $newValue);
-
-                            break;
-                    }
-                }
+        // A tag field accepts new tags: offer the submitted ones as choices before the validation.
+        // ProfileExtraFields saves the values, once the whole form is valid.
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, static function (FormEvent $event) use ($extraFields): void {
+            $submittedData = $event->getData();
+            if (!\is_array($submittedData)) {
+                return;
             }
-        );
+
+            $form = $event->getForm();
+            foreach ($extraFields as $extraField) {
+                $variable = $extraField->getVariable();
+                if (ExtraField::FIELD_TYPE_TAG !== $extraField->getValueType()
+                    || !\is_array($submittedData[$variable] ?? null)
+                    || !$form->has($variable)
+                    || $form->get($variable)->isDisabled()
+                ) {
+                    continue;
+                }
+
+                $tags = array_values(array_filter($submittedData[$variable], static fn ($tag): bool => \is_string($tag) && '' !== $tag));
+                $fieldOptions = $form->get($variable)->getConfig()->getOptions();
+                $fieldOptions['choices'] = $tags;
+                $form->add($variable, ChoiceType::class, $fieldOptions);
+            }
+        });
     }
 
     public function configureOptions(OptionsResolver $resolver): void

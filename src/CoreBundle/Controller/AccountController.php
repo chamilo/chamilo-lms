@@ -9,8 +9,12 @@ namespace Chamilo\CoreBundle\Controller;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Event\AbstractEvent;
+use Chamilo\CoreBundle\Event\Events;
+use Chamilo\CoreBundle\Event\UserUpdatedEvent;
 use Chamilo\CoreBundle\Form\ChangePasswordType;
 use Chamilo\CoreBundle\Form\ProfileType;
+use Chamilo\CoreBundle\Helpers\User\ProfileExtraFields;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -33,14 +37,17 @@ use OTPHP\TOTP;
 use Psr\Clock\ClockInterface;
 use Security;
 use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -66,10 +73,15 @@ class AccountController extends BaseController
         IllustrationRepository $illustrationRepo,
         SettingsManager $settingsManager,
         ProfileNotificationPreferences $notificationPreferences,
+        ProfileExtraFields $profileExtraFields,
+        EntityManagerInterface $entityManager,
+        EventDispatcherInterface $eventDispatcher,
+        RateLimiterFactory $userPasswordChangeLimiter,
     ): Response {
         $user = $this->userHelper->getCurrent();
 
         /** @var User $user */
+        $storedEmail = $user->getEmail();
         $form = $this->createForm(ProfileType::class, $user, [
             'include_password_field' => false,
             'has_illustration' => $illustrationRepo->hasIllustration($user),
@@ -77,7 +89,14 @@ class AccountController extends BaseController
         $form->setData($user);
         $form->handleRequest($request);
 
+        $emailChanged = $form->isSubmitted() && $user->getEmail() !== $storedEmail;
+        if ($emailChanged && $form->has('current_password')) {
+            $this->checkCurrentPassword($form->get('current_password'), $user, $userRepository, $userPasswordChangeLimiter);
+        }
+
         if ($form->isSubmitted() && $form->isValid()) {
+            $eventDispatcher->dispatch(new UserUpdatedEvent([], AbstractEvent::TYPE_PRE), Events::USER_UPDATED);
+
             $deleteIllustration = $form->has('delete_illustration')
                 && true === (bool) $form->get('delete_illustration')->getData();
 
@@ -96,14 +115,28 @@ class AccountController extends BaseController
             $showTermsIfProfileCompleted = 'true' === $settingsManager->getSetting('profile.show_terms_if_profile_completed');
             $user->setProfileCompleted($showTermsIfProfileCompleted);
 
+            if ($emailChanged && 'true' === $settingsManager->getSetting('profile.login_is_email', true)) {
+                $user->setUsername($user->getEmail());
+            }
+
             $notificationPreferences->applySubmittedValues($form, $user);
+            $profileExtraFields->applySubmittedValues($form, $user);
             $userRepository->updateUser($user);
+
+            $eventDispatcher->dispatch(new UserUpdatedEvent(['user' => $user], AbstractEvent::TYPE_POST), Events::USER_UPDATED);
+
             $this->addFlash('success', $this->trans('Updated'));
             $url = $this->generateUrl('chamilo_core_account_home');
 
             $request->getSession()->set('_locale_user', $user->getLocale());
 
             return new RedirectResponse($url);
+        }
+
+        if ($form->isSubmitted()) {
+            // The form already changed the user of the session: a later flush would save the refused values, and a
+            // refused username would close the session.
+            $entityManager->refresh($user);
         }
 
         // Legacy Chamilo CSRF token (sec_token) used by old endpoints (extra fields/tags, etc).
@@ -115,6 +148,38 @@ class AccountController extends BaseController
             'user' => $user,
             'legacy_token' => $legacyToken,
         ]);
+    }
+
+    /**
+     * Shares the attempts with the password change, so that this form cannot be used to guess the password.
+     */
+    private function checkCurrentPassword(
+        FormInterface $field,
+        User $user,
+        UserRepository $userRepository,
+        RateLimiterFactory $limiterFactory,
+    ): void {
+        $password = (string) $field->getData();
+        if ('' === $password) {
+            $field->addError(new FormError($this->translator->trans('Required field')));
+
+            return;
+        }
+
+        $limiter = $limiterFactory->create('user-'.(string) $user->getId());
+        if (!$limiter->consume(1)->isAccepted()) {
+            $field->addError(new FormError($this->translator->trans('Too many authentication attempts. Try again later.')));
+
+            return;
+        }
+
+        if (!$userRepository->isPasswordValid($user, $password)) {
+            $field->addError(new FormError($this->translator->trans('The current password is incorrect')));
+
+            return;
+        }
+
+        $limiter->reset();
     }
 
     #[IsGranted('ROLE_USER')]

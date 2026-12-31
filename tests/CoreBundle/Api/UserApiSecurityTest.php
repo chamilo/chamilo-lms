@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Api;
 
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 
@@ -81,6 +83,37 @@ final class UserApiSecurityTest extends AbstractApiTest
         $total = $this->collectionTotalItems($token, '/api/users?email=user_sec_email_target@example.com');
 
         self::assertGreaterThanOrEqual(1, $total, 'Admin email filtering must keep returning the matching user.');
+    }
+
+    /**
+     * The profile page asks for the password before it changes the address, which can reset that password. The API
+     * must not be a way around the question.
+     */
+    public function testOwnEmailChangeIsRefusedWhenThePasswordIsRequired(): void
+    {
+        $user = $this->createUser('user_sec_own_email');
+
+        self::assertSame(403, $this->patchOwnEmail($user, 'user_sec_changed@example.com'));
+        // The rule is about the address only.
+        self::assertSame(200, $this->patchOwnEmail($user, 'user_sec_own_email@example.com'));
+    }
+
+    public function testOwnEmailChangeIsAcceptedWhenTheSettingAllowsIt(): void
+    {
+        $user = $this->createUser('user_sec_free_email');
+        $settings = self::getContainer()->get(SettingsManager::class);
+        $settings->setUrl($this->getAccessUrl());
+        $settings->updateSetting('profile.allow_users_to_change_email_with_no_password', 'true');
+
+        self::assertSame(200, $this->patchOwnEmail($user, 'user_sec_changed@example.com'));
+    }
+
+    private function patchOwnEmail(User $user, string $email): int
+    {
+        return $this->createClientWithCredentials($this->getUserTokenFromUser($user))->request('PATCH', '/api/users/'.$user->getId(), [
+            'headers' => ['Content-Type' => 'application/merge-patch+json'],
+            'json' => ['email' => $email],
+        ])->getStatusCode();
     }
 
     private function collectionTotalItems(string $token, string $url): int

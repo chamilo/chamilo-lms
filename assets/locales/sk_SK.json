@@ -6781,5 +6781,9 @@
     "Only numbers": "Len \u010d\u00edsla",
     "Portrait": "Vertik\u00e1lne",
     "Landscape": "Horizont\u00e1lne",
-    "Export all to PDF": "Exportova\u0165 v\u0161etko do PDF"
+    "Export all to PDF": "Exportova\u0165 v\u0161etko do PDF",
+    "Delete all certificates": "Zmaza\u0165 v\u0161etky certifik\u00e1ty",
+    "Send certificate notification to all users": "Posla\u0165 notifik\u00e1ciu certifik\u00e1tu v\u0161etk\u00fdm pou\u017e\u00edvate\u013eom",
+    "Certificates report": "Hl\u00e1senie certifik\u00e1tov",
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "S\u00fa\u010det v\u0161etk\u00fdch v\u00e1h aktiv\u00edt sa mus\u00ed rovna\u0165 celkovej v\u00e1he uvedenej v nastaven\u00ed hodnotenia, inak \u0161tudenti nebud\u00fa schopn\u00ed dosiahnu\u0165 dostato\u010dn\u00e9 sk\u00f3re k dosiahnutiu ich certifik\u00e1cie."
 }

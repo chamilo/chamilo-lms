@@ -6781,5 +6781,9 @@
     "Only numbers": "Samo brojevi",
     "Portrait": "Uspravno",
     "Landscape": "Vodoravno",
-    "Export all to PDF": "Izvezi sve u PDF"
+    "Export all to PDF": "Izvezi sve u PDF",
+    "Delete all certificates": "Obri\u0161i sve certifikate",
+    "Send certificate notification to all users": "Po\u0161alji obavje\u0161tenje o sertifikatu svim korisnicima",
+    "Certificates report": "Izvje\u0161taj o certifikatima",
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Zbroj svih te\u017eina aktivnosti mora biti jednak ukupnoj te\u017eini navedenoj u va\u0161im postavkama procjene, ina\u010de studenti ne\u0107e mo\u0107i posti\u0107i dovoljan rezultat za certificiranje."
 }

@@ -6781,5 +6781,9 @@
     "Only numbers": "Tirooyinka kaliya",
     "Portrait": "Sawir shaqsiyaad",
     "Landscape": "Muuqaal ballaadhan",
-    "Export all to PDF": "Dhoof wareega dhan PDF"
+    "Export all to PDF": "Dhoof wareega dhan PDF",
+    "Delete all certificates": "Tirtir shahaadooyinka oo dhan",
+    "Send certificate notification to all users": "U dir ogeysiiska shahaadada dhammaan isticmaale",
+    "Certificates report": "War-bixinta shahaadooyinka",
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Isugeynta dhammaan miisaanka hawlaha waa in ay u dhigantaa miisaanka guud ee ku cad goobaha qiimeyntaada, haddii kale ardaydu ma heli doonaan dhibcaha ku filan si ay u gaaraan shahaadadooda."
 }

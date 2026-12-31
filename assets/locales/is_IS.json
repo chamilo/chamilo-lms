@@ -6781,5 +6781,9 @@
     "Only numbers": "A\u00f0eins t\u00f6lur",
     "Portrait": "L\u00f3\u00f0r\u00e9tt",
     "Landscape": "L\u00e1r\u00e9tt",
-    "Export all to PDF": "Flytja allt \u00fat \u00ed PDF"
+    "Export all to PDF": "Flytja allt \u00fat \u00ed PDF",
+    "Delete all certificates": "Ey\u00f0a \u00f6llum sk\u00edrteinum",
+    "Send certificate notification to all users": "Senda tilkynningu um sk\u00edrteini til allra notenda",
+    "Certificates report": "Sk\u00fdrsla sk\u00edrteina",
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Summa allra virkni\u00feyngda ver\u00f0ur a\u00f0 vera j\u00f6fn heildar\u00feyngd sem tilgreind er \u00ed matsstillingum \u00fe\u00ednum, annars geta nemendur ekki n\u00e1\u00f0 n\u00e6gilegri einkunn til a\u00f0 f\u00e1 vottun s\u00edna."
 }

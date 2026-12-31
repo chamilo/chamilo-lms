@@ -218,7 +218,7 @@ final readonly class GradebookCertificateActionProcessor implements ProcessorInt
     private function notifyAll(GradebookCertificateAction $data, GradebookCategory $category, GradebookContext $resolved): int
     {
         $message = trim($data->notificationMessage);
-        if ('' === $message) {
+        if ('' === trim(html_entity_decode(strip_tags($message, '<img>')), " \n\r\t\u{A0}")) {
             throw new BadRequestHttpException('A certificate notification message is required.');
         }
 

@@ -6781,5 +6781,9 @@
     "Only numbers": "N\u1ecd\u0301mba n\u00eckan",
     "Portrait": "\u00c8k\u00e9k\u00f2\u00f3",
     "Landscape": "\u00ccgb\u00f2\u00f2l\u00f9",
-    "Export all to PDF": "Fi gbogbo jade si PDF"
+    "Export all to PDF": "Fi gbogbo jade si PDF",
+    "Delete all certificates": "Pa gbogbo \u00e0w\u00f9j\u1ecd \u00ecj\u1eb9r\u1eb9\u0301 r\u1ecd\u0301",
+    "Send certificate notification to all users": "F\u00ecr\u00e1n \u00ecf\u00ecf\u1eb9\u0301 \u00ecj\u1eb9\u0301r\u1eb9\u0301 \u00ecd\u00e0\u00e1\u1e63\u1eb9 s\u00ed gbogbo \u00e0w\u00f9s\u1ecd",
+    "Certificates report": "Ijab\u1ecd aw\u1ecdn iwe-\u1eb9ri",
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "\u00c0pap\u1ecd\u0300 \u00ecw\u1ecd\u0300n gbogbo \u00ec\u1e63\u1eb9\u0301 \u00ecd\u00e0w\u00f2 gb\u1ecd\u0301d\u1ecd\u0300 d\u1ecd\u0301gba \u00ecw\u1ecd\u0300n \u00e0pap\u1ecd\u0300 t\u00ed a s\u1ecd n\u00edn\u00fa \u00ec\u1e63\u00e8t\u00f2 \u00ecd\u00e1w\u00f2 r\u1eb9, b\u00ed k\u00f2 \u1e63e b\u1eb9\u0301\u1eb9\u0300 \u00e0w\u1ecdn ak\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 k\u00f2 n\u00ed l\u00e8 d\u00e9 \u00ecd\u00edw\u00f2 t\u00f3 peye l\u00e1ti \u1e63\u00e0\u1e63ey\u1ecdr\u00ed \u00ecj\u1eb9\u0301w\u1ecd\u0301 \u00ecd\u00e0b\u1ecd\u0300 w\u1ecdn."
 }

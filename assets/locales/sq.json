@@ -6781,5 +6781,9 @@
     "Only numbers": "Vet\u00ebm numra",
     "Portrait": "Portret",
     "Landscape": "Peizazh",
-    "Export all to PDF": "Eksporto t\u00eb gjitha n\u00eb PDF"
+    "Export all to PDF": "Eksporto t\u00eb gjitha n\u00eb PDF",
+    "Delete all certificates": "Fshi t\u00eb gjitha certifikatat",
+    "Send certificate notification to all users": "D\u00ebrgo njoftimin e certifikat\u00ebs te t\u00eb gjith\u00eb p\u00ebrdoruesit",
+    "Certificates report": "Raport certifikata",
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Shuma e t\u00eb gjitha peshave t\u00eb aktiviteteve duhet t\u00eb jet\u00eb e barabart\u00eb me pesh\u00ebn totale t\u00eb treguar n\u00eb cil\u00ebsimet tuaja t\u00eb vler\u00ebsimit, p\u00ebrndryshe nx\u00ebn\u00ebsit nuk do t\u00eb jen\u00eb n\u00eb gjendje t\u00eb arrijn\u00eb rezultatin e mjaftuesh\u00ebm p\u00ebr t\u00eb arritur certifikimin."
 }

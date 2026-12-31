@@ -11,6 +11,7 @@ use Certificate;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookCertificate;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\GradebookCertificateRepository;
 use RuntimeException;
 
@@ -26,6 +27,7 @@ final readonly class LegacyGradebookCertificateBridge
 {
     public function __construct(
         private GradebookCertificateRepository $certificateRepository,
+        private AccessUrlHelper $accessUrlHelper,
     ) {}
 
     public function generate(GradebookCategory $category, User $user, ?User $creator = null): GradebookCertificate
@@ -68,7 +70,8 @@ final readonly class LegacyGradebookCertificateBridge
         $path = trim((string) $certificate->getPathCertificate());
         $hash = pathinfo(basename($path), PATHINFO_FILENAME);
         $viewUrl = 1 === preg_match('/^[A-Za-z0-9_-]+$/', $hash)
-            ? '/certificates/'.rawurlencode($hash).'.html'
+            // Complete: the message is also sent by e-mail.
+            ? rtrim($this->accessUrlHelper->getCurrentBaseUrl(), '/').'/certificates/'.rawurlencode($hash).'.html'
             : '';
 
         return Certificate::sendNotification(

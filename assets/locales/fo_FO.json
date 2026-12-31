@@ -6781,5 +6781,9 @@
     "Only numbers": "Bert t\u00f8l",
     "Portrait": "Portrett",
     "Landscape": "Landsskap",
-    "Export all to PDF": "\u00datflyt alt til PDF"
+    "Export all to PDF": "\u00datflyt alt til PDF",
+    "Delete all certificates": "Slett allar skilm\u00e1l",
+    "Send certificate notification to all users": "Send tilkenning um skr\u00e1 til allar br\u00fakarar",
+    "Certificates report": "Sk\u00fdrsla um loynibr\u00f8v",
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Summen av \u00f8llum vegingum hj\u00e1 virkinum skal vera l\u00edka vi\u00f0 heildarvegingin \u00ed t\u00ednari matsettingsuppseting, ella so kunnu l\u00e6rlingarnir ikki n\u00e1a tilskila\u00f0 stig til at f\u00e1a s\u00e6r loyniskorti\u00f0."
 }

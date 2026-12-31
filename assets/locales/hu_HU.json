@@ -6781,5 +6781,9 @@
     "Only numbers": "Csak sz\u00e1mok",
     "Portrait": "\u00c1ll\u00f3",
     "Landscape": "Fekv\u0151",
-    "Export all to PDF": "\u00d6sszes export\u00e1l\u00e1sa PDF-be"
+    "Export all to PDF": "\u00d6sszes export\u00e1l\u00e1sa PDF-be",
+    "Delete all certificates": "\u00d6sszes tan\u00fas\u00edtv\u00e1ny t\u00f6rl\u00e9se",
+    "Send certificate notification to all users": "Igazol\u00e1s \u00e9rtes\u00edt\u00e9s k\u00fcld\u00e9se minden felhaszn\u00e1l\u00f3nak",
+    "Certificates report": "Tan\u00fas\u00edtv\u00e1nyok jelent\u00e9s",
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Az \u00f6sszes tev\u00e9kenys\u00e9g s\u00faly\u00e1nak \u00f6sszege egyenl\u0151 kell legyen az \u00e9rt\u00e9kel\u00e9si be\u00e1ll\u00edt\u00e1saiban megadott teljes s\u00fallyal, k\u00fcl\u00f6nben a tanul\u00f3k nem \u00e9rhetik el a sz\u00fcks\u00e9ges pontsz\u00e1mot a tan\u00fas\u00edtv\u00e1ny megszerz\u00e9s\u00e9hez."
 }

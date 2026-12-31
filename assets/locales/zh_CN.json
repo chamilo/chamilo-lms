@@ -6781,5 +6781,9 @@
     "Only numbers": "\u4ec5\u6570\u5b57",
     "Portrait": "\u76f4\u6253",
     "Landscape": "\u6a2a\u6253",
-    "Export all to PDF": "\u5168\u90e8\u5bfc\u51fa\u4e3a PDF"
+    "Export all to PDF": "\u5168\u90e8\u5bfc\u51fa\u4e3a PDF",
+    "Delete all certificates": "\u5220\u9664\u6240\u6709\u8bc1\u4e66",
+    "Send certificate notification to all users": "\u5411\u6240\u6709\u7528\u6237\u53d1\u9001\u8bc1\u4e66\u901a\u77e5",
+    "Certificates report": "\u8bc1\u4e66\u62a5\u544a",
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "\u6240\u6709\u6d3b\u52a8\u6743\u91cd\u7684\u603b\u548c\u5fc5\u987b\u7b49\u4e8e\u8bc4\u4f30\u8bbe\u7f6e\u4e2d\u6307\u793a\u7684\u603b\u6743\u91cd\uff0c\u5426\u5219\u5b66\u4e60\u8005\u5c06\u65e0\u6cd5\u8fbe\u5230\u83b7\u5f97\u8ba4\u8bc1\u6240\u9700\u7684\u8db3\u591f\u5206\u6570\u3002"
 }

@@ -95,8 +95,22 @@ This is also why Chamilo's <i>Health check</i> section (in the administration pa
 <p>
 The <code>public/documentation/</code> folder holds this guide, the installation guide, the changelog and other
     pages shipped with Chamilo. Anyone who knows the address of your portal can read them without logging in, and
-    they reveal which version you run (the changelog in particular), which helps an attacker to look for known
-    weaknesses. Once the installation (or the upgrade) is over, your visitors do not need these pages.
+    the file names are the same on every Chamilo portal. An automated scanner can therefore request them and work
+    out which version you run:
+</p>
+<ul>
+    <li><code>/documentation/changelog.html</code> lists the releases with their number and date, the most recent one
+        of your copy first;</li>
+    <li><code>/documentation/installation_guide.html</code> and <code>/documentation/security.html</code> name the
+        major version in their title, and the installation guide also quotes precise version numbers;</li>
+    <li>the content of all these pages changes from one release to the next, so comparing them with the published
+        packages narrows the version down, even when no number is shown.</li>
+</ul>
+<p>
+An attacker who knows your version only has to look up the security advisories published after it to know which
+    weaknesses to try. Closing access does not fix any of these weaknesses, so
+    <a href="#keeping-up-to-date">keep Chamilo up to date</a>, but it gives scanners less to work with. Once the
+    installation (or the upgrade) is over, your visitors do not need these pages.
 </p>
 <p>
 The preferred option is to block the folder in the web server, which keeps the files available for the next

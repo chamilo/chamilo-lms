@@ -281,7 +281,10 @@ SQL,
 
     private function replaceURLParametersInContent(string $content): string
     {
-        $pattern = '/((https?:\/\/[^\/\s]*|)\/[^?\s]+?)\?(.*?)(cidReq=([a-zA-Z0-9_]+))((?:&|&amp;)id_session=([0-9]+))?((?:&|&amp;)gidReq=([0-9]+))?(.*)/i';
+        // Each part stops at the end of the URL (quote, space, < or >): matching up to the end of the line converted
+        // only the first link of a line, and an HTML block often holds on one line. 1.11 wrote an empty id_session
+        // or gidReq outside a session or a group.
+        $pattern = '/((https?:\/\/[^\/\s"\'<>]*|)\/[^?\s"\'<>]+?)\?([^\s"\'<>]*?)(cidReq=([a-zA-Z0-9_]+))((?:&|&amp;)id_session=([0-9]*))?((?:&|&amp;)gidReq=([0-9]*))?([^\s"\'<>]*)/i';
 
         try {
             $newContent = @preg_replace_callback(
@@ -297,14 +300,15 @@ SQL,
                         return $matches[0];
                     }
 
-                    $sessionId = $matches[7] ?? '0';
-                    $groupId = $matches[9] ?? '0';
-                    $remainingParams = $matches[10] ?? '';
+                    $sessionId = '' !== ($matches[7] ?? '') ? $matches[7] : '0';
+                    $groupId = '' !== ($matches[9] ?? '') ? $matches[9] : '0';
+                    // Only the separators: ltrim() with '&amp;' also removed a leading a, m or p (action= became ction=).
+                    $remainingParams = (string) preg_replace('/^(?:&amp;|&)+/', '', $matches[10] ?? '');
                     $beforeCidReqParams = $matches[3] ?? '';
                     $newParams = "cid={$courseId}&sid={$sessionId}&gid={$groupId}";
 
                     if ('' !== $remainingParams) {
-                        $newParams .= '&'.ltrim($remainingParams, '&amp;');
+                        $newParams .= '&'.$remainingParams;
                     }
 
                     return str_replace(

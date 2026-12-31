@@ -25,11 +25,7 @@ export function useDatatableCreate(servicePrefix) {
    * @returns {void}
    */
   function onCreated(item) {
-    showSuccessNotification(
-      t("{0} created", {
-        resource: item.resourceNode ? item.resourceNode.title : item.title,
-      }),
-    )
+    showSuccessNotification(t("{0} created", [item.resourceNode?.title ?? item.title]))
 
     router.push({
       name: `${servicePrefix}List`,

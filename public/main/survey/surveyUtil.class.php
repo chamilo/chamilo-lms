@@ -194,7 +194,10 @@ class SurveyUtil
                     $people_filled_userids[] = $value['invited_user'];
                 }
             } else {
-                $people_filled_userids = $people_filled;
+                $people_filled_userids = array_map(
+                    static fn ($userId): string => self::getRespondentKey((int) $_GET['survey_id'], (string) $userId),
+                    $people_filled
+                );
             }
 
             if (isset($_GET['user']) && !in_array($_GET['user'], $people_filled_userids)) {
@@ -224,6 +227,31 @@ class SurveyUtil
         }
 
         return true;
+    }
+
+    /**
+     * The value that stands for a respondent of an anonymous survey in pages and links: stable between
+     * requests, but it cannot be turned back into a user.
+     */
+    public static function getRespondentKey(int $surveyId, string $userId): string
+    {
+        $secret = (string) Container::getParameter('kernel.secret');
+
+        return 'anon_'.substr(hash_hmac('sha256', $surveyId.'|'.$userId, $secret), 0, 20);
+    }
+
+    /**
+     * The respondent behind a key, or "-1", which matches no answer.
+     */
+    public static function findRespondent(int $surveyId, string $key, array $people_filled): string
+    {
+        foreach ($people_filled as $userId) {
+            if (hash_equals(self::getRespondentKey($surveyId, (string) $userId), $key)) {
+                return (string) $userId;
+            }
+        }
+
+        return '-1';
     }
 
     public static function handleReportingActions(CSurvey $survey, array $people_filled = [])
@@ -279,7 +307,11 @@ class SurveyUtil
                 }
                 break;
             case 'deleteuserreport':
-                self::delete_user_report($survey->getIid(), $_GET['user']);
+                $respondent = (string) ($_GET['user'] ?? '');
+                if (0 != $survey->getAnonymous()) {
+                    $respondent = self::findRespondent($survey->getIid(), $respondent, $people_filled);
+                }
+                self::delete_user_report($survey->getIid(), $respondent);
                 break;
         }
     }
@@ -355,6 +387,15 @@ class SurveyUtil
             .Security::remove_XSS($_GET['action']).'&survey_id='.$surveyId.'&'.api_get_cidreq().'">'
             .get_lang('User').'</option>';
 
+        if (0 != $survey->getAnonymous()) {
+            // Sorted by the opaque key, so that the number of a respondent does not follow the user ids.
+            usort(
+                $people_filled,
+                static fn ($a, $b): int => self::getRespondentKey($surveyId, (string) $a)
+                    <=> self::getRespondentKey($surveyId, (string) $b)
+            );
+        }
+
         foreach ($people_filled as $key => &$person) {
             if (0 == $survey->getAnonymous()) {
                 $name = $person['user_info']['complete_name_with_username'];
@@ -365,7 +406,7 @@ class SurveyUtil
                 }
             } else {
                 $name = get_lang('Anonymous').' '.($key + 1);
-                $id = $person;
+                $id = self::getRespondentKey($surveyId, (string) $person);
             }
             echo '<option value="'.api_get_path(WEB_CODE_PATH).'survey/reporting.php?action='
                 .Security::remove_XSS($_GET['action']).'&survey_id='.$surveyId.'&user='
@@ -545,7 +586,10 @@ class SurveyUtil
 
         echo self::displayUserReportForm($survey, $people_filled);
         if (isset($_GET['user'])) {
-            echo self::displayUserReportAnswers($_GET['user'], $survey);
+            $respondent = 0 != $survey->getAnonymous()
+                ? self::findRespondent($surveyId, (string) $_GET['user'], $people_filled)
+                : $_GET['user'];
+            echo self::displayUserReportAnswers($respondent, $survey);
         }
     }
 
@@ -856,10 +900,17 @@ class SurveyUtil
                   $sql_restriction $sessionCondition";
             $result = Database::query($sql);
             echo '<ul>';
+            $anonymousIndex = 0;
             while ($row = Database::fetch_assoc($result)) {
-                $user_info = api_get_user_info($row['user']);
+                if (0 != $survey->getAnonymous()) {
+                    $respondent = self::getRespondentKey($surveyId, (string) $row['user']);
+                    $name = get_lang('Anonymous').' '.(++$anonymousIndex);
+                } else {
+                    $respondent = $row['user'];
+                    $name = api_get_user_info($row['user'])['complete_name_with_username'];
+                }
                 echo '<li><a href="'.api_get_path(WEB_CODE_PATH).'survey/reporting.php?'.api_get_cidreq().'&action=userreport&survey_id='
-                    .$surveyId.'&user='.$row['user'].'">'.$user_info['complete_name_with_username'].'</a></li>';
+                    .$surveyId.'&user='.$respondent.'">'.$name.'</a></li>';
             }
             echo '</ul>';
             echo '</div></div></div></div>';
@@ -1620,6 +1671,8 @@ class SurveyUtil
                 true
             );
             foreach ($user_fields_values as &$value) {
+                // The columns stay, but they would name the person behind an anonymous answer.
+                $value = 0 == $survey->getAnonymous() ? $value : '';
                 $return .= '"'.str_replace('"', '""', api_html_entity_decode(strip_tags($value), ENT_QUOTES)).'";';
             }
         }
@@ -1931,6 +1984,8 @@ class SurveyUtil
                 true
             );
             foreach ($user_fields_values as $value) {
+                // The columns stay, but they would name the person behind an anonymous answer.
+                $value = 0 == $survey->getAnonymous() ? $value : '';
                 $return[] = api_html_entity_decode(strip_tags($value), ENT_QUOTES);
             }
         }

@@ -54,6 +54,10 @@ if ($isDrhOfCourse || !api_is_allowed_to_edit(false, true)) {
 
 $exportReport = $_REQUEST['export_report'] ?? '';
 $format = $_REQUEST['export_format'] ?? '';
+// An anonymous respondent is only named by their key, never by a user id.
+if (0 != $survey->getAnonymous() && !empty($userId)) {
+    $userId = SurveyUtil::findRespondent($surveyId, (string) $userId, $people_filled);
+}
 if (!empty($exportReport) && !empty($format)) {
     $compact = false;
     switch ($format) {

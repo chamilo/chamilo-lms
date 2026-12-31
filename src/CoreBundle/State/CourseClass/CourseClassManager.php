@@ -95,7 +95,13 @@ final readonly class CourseClassManager
             return false;
         }
 
-        if ($course->hasUserAsTeacher($user) || $this->security->isGranted('ROLE_CURRENT_COURSE_TEACHER')) {
+        // The ROLE_CURRENT_COURSE_* roles describe the course and session of the request (cid, sid). Some callers
+        // choose the target course from other parameters, so the roles only count when both are the same.
+        $isRequestCourse = $this->cidReqHelper->getDoctrineCourseEntity()?->getId() === $course->getId();
+
+        if ($course->hasUserAsTeacher($user)
+            || ($isRequestCourse && $this->security->isGranted('ROLE_CURRENT_COURSE_TEACHER'))
+        ) {
             return true;
         }
 
@@ -105,7 +111,11 @@ final readonly class CourseClassManager
 
         return $session->hasUserAsGeneralCoach($user)
             || $session->hasCourseCoachInCourse($user, $course)
-            || $this->security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER');
+            || (
+                $isRequestCourse
+                && $this->cidReqHelper->getDoctrineSessionEntity()?->getId() === $session->getId()
+                && $this->security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER')
+            );
     }
 
     /**

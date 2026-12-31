@@ -53,11 +53,12 @@ final readonly class UserPasswordGuardProcessor implements ProcessorInterface
 
         // Detect the change from the hash: setPlainPassword() blanks it even for an empty string.
         $originalHash = (string) ($this->em->getUnitOfWork()->getOriginalEntityData($data)['password'] ?? '');
-        if ($originalHash === (string) $data->getPassword()) {
+        $hasNewPassword = '' !== (string) $data->getPlainPassword();
+        if (!$hasNewPassword && $originalHash === (string) $data->getPassword()) {
             return;
         }
 
-        if ('' === (string) $data->getPlainPassword() && '' === (string) $data->getPassword()) {
+        if (!$hasNewPassword) {
             $data->setPassword($originalHash);
 
             return;

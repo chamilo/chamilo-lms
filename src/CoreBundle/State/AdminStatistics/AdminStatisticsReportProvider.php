@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use Chamilo\CoreBundle\ApiResource\AdminStatistics\AdminStatisticsReport;
 use Chamilo\CoreBundle\Service\AdminStatistics\AdminStatisticsQueryService;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
@@ -23,6 +24,8 @@ final readonly class AdminStatisticsReportProvider implements ProviderInterface
         private RequestStack $requestStack,
         private AdminStatisticsQueryService $queryService,
         private CsrfTokenManagerInterface $csrfTokenManager,
+        #[Autowire('%api_platform.collection.pagination.maximum_items_per_page%')]
+        private int $maximumItemsPerPage,
     ) {}
 
     /**
@@ -41,7 +44,12 @@ final readonly class AdminStatisticsReportProvider implements ProviderInterface
             $reportName = 'courses';
         }
 
-        $data = $this->queryService->getReport($reportName, $request->query->all());
+        $parameters = $request->query->all();
+        if (isset($parameters['itemsPerPage'])) {
+            $parameters['itemsPerPage'] = min($this->maximumItemsPerPage, $request->query->getInt('itemsPerPage'));
+        }
+
+        $data = $this->queryService->getReport($reportName, $parameters);
 
         $report = new AdminStatisticsReport();
         $report->id = 'admin_statistics_'.$reportName;

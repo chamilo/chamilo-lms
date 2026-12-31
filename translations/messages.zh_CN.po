@@ -15170,9 +15170,6 @@ msgstr "插件配置"
 msgid "There are not questions for this survey"
 msgstr "此调查没相关的题目"
 
-msgid "Allow learners to delete their own publications"
-msgstr "允许学习者删除自己的发布内容"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "请确认您的选择。此操作将删除所有文件，无法恢复"
 
@@ -39990,8 +39987,8 @@ msgstr "启用法律声明"
 msgid "Agreement content"
 msgstr "协议内容"
 
-msgid "Allow learners to delete their own publication"
-msgstr "允许学员删除自己的发布内容"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "允许学员编辑或删除自己的发布内容（直到评分前）"
 
 msgid "Allow learners to edit agenda"
 msgstr "允许学员编辑日程"
@@ -47281,6 +47278,9 @@ msgstr "第 %s 行：未找到用户“%s”。"
 
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "第 %s 行：用户“%s”已从“%s”移除。"
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "编辑仅限于注册用户。请先从课程目录正式订阅本课程。您目前以访客身份使用它。"
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "第 %s 行：用户“%s”已成功分配至“%s”。"

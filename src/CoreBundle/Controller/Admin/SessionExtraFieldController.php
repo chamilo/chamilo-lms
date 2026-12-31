@@ -71,7 +71,7 @@ final class SessionExtraFieldController extends AbstractController
     }
 
     #[Route('/session-extra-field-data', name: 'admin_session_extra_field_list', methods: ['GET'], priority: 10)]
-    #[Route('/{handler}-extra-field-data', name: 'admin_extra_field_list', requirements: ['handler' => 'user|course'], methods: ['GET'], priority: 10)]
+    #[Route('/{handler}-extra-field-data', name: 'admin_extra_field_list', requirements: ['handler' => '[a-z_]+'], methods: ['GET'], priority: 10)]
     public function list(Request $request): JsonResponse
     {
         $this->scope($request);
@@ -91,7 +91,7 @@ final class SessionExtraFieldController extends AbstractController
     }
 
     #[Route('/session-extra-field-data/{id}', name: 'admin_session_extra_field_detail', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
-    #[Route('/{handler}-extra-field-data/{id}', name: 'admin_extra_field_detail', requirements: ['handler' => 'user|course', 'id' => '\d+'], methods: ['GET'], priority: 10)]
+    #[Route('/{handler}-extra-field-data/{id}', name: 'admin_extra_field_detail', requirements: ['handler' => '[a-z_]+', 'id' => '\d+'], methods: ['GET'], priority: 10)]
     public function detail(int $id, Request $request): JsonResponse
     {
         $this->scope($request);
@@ -100,7 +100,7 @@ final class SessionExtraFieldController extends AbstractController
     }
 
     #[Route('/session-extra-field-data/{id}', name: 'admin_session_extra_field_save', requirements: ['id' => '\d+'], methods: ['POST'], priority: 10)]
-    #[Route('/{handler}-extra-field-data/{id}', name: 'admin_extra_field_save', requirements: ['handler' => 'user|course', 'id' => '\d+'], methods: ['POST'], priority: 10)]
+    #[Route('/{handler}-extra-field-data/{id}', name: 'admin_extra_field_save', requirements: ['handler' => '[a-z_]+', 'id' => '\d+'], methods: ['POST'], priority: 10)]
     public function save(int $id, Request $request): JsonResponse
     {
         $this->scope($request);
@@ -172,7 +172,7 @@ final class SessionExtraFieldController extends AbstractController
     }
 
     #[Route('/session-extra-field-data/{id}/delete', name: 'admin_session_extra_field_delete', requirements: ['id' => '\d+'], methods: ['POST'], priority: 10)]
-    #[Route('/{handler}-extra-field-data/{id}/delete', name: 'admin_extra_field_delete', requirements: ['handler' => 'user|course', 'id' => '\d+'], methods: ['POST'], priority: 10)]
+    #[Route('/{handler}-extra-field-data/{id}/delete', name: 'admin_extra_field_delete', requirements: ['handler' => '[a-z_]+', 'id' => '\d+'], methods: ['POST'], priority: 10)]
     public function delete(int $id, Request $request): JsonResponse
     {
         $this->scope($request);
@@ -199,7 +199,7 @@ final class SessionExtraFieldController extends AbstractController
     }
 
     #[Route('/session-extra-field-data/{id}/options/{optionId}', name: 'admin_session_extra_field_save_option', requirements: ['id' => '\d+', 'optionId' => '\d+'], methods: ['POST'], priority: 10)]
-    #[Route('/{handler}-extra-field-data/{id}/options/{optionId}', name: 'admin_extra_field_save_option', requirements: ['handler' => 'user|course', 'id' => '\d+', 'optionId' => '\d+'], methods: ['POST'], priority: 10)]
+    #[Route('/{handler}-extra-field-data/{id}/options/{optionId}', name: 'admin_extra_field_save_option', requirements: ['handler' => '[a-z_]+', 'id' => '\d+', 'optionId' => '\d+'], methods: ['POST'], priority: 10)]
     public function saveOption(int $id, int $optionId, Request $request): JsonResponse
     {
         $this->scope($request);
@@ -244,7 +244,7 @@ final class SessionExtraFieldController extends AbstractController
     }
 
     #[Route('/session-extra-field-data/{id}/options/{optionId}/delete', name: 'admin_session_extra_field_delete_option', requirements: ['id' => '\d+', 'optionId' => '\d+'], methods: ['POST'], priority: 10)]
-    #[Route('/{handler}-extra-field-data/{id}/options/{optionId}/delete', name: 'admin_extra_field_delete_option', requirements: ['handler' => 'user|course', 'id' => '\d+', 'optionId' => '\d+'], methods: ['POST'], priority: 10)]
+    #[Route('/{handler}-extra-field-data/{id}/options/{optionId}/delete', name: 'admin_extra_field_delete_option', requirements: ['handler' => '[a-z_]+', 'id' => '\d+', 'optionId' => '\d+'], methods: ['POST'], priority: 10)]
     public function deleteOption(int $id, int $optionId, Request $request): JsonResponse
     {
         $this->scope($request);
@@ -268,7 +268,7 @@ final class SessionExtraFieldController extends AbstractController
     }
 
     #[Route('/session-extra-field-data/{id}/workflow/{role}', name: 'admin_session_extra_field_workflow', requirements: ['id' => '\d+', 'role' => '\d+'], methods: ['GET'], priority: 10)]
-    #[Route('/{handler}-extra-field-data/{id}/workflow/{role}', name: 'admin_extra_field_workflow', requirements: ['handler' => 'user|course', 'id' => '\d+', 'role' => '\d+'], methods: ['GET'], priority: 10)]
+    #[Route('/{handler}-extra-field-data/{id}/workflow/{role}', name: 'admin_extra_field_workflow', requirements: ['handler' => '[a-z_]+', 'id' => '\d+', 'role' => '\d+'], methods: ['GET'], priority: 10)]
     public function workflow(int $id, int $role, Request $request): JsonResponse
     {
         $this->scope($request);
@@ -278,7 +278,7 @@ final class SessionExtraFieldController extends AbstractController
     }
 
     #[Route('/session-extra-field-data/{id}/workflow/{role}', name: 'admin_session_extra_field_save_workflow', requirements: ['id' => '\d+', 'role' => '\d+'], methods: ['POST'], priority: 10)]
-    #[Route('/{handler}-extra-field-data/{id}/workflow/{role}', name: 'admin_extra_field_save_workflow', requirements: ['handler' => 'user|course', 'id' => '\d+', 'role' => '\d+'], methods: ['POST'], priority: 10)]
+    #[Route('/{handler}-extra-field-data/{id}/workflow/{role}', name: 'admin_extra_field_save_workflow', requirements: ['handler' => '[a-z_]+', 'id' => '\d+', 'role' => '\d+'], methods: ['POST'], priority: 10)]
     public function saveWorkflow(int $id, int $role, Request $request): JsonResponse
     {
         $this->scope($request);
@@ -332,7 +332,7 @@ final class SessionExtraFieldController extends AbstractController
     }
 
     #[Route('/session-extra-field-data/{id}/translations/{optionId}', name: 'admin_session_extra_field_translations', requirements: ['id' => '\d+', 'optionId' => '\d+'], methods: ['GET'], priority: 10)]
-    #[Route('/{handler}-extra-field-data/{id}/translations/{optionId}', name: 'admin_extra_field_translations', requirements: ['handler' => 'user|course', 'id' => '\d+', 'optionId' => '\d+'], methods: ['GET'], priority: 10)]
+    #[Route('/{handler}-extra-field-data/{id}/translations/{optionId}', name: 'admin_extra_field_translations', requirements: ['handler' => '[a-z_]+', 'id' => '\d+', 'optionId' => '\d+'], methods: ['GET'], priority: 10)]
     public function translations(int $id, int $optionId, Request $request): JsonResponse
     {
         $this->scope($request);
@@ -343,7 +343,7 @@ final class SessionExtraFieldController extends AbstractController
     }
 
     #[Route('/session-extra-field-data/{id}/translations/{optionId}', name: 'admin_session_extra_field_save_translations', requirements: ['id' => '\d+', 'optionId' => '\d+'], methods: ['POST'], priority: 10)]
-    #[Route('/{handler}-extra-field-data/{id}/translations/{optionId}', name: 'admin_extra_field_save_translations', requirements: ['handler' => 'user|course', 'id' => '\d+', 'optionId' => '\d+'], methods: ['POST'], priority: 10)]
+    #[Route('/{handler}-extra-field-data/{id}/translations/{optionId}', name: 'admin_extra_field_save_translations', requirements: ['handler' => '[a-z_]+', 'id' => '\d+', 'optionId' => '\d+'], methods: ['POST'], priority: 10)]
     public function saveTranslations(int $id, int $optionId, Request $request): JsonResponse
     {
         $this->scope($request);
@@ -643,7 +643,7 @@ final class SessionExtraFieldController extends AbstractController
     private function handler(Request $request): string
     {
         $handler = $request->attributes->get('handler', 'session');
-        if (!\is_string($handler) || !\in_array($handler, ['user', 'course', 'session'], true)) {
+        if (!\is_string($handler) || !\in_array($handler, \ExtraField::getValidExtraFieldTypes(), true)) {
             throw $this->createNotFoundException();
         }
 
@@ -652,12 +652,7 @@ final class SessionExtraFieldController extends AbstractController
 
     private function itemType(Request $request): int
     {
-        return match ($this->handler($request)) {
-            'user' => ExtraField::USER_FIELD_TYPE,
-            'course' => ExtraField::COURSE_FIELD_TYPE,
-            'session' => ExtraField::SESSION_FIELD_TYPE,
-            default => throw $this->createNotFoundException(),
-        };
+        return (int) \ExtraField::getExtraFieldTypeFromString($this->handler($request));
     }
 
     private function scope(Request $request): void

@@ -792,7 +792,7 @@ import { computed, nextTick, onMounted, ref, unref, watch } from "vue"
 import { getCourseContext } from "../../utils/courseContext"
 import { useDatatableList } from "../../composables/datatableList"
 import { useFormatDate } from "../../composables/formatDate"
-import baseService from "../../services/baseService"
+import baseService, { MAX_ITEMS_PER_PAGE } from "../../services/baseService"
 import documentsService from "../../services/documents"
 import aiService from "../../services/aiService"
 import gradebookService from "../../services/gradebookService"
@@ -1233,8 +1233,8 @@ watch([items, totalItems], () => {
 function resolveDefaultRows(total = 0) {
   const raw = platformConfigStore.getSetting("display.table_default_row", 10)
   const def = Number(raw)
-  if (def === 0) return total || Number.MAX_SAFE_INTEGER
-  return Number.isFinite(def) && def > 0 ? def : 10
+  if (def === 0) return Math.min(total || MAX_ITEMS_PER_PAGE, MAX_ITEMS_PER_PAGE)
+  return Number.isFinite(def) && def > 0 ? Math.min(def, MAX_ITEMS_PER_PAGE) : 10
 }
 
 const canEdit = (item) => {
@@ -1323,7 +1323,7 @@ watch(
 watch(totalItems, (n) => {
   const def = Number(platformConfigStore.getSetting("display.table_default_row", 10))
   if (def === 0 && n) {
-    options.value.itemsPerPage = n
+    options.value.itemsPerPage = Math.min(n, MAX_ITEMS_PER_PAGE)
     options.value.page = 1
     tableLoading.value = true
     onUpdateOptions(options.value)

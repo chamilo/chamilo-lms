@@ -103,6 +103,12 @@ final class CourseReportingConfiguration
      * @var array<int, array<string, mixed>>
      */
     #[Groups(['course_reporting_configuration:read'])]
+    public array $courseTeachers = [];
+
+    /**
+     * @var array<int, array<string, mixed>>
+     */
+    #[Groups(['course_reporting_configuration:read'])]
     public array $sessions = [];
 
     /**

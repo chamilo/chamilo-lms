@@ -43,6 +43,7 @@ import { useI18n } from "vue-i18n"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import { MAX_ITEMS_PER_PAGE } from "../../services/baseService"
 
 const props = defineProps({
   report: { type: Object, required: true },
@@ -72,7 +73,7 @@ async function load(key, row, signal) {
   let path
   if (key === "user") {
     path = "course-reporting/learners"
-    params.set("itemsPerPage", "1000")
+    params.set("itemsPerPage", String(MAX_ITEMS_PER_PAGE))
   } else if (key === "exercise") {
     path = "exercise/list"
   } else if (key === "attempt") {
@@ -81,7 +82,6 @@ async function load(key, row, signal) {
     if (!row.resource_node_id) throw new Error("Missing course node")
     path = "learning_paths"
     params.set("resourceNode.parent", row.resource_node_id)
-    params.set("pagination", "false")
   }
 
   const items = []

@@ -15170,9 +15170,6 @@ msgstr "Konfigūruoti plėtinius"
 msgid "There are not questions for this survey"
 msgstr "Šioje apklausoje nėra klausimų"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Leisti besimokantiesiems ištrinti savo publikacijas"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Prašome patvirtinti pasirinkimą. Tai ištrins visus failus be atkūrimo galimybės"
 
@@ -39989,8 +39986,8 @@ msgstr "Aktyvuoti teisinį pranešimą"
 msgid "Agreement content"
 msgstr "Sutarties turinys"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Leisti mokiniams ištrinti savo publikaciją"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Leisti mokiniams redaguoti arba ištrinti savo publikacijas (kol neįvertintos)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Leisti mokiniams redaguoti darbotvarkę"
@@ -47280,6 +47277,9 @@ msgstr "Eilutė %s: vartotojas '%s' nerastas."
 
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "Eilutė %s: vartotojas '%s' pašalintas iš '%s'."
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Redagavimas apribotas tik registruotiems vartotojams. Pirmiausia įsitikinkite, kad oficialiai užsiprenumeravote šį kursą kursų kataloge. Šiuo metu jį naudojate kaip svečias."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Eilutė %s: vartotojas '%s' sėkmingai priskirtas '%s'."

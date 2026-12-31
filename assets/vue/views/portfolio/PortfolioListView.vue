@@ -41,6 +41,17 @@
       />
     </SectionHeader>
 
+    <BaseMessage
+      v-if="data.isGuest"
+      type="warning"
+    >
+      {{
+        t(
+          "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.",
+        )
+      }}
+    </BaseMessage>
+
     <div v-if="filtersVisible">
       <SectionHeader
         :show-student-view-button="false"
@@ -421,6 +432,7 @@ function emptyData() {
     advancedSharingEnabled: false,
     totalItems: 0,
     canCreate: false,
+    isGuest: false,
     canViewDetails: false,
     canManageCategories: false,
     canManageTags: false,

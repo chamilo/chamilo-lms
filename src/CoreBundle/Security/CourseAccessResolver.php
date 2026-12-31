@@ -139,6 +139,16 @@ final class CourseAccessResolver
             return [];
         }
 
+        // A Closed course is only open to its teachers and to the coaches of the session.
+        if (Course::CLOSED === $course->getVisibility()
+            && !$course->hasUserAsTeacher($user)
+            && !(null !== $session
+                && $session->hasCourse($course)
+                && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course)))
+        ) {
+            return [];
+        }
+
         if ($course->hasUserAsTeacher($user) || $group->hasTutor($user)) {
             return [ResourceNodeVoter::ROLE_CURRENT_COURSE_GROUP_TEACHER];
         }

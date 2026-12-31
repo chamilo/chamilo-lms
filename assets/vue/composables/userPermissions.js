@@ -61,7 +61,7 @@ async function fetchPermission(tutor, coach, sessionCoach, checkStudentView, cid
  * request and one cached result.
  *
  * @param {{ tutor?: boolean, coach?: boolean, sessionCoach?: boolean, checkStudentView?: boolean }} options
- * @returns {{ isAllowedToEdit: import('vue').ComputedRef<boolean> }}
+ * @returns {{ isAllowedToEdit: import('vue').ComputedRef<boolean>, isAllowedToEditLoaded: import('vue').ComputedRef<boolean> }}
  *
  * @example
  * // Default (equivalent to api_is_allowed_to_edit())
@@ -99,8 +99,14 @@ export function useIsAllowedToEdit({
     isEmbeddedStudentView.value ? false : (permissionCache.get(key.value) ?? false),
   )
 
+  // isAllowedToEdit is false until the answer arrives: a caller whose request depends on it waits for this,
+  // so that it does not load the learner version first and then the teacher one.
+  const isAllowedToEditLoaded = computed(() => isEmbeddedStudentView.value || permissionCache.has(key.value))
+
   // Trigger initial fetch (no-op if a result is already cached or pending)
-  void fetchPermission(tutor, coach, sessionCoach, checkStudentView, course.value?.id, session.value?.id)
+  if (!permissionCache.has(key.value)) {
+    void fetchPermission(tutor, coach, sessionCoach, checkStudentView, course.value?.id, session.value?.id)
+  }
 
   // Re-fetch on student view toggle, invalidating cache first so the computed updates
   watch(
@@ -113,7 +119,7 @@ export function useIsAllowedToEdit({
     },
   )
 
-  return { isAllowedToEdit }
+  return { isAllowedToEdit, isAllowedToEditLoaded }
 }
 
 // Async helper (navigation guards, one-off imperative calls)
@@ -149,6 +155,32 @@ export async function checkIsAllowedToEdit(
 
   await fetchPermission(tutor, coach, sessionCoach, checkStudentView, cid, sid)
   return permissionCache.get(key) ?? false
+}
+
+/**
+ * Starts the edit permission request for a course context that the store does not hold yet, so that a navigation
+ * guard can run it next to the course request instead of after it. checkIsAllowedToEdit() and useIsAllowedToEdit()
+ * then reuse the pending request or its result, once the store holds the same course and session.
+ *
+ * @param {{ tutor?: boolean, coach?: boolean, sessionCoach?: boolean, checkStudentView?: boolean }} options
+ * @param {number} cid
+ * @param {number} [sid] 0 or undefined outside a session
+ * @returns {Promise<void>}
+ */
+export function prefetchIsAllowedToEdit(
+  { tutor = false, coach = false, sessionCoach = false, checkStudentView = true } = {},
+  cid,
+  sid,
+) {
+  // The store has no session outside a session: the key must hold the same empty value.
+  const sessionId = sid || undefined
+  const key = buildCacheKey(tutor, coach, sessionCoach, checkStudentView, cid, sessionId)
+
+  if (permissionCache.has(key)) {
+    return Promise.resolve()
+  }
+
+  return fetchPermission(tutor, coach, sessionCoach, checkStudentView, cid, sessionId)
 }
 
 // Session/coach helper

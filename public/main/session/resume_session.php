@@ -375,8 +375,7 @@ if (!empty($sessionRelUsers)) {
 
         $reportingLink = Display::url(
             Display::getMdiIcon('chart-box', 'ch-tool-icon', null, 22, get_lang('Reporting')),
-            $codePath.'my_space/myStudents.php?student='.$userId.''.$orig_param.'&id_session='
-            .$sessionId
+            '/reporting/learners/'.$userId.'?'.http_build_query(['returnTo' => 'admin-session-overview', 'returnOverviewSessionId' => $sessionId])
         );
 
         $courseUserLink = Display::url(

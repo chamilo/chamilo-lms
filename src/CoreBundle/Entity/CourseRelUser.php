@@ -48,7 +48,6 @@ use Symfony\Component\Validator\Constraints as Assert;
             uriTemplate: '/me/courses.{_format}',
             paginationEnabled: true,
             paginationItemsPerPage: 20,
-            paginationClientEnabled: true,
             paginationClientItemsPerPage: true,
             normalizationContext: [
                 'groups' => ['course_rel_user:read'],
@@ -63,7 +62,6 @@ use Symfony\Component\Validator\Constraints as Assert;
         'groups' => ['course_rel_user:read'],
         'enable_max_depth' => true,
     ],
-    paginationClientEnabled: true,
     security: "is_granted('ROLE_USER')",
 )]
 #[ApiFilter(

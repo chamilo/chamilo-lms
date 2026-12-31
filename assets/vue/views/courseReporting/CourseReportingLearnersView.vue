@@ -138,20 +138,21 @@
     </section>
 
     <section
-      v-if="configuration.teachers?.length || configuration.sessions?.length"
+      v-if="teams.length || configuration.sessions?.length"
       class="grid gap-4 lg:grid-cols-2"
     >
       <article
-        v-if="configuration.teachers?.length"
+        v-for="team in teams"
+        :key="team.label"
         class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
       >
         <h2 class="mb-3 flex items-center gap-2 text-lg font-semibold">
           <i class="mdi mdi-human-male-board text-primary" />
-          {{ t("Teachers") }}
+          {{ t(team.label) }}
         </h2>
         <div class="flex flex-wrap gap-4">
           <div
-            v-for="teacher in configuration.teachers"
+            v-for="teacher in team.users"
             :key="teacher.id"
             class="flex items-center gap-2"
           >
@@ -260,14 +261,27 @@
           v-if="filterableExtraFields.length"
           class="mt-4 grid gap-4 border-t border-gray-25 pt-4 sm:grid-cols-2 lg:grid-cols-3"
         >
-          <BaseInputText
+          <template
             v-for="field in filterableExtraFields"
-            :id="`course-reporting-extra-filter-${field.id}`"
             :key="field.id"
-            v-model="filters.extraFieldFilters[field.id]"
-            :label="t(field.label)"
-            :name="`extraFieldFilter_${field.id}`"
-          />
+          >
+            <BaseSelect
+              v-if="field.options?.length"
+              :id="`course-reporting-extra-filter-${field.id}`"
+              v-model="filters.extraFieldFilters[field.id]"
+              :label="t(field.label)"
+              :options="field.options"
+              allow-clear
+              :name="`extraFieldFilter_${field.id}`"
+            />
+            <BaseInputText
+              v-else
+              :id="`course-reporting-extra-filter-${field.id}`"
+              v-model="filters.extraFieldFilters[field.id]"
+              :label="t(field.label)"
+              :name="`extraFieldFilter_${field.id}`"
+            />
+          </template>
         </div>
 
         <div class="mt-4 flex flex-col gap-3 border-t border-gray-25 pt-4 sm:flex-row sm:items-end">
@@ -460,7 +474,15 @@
                   only-icon
                   size="small"
                   type="primary-alternative"
-                  :route="learnerDetailRoute(data.id)"
+                  :route="learnerRoute('CourseReportingLearnerDetail', data.id)"
+                />
+                <BaseButton
+                  :label="t('Learner details')"
+                  icon="tracking"
+                  only-icon
+                  size="small"
+                  type="primary-alternative"
+                  :route="learnerRoute('CourseReportingLearnerCourseDetail', data.id)"
                 />
                 <BaseButton
                   v-if="configuration.canUseStudentSuccessAiCoach && data.role === 'student'"
@@ -580,6 +602,7 @@ import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import { useRouteCourseContext } from "../../composables/useRouteCourseContext"
+import { useReportingCellFormat } from "../../composables/courseReporting/reportingCellFormat"
 import courseReportingService from "../../services/courseReportingService"
 import CourseReportingTabs from "./CourseReportingTabs.vue"
 import CourseAutomationPanel from "../../components/courseReporting/CourseAutomationPanel.vue"
@@ -589,6 +612,7 @@ import { usePlatformConfig } from "../../store/platformConfig"
 import learnerCoachService from "../../services/learnerCoachService"
 
 const { t } = useI18n()
+const { formatValue } = useReportingCellFormat()
 const route = useRoute()
 const router = useRouter()
 const { cid, sid, gid, contextQuery } = useRouteCourseContext()
@@ -600,6 +624,7 @@ const configuration = reactive({
   canUseStudentSuccessAiCoach: false,
   tabs: [],
   teachers: [],
+  courseTeachers: [],
   sessions: [],
   groups: [],
   classes: [],
@@ -697,10 +722,26 @@ const configuredExerciseColumns = computed(() =>
   })),
 )
 
-const columnOptions = computed(() => [
-  ...allColumns.map((column) => ({ ...column, label: t(column.label) })),
-  ...configuredExerciseColumns.value,
-])
+// The columns of the current context in the order of the table: "course_log_hide_columns" hides them by position.
+const contextColumns = computed(() => {
+  const unavailable = [
+    Number(configuration.sessionId || 0) > 0 ? "survey" : "registeredAt",
+    configuration.showEmailAddresses ? "" : "email",
+  ]
+
+  return allColumns
+    .filter((column) => !unavailable.includes(column.value))
+    .flatMap((column) => (column.value === "bestScore" ? [column, ...configuredExerciseColumns.value] : [column]))
+})
+
+const columnOptions = computed(() => contextColumns.value.map((column) => ({ ...column, label: t(column.label) })))
+
+const teams = computed(() =>
+  [
+    { label: "Trainers", users: configuration.courseTeachers || [] },
+    { label: "Tutors", users: Number(configuration.sessionId || 0) > 0 ? configuration.teachers || [] : [] },
+  ].filter((team) => team.users.length),
+)
 
 const visibleConfiguredExercises = computed(() =>
   (configuration.configuredExercises || []).filter((exercise) => visibleColumnKeys.value.includes(exercise.columnKey)),
@@ -870,13 +911,9 @@ async function loadConfiguration() {
 
     if (!route.query.visibleColumns) {
       const hiddenIndexes = new Set((configuration.hiddenColumnIndexes || []).map(Number))
-      visibleColumnKeys.value = [
-        ...allColumns
-          .filter((column, index) => !hiddenIndexes.has(index))
-          .filter((column) => configuration.showEmailAddresses || column.value !== "email")
-          .map((column) => column.value),
-        ...configuredExerciseColumns.value.map((column) => column.value),
-      ]
+      visibleColumnKeys.value = contextColumns.value
+        .filter((column, index) => !hiddenIndexes.has(index))
+        .map((column) => column.value)
     } else {
       const validKeys = new Set(columnOptions.value.map((column) => column.value))
       visibleColumnKeys.value = visibleColumnKeys.value.filter((key) => validKeys.has(key))
@@ -889,7 +926,15 @@ async function loadConfiguration() {
 async function loadOverview() {
   overviewLoading.value = true
   try {
-    Object.assign(overview, await courseReportingService.getOverview(requestContext()))
+    Object.assign(
+      overview,
+      await courseReportingService.getOverview({
+        ...requestContext(),
+        keyword: filters.keyword,
+        groupFilter: filters.groupFilter,
+        extraFieldFilters: serializeExtraFieldFilters(),
+      }),
+    )
   } finally {
     overviewLoading.value = false
   }
@@ -985,7 +1030,7 @@ async function syncRoute() {
 async function applyFilters() {
   filters.page = 1
   await syncRoute()
-  await loadLearners()
+  await Promise.all([loadOverview(), loadLearners()])
 }
 
 async function onPage(event) {
@@ -1014,9 +1059,9 @@ function sessionReportingRoute(sessionId) {
   }
 }
 
-function learnerDetailRoute(userId) {
+function learnerRoute(name, userId) {
   return {
-    name: "CourseReportingLearnerCourseDetail",
+    name,
     params: { userId },
     query: contextQuery.value,
   }
@@ -1061,12 +1106,7 @@ function formatOptionalPercent(value) {
 }
 
 function formatDateTime(value) {
-  if (!value) {
-    return "-"
-  }
-
-  const parsed = new Date(String(value).replace(" ", "T"))
-  return Number.isNaN(parsed.getTime()) ? String(value) : parsed.toLocaleString()
+  return formatValue(value, "datetime")
 }
 
 function printReport() {

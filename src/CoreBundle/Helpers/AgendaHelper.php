@@ -117,6 +117,12 @@ readonly class AgendaHelper
         }
 
         foreach ($resourceNode->getResourceLinks() as $link) {
+            // Nobody gets the events of a hidden course, not even the ones sent to them.
+            $course = $link->getCourse();
+            if (true === $course?->isHidden()) {
+                continue;
+            }
+
             $linkUser = $link->getUser();
             if (null !== $linkUser) {
                 if ($linkUser->getId() === $user->getId()) {
@@ -126,7 +132,6 @@ readonly class AgendaHelper
                 continue;
             }
 
-            $course = $link->getCourse();
             if (null === $course) {
                 continue;
             }
@@ -138,6 +143,10 @@ readonly class AgendaHelper
 
             if ($isTeacher) {
                 return true;
+            }
+
+            if (!$this->followsCourseEvents($user, $course, $session)) {
+                continue;
             }
 
             $isMember = $session instanceof Session
@@ -153,6 +162,30 @@ readonly class AgendaHelper
         }
 
         return false;
+    }
+
+    /**
+     * Whether a member of the course gets its events: nobody does in a hidden course, and only the teachers and
+     * the coaches of the session do in a Closed one. The administrators always do. The user may be other than
+     * the current one, as in the reminders sent from the console.
+     */
+    public function followsCourseEvents(User $user, Course $course, ?Session $session = null): bool
+    {
+        if ($this->security->isGrantedForUser($user, 'ROLE_ADMIN')) {
+            return true;
+        }
+
+        if ($course->isHidden()) {
+            return false;
+        }
+
+        if (Course::CLOSED !== $course->getVisibility()) {
+            return true;
+        }
+
+        return $session instanceof Session
+            ? $session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course)
+            : $course->hasUserAsTeacher($user);
     }
 
     /**

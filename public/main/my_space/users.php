@@ -182,10 +182,10 @@ function get_users($from, $limit, $column, $direction)
         $row[] = $string_date;
 
         if (isset($_GET['id_coach']) && 0 != intval($_GET['id_coach'])) {
-            $detailsLink = '<a href="myStudents.php?student='.$student_id.'&id_coach='.$coach_id.'&id_session='.$sessionId.'">
+            $detailsLink = '<a href="/reporting/learners/'.$student_id.'">
 				            '.Display::getMdiIcon(ActionIcon::VIEW_DETAILS, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Details')).'</a>';
         } else {
-            $detailsLink = '<a href="myStudents.php?student='.$student_id.'">
+            $detailsLink = '<a href="/reporting/learners/'.$student_id.'">
 				            '.Display::getMdiIcon(ActionIcon::VIEW_DETAILS, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Details')).'</a>';
         }
 

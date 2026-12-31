@@ -31,53 +31,60 @@
       </template>
     </Column>
 
-    <Column
-      v-if="showMetaColumns"
-      :header="t('Feedback')"
-    >
+    <Column :header="t('Feedback')">
       <template #body="slotProps">
-        <div
-          v-if="slotProps.data.feedbackCount > 0"
-          class="flex items-center gap-2"
-        >
-          <BaseTag
-            :label="`${slotProps.data.feedbackCount} ${t('Feedback')}`"
-            type="primary"
-          />
-          <BaseButton
-            :label="t('Feedback')"
-            icon="comment"
-            only-icon
-            size="small"
-            type="tertiary-text"
-            @click="openCommentDialog(slotProps.data)"
-          />
-        </div>
+        <BaseButton
+          v-if="slotProps.data.latestSubmission?.comments"
+          :label="`${slotProps.data.latestSubmission.comments} ${t('Feedback')}`"
+          icon="comment"
+          size="small"
+          type="primary-text"
+          @click="openLatestSubmission(slotProps.data)"
+        />
+        <span v-else>-</span>
+      </template>
+    </Column>
+
+    <Column :header="t('Last upload')">
+      <template #body="slotProps">
+        <template v-if="slotProps.data.latestSubmission">
+          <span v-if="slotProps.data.latestSubmission.score">
+            {{ slotProps.data.latestSubmission.score }} / {{ slotProps.data.qualification }} -
+          </span>
+          {{ abbreviatedDatetime(slotProps.data.latestSubmission.sentDate) }}
+        </template>
         <span v-else>-</span>
       </template>
     </Column>
 
     <Column
-      v-if="showMetaColumns"
-      :header="t('Last upload')"
+      v-if="othersVisible"
+      :header="t('Others')"
     >
       <template #body="slotProps">
-        {{ abbreviatedDatetime(slotProps.data.sentDate) || "-" }}
+        <BaseButton
+          :label="t('Others')"
+          :route="getOthersLink(slotProps.data)"
+          icon="account-group"
+          only-icon
+          size="small"
+          type="primary-text"
+        />
       </template>
     </Column>
   </BaseTable>
 
   <CorrectAndRateModal
+    v-if="correctingItem"
     v-model="showCorrectAndRateDialog"
     :item="correctingItem"
     @commentSent="loadAssignments"
-    @update:modelValue="handleDialogVisibility"
   />
 </template>
 
 <script setup>
 import Column from "primevue/column"
-import { ref, onMounted, nextTick, computed } from "vue"
+import { ref, onMounted, nextTick } from "vue"
 import { useI18n } from "vue-i18n"
 import { useFormatDate } from "../../composables/formatDate"
 import { useNotification } from "../../composables/notification"
@@ -87,7 +94,6 @@ import assignmentService from "../../services/assignmentService"
 import BaseIcon from "../basecomponents/BaseIcon.vue"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseTable from "../basecomponents/BaseTable.vue"
-import BaseTag from "../basecomponents/BaseTag.vue"
 import CorrectAndRateModal from "./CorrectAndRateModal.vue"
 
 const { t, locale } = useI18n()
@@ -98,23 +104,23 @@ const { cid, sid, gid } = getCourseContext()
 
 const assignments = ref([])
 const loading = ref(false)
+const othersVisible = ref(false)
 
 const showCorrectAndRateDialog = ref(false)
 const correctingItem = ref(null)
-const showMetaColumns = computed(() => false)
 
-function openCommentDialog(item) {
-  correctingItem.value = null
-  nextTick(() => {
-    correctingItem.value = item
+async function openLatestSubmission({ latestSubmission }) {
+  try {
+    correctingItem.value = await assignmentService.getPublication(latestSubmission.id, {
+      cid,
+      ...(sid && { sid }),
+      ...(gid && { gid }),
+    })
+    // The dialog loads its content when it goes from closed to open.
+    await nextTick()
     showCorrectAndRateDialog.value = true
-  })
-}
-
-function handleDialogVisibility(newVal) {
-  showCorrectAndRateDialog.value = newVal
-  if (!newVal) {
-    correctingItem.value = null
+  } catch (error) {
+    showErrorNotification(error)
   }
 }
 
@@ -126,6 +132,7 @@ async function loadAssignments() {
       ...item,
       id: item.iid,
     }))
+    othersVisible.value = response.othersVisible === true
   } catch (e) {
     showErrorNotification(e)
   } finally {
@@ -171,6 +178,14 @@ function getAssignmentDetailLink(assignment) {
   return {
     name: "AssignmentDetail",
     params: { id: assignment.id, node: getNodeIdFromAssignment(assignment) },
+    query: { cid, ...(sid && { sid }), ...(gid && { gid }) },
+  }
+}
+
+function getOthersLink(assignment) {
+  return {
+    name: "AssignmentOthers",
+    params: { id: assignment.id, node: route.params.node },
     query: { cid, ...(sid && { sid }), ...(gid && { gid }) },
   }
 }

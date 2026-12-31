@@ -1607,7 +1607,7 @@ class SessionManager
                 'sid' => (int) $sessionId,
             ]).'"> %s </a>';
             $linkForum = '<a href="'.getForumToolUrl((int) $course['real_id'], (int) $sessionId).'"> %s </a>';
-            $linkWork = '<a href="'.api_get_path(WEB_CODE_PATH).'work/work.php?cid='.$course['real_id'].'&sid='.$sessionId.'"> %s </a>';
+            $linkWork = '<a href="'.getWorkVueUrl('', [], (int) $course['real_id'], (int) $sessionId, 0).'"> %s </a>';
             // The survey tool lives at /resources/survey/{courseResourceNodeId}/; the legacy
             // list it used to point at links on to survey/reporting.php, which now denies
             // access. Without a resource node there is nothing to link to, so plain text.

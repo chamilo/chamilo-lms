@@ -12,7 +12,7 @@ use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 
 /**
- * The pages of main/my_space that have a Vue page send the old links to it, with the filters that it knows.
+ * The pages of main/my_space, and the one that assigns skills, that have a Vue page send the old links to it, with the filters that it knows.
  */
 final class MySpaceRedirectsTest extends TestCase
 {
@@ -39,7 +39,25 @@ final class MySpaceRedirectsTest extends TestCase
 
         yield ['access_details.php', ['student' => '5', 'cid' => '3', 'from' => '2026-01-01', 'to' => '2026-02-01', 'type' => 'month'], '/reporting/learners/5/courses/3/access-details?startDate=2026-01-01&endDate=2026-02-01&mode=month'];
 
+        yield ['access_details_session.php', ['user_id' => '5'], '/reporting/learners/5/activity-report'];
+
+        yield ['access_details_session.php', ['user_id' => '5', 'cid' => '3', 'course' => 'ABC', 'sid' => '7'], '/reporting/learners/5/activity-report?cid=3&sid=7'];
+
+        yield ['lp_tracking.php', ['student_id' => '5', 'lp_id' => '8', 'cid' => '3', 'sid' => '7', 'course' => 'ABC'], '/reporting/learners/5/learning-paths/8?courseId=3&sessionId=7'];
+
+        yield ['lp_tracking.php', ['student_id' => '5', 'lp_id' => '8', 'course' => 'ABC'], '/reporting/learners/5'];
+
+        yield ['session.php', [], '/reporting/sessions'];
+
+        yield ['session.php', ['action' => 'export_to_pdf', 'session_to_export' => '4', 'student' => '5'], '/api/global-reporting/sessions/4/learner-report.pdf?type=attendance&userId=5'];
+
+        yield ['session.php', ['action' => 'export_to_pdf', 'session_to_export' => '4', 'type' => 'achievement', 'all_students' => '1'], '/api/global-reporting/sessions/4/learner-reports.zip?type=achievement'];
+
         yield ['admin.php', [], '/reporting/admin/administrators'];
+
+        yield ['company_reports.php', [], '/reporting/company'];
+
+        yield ['company_reports_resumed.php', [], '/reporting/company/summary'];
 
         yield ['exercise_category_report.php', [], '/reporting/admin/exercise-categories'];
 
@@ -61,6 +79,26 @@ final class MySpaceRedirectsTest extends TestCase
         yield ['course.php', ['user_id' => '9'], '/reporting/courses?userId=9'];
 
         yield ['teachers.php', [], '/reporting/teachers'];
+
+        yield ['myStudents.php', [], '/reporting/learners'];
+
+        yield ['myStudents.php', ['student' => '9', 'course' => ''], '/reporting/learners/9'];
+
+        yield ['myStudents.php', ['student' => '9', 'cid' => '3', 'sid' => '4', 'details' => 'true'], '/reporting/learners/9/courses/3?sid=4'];
+
+        yield ['myStudents.php', ['student' => '9', 'cid' => '3', 'id_session' => '0'], '/reporting/learners/9/courses/3'];
+
+        yield ['myStudents.php', ['student' => '9', 'action' => 'all_attendance'], '/reporting/learners/9/attendances'];
+
+        yield ['myStudents.php', ['student' => '9', 'action' => 'reset_lp', 'lp_id' => '5'], '/reporting/learners/9'];
+
+        yield ['../skills/assign.php', ['user' => '9'], '/skill/assign/9'];
+
+        yield ['../skills/assign.php', ['user' => '9', 'id' => '2'], '/skill/assign/9?skillId=2'];
+
+        yield ['../skills/assign.php', ['user' => '9', 'id' => '2', 'current_value' => '5', 'current' => 'sub_skill_id_1', 'sub_skill_list' => '2,5'], '/skill/assign/9?skillId=5'];
+
+        yield ['../skills/assign.php', [], '/skill/wheel'];
 
         yield ['student.php', ['id_coach' => '3'], '/reporting/learners'];
 

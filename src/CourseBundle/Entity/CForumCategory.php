@@ -207,6 +207,7 @@ use Symfony\Component\Validator\Constraints as Assert;
                 ],
             ),
             security: "is_granted('ROLE_CURRENT_COURSE_STUDENT') or is_granted('ROLE_CURRENT_COURSE_SESSION_STUDENT')",
+            paginationEnabled: false,
             provider: ForumCategoryCollectionStateProvider::class,
             parameters: [
                 'cid' => new QueryParameter(

@@ -154,7 +154,7 @@ onMounted(() => load(queryId()))
         <BaseTable :values="pending" :total-items="pending.length" :is-loading="loading" data-key="id" :text-for-empty="t('No results found')">
           <Column field="name" :header="t('Student')" sortable>
             <template #body="{ data }">
-              <BaseAppLink :url="`/main/my_space/myStudents.php?student=${data.userId}`">{{ data.name }}</BaseAppLink>
+              <BaseAppLink :url="`/reporting/learners/${data.userId}`">{{ data.name }}</BaseAppLink>
             </template>
           </Column>
           <Column :header="t('Detail')">
@@ -172,7 +172,7 @@ onMounted(() => load(queryId()))
         <BaseTable :values="linked" :total-items="linked.length" :is-loading="loading" data-key="id" :text-for-empty="t('No results found')">
           <Column field="name" :header="t('Student')" sortable>
             <template #body="{ data }">
-              <BaseAppLink :url="`/main/my_space/myStudents.php?student=${data.userId}`">{{ data.name }}</BaseAppLink>
+              <BaseAppLink :url="`/reporting/learners/${data.userId}`">{{ data.name }}</BaseAppLink>
             </template>
           </Column>
           <Column :header="t('Detail')">

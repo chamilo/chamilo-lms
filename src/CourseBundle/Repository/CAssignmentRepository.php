@@ -19,9 +19,12 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAssignmentComment;
+use Chamilo\CourseBundle\Entity\CAssignmentRelDocument;
 use Chamilo\CourseBundle\Entity\CAssignmentRelUser;
+use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupCategory;
+use DateTimeInterface;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\Query\Expr\Join;
@@ -515,6 +518,191 @@ final class CAssignmentRepository extends ResourceRepository
             iterator_to_array($paginator),
             \count($paginator),
         ];
+    }
+
+    /**
+     * What a learner handed in, in all the assignments of the course or of the session, the latest first.
+     *
+     * @return list<CAssignment>
+     */
+    public function findSubmissionsOfLearner(User $learner, Course $course, ?Session $session, ?CGroup $group = null): array
+    {
+        $qb = $this->createQueryBuilder('submission')
+            ->join('submission.publicationParent', 'assignment')
+            ->addSelect('assignment')
+            ->join('submission.resourceNode', 'resourceNode')
+            ->join('resourceNode.resourceLinks', 'resourceLink')
+            ->where('submission.user = :learner')
+            ->andWhere("submission.filetype = 'file'")
+            ->andWhere('submission.active IN (0, 1)')
+            ->andWhere('resourceLink.course = :course')
+            ->andWhere('resourceLink.deletedAt IS NULL')
+            ->setParameter('learner', (int) $learner->getId())
+            ->setParameter('course', (int) $course->getId())
+            ->orderBy('submission.sentDate', 'DESC')
+            ->addOrderBy('submission.iid', 'DESC')
+        ;
+        if (null !== $session) {
+            $qb->andWhere('resourceLink.session = :session')->setParameter('session', (int) $session->getId());
+        } else {
+            $qb->andWhere('resourceLink.session IS NULL');
+        }
+        if (null !== $group) {
+            $qb->andWhere('IDENTITY(resourceLink.group) = :group')->setParameter('group', (int) $group->getIid());
+        }
+
+        return array_values($qb->getQuery()->getResult());
+    }
+
+    /**
+     * What the other learners handed in for an assignment, of what everybody can see: accepted and published.
+     *
+     * @return array{list<CAssignment>, int} The page asked for, and how many there are in all
+     */
+    public function findSubmissionsOfOthers(
+        CAssignment $assignment,
+        User $viewer,
+        Course $course,
+        ?Session $session,
+        int $groupId,
+        int $page,
+        int $itemsPerPage,
+        string $sort = 'lastname',
+        bool $descending = false,
+    ): array {
+        $sorts = [
+            'firstname' => 'user.firstname',
+            'lastname' => 'user.lastname',
+            'title' => 'submission.title',
+            'score' => 'submission.qualification',
+            'sentDate' => 'submission.sentDate',
+            'reviewed' => 'submission.qualificatorId',
+        ];
+        $qb = $this->createQueryBuilder('submission')
+            ->join('submission.user', 'user')
+            ->addSelect('user')
+            ->join('submission.resourceNode', 'resourceNode')
+            ->join('resourceNode.resourceLinks', 'resourceLink')
+            ->where('submission.publicationParent = :assignment')
+            ->andWhere("submission.filetype = 'file'")
+            ->andWhere('submission.active = 1')
+            ->andWhere('submission.accepted = true')
+            ->andWhere('submission.user <> :viewer')
+            ->andWhere('resourceLink.course = :course')
+            ->andWhere('resourceLink.visibility = :published')
+            ->andWhere('resourceLink.deletedAt IS NULL')
+            ->setParameter('assignment', (int) $assignment->getIid())
+            ->setParameter('viewer', (int) $viewer->getId())
+            ->setParameter('course', (int) $course->getId())
+            ->setParameter('published', ResourceLink::VISIBILITY_PUBLISHED)
+            ->orderBy($sorts[$sort] ?? $sorts['lastname'], $descending ? 'DESC' : 'ASC')
+            ->addOrderBy('submission.iid', 'ASC')
+            ->setFirstResult(($page - 1) * $itemsPerPage)
+            ->setMaxResults($itemsPerPage)
+        ;
+        if (null !== $session) {
+            $qb->andWhere('resourceLink.session = :session')->setParameter('session', (int) $session->getId());
+        } else {
+            $qb->andWhere('resourceLink.session IS NULL');
+        }
+        if ($groupId > 0) {
+            $qb->andWhere('IDENTITY(resourceLink.group) = :group')->setParameter('group', $groupId);
+        } else {
+            $qb->andWhere('resourceLink.group IS NULL');
+        }
+
+        $paginator = new Paginator($qb);
+
+        return [array_values(iterator_to_array($paginator)), \count($paginator)];
+    }
+
+    /**
+     * The latest submission of a learner for each assignment, and how many comments all of them have.
+     *
+     * @param list<int> $assignmentIds
+     *
+     * @return array<int, array{id: int, sentDate: DateTimeInterface|null, score: float, comments: int}>
+     */
+    public function findLatestSubmissions(User $learner, array $assignmentIds): array
+    {
+        $rows = $this->createQueryBuilder('submission')
+            ->select(
+                'submission.iid AS id',
+                'IDENTITY(submission.publicationParent) AS assignmentId',
+                'submission.sentDate AS sentDate',
+                'submission.qualification AS score',
+                '(SELECT COUNT(comment.iid) FROM '.CAssignmentComment::class.' comment WHERE comment.publication = submission AND comment.teacherOnly = false) AS comments',
+            )
+            ->where('submission.user = :learner')
+            ->andWhere('IDENTITY(submission.publicationParent) IN (:assignments)')
+            ->andWhere("submission.filetype = 'file'")
+            ->andWhere('submission.active IN (0, 1)')
+            ->setParameter('learner', (int) $learner->getId())
+            ->setParameter('assignments', $assignmentIds)
+            ->orderBy('submission.sentDate', 'DESC')
+            ->addOrderBy('submission.iid', 'DESC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        $latest = [];
+        foreach ($rows as $row) {
+            $id = (int) $row['assignmentId'];
+            $latest[$id] ??= ['id' => (int) $row['id'], 'sentDate' => $row['sentDate'], 'score' => (float) $row['score'], 'comments' => 0];
+            $latest[$id]['comments'] += (int) $row['comments'];
+        }
+
+        return $latest;
+    }
+
+    /**
+     * The documents of an assignment that a learner already answered.
+     *
+     * @return list<int>
+     */
+    public function findAnsweredDocumentIds(CAssignment $assignment, User $learner): array
+    {
+        return array_map(intval(...), $this->createQueryBuilder('submission')
+            ->select('DISTINCT submission.documentId')
+            ->where('submission.publicationParent = :assignment')
+            ->andWhere('submission.user = :learner')
+            ->andWhere("submission.filetype = 'file'")
+            ->andWhere('submission.active IN (0, 1)')
+            ->andWhere('submission.documentId > 0')
+            ->setParameter('assignment', (int) $assignment->getIid())
+            ->setParameter('learner', (int) $learner->getId())
+            ->getQuery()
+            ->getSingleColumnResult());
+    }
+
+    /**
+     * A document that a teacher added to the assignment, for the learners to answer from it.
+     */
+    public function findDocumentOfAssignment(CAssignment $assignment, int $documentId): ?CDocument
+    {
+        return $this->getEntityManager()->getRepository(CAssignmentRelDocument::class)->findOneBy([
+            'publication' => (int) $assignment->getIid(),
+            'document' => $documentId,
+        ])?->getDocument();
+    }
+
+    /**
+     * Whether somebody already sent this file, or another one with the same name, for the assignment.
+     */
+    public function hasSubmissionNamed(CAssignment $assignment, string $filename): bool
+    {
+        return (int) $this->createQueryBuilder('submission')
+            ->select('COUNT(submission.iid)')
+            ->leftJoin('submission.resourceNode', 'resourceNode')
+            ->leftJoin('resourceNode.resourceFiles', 'resourceFile')
+            ->where('submission.publicationParent = :assignment')
+            ->andWhere("submission.filetype = 'file'")
+            ->andWhere('submission.active = 1')
+            ->andWhere('submission.title = :filename OR resourceFile.originalName = :filename')
+            ->setParameter('assignment', (int) $assignment->getIid())
+            ->setParameter('filename', $filename)
+            ->getQuery()
+            ->getSingleScalarResult() > 0
+        ;
     }
 
     public function findAllSubmissionsByAssignment(

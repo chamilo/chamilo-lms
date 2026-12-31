@@ -182,27 +182,27 @@ final readonly class SessionCreationExtraFields
     /**
      * Caller owns authorization and the transaction. Keep old assets for existing references.
      */
-    public function persistFiles(int $sessionId, array $files): void
+    public function persistFiles(int $itemId, array $files, int $itemType = Field::SESSION_FIELD_TYPE): void
     {
         foreach ($files as $fieldId => $file) {
             $field = $this->em->find(Field::class, $fieldId);
-            if (!$field instanceof Field || Field::SESSION_FIELD_TYPE !== $field->getItemType() || !self::isFile($field->getValueType())) {
+            if (!$field instanceof Field || $itemType !== $field->getItemType() || !self::isFile($field->getValueType())) {
                 throw new InvalidArgumentException('Invalid format');
             }
-            $rows = $this->rows($sessionId, $fieldId);
+            $rows = $this->rows($itemId, $fieldId);
             if (\count($rows) > 1) {
                 throw new InvalidArgumentException('Invalid format');
             }
             if (null !== $file) {
                 $asset = (new Asset())
                     ->setCategory(Asset::EXTRA_FIELD)
-                    ->setTitle('session-extra-'.bin2hex(random_bytes(16)).'.'.$file['extension'])
+                    ->setTitle((Field::SESSION_FIELD_TYPE === $itemType ? 'session' : 'item').'-extra-'.bin2hex(random_bytes(16)).'.'.$file['extension'])
                     ->setCrop($file['crop'])
                 ;
                 // Vich records the upload's original name separately from the unique physical title.
                 $asset->setFile($file['upload'] ?? CreateUploadedFileHelper::fromString($file['name'], $file['mime'], $file['content']));
                 $this->em->persist($asset);
-                $row = $rows[0] ?? (new ExtraFieldValues())->setItemId($sessionId)->setField($field);
+                $row = $rows[0] ?? (new ExtraFieldValues())->setItemId($itemId)->setField($field);
                 $row->setFieldValue('1')->setAsset($asset);
                 $this->em->persist($row);
             } else {

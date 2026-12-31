@@ -2256,7 +2256,7 @@ class Attendance
 
                             $attendancesProcess[4] = $attendanceData->getTitle();
                             $attendancesProcess['attendanceName'] = $attendanceData->getTitle();
-                            $attendancesProcess['courseCode'] = $courseItem['course_code'];
+                            $attendancesProcess['courseCode'] = $courseItem['code'];
 
                             $attendancesProcess[5] = $attendanceId;
                             $attendancesProcess['attendanceId'] = $attendanceId;

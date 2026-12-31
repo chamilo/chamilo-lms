@@ -40,7 +40,7 @@ concurrency:
 
 jobs:
     build:
-        name: PHP ${{ matrix.php-versions }} Test on ${{ matrix.operating-system }}
+        name: PHP ${{ matrix.php-versions }} Test on ${{ matrix.operating-system }} (${{ matrix.shard }}/${{ matrix.shards }})
         if: github.event.action != 'closed'
         runs-on: ${{ matrix.operating-system }}
 
@@ -49,6 +49,10 @@ jobs:
             matrix:
                 operating-system: [ubuntu-latest]
                 php-versions: ['8.3']
+                # One process takes more than 90 minutes to run all the tests, so each job runs a part of the
+                # test files, with its own database. To change the number of parts, change both lines.
+                shards: [4]
+                shard: [1, 2, 3, 4]
 
         # Set explicitly so a locally modified .env.test can never point CI at
         # another database.
@@ -92,14 +96,13 @@ jobs:
             - name: Install poppler-utils
               run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
 
-            - name: Setup PHP, with composer and extensions
-              uses: shivammathur/setup-php@v2
+            - name: Install PHP
+              uses: ./.github/actions/install-php
               with:
                   php-version: ${{ matrix.php-versions }}
-                  extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, dom, gd, json, soap, zip, bcmath
-                  ini-values: post_max_size=256M, max_execution_time=600, memory_limit=4096M, date.timezone=Europe/Paris
-                  # Coverage makes the tests about 30% slower, so it is only measured on the branches, not on pull requests
-                  coverage: ${{ github.event_name == 'pull_request' && 'none' || 'pcov' }}
+                  # sqlite3: many tests use a database in memory. pcov measures the coverage, which makes the tests
+                  # about 30% slower: only on the branches, not on pull requests.
+                  packages: sqlite3 ${{ github.event_name != 'pull_request' && 'pcov' || '' }}
 
             - name: Get composer cache directory
               id: composer-cache
@@ -157,15 +160,49 @@ jobs:
                   php bin/console --env=test doctrine:schema:create
                   php bin/console --env=test doctrine:fixtures:load --no-interaction
 
+            # Takes one file out of every N of the sorted list: the slow tests are grouped by directory, so
+            # consecutive files would make some parts much longer than others.
             - name: Run PHPUnit tests
-              run: php bin/phpunit --testdox ${{ github.event_name != 'pull_request' && '--coverage-clover clover.xml' || '' }}
+              shell: bash # with pipefail, unlike the default shell
+              run: |
+                  php bin/phpunit --list-test-files | sed -n 's/^ - //p' | sort \
+                    | awk 'NR % ${{ matrix.shards }} == ${{ matrix.shard }} - 1' > shard.txt
+                  # Without any path, PHPUnit would run all the tests
+                  test -s shard.txt
+                  mapfile -t files < shard.txt
+                  php bin/phpunit --testdox ${{ github.event_name != 'pull_request' && '--coverage-clover clover.xml' || '' }} "${files[@]}"
 
-            - name: Coverage
+            - name: Keep the coverage of this part
               if: github.event_name != 'pull_request'
+              uses: actions/upload-artifact@v7
+              with:
+                  name: coverage-${{ matrix.php-versions }}-${{ matrix.shard }}
+                  path: clover.xml
+                  retention-days: 1
+
+    # Only sent when all the parts pass: with one missing, the coverage would seem to drop.
+    coverage:
+        name: Coverage
+        needs: build
+        if: github.event_name != 'pull_request'
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Get the coverage of all the parts
+              uses: actions/download-artifact@v8
+              with:
+                  pattern: coverage-*
+                  path: coverage
+
+            # Codecov merges the reports of the same commit
+            - name: Coverage
               uses: codecov/codecov-action@v7
               with:
                   token: ${{ secrets.CODECOV_TOKEN }} # not required for public repos
-                  files: ./clover.xml
+                  directory: ./coverage
                   name: codecov-umbrella # optional
                   fail_ci_if_error: false
                   verbose: true

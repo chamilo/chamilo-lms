@@ -100,7 +100,7 @@ Feature: Basic use of a portal on a beta database system
   Scenario: Create a learner and see them in the user list
     Given I am a platform administrator
     And I am on "/admin/user-add"
-    And I wait very long for the page to be loaded
+    And I wait up to 60 seconds for the element "#firstname" to appear
     And I fill in "firstname" with "Beta"
     And I fill in "lastname" with "Learner"
     And I fill in "email" with a unique email prefixed "beta.learner"

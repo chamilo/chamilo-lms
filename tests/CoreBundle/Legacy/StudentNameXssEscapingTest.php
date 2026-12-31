@@ -18,10 +18,7 @@ use Chamilo\Tests\ChamiloTestTrait;
  * teacher/HRM/admin's browser the moment that page was viewed.
  *
  * public/main/my_space/student.php already escaped correctly (htmlspecialchars()) and is left
- * untouched. The three sibling gaps fixed here:
- * - public/main/my_space/myStudents.php's "Message tracking" section printed
- *   $userFollowed['complete_name'] (api_get_person_name() of the raw firstname/lastname) as a
- *   link label with no escaping -- Display::url() escapes its href, never its label.
+ * untouched. The sibling gaps fixed here:
  * - public/main/my_space/teachers.php's grid printed $student_data['firstname']/['lastname']
  *   the same unescaped way student.php itself used to, in both the Display::url()-wrapped branch
  *   and the plain (not even link-wrapped) other name-order branch.
@@ -37,24 +34,6 @@ use Chamilo\Tests\ChamiloTestTrait;
 final class StudentNameXssEscapingTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
-
-    public function testMyStudentsMessageTrackingEscapesTheFollowedUsersCompleteName(): void
-    {
-        $source = (string) file_get_contents(__DIR__.'/../../../public/main/my_space/myStudents.php');
-        self::assertNotSame('', $source, 'myStudents.php is missing');
-
-        self::assertStringContainsString(
-            "htmlspecialchars((string) \$userFollowed['complete_name'], ENT_QUOTES, 'UTF-8')",
-            $source,
-            'the message-tracking link label must escape the followed user\'s complete_name before '
-            .'it reaches Display::url(), which does not escape its label argument'
-        );
-        self::assertStringNotContainsString(
-            "Display::url(\n            \$userFollowed['complete_name'],",
-            $source,
-            'the old raw, unescaped label must be gone'
-        );
-    }
 
     public function testExerciseHistoryEscapesTheAnswerAuthorName(): void
     {

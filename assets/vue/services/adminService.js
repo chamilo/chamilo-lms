@@ -57,11 +57,6 @@ export default {
     return data["hydra:member"] || []
   },
 
-  fetchUsers: async () => {
-    const data = await baseService.get("/api/users?pagination=false")
-    return data["hydra:member"] || []
-  },
-
   createExchange: (payload) => baseService.post("/api/third_party_data_exchanges", payload),
 
   assignExchangeUsers: (userPayload) =>

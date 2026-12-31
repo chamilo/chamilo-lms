@@ -102,15 +102,7 @@ final readonly class LearningPathReportingProvider implements ProviderInterface
         $groupNames = $this->getCourseGroupNames(array_keys($users), $course);
         $classNames = $this->getClassNames(array_keys($users));
 
-        $result = new LearningPathReporting();
-        $result->lpId = (int) $lp->getIid();
-        $result->lpTitle = $lp->getTitle();
-        $result->courseId = (int) $course->getId();
-        $result->courseTitle = $course->getTitle();
-        $result->sessionId = (int) ($session?->getId() ?? 0);
-        $result->showEmail = $this->settingEnabled('show_email_addresses');
-        $result->hideTime = $this->settingEnabled('lp.hide_lp_time');
-        $result->reducedReport = $this->settingEnabled('lp.lp_show_reduced_report');
+        $result = $this->createReport($lp, $course, $session);
         $result->allowUserGroups = $this->settingEnabled('lp.allow_lp_subscription_to_usergroups');
         $result->showTeachers = $showTeachers;
         $result->groupFilter = $groupFilter;
@@ -165,6 +157,25 @@ final readonly class LearningPathReportingProvider implements ProviderInterface
     }
 
     /**
+     * The attempts of one learner, for a caller that checked who may see them.
+     */
+    public function getLearnerReport(CLp $lp, Course $course, ?Session $session, User $user): LearningPathReporting
+    {
+        $userId = (int) $user->getId();
+        $report = $this->createReport($lp, $course, $session);
+        $report->detail = $this->buildDetail(
+            $lp,
+            $course,
+            $session,
+            null,
+            $user,
+            $this->getMetrics($lp, $course, $session, [$userId])[$userId] ?? $this->emptyMetrics(),
+        );
+
+        return $report;
+    }
+
+    /**
      * @return array<int, array{user: User, role: string}>
      */
     public function getUsersForContext(
@@ -180,6 +191,21 @@ final readonly class LearningPathReportingProvider implements ProviderInterface
             $request->query->getBoolean('showTeachers'),
             trim((string) $request->query->get('groupFilter', '')),
         );
+    }
+
+    private function createReport(CLp $lp, Course $course, ?Session $session): LearningPathReporting
+    {
+        $report = new LearningPathReporting();
+        $report->lpId = (int) $lp->getIid();
+        $report->lpTitle = $lp->getTitle();
+        $report->courseId = (int) $course->getId();
+        $report->courseTitle = $course->getTitle();
+        $report->sessionId = (int) ($session?->getId() ?? 0);
+        $report->showEmail = $this->settingEnabled('show_email_addresses');
+        $report->hideTime = $this->settingEnabled('lp.hide_lp_time');
+        $report->reducedReport = $this->settingEnabled('lp.lp_show_reduced_report');
+
+        return $report;
     }
 
     /**
@@ -680,6 +706,8 @@ final readonly class LearningPathReportingProvider implements ProviderInterface
             ->select('item')
             ->from(CLpItem::class, 'item')
             ->andWhere('IDENTITY(item.lp) = :lpId')
+            // The root only holds the tree: it is not a learning object.
+            ->andWhere("item.itemType <> 'root'")
             ->setParameter('lpId', (int) $lp->getIid(), Types::INTEGER)
             ->orderBy('item.displayOrder', 'ASC')
             ->getQuery()
@@ -734,7 +762,7 @@ final readonly class LearningPathReportingProvider implements ProviderInterface
                 'id' => $itemId,
                 'title' => $item->getTitle(),
                 'type' => $item->getItemType(),
-                'level' => max(0, (int) $item->getLvl()),
+                'level' => max(0, (int) $item->getLvl() - 1),
                 'displayOrder' => (int) $item->getDisplayOrder(),
                 'attempts' => $attemptsByItem[$itemId] ?? [],
             ];
@@ -790,7 +818,7 @@ final readonly class LearningPathReportingProvider implements ProviderInterface
                 'order' => $row->getOrderId(),
                 'id' => $row->getInteractionId(),
                 'type' => $row->getInteractionType(),
-                'response' => $row->getStudentResponse(),
+                'response' => $this->formatResponse($row->getStudentResponse()),
                 'result' => $row->getResult(),
                 'latency' => $row->getLatency(),
                 'time' => $row->getCompletionTime(),
@@ -798,6 +826,19 @@ final readonly class LearningPathReportingProvider implements ProviderInterface
         }
 
         return $result;
+    }
+
+    /**
+     * The runtime encodes the answers and separates them with "__|", followed by a value that is not an answer.
+     */
+    private function formatResponse(string $response): string
+    {
+        $parts = explode('__|', urldecode($response));
+        if (\count($parts) >= 3) {
+            array_pop($parts);
+        }
+
+        return implode(', ', $parts);
     }
 
     /**

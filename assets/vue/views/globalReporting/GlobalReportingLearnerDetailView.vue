@@ -52,12 +52,12 @@
         :route="{ name: 'Transcript', query: { userId } }"
       />
       <BaseButton
-        v-if="report.meta.actions?.accessDetailsUrl"
+        v-if="report.meta.actions?.canViewActivityReport"
         :label="t('Access details')"
         icon="tracking"
         only-icon
         type="tertiary-alternative"
-        :to-url="report.meta.actions.accessDetailsUrl"
+        :route="{ name: 'GlobalReportingLearnerActivityReport', params: { userId }, query: route.query }"
       />
       <BaseButton
         v-if="report.meta.actions?.emailUrl"
@@ -84,12 +84,12 @@
         :to-url="report.meta.actions.assignSkillUrl"
       />
       <BaseButton
-        v-if="report.meta.actions?.attendanceUrl"
+        v-if="report.meta.actions?.canViewAttendances"
         :label="t('# attended')"
         icon="tracking"
         only-icon
         type="tertiary-alternative"
-        :to-url="report.meta.actions.attendanceUrl"
+        :route="{ name: 'GlobalReportingLearnerAttendances', params: { userId }, query: route.query }"
       />
       <BaseButton
         v-if="report.meta.actions?.blogUrl"
@@ -238,6 +238,7 @@
                 </p>
                 <BaseButton
                   v-if="report.meta.legal.actionUrl"
+                  data-testid="learner-legal-action"
                   class="mt-3"
                   :label="t(report.meta.legal.actionLabel)"
                   :icon="report.meta.legal.accepted ? 'delete' : 'send'"
@@ -249,27 +250,10 @@
             </div>
           </article>
 
-          <article
-            v-if="report.meta.certificate?.canGenerate"
-            class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm"
-          >
-            <div class="flex items-start gap-3">
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-support-1 text-primary">
-                <BaseIcon icon="certificate-selected" />
-              </span>
-              <div class="min-w-0 flex-1">
-                <h2 class="text-body-2 font-semibold text-gray-90">{{ t("Certificate") }}</h2>
-                <BaseButton
-                  class="mt-3"
-                  :label="t('Generate')"
-                  icon="certificate-selected"
-                  size="small"
-                  type="success"
-                  :to-url="report.meta.certificate.actionUrl"
-                />
-              </div>
-            </div>
-          </article>
+          <GlobalReportingLearnerCertificate
+            v-if="report.meta.canGenerateCertificate"
+            :user-id="userId"
+          />
         </aside>
       </section>
 
@@ -378,9 +362,9 @@
               :is-loading="exportFormat === `xlsx-${subscription.sessionId}`"
               @click="downloadExport('xlsx', subscription.sessionId)"
             />
-            <template v-if="subscription.sessionId">
+            <template v-if="subscription.canExportPdf">
               <BaseButton
-                :label="t('Export to PDF')"
+                :label="t('Attestation of attendance')"
                 icon="file-pdf"
                 only-icon
                 size="small"
@@ -393,7 +377,17 @@
                 only-icon
                 size="small"
                 type="tertiary-alternative"
-                :to-url="sessionPdfUrl(subscription.sessionId, 'achievement')"
+                @click="openCertificate(subscription.sessionId)"
+              />
+              <BaseButton
+                v-for="learningPathReport in learningPathReports"
+                :key="learningPathReport.type"
+                :label="t(learningPathReport.label)"
+                :icon="learningPathReport.icon"
+                only-icon
+                size="small"
+                type="tertiary-alternative"
+                :to-url="sessionPdfUrl(subscription.sessionId, learningPathReport.type)"
               />
             </template>
           </SectionHeader>
@@ -552,7 +546,37 @@
         :messages="messages"
         @changed="loadReport(false)"
       />
+
+      <GlobalReportingLearnerContacts
+        v-if="report.meta.messageContacts"
+        :user-id="userId"
+        :contacts="report.meta.messageContacts"
+        :query="route.query"
+      />
+
+      <GlobalReportingLearnerCalendar
+        v-if="report.meta.learningCalendar"
+        :calendar="report.meta.learningCalendar"
+      />
     </template>
+
+    <BaseDialogConfirmCancel
+      :is-visible="certificateSessionId > 0"
+      :title="t('Certificate of achievement')"
+      :cancel-label="t('Cancel')"
+      :confirm-label="t('Generate')"
+      show-header-close-button
+      @update:is-visible="certificateSessionId = 0"
+      @cancel-clicked="certificateSessionId = 0"
+      @confirm-clicked="downloadCertificate"
+    >
+      <BaseCheckbox
+        id="hide-connection-time"
+        v-model="hideConnectionTime"
+        name="hide_connection_time"
+        :label="t('Hide connection time')"
+      />
+    </BaseDialogConfirmCancel>
   </div>
 </template>
 
@@ -566,12 +590,17 @@ import { useRoute } from "vue-router"
 import { sessionOverviewRoute, sessionReportingQuery } from "../../utils/sessionReportingNavigation"
 import BaseAppLink from "../../components/basecomponents/BaseAppLink.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseDialogConfirmCancel from "../../components/basecomponents/BaseDialogConfirmCancel.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import globalReportingService from "../../services/globalReportingService"
+import GlobalReportingLearnerCalendar from "./GlobalReportingLearnerCalendar.vue"
+import GlobalReportingLearnerCertificate from "./GlobalReportingLearnerCertificate.vue"
 import GlobalReportingLearnerClasses from "./GlobalReportingLearnerClasses.vue"
+import GlobalReportingLearnerContacts from "./GlobalReportingLearnerContacts.vue"
 import GlobalReportingLearnerMessages from "./GlobalReportingLearnerMessages.vue"
 import GlobalReportingLearnerSkillTree from "./GlobalReportingLearnerSkillTree.vue"
 import GlobalReportingLearnerSynthesis from "./GlobalReportingLearnerSynthesis.vue"
@@ -663,12 +692,29 @@ function coursesOf(subscription) {
 }
 
 function sessionPdfUrl(sessionId, type) {
-  return `/main/my_space/session.php?${new URLSearchParams({
-    student: String(userId.value),
-    action: "export_to_pdf",
-    type,
-    session_to_export: String(Number(sessionId)),
-  })}`
+  return `/api/global-reporting/sessions/${Number(sessionId)}/learner-report.pdf?type=${type}&userId=${userId.value}`
+}
+
+// The PDF files about the learning paths of a session.
+const learningPathReports = [
+  { type: "learning-path-results", label: "Test result", icon: "learning-paths" },
+  { type: "learning-path-certificate", label: "Certificate of achievement per learning path", icon: "progress-star" },
+  { type: "learning-path-tests", label: "Export LP Quiz results", icon: "clipboard-check" },
+]
+
+// The certificate asks first whether to leave out the connection time.
+const certificateSessionId = ref(0)
+const hideConnectionTime = ref(false)
+
+function openCertificate(sessionId) {
+  hideConnectionTime.value = false
+  certificateSessionId.value = sessionId
+}
+
+function downloadCertificate() {
+  const url = sessionPdfUrl(certificateSessionId.value, "achievement")
+  window.location.href = hideConnectionTime.value ? `${url}&hideConnectionTime=1` : url
+  certificateSessionId.value = 0
 }
 
 function skillDetailUrl(skill) {

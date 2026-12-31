@@ -209,7 +209,8 @@ readonly class AuthenticationConfigHelper
                 'clientSecret' => $config['client_secret'],
                 'authServerUrl' => $config['auth_server_url'],
                 'realm' => $config['realm'],
-                'version' => $config['version'] ?? null,
+                // The library ignores a number, which is what YAML gives for "version: 25".
+                'version' => '' !== (string) ($config['version'] ?? '') ? (string) $config['version'] : null,
                 'encryptionAlgorithm' => $config['encryption_algorithm'] ?? null,
                 'encryptionKeyPath' => $config['encryption_key_path'] ?? null,
                 'encryptionKey' => $config['encryption_key'] ?? null,

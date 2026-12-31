@@ -138,6 +138,20 @@
           />
         </div>
 
+        <div
+          v-for="field in report.meta.userFieldFilters || []"
+          :key="field.key"
+          class="lg:col-span-3"
+        >
+          <BaseInputText
+            :id="`global-reporting-${field.key}`"
+            v-model="filters.userFields[field.key]"
+            :label="t(field.label)"
+            :name="field.key"
+            @keyup.enter="applyFilters"
+          />
+        </div>
+
         <div :class="filterActionsClass">
           <BaseButton
             :label="t('Search')"
@@ -697,6 +711,7 @@ const filters = reactive({
   courseId: 0,
   sessionId: 0,
   mode: "",
+  userFields: {},
 })
 
 const userStatusOptions = computed(() => [
@@ -863,6 +878,12 @@ function hydrateFromRoute() {
   filters.courseId = Number(route.query.courseId || 0)
   filters.sessionId = Number(route.query.sessionId || 0)
   filters.mode = String(route.query.mode || "")
+  // The filters on user fields are extra_<variable>, as in the API.
+  filters.userFields = Object.fromEntries(
+    Object.entries(route.query)
+      .filter(([key]) => key.startsWith("extra_"))
+      .map(([key, value]) => [key, String(value || "")]),
+  )
   filters.startDate = String(route.query.startDate || "")
   filters.endDate = String(route.query.endDate || "")
   startDateValue.value = parseDate(filters.startDate)
@@ -886,6 +907,7 @@ function requestParams() {
     courseId: filters.courseId || undefined,
     sessionId: filters.sessionId || undefined,
     mode: filters.mode || undefined,
+    ...filters.userFields,
   }
 }
 
@@ -946,6 +968,7 @@ async function resetFilters() {
   filters.status = 0
   filters.active = ["learners", "teachers", "users"].includes(props.section) ? 1 : null
   filters.sleepingDays = null
+  filters.userFields = {}
   filters.sort = ""
   filters.direction = "ASC"
   filters.startDate = ""

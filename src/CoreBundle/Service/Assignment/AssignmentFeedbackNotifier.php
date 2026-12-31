@@ -24,7 +24,7 @@ use const ENT_QUOTES;
 
 /**
  * Notifies the followers of an assignment when a learner comments on one of its
- * submissions. Shared by the legacy work/view.php page and the API comment action,
+ * submissions, and the learner when a teacher asks for it. Shared by the legacy work/view.php page and the API comment action,
  * so both screens send the same message to the same people.
  */
 final class AssignmentFeedbackNotifier
@@ -107,12 +107,46 @@ final class AssignmentFeedbackNotifier
             return [];
         }
 
-        $url = $this->accessUrlHelper->getCurrentBaseUrl().'main/work/view.php?'.http_build_query([
-            'cid' => $course->getId(),
-            'sid' => (int) $session?->getId(),
-            'gid' => (int) $group?->getIid(),
-            'id' => $submission->getIid(),
-        ]);
+        foreach ($recipientIds as $recipientId) {
+            $this->send($recipientId, $submission, $assignment, $course, $session, $group, $commenter, $comment);
+        }
+
+        return $recipientIds;
+    }
+
+    /**
+     * Tells the learner that a teacher commented on their submission.
+     */
+    public function notifyTeacherFeedback(
+        CAssignment $submission,
+        Course $course,
+        ?Session $session,
+        ?CGroup $group,
+        User $teacher,
+        string $comment
+    ): void {
+        $assignment = $submission->getPublicationParent() ?? $submission;
+        $this->send((int) $submission->getUser()->getId(), $submission, $assignment, $course, $session, $group, $teacher, $comment);
+    }
+
+    private function send(
+        int $recipientId,
+        CAssignment $submission,
+        CAssignment $assignment,
+        Course $course,
+        ?Session $session,
+        ?CGroup $group,
+        User $author,
+        string $comment
+    ): void {
+        $url = rtrim($this->accessUrlHelper->getCurrentBaseUrl(), '/').AssignmentSubmissionUrl::create(
+            (int) $course->getResourceNode()?->getId(),
+            (int) $assignment->getIid(),
+            (int) $submission->getIid(),
+            (int) $course->getId(),
+            (int) $session?->getId(),
+            (int) $group?->getIid(),
+        );
 
         $subject = \sprintf($this->translator->trans("There's a new feedback in work: %s"), $assignment->getTitle());
         $content = \sprintf(
@@ -125,11 +159,7 @@ final class AssignmentFeedbackNotifier
             $content .= '<br /><b>'.$this->translator->trans('Comment').':</b><br />'.Security::remove_XSS($comment);
         }
 
-        foreach ($recipientIds as $recipientId) {
-            $this->messageHelper->send(new OutgoingMessage($recipientId, $subject, $content, (int) $commenter->getId()));
-        }
-
-        return $recipientIds;
+        $this->messageHelper->send(new OutgoingMessage($recipientId, $subject, $content, (int) $author->getId()));
     }
 
     private function mayReceive(CAssignment $assignment, User $follower, Course $course, ?Session $session): bool

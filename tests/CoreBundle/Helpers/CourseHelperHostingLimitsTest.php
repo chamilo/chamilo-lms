@@ -8,17 +8,17 @@ namespace Chamilo\Tests\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\Tests\ChamiloTestTrait;
+use Chamilo\Tests\CoreBundle\Legacy\BuyCoursesCharacterizationTestCase;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
 use ReflectionMethod;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
  * The hosting limit of a course comes from the JSON context of its active BuyCourses subscription, whose sale is
  * completed and not expired.
  */
-final class CourseHelperHostingLimitsTest extends KernelTestCase
+final class CourseHelperHostingLimitsTest extends BuyCoursesCharacterizationTestCase
 {
     use ChamiloTestTrait;
 

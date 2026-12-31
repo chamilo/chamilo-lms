@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\State\Mobile;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentWorkTime;
 use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
 use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use LogicException;
@@ -25,6 +26,7 @@ final readonly class MobileAssignmentSubmissionDeleteProcessor implements Proces
         private CAssignmentRepository $assignmentRepository,
         private MobileAssignmentSubmissionAccess $submissionAccess,
         private RequestStack $requestStack,
+        private AssignmentWorkTime $workTime,
     ) {}
 
     public function process(
@@ -72,6 +74,7 @@ final readonly class MobileAssignmentSubmissionDeleteProcessor implements Proces
             $courseContext['session'],
         );
 
+        $this->workTime->removeWithSubmissions([$submission]);
         $this->assignmentRepository->delete($submission);
     }
 }

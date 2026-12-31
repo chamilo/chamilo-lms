@@ -10,6 +10,17 @@ $current_course_tool = TOOL_ASSIGNMENT;
 
 api_protect_course_script(true);
 
+// Only who can not do it in Vue yet stays here.
+if (!workNeedsLegacyLists() && !workIsForGroupTutor()) {
+    $vueWorkId = (int) ($_GET['id'] ?? 0);
+    redirectToWorkInVue(match (true) {
+        in_array($_GET['action'] ?? '', ['add', 'create_dir'], true) => 'new',
+        // The links that changed something carried the assignment too, but went back to the list.
+        $vueWorkId > 0 && in_array($_GET['action'] ?? 'list', ['', 'list'], true) => 'submission/'.$vueWorkId,
+        default => '',
+    });
+}
+
 $httpRequest = Container::getRequest();
 
 $courseInfo = api_get_course_info();

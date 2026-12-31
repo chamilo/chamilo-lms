@@ -164,7 +164,7 @@ $tpl = new Template($plugin->get_lang('plugin_title'));
 $tpl->assign('users', $items);
 $tpl->assign('form', $form->returnForm());
 $tpl->assign('post_url', api_get_path(WEB_PLUGIN_PATH).'StudentFollowUp/posts.php?');
-$tpl->assign('my_students_url', api_get_path(WEB_CODE_PATH).'my_space/myStudents.php?');
+$tpl->assign('my_students_url', '/reporting/learners');
 $tpl->assign('reporting_url', api_get_path(WEB_CODE_PATH).'my_space/index.php');
 $tpl->assign('pagination', $pagination);
 $tpl->assign('care_title', $plugin->get_lang('CareDetailView'));

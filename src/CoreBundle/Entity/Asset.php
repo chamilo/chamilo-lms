@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Entity;
 
 use DateTime;
-use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Mapping\Annotation as Gedmo;
 use Gedmo\Timestampable\Traits\TimestampableEntity;
@@ -92,7 +91,7 @@ class Asset implements Stringable
     protected ?string $description = null;
 
     /**
-     * @var DateTime|DateTimeImmutable
+     * @var DateTime
      */
     #[Gedmo\Timestampable(on: 'update')]
     #[ORM\Column(type: 'datetime')]
@@ -292,7 +291,8 @@ class Asset implements Stringable
         if (null !== $file) {
             // It is required that at least one field changes if you are using doctrine
             // otherwise the event listeners won't be called and the file is lost
-            $this->updatedAt = new DateTimeImmutable();
+            // Not a DateTimeImmutable: this column type would save it without converting it to UTC.
+            $this->updatedAt = new DateTime();
         }
 
         return $this;

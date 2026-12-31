@@ -35,6 +35,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     operations: [
         new GetCollection(
             uriTemplate: '/glossary_categories',
+            paginationEnabled: false,
             controller: GetGlossaryCategoryCollectionController::class,
             security: "is_granted('ROLE_CURRENT_COURSE_STUDENT') or is_granted('ROLE_CURRENT_COURSE_SESSION_STUDENT')",
             parameters: [

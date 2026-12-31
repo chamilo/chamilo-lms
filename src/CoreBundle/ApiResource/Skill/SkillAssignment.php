@@ -44,6 +44,12 @@ final class SkillAssignment
     #[Groups(['skill_assignment:read'])]
     public int $userId = 0;
 
+    /**
+     * After an assignment, whether the student bosses were told that they can assign the parent skill.
+     */
+    #[Groups(['skill_assignment:read'])]
+    public bool $bossesNotified = false;
+
     #[Groups(['skill_assignment:write'])]
     public string $action = 'assign';
 

@@ -30,7 +30,7 @@ use Chamilo\CoreBundle\Service\Security\WeakPasswordAccountDisabler;
 use Chamilo\CoreBundle\Service\Security\WeakPasswordResetTransaction;
 use Chamilo\CoreBundle\Service\Security\WeakPasswordScanProgress;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use DateTimeImmutable;
+use DateTime;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -563,7 +563,7 @@ final class SecurityController extends BaseController
                 return false;
             }
             $newPassword = $this->passwordPolicy->generate();
-            $user->setPlainPassword($newPassword)->setPasswordUpdatedAt(new DateTimeImmutable());
+            $user->setPlainPassword($newPassword)->setPasswordUpdatedAt(new DateTime());
             $this->temporaryPasswordPolicy->issue($user);
             $this->userRepository->updateUser($user);
 

@@ -353,7 +353,7 @@ const { course, session } = storeToRefs(cidReqStore)
 const { getSetting } = storeToRefs(platformConfigStore)
 
 // Needed before the initial loadCourseTools() call below, to key its cache read/write.
-const { isAllowedToEdit } = useIsAllowedToEdit()
+const { isAllowedToEdit, isAllowedToEditLoaded } = useIsAllowedToEdit()
 const cacheRole = computed(() => (isAllowedToEdit.value ? "edit" : "view"))
 
 const tools = ref([])
@@ -736,10 +736,12 @@ async function loadCourseTools(showSkeleton = true, force = false) {
 // Course edit permissions resolve asynchronously. If they change while a tools
 // request is running, the previous response belongs to the wrong role and is
 // discarded. Always load again for the new role, course or session context.
+// The tools differ for a teacher: wait for the edit permission, or a teacher loads the learner list first and then
+// the teacher one, and the custom icons wait for the second request.
 watch(
-  [() => course.value?.id, () => session.value?.id || 0, cacheRole],
-  ([courseId]) => {
-    if (courseId) {
+  [() => course.value?.id, () => session.value?.id || 0, cacheRole, isAllowedToEditLoaded],
+  ([courseId, , , permissionLoaded]) => {
+    if (courseId && permissionLoaded) {
       void loadCourseTools(true)
     }
   },

@@ -15,4 +15,18 @@ export default {
 
     return response.data
   },
+
+  /**
+   * Fetches the blocks of several plugin regions in one request.
+   * @param {string[]} regions
+   * @param {{params?: Object}} [options={}]
+   * @returns {Promise<Object<string, Array>>} the blocks of each region
+   */
+  async getRegions(regions, { params = {} } = {}) {
+    const response = await baseService.getRaw("/plugin-regions", {
+      params: { ...params, regions },
+    })
+
+    return response.data?.regions || {}
+  },
 }

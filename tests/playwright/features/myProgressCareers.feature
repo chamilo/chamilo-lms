@@ -31,16 +31,11 @@ Feature: Careers in my progress
 
   Scenario: Admin creates the external career id field
     Given I am a platform administrator
-    And I am on "/main/admin/extra_fields.php?type=career&action=add"
-    And I wait for the page to be loaded
-    When I fill in "career_field_display_text" with "PW external career id"
-    And I fill in "career_field_variable" with "external_career_id"
-    # The form defaults to "Visible to self" and "Changeable" = No, and a field in that state is shown
-    # frozen (no input) on the career edit form.
-    And I click the "#visible_to_self_yes" element
-    And I click the "#changeable_yes" element
-    And I press "career_field_submit"
-    And I wait for the page to be loaded
+    # A new field is neither visible nor changeable, and in that state it is shown frozen (no input) on the
+    # career edit form.
+    When I configure the following "career" extra fields:
+      | name                  | variable           | type | visibleToSelf | changeable |
+      | PW external career id | external_career_id | Text | yes           | yes        |
     Then I should not see an error
     And I should see "external_career_id"
 
@@ -148,10 +143,10 @@ Feature: Careers in my progress
     And I press "Yes"
     Then I should not see "PW my progress career"
 
-    When I am on "/main/admin/extra_fields.php?type=career"
-    And I wait for the page to be loaded
-    And I click the "a[href*='action=delete']" icon in the row for "external_career_id"
-    And I wait for the page to be loaded
+    When I am on "/admin/career-extra-fields"
+    And I wait for the element "[title='Delete']" to appear
+    And I click the "[title='Delete']" icon in the row for "external_career_id"
+    And I press "Yes"
     Then I should not see "external_career_id"
 
   Scenario: Teardown — restore the career settings

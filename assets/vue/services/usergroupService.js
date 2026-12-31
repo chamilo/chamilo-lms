@@ -13,10 +13,11 @@ export default {
 
   /**
    * @param {number|string} groupId
+   * @param {{page: number, itemsPerPage: number}} params
    * @returns {Promise<{totalItems, items}>}
    */
-  getMembers: async (groupId) => {
-    return await baseService.getCollection(`/api/usergroups/${groupId}/members`)
+  getMembers: async (groupId, params) => {
+    return await baseService.getCollection(`/api/usergroups/${groupId}/members`, params)
   },
 
   /**

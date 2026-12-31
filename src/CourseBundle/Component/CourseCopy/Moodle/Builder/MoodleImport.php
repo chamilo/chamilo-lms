@@ -208,7 +208,7 @@ class MoodleImport
                                 $anns[] = [
                                     'title'       => $fallbackTitle,
                                     'html'        => $this->wrapHtmlIfNeeded($fallbackHtml, $fallbackTitle),
-                                    'date'        => date('Y-m-d H:i:s', $fallbackTime),
+                                    'date'        => gmdate('Y-m-d H:i:s', $fallbackTime),
                                     'attachments' => [],
                                 ];
                             }
@@ -362,7 +362,7 @@ class MoodleImport
                                 $anns[] = [
                                     'title'       => $fallbackTitle,
                                     'html'        => $this->wrapHtmlIfNeeded($fallbackHtml, $fallbackTitle),
-                                    'date'        => date('Y-m-d H:i:s', $fallbackTime),
+                                    'date'        => gmdate('Y-m-d H:i:s', $fallbackTime),
                                     'attachments' => [],
                                 ];
                             }
@@ -677,7 +677,7 @@ class MoodleImport
                                 'content' => (string) $this->wrapHtmlIfNeeded($this->rewritePluginfileBasic((string)($p['content'] ?? ''), 'wiki'), (string)$p['title']),
                                 'userId'  => (int) ($p['userid'] ?? 0),
                                 'groupId' => 0,
-                                'dtime'   => date('Y-m-d H:i:s', (int) ($p['timemodified'] ?? time())),
+                                'dtime'   => gmdate('Y-m-d H:i:s', (int) ($p['timemodified'] ?? time())),
                                 'progress'=> '',
                                 'version' => (int) ($p['version'] ?? 1),
                                 'source_id'       => (int) $p['id'],
@@ -6217,7 +6217,7 @@ class MoodleImport
             $anns[] = [
                 'title'       => $subject !== '' ? $subject : $title,
                 'html'        => $html,
-                'date'        => date('Y-m-d H:i:s', $createdPost ?: $created),
+                'date'        => gmdate('Y-m-d H:i:s', $createdPost ?: $created),
                 'attachments' => $attachments,
                 'first_path'  => (string) ($first['path'] ?? ''),
                 'first_name'  => (string) ($first['filename'] ?? ''),

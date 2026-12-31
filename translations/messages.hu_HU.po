@@ -15168,9 +15168,6 @@ msgstr "Kiterjesztések konfigurálása"
 msgid "There are not questions for this survey"
 msgstr "Nincsenek kérdések ehhez a felméréshez"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Tanulók számára engedélyezi saját publikációik törlését"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Erősítse meg választását. Ez minden fájlt törölni fog helyreállítási lehetőség nélkül"
 
@@ -39988,8 +39985,8 @@ msgstr "Jogi nyilatkozat aktiválása"
 msgid "Agreement content"
 msgstr "Megállapodás tartalma"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Tanulók törölhetik saját közzétételüket"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Tanulók szerkeszthetik vagy törölhetik saját közzétételeiket (amíg nincs pontozva)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Tanulók szerkeszthetik a napirendet"
@@ -47279,6 +47276,9 @@ msgstr "%s. sor: a(z) '%s' felhasználó nem található."
 
 msgid "Line %s: user '%s' removed from '%s'."
 msgstr "%s. sor: a(z) '%s' felhasználó eltávolítva innen: '%s'."
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "A szerkesztés csak regisztrált felhasználók számára érhető el. Kérjük, először hivatalosan iratkozzon fel erre a kurzusra a kurzusok katalógusából. Jelenleg vendégként használja."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "%s. sor: a(z) '%s' felhasználó sikeresen hozzárendelve ehhez: '%s'."

@@ -59,6 +59,7 @@ final readonly class PortfolioCommentActionProcessor implements ProcessorInterfa
         $currentUser = $this->getPortfolioCurrentUser($this->userHelper);
         $course = $this->cidReqHelper->getDoctrineCourseEntity();
         $session = $this->cidReqHelper->getDoctrineSessionEntity();
+        $this->assertPortfolioWriteAccess($this->security, $currentUser, $course, $session);
         $advancedSharing = $course instanceof Course && $this->portfolioBoolean(
             $this->settingsManager->getSetting('platform.portfolio_advanced_sharing', true),
         );

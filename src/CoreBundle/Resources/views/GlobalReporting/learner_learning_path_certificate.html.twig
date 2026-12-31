@@ -1,0 +1,62 @@
+{% extends '@ChamiloCore/GlobalReporting/learner_report_layout.html.twig' %}
+{% import '@ChamiloCore/GlobalReporting/_macros.html.twig' as report_macros %}
+
+{% block content %}
+    <p style="font-weight: bold;">{{ 'In session %s, you had the following results'|trans|replace({'%s': subtitle}) }}</p>
+    <table>
+        <thead>
+        <tr>
+            <th>{{ 'Course'|trans }}</th>
+            <th>{{ 'Connection time'|trans }}</th>
+            <th>{{ 'Number of visits'|trans }}</th>
+            <th>{{ 'Progress'|trans }}</th>
+            <th>{{ 'First connection'|trans }}</th>
+            <th>{{ 'Last connection'|trans }}</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for course in report.courses|filter(course => course.progress > 0) %}
+            <tr>
+                <td><a href="{{ course.url }}">{{ course.title }}</a></td>
+                <td>{{ report_macros.duration(course.seconds) }}</td>
+                <td>{{ course.visits }}</td>
+                <td>{{ course.progress }}%</td>
+                <td>{{ course.first }}</td>
+                <td>{{ course.last }}</td>
+            </tr>
+        {% endfor %}
+        <tr>
+            <th>{{ 'Total'|trans }}</th>
+            <th>{{ report_macros.duration(report.totals.seconds) }}</th>
+            <th>{{ report.visits }}</th>
+            <th>{{ report.totals.progress|round(2) }}%</th>
+            <th>{{ report.first }}</th>
+            <th>{{ report.last }}</th>
+        </tr>
+        </tbody>
+    </table>
+
+    <p style="font-weight: bold; margin-top: 20px;">{{ 'You have obtained the following results in the training course:'|trans }}</p>
+    {% for course in courses %}
+        {% for learningPath in course.learningPaths %}
+            <table style="margin-top: 12px;">
+                <thead>
+                <tr>
+                    <th style="width: 60%;">{{ learningPath.title }} ({{ course.title }})</th>
+                    {% if not learningPath.hideTime %}<th style="width: 20%;">{{ 'Duration'|trans }}</th>{% endif %}
+                    <th style="width: 20%;">{{ 'Progress'|trans }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for item in learningPath.items %}
+                    <tr>
+                        <td style="padding-left: {{ 2 + 14 * item.level }}px;">{{ item.level > 0 ? "- " }}{{ item.title }}</td>
+                        {% if not learningPath.hideTime %}<td>{{ item.isSection ? '' : report_macros.duration(item.seconds) }}</td>{% endif %}
+                        <td>{{ item.isSection ? '' : (item.done ? 'Done' : 'Incomplete')|trans }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endfor %}
+    {% endfor %}
+{% endblock %}

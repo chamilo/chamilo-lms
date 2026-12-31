@@ -73,6 +73,7 @@
           @click="toggleFollow"
         />
         <BaseButton
+          v-if="platformConfigStore.getSetting('work.block_assignment_add_documents') !== 'true'"
           :label="t('Add document')"
           icon="file-add"
           only-icon
@@ -99,6 +100,7 @@
           @click="exportPdf"
         />
         <BaseButton
+          v-if="platformConfigStore.getSetting('work.block_assignment_edition') !== 'true' || securityStore.isAdmin"
           :label="t('Edit assignment')"
           icon="edit"
           only-icon
@@ -149,6 +151,12 @@
       >
         {{ t("You can no longer submit. The deadline has passed.") }}
       </BaseMessage>
+      <BaseMessage
+        v-else-if="forceStudentView && isExpired"
+        type="warning"
+      >
+        {{ t("Expiry date already passed") }}: {{ abbreviatedDatetime(assignment.assignment.expiresOn) }}
+      </BaseMessage>
 
       <p v-if="forceStudentView && maxSubmissions > 0 && studentSubmissionCount !== null">
         {{ t("Submissions used: {0} of {1}", [studentSubmissionCount, maxSubmissions]) }}
@@ -167,6 +175,39 @@
           v-html="assignment.description"
         />
       </section>
+      <section
+        v-if="extraItems.length"
+        class="rounded border border-gray-25 bg-gray-10 p-4"
+        data-testid="assignment-extra-fields"
+      >
+        <p
+          v-for="item in extraItems"
+          :key="item.variable"
+        >
+          {{ item.label }}:
+          <a
+            v-if="item.url"
+            :href="item.url"
+            class="text-primary hover:underline"
+            rel="noopener"
+            target="_blank"
+            @click="extraFileDownloaded = true"
+          >
+            <img
+              v-if="FIELD_TYPE_FILE_IMAGE === item.type"
+              :alt="item.label"
+              :src="item.url"
+              class="mt-1 w-72"
+            />
+            <span v-else>{{ t("Download") }}</span>
+          </a>
+          <strong
+            v-else
+            class="whitespace-pre-line"
+            >{{ formatExtraValue(item) }}</strong
+          >
+        </p>
+      </section>
       <section v-if="addedDocuments.length">
         <SectionHeader
           :show-student-view-button="false"
@@ -176,7 +217,8 @@
         <ul class="space-y-2">
           <li
             v-for="doc in addedDocuments"
-            :key="doc.document.iid"
+            :key="doc.iid"
+            class="flex items-center gap-2"
           >
             <a
               :href="doc.document.downloadUrl"
@@ -185,6 +227,16 @@
             >
               {{ doc.document.title }}
             </a>
+            <BaseButton
+              v-if="canAnswerDocument(doc.document)"
+              :label="`${t('Upload from template')}: ${doc.document.title}`"
+              icon="plus"
+              only-icon
+              size="small"
+              type="success-text"
+              data-testid="assignment-answer-document"
+              @click="goToSubmit({ text: allowTextFlag, file: allowFileFlag, document: getDocumentId(doc.document) })"
+            />
           </li>
         </ul>
       </section>
@@ -194,6 +246,7 @@
           :assignment-id="assignmentId"
           :is-after-deadline="isAfterEndDate"
           :flags="{ allowText: allowTextFlag, allowFile: allowFileFlag }"
+          @update:answered-documents="answeredDocuments = $event"
           @update:submission-count="studentSubmissionCount = $event"
         />
         <TeacherSubmissionGroupList
@@ -211,6 +264,15 @@
       </div>
     </div>
   </div>
+
+  <!-- The submission named in the address: the links of the notifications and of the reports -->
+  <CorrectAndRateModal
+    v-if="linkedSubmission"
+    v-model="linkedSubmissionVisible"
+    :flags="{ allowText: allowTextFlag || (isTeacherUI && !forceStudentView), allowFile: allowFileFlag }"
+    :item="linkedSubmission"
+    @comment-sent="submissionListKey++"
+  />
 
   <BaseDialogConfirmCancel
     v-model:is-visible="exportPdfDialogVisible"
@@ -231,7 +293,7 @@
   </BaseDialogConfirmCancel>
 </template>
 <script setup>
-import { ref, computed, onMounted, watch } from "vue"
+import { ref, computed, nextTick, onMounted, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
 import { getCourseContext } from "../../utils/courseContext"
@@ -239,12 +301,15 @@ import { useSecurityStore } from "../../store/securityStore"
 import { usePlatformConfig } from "../../store/platformConfig"
 import assignmentService from "../../services/assignmentService"
 import { useNotification } from "../../composables/notification"
+import { useFormatDate } from "../../composables/formatDate"
+import { useLocale } from "../../composables/locale"
 import { useConfirmation } from "../../composables/useConfirmation"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseDialogConfirmCancel from "../../components/basecomponents/BaseDialogConfirmCancel.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import CorrectAndRateModal from "../../components/assignments/CorrectAndRateModal.vue"
 import StudentSubmissionList from "../../components/assignments/StudentSubmissionList.vue"
 import TeacherSubmissionGroupList from "../../components/assignments/TeacherSubmissionGroupList.vue"
 import TeacherSubmissionList from "../../components/assignments/TeacherSubmissionList.vue"
@@ -260,6 +325,8 @@ const router = useRouter()
 const securityStore = useSecurityStore()
 const platformConfigStore = usePlatformConfig()
 const notification = useNotification()
+const { abbreviatedDatetime } = useFormatDate()
+const { appParentLocale } = useLocale()
 const { requireConfirmation } = useConfirmation()
 
 const assignmentId = parseInt(route.params.id, 10)
@@ -339,6 +406,26 @@ function fromApiLocal(str) {
 const endsOnDate = computed(() => fromApiLocal(assignment.value?.assignment?.endsOn))
 const isAfterEndDate = computed(() => (endsOnDate.value ? new Date() > endsOnDate.value : false))
 
+const expiresOnDate = computed(() => fromApiLocal(assignment.value?.assignment?.expiresOn))
+const isExpired = computed(() => (expiresOnDate.value ? new Date() > expiresOnDate.value : false))
+
+// A learner answers each document of the assignment once: from its text, or uploading the file already filled.
+// Unknown until the submissions are loaded.
+const answeredDocuments = ref(null)
+// The relation only carries the IRI of the document.
+function getDocumentId(document) {
+  return Number(String(document["@id"]).split("/").pop())
+}
+function canAnswerDocument(document) {
+  return (
+    forceStudentView.value &&
+    !isAfterEndDate.value &&
+    canSubmitMore.value &&
+    answeredDocuments.value !== null &&
+    !answeredDocuments.value.includes(getDocumentId(document))
+  )
+}
+
 const allowTextFlag = computed(
   () => assignment.value?.allowTextAssignment === 0 || assignment.value?.allowTextAssignment === 1,
 )
@@ -357,6 +444,38 @@ async function loadAddedDocuments() {
     notification.showErrorNotification(e)
   }
 }
+const FIELD_TYPE_DATE = 6
+const FIELD_TYPE_DATETIME = 7
+const FIELD_TYPE_FILE_IMAGE = 16
+const extraItems = ref([])
+// With work.force_download_doc_before_upload_work, the file of the assignment is downloaded before submitting.
+const mustDownloadFirst = ref(false)
+const extraFileDownloaded = ref(false)
+
+async function loadExtraFields() {
+  try {
+    const { items, downloadFirst } = await assignmentService.getExtraFields(assignmentId)
+    extraItems.value = items
+    mustDownloadFirst.value = downloadFirst
+  } catch (e) {
+    notification.showErrorNotification(e)
+  }
+}
+
+function formatExtraValue({ type, value }) {
+  // They have no timezone: shown as they were written.
+  if (FIELD_TYPE_DATE === type) {
+    return new Date(`${value}T00:00:00`).toLocaleDateString(appParentLocale.value, { dateStyle: "long" })
+  }
+  if (FIELD_TYPE_DATETIME === type) {
+    return new Date(value.replace(" ", "T")).toLocaleString(appParentLocale.value, {
+      dateStyle: "long",
+      timeStyle: "short",
+    })
+  }
+  return value
+}
+
 async function loadFollowStatus() {
   if (!isTeacherUI.value) return
   try {
@@ -374,7 +493,36 @@ onMounted(async () => {
     notification.showErrorNotification(e)
     return
   }
-  await Promise.all([loadAddedDocuments(), loadFollowStatus()])
+  await Promise.all([loadAddedDocuments(), loadExtraFields(), loadFollowStatus(), openLinkedSubmission()])
+})
+
+const linkedSubmission = ref(null)
+const linkedSubmissionVisible = ref(false)
+
+async function openLinkedSubmission() {
+  const submissionId = Number(route.query.submission || 0)
+  if (!submissionId) return
+  try {
+    const submission = await assignmentService.getPublication(submissionId, buildCidParams())
+    if (submission.publicationParent?.iid !== assignmentId) {
+      notification.showErrorNotification(t("Invalid submission"))
+      return
+    }
+    linkedSubmission.value = submission
+    // The dialog loads its content when it goes from closed to open.
+    await nextTick()
+    linkedSubmissionVisible.value = true
+  } catch (e) {
+    notification.showErrorNotification(e)
+  }
+}
+
+// Once closed, reloading the page does not open it again.
+watch(linkedSubmissionVisible, (visible) => {
+  if (visible) return
+  const query = { ...route.query }
+  delete query.submission
+  router.replace({ query })
 })
 
 async function toggleFollow() {
@@ -396,6 +544,10 @@ function goBack() {
   router.push({ name: "AssignmentsList", query: { cid, sid, gid } })
 }
 function goToSubmit(flags) {
+  if (mustDownloadFirst.value && !extraFileDownloaded.value) {
+    notification.showWarningNotification(t("Download documents first"))
+    return
+  }
   router.push({
     name: "AssignmentSubmit",
     params: { id: assignmentId, node: route.params.node },
@@ -406,6 +558,7 @@ function goToSubmit(flags) {
       gid,
       allowText: flags.text ? "1" : "0",
       allowFile: flags.file ? "1" : "0",
+      ...(flags.document && { document: flags.document }),
     },
   })
 }

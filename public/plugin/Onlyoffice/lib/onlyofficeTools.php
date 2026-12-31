@@ -20,6 +20,8 @@ use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CourseBundle\Entity\CQuiz;
+use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use Chamilo\CourseBundle\Entity\CQuizQuestionCategory;
 
 class OnlyofficeTools
 {
@@ -392,6 +394,21 @@ class OnlyofficeTools
             $index = array_search($questionId, $questionIds, true);
             if (false !== $index && $index < $attempt->getStepsCounter()) {
                 return false;
+            }
+        }
+
+        $blockedCategories = self::parseIdList((string) $attempt->getBlockedCategories());
+        if ([] !== $blockedCategories) {
+            $question = Database::getManager()->getRepository(CQuizQuestion::class)->find($questionId);
+            if ($question instanceof CQuizQuestion) {
+                foreach ($question->getCategories() as $category) {
+                    if ($category instanceof CQuizQuestionCategory
+                        && null !== $category->getIid()
+                        && in_array((int) $category->getIid(), $blockedCategories, true)
+                    ) {
+                        return false;
+                    }
+                }
             }
         }
 

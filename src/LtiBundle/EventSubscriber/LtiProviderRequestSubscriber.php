@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Chamilo\LtiBundle\EventSubscriber;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\LtiBundle\Security\LtiProviderLaunchToken;
-use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -502,13 +502,18 @@ final class LtiProviderRequestSubscriber implements EventSubscriberInterface
     private function isUserSubscribedToCourse(User $user, Course $course): bool
     {
         try {
-            $result = CourseManager::is_user_subscribed_in_course($user->getId(), $course->getCode());
+            $count = $this->entityManager->createQueryBuilder()
+                ->select('COUNT(cru.id)')
+                ->from(CourseRelUser::class, 'cru')
+                ->where('cru.user = :user')
+                ->andWhere('cru.course = :course')
+                ->setParameter('user', (int) $user->getId())
+                ->setParameter('course', (int) $course->getId())
+                ->getQuery()
+                ->getSingleScalarResult()
+            ;
 
-            if (!$result) {
-                $result = CourseManager::is_user_subscribed_in_course($course->getCode(), $user->getId());
-            }
-
-            return (bool) $result;
+            return (int) $count > 0;
         } catch (Throwable $throwable) {
             $this->logger->warning('[LtiProvider subscriber] Subscription check failed. Access is not restored.', [
                 'user_id' => $user->getId(),

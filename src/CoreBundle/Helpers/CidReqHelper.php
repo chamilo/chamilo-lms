@@ -14,6 +14,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 /**
  * @see CidReqListener::onKernelRequest()
@@ -100,6 +101,12 @@ class CidReqHelper
         }
 
         return $this->em->getRepository(Course::class)->find((int) $courseId);
+    }
+
+    public function requireDoctrineCourseEntity(): Course
+    {
+        return $this->getDoctrineCourseEntity()
+            ?? throw new BadRequestHttpException('A valid course id is required.');
     }
 
     public function getDoctrineSessionEntity(): ?Session

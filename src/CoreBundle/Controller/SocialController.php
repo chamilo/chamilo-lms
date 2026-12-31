@@ -24,6 +24,7 @@ use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\LegalRepository;
 use Chamilo\CoreBundle\Repository\MessageRepository;
+use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\MessageAttachmentRepository;
 use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
@@ -581,7 +582,8 @@ class SocialController extends AbstractController
         MessageAttachmentRepository $attachmentRepository,
         UsergroupRepository $usergroupRepository
     ): JsonResponse {
-        $group = $usergroupRepository->find((int) $groupId);
+        // findGroupById() keeps the lookup inside the current portal, same as groupDetails().
+        $group = $usergroupRepository->findGroupById((int) $groupId);
         if (null === $group) {
             return $this->json(['error' => 'Group not found'], Response::HTTP_NOT_FOUND);
         }
@@ -703,11 +705,20 @@ class SocialController extends AbstractController
         RequestStack $requestStack,
         TrackEOnlineRepository $trackOnlineRepository,
         ExtraFieldRepository $extraFieldRepository,
-        ExtraFieldOptionsRepository $extraFieldOptionsRepository
+        ExtraFieldOptionsRepository $extraFieldOptionsRepository,
+        AccessUrlRepository $accessUrlRepository
     ): JsonResponse {
         $user = $userRepository->find($userId);
         if (!$user) {
             throw $this->createNotFoundException('User not found');
+        }
+
+        // With several access URLs, a profile of another one must not be disclosed.
+        if ($this->accessUrlHelper->isMultiple()) {
+            $currentUrl = $this->accessUrlHelper->getCurrent();
+            if (!$currentUrl || !$accessUrlRepository->isUrlActiveForUser($currentUrl, $user)) {
+                throw $this->createNotFoundException('User not found');
+            }
         }
 
         $baseUrl = $requestStack->getCurrentRequest()->getBaseUrl();
@@ -921,7 +932,8 @@ class SocialController extends AbstractController
         $query = $request->query->get('query', '');
         $type = $request->query->get('type', 'user');
         $from = $request->query->getInt('from', 0);
-        $numberOfItems = $request->query->getInt('number_of_items', 1000);
+        // Capped: a single request must never dump the whole user (or group) list.
+        $numberOfItems = min($request->query->getInt('number_of_items', 1000), 100);
 
         $formattedResults = [];
         if ('user' === $type) {

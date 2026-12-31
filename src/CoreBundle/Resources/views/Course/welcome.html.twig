@@ -7,9 +7,9 @@
         </div>
         <div class="description-course">
 
-            <h2><a href="{{ path('chamilo_core_course_direct', {'cid': course.id}) }}">{{ course.title }}</a></h2>
+            <h2><a href="{{ path('chamilo_core_course_home', {'cid': course.id}) }}">{{ course.title }}</a></h2>
 
-                <a role="button" href="{{ path('chamilo_core_course_direct', {'cid': course.id}) }}" class="btn btn--primary btn-lg">
+                <a role="button" href="{{ path('chamilo_core_course_home', {'cid': course.id}) }}" class="btn btn--primary btn-lg">
                     {{ "Go to the course created"|trans }}</a>
 
         </div>

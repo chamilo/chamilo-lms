@@ -818,7 +818,8 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             $currentUser = $this->userHelper->getCurrent();
             $isPlatformAdmin = null !== $currentUser && ($currentUser->isAdmin() || $currentUser->isSuperAdmin());
             if ('true' !== $allowSendMessageToAllUsers && !$isPlatformAdmin) {
-                $this->addOnlyMyFriendsQueryBuilder($currentUserId, $qb);
+                // The same rule as the API message voter: a confirmed relation, or a learner of the sender.
+                $qb->andWhere($this->getConfirmedRelatedUsersCondition($qb, 'u', $currentUserId));
             }
         } elseif ('true' !== $allowSendMessageToAllUsers) {
             return false;
@@ -1222,6 +1223,13 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ->leftJoin(UserRelTag::class, 'uv', 'WITH', 'u = uv.user')
             ->leftJoin(Tag::class, 'ut', 'WITH', 'uv.tag = ut')
         ;
+
+        // With several access URLs, a social search must never disclose the users of another one.
+        if ($this->accessUrlHelper->isMultiple()) {
+            $qb->andWhere('urlRelUser.url = :currentUrl')
+                ->setParameter('currentUrl', (int) $this->accessUrlHelper->getCurrent()?->getId(), Types::INTEGER)
+            ;
+        }
 
         if (0 !== $fieldId) {
             $qb->andWhere('ut.field = :fieldId')

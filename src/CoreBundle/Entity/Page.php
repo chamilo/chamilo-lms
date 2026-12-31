@@ -92,8 +92,8 @@ class Page
     /**
      * Never client-writable: PageCreationProcessor forces it to the current access URL on creation, and it cannot
      * be changed afterwards.
+     * No NotNull assertion: API Platform validates before the processor sets the value.
      */
-    #[Assert\NotNull]
     #[Groups(['page:read'])]
     #[ORM\ManyToOne(targetEntity: AccessUrl::class, cascade: ['persist'])]
     #[ORM\JoinColumn(name: 'access_url_id', referencedColumnName: 'id', onDelete: 'CASCADE')]

@@ -1,7 +1,7 @@
 <template>
   <BaseDialog
     v-model:is-visible="visible"
-    :style="{ width: '500px' }"
+    :style="{ width: '760px' }"
     :title="t('Edit submission')"
     @hide="onHide"
   >
@@ -21,15 +21,15 @@
       type="primary"
     />
 
-    <BaseTextArea
-      id="edit-submission-description"
+    <BaseTinyEditor
       v-model="form.description"
-      label="Description"
-      name="description"
-      rows="5"
+      :full-page="false"
+      :title="t('Description')"
+      editor-id="edit-submission-description"
     />
 
     <BaseCheckbox
+      v-if="!byLearner"
       id="senemail"
       v-model="form.sendMail"
       :label="t('Send mail to student')"
@@ -55,12 +55,14 @@ import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
 import BaseDialog from "../basecomponents/BaseDialog.vue"
 import BaseInputText from "../basecomponents/BaseInputText.vue"
-import BaseTextArea from "../basecomponents/BaseTextArea.vue"
+import BaseTinyEditor from "../basecomponents/BaseTinyEditor.vue"
 import { useI18n } from "vue-i18n"
 
 const props = defineProps({
   modelValue: Boolean,
   item: Object,
+  // A learner who edits their own submission has nobody to notify.
+  byLearner: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(["update:modelValue", "updated"])

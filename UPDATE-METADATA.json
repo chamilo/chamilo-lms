@@ -485,9 +485,13 @@
         "public/main/wiki/index.php",
         "public/main/work/add_document.php",
         "public/main/work/add_user.php",
+        "public/main/work/edit.php",
+        "public/main/work/edit_work.php",
         "public/main/work/pending.php",
         "public/main/work/student_work.php",
         "public/main/work/upload.php",
+        "public/main/work/upload_corrections.php",
+        "public/main/work/upload_from_template.php",
         "public/main/work/work_list_others.php",
         "public/main/work/work_missing.php"
     ]

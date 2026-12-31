@@ -12,7 +12,9 @@ use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAssignmentComment;
 use Chamilo\CourseBundle\Entity\CAssignmentRelDocument;
 use Chamilo\CourseBundle\Entity\CAssignmentSettings;
+use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Chamilo\CourseBundle\Entity\CDocument;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
@@ -100,6 +102,28 @@ final class AssignmentTemplateTest extends WebTestCase
         $this->assertEquals([15, 2], [$latest()['score'], $latest()['comments']], 'without the comments for the teachers');
         $this->client->loginUser($this->ana);
         $this->assertSame([$theirs->getIid(), 1], [$latest()['id'], $latest()['comments']]);
+    }
+
+    public function testALearnerEditsATextThatWasWrittenOnline(): void
+    {
+        $this->getEntityManager()->persist((new CCourseSetting())->setCId((int) $this->course->getId())->setVariable('student_delete_own_publication')->setTitle('student_delete_own_publication')->setCategory('work')->setValue('1'));
+        $repo = self::getContainer()->get(CAssignmentRepository::class);
+        $online = $this->work('Text.html', $this->learner, $this->assignment)->setDescription('<p>First</p>');
+        $repo->addFileFromString($online, 'Text.html', 'text/html', '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body><p>First</p></body></html>', true);
+        $uploaded = $this->work('Page.html', $this->learner, $this->assignment);
+        $repo->addFileFromString($uploaded, 'Page.html', 'text/html', '<html><body>Uploaded</body></html>', true);
+        $this->getEntityManager()->flush();
+
+        $this->client->loginUser($this->learner);
+        $this->assertSame([true, true], array_column($this->json('/assignments/'.$this->assignment->getIid().'/submissions')['hydra:member'], 'canEdit'));
+        foreach ([$online, $uploaded] as $submission) {
+            $this->client->request('PATCH', $this->url('/assignments/submissions/'.$submission->getIid().'/edit'), server: ['CONTENT_TYPE' => 'application/json', 'HTTP_SEC_FETCH_SITE' => 'same-origin'], content: '{"title":"New","description":"<p>Second</p><script>alert(1)</script>"}');
+            self::assertResponseIsSuccessful();
+            $submission = $repo->find($submission->getIid());
+            $this->assertSame(['New', '<p>Second</p>'], [$submission->getTitle(), $submission->getDescription()]);
+        }
+        $this->assertStringContainsString('<body><p>Second</p></body>', $repo->getResourceFileContent($repo->find($online->getIid())), 'the teachers read the file');
+        $this->assertStringContainsString('Uploaded', $repo->getResourceFileContent($repo->find($uploaded->getIid())), 'an uploaded file is never touched');
     }
 
     private function document(string $name, string $content, bool $added = true): int

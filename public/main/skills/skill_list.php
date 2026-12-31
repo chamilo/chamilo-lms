@@ -29,6 +29,11 @@ $skillId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 $entityManager = Database::getManager();
 $skillRepo = Container::getSkillRepository();
 
+if (in_array($action, ['enable', 'disable'], true) && !Security::check_token('get')) {
+    api_not_allowed(true);
+}
+$token = Security::get_existing_token();
+
 switch ($action) {
     case 'enable':
         /** @var Skill|null $skill */
@@ -174,6 +179,7 @@ switch ($action) {
         $tpl->assign('skills', $skillList);
         $tpl->assign('current_tag_id', $extraFieldSearchTagId);
         $tpl->assign('tags', $tags);
+        $tpl->assign('token', $token);
 
         $templateName = $tpl->get_template('skill/list.html.twig');
         $content = $tpl->fetch($templateName);

@@ -1,9 +1,9 @@
 <template>
   <PrimeChart
     :data="data"
-    :options="{}"
+    :options="options"
     class="w-full md:w-30rem flex justify-center"
-    type="pie"
+    :type="type"
   />
 </template>
 
@@ -14,6 +14,14 @@ defineProps({
   data: {
     type: Object,
     required: true,
+  },
+  type: {
+    type: String,
+    default: "pie",
+  },
+  options: {
+    type: Object,
+    default: () => ({}),
   },
 })
 </script>

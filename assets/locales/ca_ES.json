@@ -6756,5 +6756,20 @@
     "Upload from template": "Puja des de plantilla",
     "Expiry date already passed": "Data de venciment ja ha passat",
     "Edit session duration": "Edita la durada de la sessi\u00f3",
-    "Additional access days for this user": "Dies d'acc\u00e9s addicionals per a aquest usuari"
+    "Additional access days for this user": "Dies d'acc\u00e9s addicionals per a aquest usuari",
+    "My MCQ": "Les meves proves",
+    "My statistics": "Les meves estad\u00edstiques",
+    "Best result in course": "Millor resultat del curs",
+    "# of published exercises": "Nombre d'exercicis publicats",
+    "# of published Learning Paths": "Nombre de lli\u00e7ons publicades",
+    "Tests available": "Exercicis disponibles",
+    "New tests": "Exercici nou",
+    "Average test result": "Resultat mig de l'exercici",
+    "My average": "La meva mitjana",
+    "My results": "Els meus resultats",
+    "Since your latest visit": "Since your last visit",
+    "Learning path updated": "La ruta d'aprenentatge s'ha actualitzat",
+    "Progress of own exercises results over time, against learners average": "El progr\u00e9s dels resultats dels exercicis propis a trav\u00e9s del temps, contra la mitjana dels estudiants",
+    "New": "Nou",
+    "Attempted": "Intentat"
 }

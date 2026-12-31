@@ -12,7 +12,7 @@
                             {{ session_image }} {{ row.title }}
                         {% else %}
                             {# Default link #}
-                            {% set session_link = '/main/session/index.php' ~ { 'session_id' : row.id }|url_encode %}
+                            {% set session_link = '/sessions/' ~ row.id %}
                             {% if row.course_list_session_style == 2 and row.courses|length == 1 %}
                                 {# Linkt to first course #}
                                 {% set session_link = row.courses.0.link %}
@@ -141,7 +141,7 @@
             </div>
         {% else %}
             <div class="panel-heading">
-                <a href="/main/session/index.php?{{ { 'session_id' : row.id }|url_encode }}">
+                <a href="/sessions/{{ row.id }}">
                     <img id="session_img_{{ row.id }}" src="{{ "window_list.png"|icon(32) }}" alt="{{ row.title }}"
                          title="{{ row.title }}">
                     {{ row.title }}
@@ -151,7 +151,7 @@
             <div class="panel-body">
                 <div class="row">
                     <div class="col-md-2">
-                        <a class="thumbnail" href="/main/session/index.php?{{ { 'session_id' : row.id }|url_encode }}">
+                        <a class="thumbnail" href="/sessions/{{ row.id }}">
                             <img class="img-responsive"
                                  src="{{ row.image ? _p.web_upload ~ row.image : 'session_default.png'|icon() }}"
                                  alt="{{ row.title }}" title="{{ row.title }}">

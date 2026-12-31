@@ -6756,5 +6756,20 @@
     "Upload from template": "Tella' minn mudell",
     "Expiry date already passed": "Id-data tal-iskadenza di\u0121\u00e0 g\u0127addiet",
     "Edit session duration": "Editja t-tul tas-sessjoni",
-    "Additional access days for this user": "Jiem addizzjonali ta' a\u010b\u010bess g\u0127al dan l-utent"
+    "Additional access days for this user": "Jiem addizzjonali ta' a\u010b\u010bess g\u0127al dan l-utent",
+    "My MCQ": "Il-MCQ tieg\u0127i",
+    "My statistics": "L-istatisti\u010bi tieg\u0127i",
+    "Best result in course": "L-a\u0127jar ri\u017cultat fil-kors",
+    "# of published exercises": "# ta\u2019 e\u017cer\u010bizzji ppubblikati",
+    "# of published Learning Paths": "# ta\u2019 Paths ta\u2019 Tag\u0127lim ippubblikati",
+    "Tests available": "Testijiet disponibbli",
+    "New tests": "Testijiet \u0121odda",
+    "Average test result": "Ri\u017cultat medju tat-test",
+    "My average": "Il-medja tieg\u0127i",
+    "My results": "Ir-ri\u017cultati tieg\u0127i",
+    "Since your latest visit": "Mill-a\u0127\u0127ar \u017cjara tieg\u0127ek",
+    "Learning path updated": "Mog\u0127dija tat-tag\u0127lim a\u0121\u0121ornata",
+    "Progress of own exercises results over time, against learners average": "Progress tal-e\u017cer\u010bizzji proprji matul i\u017c-\u017cmien, meta mqabbel mal-medja tal-istudenti",
+    "New": "\u0120did",
+    "Attempted": "Attentat"
 }

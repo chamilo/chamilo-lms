@@ -6756,5 +6756,20 @@
     "Upload from template": "U\u010ditaj iz \u0161ablona",
     "Expiry date already passed": "Datum isteka vec\u0301 pro\u0161ao",
     "Edit session duration": "Izmeni trajanje sesije",
-    "Additional access days for this user": "Dodatni dani pristupa za ovog korisnika"
+    "Additional access days for this user": "Dodatni dani pristupa za ovog korisnika",
+    "My MCQ": "Moji MCQ",
+    "My statistics": "Moje statistike",
+    "Best result in course": "Najbolji rezultat na kursu",
+    "# of published exercises": "Broj objavljenih ve\u017ebi",
+    "# of published Learning Paths": "Broj objavljenih staza u\u010denja",
+    "Tests available": "Dostupni testovi",
+    "New tests": "Novi testovi",
+    "Average test result": "Prosek rezultata testa",
+    "My average": "Moj prosek",
+    "My results": "Moji rezultati",
+    "Since your latest visit": "Od va\u0161e poslednje posete",
+    "Learning path updated": "Staza u\u010denja a\u017eurirana",
+    "Progress of own exercises results over time, against learners average": "Napredak rezultata sopstvenih ve\u017ebi tokom vremena, u odnosu na prose\u010dno u\u010denika",
+    "New": "Novo",
+    "Attempted": "Poku\u0161ano"
 }

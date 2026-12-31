@@ -131,7 +131,7 @@
                         {{ session_image }} {{ row.title }}
                     {% else %}
                         {# Default link #}
-                        {% set session_link = '/main/session/index.php?' ~ { 'session_id' : row.id }|url_encode %}
+                        {% set session_link = '/sessions/' ~ row.id %}
                         {% if row.course_list_session_style == 2 and row.courses|length == 1 %}
                             {# Linkt to first course #}
                             {% set session_link = row.courses.0.link %}

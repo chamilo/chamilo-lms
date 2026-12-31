@@ -6756,5 +6756,20 @@
     "Upload from template": "Upload vanaf het sjabloon",
     "Expiry date already passed": "De uiterste inleverdatumdatum is reeds voorbij",
     "Edit session duration": "Bewerk de sessieduur",
-    "Additional access days for this user": "Additionele toegangsdagen voor deze gebruiker"
+    "Additional access days for this user": "Additionele toegangsdagen voor deze gebruiker",
+    "My MCQ": "Mijn meerkeuzevragen",
+    "My statistics": "Mijn statistieken",
+    "Best result in course": "Beste resultaat in een cursus",
+    "# of published exercises": "# gepubliceerde oefeningen",
+    "# of published Learning Paths": "# gepubliceerde Leerpaden",
+    "Tests available": "Beschikbare oefeningen",
+    "New tests": "Nieuwe oefeningen",
+    "Average test result": "Gemiddeld oefeningenresultaat",
+    "My average": "Mijn gemiddelde",
+    "My results": "Mijn resultaten",
+    "Since your latest visit": "Sinds uw vorig bezoek",
+    "Learning path updated": "Leerpad bijgewerkt",
+    "Progress of own exercises results over time, against learners average": "Voortgang van eigen oefeningenresultaten door de tijd, vergeleken met studentengemiddelde",
+    "New": "Nieuw",
+    "Attempted": "Geprobeerd"
 }

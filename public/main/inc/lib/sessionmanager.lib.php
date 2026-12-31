@@ -8648,7 +8648,7 @@ class SessionManager
             return false;
         }
         if (empty($courseId)) {
-            return api_get_path(WEB_CODE_PATH).'session/index.php?session_id='.$id;
+            return api_get_path(WEB_PATH).'sessions/'.$id;
         } else {
             $courseInfo = api_get_course_info_by_id($courseId);
             if ($courseInfo) {
@@ -8820,7 +8820,7 @@ class SessionManager
                 $userId = api_get_user_id();
                 $response = self::isUserSubscribedAsStudent($sessionId, $userId);
                 if ($response) {
-                    $urlToRedirect = api_get_path(WEB_CODE_PATH).'session/index.php?session_id='.$sessionId;
+                    $urlToRedirect = api_get_path(WEB_PATH).'sessions/'.$sessionId;
                     if (!empty($onlyOneCourseSessionToRedirect)) {
                         $urlToRedirect = api_get_path(WEB_PATH).
                             'courses/'.$onlyOneCourseSessionToRedirect.'/index.php?id_session='.$sessionId;

@@ -275,7 +275,7 @@ class RegistrationRedirectService
             return $this->accessUrlHelper->getRequestBaseUrl().'courses/'.rawurlencode((string) $onlyOneCourse).'/index.php?id_session='.$sessionId;
         }
 
-        return $this->accessUrlHelper->getRequestBaseUrl().'main/session/index.php?session_id='.$sessionId;
+        return $this->accessUrlHelper->getRequestBaseUrl().'sessions/'.$sessionId;
     }
 
     /**

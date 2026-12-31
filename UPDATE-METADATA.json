@@ -435,6 +435,7 @@
         "public/main/portfolio/index.php",
         "public/main/session/add_many_session_to_category.php",
         "public/main/session/move_users_from_course_to_session.php",
+        "public/main/session/index.php",
         "public/main/session/scheduled_announcement.php",
         "public/main/session/session_category_add.php",
         "public/main/session/session_category_edit.php",

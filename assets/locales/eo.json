@@ -6756,5 +6756,20 @@
     "Upload from template": "Al\u015duti el \u015dablono",
     "Expiry date already passed": "Ekspir-dato jam pasinta",
     "Edit session duration": "Redakti da\u016dron de sesio",
-    "Additional access days for this user": "Aldiaj tagoj de aliro por \u0109i tiu uzanto"
+    "Additional access days for this user": "Aldiaj tagoj de aliro por \u0109i tiu uzanto",
+    "My MCQ": "Miaj MCQ",
+    "My statistics": "Mia statistiko",
+    "Best result in course": "Plej bona rezulto en kurso",
+    "# of published exercises": "# de publikigitaj ekzercoj",
+    "# of published Learning Paths": "# de publikigitaj lernvojoj",
+    "Tests available": "Haveblaj testoj",
+    "New tests": "Novaj testoj",
+    "Average test result": "Meza testrezulto",
+    "My average": "Mia mezavalo",
+    "My results": "Miaj rezultoj",
+    "Since your latest visit": "Ekde via anta\u016da vizito",
+    "Learning path updated": "Lernvojo \u011disdatigita",
+    "Progress of own exercises results over time, against learners average": "Progreso de propraj ekzerco-rezultoj la\u016d tempo, kontra\u016d mezo de klientoj",
+    "New": "Nova",
+    "Attempted": "Provitaj"
 }

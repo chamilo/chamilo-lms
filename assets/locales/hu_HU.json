@@ -6756,5 +6756,20 @@
     "Upload from template": "Felt\u00f6lt\u00e9s sablonb\u00f3l",
     "Expiry date already passed": "A lej\u00e1rat d\u00e1tuma m\u00e1r elm\u00falt",
     "Edit session duration": "Foglalkoz\u00e1s id\u0151tartam\u00e1nak szerkeszt\u00e9se",
-    "Additional access days for this user": "Tov\u00e1bbi hozz\u00e1f\u00e9r\u00e9si napok enn\u00e9l a felhaszn\u00e1l\u00f3n\u00e1l"
+    "Additional access days for this user": "Tov\u00e1bbi hozz\u00e1f\u00e9r\u00e9si napok enn\u00e9l a felhaszn\u00e1l\u00f3n\u00e1l",
+    "My MCQ": "Saj\u00e1t MCQ-m",
+    "My statistics": "Statisztik\u00e1im",
+    "Best result in course": "Legjobb eredm\u00e9ny a kurzusban",
+    "# of published exercises": "K\u00f6zz\u00e9tett gyakorlatok sz\u00e1ma",
+    "# of published Learning Paths": "K\u00f6zz\u00e9tett Tanul\u00e1si \u00fatvonalak sz\u00e1ma",
+    "Tests available": "El\u00e9rhet\u0151 tesztek",
+    "New tests": "\u00daj tesztek",
+    "Average test result": "\u00c1tlagos teszteredm\u00e9ny",
+    "My average": "\u00c1tlagom",
+    "My results": "Eredm\u00e9nyeim",
+    "Since your latest visit": "Legut\u00f3bbi l\u00e1togat\u00e1sa \u00f3ta",
+    "Learning path updated": "Tanul\u00e1si \u00fatvonal friss\u00edtve",
+    "Progress of own exercises results over time, against learners average": "Saj\u00e1t gyakorlat eredm\u00e9nyeinek halad\u00e1sa id\u0151vel, a tanul\u00f3k \u00e1tlag\u00e1val szemben",
+    "New": "\u00daj",
+    "Attempted": "Elkezdve"
 }

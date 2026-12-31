@@ -5058,7 +5058,7 @@ class Tracking
                     $html .= '<tr>';
                 }
 
-                $url = api_get_path(WEB_CODE_PATH)."session/index.php?session_id={$my_session_id}";
+                $url = api_get_path(WEB_PATH)."sessions/{$my_session_id}";
 
                 $html .= Display::tag('td', Display::url($session_title, $url, ['target' => SESSION_LINK_TARGET]));
                 $html .= Display::tag('td', $all_exercises);

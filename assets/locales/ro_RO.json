@@ -6756,5 +6756,20 @@
     "Upload from template": "\u00cenc\u0103rca\u021bi de la \u0219ablon",
     "Expiry date already passed": "Data de inchidere e expirata.",
     "Edit session duration": "Edita\u021bi durata sesiunii",
-    "Additional access days for this user": "Zilele de acces suplimentar pentru acest utilizator."
+    "Additional access days for this user": "Zilele de acces suplimentar pentru acest utilizator.",
+    "My MCQ": "Probele mele",
+    "My statistics": "Statisticile mele",
+    "Best result in course": "Cel mai bun rezultat \u00een curs",
+    "# of published exercises": "Num\u0103rul de exerci\u021bii publicate",
+    "# of published Learning Paths": "Numarul de lectii publicate",
+    "Tests available": "Teste disponibile",
+    "New tests": "Exercitiu nou",
+    "Average test result": "Rezultat mediu test",
+    "My average": "Media mea",
+    "My results": "Rezultatele mele",
+    "Since your latest visit": "De la ultima ta vizit\u0103",
+    "Learning path updated": "Lectie actualizata",
+    "Progress of own exercises results over time, against learners average": "Progresul rezultatelor propriilor exerci\u021bii \u00een timp, comparat cu media elevilor",
+    "New": "Nou",
+    "Attempted": "Incercat"
 }

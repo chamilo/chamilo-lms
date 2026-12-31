@@ -614,6 +614,17 @@ const router = createRouter({
       ],
     },
     {
+      path: "/sessions/:id(\\d+)",
+      name: "SessionHome",
+      component: () => import("../views/user/sessions/SessionHome.vue"),
+      meta: {
+        requiresAuth: true,
+        showBreadcrumb: true,
+        breadcrumb: "Session",
+        breadcrumbParents: [{ label: "My sessions", route: { name: "MySessions" } }],
+      },
+    },
+    {
       path: "/sessions/past",
       name: "MySessionsPast",
       component: MySessionListPast,

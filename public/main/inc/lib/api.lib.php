@@ -5968,7 +5968,7 @@ function api_get_course_url($courseId = null, $sessionId = null, $groupId = null
     } else {
         if (!empty($sessionId) && 'true' !== api_get_setting('session.remove_session_url')) {
             // if the course was unset and the session was set, send directly to the session
-            $url = api_get_path(WEB_CODE_PATH).'session/index.php?session_id='.$sessionId;
+            $url = api_get_path(WEB_PATH).'sessions/'.$sessionId;
         }
     }
 

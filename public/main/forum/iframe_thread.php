@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CForum;
+use Chamilo\CourseBundle\Entity\CForumPost;
 use Chamilo\CourseBundle\Entity\CForumThread;
 
 /**
@@ -55,6 +56,17 @@ if (!empty($threadId)) {
 $courseEntity = api_get_course_entity($cid);
 $sessionEntity = api_get_session_entity($sid);
 
+// The thread has to belong to the forum, and the current user has to be allowed to read it.
+if (null === $forumEntity || null === $threadEntity || null === $courseEntity
+    || (int) $threadEntity->getForum()?->getIid() !== (int) $forumEntity->getIid()
+    || !$forumEntity->getResourceNode()->getResourceLinks()->exists(
+        static fn ($key, $link) => (int) $link->getCourse()?->getId() === (int) $courseEntity->getId()
+    )
+    || !Container::getAuthorizationChecker()->isGranted('VIEW', $threadEntity->getResourceNode())
+) {
+    api_not_allowed(false);
+}
+
 /* Is the user allowed here? */
 // if the user is not a course administrator and the forum is hidden
 // then the user is not allowed here.
@@ -67,6 +79,16 @@ if (!api_is_allowed_to_create_course()
     api_not_allowed(false);
 }
 
+// Learners only read the visible posts (approved ones in a moderated forum) and their own.
+$visibility = '';
+if (!api_is_allowed_to_edit(false, true)) {
+    $approved = 'posts.visible = 1';
+    if ($forumEntity->isModerated()) {
+        $approved .= ' AND (posts.status IS NULL OR posts.status = '.CForumPost::STATUS_VALIDATED.')';
+    }
+    $visibility = ' AND (('.$approved.') OR posts.poster_id = '.api_get_user_id().')';
+}
+
 $table_posts = Database::get_course_table(TABLE_FORUM_POST);
 $table_users = Database::get_main_table(TABLE_MAIN_USER);
 
@@ -75,7 +97,8 @@ $sql = "SELECT username, firstname, lastname, u.id, post_date, title as post_tit
         INNER JOIN $table_users u
         ON (posts.poster_id = u.id)
         WHERE
-            posts.thread_id='".$threadEntity->getIid()."'
+            posts.thread_id='".(int) $threadEntity->getIid()."'
+            $visibility
         ORDER BY posts.iid ASC";
 $result = Database::query($sql);
 
@@ -91,7 +114,7 @@ while ($row = Database::fetch_array($result)) {
     } else {
         $name = api_get_person_name($row['firstname'], $row['lastname']);
     }
-    $content .= Display::tag('span', $name, ['title' => $username]).'<br />';
+    $content .= Display::tag('span', api_htmlentities($name, \ENT_QUOTES), ['title' => $username]).'<br />';
     $content .= api_convert_and_format_date($row['post_date']).'<br /><br />';
 
     $content .= '</td>';

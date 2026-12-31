@@ -24,6 +24,7 @@ use Chamilo\CoreBundle\Helpers\ResourceAclHelper;
 use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CoreBundle\Security\CourseGroupToolAccess;
 use Chamilo\CoreBundle\Service\Forum\ForumGroupAccess;
+use Chamilo\CoreBundle\Service\Forum\ForumPostVisibility;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
@@ -78,6 +79,7 @@ class ResourceNodeVoter extends Voter
         private readonly CourseGroupToolAccess $groupToolAccess,
         private readonly SessionVisibilityHelper $sessionVisibility,
         private readonly ForumGroupAccess $forumGroupAccess,
+        private readonly ForumPostVisibility $forumPostVisibility,
     ) {}
 
     public static function getReaderMask(): int
@@ -174,7 +176,12 @@ class ResourceNodeVoter extends Voter
             return false;
         }
 
-        if (!$this->forumGroupAccess->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {
+        $forumReader = $token->getUser() instanceof User ? $token->getUser() : null;
+        if (!$this->forumGroupAccess->canAccessNode($resourceNode, $forumReader)) {
+            return false;
+        }
+
+        if (self::VIEW === $attribute && !$this->forumPostVisibility->canAccessNode($resourceNode, $forumReader)) {
             return false;
         }
 

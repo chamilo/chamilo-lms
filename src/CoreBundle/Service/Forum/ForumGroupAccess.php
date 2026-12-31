@@ -55,21 +55,10 @@ final class ForumGroupAccess
         };
     }
 
-    public function canAccessNode(ResourceNode $node, ?User $user): bool
-    {
-        if (null === $node->getId()) {
-            return true;
-        }
-
-        $forum = $this->findForumOfNode($node);
-
-        return !$forum instanceof CForum || $this->canAccessForum($forum, $user);
-    }
-
     /**
      * The teachers of the course of the forum, and the coaches who read it from their session.
      */
-    private function isTeacher(CForum $forum, User $user): bool
+    public function isTeacher(CForum $forum, User $user): bool
     {
         $roles = $user->getRoles();
         if (\in_array(ResourceNodeVoter::ROLE_CURRENT_COURSE_TEACHER, $roles, true)
@@ -99,6 +88,17 @@ final class ForumGroupAccess
         }
 
         return false;
+    }
+
+    public function canAccessNode(ResourceNode $node, ?User $user): bool
+    {
+        if (null === $node->getId()) {
+            return true;
+        }
+
+        $forum = $this->findForumOfNode($node);
+
+        return !$forum instanceof CForum || $this->canAccessForum($forum, $user);
     }
 
     private function findForumOfNode(ResourceNode $node): ?CForum

@@ -9,10 +9,15 @@ namespace Chamilo\Tests\CoreBundle\Security\Authorization\Voter;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CourseBundle\Entity\CForum;
+use Chamilo\CourseBundle\Entity\CForumPost;
+use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
+use Chamilo\CourseBundle\Repository\CForumPostRepository;
 use Chamilo\CourseBundle\Repository\CForumRepository;
+use Chamilo\CourseBundle\Repository\CForumThreadRepository;
 use Chamilo\Tests\ChamiloTestTrait;
+use DateTime;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class ForumGroupAccessVoterTest extends WebTestCase
@@ -59,6 +64,68 @@ class ForumGroupAccessVoterTest extends WebTestCase
         $em->flush();
 
         foreach ([[$teacher, true], [$member, true], [$outsider, false]] as [$user, $expected]) {
+            $client->loginUser($user);
+            $this->assertSame(
+                $expected,
+                self::getContainer()->get('security.authorization_checker')->isGranted('VIEW', $node),
+                $user->getUsername()
+            );
+        }
+    }
+
+    public function testHiddenPostIsReadByItsAuthorAndTheTeachersOnly(): void
+    {
+        $client = static::createClient();
+        $em = $this->getEntityManager();
+        $suffix = bin2hex(random_bytes(4));
+
+        $teacher = $this->createUser('post_teacher_'.$suffix, '', '', 'ROLE_TEACHER');
+        $author = $this->createUser('post_author_'.$suffix);
+        $other = $this->createUser('post_other_'.$suffix);
+
+        $course = $this->createCourse('forum post '.$suffix);
+        $course->addSubscriptionForUser($teacher, 0, null, CourseRelUser::TEACHER);
+        $course->addSubscriptionForUser($author, 0, null, CourseRelUser::STUDENT);
+        $course->addSubscriptionForUser($other, 0, null, CourseRelUser::STUDENT);
+        $em->persist($course);
+        $em->flush();
+
+        $forum = (new CForum())
+            ->setTitle('forum')
+            ->setParent($course)
+            ->setCreator($teacher)
+            ->addCourseLink($course)
+        ;
+        self::getContainer()->get(CForumRepository::class)->create($forum);
+
+        $thread = (new CForumThread())
+            ->setTitle('thread')
+            ->setForum($forum)
+            ->setUser($teacher)
+            ->setParent($forum)
+            ->setCreator($teacher)
+            ->addCourseLink($course)
+        ;
+        self::getContainer()->get(CForumThreadRepository::class)->create($thread);
+
+        $post = (new CForumPost())
+            ->setTitle('hidden post')
+            ->setPostText('text')
+            ->setForum($forum)
+            ->setThread($thread)
+            ->setUser($author)
+            ->setVisible(false)
+            ->setPostDate(new DateTime())
+            ->setParent($thread)
+            ->setCreator($author)
+            ->addCourseLink($course)
+        ;
+        self::getContainer()->get(CForumPostRepository::class)->create($post);
+        $node = $post->getResourceNode();
+        $node->setPublic(true);
+        $em->flush();
+
+        foreach ([[$teacher, true], [$author, true], [$other, false]] as [$user, $expected]) {
             $client->loginUser($user);
             $this->assertSame(
                 $expected,

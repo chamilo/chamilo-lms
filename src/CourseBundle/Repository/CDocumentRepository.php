@@ -1133,7 +1133,7 @@ final class CDocumentRepository extends ResourceRepository
             $rows = $this->em()->createQueryBuilder()
                 ->select('rn.id AS id', 'rn.title AS title', 'IDENTITY(rn.parent) AS parentId', 'ancestorDoc.iid AS documentId')
                 ->from(ResourceNode::class, 'rn')
-                ->leftJoin(CDocument::class, 'ancestorDoc', Join::ON, 'ancestorDoc.resourceNode = rn')
+                ->leftJoin(CDocument::class, 'ancestorDoc', Join::WITH, 'ancestorDoc.resourceNode = rn')
                 ->where('rn.id IN (:ids)')
                 ->setParameter('ids', $pending, ArrayParameterType::INTEGER)
                 ->getQuery()

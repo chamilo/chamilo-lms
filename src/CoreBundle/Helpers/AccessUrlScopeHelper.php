@@ -161,6 +161,51 @@ final class AccessUrlScopeHelper
     }
 
     /**
+     * @param int[] $ids
+     *
+     * @return int[]
+     */
+    public function filterManagedCourseIds(User $user, array $ids): array
+    {
+        return $this->filterManagedIds($user, $ids, 'access_url_rel_course', 'c_id');
+    }
+
+    /**
+     * @param int[] $ids
+     *
+     * @return int[]
+     */
+    public function filterManagedSessionIds(User $user, array $ids): array
+    {
+        return $this->filterManagedIds($user, $ids, 'access_url_rel_session', 'session_id');
+    }
+
+    /**
+     * @param int[] $ids
+     *
+     * @return int[]
+     */
+    private function filterManagedIds(User $user, array $ids, string $table, string $column): array
+    {
+        $managedUrlIds = $this->getManagedUrlIds($user);
+        if (null === $managedUrlIds) {
+            return $ids;
+        }
+
+        if ([] === $ids || [] === $managedUrlIds) {
+            return [];
+        }
+
+        // $table and $column are constants of this class, never input.
+        return array_map('intval', $this->connection->fetchFirstColumn(
+            "SELECT DISTINCT $column FROM $table WHERE access_url_id IN (:urls) AND $column IN (:ids)",
+            ['urls' => $managedUrlIds, 'ids' => $ids],
+            ['urls' => ArrayParameterType::INTEGER, 'ids' => ArrayParameterType::INTEGER],
+        ));
+    }
+
+
+    /**
      * A ROLE_GLOBAL_ADMIN may only grant ROLE_GLOBAL_ADMIN to someone else (or to themselves)
      * if they are themselves unrestricted (registered in the topmost URL of a tree).
      */

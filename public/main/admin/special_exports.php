@@ -99,9 +99,17 @@ function special_export_courses(): array
         return [];
     }
 
-    $managed = Container::getAccessUrlScopeHelper()->filterManagedCourseIds($user, array_keys($courses));
+    $scope = Container::getAccessUrlScopeHelper();
+    $managed = $scope->filterManagedCourseIds($user, array_keys($courses));
+    $courses = array_intersect_key($courses, array_flip($managed));
 
-    return array_intersect_key($courses, array_flip($managed));
+    // The sessions of a course may be registered on other access URLs than the ones the user manages.
+    foreach ($courses as $courseId => $course) {
+        $allowedSessions = $scope->filterManagedSessionIds($user, array_keys($course['sessions']));
+        $courses[$courseId]['sessions'] = array_intersect_key($course['sessions'], array_flip($allowedSessions));
+    }
+
+    return $courses;
 }
 
 /**

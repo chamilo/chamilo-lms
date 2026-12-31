@@ -72,12 +72,12 @@ readonly class IsAllowedToEditHelper
             }
         }
 
-        $isCoach = $isCurrentContext
-            ? $session?->hasCoach($user)
-            : $session && $course && (
-                ($session->hasUserAsGeneralCoach($user) && $session->hasCourse($course))
-                || $session->hasCourseCoachInCourse($user, $course)
-            );
+        // Restricted to the course on purpose: Session::hasCoach() also matches a coach of any
+        // other course of the session.
+        $isCoach = $session && $course && (
+            ($session->hasUserAsGeneralCoach($user) && $session->hasCourse($course))
+            || $session->hasCourseCoachInCourse($user, $course)
+        );
         $isCoachAllowedToEdit = $isCoach && !$studentViewIsActive;
 
         $sessionVisibility = $session

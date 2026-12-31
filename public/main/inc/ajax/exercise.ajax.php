@@ -1179,7 +1179,16 @@ switch ($action) {
         }
 
         $file = str_replace(' ', '+', $file);
-        $track = ExerciseLib::get_exercise_track_exercise_info($exeId);
+        $track = ExerciseLib::get_exercise_track_exercise_info((int) $exeId);
+        // Only the owner can sign an attempt, in the current course.
+        if (empty($track)
+            || (int) $track['exe_user_id'] !== (int) $currentUserId
+            || (int) $track['c_id'] !== (int) api_get_course_int_id()
+        ) {
+            echo 'Exercise attempt was not found.';
+            exit;
+        }
+
         if ($track) {
             $result = ExerciseSignaturePlugin::saveSignature($currentUserId, $track, $file);
             if ($result) {

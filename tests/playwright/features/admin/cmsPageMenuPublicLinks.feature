@@ -16,7 +16,8 @@ Feature: CMS pages of the menu_public_links category
     And I select the dropdown option "English" in "locale"
     And I fill in the active tinymce editor with "Public menu link content"
     And I press "Save"
-    Then I wait for the element "button[name='cms-page-delete-open']" to appear
+    Then I should see "PW public menu link created"
+    And I wait for the element "button[name='cms-page-delete-open']" to appear
     And I should not see the "#item_title" element
 
   Scenario: Anonymous visitors see the link under the login form

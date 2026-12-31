@@ -662,7 +662,7 @@ class ResourceNodeVoter extends Voter
 
         foreach ($attachments as $attachment) {
             $attempt = $attachment->getAttempt()->getTrackEExercise();
-            if ($this->accessDecisionManager->decide($token, [TrackEExerciseVoter::VIEW], $attempt)) {
+            if ($this->security->isGranted(TrackEExerciseVoter::VIEW, $attempt)) {
                 return true;
             }
         }

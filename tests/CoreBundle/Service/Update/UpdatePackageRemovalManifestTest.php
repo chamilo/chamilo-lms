@@ -43,7 +43,7 @@ final class UpdatePackageRemovalManifestTest extends TestCase
             self::assertFileExists($root.'/'.$path);
             $code = php_strip_whitespace($root.'/'.$path);
             self::assertDoesNotMatchRegularExpression('/Display::|FormValidator|\becho\b|new Template|Database::(query|insert|update)/', $code, $path.' must not keep the code of the old page.');
-            self::assertMatchesRegularExpression('/(exit(\(\))?;|redirectToVueView\([^;]*\);|api_location\(.*\);|->send\(\);|header\([^;]*\);)\s*$/s', $code, $path.' must end with its redirect.');
+            self::assertMatchesRegularExpression('/(exit(\(\))?;|redirectTo(VueView|WorkInVue)\([^;]*\);|api_location\(.*\);|->send\(\);|header\([^;]*\);)\s*$/s', $code, $path.' must end with its redirect.');
         }
     }
 

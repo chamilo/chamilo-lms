@@ -35,7 +35,10 @@ final class SessionDurationHelper
         return (int) round(($firstAccess + $duration * 86400 - time()) / 86400);
     }
 
-    private function getExtraDays(int $sessionId, int $userId): int
+    /**
+     * Days added to the session for this user only.
+     */
+    public function getExtraDays(int $sessionId, int $userId): int
     {
         $days = $this->entityManager->createQueryBuilder()
             ->select('sru.duration')
@@ -52,7 +55,10 @@ final class SessionDurationHelper
         return (int) ($days[0] ?? 0);
     }
 
-    private function getFirstAccess(int $sessionId, int $userId): ?int
+    /**
+     * Timestamp of the first time that the user entered a course of the session.
+     */
+    public function getFirstAccess(int $sessionId, int $userId): ?int
     {
         $date = $this->entityManager->createQueryBuilder()
             ->select('MIN(a.loginCourseDate)')

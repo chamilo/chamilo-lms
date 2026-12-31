@@ -6754,5 +6754,7 @@
     "Others": "\u5176\u4ed6",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "\u60a8\u5df2\u7d93\u50b3\u9001\u904e\u6b64\u6a94\u6848\u6216\u540c\u540d\u6a94\u6848\u3002\u8acb\u78ba\u4fdd\u6bcf\u500b\u6a94\u6848\u50c5\u4e0a\u50b3\u4e00\u6b21\u3002",
     "Upload from template": "\u5f9e\u7bc4\u672c\u4e0a\u50b3",
-    "Expiry date already passed": "\u5230\u671f\u65e5\u671f\u5df2\u904e"
+    "Expiry date already passed": "\u5230\u671f\u65e5\u671f\u5df2\u904e",
+    "Edit session duration": "\u7de8\u8f2f\u8ab2\u7a0b\u968e\u6bb5\u6301\u7e8c\u6642\u9593",
+    "Additional access days for this user": "\u6b64\u4f7f\u7528\u8005\u7684\u984d\u5916\u5b58\u53d6\u5929\u6578"
 }

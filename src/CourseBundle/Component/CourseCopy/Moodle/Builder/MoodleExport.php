@@ -31,11 +31,13 @@ use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\WikiExport;
 use Countable;
 use DocumentManager;
 use Exception;
+use finfo;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use Throwable;
 use ZipArchive;
 
+use const FILEINFO_MIME_TYPE;
 use const JSON_PRETTY_PRINT;
 use const JSON_UNESCAPED_SLASHES;
 use const JSON_UNESCAPED_UNICODE;
@@ -2233,6 +2235,7 @@ class MoodleExport
             new RecursiveDirectoryIterator($sourceDir),
             RecursiveIteratorIterator::LEAVES_ONLY
         );
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
 
         foreach ($files as $file) {
             if (!$file->isDir()) {
@@ -2242,6 +2245,12 @@ class MoodleExport
                 if (!$zip->addFile((string) $filePath, $relativePath)) {
                     throw new Exception(Container::getTranslator()->trans('Error adding file to zip').": $relativePath");
                 }
+
+                // Compressing the course files (videos, images, PDF, archives), which are mostly compressed
+                // already, took most of the export time and saved almost nothing: they are stored as they are.
+                if (str_starts_with($relativePath, 'files/') && !$this->isCompressible($finfo, (string) $filePath)) {
+                    $zip->setCompressionName($relativePath, ZipArchive::CM_STORE);
+                }
             }
         }
 
@@ -2250,6 +2259,19 @@ class MoodleExport
         }
 
         return $zipFile;
+    }
+
+    /**
+     * Text formats (HTML, XML, CSS, SVG, JSON, ...) still shrink a lot when compressed.
+     */
+    private function isCompressible(finfo $finfo, string $filePath): bool
+    {
+        $mime = (string) $finfo->file($filePath);
+
+        return str_starts_with($mime, 'text/')
+            || str_contains($mime, 'xml')
+            || str_contains($mime, 'json')
+            || str_contains($mime, 'javascript');
     }
 
     /**

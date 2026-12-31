@@ -6754,5 +6754,7 @@
     "Others": "Ostatn\u00e9",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Tento s\u00fabor alebo in\u00fd s\u00fabor s rovnak\u00fdm n\u00e1zvom ste u\u017e odoslali. Uistite sa, \u017ee nahr\u00e1vate ka\u017ed\u00fd s\u00fabor iba raz.",
     "Upload from template": "Nahra\u0165 zo \u0161abl\u00f3ny",
-    "Expiry date already passed": "Platnos\u0165 u\u017e uplynula"
+    "Expiry date already passed": "Platnos\u0165 u\u017e uplynula",
+    "Edit session duration": "Upravi\u0165 trvanie stretnutia",
+    "Additional access days for this user": "\u010eal\u0161ie dni pr\u00edstupu pre tohto pou\u017e\u00edvate\u013ea"
 }

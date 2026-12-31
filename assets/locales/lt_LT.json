@@ -6754,5 +6754,7 @@
     "Others": "Kiti",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "J\u016bs jau siunt\u0117te \u0161\u012f fail\u0105 arba kit\u0105 fail\u0105 tuo pa\u010diu pavadinimu. \u012esitikinkite, kad \u012fkeliate kiekvien\u0105 fail\u0105 tik vien\u0105 kart\u0105.",
     "Upload from template": "\u012ekelti i\u0161 \u0161ablono",
-    "Expiry date already passed": "Galiojimo pabaigos data jau pra\u0117jo"
+    "Expiry date already passed": "Galiojimo pabaigos data jau pra\u0117jo",
+    "Edit session duration": "Redaguoti sesijos trukm\u0119",
+    "Additional access days for this user": "Papildomos prieigos dienos \u0161iam vartotojui"
 }

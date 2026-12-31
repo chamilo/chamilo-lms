@@ -6754,5 +6754,7 @@
     "Others": "Hukninkuna",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Kay willa\u00f1uqnin otaq sutinwan musuq willa\u00f1uqniyta kachkan. Manaq allin kanki, willa\u00f1uqniyta jichhaysapuni.",
     "Upload from template": "Plantillamanta carganay",
-    "Expiry date already passed": "Tukukuy pachaqa \u00f1a pasan\u00f1a"
+    "Expiry date already passed": "Tukukuy pachaqa \u00f1a pasan\u00f1a",
+    "Edit session duration": "Suyana pacha llamk'ay",
+    "Additional access days for this user": "Kay runapa qhapaq rurakuna pacha"
 }

@@ -175,14 +175,16 @@ runs:
 
       # The browser binary is the single largest download of this job. The key
       # follows yarn.lock, so it changes whenever the Playwright version does.
+      # It has the architecture too: Playwright does not download the browser again
+      # when it finds one, even if it is for another architecture.
       # `--with-deps` still runs on a hit: it installs the system libraries the
       # browser needs, which apt handles in seconds.
       -   name: Cache Playwright browsers
           uses: actions/cache@v6
           with:
               path: ~/.cache/ms-playwright
-              key: ${{ runner.os }}-playwright-${{ hashFiles('yarn.lock') }}
-              restore-keys: ${{ runner.os }}-playwright-
+              key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('yarn.lock') }}
+              restore-keys: ${{ runner.os }}-${{ runner.arch }}-playwright-
 
       -   name: Install Playwright browsers
           shell: bash

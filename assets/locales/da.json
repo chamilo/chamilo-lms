@@ -6754,5 +6754,7 @@
     "Others": "Andet",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Du har allerede sendt denne fil eller en anden fil med samme navn. S\u00f8rg for kun at uploade hver fil \u00e9n gang.",
     "Upload from template": "Upload fra skabelon",
-    "Expiry date already passed": "Udl\u00f8bsdatoen er overskredet"
+    "Expiry date already passed": "Udl\u00f8bsdatoen er overskredet",
+    "Edit session duration": "Rediger sessionvarighed",
+    "Additional access days for this user": "Yderligere adgangsdage for denne bruger"
 }

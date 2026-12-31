@@ -6754,5 +6754,7 @@
     "Others": "Inne",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Ju\u017c wys\u0142a\u0142e\u015b ten plik lub inny plik o tej samej nazwie. Upewnij si\u0119, \u017ce ka\u017cdy plik przesy\u0142asz tylko raz.",
     "Upload from template": "Wczytaj z szablonu",
-    "Expiry date already passed": "Data wa\u017cno\u015bci ju\u017c min\u0119\u0142a"
+    "Expiry date already passed": "Data wa\u017cno\u015bci ju\u017c min\u0119\u0142a",
+    "Edit session duration": "Edytuj czas trwania sesji",
+    "Additional access days for this user": "Dodatkowe dni dost\u0119pu dla tego u\u017cytkownika"
 }

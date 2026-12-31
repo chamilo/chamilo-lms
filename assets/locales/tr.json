@@ -6754,5 +6754,7 @@
     "Others": "Di\u011ferleri",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Bu dosyay\u0131 veya ayn\u0131 ada sahip ba\u015fka bir dosyay\u0131 zaten g\u00f6nderdiniz. L\u00fctfen her dosyay\u0131 yaln\u0131zca bir kez y\u00fckledi\u011finizden emin olun.",
     "Upload from template": "\u015eablondan y\u00fckle",
-    "Expiry date already passed": "Sona erme tarihi zaten ge\u00e7ildi"
+    "Expiry date already passed": "Sona erme tarihi zaten ge\u00e7ildi",
+    "Edit session duration": "Oturum s\u00fcresini d\u00fczenle",
+    "Additional access days for this user": "Bu kullan\u0131c\u0131 i\u00e7in ek eri\u015fim g\u00fcnleri"
 }

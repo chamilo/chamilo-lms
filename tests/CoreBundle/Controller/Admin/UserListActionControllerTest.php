@@ -52,6 +52,23 @@ class UserListActionControllerTest extends WebTestCase
         $this->assertTrue($this->isChangedBy($client, $action, $status, $target));
     }
 
+    /**
+     * @dataProvider actionProvider
+     */
+    public function testAGlobalAdministratorOfAChildUrlOnlyChangesTheUsersTheyManage(string $action, int $status): void
+    {
+        $client = static::createClient();
+        $url = $this->createUrl('http://ula-child.example.org/');
+        $admin = $this->createUserOnUrl('ula_child_global', $url, 'ROLE_GLOBAL_ADMIN');
+        $foreigner = $this->createUserOnUrl('ula_child_foreigner', $this->createUrl('http://ula-other.example.org/'));
+        $colleague = $this->createUserOnUrl('ula_child_colleague', $url);
+
+        $client->loginUser($admin);
+
+        $this->assertFalse($this->isChangedBy($client, $action, $status, $foreigner));
+        $this->assertTrue($this->isChangedBy($client, $action, $status, $colleague));
+    }
+
     public function actionProvider(): array
     {
         return [

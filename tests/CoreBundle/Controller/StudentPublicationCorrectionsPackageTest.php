@@ -11,8 +11,8 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\Tests\AbstractApiTest;
-use Chamilo\Tests\SessionLoginTrait;
 use Chamilo\Tests\ChamiloTestTrait;
+use Chamilo\Tests\SessionLoginTrait;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use ZipArchive;
 
@@ -125,5 +125,22 @@ final class StudentPublicationCorrectionsPackageTest extends AbstractApiTest
         foreach ([$cacheDir, \dirname($cacheDir), \dirname($cacheDir, 2)] as $directory) {
             $this->assertFileDoesNotExist($directory.'/'.$marker);
         }
+    }
+
+    public function testOnlyWhoMayEditTheAssignmentUploadsCorrectionsOrDownloadsThePackage(): void
+    {
+        $ctx = $this->bootstrapAssignment('access');
+        $stranger = $this->createUser('corrections_zip_stranger_access');
+        $zipPath = $this->buildZip(1);
+
+        $this->upload($stranger, $ctx['assignment'], $zipPath);
+        @unlink($zipPath);
+        $this->assertResponseStatusCodeSame(403);
+
+        $this->createClientWithCredentials($this->getUserTokenFromUser($stranger))->request(
+            'GET',
+            '/assignments/'.$ctx['assignment']->getIid().'/download-package'
+        );
+        $this->assertResponseStatusCodeSame(403);
     }
 }

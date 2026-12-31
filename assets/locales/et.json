@@ -6754,5 +6754,7 @@
     "Others": "Muud",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Olete selle faili v\u00f5i teise sama nimega faili juba saatnud. Veenduge, et laadite iga faili \u00fcles ainult \u00fcks kord.",
     "Upload from template": "Laadi mallist",
-    "Expiry date already passed": "Aegumiskuup\u00e4ev on juba m\u00f6\u00f6das"
+    "Expiry date already passed": "Aegumiskuup\u00e4ev on juba m\u00f6\u00f6das",
+    "Edit session duration": "Muuda sessiooni kestust",
+    "Additional access days for this user": "Selle kasutaja t\u00e4iendavad juurdep\u00e4\u00e4sup\u00e4evad"
 }

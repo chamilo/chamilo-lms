@@ -6754,5 +6754,7 @@
     "Others": "Ostali",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Ve\u0107 ste poslali ovu datoteku ili drugu datoteku sa istim imenom. Molimo osigurajte da u\u010ditate svaku datoteku samo jednom.",
     "Upload from template": "U\u010ditaj iz predlo\u0161ka",
-    "Expiry date already passed": "Datum isteka je ve\u0107 pro\u0161ao"
+    "Expiry date already passed": "Datum isteka je ve\u0107 pro\u0161ao",
+    "Edit session duration": "Uredi trajanje sesije",
+    "Additional access days for this user": "Dodatni dani pristupa za ovog korisnika"
 }

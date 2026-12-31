@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Helpers\CourseUsersUrlHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
+use Chamilo\CoreBundle\Helpers\SessionDurationHelper;
 use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
 use Chamilo\CoreBundle\Helpers\UserExtraFieldFilterHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -58,8 +59,10 @@ use Symfony\Component\Lock\Store\FlockStore;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
+use const DATE_FORMAT_SHORT;
 use const DRH;
 use const JSON_THROW_ON_ERROR;
 use const PHP_SESSION_ACTIVE;
@@ -68,6 +71,9 @@ use const SORT_NUMERIC;
 #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_SESSION_MANAGER")'))]
 final class SessionOverviewController extends AbstractController
 {
+    // A century: more days would leave the range of the dates.
+    private const int MAX_EXTRA_DAYS = 36500;
+
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly AccessUrlHelper $accessUrls,
@@ -90,6 +96,8 @@ final class SessionOverviewController extends AbstractController
         private readonly CourseUsersUrlHelper $courseUsersUrlHelper,
         private readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
         private readonly UserExtraFieldFilterHelper $userExtraFieldFilter,
+        private readonly SessionDurationHelper $sessionDuration,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Route('/admin/session-overview-data/{id}', name: 'admin_session_overview_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -169,6 +177,7 @@ final class SessionOverviewController extends AbstractController
                 'reportingUrl' => '/reporting/learners/'.$userId.'?'.http_build_query(['returnTo' => 'admin-session-overview', 'returnOverviewSessionId' => $id]),
                 'coursesUrl' => !$drh && $this->canManageCourseUser($user, $url) && $canEditUserCourses && User::SOFT_DELETED !== $user->getActive()
                     ? '/admin/session-user-courses?'.http_build_query(['id_session' => $id, 'id_user' => $userId]) : null,
+                'canEditDuration' => !$drh && $session->getDuration() > 0 && $this->canManageCourseUser($user, $url) && User::SOFT_DELETED !== $user->getActive(),
                 'isDrh' => $drh,
                 'drhUrl' => $drh && $user->isActive() && ($user->isHRM() || $user->isSessionAdmin() || $user->isAdmin() || $user->isSuperAdmin())
                     && ($this->userHelper->isPlatformAdmin() || (!$user->isAdmin() && !$user->isSuperAdmin() && $this->canManageCourseUser($user, $url)))
@@ -324,7 +333,7 @@ final class SessionOverviewController extends AbstractController
         }
         $action = $payload['action'] ?? null;
         $target = $payload['id'] ?? null;
-        if (!\in_array($action, ['remove-course', 'remove-user', 'move-up', 'move-down', 'remove-courses', 'edit-course', 'course-enrollment', 'course-users-remove', 'course-student-remove', 'course-skills', 'user-courses'], true)
+        if (!\in_array($action, ['remove-course', 'remove-user', 'move-up', 'move-down', 'remove-courses', 'edit-course', 'course-enrollment', 'course-users-remove', 'course-student-remove', 'course-skills', 'user-courses', 'user-duration'], true)
             || ('remove-courses' !== $action && (!\is_int($target) || $target <= 0))
         ) {
             throw new BadRequestHttpException('Invalid selection.');
@@ -376,6 +385,9 @@ final class SessionOverviewController extends AbstractController
             }
             if ('user-courses' === $action) {
                 return $this->saveUserCourses($session, $url, $target, $payload);
+            }
+            if ('user-duration' === $action) {
+                return $this->saveUserDuration($session, $url, $target, $payload);
             }
             if ('remove-user' === $action) {
                 $relations = $this->em->getRepository(SessionRelUser::class)->findBy(['session' => $id, 'user' => $target]);
@@ -435,6 +447,64 @@ final class SessionOverviewController extends AbstractController
         $user = $this->sessionLearner($session, $url, $userId);
 
         return $this->response($this->userCourseSnapshot($session, $url, $user));
+    }
+
+    #[Route('/admin/session-user-duration-data/{id}/{userId}', name: 'admin_session_user_duration_data', requirements: ['id' => '\d+', 'userId' => '\d+'], methods: ['GET'], priority: 10)]
+    public function userDurationData(int $id, int $userId, Request $request): JsonResponse
+    {
+        [$url, $session] = $this->scope($id, $request);
+        $this->durationSubscriptions($session, $url, $userId);
+
+        $duration = (int) $session->getDuration();
+        $firstAccess = $this->sessionDuration->getFirstAccess($id, $userId);
+        if (null === $firstAccess) {
+            $message = \sprintf($this->translator->trans('This user never accessed this session before. The duration is currently set to %s days (from the first access date)'), $duration);
+        } else {
+            $days = $this->sessionDuration->getDaysLeft($id, $duration, $userId);
+            $duration += $this->sessionDuration->getExtraDays($id, $userId);
+            $message = \sprintf(
+                $this->translator->trans($days > 0
+                    ? 'This user\'s first access to the session was on %s. With a session duration of %s days, the end date is scheduled in %s days'
+                    : 'This user\'s first access to the session was on %s. With a session duration of %s days, the access to this session already expired on %s'),
+                api_convert_and_format_date($firstAccess, DATE_FORMAT_SHORT),
+                $duration,
+                $days > 0 ? $days : api_convert_and_format_date($firstAccess + $duration * 86400, DATE_FORMAT_SHORT)
+            );
+        }
+
+        return $this->response(['message' => $message, 'days' => $this->sessionDuration->getExtraDays($id, $userId)]);
+    }
+
+    private function saveUserDuration(Session $session, AccessUrl $url, int $userId, array $payload): JsonResponse
+    {
+        $subscriptions = $this->durationSubscriptions($session, $url, $userId);
+        $days = $payload['days'] ?? null;
+        if (!\is_int($days) || abs($days) > self::MAX_EXTRA_DAYS) {
+            return $this->response(['error' => 'Invalid format'], 422);
+        }
+        foreach ($subscriptions as $subscription) {
+            $subscription->setDuration($days);
+        }
+        $this->em->flush();
+
+        return $this->response(['success' => true]);
+    }
+
+    /**
+     * The subscriptions of a learner to a session that lasts a number of days from the first access of each one.
+     *
+     * @return SessionRelUser[]
+     */
+    private function durationSubscriptions(Session $session, AccessUrl $url, int $userId): array
+    {
+        $user = $this->em->find(User::class, $userId);
+        if ($session->getDuration() <= 0 || !$user instanceof User || !$this->canManageCourseUser($user, $url)
+            || User::SOFT_DELETED === $user->getActive() || !$session->hasUserInSession($user, Session::STUDENT)
+        ) {
+            throw $this->createAccessDeniedException();
+        }
+
+        return $this->em->getRepository(SessionRelUser::class)->findBy(['session' => $session->getId(), 'user' => $userId]);
     }
 
     /**

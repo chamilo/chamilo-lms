@@ -6754,5 +6754,7 @@
     "Others": "Iba pa",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Naipadala na ninyo ang file na ito o ibang file na may parehong pangalan. Siguraduhing isa lang ang iu-upload sa bawat file.",
     "Upload from template": "I-upload mula sa template",
-    "Expiry date already passed": "Nag-expire na ang petsa"
+    "Expiry date already passed": "Nag-expire na ang petsa",
+    "Edit session duration": "I-edit ang tagal ng session",
+    "Additional access days for this user": "Karagdagang araw ng access para sa user na ito"
 }

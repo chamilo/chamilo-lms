@@ -6754,5 +6754,7 @@
     "Others": "Andre",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Du har allereie sendt denne fila eller ein annan fil med same namn. S\u00f8rg for at du berre lastar opp kvar fil ein gong.",
     "Upload from template": "Last opp fr\u00e5 mal",
-    "Expiry date already passed": "Utl\u00f8psdato er allereie passa"
+    "Expiry date already passed": "Utl\u00f8psdato er allereie passa",
+    "Edit session duration": "Rediger sesjonsduration",
+    "Additional access days for this user": "Tilknytte \u00e5ndsverkdager for denne brukarar"
 }

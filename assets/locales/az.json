@@ -6754,5 +6754,7 @@
     "Others": "Dig\u0259rl\u0259ri",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Bu fayl\u0131 v\u0259 ya eyni adl\u0131 ba\u015fqa fayl\u0131 art\u0131q g\u00f6nd\u0259rmisiniz. H\u0259r fayl\u0131 yaln\u0131z bir d\u0259f\u0259 y\u00fckl\u0259diyiniz\u0259 \u0259min olun.",
     "Upload from template": "\u015eablondan y\u00fckl\u0259",
-    "Expiry date already passed": "M\u00fcdd\u0259tin son tarixi art\u0131q ke\u00e7ib"
+    "Expiry date already passed": "M\u00fcdd\u0259tin son tarixi art\u0131q ke\u00e7ib",
+    "Edit session duration": "Sessiyan\u0131n m\u00fcdd\u0259tini redakt\u0259 et",
+    "Additional access days for this user": "Bu istifad\u0259\u00e7i \u00fc\u00e7\u00fcn \u0259lav\u0259 giri\u015f g\u00fcnl\u0259ri"
 }

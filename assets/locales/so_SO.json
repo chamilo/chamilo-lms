@@ -6754,5 +6754,7 @@
     "Others": "Kuwa kale",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Durba waxaad dirtay faylkan ama fayl kale oo magac isku leh. Fadlan hubi inaad kaliya soo dejiso fayl kasta hal mar.",
     "Upload from template": "Ka soo dejin qaabka",
-    "Expiry date already passed": "Taariikhda dhicitaanku waa dhaafay"
+    "Expiry date already passed": "Taariikhda dhicitaanku waa dhaafay",
+    "Edit session duration": "Tafatir mudada kalfadhiga",
+    "Additional access days for this user": "Maalmaha gelitaanka dheeraadka ah ee isticmaalahaan"
 }

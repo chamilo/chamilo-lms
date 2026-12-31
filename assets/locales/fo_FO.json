@@ -6754,5 +6754,7 @@
     "Others": "Onnur",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "T\u00fa hevur longu sent hesa f\u00edlu ella a\u00f0ra f\u00edlu vi\u00f0 somu navni. Vinarliga tryggja at t\u00fa leggur hv\u00f8rja f\u00edlu upp bert ein fer\u00f0.",
     "Upload from template": "Leg afturat fr\u00e1 sni\u00f0m\u00e1tanum",
-    "Expiry date already passed": "\u00datlopadagur er li\u00f0in"
+    "Expiry date already passed": "\u00datlopadagur er li\u00f0in",
+    "Edit session duration": "Brota b\u00f3lkager\u00f0arveru",
+    "Additional access days for this user": "Vi\u00f0b\u00e1tnar dagatalvingar fyri hendan br\u00fakaran"
 }

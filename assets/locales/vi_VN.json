@@ -6754,5 +6754,7 @@
     "Others": "Kh\u00e1c",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "B\u1ea1n \u0111\u00e3 g\u1eedi t\u1ec7p n\u00e0y ho\u1eb7c t\u1ec7p kh\u00e1c c\u00f9ng t\u00ean. Vui l\u00f2ng \u0111\u1ea3m b\u1ea3o ch\u1ec9 t\u1ea3i l\u00ean m\u1ed7i t\u1ec7p m\u1ed9t l\u1ea7n.",
     "Upload from template": "T\u1ea3i l\u00ean t\u1eeb m\u1eabu",
-    "Expiry date already passed": "Ng\u00e0y h\u1ebft h\u1ea1n \u0111\u00e3 qua"
+    "Expiry date already passed": "Ng\u00e0y h\u1ebft h\u1ea1n \u0111\u00e3 qua",
+    "Edit session duration": "Ch\u1ec9nh s\u1eeda th\u1eddi l\u01b0\u1ee3ng bu\u1ed5i h\u1ecdc",
+    "Additional access days for this user": "S\u1ed1 ng\u00e0y truy c\u1eadp b\u1ed5 sung cho ng\u01b0\u1eddi d\u00f9ng n\u00e0y"
 }

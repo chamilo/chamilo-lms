@@ -6754,5 +6754,7 @@
     "Others": "Ostatn\u00ed",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Tento soubor nebo jin\u00fd soubor se stejn\u00fdm n\u00e1zvem jste ji\u017e odeslali. Ujist\u011bte se, \u017ee nahr\u00e1v\u00e1te ka\u017ed\u00fd soubor pouze jednou.",
     "Upload from template": "Nahr\u00e1t z \u0161ablony",
-    "Expiry date already passed": "Datum expirace ji\u017e uplynulo"
+    "Expiry date already passed": "Datum expirace ji\u017e uplynulo",
+    "Edit session duration": "Upravit d\u00e9lku relace",
+    "Additional access days for this user": "Dal\u0161\u00ed dny p\u0159\u00edstupu pro tohoto u\u017eivatele"
 }

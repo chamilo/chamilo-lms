@@ -6754,5 +6754,7 @@
     "Others": "Aliaj",
     "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Vi jam sendis tiun dosieron a\u016d alian dosieron kun la sama nomo. Bonvolu certigi, ke vi nur al\u015dutas \u0109iun dosieron unufoje.",
     "Upload from template": "Al\u015duti el \u015dablono",
-    "Expiry date already passed": "Ekspir-dato jam pasinta"
+    "Expiry date already passed": "Ekspir-dato jam pasinta",
+    "Edit session duration": "Redakti da\u016dron de sesio",
+    "Additional access days for this user": "Aldiaj tagoj de aliro por \u0109i tiu uzanto"
 }

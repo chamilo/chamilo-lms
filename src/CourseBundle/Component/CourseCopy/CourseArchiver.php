@@ -340,6 +340,48 @@ class CourseArchiver
     }
 
     /**
+     * destination_id is the restorer's note of what it created. One that comes with a backup was not written by it,
+     * and could name a resource of any course, so call this on every course read from a backup before restoring it.
+     *
+     * @param array<int, true> $seen ids of the objects already read
+     */
+    public static function forgetDestinationIds(mixed &$node, array &$seen = []): void
+    {
+        if (\is_array($node)) {
+            foreach ($node as $key => &$value) {
+                if (\in_array($key, ['destination_id', 'destination_iid'], true)) {
+                    $value = null;
+
+                    continue;
+                }
+                self::forgetDestinationIds($value, $seen);
+            }
+
+            return;
+        }
+
+        if (!\is_object($node) || $node instanceof __PHP_Incomplete_Class || isset($seen[spl_object_id($node)])) {
+            return;
+        }
+        $seen[spl_object_id($node)] = true;
+
+        foreach (get_object_vars($node) as $name => $value) {
+            if (\in_array($name, ['destination_id', 'destination_iid'], true)) {
+                $node->{$name} = null;
+
+                continue;
+            }
+            if (\is_array($value)) {
+                self::forgetDestinationIds($value, $seen);
+                $node->{$name} = $value;
+
+                continue;
+            }
+            self::forgetDestinationIds($value, $seen);
+        }
+    }
+
+    /**
      * @param array|string $file path or $_FILES['tmp_name']
      *
      * @return bool|string

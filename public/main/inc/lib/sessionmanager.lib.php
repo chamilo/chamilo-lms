@@ -7777,6 +7777,31 @@ class SessionManager
     }
 
     /**
+     * Whether a coach may copy content of the current course into a course of a session: only into that
+     * same course, inside a session that has it and that the user coaches (any session for platform admins).
+     *
+     * @param mixed $courseCode posted destination course code
+     */
+    public static function isCoachCopyDestination($courseCode, int $sessionId, string $currentCourseCode, int $userId): bool
+    {
+        if ($courseCode !== $currentCourseCode || $sessionId <= 0) {
+            return false;
+        }
+
+        if (!self::sessionHasCourse($sessionId, $currentCourseCode)) {
+            return false;
+        }
+
+        if (api_is_platform_admin()) {
+            return true;
+        }
+
+        $coached = array_column(self::getSessionsCoachedByUser($userId), 'id');
+
+        return in_array($sessionId, array_map('intval', $coached), true);
+    }
+
+    /**
      * Get the session coached by a user (general coach and course-session coach).
      *
      * @param int  $coachId                       The coach id

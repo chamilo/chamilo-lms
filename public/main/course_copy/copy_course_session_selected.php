@@ -276,6 +276,22 @@ $htmlHeadXtra[] = '<script>
 	}
 </script>';
 
+// A coach only copies the current course, and only into a session they coach.
+$postedDestinations = [];
+if ('course_select_form' === $action) {
+    $postedDestinations[] = [$_POST['destination_course'] ?? '', $_POST['destination_session'] ?? 0];
+} elseif (isset($_POST['SessionCoursesListDestination']) || isset($_POST['sessions_list_destination'])) {
+    foreach ((array) ($_POST['SessionCoursesListDestination'] ?? []) as $postedCourse) {
+        $postedDestinations[] = [$postedCourse, $_POST['sessions_list_destination'] ?? 0];
+    }
+}
+
+foreach ($postedDestinations as [$postedCourse, $postedSession]) {
+    if (!SessionManager::isCoachCopyDestination($postedCourse, (int) $postedSession, $courseCode, api_get_user_id())) {
+        api_not_allowed(true);
+    }
+}
+
 Display::display_header($nameTools);
 
 /* MAIN CODE */

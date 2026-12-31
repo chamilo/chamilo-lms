@@ -307,11 +307,11 @@ final class ExerciseAccessControlTest extends KernelTestCase
             'resource_node_id' => $node,
         ]);
         $cat = (int) $this->conn->lastInsertId();
-        $this->link($node, 2);
+        $this->link($node, $this->otherCourseId);
 
-        $this->assertFalse(ExerciseLib::questionCategoryBelongsToCourse($cat, 1, 0), 'tests_category.php must not touch it from course 1');
-        $this->assertTrue(ExerciseLib::questionCategoryBelongsToCourse($cat, 2, 0));
-        $this->assertFalse(ExerciseLib::questionCategoryBelongsToCourse(0, 2, 0));
+        $this->assertFalse(ExerciseLib::questionCategoryBelongsToCourse($cat, $this->courseId, 0), 'tests_category.php must not touch it from course 1');
+        $this->assertTrue(ExerciseLib::questionCategoryBelongsToCourse($cat, $this->otherCourseId, 0));
+        $this->assertFalse(ExerciseLib::questionCategoryBelongsToCourse(0, $this->otherCourseId, 0));
     }
 
     /**

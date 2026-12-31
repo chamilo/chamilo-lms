@@ -126,7 +126,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
         }
 
         $rowsByQuestion = $this->getAttemptRowsByQuestion((int) $attempt->getExeId());
-        $questionIds = $this->normalizeResultQuestionIds($quiz, $questionIds, $rowsByQuestion);
+        $questionIds = $this->normalizeResultQuestionIds($quiz, $attempt, $questionIds, $rowsByQuestion);
         $pendingQuestionIds = $this->parseQuestionIds((string) $attempt->getQuestionsToCheck());
         $isReviewMode = $this->isReviewMode($attempt, $canManage, $request);
         $isLastAllowedAttempt = $this->isLastAllowedAttempt($quiz, $attempt, $course, $session);
@@ -449,9 +449,17 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
      *
      * @return array<int, int>
      */
-    private function normalizeResultQuestionIds(CQuiz $quiz, array $questionIds, array $rowsByQuestion): array
+    private function normalizeResultQuestionIds(
+        CQuiz $quiz,
+        TrackEExercise $attempt,
+        array $questionIds,
+        array $rowsByQuestion,
+    ): array
     {
-        if (self::FEEDBACK_TYPE_DIRECT !== (int) $quiz->getFeedbackType()) {
+        // A finished attempt already holds the list that was scored. The answer filter below is only for the others.
+        if (self::FEEDBACK_TYPE_DIRECT !== (int) $quiz->getFeedbackType()
+            || self::STATUS_COMPLETED === (string) $attempt->getStatus()
+        ) {
             return $questionIds;
         }
 

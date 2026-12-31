@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Event\AbstractEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\UserUpdatedEvent;
+use Chamilo\CoreBundle\Repository\TagRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -353,6 +354,164 @@ class AccountControllerTest extends WebTestCase
         $this->assertSelectorCount(2, '[name="profile[extra_fields][profile_multiple][]"] option[selected]');
     }
 
+    public function testPortfolioFieldsFollowTheSetting(): void
+    {
+        $client = static::createClient();
+        $user = $this->createUser('portfolio_user');
+        $client->loginUser($user);
+
+        $this->saveProfileSettings(['extended_profile' => 'false']);
+        $client->request('GET', '/account/edit');
+        $this->assertResponseIsSuccessful();
+        foreach (['competences', 'diplomas', 'teach', 'openarea'] as $field) {
+            $this->assertSelectorNotExists('[name="profile['.$field.']"]');
+        }
+
+        $this->saveProfileSettings(['extended_profile' => 'true']);
+        $texts = [
+            'competences' => '<p>Chess</p>',
+            'diplomas' => '<p>Master</p>',
+            'teach' => '<p>Openings</p>',
+            'openarea' => '<p>Hello</p>',
+        ];
+        $this->submitProfile($client, $texts);
+
+        $this->assertResponseRedirects('/account/home');
+        $this->assertSame($texts, $this->getEntityManager()->getConnection()->fetchAssociative(
+            'SELECT competences, diplomas, teach, openarea FROM user WHERE id = ?',
+            [$user->getId()]
+        ));
+
+        $client->request('GET', '/account/edit');
+        $this->assertSelectorTextContains('textarea[name="profile[teach]"]', '<p>Openings</p>');
+    }
+
+    /**
+     * Other users read these texts, on the about page of a course for example.
+     */
+    public function testPortfolioHtmlIsCleaned(): void
+    {
+        $client = static::createClient();
+        $this->saveProfileSettings(['extended_profile' => 'true']);
+        $user = $this->createUser('portfolio_html');
+        $client->loginUser($user);
+
+        $this->submitProfile($client, [
+            'openarea' => '<p>Hello <strong>you</strong></p><script>alert(1)</script><a href="#" onclick="alert(2)">x</a>',
+        ]);
+
+        $this->assertResponseRedirects('/account/home');
+        $stored = (string) $this->storedColumn($user, 'openarea');
+        $this->assertStringContainsString('<strong>you</strong>', $stored);
+        $this->assertStringNotContainsString('<script', $stored);
+        $this->assertStringNotContainsString('onclick', $stored);
+    }
+
+    public function testVisibleExtraFieldsAppearWithoutTheVisibilitySetting(): void
+    {
+        $client = static::createClient();
+        $user = $this->createUser('extra_visible');
+        $open = $this->createExtraField('profile_open', ExtraField::FIELD_TYPE_TEXT, $user, 'before');
+        $frozen = $this->createExtraField('profile_frozen', ExtraField::FIELD_TYPE_TEXT, $user, 'before');
+        $boxes = $this->createExtraField('profile_boxes', ExtraField::FIELD_TYPE_CHECKBOX, $user, 'a', ['a', 'b', 'c']);
+        $frozen->setChangeable(false);
+        $this->getEntityManager()->flush();
+        $this->saveProfileSettings(['profile_fields_visibility' => '']);
+        $client->loginUser($user);
+
+        $client->request('GET', '/account/edit');
+        $this->assertSelectorExists('[name="profile[extra_fields][profile_open]"]:not([disabled])');
+        $this->assertSelectorExists('[name="profile[extra_fields][profile_frozen]"][disabled]');
+        $this->assertSelectorCount(1, '[name="profile[extra_fields][profile_boxes][]"][checked]');
+
+        $this->submitProfile($client, ['extra_fields' => [
+            'profile_open' => 'after',
+            'profile_frozen' => 'after',
+            'profile_boxes' => ['b', 'c'],
+        ]]);
+
+        $this->assertResponseRedirects('/account/home');
+        $this->assertSame(['after'], $this->storedExtraValues($open, $user));
+        $this->assertSame(['before'], $this->storedExtraValues($frozen, $user));
+        $this->assertSame(['b', 'c'], $this->storedExtraValues($boxes, $user));
+    }
+
+    /**
+     * Internal data, such as the identifiers of other systems, is kept in fields that the user must not see or write.
+     */
+    public function testHiddenExtraFieldsDoNotAppear(): void
+    {
+        $client = static::createClient();
+        $user = $this->createUser('extra_hidden');
+        $hidden = $this->createExtraField('profile_hidden', ExtraField::FIELD_TYPE_TEXT, $user, 'before');
+        $hidden->setVisibleToSelf(false);
+        $this->getEntityManager()->flush();
+        $this->saveProfileSettings(['profile_fields_visibility' => '']);
+        $client->loginUser($user);
+
+        $client->request('GET', '/account/edit');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorNotExists('[name="profile[extra_fields][profile_hidden]"]');
+
+        $this->submitProfile($client, ['extra_fields' => ['profile_hidden' => 'after']]);
+        $this->assertSame(['before'], $this->storedExtraValues($hidden, $user));
+    }
+
+    public function testTagsAreAddedAndRemovedOnSave(): void
+    {
+        $client = static::createClient();
+        $user = $this->createUser('tag_user');
+        $other = $this->createUser('tag_other');
+        $field = $this->createExtraField('profile_tags', ExtraField::FIELD_TYPE_TAG);
+        static::getContainer()->get(TagRepository::class)->addTagToUser($field, $other, 'chess');
+        $this->saveProfileSettings(['profile_fields_visibility' => '']);
+        $client->loginUser($user);
+
+        $this->submitProfile($client, ['extra_fields' => ['profile_tags' => ['chess', 'café']]]);
+        $this->assertResponseRedirects('/account/home');
+        $this->assertSame(['café' => 1, 'chess' => 2], $this->storedTags($field, $user));
+
+        // For the database "cafe" is the tag "café", so the user must keep it.
+        $this->submitProfile($client, ['extra_fields' => ['profile_tags' => ['cafe', 'go']]]);
+        $this->assertSame(['café' => 1, 'go' => 1], $this->storedTags($field, $user));
+        $this->assertSame(['chess' => 1], $this->storedTags($field, $other));
+
+        // A browser sends nothing for an empty list.
+        $this->submitProfile($client, ['extra_fields' => []]);
+        $this->assertResponseRedirects('/account/home');
+        $this->assertSame([], $this->storedTags($field, $user));
+    }
+
+    public function testUnsubscribeLinkFollowsTheSetting(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUser('unsubscribe_user'));
+        $settings = static::getContainer()->get(SettingsManager::class);
+        $settings->setUrl($this->getAccessUrl());
+
+        $settings->updateSetting('registration.platform_unsubscribe_allowed', 'false');
+        $client->request('GET', '/account/edit');
+        $this->assertSelectorNotExists('a[href="/main/auth/unsubscribe_account.php"]');
+
+        $settings->updateSetting('registration.platform_unsubscribe_allowed', 'true');
+        $client->request('GET', '/account/edit');
+        $this->assertSelectorExists('a[href="/main/auth/unsubscribe_account.php"]');
+    }
+
+    public function testNameIsEscaped(): void
+    {
+        $client = static::createClient();
+        $user = $this->createUser('escaped_name');
+        $user->setFirstname('<b id="injected">x</b>');
+        $this->getEntityManager()->flush();
+        $client->loginUser($user);
+
+        $client->request('GET', '/account/edit');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorNotExists('#injected');
+    }
+
     public function testUpdateDispatchesTheUserUpdatedEvent(): void
     {
         $client = static::createClient();
@@ -441,6 +600,8 @@ class AccountControllerTest extends WebTestCase
             $em->persist((new ExtraFieldValues())->setField($field)->setItemId((int) $user->getId())->setFieldValue($value));
         }
         $em->flush();
+        // Loads the options, which were not added from the side of the field.
+        $em->refresh($field);
 
         return $field;
     }
@@ -456,13 +617,24 @@ class AccountControllerTest extends WebTestCase
         );
     }
 
+    /**
+     * @return array<string, int> tag => number of users that have it
+     */
+    private function storedTags(ExtraField $field, User $user): array
+    {
+        return $this->getEntityManager()->getConnection()->fetchAllKeyValue(
+            'SELECT t.tag, t.count FROM tag t INNER JOIN user_rel_tag r ON r.tag_id = t.id WHERE t.field_id = ? AND r.user_id = ? ORDER BY t.tag',
+            [$field->getId(), $user->getId()]
+        );
+    }
+
     private function storedTheme(User $user): ?string
     {
         return $this->storedColumn($user, 'theme');
     }
 
     /**
-     * @param 'email'|'phone'|'theme'|'username' $column
+     * @param 'email'|'openarea'|'phone'|'theme'|'username' $column
      */
     private function storedColumn(User $user, string $column): ?string
     {

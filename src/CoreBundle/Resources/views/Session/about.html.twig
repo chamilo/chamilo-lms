@@ -122,7 +122,7 @@
                                             <div>
                                                 <h4 class="course-about-teacher-name" dir="auto">{{ coach.complete_name }}</h4>
                                                 {% if coach.diploma %}
-                                                    <p class="course-about-teacher-extra">{{ coach.diploma }}</p>
+                                                    <div class="rich-html-content course-about-teacher-extra">{{ coach.diploma|raw }}</div>
                                                 {% endif %}
                                                 {% if coach.openarea %}
                                                     <div class="rich-html-content course-about-teacher-extra">{{ coach.openarea|raw }}</div>

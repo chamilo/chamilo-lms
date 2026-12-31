@@ -58,3 +58,16 @@ vendor/symfony/twig-bridge/Resources/views/Form/tailwind_2_layout.html.twig #}
     {%- set attr = attr|merge({ class: attr.disabled is defined ? baseClass ~ ' p-disabled' : baseClass }) -%}
     {{- parent() -}}
 {%- endblock textarea_widget -%}
+
+{%- block html_editor_row -%}
+    <div class="field">
+        {{- form_label(form) -}}
+        {{- form_widget(form) -}}
+        {{- form_errors(form) -}}
+    </div>
+{%- endblock html_editor_row -%}
+
+{%- block html_editor_widget -%}
+    {{- block('textarea_widget') -}}
+    {{- editor_script|raw -}}
+{%- endblock html_editor_widget -%}

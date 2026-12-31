@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Helpers\User;
 
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
+use Chamilo\CoreBundle\Entity\Tag;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
@@ -57,10 +58,7 @@ final readonly class ProfileExtraFields
     {
         switch ($field->getValueType()) {
             case ExtraField::FIELD_TYPE_TAG:
-                // The page removes a tag with its own request, so only the new ones are saved here.
-                foreach ((array) $input->getData() as $tag) {
-                    $this->tagRepository->addTagToUser($field, $user, (string) $tag);
-                }
+                $this->saveTags($field, $user, array_map('strval', (array) $input->getData()));
 
                 return;
 
@@ -70,6 +68,13 @@ final readonly class ProfileExtraFields
                 return;
 
             case ExtraField::FIELD_TYPE_CHECKBOX:
+                // A checkbox with options is a list of boxes.
+                if (\is_array($input->getData())) {
+                    $this->saveSelection($field, $user, array_map('strval', $input->getData()));
+
+                    return;
+                }
+
                 $value = true === $input->getData() ? '1' : '0';
 
                 break;
@@ -101,6 +106,31 @@ final readonly class ProfileExtraFields
         }
 
         $this->valueRepository->updateItemData($field, $user, $value);
+    }
+
+    /**
+     * The user keeps exactly the submitted tags.
+     *
+     * @param array<string> $submitted
+     */
+    private function saveTags(ExtraField $field, User $user, array $submitted): void
+    {
+        $submitted = array_filter(array_map('trim', $submitted), static fn (string $tag): bool => '' !== $tag);
+        $current = $this->tagRepository->getTagsByUser($field, $user);
+        $currentTitles = array_map(static fn (Tag $tag): string => $tag->getTag(), $current);
+
+        $added = [];
+        foreach (array_diff($submitted, $currentTitles) as $title) {
+            $this->tagRepository->addTagToUser($field, $user, $title);
+            // The database ignores the case and the accents: "Chess" can give back the current "chess".
+            $added[] = $this->tagRepository->findOneBy(['tag' => $title, 'field' => $field]);
+        }
+
+        foreach ($current as $tag) {
+            if (!\in_array($tag->getTag(), $submitted, true) && !\in_array($tag, $added, true)) {
+                $this->tagRepository->deleteTagFromUser($user, $tag);
+            }
+        }
     }
 
     /**

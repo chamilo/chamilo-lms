@@ -2121,6 +2121,15 @@ registerSettingsGuard("@settings-userSelectedTheme", [
   { path: "/admin/settings/search_settings?keyword=user_selected_theme", field: "form_user_selected_theme" },
 ])
 
+// profilePortfolioAndExtraFields.feature shows the portfolio fields and the link to unsubscribe.
+registerSettingsGuard("@settings-profileSections", [
+  { path: "/admin/settings/search_settings?keyword=extended_profile", field: "form_extended_profile" },
+  {
+    path: "/admin/settings/search_settings?keyword=platform_unsubscribe_allowed",
+    field: "form_platform_unsubscribe_allowed",
+  },
+])
+
 registerSettingsGuard("@settings-sessionManagement", [
   { path: "/admin/settings/search_settings?keyword=show_session_description", field: "form_show_session_description" },
 ])

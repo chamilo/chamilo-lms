@@ -4655,6 +4655,24 @@ function processWorkForm(
     $sessionId = (int) $sessionId;
     $userId = (int) $userId;
 
+    // Submissions must target an assignment in the exact course/session context.
+    $parentResource = Container::getStudentPublicationRepository()->find((int) ($workInfo['iid'] ?? 0));
+    if (!$parentResource instanceof CStudentPublication || 'folder' !== $parentResource->getFiletype()
+        || !workIsInCourseSession($parentResource->getIid(), (int) $courseId, $sessionId)
+    ) {
+        return null;
+    }
+
+    // The upload pages only hide their form after the end date; refuse late submissions here too.
+    $endsOn = $parentResource->getAssignment()?->getEndsOn();
+    if (null !== $endsOn && new DateTime() > $endsOn && !api_is_allowed_to_edit()) {
+        if ($showFlashMessage) {
+            Display::addFlash(Display::return_message(get_lang('End date already passed'), 'error'));
+        }
+
+        return null;
+    }
+
     $extension = '';
     if (isset($values['extension'])) {
         $extension = $values['extension'];

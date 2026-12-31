@@ -8,9 +8,14 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CStudentPublicationAssignment;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
+use DateTime;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 /**
  * view.php only ran protectWork() on the parent folder: the submission itself must also belong to the
@@ -66,5 +71,58 @@ final class WorkAccessControlPagesTest extends AbstractApiTest
             'workItemIsInFolder($item_id, $work_id)',
             (string) file_get_contents($dir.'edit.php')
         );
+    }
+
+    public function testALearnerCannotSubmitAfterTheEndDate(): void
+    {
+        require_once __DIR__.'/../../../public/main/work/work.lib.php';
+        $em = $this->getEntityManager();
+        Container::setContainer(self::getContainer());
+        Database::setManager($em);
+        Database::setConnection($em->getConnection());
+        $session = new Session(new MockArraySessionStorage());
+        Container::setSession($session);
+        $request = Request::create('/main/work/upload.php');
+        $request->setSession($session);
+        Container::setRequest($request);
+
+        $course = $this->createCourse('wp late course');
+        $learner = $this->createUser('wp_late_learner');
+        $assignment = (new CStudentPublication())
+            ->setTitle('wp_assignment')
+            ->setFiletype('folder')
+            ->setUser($this->getUser('admin'))
+            ->setParent($course)
+            ->setCreator($this->getUser('admin'))
+            ->addCourseLink($course)
+        ;
+        $em->persist($assignment);
+        $em->flush();
+        $settings = (new CStudentPublicationAssignment())
+            ->setPublication($assignment)
+            ->setEndsOn(new DateTime('-1 day'))
+        ;
+        $em->persist($settings);
+        $em->flush();
+        $iid = (int) $assignment->getIid();
+        $em->clear();
+
+        $count = static fn (): int => (int) $em->getConnection()->fetchOne('SELECT COUNT(*) FROM c_student_publication');
+        $before = $count();
+
+        $result = processWorkForm(
+            ['iid' => $iid],
+            ['title' => 'wp_late', 'description' => '', 'contains_file' => 0],
+            ['real_id' => (int) $course->getId()],
+            0,
+            0,
+            (int) $learner->getId(),
+            [],
+            false,
+            false
+        );
+
+        $this->assertNull($result);
+        $this->assertSame($before, $count());
     }
 }

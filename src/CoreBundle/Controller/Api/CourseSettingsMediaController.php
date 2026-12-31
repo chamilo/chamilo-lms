@@ -9,11 +9,13 @@ namespace Chamilo\CoreBundle\Controller\Api;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CourseWatermarkHelper;
 use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\State\CourseSettings\CourseSettingsManager;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Types\Types;
+use InvalidArgumentException;
 use League\Flysystem\FilesystemOperator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -50,6 +52,7 @@ final class CourseSettingsMediaController extends AbstractController
         private readonly Connection $connection,
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly PluginHelper $pluginHelper,
+        private readonly CourseWatermarkHelper $courseWatermarkHelper,
         private readonly ParameterBagInterface $parameterBag,
         #[Autowire(service: 'oneup_flysystem.plugins_filesystem')]
         private readonly FilesystemOperator $pluginsFilesystem,
@@ -110,16 +113,12 @@ final class CourseSettingsMediaController extends AbstractController
             throw new BadRequestHttpException('A valid watermark image is required.');
         }
         $this->assertImage($file);
-        $target = $this->getWatermarkPath($course);
-        $directory = \dirname($target);
-        if (!is_dir($directory) && !mkdir($directory, 0775, true) && !is_dir($directory)) {
-            throw new BadRequestHttpException('The course directory could not be created.');
-        }
-        $image = imagecreatefromstring((string) file_get_contents($file->getPathname()));
-        if (false === $image || !imagepng($image, $target)) {
+
+        try {
+            $this->courseWatermarkHelper->save((int) $course->getId(), $file->getContent());
+        } catch (InvalidArgumentException) {
             throw new BadRequestHttpException('The watermark image could not be stored.');
         }
-        imagedestroy($image);
         $this->manager->logMediaUpdate($course, $session, 'pdf_export_watermark_path', $file->getClientOriginalName());
 
         return $this->json(['success' => true]);
@@ -131,9 +130,7 @@ final class CourseSettingsMediaController extends AbstractController
         $this->assertWatermarkAvailable();
         [$course, $session] = $this->manager->resolveContext();
         $this->manager->assertCanEdit($course);
-        $target = $this->getWatermarkPath($course);
-        if (is_file($target)) {
-            unlink($target);
+        if ($this->courseWatermarkHelper->delete((int) $course->getId())) {
             $this->manager->logMediaUpdate($course, $session, 'pdf_export_watermark_path', 'deleted');
         }
 
@@ -450,14 +447,6 @@ final class CourseSettingsMediaController extends AbstractController
             || false === @getimagesize($file->getPathname())) {
             throw new BadRequestHttpException('Only valid JPG, PNG, GIF or WebP images are allowed.');
         }
-    }
-
-    private function getWatermarkPath(Course $course): string
-    {
-        $accessUrlId = (int) ($this->accessUrlHelper->getCurrent()?->getId() ?? 0);
-        $directory = trim((string) $course->getDirectory(), '/');
-
-        return $this->parameterBag->get('kernel.project_dir').'/public/courses/'.$directory.'/'.$accessUrlId.'_pdf_watermark.png';
     }
 
     private function sanitizeFilename(string $filename): string

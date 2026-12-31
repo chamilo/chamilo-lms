@@ -1,104 +1,85 @@
-import { computed, onBeforeUnmount, ref, watch } from "vue"
-import { useStore } from "vuex"
+import { ref } from "vue"
 import { useRoute, useRouter } from "vue-router"
-import { isEmpty } from "lodash"
 import { useNotification } from "./notification"
 import documentsService from "../services/documents"
-
-const MODULE = "documents"
+import SubmissionError from "../error/SubmissionError"
+import { getResourceIri } from "../utils/resourceIri"
 
 export function useDocumentUpdate() {
-  const store = useStore()
   const route = useRoute()
   const router = useRouter()
   const { showErrorNotification } = useNotification()
 
-  const storeIsLoading = computed(() => store.state[MODULE].isLoading)
-  const error = computed(() => store.state[MODULE].error)
-  const updated = computed(() => store.state[MODULE].updated)
-  const violations = computed(() => store.state[MODULE].violations)
+  const error = ref("")
+  const updated = ref(null)
+  const violations = ref(null)
 
   const item = ref({})
   const initialItem = ref({})
-  const isContentLoading = ref(false)
   const contentLoadError = ref(null)
-  const isLoading = computed(() => storeIsLoading.value || isContentLoading.value)
-  let hydrationToken = 0
+  const isLoading = ref(false)
 
-  const retrievedItem = computed(() => {
-    let id = route.params.id
+  /**
+   * Loads the document of the current route, with its editable content.
+   * @returns {Promise<void>}
+   */
+  async function retrieve() {
+    const iri = getResourceIri(route.params.id || route.query.id, "documents")
 
-    if (isEmpty(id)) {
-      id = route.query.id
-    }
-
-    if (isEmpty(id)) {
-      return null
-    }
-
-    return store.getters[`${MODULE}/find`](decodeURIComponent(id))
-  })
-
-  watch(retrievedItem, async (val) => {
-    if (isEmpty(val)) {
+    if (!iri) {
       return
     }
 
-    const currentToken = ++hydrationToken
     contentLoadError.value = null
-    isContentLoading.value = true
+    isLoading.value = true
 
     try {
-      const hydratedItem = await hydrateEditableContent(val)
-      if (currentToken !== hydrationToken) {
-        return
+      const document = await documentsService.getDocumentByIri(iri, { getFile: true })
+      let editableDocument = { ...document }
+
+      try {
+        editableDocument = await hydrateEditableContent(document)
+      } catch (loadError) {
+        contentLoadError.value = loadError
+        console.error("[Documents] Unable to load editable document content.", loadError)
+        showErrorNotification(loadError?.message || String(loadError))
       }
 
-      item.value = hydratedItem
-      initialItem.value = { ...hydratedItem }
+      // The page redirects a document without editable text, so it only receives the document with its content.
+      item.value = editableDocument
+      initialItem.value = { ...editableDocument }
     } catch (loadError) {
-      if (currentToken !== hydrationToken) {
-        return
-      }
-
-      contentLoadError.value = loadError
-      console.error("[Documents] Unable to load editable document content.", loadError)
-      showErrorNotification(loadError?.message || String(loadError))
-      item.value = { ...val }
-      initialItem.value = { ...val }
+      error.value = loadError.message
+      showErrorNotification(loadError)
     } finally {
-      if (currentToken === hydrationToken) {
-        isContentLoading.value = false
-      }
-    }
-  })
-
-  watch(error, (message) => {
-    if (message) {
-      showErrorNotification(message)
-    }
-  })
-
-  watch(updated, (val) => {
-    if (val) {
-      router.go(-1)
-    }
-  })
-
-  function retrieve() {
-    let id = route.params.id
-
-    if (isEmpty(id)) {
-      id = route.query.id
-    }
-
-    if (!isEmpty(id)) {
-      store.dispatch(`${MODULE}/load`, decodeURIComponent(id))
+      isLoading.value = false
     }
   }
 
-  function updateWithFormData(payload) {
-    return store.dispatch(`${MODULE}/updateWithFormData`, payload)
+  /**
+   * Saves the document and goes back to the previous page. It rejects when the request fails.
+   * @param {Object} payload
+   * @returns {Promise<void>}
+   */
+  async function updateWithFormData(payload) {
+    error.value = ""
+    violations.value = null
+    isLoading.value = true
+
+    try {
+      const response = await documentsService.updateWithFormData(payload)
+
+      updated.value = await response.json()
+      router.go(-1)
+    } catch (e) {
+      error.value = e.message
+      violations.value = e instanceof SubmissionError ? e.errors : null
+      showErrorNotification(e)
+
+      throw e
+    } finally {
+      isLoading.value = false
+    }
   }
 
   function onSendFormData(formRef) {
@@ -162,12 +143,6 @@ export function useDocumentUpdate() {
 
     return hydratedItem
   }
-
-  onBeforeUnmount(() => {
-    store.dispatch(`${MODULE}/resetUpdate`)
-    store.dispatch(`${MODULE}/resetDelete`)
-    store.dispatch(`${MODULE}/resetCreate`)
-  })
 
   return {
     item,

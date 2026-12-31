@@ -146,10 +146,7 @@
 </template>
 
 <script>
-import { mapActions, mapGetters } from "vuex"
-import { mapFields } from "vuex-map-fields"
 import Loading from "../../components/Loading.vue"
-import ShowMixin from "../../mixins/ShowMixin"
 import ShowLinks from "../../components/resource_links/ShowLinks.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
@@ -158,13 +155,14 @@ import SectionHeader from "../../components/layout/SectionHeader.vue"
 import DocumentAlternativeFormats from "../../components/documents/DocumentAlternativeFormats.vue"
 import { useFormatDate } from "../../composables/formatDate"
 import { useConfirmation } from "../../composables/useConfirmation"
+import { useNotification } from "../../composables/notification"
+import documentsService from "../../services/documents"
 import { useSecurityStore } from "../../store/securityStore"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { storeToRefs } from "pinia"
 import { captureMediaPlayback, restoreMediaPlayback } from "../../utils/documentFormatPlayback"
 import { makeEmbeddedVideosResponsive } from "../../utils/responsiveEmbeddedVideos"
-
-const servicePrefix = "Documents"
+import { getResourceIri } from "../../utils/resourceIri"
 
 export default {
   name: "DocumentsShow",
@@ -177,14 +175,15 @@ export default {
     SectionHeader,
     ShowLinks,
   },
-  mixins: [ShowMixin],
   setup() {
     const platformConfigStore = usePlatformConfig()
     const { requireConfirmation } = useConfirmation()
+    const { showErrorNotification } = useNotification()
 
     return {
       platformConfigStore,
       requireConfirmation,
+      showErrorNotification,
     }
   },
   data() {
@@ -194,6 +193,8 @@ export default {
     const { isAuthenticated, isAdmin, isCurrentTeacher } = storeToRefs(securityStore)
 
     return {
+      item: null,
+      isLoading: false,
       relativeDatetime,
       isAuthenticated,
       isAdmin,
@@ -203,10 +204,6 @@ export default {
     }
   },
   computed: {
-    ...mapFields("documents", {
-      isLoading: "isLoading",
-    }),
-    ...mapGetters("documents", ["find"]),
     documentContextKey() {
       const { cid, sid, gid } = this.$route.query
       return JSON.stringify([this.item?.iid, Number(cid) || 0, Number(sid) || 0, Number(gid) || 0])
@@ -237,6 +234,10 @@ export default {
     },
   },
   watch: {
+    "$route.query.id": {
+      handler: "loadDocument",
+      immediate: true,
+    },
     documentContextKey: {
       handler() {
         this.selectedFormat = null
@@ -246,6 +247,74 @@ export default {
     },
   },
   methods: {
+    /**
+     * Loads the document of the current route, or goes back to the list when it cannot be shown.
+     * @returns {Promise<void>}
+     */
+    async loadDocument() {
+      // The query also changes when the user leaves this page.
+      if ("DocumentsShow" !== this.$route.name) {
+        return
+      }
+
+      const id = this.$route.query.id
+      const iri = getResourceIri(id, "documents")
+
+      if (!iri) {
+        await this.goToList()
+        return
+      }
+
+      this.isLoading = true
+
+      try {
+        const document = await documentsService.getDocumentByIri(iri)
+
+        if (id === this.$route.query.id) {
+          this.item = document
+        }
+      } catch (error) {
+        this.showErrorNotification(error)
+
+        if (id === this.$route.query.id) {
+          await this.goToList()
+        }
+      } finally {
+        this.isLoading = false
+      }
+    },
+    /**
+     * Goes to the list of the folder of the route.
+     * @returns {Promise<void>}
+     */
+    async goToList() {
+      const query = { ...this.$route.query }
+      delete query.id
+
+      await this.$router.push({ name: "DocumentsList", params: { node: this.$route.params.node }, query })
+    },
+    /**
+     * Deletes the document and goes back to the list.
+     * @returns {Promise<void>}
+     */
+    async del() {
+      try {
+        await documentsService.deleteDocument(this.item.iid)
+        await this.goToList()
+      } catch (error) {
+        this.showErrorNotification(error)
+      }
+    },
+    /**
+     * Opens the form of the document.
+     */
+    editHandler() {
+      this.$router.push({
+        name: "DocumentsUpdate",
+        params: { node: this.$route.params.node },
+        query: { ...this.$route.query, id: this.item["@id"] },
+      })
+    },
     /**
      * Asks for confirmation before the document is deleted.
      */
@@ -285,12 +354,6 @@ export default {
       this.pendingPlayback = null
       restoreMediaPlayback(player, pending.state)
     },
-    ...mapActions("documents", {
-      deleteItem: "del",
-      reset: "resetShow",
-      retrieve: "loadWithQuery",
-    }),
   },
-  servicePrefix,
 }
 </script>

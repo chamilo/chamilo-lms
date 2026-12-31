@@ -320,9 +320,12 @@ export default {
 
   /**
    * Fetches a single document by its IRI.
+   * @param {string} iri
+   * @param {Object} [params={}] Use { getFile: true } to receive the content of a text file.
+   * @returns {Promise<Object>}
    */
-  async getDocumentByIri(iri) {
-    return baseService.get(iri)
+  async getDocumentByIri(iri, params = {}) {
+    return baseService.get(iri, params)
   },
 
   /**

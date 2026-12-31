@@ -315,7 +315,6 @@
 <script setup>
 defineOptions({ name: "PageList" })
 
-import { useStore } from "vuex"
 import { useDatatableList } from "../../composables/datatableList"
 import { computed, inject, onMounted, reactive, ref } from "vue"
 import { useI18n } from "vue-i18n"
@@ -332,12 +331,12 @@ import Message from "primevue/message"
 
 const router = useRouter()
 const route = useRoute()
-const store = useStore()
 const securityStore = useSecurityStore()
 
 const { t } = useI18n()
 
-const { filters, options, onUpdateOptions, goToEditItem, deleteItem } = useDatatableList("Page")
+const { items, totalItems, isLoading, filters, options, onUpdateOptions, goToEditItem, deleteItem } =
+  useDatatableList("Page")
 const { getLanguageName, fetchLanguageNameFromApi } = useLocale()
 const langMap = reactive({})
 
@@ -378,10 +377,6 @@ onMounted(() => {
     ]
   }
 })
-
-const items = computed(() => store.state["page"].recents)
-const isLoading = computed(() => store.state["page"].isLoading)
-const totalItems = computed(() => store.state["page"].totalItems)
 
 const selectedItems = ref([])
 const itemDialog = ref(false)

@@ -44,6 +44,12 @@ final class Version20240506165900 extends AbstractMigrationChamilo
         ];
 
         foreach ($updateConfigurations as $config) {
+            // Run again by hand after V310/Version20261222180000, the assignment tables have their new name
+            $table = $this->getCurrentLegacyTableName($config['table']);
+            if (null === $table) {
+                continue;
+            }
+            $config['table'] = $table;
             $this->updateContent($config);
         }
     }

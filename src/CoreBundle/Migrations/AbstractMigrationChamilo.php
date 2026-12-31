@@ -752,6 +752,30 @@ SQL,
     }
 
     /**
+     * Current name of a 1.11 table that a later migration renamed (V310/Version20261222180000 renamed the
+     * assignment tables). A migration of an older directory that is run again by hand on a platform that already
+     * ran the later one finds the table under its new name. Null when the table exists under neither name.
+     */
+    protected function getCurrentLegacyTableName(string $table): ?string
+    {
+        $renamed = [
+            'c_student_publication' => 'c_assignment',
+            'c_student_publication_comment' => 'c_assignment_comment',
+        ];
+
+        $schemaManager = $this->connection->createSchemaManager();
+        if ($schemaManager->tablesExist([$table])) {
+            return $table;
+        }
+
+        if (isset($renamed[$table]) && $schemaManager->tablesExist([$renamed[$table]])) {
+            return $renamed[$table];
+        }
+
+        return null;
+    }
+
+    /**
      * Title of the personal file migrated from a file of the 1.11 my_files folder, from its path inside that
      * folder ("lms/devoirs.png" or "devoirs.png"), as on disk: a link must be URL-decoded first. Personal files
      * have no folders, and a resource title cannot hold a "/" (ResourceNode::setTitle), so a file of a subfolder

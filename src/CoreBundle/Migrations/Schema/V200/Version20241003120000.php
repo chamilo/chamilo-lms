@@ -53,6 +53,12 @@ final class Version20241003120000 extends AbstractMigrationChamilo
 
         // Process the tables and update the paths in the content
         foreach ($updateConfigurations as $config) {
+            // Run again by hand after V310/Version20261222180000, the assignment tables have their new name
+            $table = $this->getCurrentLegacyTableName($config['table']);
+            if (null === $table) {
+                continue;
+            }
+            $config['table'] = $table;
             $this->updateContent($config, $fallbackUserId, $personalRepo);
         }
 

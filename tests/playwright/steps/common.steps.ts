@@ -2116,6 +2116,11 @@ registerSettingsGuard("@settings-forumShareInSessions", [
   { path: "/admin/settings/forum", field: "form_share_forums_in_sessions" },
 ])
 
+// profileThemeSelection.feature lets the users choose their theme.
+registerSettingsGuard("@settings-userSelectedTheme", [
+  { path: "/admin/settings/search_settings?keyword=user_selected_theme", field: "form_user_selected_theme" },
+])
+
 registerSettingsGuard("@settings-sessionManagement", [
   { path: "/admin/settings/search_settings?keyword=show_session_description", field: "form_show_session_description" },
 ])

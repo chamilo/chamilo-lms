@@ -988,7 +988,7 @@ class CourseController extends ToolBaseController
 
         if ($activeIntro) {
             $responseData['iid'] = $activeIntro->getIid();
-            $responseData['introText'] = $activeIntro->getIntroText();
+            $responseData['introText'] = \Security::remove_XSS($activeIntro->getIntroText(), COURSEMANAGERLOWSECURITY);
         }
 
         return new JsonResponse($responseData);
@@ -1003,7 +1003,9 @@ class CourseController extends ToolBaseController
     ): Response {
         $data = json_decode($request->getContent());
         $sessionId = $data->sid ?? ($data->resourceLinkList[0]->sid ?? 0);
-        $introText = $data->introText ?? null;
+        $introText = isset($data->introText)
+            ? (string) \Security::remove_XSS((string) $data->introText, COURSEMANAGERLOWSECURITY)
+            : null;
 
         $session = $sessionId ? $em->getRepository(Session::class)->find($sessionId) : null;
 

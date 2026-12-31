@@ -50,6 +50,7 @@ final class GradebookCategoryExtension implements QueryCollectionExtensionInterf
 
         $queryBuilder
             ->innerJoin("$alias.course", 'gcx_course')
+            ->andWhere('gcx_course.visibility <> :gcx_hidden')
             ->andWhere(\sprintf(
                 '(EXISTS (SELECT 1 FROM %1$s gcx_teacher WHERE gcx_teacher.course = %2$s.course AND gcx_teacher.user = :gcx_user AND gcx_teacher.status = :gcx_teacher_status)
                 OR (%2$s.session IS NULL AND EXISTS (SELECT 1 FROM %1$s gcx_member WHERE gcx_member.course = %2$s.course AND gcx_member.user = :gcx_user) AND gcx_course.visibility <> :gcx_closed)
@@ -66,6 +67,7 @@ final class GradebookCategoryExtension implements QueryCollectionExtensionInterf
             ->setParameter('gcx_teacher_status', CourseRelUser::TEACHER)
             ->setParameter('gcx_coach_type', Session::GENERAL_COACH)
             ->setParameter('gcx_closed', Course::CLOSED)
+            ->setParameter('gcx_hidden', Course::HIDDEN)
             ->setParameter('gcx_course_coach', Session::COURSE_COACH)
         ;
     }

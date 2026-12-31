@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\Tests\AbstractApiTest;
+use Chamilo\Tests\SessionLoginTrait;
 use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use ZipArchive;
@@ -23,6 +24,7 @@ use ZipArchive;
  */
 final class StudentPublicationCorrectionsPackageTest extends AbstractApiTest
 {
+    use SessionLoginTrait;
     use ChamiloTestTrait;
 
     /**

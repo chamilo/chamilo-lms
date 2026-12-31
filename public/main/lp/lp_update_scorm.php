@@ -15,7 +15,7 @@ api_protect_course_script();
 $allow = api_is_allowed_to_edit(null, true);
 $lpId = !empty($_GET['lp_id']) ? (int) $_GET['lp_id'] : 0;
 
-if (!$allow || $lpId <= 0) {
+if (!$allow || !learnpath::lpBelongsToCurrentCourse($lpId)) {
     api_not_allowed(true);
 }
 

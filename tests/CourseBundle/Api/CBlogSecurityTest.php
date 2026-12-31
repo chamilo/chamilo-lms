@@ -228,6 +228,27 @@ final class CBlogSecurityTest extends AbstractApiTest
         $this->assertResponseStatusCodeSame(201);
     }
 
+    public function testPostBlogPostAsEnrolledStudentIsAllowed(): void
+    {
+        $ctx = $this->bootstrapBlogScenario('post_student');
+
+        $token = $this->getUserTokenFromUser($ctx['student']);
+
+        $this->createClientWithCredentials($token)->request(
+            'POST',
+            '/api/c_blog_posts?cid='.$ctx['course']->getId(),
+            [
+                'json' => [
+                    'title' => 'legit post',
+                    'fullText' => 'legit body',
+                    'blog' => '/api/c_blogs/'.$ctx['blog']->getIid(),
+                ],
+            ]
+        );
+
+        $this->assertResponseStatusCodeSame(201);
+    }
+
     /**
      * Regression test for xss-01: fullText used to be stored verbatim, and the SPA's list excerpt
      * rendered it via a detached element's innerHTML, firing a stored payload's onerror handler.
@@ -381,6 +402,123 @@ final class CBlogSecurityTest extends AbstractApiTest
     // -------------------------------------------------------------------------
     // Admin bypass
     // -------------------------------------------------------------------------
+
+    public function testGetBlogAsForeignUserIsForbidden(): void
+    {
+        $ctx = $this->bootstrapBlogScenario('get_foreign');
+
+        $token = $this->getUserTokenFromUser($ctx['attacker']);
+
+        $this->createClientWithCredentials($token)->request(
+            'GET',
+            '/api/c_blogs/'.$ctx['blog']->getIid(),
+        );
+
+        // Voter denies VIEW because attacker has no matching ResourceLink.
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testPatchBlogAsForeignUserIsForbidden(): void
+    {
+        $ctx = $this->bootstrapBlogScenario('patch_foreign');
+
+        $token = $this->getUserTokenFromUser($ctx['attacker']);
+
+        $this->createClientWithCredentials($token)->request(
+            'PATCH',
+            '/api/c_blogs/'.$ctx['blog']->getIid(),
+            [
+                'headers' => ['Content-Type' => 'application/merge-patch+json'],
+                'json' => ['title' => 'Attacker edited blog'],
+            ]
+        );
+
+        $this->assertResponseStatusCodeSame(403);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $fresh = $em->getRepository(CBlog::class)->find($ctx['blog']->getIid());
+        // The blog title must remain untouched.
+        $this->assertSame('Victim Blog patch_foreign', $fresh?->getTitle());
+    }
+
+    public function testPatchBlogAsEnrolledStudentIsForbidden(): void
+    {
+        $ctx = $this->bootstrapBlogScenario('patch_student');
+
+        $token = $this->getUserTokenFromUser($ctx['student']);
+
+        $this->createClientWithCredentials($token)->request(
+            'PATCH',
+            '/api/c_blogs/'.$ctx['blog']->getIid(),
+            [
+                'headers' => ['Content-Type' => 'application/merge-patch+json'],
+                'json' => ['title' => 'Student edited blog'],
+            ]
+        );
+
+        // Patch requires EDIT, students only have VIEW.
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testPostBlogPostAsForeignUserIsForbidden(): void
+    {
+        $ctx = $this->bootstrapBlogScenario('post_foreign');
+
+        $token = $this->getUserTokenFromUser($ctx['attacker']);
+
+        $this->createClientWithCredentials($token)->request(
+            'POST',
+            '/api/c_blog_posts',
+            [
+                'json' => [
+                    'title' => 'attacker post',
+                    'fullText' => 'cross-blog write',
+                    'blog' => '/api/c_blogs/'.$ctx['blog']->getIid(),
+                ],
+            ]
+        );
+
+        $this->assertResponseStatusCodeSame(403);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $count = $em->getRepository(CBlogPost::class)
+            ->count(['blog' => $ctx['blog']->getIid()])
+        ;
+        // Only the bootstrapped victim post must exist.
+        $this->assertSame(1, $count);
+    }
+
+    public function testPostBlogCommentAsForeignUserIsForbidden(): void
+    {
+        $ctx = $this->bootstrapBlogScenario('comm_foreign');
+
+        $token = $this->getUserTokenFromUser($ctx['attacker']);
+
+        $this->createClientWithCredentials($token)->request(
+            'POST',
+            '/api/c_blog_comments',
+            [
+                'json' => [
+                    'title' => 'attacker comment',
+                    'comment' => 'cross-blog comment',
+                    'blog' => '/api/c_blogs/'.$ctx['blog']->getIid(),
+                    'post' => '/api/c_blog_posts/'.$ctx['post']->getIid(),
+                ],
+            ]
+        );
+
+        $this->assertResponseStatusCodeSame(403);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $count = $em->getRepository(CBlogComment::class)
+            ->count(['post' => $ctx['post']->getIid()])
+        ;
+        // Only the bootstrapped victim comment must exist.
+        $this->assertSame(1, $count);
+    }
 
     public function testGetBlogAsAdminIsAllowed(): void
     {

@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Api;
 
-use Chamilo\CoreBundle\Entity\Branch;
+use Chamilo\CoreBundle\Entity\BranchSync;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 
@@ -31,7 +31,7 @@ final class BranchReadFieldsApiTest extends AbstractApiTest
     public function testOnlyAdministratorsReadTheContactAndNetworkData(): void
     {
         $em = $this->getEntityManager();
-        $branch = (new Branch())
+        $branch = (new BranchSync())
             ->setTitle('Branch '.uniqid())
             ->setUrl($this->getAccessUrl())
             ->setDescription('Office')

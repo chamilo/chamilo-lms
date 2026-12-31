@@ -3610,7 +3610,7 @@ class learnpath
             || $actorId === $userId
             || CourseManager::isCourseTeacher($actorId, $courseId)
             || UserManager::userIsBossOfStudent($actorId, $userId)
-            || UserManager::is_user_followed_by_hrm($userId, $actorId)
+            || UserManager::is_user_followed_by_drh($userId, $actorId)
         ) {
             return true;
         }

@@ -10,7 +10,6 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use OTPHP\TOTP;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\NativeClock;
@@ -101,7 +100,9 @@ final class LoginJsonTwoFactorValidationTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
-    #[DataProvider('corruptSecrets')]
+    /**
+     * @dataProvider corruptSecrets
+     */
     public function testCorruptOrMissingSecretRejectsAuthentication(?string $storedSecret): void
     {
         $client = self::createClient();

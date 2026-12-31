@@ -17,7 +17,6 @@
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CoreBundle\Security\Upload\AntivirusGuard;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use DocumentManager as ChamiloDocumentManager;
@@ -329,14 +328,6 @@ class OnlyofficeDocumentManager extends DocumentManager
 
         if (false === $content || null === $content) {
             return ['error' => 'impossibleCreateFile'];
-        }
-
-        if ('' !== $templatePath) {
-            try {
-                Container::$container->get(AntivirusGuard::class)->assertContent($content, $fileTitle, 'onlyoffice');
-            } catch (Throwable $exception) {
-                return ['error' => 'impossibleCreateFile'];
-            }
         }
 
         $tempPath = tempnam(sys_get_temp_dir(), 'onlyoffice_');

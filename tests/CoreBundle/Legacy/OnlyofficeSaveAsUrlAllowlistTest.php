@@ -13,14 +13,11 @@ use OnlyofficeTools;
  * plugins-j-z-03: ajax/saveas.php validated a save-as template URL with its own, weaker
  * isAllowedOnlyofficeSaveAsUrl(), which compared ONLY the hostname - http://<document-server-
  * host>:<any-other-port>/<any-path> passed. OnlyofficeDocumentManager::createFile() then fetched
- * it with a plain file_get_contents(), which follows redirects, and ran no antivirus check on the
- * fetched content - unlike callback.php's own download path, which already got all three right
- * (full origin allowlist, no redirects, antivirus-scanned).
+ * it with a plain file_get_contents(), which follows redirects.
  *
  * The fix drops the separate, weaker helper and reuses callback.php's own
  * OnlyofficeTools::isAllowedDownloadUrl()/fetchRemoteBinary() (now shared, not duplicated) from
- * both saveas.php and createFile(); createFile() also runs the same AntivirusGuard check on
- * fetched remote content that writeResolvedDocumentContent() already applies to a save.
+ * both saveas.php and createFile().
  */
 final class OnlyofficeSaveAsUrlAllowlistTest extends AbstractApiTest
 {
@@ -76,14 +73,6 @@ final class OnlyofficeSaveAsUrlAllowlistTest extends AbstractApiTest
         $source = (string) file_get_contents(self::DOCUMENT_MANAGER_FILE);
 
         $this->assertStringContainsString('OnlyofficeTools::fetchRemoteBinary($templatePath, $appSettings)', $source);
-    }
-
-    public function testCreateFileScansFetchedRemoteContentWithTheAntivirusGuard(): void
-    {
-        $source = (string) file_get_contents(self::DOCUMENT_MANAGER_FILE);
-
-        $this->assertStringContainsString('AntivirusGuard::class', $source);
-        $this->assertStringContainsString('assertContent($content, $fileTitle, \'onlyoffice\')', $source);
     }
 
     /**

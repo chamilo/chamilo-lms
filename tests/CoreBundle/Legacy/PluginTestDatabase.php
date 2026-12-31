@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
-use DAMA\DoctrineTestBundle\PHPUnit\PHPUnitExtension;
+use DAMA\DoctrineTestBundle\Doctrine\DBAL\StaticDriver;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
@@ -43,7 +43,7 @@ final class PluginTestDatabase
     public static function pdo(): PDO
     {
         self::skipUnlessMySql();
-        PHPUnitExtension::rollBack();
+        StaticDriver::rollBack();
 
         $dsn = \sprintf(
             'mysql:host=%s;port=%s;dbname=%s',

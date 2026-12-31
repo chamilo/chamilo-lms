@@ -80,6 +80,6 @@ final class ChatPresenceSecurityTest extends WebTestCase
             'session_id' => 0,
             'access_url_id' => $this->getAccessUrl()->getId(),
         ]);
-        UserManager::update_extra_field_value($user->getId(), 'user_chat_status', 1);
+        UserManager::update_extra_field_value($user->getId(), 'user_chat_status', '1');
     }
 }

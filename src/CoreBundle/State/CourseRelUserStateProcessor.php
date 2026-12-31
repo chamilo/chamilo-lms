@@ -14,7 +14,7 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
-use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
+use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -40,7 +40,7 @@ final class CourseRelUserStateProcessor implements ProcessorInterface
     public function __construct(
         private readonly ProcessorInterface $persistProcessor,
         private readonly UserHelper $userHelper,
-        private readonly CourseUserLimitHelper $courseUserLimitHelper,
+        private readonly CourseHelper $courseHelper,
         private readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly AccessUrlHelper $accessUrlHelper,
@@ -74,8 +74,9 @@ final class CourseRelUserStateProcessor implements ProcessorInterface
             // subscribing someone else is checked too, matching CourseManager::subscribeUser().
             if (!$isAdmin && CourseRelUser::STUDENT === $data->getStatus()) {
                 $courseId = (int) $data->getCourse()->getId();
-                if ($this->courseUserLimitHelper->wouldExceed($courseId, [(int) $data->getUser()->getId()])) {
-                    throw new ConflictHttpException($this->courseUserLimitHelper->getExceededMessage($courseId));
+                $limitInfo = $this->courseHelper->getCourseSubscriptionLimitInfo($data->getCourse(), 1);
+                if (!(bool) $limitInfo['canSubscribe']) {
+                    throw new ConflictHttpException((string) $limitInfo['subscriptionLimitTooltip']);
                 }
                 if ($this->isFull($courseId)) {
                     throw new ConflictHttpException('The maximum number of student has already been reached, it is not possible to subscribe more student.');

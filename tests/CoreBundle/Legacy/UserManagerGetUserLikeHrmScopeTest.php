@@ -20,7 +20,7 @@ use UserManager;
 /**
  * legacy-ajax-07 #6: user_manager.ajax.php?a=get_user_like let an HRM search over every platform
  * user, not just the users they actually follow (UserRelUser RRHH relation) -- a platform admin
- * still searches everyone, but an HRM is now scoped to UserManager::get_users_followed_by_hrm().
+ * still searches everyone, but an HRM is now scoped to UserManager::get_users_followed_by_drh().
  */
 final class UserManagerGetUserLikeHrmScopeTest extends WebTestCase
 {
@@ -48,7 +48,7 @@ final class UserManagerGetUserLikeHrmScopeTest extends WebTestCase
         $this->assertNotFalse($case);
 
         $adminCheck = strpos($source, 'if (!api_is_platform_admin()) {', $case);
-        $followedCall = strpos($source, 'UserManager::get_users_followed_by_hrm(api_get_user_id(), 0, false, true)', $case);
+        $followedCall = strpos($source, 'UserManager::get_users_followed_by_drh(api_get_user_id(), 0, false, true)', $case);
         $emptyGuard = strpos($source, 'if (empty($onlyThisUserList)) {', $case);
         $search = strpos($source, "UserManager::getUserListLike(\$conditions, [], false, 'OR', \$onlyThisUserList)", $case);
 
@@ -68,7 +68,7 @@ final class UserManagerGetUserLikeHrmScopeTest extends WebTestCase
 
         $this->relateAsHrm($hrm, $followed);
 
-        $onlyFollowed = UserManager::get_users_followed_by_hrm((int) $hrm->getId(), 0, false, true);
+        $onlyFollowed = UserManager::get_users_followed_by_drh((int) $hrm->getId(), 0, false, true);
 
         $this->assertContains((int) $followed->getId(), $onlyFollowed);
         $this->assertNotContains((int) $stranger->getId(), $onlyFollowed);

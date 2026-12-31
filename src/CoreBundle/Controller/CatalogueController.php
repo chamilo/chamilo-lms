@@ -18,7 +18,6 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\CourseCatalogueHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
-use Chamilo\CoreBundle\Helpers\SessionManagerApiScope;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
@@ -52,7 +51,6 @@ class CatalogueController extends AbstractController
         private readonly CourseHelper $courseHelper,
         private readonly CourseCatalogueHelper $courseCatalogueHelper,
         private readonly AccessUrlScopeHelper $accessUrlScopeHelper,
-        private readonly SessionManagerApiScope $sessionManagerApiScope,
     ) {}
 
     #[IsGranted('ROLE_USER')]
@@ -398,14 +396,14 @@ class CatalogueController extends AbstractController
         // the topmost URL of a tree, their own subtree otherwise) -- it is not automatically
         // unrestricted just by holding the role. Everyone else (including a plain ROLE_ADMIN) is
         // confined to their own access URL, and must actually be registered there themselves:
-        // isCourseOnCurrentUrl() checks both, unlike a plain "course belongs to the Host-resolved
+        // isCourseOnUserCurrentUrl() checks both, unlike a plain "course belongs to the Host-resolved
         // URL" comparison, which says nothing about the actor. Checked before the privileged
         // exemption below, so it cannot be skipped by it.
         if ($this->accessUrlHelper->isMultiple()) {
             $courseId = (int) $course->getId();
             $isUrlAllowed = $this->isGranted('ROLE_GLOBAL_ADMIN')
                 ? $this->accessUrlScopeHelper->isCourseManaged($user, $courseId)
-                : $this->sessionManagerApiScope->isCourseOnCurrentUrl($user, $courseId);
+                : $this->isCourseOnUserCurrentUrl($user, $courseId);
 
             if (!$isUrlAllowed) {
                 return $this->json(['error' => 'Course or user not found'], 404);
@@ -507,5 +505,24 @@ class CatalogueController extends AbstractController
         }
 
         return $this->courseCatalogueHelper->isCourseInPublicCatalogue($course);
+    }
+
+    /**
+     * Whether both the course and the user are registered in the current access URL.
+     */
+    private function isCourseOnUserCurrentUrl(User $user, int $courseId): bool
+    {
+        return false !== $this->em->getConnection()->fetchOne(
+            'SELECT 1
+               FROM access_url_rel_course c
+               INNER JOIN access_url_rel_user u ON u.access_url_id = c.access_url_id
+              WHERE c.access_url_id = :urlId AND c.c_id = :courseId AND u.user_id = :userId
+              LIMIT 1',
+            [
+                'urlId' => $this->accessUrlHelper->getCurrentId(),
+                'courseId' => $courseId,
+                'userId' => (int) $user->getId(),
+            ]
+        );
     }
 }

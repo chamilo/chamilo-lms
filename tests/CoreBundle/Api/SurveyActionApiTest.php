@@ -24,13 +24,11 @@ use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CSurveyAnswer;
 use Chamilo\CourseBundle\Entity\CSurveyInvitation;
-use Chamilo\CourseBundle\Entity\CSurveyPersonalityCategory;
 use Chamilo\CourseBundle\Entity\CSurveyQuestion;
 use Chamilo\CourseBundle\Entity\CSurveyQuestionOption;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -136,37 +134,6 @@ final class SurveyActionApiTest extends AbstractApiTest
         $emptied = $this->getEntityManager()->find(CSurvey::class, $survey->getIid());
         $this->assertSame([0, 0], [$emptied->getInvited(), $emptied->getAnswered()]);
         $this->assertSame(1, $this->rows(CSurveyQuestion::class, $emptied), 'The questions stay.');
-    }
-
-    public function testDuplicatingAPersonalitySurveyCopiesItsCategoriesAndPointsTheOptionsAtThem(): void
-    {
-        $f = $this->context('personality');
-        $survey = $this->survey($f, 'Personality', 'PERSO');
-        $survey->setSurveyType(1);
-        $em = $this->getEntityManager();
-        $trait = new CSurveyPersonalityCategory($survey, 'Extraversion', 1);
-        $other = new CSurveyPersonalityCategory($survey, 'Openness', 2);
-        $em->persist($trait);
-        $em->persist($other);
-        $em->flush();
-        $question = $this->question($survey, 'personality_choice', 'I like parties', 1, ['Agree', 'Disagree']);
-        $options = $question->getOptions()->toArray();
-        $options[0]->setValue((int) $trait->getIid());
-        $options[1]->setValue((int) $other->getIid());
-        $em->flush();
-
-        $result = $this->act($f, 'duplicate', $survey);
-
-        $this->assertSame(201, $result['status'], json_encode($result['data']));
-        $em->clear();
-        $copy = $em->find(CSurvey::class, $result['data']['newSurveyId']);
-        $categories = $em->getRepository(CSurveyPersonalityCategory::class)->findBy(['survey' => $copy], ['sort' => 'ASC']);
-        $this->assertSame(['Extraversion', 'Openness'], array_map(static fn (CSurveyPersonalityCategory $c): string => $c->getLabel(), $categories));
-        $copied = $em->getRepository(CSurveyQuestion::class)->findOneBy(['survey' => $copy]);
-        $values = array_map(static fn (CSurveyQuestionOption $o): int => $o->getValue(), $copied->getOptions()->toArray());
-        $this->assertSame([(int) $categories[0]->getIid(), (int) $categories[1]->getIid()], $values, 'The options point at the categories of the copy, not of the original.');
-        $this->assertNotContains((int) $trait->getIid(), $values);
-        $this->assertCount(2, $em->getRepository(CSurveyPersonalityCategory::class)->findBy(['survey' => $survey->getIid()]), 'The original keeps its own.');
     }
 
     public function testEmptyingASurveyInASessionKeepsTheAnswersOfTheBaseCourseAndOfOtherSessions(): void
@@ -482,7 +449,9 @@ final class SurveyActionApiTest extends AbstractApiTest
         $this->assertSame(1, $this->surveyCount($f['course']), 'No copy was made.');
     }
 
-    #[DataProvider('hiddenEditionValues')]
+    /**
+     * @dataProvider hiddenEditionValues
+     */
     public function testASurveyWhoseEditionIsHiddenByConfigurationCannotBeChanged(string $setting): void
     {
         $f = $this->context('h'.substr(md5($setting), 0, 5));

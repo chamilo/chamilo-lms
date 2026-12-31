@@ -311,4 +311,25 @@ class LoginAsAuthorizationCheckerTest extends AbstractApiTest
         $sessionRepo->addUserInCourse(Session::STUDENT, $student, $course, $session);
         $sessionRepo->update($session);
     }
+
+    private function moveToOtherUrl(User $user, ?AccessUrl $url = null): AccessUrl
+    {
+        $em = $this->getEntityManager();
+        if (null === $url) {
+            $url = (new AccessUrl())
+                ->setUrl('https://other-portal.example.com/')
+                ->setDescription('')
+                ->setActive(1)
+                ->setCreator($this->getUser('admin'))
+                ->setParent($this->getAccessUrl())
+            ;
+            $em->persist($url);
+        }
+        foreach ($user->getPortals() as $portal) {
+            $portal->setUrl($url);
+        }
+        $em->flush();
+
+        return $url;
+    }
 }

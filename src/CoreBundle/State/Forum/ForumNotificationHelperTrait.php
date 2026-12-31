@@ -269,7 +269,7 @@ trait ForumNotificationHelperTrait
             return 0;
         }
 
-        $recipientIds = $this->getForumNotificationRecipientIds($entityManager, $course, $forum, $thread, $author, $forumGroupAccess);
+        $recipientIds = $this->getForumNotificationRecipientIds($entityManager, $course, $session, $forum, $thread, $author, $forumGroupAccess);
         if ([] === $recipientIds) {
             return 0;
         }
@@ -316,6 +316,7 @@ trait ForumNotificationHelperTrait
     private function getForumNotificationRecipientIds(
         EntityManagerInterface $entityManager,
         Course $course,
+        ?Session $session,
         CForum $forum,
         CForumThread $thread,
         User $author,

@@ -24,7 +24,7 @@ use PHPUnit\Framework\TestCase;
  * outside a session (CourseManager::get_courses_followed_by_drh()).
  *
  * Second follow-up: an earlier version of $isSessionTrackable additionally skipped the follow check
- * entirely whenever api_hrm_can_access_all_session_content() was true -- which, since that setting
+ * entirely whenever api_drh_can_access_all_session_content() was true -- which, since that setting
  * defaults to 'true', made the HRM follow check a no-op for the common case. That setting only widens
  * which COURSES an HRM reaches through a session they already follow (total_time.php), it must not let
  * them bypass following the session in the first place, so the follow check is now unconditional for a
@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
  *
  * Pins, by source, that: the session/course dropdowns are scoped per-user (including HRM), the gate runs against
  * the SAME session_id used to fetch data and runs AFTER that value is resolved (not before), the HRM follow
- * check cannot be bypassed through api_hrm_can_access_all_session_content(), and question_course_report.php
+ * check cannot be bypassed through api_drh_can_access_all_session_content(), and question_course_report.php
  * re-validates the selected course against the actual teacher/HRM/session relationship before using it.
  */
 final class TrackingSelectorPagesScopingTest extends TestCase
@@ -53,7 +53,7 @@ final class TrackingSelectorPagesScopingTest extends TestCase
             'a non-admin HRM must actually follow the session'
         );
         self::assertStringNotContainsString(
-            '&& !api_hrm_can_access_all_session_content()',
+            '&& !api_drh_can_access_all_session_content()',
             $source,
             'that setting must not gate the HRM follow check (it defaults to true platform-wide, which made '
             .'an earlier version of this check a no-op)'
@@ -87,7 +87,7 @@ final class TrackingSelectorPagesScopingTest extends TestCase
             'the session dropdown must only list sessions the current user (including HRM) is allowed to track'
         );
         self::assertStringNotContainsString(
-            '&& !api_hrm_can_access_all_session_content()',
+            '&& !api_drh_can_access_all_session_content()',
             $source,
             'that setting must not gate the HRM follow check (it defaults to true platform-wide, which made '
             .'an earlier version of this check a no-op)'

@@ -6,7 +6,6 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
 use ImsLtiCartridge;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
@@ -60,7 +59,9 @@ final class ImsLtiCartridgeLaunchUrlSchemeTest extends KernelTestCase
         );
     }
 
-    #[DataProvider('provideUnsafeLaunchUrls')]
+    /**
+     * @dataProvider provideUnsafeLaunchUrls
+     */
     public function testANonHttpLaunchUrlIsRejected(string $launchUrl): void
     {
         $xml = $this->cartridgeXml($launchUrl);

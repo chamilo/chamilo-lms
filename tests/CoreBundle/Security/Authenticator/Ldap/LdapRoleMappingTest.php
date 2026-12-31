@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Security\Authenticator\Ldap;
 
 use Chamilo\CoreBundle\Security\Authenticator\Ldap\LdapAuthenticator;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Ldap\Entry;
 
@@ -17,7 +16,9 @@ use Symfony\Component\Ldap\Entry;
  */
 final class LdapRoleMappingTest extends TestCase
 {
-    #[DataProvider('provideAttributeValues')]
+    /**
+     * @dataProvider provideAttributeValues
+     */
     public function testRoleReadFromTheDirectory(string $value, ?string $expected): void
     {
         $entry = new Entry('uid=jdoe,dc=example,dc=com', ['employeeType' => [$value]]);

@@ -6934,7 +6934,7 @@ EOT;
         $sessionId = api_get_session_id();
         if (empty($sessionId)
             || api_is_platform_admin()
-            || CourseManager::is_course_teacher(api_get_user_id(), api_get_course_id())
+            || CourseManager::isCourseTeacher(api_get_user_id(), api_get_course_int_id())
         ) {
             return true;
         }

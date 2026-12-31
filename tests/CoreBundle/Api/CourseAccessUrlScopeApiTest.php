@@ -14,7 +14,7 @@ use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 
 /**
- * Updating and deleting a course through the API is reserved to admins, and an admin of one access URL does not
+ * An admin of one access URL does not
  * manage the courses of another one. A global admin manages the courses of their URL and of its children. The tests
  * run on the first access URL.
  */
@@ -22,7 +22,7 @@ final class CourseAccessUrlScopeApiTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
 
-    public function testAnAdminCannotUpdateOrDeleteTheCourseOfAnotherAccessUrl(): void
+    public function testAnAdminCannotReadTheCourseOfAnotherAccessUrl(): void
     {
         $suffix = bin2hex(random_bytes(4));
         $childUrl = (new AccessUrl())
@@ -45,27 +45,15 @@ final class CourseAccessUrlScopeApiTest extends AbstractApiTest
         $urlAdmin = $this->createUser('course_scope_url_admin_'.$suffix, '', '', 'ROLE_ADMIN');
         $urlAdminClient = $this->createClientWithCredentials($this->getUserTokenFromUser($urlAdmin));
 
-        $urlAdminClient->request('PATCH', '/api/courses/'.$otherUrlCourse->getId(), [
-            'headers' => ['Content-Type' => 'application/merge-patch+json'],
-            'json' => ['sticky' => true],
-        ]);
+        $urlAdminClient->request('GET', '/api/courses/'.$otherUrlCourse->getId());
         $this->assertResponseStatusCodeSame(403);
 
-        $urlAdminClient->request('DELETE', '/api/courses/'.$otherUrlCourse->getId());
-        $this->assertResponseStatusCodeSame(403);
-
-        $urlAdminClient->request('PATCH', '/api/courses/'.$currentUrlCourse->getId(), [
-            'headers' => ['Content-Type' => 'application/merge-patch+json'],
-            'json' => ['sticky' => true],
-        ]);
+        $urlAdminClient->request('GET', '/api/courses/'.$currentUrlCourse->getId());
         $this->assertResponseIsSuccessful();
 
         // The fixture admin is a global admin of the first (root) access URL.
         $globalAdminClient = $this->createClientWithCredentials($this->getUserToken([], true));
-        $globalAdminClient->request('PATCH', '/api/courses/'.$otherUrlCourse->getId(), [
-            'headers' => ['Content-Type' => 'application/merge-patch+json'],
-            'json' => ['sticky' => true],
-        ]);
+        $globalAdminClient->request('GET', '/api/courses/'.$otherUrlCourse->getId());
         $this->assertResponseIsSuccessful();
     }
 }

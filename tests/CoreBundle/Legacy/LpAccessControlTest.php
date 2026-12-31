@@ -320,4 +320,61 @@ final class LpAccessControlTest extends KernelTestCase
 
         return $code;
     }
+
+    /**
+     * The source of one `case 'name':` block of lp_controller.php (up to the next case at the same indentation).
+     */
+    private function caseBlock(string $case): string
+    {
+        $code = $this->source('public/main/lp/lp_controller.php');
+        $code = substr($code, (int) strpos($code, "\$redirectTo = '';"));
+        $start = strpos($code, "\n    case '".$case."':");
+        $this->assertNotFalse($start, "case $case exists");
+        $end = strpos($code, "\n    case '", $start + 5);
+        $end = false === $end ? strpos($code, "\n    default:", $start) : $end;
+
+        return substr($code, $start, $end - $start);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function stateChangingActions(): array
+    {
+        $names = [
+            'delete', 'delete_lp_category', 'move_up_category', 'move_down_category', 'toggle_category_visibility',
+            'toggle_visible', 'toggle_category_publish', 'toggle_publish', 'move_lp_up', 'move_lp_down', 'auto_launch',
+            'copy', 'toggle_seriousgame', 'switch_force_commit', 'switch_attempt_mode', 'switch_scorm_debug',
+            'switch_view_mode', 'set_previous_step_as_prerequisite', 'clear_prerequisites', 'dissociate_forum',
+        ];
+
+        return array_combine($names, array_map(static fn (string $n): array => [$n], $names));
+    }
+
+    public function testStatsOfAnotherUserAreForTeachersOnly(): void
+    {
+        $code = $this->source('public/main/lp/lp_stats.php');
+        $this->assertMatchesRegularExpression('/api_get_user_id\(\)\s*!==\s*\$userId/', $code);
+        $this->assertStringContainsString('api_is_allowed_to_edit', $code);
+        $this->assertStringContainsString('api_not_allowed', $code);
+    }
+
+    public function testAiCreationEndpointIsTeacherOnlyAndBoundToTheCurrentCourse(): void
+    {
+        $code = $this->source('public/main/inc/ajax/lp.ajax.php');
+        $block = substr($code, (int) strpos($code, "case 'add_lp_ai':"), 900);
+        $this->assertStringContainsString('api_is_allowed_to_edit', $block);
+        $this->assertStringContainsString('getCode()', $block, 'course_code must be the current course');
+    }
+
+    public function testCategoryFormOnlyReadsCategoriesOfTheCurrentCourse(): void
+    {
+        $this->assertStringContainsString('categoryBelongsToCurrentCourse', $this->source('public/main/lp/lp_add_category.php'));
+    }
+
+    public function testRequestValuesAreNotEchoedRawInTheSearchLinks(): void
+    {
+        $code = $this->source('public/main/lp/lp_list_search.php');
+        $this->assertStringNotContainsString("\$_REQUEST['query'], \$get_params", $code);
+    }
 }

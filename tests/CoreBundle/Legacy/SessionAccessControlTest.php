@@ -466,4 +466,96 @@ final class SessionAccessControlTest extends AbstractApiTest
             $source
         );
     }
+
+    /**
+     * Source-level pin: these pages are protected for ONE session id (or only for the role) but act on lists of
+     * session / course ids from the body. A session admin of one session could copy the students of any session,
+     * enrol the coaches of any session as TEACHERS of any course, or move any session into a category.
+     */
+    public function testPagesActingOnPostedIdListsScopeThemToWhatTheUserManages(): void
+    {
+        $students = $this->page('session/add_students_to_session.php');
+        $this->assertStringContainsString("filterManageableSessionIds(\$_POST['sessions'] ?? [])", $students);
+        $this->assertStringContainsString("filterManageableSessionIds(\$_POST['sessions_destination'] ?? [])", $students);
+        $this->assertStringNotContainsString("= \$_POST['sessions'] ?? [];", $students);
+
+        $teachers = $this->page('session/add_teachers_to_session.php');
+        $this->assertStringContainsString("filterManageableSessionIds(\$_POST['sessions'])", $teachers);
+        $this->assertStringContainsString('array_intersect(', $teachers, 'Teacher courses of a non-admin are limited to this session.');
+
+        $category = $this->page('session/add_many_session_to_category.php');
+        $this->assertStringContainsString("Security::check_token('post')", $category);
+        $this->assertStringContainsString('SessionManager::filterManageableSessionIds(', $category);
+        $this->assertStringContainsString('SessionManager::get_all_session_category()', $category, 'The category must be one of the current URL.');
+        $this->assertStringNotContainsString("'>'.\$category['title'].'</option>'", $category, 'Category titles are escaped.');
+        $this->assertStringNotContainsString("<?php echo \$enreg['title']; ?>", $category, 'Session titles are escaped.');
+    }
+
+    /**
+     * getSessionsFollowedByUser() rows come straight from the session table, whose name column is now title:
+     * the anonymisation page read and wrote the removed column (an SQL error on "Anonymize user's sessions").
+     */
+    public function testFollowedSessionRowsCarryTheTitleTheAnonymisationPageReads(): void
+    {
+        $this->fixture();
+        $boss = $this->rawUser('anonstu');
+        $session = $this->rawSession('anon');
+        $this->rel($session, $boss, Session::STUDENT);
+
+        $rows = SessionManager::getSessionsFollowedByUser($boss);
+
+        $this->assertCount(1, $rows);
+        $this->assertSame('sa2_anon', $rows[array_key_first($rows)]['title']);
+        $this->assertArrayNotHasKey('name', $rows[array_key_first($rows)], 'The page must not read name.');
+    }
+
+    /**
+     * Source-level pin: the page admits session admins, anonymises irreversibly and had no token; a session
+     * admin could wipe a platform admin account.
+     */
+    public function testAnonymisationImportIsProtectedAndUsesTheTitleColumn(): void
+    {
+        $source = $this->page('admin/user_anonymize_import.php');
+
+        $this->assertStringContainsString('$step2Form->protect();', $source);
+        $this->assertStringContainsString('!api_is_platform_admin() && UserManager::is_admin($userId)', $source);
+        $this->assertStringContainsString("SET title = '", $source);
+        $this->assertStringNotContainsString("SET name = '", $source);
+        $this->assertStringNotContainsString("\$session['name']", $source);
+        $this->assertStringContainsString('empty($errors)', $source);
+    }
+
+    /**
+     * Source-level pin: get_description (public when the catalogue is) echoed the session title unescaped.
+     */
+    public function testSessionDescriptionAnswerEscapesTheTitle(): void
+    {
+        $source = $this->page('inc/ajax/session.ajax.php');
+
+        $this->assertStringContainsString("'<h2>'.api_htmlentities(\$sessionInfo['title']).'</h2>'", $source);
+        $this->assertStringNotContainsString("'<h2>'.\$sessionInfo['name']", $source);
+    }
+
+    /**
+     * Source-level pin: user/resume_session.php (tutors assigning students) changes data only through POST forms
+     * carrying the token of the session, and add_user_to_url stays closed to the general coach.
+     */
+    public function testTutorSessionOverviewActionsNeedTheTokenAndUrlAccessNeedsAPlatformAdmin(): void
+    {
+        $source = $this->page('user/resume_session.php');
+
+        $this->assertLessThan(
+            strpos($source, 'switch ($action)'),
+            strpos($source, "!Security::check_token('post')"),
+            'The token is checked before any action runs.'
+        );
+        $this->assertStringContainsString('Security::get_existing_token()', $source);
+        $this->assertStringContainsString("\$_POST['action']", $source);
+        $this->assertStringNotContainsString("&sec_token='.\$token", $source, 'no data-changing link is left.');
+        $this->assertSame(1, substr_count($source, 'name="sec_token"'), 'one form builder for delete user and add_user_to_url.');
+        $this->assertMatchesRegularExpression(
+            "/case 'add_user_to_url':\\s*\\/\\/[^\n]*\n\\s*if \\(!api_is_platform_admin\\(\\)\\) \\{\\s*api_not_allowed\\(true\\);/",
+            $source
+        );
+    }
 }

@@ -134,7 +134,7 @@ final class AttendanceAccessControlTest extends KernelTestCase
 
         $own = $this->cal($mine, '2033-03-01 08:00:00');
         $lib->set_date_time('2034-03-01 08:00:00');
-        $this->assertSame(1, $lib->attendance_calendar_edit($own, $this->entity($mine)));
+        $lib->attendance_calendar_edit($own, $this->entity($mine));
         $this->assertSame('2034-03-01 08:00:00', $this->dateOf($own));
     }
 

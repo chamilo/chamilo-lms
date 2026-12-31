@@ -19,7 +19,6 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Security\CourseAccessResolver;
-use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -276,7 +275,7 @@ final class SearchResultPreparationTest extends TestCase
             'em' => $em,
             'settingsManager' => $settings,
             'accessUrlHelper' => new AccessUrlHelper($urlRepository, $stack),
-            'courseAccessResolver' => new CourseAccessResolver($settings, new CourseStudentAccessChecker($settings)),
+            'courseAccessResolver' => new CourseAccessResolver($settings),
             'requestStack' => $stack,
             'tokenStorage' => $storage,
         ] as $property => $value) {

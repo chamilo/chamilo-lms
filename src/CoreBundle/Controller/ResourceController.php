@@ -60,6 +60,7 @@ use Symfony\Component\Serializer\SerializerInterface;
 use ZipStream\Option\Archive;
 use ZipStream\ZipStream;
 
+use const DATE_ATOM;
 use const ENT_HTML5;
 use const ENT_QUOTES;
 use const JSON_HEX_AMP;
@@ -731,7 +732,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
                 'title' => $variant->getOriginalName(),
                 'mimeType' => $variant->getMimeType(),
                 'size' => $variant->getSize(),
-                'updatedAt' => $variant->getUpdatedAt()->format('Y-m-d H:i:s'),
+                'updatedAt' => $variant->getUpdatedAt()->format(DATE_ATOM),
                 'url' => $variant->getAccessUrl() ? $variant->getAccessUrl()->getUrl() : null,
                 'path' => $this->resourceNodeRepository->getResourceFileUrl($variant->getResourceNode(), [], null, $variant),
                 'creator' => $variant->getResourceNode()->getCreator() ? $variant->getResourceNode()->getCreator()->getFullName() : 'Unknown',

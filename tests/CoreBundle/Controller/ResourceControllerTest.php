@@ -15,8 +15,11 @@ use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\Tests\ChamiloTestTrait;
+use DateTimeImmutable;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+
+use const DATE_ATOM;
 
 class ResourceControllerTest extends WebTestCase
 {
@@ -172,6 +175,40 @@ class ResourceControllerTest extends WebTestCase
         $url = '/r/document/files/'.$id.'/view';
         $client->request('GET', $url, ['filter' => 'resource_show_preview']);
         $this->assertResponseIsSuccessful();
+    }
+
+    /**
+     * Without the offset, the page cannot know that the date is in UTC and cannot show it in the user's time zone.
+     */
+    public function testTheDateOfAVariationHasItsOffset(): void
+    {
+        $client = static::createClient();
+        $em = $this->getEntityManager();
+        $admin = $this->getUser('admin');
+        $client->loginUser($admin);
+        $documentRepo = self::getContainer()->get(CDocumentRepository::class);
+        $course = $this->createCourse('File variation');
+
+        $document = (new CDocument())
+            ->setFiletype('file')
+            ->setTitle('logo.png')
+            ->setParent($course)
+            ->setCreator($admin)
+            ->addCourseLink($course)
+        ;
+        $documentRepo->create($document);
+        $variation = $documentRepo->addFile($document, $this->getUploadedFile());
+        $variation->setAccessUrl($this->getAccessUrl());
+        $em->flush();
+
+        $client->request('GET', '/r/resource_files/'.$document->getResourceNode()->getId().'/variants');
+
+        $this->assertResponseIsSuccessful();
+        $variations = json_decode((string) $client->getResponse()->getContent(), true);
+        self::assertCount(1, $variations);
+        $date = DateTimeImmutable::createFromFormat(DATE_ATOM, $variations[0]['updatedAt']);
+        self::assertInstanceOf(DateTimeImmutable::class, $date, $variations[0]['updatedAt']);
+        self::assertSame($variation->getUpdatedAt()->getTimestamp(), $date->getTimestamp());
     }
 
     public function testViewHtmlPropagatesLearningPathContextToEmbeddedDocumentFiles(): void

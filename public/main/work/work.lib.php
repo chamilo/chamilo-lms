@@ -2248,7 +2248,8 @@ function get_work_user_list(
                 $add_string = Display::label(get_lang('Expired'), 'important').' - ';
             }
 
-            $accepted = $studentPublication->getAccepted();
+            // The flag of the submission itself, not the one of the folder.
+            $accepted = $assignment->getAccepted();
             if (($can_read && $accepted) ||
                 $is_author ||
                 ($is_allowed_to_edit || api_is_hrm_of_course())

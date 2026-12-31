@@ -126,6 +126,12 @@ if (isset($_GET['id'])) {
     }
     echo "<script>console.log('api_get_user_id');</script>";
 
+    if (0 !== $idPage && !oel_can_edit_page_project($idPage)) {
+        echo 'User rejected.</br></head></html>';
+
+        exit;
+    }
+
     if ('' != $idPage && 0 != $idPage) {
         $pluginFileSystem = Container::getPluginsFileSystem();
         $Part = get_oel_tools_editor($idPage);

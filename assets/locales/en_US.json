@@ -7028,5 +7028,20 @@
     "Upload from template": "Upload from template",
     "Expiry date already passed": "Expiry date already passed",
     "Edit session duration": "Edit session duration",
-    "Additional access days for this user": "Additional access days for this user"
+    "Additional access days for this user": "Additional access days for this user",
+    "My MCQ": "My MCQ",
+    "My statistics": "My statistics",
+    "Best result in course": "Best result in course",
+    "# of published exercises": "# of published exercises",
+    "# of published Learning Paths": "# of published Learning Paths",
+    "Tests available": "Tests available",
+    "New tests": "New tests",
+    "Average test result": "Average test result",
+    "My average": "My average",
+    "My results": "My results",
+    "Since your latest visit": "Since your latest visit",
+    "Learning path updated": "Learning path updated",
+    "Progress of own exercises results over time, against learners average": "Progress of own exercises results over time, against learners average",
+    "New": "New",
+    "Attempted": "Attempted"
 }

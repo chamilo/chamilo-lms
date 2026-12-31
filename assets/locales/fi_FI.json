@@ -6756,5 +6756,20 @@
     "Upload from template": "Lataa mallista",
     "Expiry date already passed": "Voimassaolop\u00e4iv\u00e4 on umpeutunut",
     "Edit session duration": "Muokkaa istunnon kestoa",
-    "Additional access days for this user": "Lis\u00e4p\u00e4iv\u00e4t p\u00e4\u00e4syyn t\u00e4lle k\u00e4ytt\u00e4j\u00e4lle"
+    "Additional access days for this user": "Lis\u00e4p\u00e4iv\u00e4t p\u00e4\u00e4syyn t\u00e4lle k\u00e4ytt\u00e4j\u00e4lle",
+    "My MCQ": "Omat monivalintakysymykset",
+    "My statistics": "Tilastoni",
+    "Best result in course": "Paras tulos kurssilla",
+    "# of published exercises": "Julkaisujen harjoitusten m\u00e4\u00e4r\u00e4",
+    "# of published Learning Paths": "Julkaisujen oppimispolkujen m\u00e4\u00e4r\u00e4",
+    "Tests available": "Saatavilla olevat testit",
+    "New tests": "Uudet harjoitukset",
+    "Average test result": "Keskim\u00e4\u00e4r\u00e4inen testitulos",
+    "My average": "Keskiarvoni",
+    "My results": "Tulokseni",
+    "Since your latest visit": "Since your last visit",
+    "Learning path updated": "Oppimispolku p\u00e4ivitetty",
+    "Progress of own exercises results over time, against learners average": "Oma harjoitustulojen edistyminen ajan my\u00f6t\u00e4 verrattuna oppilaiden keskiarvoon",
+    "New": "Uusi",
+    "Attempted": "Aloitettu"
 }

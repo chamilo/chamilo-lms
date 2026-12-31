@@ -6756,5 +6756,20 @@
     "Upload from template": "Hla\u00f0a upp \u00far sni\u00f0m\u00e1ti",
     "Expiry date already passed": "Gildist\u00edmi er \u00feegar li\u00f0inn",
     "Edit session duration": "Breyta lotut\u00edma",
-    "Additional access days for this user": "Vi\u00f0b\u00f3tara\u00f0gangsdagar fyrir \u00feennan notanda"
+    "Additional access days for this user": "Vi\u00f0b\u00f3tara\u00f0gangsdagar fyrir \u00feennan notanda",
+    "My MCQ": "Mitt fj\u00f6lvalspr\u00f3f",
+    "My statistics": "M\u00edn t\u00f6lfr\u00e6\u00f0i",
+    "Best result in course": "Besta \u00fatkoma \u00ed n\u00e1mskei\u00f0i",
+    "# of published exercises": "# birtra \u00e6finga",
+    "# of published Learning Paths": "# birtra n\u00e1mslei\u00f0a",
+    "Tests available": "Pr\u00f3fin \u00ed bo\u00f0i",
+    "New tests": "N\u00fd pr\u00f3f",
+    "Average test result": "Me\u00f0altal pr\u00f3f\u00farslita",
+    "My average": "Me\u00f0aleinkunn m\u00edn",
+    "My results": "M\u00ednar ni\u00f0urst\u00f6\u00f0ur",
+    "Since your latest visit": "Fr\u00e1 s\u00ed\u00f0ustu heims\u00f3kn",
+    "Learning path updated": "N\u00e1mslei\u00f0 uppf\u00e6r\u00f0",
+    "Progress of own exercises results over time, against learners average": "Framvinda eigin \u00e6finga ni\u00f0ursta\u00f0na me\u00f0 t\u00edmanum, samanbori\u00f0 vi\u00f0 me\u00f0altal nemenda",
+    "New": "N\u00fdtt",
+    "Attempted": "Reynt"
 }

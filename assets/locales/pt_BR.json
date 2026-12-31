@@ -6756,5 +6756,20 @@
     "Upload from template": "Upload feito de um modelo",
     "Expiry date already passed": "Data de t\u00e9rmino j\u00e1 ultrapassada",
     "Edit session duration": "Editar dura\u00e7\u00e3o da sess\u00e3o",
-    "Additional access days for this user": "Dias de acesso adicionais para este usu\u00e1rio"
+    "Additional access days for this user": "Dias de acesso adicionais para este usu\u00e1rio",
+    "My MCQ": "Meu MCQ",
+    "My statistics": "Minhas estat\u00edsticas",
+    "Best result in course": "Melhor resultado no curso",
+    "# of published exercises": "N\u00famero de exerc\u00edcios publicados",
+    "# of published Learning Paths": "N\u00famero de  rotas de aprendizagem publicados",
+    "Tests available": "Exerc\u00edcios dispon\u00edveis",
+    "New tests": "Novos exerc\u00edcios",
+    "Average test result": "Resultado m\u00e9dio do exerc\u00edcio",
+    "My average": "Minha m\u00e9dia",
+    "My results": "Meus resultados",
+    "Since your latest visit": "Desde sua \u00faltima visita",
+    "Learning path updated": " Rota de Aprendizagem atualizada",
+    "Progress of own exercises results over time, against learners average": "Progresso de exerc\u00edcios pr\u00f3prios resultados ao longo do tempo, contra a m\u00e9dia de alunos",
+    "New": "Novo",
+    "Attempted": "Tentativa"
 }

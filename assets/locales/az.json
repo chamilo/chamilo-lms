@@ -6756,5 +6756,20 @@
     "Upload from template": "\u015eablondan y\u00fckl\u0259",
     "Expiry date already passed": "M\u00fcdd\u0259tin son tarixi art\u0131q ke\u00e7ib",
     "Edit session duration": "Sessiyan\u0131n m\u00fcdd\u0259tini redakt\u0259 et",
-    "Additional access days for this user": "Bu istifad\u0259\u00e7i \u00fc\u00e7\u00fcn \u0259lav\u0259 giri\u015f g\u00fcnl\u0259ri"
+    "Additional access days for this user": "Bu istifad\u0259\u00e7i \u00fc\u00e7\u00fcn \u0259lav\u0259 giri\u015f g\u00fcnl\u0259ri",
+    "My MCQ": "\u00c7oxse\u00e7imli testl\u0259rim",
+    "My statistics": "Statistikam",
+    "Best result in course": "Kursda \u0259n yax\u015f\u0131 n\u0259tic\u0259",
+    "# of published exercises": "D\u0259rc edilmi\u015f tap\u015f\u0131r\u0131qlar\u0131n say\u0131",
+    "# of published Learning Paths": "D\u0259rc edilmi\u015f t\u0259dris planlar\u0131n\u0131n say\u0131",
+    "Tests available": "M\u00f6vcud testl\u0259r",
+    "New tests": "Yeni testl\u0259r",
+    "Average test result": "Orta test n\u0259tic\u0259si",
+    "My average": "Orta bal\u0131m",
+    "My results": "N\u0259tic\u0259l\u0259rim",
+    "Since your latest visit": "Son ziyar\u0259tinizd\u0259n b\u0259ri",
+    "Learning path updated": "T\u0259dris yolu yenil\u0259ndi",
+    "Progress of own exercises results over time, against learners average": "\u00d6z test n\u0259tic\u0259l\u0259rinin zamanla d\u0259yi\u015fm\u0259sinin t\u0259hsilalanlar\u0131n orta g\u00f6st\u0259ricisi il\u0259 m\u00fcqayis\u0259si",
+    "New": "Yeni",
+    "Attempted": "C\u0259hd edilib"
 }

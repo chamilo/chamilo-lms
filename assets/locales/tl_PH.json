@@ -6756,5 +6756,20 @@
     "Upload from template": "I-upload mula sa template",
     "Expiry date already passed": "Nag-expire na ang petsa",
     "Edit session duration": "I-edit ang tagal ng session",
-    "Additional access days for this user": "Karagdagang araw ng access para sa user na ito"
+    "Additional access days for this user": "Karagdagang araw ng access para sa user na ito",
+    "My MCQ": "Aking MCQ",
+    "My statistics": "Aking mga estadistika",
+    "Best result in course": "Pinakamahusay na resulta sa kurso",
+    "# of published exercises": "# ng mga na-publish na ehersisyo",
+    "# of published Learning Paths": "# ng mga na-publish na Learning Paths",
+    "Tests available": "Mga pagsusulit na available",
+    "New tests": "Mga bagong pagsusulit",
+    "Average test result": "Karaniwang resulta ng pagsusulit",
+    "My average": "Aking average",
+    "My results": "Aking mga resulta",
+    "Since your latest visit": "Mula sa iyong huling pagbisita",
+    "Learning path updated": "Na-update ang landas ng pag-aaral",
+    "Progress of own exercises results over time, against learners average": "Progreso ng mga resulta ng sariling ehersisyo sa paglipas ng panahon, laban sa average ng mga mag-aaral",
+    "New": "Bago",
+    "Attempted": "Sinubukan"
 }

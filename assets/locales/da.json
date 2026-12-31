@@ -6756,5 +6756,20 @@
     "Upload from template": "Upload fra skabelon",
     "Expiry date already passed": "Udl\u00f8bsdatoen er overskredet",
     "Edit session duration": "Rediger sessionvarighed",
-    "Additional access days for this user": "Yderligere adgangsdage for denne bruger"
+    "Additional access days for this user": "Yderligere adgangsdage for denne bruger",
+    "My MCQ": "Mine MCQ",
+    "My statistics": "Mine statistikker",
+    "Best result in course": "Bedste resultat i kurset",
+    "# of published exercises": "# af publicerede \u00f8velser",
+    "# of published Learning Paths": "# af publicerede l\u00e6ringsstier",
+    "Tests available": "Tilg\u00e6ngelige tests",
+    "New tests": "Nye tests",
+    "Average test result": "Gennemsnitligt testresultat",
+    "My average": "Mit gennemsnit",
+    "My results": "Mine resultater",
+    "Since your latest visit": "Siden sidst",
+    "Learning path updated": "L\u00e6ringssti opdateret",
+    "Progress of own exercises results over time, against learners average": "Fremskridt i egne \u00f8velsesresultater over tid mod l\u00e6reres gennemsnit",
+    "New": "Ny",
+    "Attempted": "Afpr\u00f8vet"
 }

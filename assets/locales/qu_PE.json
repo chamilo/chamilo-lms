@@ -6756,5 +6756,20 @@
     "Upload from template": "Plantillamanta carganay",
     "Expiry date already passed": "Tukukuy pachaqa \u00f1a pasan\u00f1a",
     "Edit session duration": "Suyana pacha llamk'ay",
-    "Additional access days for this user": "Kay runapa qhapaq rurakuna pacha"
+    "Additional access days for this user": "Kay runapa qhapaq rurakuna pacha",
+    "My MCQ": "\u00d1oqap MCQ",
+    "My statistics": "\u00d1oqap yachay qillqanakuna",
+    "Best result in course": "Kursupi askha ruraq",
+    "# of published exercises": "Kutichisqa rurakuna n\u00b0",
+    "# of published Learning Paths": "Kutichisqa Yachay \u00d1an n\u00b0",
+    "Tests available": "Yachanakuna kashan",
+    "New tests": "Nuevas pruebas",
+    "Average test result": "Yachanayuq rurakunaq promidyo",
+    "My average": "Mi promedio",
+    "My results": "\u00d1oqap resultados",
+    "Since your latest visit": "Qepa watukusqaykimanta",
+    "Learning path updated": "Yachay \u00f1an hinallay kamarisqa",
+    "Progress of own exercises results over time, against learners average": "\u00d1oqap rurakunaq \u00f1anq'ay, yachayniyoqkunaq promidyoq",
+    "New": "Maway",
+    "Attempted": "Mallisqa"
 }

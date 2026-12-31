@@ -364,7 +364,7 @@
                 <tr data-item="{{ item.id }}" data-type="session" class="align-middle transition hover:bg-support-2">
                     <td class="px-6 py-4">
                         <a
-                                href="{{ url('index') ~ 'main/session/index.php?' ~ {'session_id': item.id}|url_encode() }}"
+                                href="{{ url('index') ~ 'sessions/' ~ item.id }}"
                                 class="block min-w-[18rem] text-sm font-semibold text-gray-90 transition hover:text-primary"
                         >
                             {{ item.title }}

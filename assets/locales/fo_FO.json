@@ -6756,5 +6756,20 @@
     "Upload from template": "Leg afturat fr\u00e1 sni\u00f0m\u00e1tanum",
     "Expiry date already passed": "\u00datlopadagur er li\u00f0in",
     "Edit session duration": "Brota b\u00f3lkager\u00f0arveru",
-    "Additional access days for this user": "Vi\u00f0b\u00e1tnar dagatalvingar fyri hendan br\u00fakaran"
+    "Additional access days for this user": "Vi\u00f0b\u00e1tnar dagatalvingar fyri hendan br\u00fakaran",
+    "My MCQ": "Mitt MCQ",
+    "My statistics": "M\u00edn t\u00f8lfr\u00e6\u00f0i",
+    "Best result in course": "Best \u00fatlit \u00ed kursi",
+    "# of published exercises": "# av \u00fatgivnum \u00e6fingum",
+    "# of published Learning Paths": "# av \u00fatgivnum L\u00e6rugreinir",
+    "Tests available": "T\u00f8k pr\u00f3v til tak",
+    "New tests": "N\u00fdggjar pr\u00f3v",
+    "Average test result": "Me\u00f0al pr\u00f3v\u00fatlit",
+    "My average": "Mitt mi\u00f0al",
+    "My results": "M\u00edn \u00farslit",
+    "Since your latest visit": "S\u00ed\u00f0ani t\u00fa inni seinast",
+    "Learning path updated": "L\u00e6rugongur dagf\u00f8rdur",
+    "Progress of own exercises results over time, against learners average": "Framstig \u00ed egnu \u00e6vdugrei\u00f0ar \u00fatliti \u00ed t\u00ed\u00f0ini, \u00edm\u00f3ti me\u00f0al av l\u00e6rug\u00f8gnum",
+    "New": "N\u00fdggj",
+    "Attempted": "Roynd"
 }

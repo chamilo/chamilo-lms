@@ -114,11 +114,7 @@ class GradingElectronicPlugin extends Plugin
             return true;
         }
 
-        if (function_exists('api_is_allowed_to_edit') && api_is_allowed_to_edit(null, true)) {
-            return true;
-        }
-
-        return api_is_teacher() || api_is_course_tutor();
+        return function_exists('api_is_allowed_to_edit') && api_is_allowed_to_edit(null, true);
     }
 
     /**

@@ -6752,5 +6752,7 @@
     "Delete all papers": "Tirtir dhammaan warqadaha",
     "Download documents first": "Dukumentiyada marka hore soo dejiso",
     "Others": "Kuwa kale",
-    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Durba waxaad dirtay faylkan ama fayl kale oo magac isku leh. Fadlan hubi inaad kaliya soo dejiso fayl kasta hal mar."
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Durba waxaad dirtay faylkan ama fayl kale oo magac isku leh. Fadlan hubi inaad kaliya soo dejiso fayl kasta hal mar.",
+    "Upload from template": "Ka soo dejin qaabka",
+    "Expiry date already passed": "Taariikhda dhicitaanku waa dhaafay"
 }

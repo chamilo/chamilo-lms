@@ -6752,5 +6752,7 @@
     "Delete all papers": "Obri\u0161i sve dokumente",
     "Download documents first": "Prvo preuzmite dokumente",
     "Others": "Ostali",
-    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Ve\u0107 ste poslali ovu datoteku ili drugu datoteku s istim nazivom. Provjerite \u0161aljete li svaku datoteku samo jednom."
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Ve\u0107 ste poslali ovu datoteku ili drugu datoteku s istim nazivom. Provjerite \u0161aljete li svaku datoteku samo jednom.",
+    "Upload from template": "U\u010ditaj iz predlo\u0161ka",
+    "Expiry date already passed": "Nadnevak isteka je istekao"
 }

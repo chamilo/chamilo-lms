@@ -6752,5 +6752,7 @@
     "Delete all papers": "Eliminar t\u00f3dolos papeis",
     "Download documents first": "Descargar documentos primeiro",
     "Others": "Otros",
-    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Xa enviou este ficheiro ou outro ficheiro co mesmo nome. Aseg\u00farese de s\u00f3 enviar cada ficheiro unha vez."
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Xa enviou este ficheiro ou outro ficheiro co mesmo nome. Aseg\u00farese de s\u00f3 enviar cada ficheiro unha vez.",
+    "Upload from template": "Subir dende plantilla",
+    "Expiry date already passed": "A data de expiraci\u00f3n xa finalizou"
 }

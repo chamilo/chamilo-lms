@@ -151,6 +151,12 @@
       >
         {{ t("You can no longer submit. The deadline has passed.") }}
       </BaseMessage>
+      <BaseMessage
+        v-else-if="forceStudentView && isExpired"
+        type="warning"
+      >
+        {{ t("Expiry date already passed") }}: {{ abbreviatedDatetime(assignment.assignment.expiresOn) }}
+      </BaseMessage>
 
       <p v-if="forceStudentView && maxSubmissions > 0 && studentSubmissionCount !== null">
         {{ t("Submissions used: {0} of {1}", [studentSubmissionCount, maxSubmissions]) }}
@@ -211,7 +217,8 @@
         <ul class="space-y-2">
           <li
             v-for="doc in addedDocuments"
-            :key="doc.document.iid"
+            :key="doc.iid"
+            class="flex items-center gap-2"
           >
             <a
               :href="doc.document.downloadUrl"
@@ -220,6 +227,16 @@
             >
               {{ doc.document.title }}
             </a>
+            <BaseButton
+              v-if="canAnswerDocument(doc.document)"
+              :label="`${t('Upload from template')}: ${doc.document.title}`"
+              icon="plus"
+              only-icon
+              size="small"
+              type="success-text"
+              data-testid="assignment-answer-document"
+              @click="goToSubmit({ text: allowTextFlag, file: allowFileFlag, document: getDocumentId(doc.document) })"
+            />
           </li>
         </ul>
       </section>
@@ -229,6 +246,7 @@
           :assignment-id="assignmentId"
           :is-after-deadline="isAfterEndDate"
           :flags="{ allowText: allowTextFlag, allowFile: allowFileFlag }"
+          @update:answered-documents="answeredDocuments = $event"
           @update:submission-count="studentSubmissionCount = $event"
         />
         <TeacherSubmissionGroupList
@@ -283,6 +301,7 @@ import { useSecurityStore } from "../../store/securityStore"
 import { usePlatformConfig } from "../../store/platformConfig"
 import assignmentService from "../../services/assignmentService"
 import { useNotification } from "../../composables/notification"
+import { useFormatDate } from "../../composables/formatDate"
 import { useLocale } from "../../composables/locale"
 import { useConfirmation } from "../../composables/useConfirmation"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -306,6 +325,7 @@ const router = useRouter()
 const securityStore = useSecurityStore()
 const platformConfigStore = usePlatformConfig()
 const notification = useNotification()
+const { abbreviatedDatetime } = useFormatDate()
 const { appParentLocale } = useLocale()
 const { requireConfirmation } = useConfirmation()
 
@@ -385,6 +405,26 @@ function fromApiLocal(str) {
 }
 const endsOnDate = computed(() => fromApiLocal(assignment.value?.assignment?.endsOn))
 const isAfterEndDate = computed(() => (endsOnDate.value ? new Date() > endsOnDate.value : false))
+
+const expiresOnDate = computed(() => fromApiLocal(assignment.value?.assignment?.expiresOn))
+const isExpired = computed(() => (expiresOnDate.value ? new Date() > expiresOnDate.value : false))
+
+// A learner answers each document of the assignment once: from its text, or uploading the file already filled.
+// Unknown until the submissions are loaded.
+const answeredDocuments = ref(null)
+// The relation only carries the IRI of the document.
+function getDocumentId(document) {
+  return Number(String(document["@id"]).split("/").pop())
+}
+function canAnswerDocument(document) {
+  return (
+    forceStudentView.value &&
+    !isAfterEndDate.value &&
+    canSubmitMore.value &&
+    answeredDocuments.value !== null &&
+    !answeredDocuments.value.includes(getDocumentId(document))
+  )
+}
 
 const allowTextFlag = computed(
   () => assignment.value?.allowTextAssignment === 0 || assignment.value?.allowTextAssignment === 1,
@@ -518,6 +558,7 @@ function goToSubmit(flags) {
       gid,
       allowText: flags.text ? "1" : "0",
       allowFile: flags.file ? "1" : "0",
+      ...(flags.document && { document: flags.document }),
     },
   })
 }

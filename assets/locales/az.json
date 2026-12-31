@@ -6752,5 +6752,7 @@
     "Delete all papers": "B\u00fct\u00fcn yaz\u0131l\u0131 i\u015fl\u0259ri sil",
     "Download documents first": "\u018fvv\u0259lc\u0259 s\u0259n\u0259dl\u0259ri y\u00fckl\u0259",
     "Others": "Dig\u0259rl\u0259ri",
-    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Bu fayl\u0131 v\u0259 ya eyni adl\u0131 ba\u015fqa fayl\u0131 art\u0131q g\u00f6nd\u0259rmisiniz. H\u0259r fayl\u0131 yaln\u0131z bir d\u0259f\u0259 y\u00fckl\u0259diyiniz\u0259 \u0259min olun."
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Bu fayl\u0131 v\u0259 ya eyni adl\u0131 ba\u015fqa fayl\u0131 art\u0131q g\u00f6nd\u0259rmisiniz. H\u0259r fayl\u0131 yaln\u0131z bir d\u0259f\u0259 y\u00fckl\u0259diyiniz\u0259 \u0259min olun.",
+    "Upload from template": "\u015eablondan y\u00fckl\u0259",
+    "Expiry date already passed": "M\u00fcdd\u0259tin son tarixi art\u0131q ke\u00e7ib"
 }

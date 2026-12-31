@@ -6752,5 +6752,7 @@
     "Delete all papers": "\u522a\u9664\u6240\u6709\u4f5c\u696d",
     "Download documents first": "\u5148\u4e0b\u8f09\u6587\u4ef6",
     "Others": "\u5176\u4ed6",
-    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "\u60a8\u5df2\u7d93\u50b3\u9001\u904e\u6b64\u6a94\u6848\u6216\u540c\u540d\u6a94\u6848\u3002\u8acb\u78ba\u4fdd\u6bcf\u500b\u6a94\u6848\u50c5\u4e0a\u50b3\u4e00\u6b21\u3002"
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "\u60a8\u5df2\u7d93\u50b3\u9001\u904e\u6b64\u6a94\u6848\u6216\u540c\u540d\u6a94\u6848\u3002\u8acb\u78ba\u4fdd\u6bcf\u500b\u6a94\u6848\u50c5\u4e0a\u50b3\u4e00\u6b21\u3002",
+    "Upload from template": "\u5f9e\u7bc4\u672c\u4e0a\u50b3",
+    "Expiry date already passed": "\u5230\u671f\u65e5\u671f\u5df2\u904e"
 }

@@ -6752,5 +6752,7 @@
     "Delete all papers": "Futa karatasi zote",
     "Download documents first": "Pakua hati kwanza",
     "Others": "Zingine",
-    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Umetuma tayari faili hii au faili nyingine yenye jina sawa. Tafadhali hakikisha unapakia faili kila moja mara moja tu."
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Umetuma tayari faili hii au faili nyingine yenye jina sawa. Tafadhali hakikisha unapakia faili kila moja mara moja tu.",
+    "Upload from template": "Pakia kutoka templeti",
+    "Expiry date already passed": "Tarehe ya kuhitimu imepita"
 }

@@ -6752,5 +6752,7 @@
     "Delete all papers": "\u0126assar il-karti kollha",
     "Download documents first": "Ni\u017c\u017cel id-dokumenti l-ewwel",
     "Others": "O\u0127rajn",
-    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Di\u0121\u00e0 bg\u0127att dan il-fajl jew fajl ie\u0127or bl-istess isem. Kun \u017cgur li ttella' kull fajl darba biss."
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Di\u0121\u00e0 bg\u0127att dan il-fajl jew fajl ie\u0127or bl-istess isem. Kun \u017cgur li ttella' kull fajl darba biss.",
+    "Upload from template": "Tella' minn mudell",
+    "Expiry date already passed": "Id-data tal-iskadenza di\u0121\u00e0 g\u0127addiet"
 }

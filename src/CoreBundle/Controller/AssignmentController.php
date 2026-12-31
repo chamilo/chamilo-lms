@@ -21,6 +21,7 @@ use Chamilo\CoreBundle\Helpers\AssignmentCommentVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\Gradebook\GradebookEvaluationResultsHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\ResourceHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
@@ -42,6 +43,7 @@ use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Repository\CAssignmentCorrectionRepository;
 use Chamilo\CourseBundle\Repository\CAssignmentFollowRepository;
 use Chamilo\CourseBundle\Repository\CAssignmentRepository;
+use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Mpdf\MpdfException;
@@ -71,6 +73,7 @@ use ZipArchive;
 use const DATE_ATOM;
 use const ENT_HTML5;
 use const ENT_QUOTES;
+use const ENT_SUBSTITUTE;
 use const PATHINFO_EXTENSION;
 use const PATHINFO_FILENAME;
 
@@ -98,7 +101,12 @@ class AssignmentController extends AbstractController
 
         $assignments = $this->assignmentRepo->findVisibleAssignmentsForStudent($course, $session, $gid);
 
-        $data = array_map(function ($row) use ($serializer) {
+        $viewer = $this->getUser();
+        $latestSubmissions = $viewer instanceof User
+            ? $this->assignmentRepo->findLatestSubmissions($viewer, array_map(static fn (array $row): int => (int) $row[0]->getIid(), $assignments))
+            : [];
+
+        $data = array_map(function ($row) use ($serializer, $latestSubmissions) {
             $publication = $row[0] ?? null;
             $commentsCount = (int) ($row['commentsCount'] ?? 0);
             $correctionsCount = (int) ($row['correctionsCount'] ?? 0);
@@ -111,6 +119,8 @@ class AssignmentController extends AbstractController
             $item['commentsCount'] = $commentsCount;
             $item['feedbackCount'] = $correctionsCount;
             $item['lastUpload'] = $lastUpload;
+            $latest = $latestSubmissions[$publication?->getIid()] ?? null;
+            $item['latestSubmission'] = null === $latest ? null : ['sentDate' => $latest['sentDate']?->format(DATE_ATOM)] + $latest;
 
             return $item;
         }, $assignments);
@@ -277,6 +287,7 @@ class AssignmentController extends AbstractController
             'hydra:member' => $data,
             'hydra:totalItems' => $total,
             'submissionCount' => $submissionLimit->count($assignment, (int) $user->getId()),
+            'answeredDocuments' => $repo->findAnsweredDocumentIds($assignment, $user),
         ]);
     }
 
@@ -1136,6 +1147,46 @@ class AssignmentController extends AbstractController
         $assignment = $this->getReadableAssignment($assignmentId, $repo, $submissionAccess);
 
         return new JsonResponse($extraFields->getDisplay((int) $assignment->getIid()));
+    }
+
+    /**
+     * A document of the assignment, as the starting point of the submission of a learner.
+     */
+    #[Route('/{assignmentId}/templates/{documentId}', name: 'chamilo_core_assignment_template', requirements: ['assignmentId' => '\d+', 'documentId' => '\d+'], methods: ['GET'])]
+    public function getTemplate(
+        int $assignmentId,
+        int $documentId,
+        CAssignmentRepository $repo,
+        CDocumentRepository $documentRepository,
+        MobileAssignmentSubmissionAccess $submissionAccess,
+        AssignmentHtmlSubmission $htmlSubmission,
+        NameConventionHelper $nameConventionHelper,
+        UserHelper $userHelper,
+    ): JsonResponse {
+        $assignment = $this->getReadableAssignment($assignmentId, $repo, $submissionAccess);
+        $document = $repo->findDocumentOfAssignment($assignment, $documentId);
+        $user = $userHelper->getCurrent();
+        if (null === $document || null === $user) {
+            throw $this->createNotFoundException('Document not found in this assignment.');
+        }
+
+        $file = $document->getResourceNode()?->getFirstResourceFile();
+        $extension = strtolower(pathinfo((string) $file?->getOriginalName(), PATHINFO_EXTENSION));
+        $html = '';
+        // The other documents are downloaded, filled and uploaded.
+        if (\in_array($extension, ['html', 'htm', 'txt'], true) && (int) $file?->getSize() <= 512000) {
+            $content = $documentRepository->getResourceFileContent($document);
+            $html = 'txt' === $extension ? nl2br(htmlspecialchars($content, ENT_QUOTES | ENT_SUBSTITUTE)) : $htmlSubmission->sanitizeFragment($content);
+        }
+
+        return new JsonResponse([
+            'title' => implode('_', [
+                $nameConventionHelper->getPersonName($user),
+                pathinfo($document->getTitle(), PATHINFO_FILENAME),
+                gmdate('Y-m-d'),
+            ]),
+            'html' => $html,
+        ]);
     }
 
     /**

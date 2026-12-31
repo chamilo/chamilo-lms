@@ -6775,5 +6775,7 @@
     "Delete all papers": "Alle Dokumente l\u00f6schen",
     "Download documents first": "Zuerst die Dokumente herunter laden",
     "Others": "Andere",
-    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Sie haben diese Datei oder eine andere Datei mit demselben Namen bereits gesendet. Bitte stellen Sie sicher, dass Sie jede Datei nur einmal hochladen."
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Sie haben diese Datei oder eine andere Datei mit demselben Namen bereits gesendet. Bitte stellen Sie sicher, dass Sie jede Datei nur einmal hochladen.",
+    "Upload from template": "Von Vorlage hochladen",
+    "Expiry date already passed": "Ablaufdatum \u00fcberschritten"
 }

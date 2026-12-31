@@ -127,6 +127,11 @@ async function getExtraFields(assignmentId) {
   return baseService.get(`/assignments/${assignmentId}/extra-fields`, buildCidParams())
 }
 
+/** A document of the assignment as the starting point of a submission: a title, and the text when it has one. */
+async function getTemplate(assignmentId, documentId) {
+  return baseService.get(`/assignments/${assignmentId}/templates/${documentId}`, buildCidParams())
+}
+
 /** The files of the extra fields, once the assignment is saved. */
 async function saveExtraFiles(assignmentId, files) {
   if (!Object.keys(files).length) return
@@ -390,6 +395,7 @@ export default {
   deleteAssignmentSubmission,
   updateSubmission,
   updateSubmissionVisibility,
+  getTemplate,
   getExtraFieldOptions,
   getExtraFields,
   saveExtraFiles,

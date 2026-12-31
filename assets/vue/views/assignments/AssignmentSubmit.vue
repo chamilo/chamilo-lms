@@ -106,6 +106,8 @@ const allowText = route.query.allowText === "1"
 const allowFile = route.query.allowFile === "1"
 const publicationId = Number(route.params.id)
 const parentResourceNodeId = Number(route.params.node)
+// The document of the assignment that is answered, if any.
+const documentId = Number(route.query.document || 0)
 const publicationTitle = ref("")
 const text = ref("")
 const submissionTitle = ref("")
@@ -124,6 +126,7 @@ const v$ = useVuelidate(
 )
 const returnQuery = () => ({
   ...route.query,
+  document: undefined,
   cid,
   ...(sid && { sid }),
   ...(gid && { gid }),
@@ -143,6 +146,13 @@ async function loadPublicationTitle() {
     })
     publicationTitle.value = data.title
     submissionTitle.value = data.title
+    if (documentId) {
+      const template = await assignmentService.getTemplate(publicationId, documentId)
+      submissionTitle.value = template.title
+      text.value = template.html
+      // Without a text to start from, the file is uploaded already filled.
+      if (allowText && allowFile && !template.html) activeTab.value = "file"
+    }
 
     if (data.extensions) {
       allowedExtensions.value = data.extensions
@@ -233,6 +243,7 @@ async function submitFiles() {
     formData.append("uploadCount", String(files.length))
   }
   formData.append("title", files[0].name)
+  if (documentId) formData.append("documentId", String(documentId))
   formData.append("filetype", "file")
   formData.append("parentId", publicationId)
   formData.append("parentResourceNodeId", parentResourceNodeId)
@@ -259,6 +270,7 @@ async function submitText() {
   formData.append("submissionFormat", "html")
   formData.append("title", submissionTitle.value.trim())
   formData.append("comment", text.value)
+  if (documentId) formData.append("documentId", String(documentId))
   formData.append("filetype", "file")
   formData.append("parentId", publicationId)
   formData.append("parentResourceNodeId", parentResourceNodeId)

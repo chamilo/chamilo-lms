@@ -6752,5 +6752,7 @@
     "Delete all papers": "Padam semua kertas",
     "Download documents first": "Muat turun dokumen dahulu",
     "Others": "Lain-lain",
-    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Anda telah menghantar fail ini atau fail lain dengan nama yang sama. Sila pastikan anda hanya memuat naik setiap fail sekali sahaja."
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Anda telah menghantar fail ini atau fail lain dengan nama yang sama. Sila pastikan anda hanya memuat naik setiap fail sekali sahaja.",
+    "Upload from template": "Muat naik dari templat",
+    "Expiry date already passed": "Tarikh tamat tempoh telah berlalu"
 }

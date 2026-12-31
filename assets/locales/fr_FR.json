@@ -7008,5 +7008,7 @@
     "Delete all papers": "Supprimer tous les travaux",
     "Download documents first": "T\u00e9l\u00e9charger d'abord la pi\u00e8ce jointe",
     "Others": "Autres",
-    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Vous avez d\u00e9j\u00e0 envoy\u00e9 ce fichier ou un autre fichier du m\u00eame nom. Veuillez vous assurer de n'envoyer qu'une seule fois chaque fichier."
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Vous avez d\u00e9j\u00e0 envoy\u00e9 ce fichier ou un autre fichier du m\u00eame nom. Veuillez vous assurer de n'envoyer qu'une seule fois chaque fichier.",
+    "Upload from template": "Envoyer depuis un mod\u00e8le",
+    "Expiry date already passed": "La date d'expiration est d\u00e9j\u00e0 pass\u00e9e"
 }

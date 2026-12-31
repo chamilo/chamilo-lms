@@ -7,7 +7,6 @@ use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
-use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ResourceDefaultVisibilityHelper;
@@ -665,20 +664,10 @@ class DocumentManager
 
         $repo = Container::getDocumentRepository();
         $document = $repo->find($docInfo['iid']);
-        $user = api_get_user_entity();
-        if ($document instanceof CDocument && $user instanceof User) {
-            $em = Database::getManager();
-            $courseEntity = $em->find(Course::class, (int) $course_id);
+        if ($document instanceof CDocument) {
+            $courseEntity = Database::getManager()->find(Course::class, (int) $course_id);
             if ($courseEntity instanceof Course) {
-                $sessionEntity = $sessionId > 0 ? $em->find(Session::class, $sessionId) : null;
-                $groupEntity = $groupId > 0 ? $em->find(CGroup::class, $groupId) : null;
-                Container::getDocumentRecycleBin()->archiveInCourse(
-                    $document,
-                    $courseEntity,
-                    $user,
-                    $sessionEntity instanceof Session ? $sessionEntity : null,
-                    $groupEntity instanceof CGroup ? $groupEntity : null,
-                );
+                Container::getDocumentRecycleBin()->archiveInCourse($document, $courseEntity);
 
                 return true;
             }

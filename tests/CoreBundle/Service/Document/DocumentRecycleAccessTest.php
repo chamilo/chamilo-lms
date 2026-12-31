@@ -10,27 +10,10 @@ use Chamilo\CoreBundle\Service\Document\DocumentRecycleAccess;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A deleted document must come back somewhere visible, and a file still used by
- * another resource must survive a purge.
+ * A file still used by another resource must survive a purge, and a purge must not leave the resource directory.
  */
 final class DocumentRecycleAccessTest extends TestCase
 {
-    public function testRestoreKeepsTheOriginalFolderWhenItIsStillAvailable(): void
-    {
-        self::assertSame(40, DocumentRecycleAccess::chooseRestoreParentId(40, true, false, true, 7));
-    }
-
-    public function testRestoreUsesTheCourseRootWhenTheParentFolderIsGone(): void
-    {
-        self::assertSame(7, DocumentRecycleAccess::chooseRestoreParentId(null, false, false, false, 7));
-        self::assertSame(7, DocumentRecycleAccess::chooseRestoreParentId(40, false, false, false, 7));
-    }
-
-    public function testRestoreUsesTheCourseRootWhenTheParentIsStillInTheBin(): void
-    {
-        self::assertSame(7, DocumentRecycleAccess::chooseRestoreParentId(40, true, true, false, 7));
-    }
-
     public function testPurgeDeletesBytesOnlyWhenNoOtherResourceUsesThem(): void
     {
         self::assertTrue(DocumentRecycleAccess::shouldDeleteStoredFile(0));

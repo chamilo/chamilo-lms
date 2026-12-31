@@ -152,12 +152,8 @@ class ResourceNodeVoter extends Voter
 
         $isAdmin = $this->accessDecisionManager->decide($token, ['ROLE_ADMIN']);
 
-        $deletedDocument = $this->documentRecycleAccess->decide($resourceNode, $token->getUser());
-        if (DocumentRecycleAccess::DENY === $deletedDocument) {
+        if (DocumentRecycleAccess::DENY === $this->documentRecycleAccess->decide($resourceNode, $token->getUser())) {
             return false;
-        }
-        if (DocumentRecycleAccess::ALLOW === $deletedDocument) {
-            return true;
         }
 
         if (!$isAdmin && !$this->toolAccessPolicy->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {

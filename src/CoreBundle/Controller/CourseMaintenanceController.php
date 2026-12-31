@@ -9,7 +9,6 @@ namespace Chamilo\CoreBundle\Controller;
 use __PHP_Incomplete_Class;
 use Chamilo\CoreBundle\Entity\Course as CourseEntity;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
-use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
@@ -595,7 +594,6 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
         EntityManagerInterface $em,
         CidReqHelper $cidReqHelper,
         DocumentRecycleBin $documentRecycleBin,
-        UserHelper $userHelper,
     ): JsonResponse {
         $this->setDebugFromRequest($req);
 
@@ -625,12 +623,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                 return $this->jsonError('Invalid course id', 400);
             }
 
-            $actor = $userHelper->getCurrent();
-            if (!$actor instanceof User) {
-                return $this->jsonError('Authentication required.', 403);
-            }
-
-            $recycler = new CourseRecycler($em, $courseCode, $courseId, $documentRecycleBin, $actor);
+            $recycler = new CourseRecycler($em, $courseCode, $courseId, $documentRecycleBin);
             $recycler->recycle($type, $resourcesMap);
 
             return $this->json([

@@ -9,7 +9,6 @@ namespace Chamilo\CourseBundle\Component\CourseCopy;
 use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Course as CoreCourse;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
-use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Service\Document\DocumentRecycleBin;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
 use Chamilo\CourseBundle\Entity\CAssignment;
@@ -43,7 +42,6 @@ final class CourseRecycler
         private readonly string $courseCode,
         private readonly int $courseId,
         private readonly ?DocumentRecycleBin $documentRecycleBin = null,
-        private readonly ?User $actor = null,
     ) {}
 
     /**
@@ -206,7 +204,7 @@ final class CourseRecycler
         }
         $this->em->flush();
 
-        if (!$this->documentRecycleBin instanceof DocumentRecycleBin || !$this->actor instanceof User) {
+        if (!$this->documentRecycleBin instanceof DocumentRecycleBin) {
             $this->hardDeleteMany(CDocument::class, $deleted);
 
             return;
@@ -218,7 +216,7 @@ final class CourseRecycler
             static fn (CDocument $left, CDocument $right): int => \strlen((string) $left->getResourceNode()?->getPath()) <=> \strlen((string) $right->getResourceNode()?->getPath())
         );
         foreach ($deleted as $document) {
-            $this->documentRecycleBin->archiveInCourse($document, $this->courseRef(), $this->actor);
+            $this->documentRecycleBin->archiveInCourse($document, $this->courseRef());
         }
     }
 

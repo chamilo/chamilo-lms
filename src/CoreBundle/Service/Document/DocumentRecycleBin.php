@@ -8,7 +8,6 @@ namespace Chamilo\CoreBundle\Service\Document;
 
 use Chamilo\CoreBundle\Cache\DocumentListCacheInvalidator;
 use Chamilo\CoreBundle\Entity\Course;
-use Chamilo\CoreBundle\Entity\DocumentRecycleBinEntry;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
@@ -17,36 +16,35 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\GlideHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
-use Chamilo\CoreBundle\Repository\DocumentRecycleBinEntryRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Search\Xapian\DocumentXapianIndexer;
 use Chamilo\CoreBundle\Service\RecycleBin\RecycleBinRetentionPolicy;
 use Chamilo\CourseBundle\Entity\CDocument;
-use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
-use DateTimeImmutable;
-use Doctrine\DBAL\LockMode;
+use DateTime;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use Event;
 use League\Flysystem\UnableToDeleteDirectory;
 use League\Flysystem\UnableToDeleteFile;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
 /**
  * Hides a deleted course document, restores it, and permanently removes its files on purge.
  *
- * Links that still belong to another course are left in place, and a stored file is deleted
- * only when no remaining resource file uses that path.
+ * The recycle bin is made of the soft-deleted course links of the documents. All the links removed by one
+ * deletion share the same deletion date, so restoring a folder leaves what was deleted before it in the bin.
+ * Links that still belong to another course are left in place, and a stored file is deleted only when no
+ * remaining resource file uses that path.
  */
 final class DocumentRecycleBin
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-        private readonly DocumentRecycleBinEntryRepository $entries,
         private readonly DocumentRecycleAccess $access,
         private readonly CDocumentRepository $documents,
         private readonly ResourceNodeRepository $resourceNodeRepository,
@@ -59,21 +57,14 @@ final class DocumentRecycleBin
 
     public function archiveFromRequest(CDocument $document): void
     {
-        $actor = $this->userHelper->getCurrent();
-        if (!$actor instanceof User) {
+        if (!$this->userHelper->getCurrent() instanceof User) {
             throw new AccessDeniedHttpException('Authentication required.');
         }
 
         $courses = $this->publishingCourses($document);
         $current = $this->cidReqHelper->getDoctrineCourseEntity();
         if ($current instanceof Course && (isset($courses[(int) $current->getId()]) || [] === $courses)) {
-            $this->archiveInCourse(
-                $document,
-                $current,
-                $actor,
-                $this->cidReqHelper->getDoctrineSessionEntity(),
-                $this->cidReqHelper->getDoctrineGroupEntity(),
-            );
+            $this->archiveInCourse($document, $current);
 
             return;
         }
@@ -84,7 +75,7 @@ final class DocumentRecycleBin
 
         // An API client may delete without a course context: the document then leaves every course that shows it.
         foreach ($courses as $course) {
-            $this->archiveInCourse($document, $course, $actor);
+            $this->archiveInCourse($document, $course);
         }
     }
 
@@ -92,142 +83,117 @@ final class DocumentRecycleBin
      * Move the document, and everything inside it when it is a folder, into the course recycle bin.
      * Links of the same resource in another course stay published.
      */
-    public function archiveInCourse(
-        CDocument $document,
-        Course $course,
-        User $actor,
-        ?Session $session = null,
-        ?CGroup $group = null,
-    ): void {
+    public function archiveInCourse(CDocument $document, Course $course): void
+    {
         $root = $document->getResourceNode();
-        if (!$root instanceof ResourceNode || (int) $actor->getId() <= 0) {
+        if (!$root instanceof ResourceNode) {
             throw new NotFoundHttpException('The document could not be archived.');
         }
 
-        $courseId = (int) $course->getId();
         $nodeIds = $this->documentNodeIds($root);
-        $forget = [];
+        $links = $this->courseLinks($nodeIds, (int) $course->getId(), false);
+        if ([] === $links) {
+            return;
+        }
 
-        $this->entityManager->wrapInTransaction(function () use ($document, $root, $courseId, $nodeIds, $actor, $session, $group, &$forget): void {
-            $liveLinks = $this->liveCourseLinks($nodeIds, $courseId);
-            if ([] === $liveLinks) {
-                return;
-            }
+        // The date names this deletion: move on if something below was deleted in the same second.
+        // The column has no microseconds, so drop them for the date read back to be the one set here.
+        $taken = [];
+        foreach ($this->courseLinks($nodeIds, (int) $course->getId(), true) as $link) {
+            $taken[(string) $link->getDeletedAt()?->format('Y-m-d H:i:s')] = true;
+        }
+        $deletedAt = new DateTime(date('Y-m-d H:i:s'));
+        while (isset($taken[$deletedAt->format('Y-m-d H:i:s')])) {
+            $deletedAt->modify('+1 second');
+        }
+        foreach ($links as $link) {
+            $link->setDeletedAt($deletedAt);
+        }
+        $this->entityManager->flush();
 
-            // What was deleted on its own before its folder keeps its own entry, so restoring the folder leaves it here.
-            $kept = $this->entries->findOpenByNodes($courseId, [(int) $root->getId()])[0] ?? null;
-            $linkIds = $kept?->getLinkIds() ?? [];
-            $mergedNodes = array_values(array_unique(array_merge($nodeIds, $kept?->getNodeIds() ?? [])));
+        foreach ($links as $link) {
+            Event::addEvent(LOG_RESOURCE_LINK_SOFT_DELETE, LOG_RESOURCE_LINK, $link->getId());
+        }
 
-            foreach ($this->softDeleteLinks($liveLinks) as $linkId) {
-                $linkIds[] = $linkId;
-            }
-
-            $entry = $kept ?? new DocumentRecycleBinEntry();
-            $entry
-                ->setDocumentId((int) $document->getIid())
-                ->setResourceNodeId((int) $root->getId())
-                ->setCourseId($courseId)
-                ->setSessionId($session instanceof Session && (int) $session->getId() > 0 ? (int) $session->getId() : null)
-                ->setGroupId($group instanceof CGroup && (int) $group->getIid() > 0 ? (int) $group->getIid() : null)
-                ->setParentResourceNodeId($root->getParent() instanceof ResourceNode ? (int) $root->getParent()->getId() : null)
-                ->setTitle($document->getTitle())
-                ->setFiletype($document->getFiletype())
-                ->setLinkIds($linkIds)
-                ->setNodeIds($mergedNodes)
-                ->setCourseWide(true)
-                ->setDeletedBy((int) $actor->getId())
-                ->setDeletedAt(new DateTimeImmutable())
-                ->setRestoredAt(null)
-                ->setRestoredBy(null)
-            ;
-            $this->entityManager->persist($entry);
-            $this->entityManager->flush();
-
-            foreach ($mergedNodes as $nodeId) {
-                if (!$this->access->hasLivePublication($nodeId)) {
-                    $forget[] = $nodeId;
-                }
-            }
-        });
-
-        $this->forgetSearch($forget);
+        $this->forgetSearch(array_values(array_filter(
+            $nodeIds,
+            fn (int $nodeId): bool => !$this->access->hasLivePublication($nodeId),
+        )));
         $this->cache->invalidate();
     }
 
     /**
+     * The deleted documents of a course. What went into the bin with its folder is not listed on its own.
+     *
      * @return list<array{id: int, title: string, filetype: string, deleted_at: string}>
      */
-    public function listForCourse(int $courseId): array
+    public function listForCourse(Course $course, User $user, ?Session $session): array
     {
+        $courseId = (int) $course->getId();
+        $deleted = [];
+        foreach ($this->courseLinks(null, $courseId, true) as $link) {
+            $nodeId = (int) $link->getResourceNode()->getId();
+            $deleted[$nodeId] = max($deleted[$nodeId] ?? '', $link->getDeletedAt()?->format('Y-m-d H:i:s'));
+        }
+        if ([] === $deleted) {
+            return [];
+        }
+
         $rows = [];
-        foreach ($this->entries->findOpenForCourse($courseId) as $entry) {
+        foreach ($this->documents->findBy(['resourceNode' => array_keys($deleted)]) as $document) {
+            $node = $document->getResourceNode();
+            $deletedAt = $deleted[(int) $node?->getId()] ?? null;
+            if (!$node instanceof ResourceNode
+                || null === $deletedAt
+                || ($deleted[(int) $node->getParent()?->getId()] ?? null) === $deletedAt
+                || !$this->access->canManage($this->deletedLinks($node, $courseId), $user, $course, $session)
+            ) {
+                continue;
+            }
             $rows[] = [
-                'id' => (int) $entry->getId(),
-                'title' => $entry->getTitle(),
-                'filetype' => $entry->getFiletype(),
-                'deleted_at' => $entry->getDeletedAt()->format('Y-m-d H:i:s'),
+                'id' => (int) $document->getIid(),
+                'title' => $document->getTitle(),
+                'filetype' => $document->getFiletype(),
+                'deleted_at' => $deletedAt,
             ];
         }
+        usort($rows, static fn (array $a, array $b): int => [$b['deleted_at'], $b['id']] <=> [$a['deleted_at'], $a['id']]);
 
         return $rows;
     }
 
-    public function restore(DocumentRecycleBinEntry $entry, User $actor): void
+    public function restore(int $documentId, Course $course, User $user, ?Session $session): void
     {
-        if (null !== $entry->getRestoredAt()) {
-            throw new ConflictHttpException('The document has already been restored.');
+        $node = $this->binnedNode($documentId, $course, $user, $session);
+        $nodeIds = $this->documentNodeIds($node);
+        $links = $this->courseLinks($nodeIds, (int) $course->getId(), true);
+
+        $deletedAt = '';
+        foreach ($links as $link) {
+            if ($link->getResourceNode() === $node) {
+                $deletedAt = max($deletedAt, $link->getDeletedAt()?->format('Y-m-d H:i:s'));
+            }
         }
 
-        $course = $this->entityManager->find(Course::class, $entry->getCourseId());
-        if (!$course instanceof Course) {
-            throw new NotFoundHttpException('The course for this document no longer exists.');
-        }
-
-        $nodeIds = $entry->getNodeIds();
-        $this->entityManager->wrapInTransaction(function () use ($entry, $actor, $course): void {
-            $managed = $this->reload($entry);
-            if (null !== $managed->getRestoredAt()) {
-                throw new ConflictHttpException('The document has already been restored.');
+        $this->entityManager->wrapInTransaction(function () use ($node, $course, $links, $deletedAt): void {
+            foreach ($links as $link) {
+                if ($link->getDeletedAt()?->format('Y-m-d H:i:s') === $deletedAt) {
+                    $link->setDeletedAt(null);
+                }
             }
-
-            $this->withoutSoftDeleteFilter(function () use ($managed): void {
-                $this->undeleteLinks($managed->getLinkIds());
-            });
-
-            $node = $this->entityManager->find(ResourceNode::class, $managed->getResourceNodeId());
-            if ($node instanceof ResourceNode) {
-                $this->placeRestoredNode($node, $managed, $course);
-            }
-
-            $managed
-                ->setRestoredAt(new DateTimeImmutable())
-                ->setRestoredBy((int) $actor->getId())
-            ;
-            $this->entityManager->flush();
+            $this->placeRestoredNode($node, $course);
         });
 
         $this->rememberSearch($nodeIds);
         $this->cache->invalidate();
     }
 
-    public function purge(DocumentRecycleBinEntry $entry): void
+    public function purge(int $documentId, Course $course, User $user, ?Session $session): void
     {
-        $deindex = [];
-        $this->entityManager->wrapInTransaction(function () use ($entry, &$deindex): void {
-            $managed = $this->reload($entry);
-            if (null === $managed->getRestoredAt()) {
-                $course = $this->entityManager->find(Course::class, $managed->getCourseId());
-                if (!$course instanceof Course) {
-                    throw new NotFoundHttpException('The course for this document no longer exists.');
-                }
-                $deindex = $this->destroyArchivedNodes($managed, $course);
-            }
-            $this->entityManager->remove($managed);
-            $this->entityManager->flush();
-        });
-
-        $this->forgetSearch($deindex);
+        $node = $this->binnedNode($documentId, $course, $user, $session);
+        $this->forgetSearch($this->entityManager->wrapInTransaction(
+            fn (): array => $this->destroy($node, $course),
+        ));
         $this->cache->invalidate();
     }
 
@@ -243,57 +209,77 @@ final class DocumentRecycleBin
             'purged' => 0,
             'last_id' => $afterId,
         ];
-        if (!$this->entityManager->getConnection()->createSchemaManager()->tablesExist(['document_recycle_bin'])) {
-            return ['document_recycle_bin' => $stats];
-        }
 
-        $cutoff = new DateTimeImmutable(RecycleBinRetentionPolicy::cutoff($hours));
-        foreach ($this->entries->findExpired($cutoff, $afterId, $limit) as $entry) {
-            $id = (int) $entry->getId();
+        $expired = $this->withDeletedLinks(fn (): array => $this->entityManager->createQueryBuilder()
+            ->select('DISTINCT document.iid AS id, IDENTITY(link.course) AS course')
+            ->from(CDocument::class, 'document')
+            ->innerJoin('document.resourceNode', 'node')
+            ->innerJoin('node.resourceLinks', 'link')
+            ->where('document.iid > :after')
+            ->andWhere('link.course IS NOT NULL')
+            ->andWhere('link.deletedAt <= :cutoff')
+            ->setParameter('after', $afterId)
+            ->setParameter('cutoff', new DateTime(RecycleBinRetentionPolicy::cutoff($hours)), Types::DATETIME_MUTABLE)
+            ->orderBy('document.iid', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getArrayResult());
+
+        foreach ($expired as $row) {
             ++$stats['scanned'];
-            $stats['last_id'] = $id;
-            ++$stats['eligible'];
-            if (!$execute) {
+            $stats['last_id'] = (int) $row['id'];
+
+            // Gone already when its folder was purged just before.
+            $node = $this->entityManager->find(CDocument::class, (int) $row['id'])?->getResourceNode();
+            $course = $this->entityManager->find(Course::class, (int) $row['course']);
+            if (!$node instanceof ResourceNode || !$course instanceof Course) {
+                ++$stats['protected'];
+
                 continue;
             }
 
-            $deindex = [];
-            $purged = $this->entityManager->wrapInTransaction(function () use ($entry, $cutoff, &$deindex): bool {
-                $managed = $this->entries->find($entry->getId());
-                if (!$managed instanceof DocumentRecycleBinEntry) {
-                    return false;
-                }
-                $this->entityManager->lock($managed, LockMode::PESSIMISTIC_WRITE);
-                $moment = $managed->getRestoredAt() ?? $managed->getDeletedAt();
-                if ($moment > $cutoff) {
-                    return false;
-                }
-                if (null === $managed->getRestoredAt()) {
-                    $course = $this->entityManager->find(Course::class, $managed->getCourseId());
-                    if ($course instanceof Course) {
-                        $deindex = $this->destroyArchivedNodes($managed, $course);
-                    }
-                }
-                $this->entityManager->remove($managed);
-                $this->entityManager->flush();
-
-                return true;
-            });
-
-            if ($purged) {
+            ++$stats['eligible'];
+            if ($execute) {
+                $this->forgetSearch($this->entityManager->wrapInTransaction(
+                    fn (): array => $this->destroy($node, $course),
+                ));
                 ++$stats['purged'];
-                $this->forgetSearch($deindex);
-            } else {
-                ++$stats['protected'];
-                --$stats['eligible'];
             }
         }
 
-        if ($execute && $stats['purged'] > 0) {
+        if ($stats['purged'] > 0) {
             $this->cache->invalidate();
         }
 
         return ['document_recycle_bin' => $stats];
+    }
+
+    /**
+     * The node of a document this user may restore or purge in this course.
+     */
+    private function binnedNode(int $documentId, Course $course, User $user, ?Session $session): ResourceNode
+    {
+        $node = $this->entityManager->find(CDocument::class, $documentId)?->getResourceNode();
+        if ($node instanceof ResourceNode) {
+            $courseId = (int) $course->getId();
+            if ([] !== $this->courseLinks([(int) $node->getId()], $courseId, true)
+                && $this->access->canManage($this->deletedLinks($node, $courseId), $user, $course, $session)
+            ) {
+                return $node;
+            }
+        }
+
+        throw new NotFoundHttpException('Recycle archive not found.');
+    }
+
+    /**
+     * The deleted links of the document and of everything below it, in this course.
+     *
+     * @return list<ResourceLink>
+     */
+    private function deletedLinks(ResourceNode $node, int $courseId): array
+    {
+        return $this->courseLinks($this->documentNodeIds($node), $courseId, true);
     }
 
     /**
@@ -313,27 +299,26 @@ final class DocumentRecycleBin
     }
 
     /**
-     * @param list<int> $nodeIds
+     * @param list<int>|null $nodeIds all the document nodes of the course when null
      *
      * @return list<ResourceLink>
      */
-    private function liveCourseLinks(array $nodeIds, int $courseId): array
+    private function courseLinks(?array $nodeIds, int $courseId, bool $deleted): array
     {
-        if ([] === $nodeIds || $courseId <= 0) {
-            return [];
-        }
-
-        return $this->entityManager->createQueryBuilder()
+        $query = $this->entityManager->createQueryBuilder()
             ->select('link')
             ->from(ResourceLink::class, 'link')
-            ->andWhere('link.resourceNode IN (:nodes)')
             ->andWhere('link.course = :course')
-            ->andWhere('link.deletedAt IS NULL')
-            ->setParameter('nodes', $nodeIds)
+            ->andWhere($deleted ? 'link.deletedAt IS NOT NULL' : 'link.deletedAt IS NULL')
             ->setParameter('course', $courseId)
-            ->getQuery()
-            ->getResult()
         ;
+        if (null === $nodeIds) {
+            $query->innerJoin(CDocument::class, 'document', 'WITH', 'document.resourceNode = link.resourceNode');
+        } else {
+            $query->andWhere('link.resourceNode IN (:nodes)')->setParameter('nodes', $nodeIds);
+        }
+
+        return $this->withDeletedLinks(fn (): array => $query->getQuery()->getResult());
     }
 
     /**
@@ -361,110 +346,38 @@ final class DocumentRecycleBin
     }
 
     /**
-     * @param list<ResourceLink> $links
-     *
-     * @return list<int>
+     * Put the document back under its folder when that folder is still available.
+     * Otherwise the course documents root is the visible place left for it.
      */
-    private function softDeleteLinks(array $links): array
+    private function placeRestoredNode(ResourceNode $node, Course $course): void
     {
-        $ids = [];
-        foreach ($links as $link) {
-            if (!$link instanceof ResourceLink || null !== $link->getDeletedAt()) {
-                continue;
-            }
-            $id = (int) $link->getId();
-            if ($id <= 0) {
-                continue;
-            }
-            $ids[] = $id;
-            $this->entityManager->remove($link);
-        }
-
-        return $ids;
-    }
-
-    /**
-     * @param list<int> $linkIds
-     */
-    private function undeleteLinks(array $linkIds): void
-    {
-        if ([] === $linkIds) {
+        $parent = $node->getParent();
+        // A top-level document hangs from the course node, which has no document link of its own.
+        if (!$parent instanceof ResourceNode
+            || $parent === $course->getResourceNode()
+            || [] !== $this->courseLinks([(int) $parent->getId()], (int) $course->getId(), false)
+        ) {
             return;
         }
 
-        $links = $this->entityManager->createQueryBuilder()
-            ->select('link')
-            ->from(ResourceLink::class, 'link')
-            ->where('link.id IN (:ids)')
-            ->setParameter('ids', $linkIds)
-            ->getQuery()
-            ->getResult()
-        ;
-        foreach ($links as $link) {
-            if ($link instanceof ResourceLink) {
-                $link->setDeletedAt(null);
-            }
-        }
-    }
-
-    private function placeRestoredNode(ResourceNode $node, DocumentRecycleBinEntry $entry, Course $course): void
-    {
-        $root = $this->courseRoot($course);
-        $parentId = $entry->getParentResourceNodeId();
-        $parent = null !== $parentId && $parentId > 0
-            ? $this->entityManager->find(ResourceNode::class, $parentId)
-            : null;
-        $parentInBin = $parent instanceof ResourceNode
-            && [] !== $this->entries->findCovering([(int) $parent->getId()]);
-        $targetId = DocumentRecycleAccess::chooseRestoreParentId(
-            $parentId,
-            $parent instanceof ResourceNode,
-            $parentInBin,
-            // A top-level document hangs from the course node, which has no document link of its own.
-            $parent instanceof ResourceNode
-                && ($parent === $course->getResourceNode() || $this->access->hasLivePublication((int) $parent->getId())),
-            (int) $root->getId(),
-        );
-        $target = $targetId === (int) $root->getId() ? $root : $parent;
-        if ($target instanceof ResourceNode
-            && (int) $target->getId() !== (int) $node->getId()
-            && (int) $node->getParent()?->getId() !== (int) $target->getId()
-        ) {
-            $node->setParent($target);
-        }
+        $node->setParent($this->courseRoot($course));
     }
 
     /**
+     * Permanently remove what is in the bin. A resource still published somewhere, or held by another course, is kept.
+     *
      * @return list<int> resource node ids whose search records should be removed
      */
-    private function destroyArchivedNodes(DocumentRecycleBinEntry $entry, Course $course): array
+    private function destroy(ResourceNode $root, Course $course): array
     {
-        $nodeIds = $entry->getNodeIds();
-        if ([] === $nodeIds) {
-            $nodeIds = [$entry->getResourceNodeId()];
-        }
-
-        /** @var list<ResourceNode> $nodes */
-        $nodes = $this->entityManager->createQueryBuilder()
-            ->select('node')
-            ->from(ResourceNode::class, 'node')
-            ->where('node.id IN (:ids)')
-            ->setParameter('ids', $nodeIds)
-            ->getQuery()
-            ->getResult()
-        ;
-
+        $nodeIds = $this->documentNodeIds($root);
         $destroy = [];
         $keep = [];
-        foreach ($nodes as $node) {
-            if (!$node instanceof ResourceNode) {
-                continue;
-            }
-            $id = (int) $node->getId();
-            if ($this->access->hasLivePublication($id)) {
-                $keep[$id] = $node;
+        foreach ($this->entityManager->getRepository(ResourceNode::class)->findBy(['id' => $nodeIds]) as $node) {
+            if ($this->access->isUsedOutside((int) $node->getId(), (int) $course->getId())) {
+                $keep[(int) $node->getId()] = $node;
             } else {
-                $destroy[$id] = $node;
+                $destroy[(int) $node->getId()] = $node;
             }
         }
 
@@ -475,24 +388,29 @@ final class DocumentRecycleBin
 
         foreach ($destroy as $node) {
             foreach ($node->getChildren() as $child) {
-                if (!$child instanceof ResourceNode || isset($destroy[(int) $child->getId()])) {
-                    continue;
+                if ($child instanceof ResourceNode && !isset($destroy[(int) $child->getId()])) {
+                    $this->reparentAwayFrom($child, $course);
                 }
-                $this->reparentAwayFrom($child, $course);
             }
         }
         foreach ($keep as $node) {
-            $parentId = (int) $node->getParent()?->getId();
-            if ($parentId > 0 && isset($destroy[$parentId])) {
+            if (isset($destroy[(int) $node->getParent()?->getId()])) {
                 $this->reparentAwayFrom($node, $course);
             }
         }
-        foreach ($this->entries->findOpenByNodes((int) $course->getId(), array_keys($destroy)) as $other) {
-            if ($other !== $entry) {
-                $this->entityManager->remove($other);
-            }
-        }
         $this->entityManager->flush();
+
+        // What is kept leaves this course's bin; the links of what is destroyed go with their node.
+        $binned = $this->courseLinks(array_keys($keep) ?: [0], (int) $course->getId(), true);
+        if ([] !== $binned) {
+            // The soft-delete filter applies to this statement too.
+            $this->withDeletedLinks(fn (): mixed => $this->entityManager->createQueryBuilder()
+                ->delete(ResourceLink::class, 'link')
+                ->where('link.id IN (:ids)')
+                ->setParameter('ids', array_map(static fn (ResourceLink $link): int => (int) $link->getId(), $binned))
+                ->getQuery()
+                ->execute());
+        }
 
         $fileIds = [];
         foreach ($destroy as $node) {
@@ -504,7 +422,6 @@ final class DocumentRecycleBin
         }
 
         $consumed = [];
-        $deindex = [];
         foreach ($destroy as $node) {
             $this->releaseFiles($node, $fileIds, $consumed);
             $document = $this->entityManager->getRepository(CDocument::class)->findOneBy([
@@ -516,25 +433,11 @@ final class DocumentRecycleBin
                 }
                 $this->entityManager->remove($document);
             }
-            $deindex[] = (int) $node->getId();
             $this->entityManager->remove($node);
         }
+        $this->entityManager->flush();
 
-        $this->withoutSoftDeleteFilter(function () use ($entry): void {
-            $linkIds = $entry->getLinkIds();
-            if ([] === $linkIds) {
-                return;
-            }
-            $this->entityManager->createQueryBuilder()
-                ->delete(ResourceLink::class, 'link')
-                ->where('link.id IN (:ids)')
-                ->setParameter('ids', $linkIds)
-                ->getQuery()
-                ->execute()
-            ;
-        });
-
-        return $deindex;
+        return array_keys($destroy);
     }
 
     private function reparentAwayFrom(ResourceNode $node, Course $course): void
@@ -651,18 +554,7 @@ final class DocumentRecycleBin
         return $root;
     }
 
-    private function reload(DocumentRecycleBinEntry $entry): DocumentRecycleBinEntry
-    {
-        $managed = $this->entries->find($entry->getId());
-        if (!$managed instanceof DocumentRecycleBinEntry) {
-            throw new NotFoundHttpException('Recycle archive not found.');
-        }
-        $this->entityManager->lock($managed, LockMode::PESSIMISTIC_WRITE);
-
-        return $managed;
-    }
-
-    private function withoutSoftDeleteFilter(callable $callback): void
+    private function withDeletedLinks(callable $callback): mixed
     {
         $filters = $this->entityManager->getFilters();
         $enabled = $filters->isEnabled('softdeleteable');
@@ -671,9 +563,9 @@ final class DocumentRecycleBin
         }
 
         try {
-            $callback();
+            return $callback();
         } finally {
-            if ($enabled && !$filters->isEnabled('softdeleteable')) {
+            if ($enabled) {
                 $filters->enable('softdeleteable');
             }
         }

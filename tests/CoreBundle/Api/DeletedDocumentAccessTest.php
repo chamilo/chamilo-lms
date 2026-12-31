@@ -7,11 +7,9 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Api;
 
 use Chamilo\CoreBundle\Entity\Course;
-use Chamilo\CoreBundle\Entity\DocumentRecycleBinEntry;
 use Chamilo\CoreBundle\Entity\PersonalFile;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\User;
-use Chamilo\CoreBundle\Repository\DocumentRecycleBinEntryRepository;
 use Chamilo\CoreBundle\Repository\Node\PersonalFileRepository;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CLp;
@@ -65,8 +63,11 @@ final class DeletedDocumentAccessTest extends AbstractApiTest
         $this->delete($folder);
 
         self::assertSame(403, $this->read($reader, $document->getResourceNode()));
-        $binned = self::getContainer()->get(DocumentRecycleBinEntryRepository::class)->findOpenForCourse($course->getId());
-        self::assertSame([$folder->getTitle()], array_map(static fn (DocumentRecycleBinEntry $entry): string => $entry->getTitle(), $binned));
+        $binned = $this->createClientWithCredentials($this->getUserToken([], true))
+            ->request('GET', '/api/documents/recycle-bin?cid='.$course->getId())
+            ->toArray()['items']
+        ;
+        self::assertSame([$folder->getTitle()], array_column($binned, 'title'));
     }
 
     /**

@@ -41,6 +41,7 @@
     <li><a href="#platform-features">Security features of the platform</a></li>
     <li><a href="#template-files">Restricting access to template files</a></li>
     <li><a href="#sqlite-database">Placing the SQLite database file (beta)</a></li>
+    <li><a href="#documentation-folder">Closing public access to the documentation folder</a></li>
 </ol>
 
 <h2><a id="web-root"></a>1. Pointing the web root to public/</h2>
@@ -392,6 +393,60 @@ default. Keep it enabled and check the administration page regularly.
     <p>Back the file up with the same care as a database dump: it contains everything. Copy it while the web
     server is stopped, or use <code>sqlite3 chamilo.sqlite ".backup backup.sqlite"</code>, because a plain copy of a
     database that is being written to can be inconsistent.</p>
+
+<h2><a id="documentation-folder"></a>15. Closing public access to the documentation folder</h2>
+<p>
+The <code>public/documentation/</code> folder holds this guide, the installation guide, the changelog and other
+    pages shipped with Chamilo. Anyone who knows the address of your portal can read them without logging in, and
+    the file names are the same on every Chamilo portal. An automated scanner can therefore request them and work
+    out which version you run:
+</p>
+<ul>
+    <li><code>/documentation/changelog.html</code> lists the releases with their number and date, the most recent one
+        of your copy first;</li>
+    <li><code>/documentation/installation_guide.html</code> and <code>/documentation/security.html</code> name the
+        major version in their title, and the installation guide also quotes precise version numbers;</li>
+    <li>the content of all these pages changes from one release to the next, so comparing them with the published
+        packages narrows the version down, even when no number is shown.</li>
+</ul>
+<p>
+An attacker who knows your version only has to look up the security advisories published after it to know which
+    weaknesses to try. Closing access does not fix any of these weaknesses, so
+    <a href="#keeping-up-to-date">keep Chamilo up to date</a>, but it gives scanners less to work with. Once the
+    installation (or the upgrade) is over, your visitors do not need these pages.
+</p>
+<p>
+The preferred option is to block the folder in the web server, which keeps the files available for the next
+    upgrade. For Apache, add this inside your VirtualHost definition:
+</p>
+<pre>
+  &lt;LocationMatch "^/documentation/"&gt;
+    Require all denied
+  &lt;/LocationMatch&gt;
+</pre>
+<p>
+For Nginx, add this inside your <i>server</i> block:
+</p>
+<pre>
+  location ^~ /documentation/ {
+    deny all;
+  }
+</pre>
+<p>
+If Chamilo is served from a subdirectory of your domain, include that subdirectory in the path.
+</p>
+<p>
+If you cannot change the configuration of the web server, remove the folder instead:
+</p>
+<pre>rm -rf public/documentation</pre>
+<p>
+In that case, restore it from a fresh copy of the package before you run an update, because the installation wizard
+    reads the license from it, and remove it again afterwards, as an update brings the folder back.
+</p>
+<p>
+With either option, the links to these pages in the administration panel stop working. You can read the same pages
+    in your copy of the Chamilo package.
+</p>
 
 <hr />
 <h2>Authors</h2>

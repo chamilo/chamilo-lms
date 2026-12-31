@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
+use DateTime;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -48,6 +49,31 @@ final class ResetPasswordPolicyTest extends WebTestCase
         $this->getEntityManager()->clear();
         $user = $this->getEntityManager()->find(User::class, $user->getId());
         self::assertSame($accepted, self::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($user, $password));
+    }
+
+    /**
+     * A reset changes the password, so the date of the last change must be the date of the reset.
+     */
+    public function testAPasswordResetSavesItsDate(): void
+    {
+        $client = self::createClient();
+        $this->requirements(false);
+        $user = $this->createUser('reset_date');
+        self::assertNotNull($user);
+        $user->setPasswordUpdatedAt(new DateTime('2020-01-02 03:04:05'));
+        $this->getEntityManager()->flush();
+        $token = self::getContainer()->get(ResetPasswordHelperInterface::class)->generateResetToken($user)->getToken();
+
+        $client->request('GET', '/reset-password/reset/'.$token);
+        $client->request('POST', '/reset-password/reset', ['change_password_form' => [
+            'plainPassword' => ['first' => 'abCD123#!', 'second' => 'abCD123#!'],
+            '_token' => 'csrf-token',
+        ]], [], ['HTTP_ORIGIN' => 'http://localhost']);
+        self::assertResponseRedirects();
+
+        $this->getEntityManager()->clear();
+        $user = $this->getEntityManager()->find(User::class, $user->getId());
+        self::assertEqualsWithDelta(time(), $user->getPasswordUpdatedAt()?->getTimestamp(), 60);
     }
 
     #[DataProvider('passwords')]

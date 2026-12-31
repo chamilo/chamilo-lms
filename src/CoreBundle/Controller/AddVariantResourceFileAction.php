@@ -13,8 +13,6 @@ use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Service\Storage\StorageQuotaService;
-use DateTime;
-use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
@@ -87,7 +85,6 @@ class AddVariantResourceFileAction
 
             $existingResourceFile->setTitle($uploadedFile->getClientOriginalName());
             $existingResourceFile->setFile($uploadedFile);
-            $existingResourceFile->setUpdatedAt(DateTime::createFromImmutable(new DateTimeImmutable()));
             if ($request->request->has('language')) {
                 $existingResourceFile->setLanguage($resourceLanguage);
             }
@@ -116,7 +113,9 @@ class AddVariantResourceFileAction
                 $this->storageQuotaService->assertPersonalQuota($owner, (int) ($uploadedFile->getSize() ?: 0), $oldSize);
             }
 
-            $em->persist($resourceFile);
+            if (!$existingResourceFile instanceof ResourceFile) {
+                $em->persist($resourceFile);
+            }
 
             return $resourceFile;
         });

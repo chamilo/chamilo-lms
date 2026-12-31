@@ -41,20 +41,7 @@ export function useAccessUrlChooser() {
 
   async function doRedirectToPortal(url) {
     try {
-      const afterLogin = await securityService.loginTokenCheck(url, await securityService.loginTokenRequest())
-
-      // The portal resolves its own after-login page (per profile, or the only course): land there, as when
-      // logging in on that portal directly. Only a local path is accepted.
-      if (
-        "string" === typeof afterLogin &&
-        afterLogin.startsWith("/") &&
-        !afterLogin.startsWith("//") &&
-        !afterLogin.includes("\\")
-      ) {
-        window.location.href = url.replace(/\/+$/, "") + afterLogin
-
-        return
-      }
+      await securityService.loginTokenCheck(url, await securityService.loginTokenRequest())
 
       window.location.href = url
     } catch (error) {

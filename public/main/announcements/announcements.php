@@ -378,7 +378,7 @@ switch ($action) {
             api_not_allowed();
         }
         $announcement = $repo->find($id);
-        if (null === $announcement || null === $announcement->getFirstResourceLinkFromCourseSession($course)) {
+        if (null === $announcement || !AnnouncementManager::canModifyInContext($announcement)) {
             api_not_allowed(true);
         }
         $delete = false;
@@ -440,7 +440,7 @@ switch ($action) {
             }
 
             $announcement = $repo->find($announcement_id);
-            if (null === $announcement || null === $announcement->getFirstResourceLinkFromCourseSession($course)) {
+            if (null === $announcement || !AnnouncementManager::canModifyInContext($announcement)) {
                 api_not_allowed(true);
             }
 
@@ -477,6 +477,13 @@ switch ($action) {
 
         // DISPLAY ADD ANNOUNCEMENT COMMAND
         $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+
+        if ($id > 0) {
+            $announcementToChange = $repo->find($id);
+            if (null === $announcementToChange || !AnnouncementManager::canModifyInContext($announcementToChange)) {
+                api_not_allowed(true);
+            }
+        }
 
         $url = announcements_build_url(
             $action,

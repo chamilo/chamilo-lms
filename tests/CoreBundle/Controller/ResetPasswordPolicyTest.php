@@ -10,7 +10,6 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -27,7 +26,9 @@ final class ResetPasswordPolicyTest extends WebTestCase
 
     private const REQUIREMENTS = '{"min":{"length":8,"lowercase":2,"uppercase":2,"numeric":3,"specials":2}}';
 
-    #[DataProvider('passwords')]
+    /**
+     * @dataProvider passwords
+     */
     public function testTheNewPasswordFollowsThePolicy(string $password, bool $check, bool $accepted): void
     {
         $client = self::createClient();
@@ -38,10 +39,11 @@ final class ResetPasswordPolicyTest extends WebTestCase
 
         $client->request('GET', '/reset-password/reset/'.$token);
         self::assertResponseRedirects('/reset-password/reset');
-        // Stateless form CSRF: the placeholder token is accepted when the Origin matches the Host.
+        // On 2.0 the form has a session CSRF token, so it is read from the page.
+        $token = $client->followRedirect()->filter('input[name="change_password_form[_token]"]')->attr('value');
         $client->request('POST', '/reset-password/reset', ['change_password_form' => [
             'plainPassword' => ['first' => $password, 'second' => $password],
-            '_token' => 'csrf-token',
+            '_token' => $token,
         ]], [], ['HTTP_ORIGIN' => 'http://localhost']);
 
         $accepted ? self::assertResponseRedirects() : self::assertSelectorTextContains('form', 'Password must');
@@ -50,7 +52,9 @@ final class ResetPasswordPolicyTest extends WebTestCase
         self::assertSame($accepted, self::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($user, $password));
     }
 
-    #[DataProvider('passwords')]
+    /**
+     * @dataProvider passwords
+     */
     public function testTheLegacyFormsFollowTheSamePolicy(string $password, bool $check, bool $accepted): void
     {
         self::bootKernel();

@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
@@ -43,7 +44,8 @@ final class CreateDropboxFileAction extends BaseResourceFileAction
         UserHelper $userHelper,
         Security $security,
         SettingsManager $settingsManager,
-        CGroupRepository $groupRepo
+        CGroupRepository $groupRepo,
+        CidReqHelper $cidReqHelper
     ): JsonResponse {
         $cid = (int) $request->query->get('cid', 0);
         $sid = (int) $request->query->get('sid', 0);
@@ -85,7 +87,7 @@ final class CreateDropboxFileAction extends BaseResourceFileAction
 
         $parentId = (int) $request->request->get('parentResourceNodeId', 0);
         if (0 !== $parentId) {
-            $this->assertParentNodeIsInCurrentCourse($cidReqHelper, $parentId, $em, $course);
+            $this->assertParentNodeIsInCurrentCourse($cidReqHelper, $parentId, $em);
         } else {
             $parentId = $course->getResourceNode()?->getId() ?? 0;
             if (0 === $parentId) {

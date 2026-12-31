@@ -30,6 +30,12 @@ if ($searchForm->validate()) {
     $firstname = $searchForm->getSubmitValue('firstname');
     $lastname = $searchForm->getSubmitValue('lastname');
     $userList = UserManager::getUsersByName($firstname, $lastname);
+    // Only certificate holders are listed, so that the search cannot be used to browse the user directory.
+    $holderIds = GradebookUtils::filterCertificateHolderIds(array_column($userList, 'id'));
+    $userList = array_values(array_filter(
+        $userList,
+        static fn (object $user): bool => in_array((int) $user->id, $holderIds, true)
+    ));
 
     if (empty($userList)) {
         Display::addFlash(
@@ -40,7 +46,8 @@ if ($searchForm->validate()) {
         exit;
     }
 } elseif ($userId > 0) {
-    $userInfo = api_get_user_info($userId);
+    // A user without any certificate answers like a missing one.
+    $userInfo = GradebookUtils::filterCertificateHolderIds([$userId]) ? api_get_user_info($userId) : [];
 
     if (empty($userInfo)) {
         Display::addFlash(

@@ -1457,6 +1457,34 @@ class GradebookUtils
     }
 
     /**
+     * The ids among the given ones of users of the current access URL who hold a published certificate.
+     *
+     * @return int[]
+     */
+    public static function filterCertificateHolderIds(array $userIds): array
+    {
+        $userIds = array_values(array_filter(array_map('intval', $userIds)));
+        if (empty($userIds)) {
+            return [];
+        }
+
+        $rows = Database::getManager()->getConnection()->fetchFirstColumn(
+            'SELECT DISTINCT gc.user_id
+             FROM gradebook_certificate gc
+             INNER JOIN gradebook_category category ON category.id = gc.cat_id
+             INNER JOIN access_url_rel_user url_user ON url_user.user_id = gc.user_id
+             WHERE category.parent_id IS NULL
+               AND category.generate_certificates = 1
+               AND gc.publish = 1
+               AND url_user.access_url_id = ?
+               AND gc.user_id IN ('.implode(',', $userIds).')',
+            [(int) api_get_current_access_url_id()]
+        );
+
+        return array_map('intval', $rows);
+    }
+
+    /**
      * Get the achieved certificates for a user in courses.
      *
      * @param int  $userId                       The user id

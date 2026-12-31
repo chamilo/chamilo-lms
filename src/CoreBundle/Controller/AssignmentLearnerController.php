@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Helpers\ResourceHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentWorkTime;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Repository\CAssignmentRepository;
@@ -53,6 +54,7 @@ final class AssignmentLearnerController extends BaseController
         private readonly NameConventionHelper $nameConventionHelper,
         private readonly GradebookLinkManager $gradebookLinkManager,
         private readonly EntityManagerInterface $entityManager,
+        private readonly AssignmentWorkTime $workTime,
         #[Autowire('%kernel.cache_dir%')]
         private readonly string $cacheDir,
     ) {}
@@ -144,7 +146,7 @@ final class AssignmentLearnerController extends BaseController
         $learner = $this->getLearner($userId);
         $course = $this->cidReqHelper->requireDoctrineCourseEntity();
         $session = $this->cidReqHelper->getDoctrineSessionEntity();
-        $deleted = 0;
+        $deleted = [];
         $locked = 0;
         foreach ($this->findSubmissions($learner) as $submission) {
             $node = $submission->getResourceNode();
@@ -160,11 +162,12 @@ final class AssignmentLearnerController extends BaseController
             }
             $resourceHelper->createAndSaveResourceEvent($node, 'deletion');
             $this->entityManager->remove($node);
-            $deleted++;
+            $deleted[] = $submission;
         }
+        $this->workTime->removeWithSubmissions($deleted);
         $this->entityManager->flush();
 
-        return $this->json(['deleted' => $deleted, 'locked' => $locked]);
+        return $this->json(['deleted' => \count($deleted), 'locked' => $locked]);
     }
 
     /**

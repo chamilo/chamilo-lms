@@ -59,8 +59,7 @@ const assignmentIdRaw = route.params.id
 const assignmentId = extractNumericId(assignmentIdRaw)
 
 const learningPathId = Number(route.query.lp_id || 0)
-const isLearningPathContext =
-  "learnpath" === String(route.query.origin || "").toLowerCase() && learningPathId > 0
+const isLearningPathContext = "learnpath" === String(route.query.origin || "").toLowerCase() && learningPathId > 0
 
 function buildLearningPathBuilderRoute() {
   const query = { ...route.query }
@@ -98,11 +97,12 @@ onMounted(async () => {
   }
 })
 
-async function onSubmit(publicationStudent) {
+async function onSubmit(publicationStudent, extraFiles) {
   isFormLoading.value = true
 
   try {
     await assignmentService.updatePublication(assignmentId, publicationStudent, buildCidParams())
+    await assignmentService.saveExtraFiles(assignmentId, extraFiles)
 
     notification.showSuccessNotification(t("Assignment updated"))
     goBack()

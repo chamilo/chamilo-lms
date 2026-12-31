@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSkills;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentWorkTime;
 use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\State\Gradebook\GradebookLinkResourceResolver;
@@ -33,6 +34,7 @@ final class CAssignmentDeleteProcessor implements ProcessorInterface
         private readonly MobileAssignmentSubmissionAccess $submissionAccess,
         private readonly UserHelper $userHelper,
         private readonly AssignmentSkills $assignmentSkills,
+        private readonly AssignmentWorkTime $workTime,
     ) {}
 
     public function process($data, Operation $operation, array $uriVariables = [], array $context = []): void
@@ -87,6 +89,8 @@ final class CAssignmentDeleteProcessor implements ProcessorInterface
             ) {
                 throw new ConflictHttpException('This assignment has session copies or no longer exists. Remove the session copies before deleting the original.');
             }
+
+            $this->workTime->removeWithSubmissions('folder' === $data->getFiletype() ? $data->getChildren() : [$data]);
 
             if ('folder' === $data->getFiletype()) {
                 $this->assignmentSkills->removeAll($data);

@@ -85,12 +85,19 @@ async function addCreatedAssignmentToLearningPath(assignmentId) {
   })
 }
 
-async function onSubmit(publicationStudent) {
+async function onSubmit(publicationStudent, extraFiles) {
   isFormLoading.value = true
 
   try {
     const data = await assignmentService.createPublication(publicationStudent)
     showSuccessNotification(t("Assignment created"))
+
+    // The assignment exists already: a file that is refused must not make the teacher create it again.
+    try {
+      await assignmentService.saveExtraFiles(extractResourceId(data), extraFiles)
+    } catch (error) {
+      showErrorNotification(error)
+    }
 
     if (isLearningPathContext()) {
       const assignmentId = extractResourceId(data)

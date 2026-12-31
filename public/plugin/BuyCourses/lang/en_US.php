@@ -400,3 +400,4 @@ $strings['DeleteFrequency'] = 'Delete period';
 $strings['Invoicing'] = 'Invoicing';
 $strings['Teachers'] = 'Teachers';
 $strings['TermsAndConditions'] = 'Terms and conditions';
+$strings['ServiceHasCompletedSales'] = 'This service cannot be deleted because it has completed sales. Disable it instead.';

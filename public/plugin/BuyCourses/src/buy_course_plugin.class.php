@@ -3109,6 +3109,15 @@ class BuyCoursesPlugin extends Plugin
      */
     public function deleteService(int $id)
     {
+        // The history of paid sales must survive: a service with a completed sale is refused (disable it instead).
+        $completedSales = (int) Database::fetch_row(Database::query(
+            'SELECT COUNT(*) FROM '.Database::get_main_table(self::TABLE_SERVICES_SALE).'
+             WHERE service_id = '.(int) $id.' AND status = '.self::SERVICE_STATUS_COMPLETED
+        ))[0];
+        if ($completedSales > 0) {
+            return false;
+        }
+
         Database::delete(
             Database::get_main_table(self::TABLE_SERVICES_SALE),
             ['service_id = ?' => $id]
@@ -3449,6 +3458,12 @@ class BuyCoursesPlugin extends Plugin
      */
     public function cancelServiceSale(int $serviceSaleId)
     {
+        // A completed (paid) sale is not cancelled by a status flip: its benefits would stay granted.
+        $serviceSale = $this->getServiceSale($serviceSaleId);
+        if (empty($serviceSale) || self::SERVICE_STATUS_COMPLETED === (int) ($serviceSale['status'] ?? 0)) {
+            return false;
+        }
+
         $this->updateServiceSaleStatus(
             $serviceSaleId,
             self::SERVICE_STATUS_CANCELLED

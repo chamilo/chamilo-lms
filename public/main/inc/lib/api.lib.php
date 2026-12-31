@@ -5737,7 +5737,17 @@ function api_global_admin_can_edit_admin(
 
     if ($allow_session_admin && !$is_platform_admin) {
         $user = api_get_user_entity($userId);
-        $is_platform_admin = $user !== null && $user->isSessionAdmin();
+
+        if (null === $user || !$user->isSessionAdmin()) {
+            return false;
+        }
+
+        // Session admins may manage regular users, but administrator accounts are reserved
+        // to administrators.
+        $target = api_get_user_entity($admin_id_to_check);
+
+        return !api_is_platform_admin_by_id($admin_id_to_check)
+            && !(null !== $target && ($target->isAdmin() || $target->isSuperAdmin()));
     }
 
     if ($is_platform_admin) {

@@ -17,6 +17,13 @@ $action = isset($_REQUEST['action']) ? $_REQUEST['action'] : '';
 $calendarId = isset($_REQUEST['id']) ? (int) $_REQUEST['id'] : 0;
 $formToString = '';
 
+// These links change data: legacy plugin pages are not covered by CsrfProtectionListener.
+if (in_array($action, ['copy', 'delete', 'toggle_visibility'], true)
+    && !Security::check_token('get', null, 'learning_calendar')
+) {
+    api_not_allowed(true);
+}
+
 switch ($action) {
     case 'add':
         $form = new FormValidator('calendar', 'post', api_get_self().'?action=add');

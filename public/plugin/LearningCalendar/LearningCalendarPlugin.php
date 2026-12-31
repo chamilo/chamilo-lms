@@ -225,12 +225,12 @@ class LearningCalendarPlugin extends Plugin
 
             $actions .= Display::url(
                 Display::getMdiIcon(ActionIcon::COPY_CONTENT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Copy')),
-                $link.'?action=copy&id='.$id
+                $link.'?action=copy&id='.$id.'&learning_calendar_sec_token='.Security::get_existing_token('learning_calendar')
             );
 
             $actions .= Display::url(
                 Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')),
-                $link.'?action=delete&id='.$id
+                $link.'?action=delete&id='.$id.'&learning_calendar_sec_token='.Security::get_existing_token('learning_calendar')
             );
             $row['actions'] = $actions;
             $list[] = $row;

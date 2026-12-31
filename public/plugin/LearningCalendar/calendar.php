@@ -41,6 +41,7 @@ $template->assign('events', $eventList);
 $template->assign('calendar_language', $calendarLanguage);
 $template->assign('ajax_url', api_get_path(WEB_PLUGIN_PATH).'LearningCalendar/ajax.php?id='.$calendarId);
 $template->assign('header', $item['title']);
+$template->assign('sec_token', Security::get_existing_token('learning_calendar'));
 $content = $template->fetch('LearningCalendar/view/calendar.tpl');
 $template->assign('actions', $actions);
 $template->assign('content', $content);

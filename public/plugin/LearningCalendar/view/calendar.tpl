@@ -53,8 +53,9 @@
                 var startString = moment(e.startDate).format("YYYY-MM-DD");
                 var endString = moment(e.endDate).format("YYYY-MM-DD");
                 $.ajax({
-                    type: "GET",
+                    type: "POST",
                     url: "{{ ajax_url }}&a=toggle_day&start_date="+startString+"&end_date=" + endString,
+                    data: { learning_calendar_sec_token: '{{ sec_token|e('js') }}' },
                     success: function(returnValue) {
                         getEvents(e);
                     }

@@ -106,7 +106,11 @@
         <Column
           field="updatedAt"
           :header="t('Updated at')"
-        />
+        >
+          <template #body="slotProps">
+            {{ numericDatetime(slotProps.data.updatedAt) }}
+          </template>
+        </Column>
         <Column
           field="url"
           :header="t('URL')"
@@ -180,6 +184,7 @@ import { getCourseContext } from "../../utils/courseContext"
 import { useSecurityStore } from "../../store/securityStore"
 import { useNotification } from "../../composables/notification"
 import { useConfirmation } from "../../composables/useConfirmation"
+import { useFormatDate } from "../../composables/formatDate"
 import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility"
 
 const securityStore = useSecurityStore()
@@ -188,6 +193,7 @@ const router = useRouter()
 const { t } = useI18n()
 const { showErrorNotification } = useNotification()
 const { requireConfirmation } = useConfirmation()
+const { numericDatetime } = useFormatDate()
 const { resourceLanguageEnabled } = useResourceLanguageVisibility()
 const { cid, sid, gid } = getCourseContext()
 const file = ref(null)

@@ -84,7 +84,7 @@ if (1 === $default) {
 
     if ($isExportRequest) {
         // Exporting every certificate of a category: the teachers and coaches of its own course only.
-        if (!$isManager || (!$isAdmin && !CustomCertificatePlugin::categoryBelongsToCourse($categoryId, $courseId))) {
+        if (!$isManager || (!$isAdmin && !CustomCertificatePlugin::categoryBelongsToCourse($categoryId, $courseId, $sessionId))) {
             api_not_allowed(true);
         }
     } elseif (!$isManager) {

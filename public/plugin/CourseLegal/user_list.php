@@ -86,13 +86,13 @@ if (!empty($userList)) {
 
         $deleteLink = Display::url(
             Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, $legal->get_lang('Delete')),
-            $pluginPath.'user_list.php?action=delete&user_id='.$user['user_id'].'&'.api_get_cidreq()
+            $deleteUrl
         );
 
         $table->setCellContents($row, 0, htmlspecialchars($userName, ENT_QUOTES));
         $table->setCellContents($row, 1, $webDate);
         $table->setCellContents($row, 2, $mailDate);
-        $table->setCellContents($row, 3, $link.' '.$deleteLink);
+        $table->setCellContents($row, 3, $resendLink.' '.$deleteLink);
         $row++;
     }
 }

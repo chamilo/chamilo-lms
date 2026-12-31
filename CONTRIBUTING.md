@@ -222,6 +222,7 @@ If you do not use SSL, you can remove the first block and change `*:443` by `*:8
     Require all denied
   </LocationMatch>
   php_value session.cookie_httponly 1
+  php_value memory_limit 512M
   php_admin_value upload_max_filesize 256M
   php_admin_value post_max_size 256M
 </VirtualHost>

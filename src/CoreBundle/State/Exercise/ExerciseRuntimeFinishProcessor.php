@@ -699,7 +699,6 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
         return null;
     }
 
-
     private function getFinishedAt(TrackEExercise $attempt): DateTime
     {
         $finishedAt = new DateTime();

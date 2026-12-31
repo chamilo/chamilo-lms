@@ -93,5 +93,4 @@ final class StudentNameXssEscapingTest extends AbstractApiTest
             .'concatenation of the stored firstname/lastname with no escaping of its own'
         );
     }
-
 }

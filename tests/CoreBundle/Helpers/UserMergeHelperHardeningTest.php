@@ -12,8 +12,6 @@ use Chamilo\CoreBundle\Service\AdminStatistics\AdminStatisticsMaintenanceActionS
 use Chamilo\Tests\ChamiloTestTrait;
 use Chamilo\Tests\CoreBundle\Service\GenericRowInsertTrait;
 use Chamilo\Tests\CoreBundle\Service\RawReportingFixturesTrait;
-use ReflectionClassConstant;
-use ReflectionMethod;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;

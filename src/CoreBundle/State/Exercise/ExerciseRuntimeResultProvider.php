@@ -454,8 +454,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
         TrackEExercise $attempt,
         array $questionIds,
         array $rowsByQuestion,
-    ): array
-    {
+    ): array {
         // A finished attempt already holds the list that was scored. The answer filter below is only for the others.
         if (self::FEEDBACK_TYPE_DIRECT !== (int) $quiz->getFeedbackType()
             || self::STATUS_COMPLETED === (string) $attempt->getStatus()

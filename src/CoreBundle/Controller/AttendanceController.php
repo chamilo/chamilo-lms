@@ -45,7 +45,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const ARRAY_FILTER_USE_KEY;
-use const ENT_QUOTES;
 
 #[IsGranted('ROLE_USER')]
 #[Route('/attendance')]

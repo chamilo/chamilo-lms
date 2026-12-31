@@ -8,8 +8,8 @@ namespace Chamilo\CoreBundle\Service\Exercise;
 
 use ApiPlatform\Metadata\Get;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseRuntimeResult;
-use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;

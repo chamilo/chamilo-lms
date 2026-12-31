@@ -30,6 +30,8 @@ use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
+use const COURSEMANAGERLOWSECURITY;
+
 /**
  * @implements ProcessorInterface<CStudentPublication, CStudentPublication>
  */
@@ -54,7 +56,7 @@ final class CStudentPublicationPostStateProcessor implements ProcessorInterface
     ): CStudentPublication {
         /** @var CStudentPublication $publication */
         $publication = $data;
-        $publication->setDescription((string) \Security::remove_XSS((string) $publication->getDescription(), \COURSEMANAGERLOWSECURITY));
+        $publication->setDescription((string) \Security::remove_XSS((string) $publication->getDescription(), COURSEMANAGERLOWSECURITY));
         $isUpdate = null !== $publication->getIid();
         $previous = $context['previous_data'] ?? null;
         $originalUser = $previous instanceof CStudentPublication ? $previous->getUser() : null;

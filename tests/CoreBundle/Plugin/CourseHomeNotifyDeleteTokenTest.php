@@ -13,6 +13,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
+use const E_ALL;
+use const E_WARNING;
+
 /**
  * The course notification is deleted by a link: only the link the teacher's own page printed may do it, once.
  */

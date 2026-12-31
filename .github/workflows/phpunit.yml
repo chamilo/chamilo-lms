@@ -24,6 +24,8 @@ on:
       - '.github/actions/setup-chamilo-playwright/**'
       # The other workflows
       - '.github/dependabot.yml'
+      - '.github/actionlint.yaml'
+      - '.github/workflows/actionlint.yml'
       - '.github/workflows/clean_caches.yml'
       - '.github/workflows/database_beta.yml'
       - '.github/workflows/format_code.yml'
@@ -47,6 +49,8 @@ on:
       - '.github/actions/setup-chamilo-playwright/**'
       # The other workflows
       - '.github/dependabot.yml'
+      - '.github/actionlint.yaml'
+      - '.github/workflows/actionlint.yml'
       - '.github/workflows/clean_caches.yml'
       - '.github/workflows/database_beta.yml'
       - '.github/workflows/format_code.yml'

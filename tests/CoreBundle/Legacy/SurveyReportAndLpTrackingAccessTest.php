@@ -671,5 +671,7 @@ final class SurveyReportAndLpTrackingAccessTest extends AbstractApiTest
             $scopedToOther,
             'the filter must work the other way round too, not just happen to suppress one fixed side'
         );
+
+        unset($_REQUEST['cid']);
     }
 }

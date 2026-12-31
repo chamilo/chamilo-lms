@@ -35,6 +35,11 @@ final class AgendaCharacterizationTest extends KernelTestCase
     private Connection $conn;
     private int $seq = 0;
 
+    /**
+     * @var array<int, array{id: int, code: string}> keyed 1 (own course) and 2 (other course)
+     */
+    private array $courses = [];
+
     public static function setUpBeforeClass(): void
     {
         require_once __DIR__.'/../../../public/main/inc/lib/agenda.lib.php';
@@ -52,6 +57,11 @@ final class AgendaCharacterizationTest extends KernelTestCase
         $request->setSession($session);
         Container::setRequest($request);
         $this->conn = $container->get('doctrine')->getConnection();
+        // The test database of 2.0 has no demo courses: the test creates its own.
+        foreach ([1, 2] as $n) {
+            $course = $this->createCourse('ag_course_'.$n);
+            $this->courses[$n] = ['id' => (int) $course->getId(), 'code' => $course->getCode()];
+        }
         $this->setContext(1, 1);
     }
 
@@ -61,8 +71,8 @@ final class AgendaCharacterizationTest extends KernelTestCase
     {
         \ChamiloSession::write('_user', ['id' => $userId, 'user_id' => $userId]);
         if (null !== $courseId) {
-            $code = 1 === $courseId ? 'AIACT' : 'USINGCHAMILO';
-            \ChamiloSession::write('_real_cid', $courseId);
+            $code = $this->courses[$courseId]['code'];
+            \ChamiloSession::write('_real_cid', $this->courses[$courseId]['id']);
             \ChamiloSession::write('_cid', $code);
             \ChamiloSession::write('_course', api_get_course_info($code));
         } else {
@@ -86,7 +96,7 @@ final class AgendaCharacterizationTest extends KernelTestCase
     {
         $agenda = new Agenda($type);
         // The constructor already took the course of the context; null means "no course at all".
-        $agenda->set_course(null === $courseId ? ['real_id' => 0] : api_get_course_info(1 === $courseId ? 'AIACT' : 'USINGCHAMILO'));
+        $agenda->set_course(null === $courseId ? ['real_id' => 0] : api_get_course_info($this->courses[$courseId]['code']));
         $agenda->setIsAllowedToEdit($canEdit);
 
         return $agenda;
@@ -123,7 +133,7 @@ final class AgendaCharacterizationTest extends KernelTestCase
         $id = (int) $this->conn->lastInsertId();
         $this->conn->insert('resource_link', [
             'resource_node_id' => $nodeId,
-            'c_id' => $courseId,
+            'c_id' => $this->courses[$courseId]['id'],
             'visibility' => 2,
             'display_order' => 0,
             'resource_type_group' => 0,

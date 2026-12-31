@@ -54,7 +54,9 @@ final class ExerciseSaveDeleteCharacterizationTest extends KernelTestCase
         $_SERVER['REQUEST_URI'] = '/x2_uri';
         unset($_REQUEST['learnpath_id'], $_REQUEST['learnpath_item_id'], $_REQUEST['learnpath_item_view_id'], $_POST['language']);
         ChamiloSession::erase('questionList');
-        $this->setContext($this->getUser('admin'), $this->getCourse(1));
+        // The test database of 2.0 has no demo courses: the test creates its own.
+        $course = $this->createCourse('x2_course');
+        $this->setContext($this->getUser('admin'), $this->getCourse((int) $course->getId()));
         $this->loginToken(true);
     }
 

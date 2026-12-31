@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\PluginBundle\H5pImport\Entity\H5pImport;
 use Chamilo\PluginBundle\H5pImport\H5pImporter\H5pPackageTools;
+use Chamilo\Tests\ChamiloTestTrait;
 use Database;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManager;
@@ -33,6 +34,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  */
 final class H5pImportAssetAccessTest extends KernelTestCase
 {
+    use ChamiloTestTrait;
+
     private const HANDLER = __DIR__.'/../../../public/plugin/H5pImport/package_asset.php';
 
     private Connection $conn;
@@ -44,6 +47,11 @@ final class H5pImportAssetAccessTest extends KernelTestCase
      */
     private array $packages = [];
 
+    /**
+     * @var array<int, int> ids of the courses of the test, keyed 1 (other course) and 2 (course of the packages)
+     */
+    private array $courseIds = [];
+
     protected function setUp(): void
     {
         self::bootKernel();
@@ -51,6 +59,10 @@ final class H5pImportAssetAccessTest extends KernelTestCase
         Container::setLegacyServices(self::getContainer());
         $this->conn = self::getContainer()->get('doctrine')->getConnection();
 
+        // The test database of 2.0 has no demo courses: the test creates its own.
+        foreach ([1, 2] as $n) {
+            $this->courseIds[$n] = (int) $this->createCourse('h5a_course_'.$n)->getId();
+        }
         $this->realManager = Database::getManager();
         $this->packages = [];
 
@@ -80,7 +92,7 @@ final class H5pImportAssetAccessTest extends KernelTestCase
     public function testLibraryFilesAreServedOnlyInsideTheirCourse(): void
     {
         $session = $this->session('h5a_session');
-        $path = 'course_2/libraries/H5P.Example-1.0/example.js';
+        $path = $this->path('course_{2}/libraries/H5P.Example-1.0/example.js');
 
         // Libraries are shared by the course: the same folder serves the base course and its sessions.
         self::assertTrue(H5pPackageTools::isStoragePathInContext($path, $this->course(2), null));
@@ -95,14 +107,14 @@ final class H5pImportAssetAccessTest extends KernelTestCase
 
     public function testContentPackageIsServedOnlyInTheCourseItBelongsTo(): void
     {
-        $this->package(2, null, 'course_2/content/h5a_base');
-        $path = 'course_2/content/h5a_base/content.json';
+        $this->package(2, null, $this->path('course_{2}/content/h5a_base'));
+        $path = $this->path('course_{2}/content/h5a_base/content.json');
 
         self::assertTrue(H5pPackageTools::isStoragePathInContext($path, $this->course(2), null));
         self::assertFalse(H5pPackageTools::isStoragePathInContext($path, $this->course(1), null));
         // course_20 starts like course_2: the folder is compared as a whole, not as a prefix.
         self::assertFalse(
-            H5pPackageTools::isStoragePathInContext('course_20/content/h5a_base/content.json', $this->course(2), null)
+            H5pPackageTools::isStoragePathInContext($this->path('course_{2}0/content/h5a_base/content.json'), $this->course(2), null)
         );
     }
 
@@ -110,11 +122,11 @@ final class H5pImportAssetAccessTest extends KernelTestCase
     {
         $session = $this->session('h5a_session');
         $otherSession = $this->session('h5a_other_session');
-        $this->package(2, null, 'course_2/content/h5a_base');
-        $this->package(2, $session, 'course_2/content/h5a_in_session');
+        $this->package(2, null, $this->path('course_{2}/content/h5a_base'));
+        $this->package(2, $session, $this->path('course_{2}/content/h5a_in_session'));
 
-        $base = 'course_2/content/h5a_base/content.json';
-        $inSession = 'course_2/content/h5a_in_session/content.json';
+        $base = $this->path('course_{2}/content/h5a_base/content.json');
+        $inSession = $this->path('course_{2}/content/h5a_in_session/content.json');
 
         self::assertTrue(H5pPackageTools::isStoragePathInContext($inSession, $this->course(2), $session));
         self::assertFalse(
@@ -131,9 +143,9 @@ final class H5pImportAssetAccessTest extends KernelTestCase
      */
     public function testPathsThatAreNotAFileOfAKnownPackageAreRejected(string $path): void
     {
-        $this->package(2, null, 'course_2/content/h5a_base');
+        $this->package(2, null, $this->path('course_{2}/content/h5a_base'));
 
-        self::assertFalse(H5pPackageTools::isStoragePathInContext($path, $this->course(2), null));
+        self::assertFalse(H5pPackageTools::isStoragePathInContext($this->path($path), $this->course(2), null));
     }
 
     /**
@@ -142,13 +154,13 @@ final class H5pImportAssetAccessTest extends KernelTestCase
     public static function pathsOutsideAnyPackage(): array
     {
         return [
-            'package without a row' => ['course_2/content/h5a_unknown/content.json'],
-            'package folder itself' => ['course_2/content/h5a_base'],
-            'folder that is neither content nor libraries' => ['course_2/uploads/h5a_base/content.json'],
-            'file at the course root' => ['course_2/content.json'],
+            'package without a row' => ['course_{2}/content/h5a_unknown/content.json'],
+            'package folder itself' => ['course_{2}/content/h5a_base'],
+            'folder that is neither content nor libraries' => ['course_{2}/uploads/h5a_base/content.json'],
+            'file at the course root' => ['course_{2}/content.json'],
             'storage root' => ['content.json'],
-            'climbing out of the storage root' => ['../course_2/content/h5a_base/content.json'],
-            'climbing into another course' => ['course_1/../course_2/../course_1/content/h5a_base/content.json'],
+            'climbing out of the storage root' => ['../course_{2}/content/h5a_base/content.json'],
+            'climbing into another course' => ['course_{1}/../course_{2}/../course_{1}/content/h5a_base/content.json'],
             'empty' => [''],
         ];
     }
@@ -175,9 +187,14 @@ final class H5pImportAssetAccessTest extends KernelTestCase
 
     // ---------------------------------------------------------------- fixtures
 
-    private function course(int $id): Course
+    private function path(string $path): string
     {
-        return $this->realManager->find(Course::class, $id);
+        return strtr($path, ['{1}' => (string) $this->courseIds[1], '{2}' => (string) $this->courseIds[2]]);
+    }
+
+    private function course(int $n): Course
+    {
+        return $this->realManager->find(Course::class, $this->courseIds[$n]);
     }
 
     private function session(string $title): Session

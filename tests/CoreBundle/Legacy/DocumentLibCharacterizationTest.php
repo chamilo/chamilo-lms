@@ -40,6 +40,11 @@ final class DocumentLibCharacterizationTest extends KernelTestCase
 
     private int $seq = 0;
 
+    /**
+     * @var array<int, array{id: int, code: string}> keyed 1 (own course) and 2 (other course)
+     */
+    private array $courses = [];
+
     protected function setUp(): void
     {
         // Defined by global.inc.php on a real page, which the test kernel does not load.
@@ -58,8 +63,13 @@ final class DocumentLibCharacterizationTest extends KernelTestCase
         ChamiloSession::erase('studentview');
         ChamiloSession::erase('id_session');
         ChamiloSession::erase('_gid');
-        ChamiloSession::write('_real_cid', 1);
-        ChamiloSession::write('_cid', 'AIACT');
+        // The test database of 2.0 has no demo courses: the test creates its own.
+        foreach ([1, 2] as $n) {
+            $course = $this->createCourse('dl_course_'.$n);
+            $this->courses[$n] = ['id' => (int) $course->getId(), 'code' => $course->getCode()];
+        }
+        ChamiloSession::write('_real_cid', $this->courses[1]['id']);
+        ChamiloSession::write('_cid', $this->courses[1]['code']);
     }
 
     protected function tearDown(): void
@@ -79,10 +89,10 @@ final class DocumentLibCharacterizationTest extends KernelTestCase
         $foreign = $this->doc('dl_course_two_file', 'file', null, 2);
 
         // Security: the data (title, comment) of a document of ANOTHER course must not come back.
-        $this->assertFalse(DocumentManager::get_document_data_by_id($foreign, 'AIACT'));
+        $this->assertFalse(DocumentManager::get_document_data_by_id($foreign, $this->courses[1]['code']));
 
         $own = $this->doc('dl_course_one_file', 'file', null, 1);
-        $data = DocumentManager::get_document_data_by_id($own, 'AIACT');
+        $data = DocumentManager::get_document_data_by_id($own, $this->courses[1]['code']);
         $this->assertSame('dl_course_one_file', $data['title']);
         $this->assertSame('file', $data['filetype']);
     }
@@ -104,12 +114,13 @@ final class DocumentLibCharacterizationTest extends KernelTestCase
     private function doc(string $title, string $type, ?int $parentDocIid = null, int $courseId = 1): int
     {
         $this->seq++;
+        $courseId = $this->courses[$courseId]['id'];
         $parentNode = null === $parentDocIid
             ? $this->conn()->fetchOne('SELECT resource_node_id FROM course WHERE id = ?', [$courseId])
             : $this->conn()->fetchOne('SELECT resource_node_id FROM c_document WHERE iid = ?', [$parentDocIid]);
         $this->conn()->executeStatement(
             "INSERT INTO resource_node (resource_type_id, creator_id, parent_id, title, slug, level, path, created_at, updated_at, public, uuid)
-             VALUES (17, 1, ?, ?, ?, 1, ?, '2030-01-01 00:00:00', '2030-01-01 00:00:00', 0, ?)",
+             VALUES ((SELECT MIN(id) FROM resource_type WHERE title = 'files'), 1, ?, ?, ?, 1, ?, '2030-01-01 00:00:00', '2030-01-01 00:00:00', 0, ?)",
             [$parentNode, $title, 'dl-'.$this->seq.'-'.uniqid(), '/dl'.$this->seq.'-'.uniqid(), Uuid::v4()->toBinary()]
         );
         $nodeId = (int) $this->conn()->lastInsertId();

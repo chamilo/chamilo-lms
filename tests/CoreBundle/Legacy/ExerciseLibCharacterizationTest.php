@@ -58,7 +58,6 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $_SERVER['HTTP_USER_AGENT'] = 'qs_agent';
         $_SERVER['REQUEST_URI'] = '/qs_uri';
         unset($_GET['gradebook'], $_GET['filter_by_user'], $_REQUEST['learnpath_id']);
-        $this->setSetting('tracking.hide_ip_address', 'true');
         $this->setSetting('exercise.show_exercise_session_attempts_in_base_course', 'false');
     }
 
@@ -79,7 +78,16 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
 
     private function ctx(int $sessionId = 0): void
     {
-        $this->setContext($this->getUser('admin'), $this->getCourse(1), $sessionId);
+        $this->setContext($this->getUser('admin'), $this->getCourse($this->courseId(1)), $sessionId);
+    }
+
+    /** @var array<int, int> */
+    private array $courseIds = [];
+
+    /** The test database of 2.0 has no demo courses: 1 is the current course of the test, 2 is another one. */
+    private function courseId(int $n): int
+    {
+        return $this->courseIds[$n] ??= (int) $this->createCourse('qs_course_'.$n)->getId();
     }
 
     private function setSetting(string $name, string $value): void
@@ -306,8 +314,8 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
     public function testDeleteExerciseAttemptRefusesAnAttemptOfAnotherCourse(): void
     {
         $this->ctx(); // course 1
-        $quiz = $this->quiz();
-        $foreign = $this->exe(['exe_exo_id' => $quiz, 'c_id' => 2]);
+        $quiz = $this->quiz([], $this->courseId(1));
+        $foreign = $this->exe(['exe_exo_id' => $quiz, 'c_id' => $this->courseId(2)]);
         $this->attempt($foreign, 1, $this->question('qs_foreign_q'), 'f');
 
         // Intended: exercise_report.php lets any teacher/tutor of the CURRENT course delete an attempt by id, so
@@ -318,7 +326,7 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $this->assertSame(1, $this->cnt('track_e_attempt', 'exe_id = ?', [$foreign]));
 
         // Explicit course argument: the owning course may delete it.
-        ExerciseLib::deleteExerciseAttempt($foreign, 2);
+        ExerciseLib::deleteExerciseAttempt($foreign, $this->courseId(2));
         $this->assertSame(0, $this->cnt('track_e_exercises', 'exe_id = ?', [$foreign]));
     }
 

@@ -23,6 +23,7 @@ final class SessionManagerSurveyScopeTest extends KernelTestCase
     {
         self::bootKernel();
         Container::setContainer(self::getContainer());
+        Container::setLegacyServices(self::getContainer());
 
         $course = $this->createCourse('survey_scope_own');
         $other = $this->createCourse('survey_scope_other');
@@ -30,6 +31,7 @@ final class SessionManagerSurveyScopeTest extends KernelTestCase
         $survey = (new CSurvey())
             ->setCode('survey_scope')
             ->setTitle('survey_scope')
+            ->setCreator($this->getAdmin())
             ->setParent($course)
             ->addCourseLink($course)
         ;

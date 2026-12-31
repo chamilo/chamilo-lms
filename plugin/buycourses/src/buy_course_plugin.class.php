@@ -4131,6 +4131,23 @@ class BuyCoursesPlugin extends Plugin
         return $signature;
     }
 
+    public function getCecabankResponseSignature(string $saleReference, string $amountCents, string $bankReference): string
+    {
+        $cecabankParams = $this->getCecabankParams();
+        $signature = $cecabankParams['crypto_key']
+            .$cecabankParams['merchant_id']
+            .$cecabankParams['acquirer_bin']
+            .$cecabankParams['terminal_id']
+            .$saleReference
+            .$amountCents
+            .'978'
+            .$cecabankParams['exponent']
+            .$bankReference;
+
+        return strtolower(hash('sha256', $signature));
+    }
+
+
     /**
      * Register a subscription sale.
      *

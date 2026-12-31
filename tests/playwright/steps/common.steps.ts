@@ -4011,125 +4011,33 @@ Then(
   },
 )
 
-// Not ported — new. socialGroup.feature originally hardcoded the just-created
-// group's id (assuming it's always "1", the first-ever usergroup row) — a
-// real CI run disproved that: usergroup rows are shared with class.feature's
-// classes (different group_type, same table/id sequence, different worker,
-// no ordering guarantee), so another file can legitimately win id 1. Reads
-// the real id off group_add.php's own success redirect instead
-// (`social/group_view.php?id=<id>`, confirmed in its source) — module-level,
-// not page-scoped, matching this file's existing settingsPage/
-// settingsSnapshot pattern for state shared across scenarios in the same
-// worker (fullyParallel:false keeps a file's scenarios sequential in one
-// worker, so this is safe).
+// The group created by the last scenario: its id is not known before (the classes share the table), and the scenarios
+// of a file run one after another in the same worker.
 let lastCreatedGroupId: string | null = null
 
-Then("I remember the created group id", async ({ page }) => {
-  // Success path: group_add.php redirects to group_view.php?id=<id>.
-  // Duplicate-title path: UserGroupModel::save() returns false when
-  // usergroup_exists(title), and group_add.php then api_location()'s back
-  // to itself — no id in the URL. That happens on a reused box that already
-  // has "Behat Test Group" from a previous run of this file. Look the
-  // existing group up from the groups list instead of failing; CI's fresh
-  // install still takes the success-redirect path.
-  const fromUrl = page.url().match(/[?&]id=(\d+)/)
-  if (fromUrl) {
-    lastCreatedGroupId = fromUrl[1]
-    return
-  }
-  await gotoReliably(page, "/main/social/groups.php")
-  const myGroupsTab = page.getByRole("tab", { name: "My groups" })
-  if (await myGroupsTab.count()) {
-    await myGroupsTab.click()
-  }
-  // groups.php cards put the group title in an image overlay, not in the
-  // <a> text (the link's accessible name is empty; confirmed via a real
-  // snapshot: heading+link to group_view.php?id=2 with no text). Match by
-  // href, scoped to this user's groups tab.
-  const link = page.locator('a[href*="group_view.php?id="]').first()
-  // The card's title is an image overlay; the <a href="group_view.php?id=N">
-  // is present but CSS-hidden (Playwright: "34 × locator resolved to hidden").
-  // We only need the id from the href, not a click.
-  await link.waitFor({ state: "attached", timeout: 15_000 })
-  const href = (await link.getAttribute("href")) || ""
-  const fromList = href.match(/[?&]id=(\d+)/)
-  if (!fromList) {
-    throw new Error(`Could not find a group id in the current URL (${page.url()}) or on the groups list`)
-  }
-  lastCreatedGroupId = fromList[1]
+When("I create the {word} social group {string}", async ({ page }, visibility: string, title: string) => {
+  await gotoReliably(page, "/resources/usergroups?create=1")
+  const dialog = page.locator(".p-dialog:visible")
+  await dialog.locator("input[maxlength='255']").fill(title)
+  await dialog.locator("#groupPermissions").click()
+  await page
+    .locator("[role=option]")
+    .nth("closed" === visibility ? 1 : 0)
+    .click()
+  await dialog.locator("form button:has(.mdi-check-circle)").click()
+  await page.waitForURL(/\/resources\/usergroups\/show\/\d+/, { timeout: 30_000 })
+  lastCreatedGroupId = page.url().match(/show\/(\d+)/)?.[1] ?? null
 })
 
-// Ported from FeatureContext::iInviteAFriendToASocialGroup(), but the
-// original's own assumption about this field was wrong (confirmed by
-// actually reading the rendered HTML, not just the PHP source):
-// FormValidator::addMultiSelect('invitation', ...) does NOT render a single
-// plain <select multiple name="invitation[]"> — it renders a dual-listbox
-// widget (jQuery "multiselect" plugin, initialized by an inline <script>):
-// a LEFT <select id="invitation" name="invitation-f[]"> holding every
-// available friend as a real <option>, and a RIGHT <select id="invitation_to"
-// name="invitation[]"> — the one actually submitted — which starts EMPTY and
-// only gets populated when the widget's own JS moves an option over (via the
-// #invitation_rightSelected button, or a double-click). Directly calling
-// selectOption() on name="invitation[]" (the right side) can never work: it
-// has no options to select until this step runs. Mink's original fillField()
-// on the same target likely had the identical problem — plausibly another
-// case (like the DataTable .rows() bug elsewhere in this suite) where the
-// original Behat step never actually worked either, just never got caught.
-// Fixed by moving the friend's real <option> node from the left list to the
-// right one directly (same "shell out to the DOM" approach already used
-// elsewhere in this file for other JS-widget quirks, e.g. the Select2 steps
-// above) rather than relying on the multiselect plugin's own click handler —
-// clicking #invitation_rightSelected directly did not reliably move the
-// option in practice (its init script may not always be attached in time);
-// moving the actual <option> element and firing 'change' produces the exact
-// same DOM state the plugin's own handler would, which is all the
-// subsequent form submit cares about.
 When("I invite the friend to the social group I just created", async ({ page }) => {
-  if (!lastCreatedGroupId) {
-    throw new Error('No group id remembered — run "I remember the created group id" right after creating it first.')
+  if (!lastCreatedGroupId || !lastFriendUserId) {
+    throw new Error("Create a social group and a friend before inviting them.")
   }
-  if (!lastFriendUserId) {
-    throw new Error('No friend id remembered — run "I have a friend named ..." first.')
-  }
-  // gotoReliably, not a bare page.goto(): the preceding "I have a friend named
-  // ..." step ends with loginAs(page, "admin"), whose SPA login finishes with a
-  // client-side redirect. When that redirect is still in flight this goto is
-  // cancelled by it, and Playwright reports the collision as a bare
-  // `net::ERR_ABORTED` / "maybe frame was detached?" with no interrupting URL
-  // to name — already in gotoReliably's retry set (isRetryableNavigationRace).
-  await gotoReliably(page, `/main/social/group_invitation.php?id=${encodeURIComponent(lastCreatedGroupId)}`)
-  const alreadyInvited = page.getByText("Users already invited")
-  try {
-    await page.waitForSelector("#invitation option", { timeout: 15_000 })
-  } catch {
-    // Reused box: this group already has the friend pending, so the
-    // available list is empty and the "Users already invited" panel is
-    // the durable success signal the scenario asserts next.
-    if (
-      await alreadyInvited
-        .first()
-        .isVisible()
-        .catch(() => false)
-    ) {
-      return
-    }
-    const bodyText = ((await page.locator("body").textContent()) || "").replace(/\s+/g, " ").trim()
-    throw new Error(
-      `Available-friends list never populated for group ${lastCreatedGroupId} / friend ${lastFriendUserId}. Page text: ${bodyText.slice(0, 500)}`,
-    )
-  }
-  await page.evaluate((value) => {
-    const left = document.querySelector("#invitation") as HTMLSelectElement
-    const right = document.querySelector("#invitation_to") as HTMLSelectElement
-    const option = Array.from(left.options).find((o) => o.value === value)
-    if (!option) {
-      throw new Error(`No option with value "${value}" found in the available-friends list`)
-    }
-    option.selected = true
-    right.appendChild(option)
-    right.dispatchEvent(new Event("change", { bubbles: true }))
-  }, lastFriendUserId)
-  await pressButton(page, "submit")
+  // gotoReliably: the redirect of the login of the step before may still be in flight.
+  await gotoReliably(page, `/resources/usergroups/invite/${lastCreatedGroupId}`)
+  await page.getByTestId(`available-friend-${lastFriendUserId}`).getByRole("button").click()
+  await page.locator(".send-invites-btn").click()
+  await expect(page.getByTestId(`invited-friend-${lastFriendUserId}`)).toBeVisible({ timeout: 30_000 })
 })
 
 Then("I should see {string}", async ({ page }, text: string) => {

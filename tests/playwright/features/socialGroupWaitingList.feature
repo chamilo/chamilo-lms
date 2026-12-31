@@ -1,6 +1,6 @@
 # Joining a closed social group takes the agreement of its moderators: a user asks, and a moderator
 # answers from the group's waiting list. Each visit waits for the title: the join button shows before the
-# group has loaded. group_add.php is still the legacy page that creates groups.
+# group has loaded.
 Feature: Social group waiting list
   In order to keep a closed group private
   As a group administrator
@@ -8,16 +8,9 @@ Feature: Social group waiting list
 
   Scenario: Create a closed group
     Given I am a platform administrator
-    And I am on "/main/social/group_add.php"
-    And I wait for the page to be loaded
-    When I fill in the following:
-      | title | Closed group to be approved |
-    And I fill in editor field "description" with "A closed group"
-    And I select the value "2" from "visibility"
-    And I press "submit"
-    And wait very long for the page to be loaded
-    Then I should not see an error
-    And I remember the created group id
+    When I create the closed social group "Closed group to be approved"
+    Then I should see "Closed group to be approved"
+    And I should not see an error
 
   Scenario: A student asks to join
     Given I am a student

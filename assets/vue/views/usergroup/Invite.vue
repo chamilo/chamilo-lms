@@ -3,6 +3,19 @@
     <div class="invite-friends-header">
       <h2>{{ t("Invite friends to group") }}</h2>
     </div>
+    <div
+      v-if="canInviteAnyUser"
+      class="mt-4"
+    >
+      <BaseAutocomplete
+        id="invite-users"
+        v-model="searchedUser"
+        :label="t('Search users')"
+        :search="findUsers"
+        option-label="name"
+        @item-select="selectFoundUser"
+      />
+    </div>
     <div class="invite-friends-body">
       <div class="friends-list">
         <div class="list-header">
@@ -10,7 +23,11 @@
         </div>
         <div class="list-content">
           <div
-            v-if="isLoaded && 0 === availableFriends.length + selectedFriends.length + invitedFriends.length"
+            v-if="
+              isLoaded &&
+              !canInviteAnyUser &&
+              0 === availableFriends.length + selectedFriends.length + invitedFriends.length
+            "
             class="p-4 text-center text-gray-90"
           >
             <p class="mb-2">{{ t("No friends found") }}</p>
@@ -19,6 +36,7 @@
           <div
             v-for="friend in availableFriends"
             :key="friend.id"
+            :data-testid="`available-friend-${friend.id}`"
             class="friend-entry"
           >
             <div class="friend-info">
@@ -84,6 +102,7 @@
         <div
           v-for="user in invitedFriends"
           :key="user.id"
+          :data-testid="`invited-friend-${user.id}`"
           class="user-card"
         >
           <img
@@ -102,6 +121,7 @@
 import { onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
+import BaseAutocomplete from "../../components/basecomponents/BaseAutocomplete.vue"
 import { useNotification } from "../../composables/notification"
 import socialService from "../../services/socialService"
 import { useSecurityStore } from "../../store/securityStore"
@@ -114,6 +134,19 @@ const isLoaded = ref(false)
 const availableFriends = ref([])
 const selectedFriends = ref([])
 const invitedFriends = ref([])
+// The platform can let the moderators invite users who are not their friends.
+const canInviteAnyUser = ref(false)
+const searchedUser = ref("")
+const findUsers = async (query) => {
+  const { users } = await socialService.findInvitableUsers(route.params.group_id, query)
+  const selected = selectedFriends.value.map((friend) => friend.id)
+
+  return users.filter((user) => !selected.includes(user.id))
+}
+const selectFoundUser = ({ value }) => {
+  searchedUser.value = ""
+  selectFriend(value)
+}
 const selectFriend = (friend) => {
   availableFriends.value = availableFriends.value.filter((f) => f.id !== friend.id)
   selectedFriends.value.push(friend)
@@ -128,6 +161,7 @@ const loadAvailableFriends = async () => {
   try {
     const data = await socialService.getInviteFriends(userId, groupId)
     availableFriends.value = data.friends
+    canInviteAnyUser.value = data.canInviteAnyUser
     isLoaded.value = true
   } catch (error) {
     console.error("Error loading available friends:", error)

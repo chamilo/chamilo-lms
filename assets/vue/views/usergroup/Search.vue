@@ -37,7 +37,7 @@
           </div>
           <div class="group-details">
             <h4 class="group-title">{{ group.title }}</h4>
-            <p class="group-description">{{ group.description }}</p>
+            <p class="group-description">{{ makeExcerpt(group.description, 100) }}</p>
             <a
               :href="`/resources/usergroups/show/${extractGroupId(group)}`"
               class="group-title"
@@ -57,6 +57,7 @@ import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import usergroupService from "../../services/usergroupService"
 import { useRoute } from "vue-router"
+import { makeExcerpt } from "../../utils/htmlText"
 
 const { t } = useI18n()
 const route = useRoute()

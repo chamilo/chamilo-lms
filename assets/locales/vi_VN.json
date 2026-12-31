@@ -6772,5 +6772,8 @@
     "Progress of own exercises results over time, against learners average": "Ti\u1ebfn \u0111\u1ed9 k\u1ebft qu\u1ea3 b\u00e0i t\u1eadp c\u1ee7a ch\u00ednh b\u1ea1n theo th\u1eddi gian, so v\u1edbi trung b\u00ecnh ng\u01b0\u1eddi h\u1ecdc",
     "New": "M\u1edbi",
     "Attempted": "\u0110\u00e3 th\u1eed",
-    "Group added": "Nh\u00f3m \u0111\u00e3 th\u00eam"
+    "Group added": "Nh\u00f3m \u0111\u00e3 th\u00eam",
+    "User is subscribed to this group": "Ng\u01b0\u1eddi d\u00f9ng \u0111\u00e3 \u0111\u0103ng k\u00fd nh\u00f3m n\u00e0y",
+    "Member": "Th\u00e0nh vi\u00ean",
+    "Invitation sent": "L\u1eddi m\u1eddi \u0111\u00e3 g\u1eedi"
 }

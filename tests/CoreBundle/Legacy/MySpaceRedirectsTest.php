@@ -47,6 +47,30 @@ final class MySpaceRedirectsTest extends TestCase
 
         yield ['lp_tracking.php', ['student_id' => '5', 'lp_id' => '8', 'course' => 'ABC'], '/reporting/learners/5'];
 
+        yield ['../social/groups.php', [], '/resources/usergroups'];
+
+        yield ['../social/groups.php', ['view' => 'mygroups'], '/resources/usergroups?tab=mine'];
+
+        yield ['../social/group_view.php', ['id' => '7', 'action' => 'leave', 'u' => '5'], '/resources/usergroups/show/7'];
+
+        yield ['../social/group_view.php', [], '/resources/usergroups'];
+
+        yield ['../social/group_add.php', [], '/resources/usergroups?create=1'];
+
+        yield ['../social/group_edit.php', ['id' => '7'], '/resources/usergroups/show/7?edit=1'];
+
+        yield ['../social/group_members.php', ['id' => '7'], '/resources/usergroups/show/7?tab=members'];
+
+        yield ['../social/group_waiting_list.php', ['id' => '7'], '/resources/usergroups/show/7/waiting-list'];
+
+        yield ['../social/group_invitation.php', ['id' => '7'], '/resources/usergroups/invite/7'];
+
+        yield ['../social/group_topics.php', ['id' => '7', 'topic_id' => '3'], '/resources/usergroups/show/7/discussions/3'];
+
+        yield ['../social/message_for_group_form.inc.php', ['group_id' => '7'], '/resources/usergroups/show/7'];
+
+        yield ['../social/profile_friends_and_groups.inc.php', ['view' => 'friends', 'user_id' => '5'], '/resources/friends'];
+
         yield ['../session/index.php', ['session_id' => '7'], '/sessions/7'];
 
         yield ['../session/index.php', ['session_id' => '7', 'course_id' => '3'], '/sessions/7?course_id=3'];

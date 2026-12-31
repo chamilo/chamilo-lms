@@ -186,6 +186,12 @@ class Usergroup extends AbstractResource implements ResourceInterface, ResourceI
     #[Groups(['usergroup:read'])]
     private ?int $memberCount = null;
 
+    /**
+     * The relation of the current user with the group (one of GROUP_USER_PERMISSION_*), null without any.
+     */
+    #[Groups(['usergroup:read'])]
+    private ?int $currentUserRole = null;
+
     #[Groups(['usergroup:read', 'usergroup:write'])]
     private ?string $pictureUrl = '';
 
@@ -451,6 +457,18 @@ class Usergroup extends AbstractResource implements ResourceInterface, ResourceI
     public function getMemberCount(): ?int
     {
         return $this->memberCount;
+    }
+
+    public function getCurrentUserRole(): ?int
+    {
+        return $this->currentUserRole;
+    }
+
+    public function setCurrentUserRole(?int $currentUserRole): self
+    {
+        $this->currentUserRole = $currentUserRole;
+
+        return $this;
     }
 
     public function setMemberCount(int $memberCount): self

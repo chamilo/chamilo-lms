@@ -31,7 +31,11 @@
           ></i>
         </div>
         <div class="member-name">
-          {{ member.name }}
+          <BaseAppLink
+            :to="{ path: '/social', query: { uid: member.id } }"
+            class="table-link"
+            >{{ member.name }}</BaseAppLink
+          >
           <i
             v-if="member.isAdmin"
             class="mdi mdi-star-outline admin-icon"
@@ -93,6 +97,7 @@ import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import Paginator from "primevue/paginator"
+import BaseAppLink from "../basecomponents/BaseAppLink.vue"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import usergroupService from "../../services/usergroupService"
 import socialService from "../../services/socialService"
@@ -146,7 +151,7 @@ const fetchMembers = async (groupId) => {
       members.value = items.map((member) => ({
         id: member.id,
         relationType: member.relationType,
-        name: member.username,
+        name: [member.firstname, member.lastname].filter(Boolean).join(" ") || member.username,
         role: roleLabels[member.relationType] || "",
         avatar: member.pictureUri,
         isAdmin: member.relationType === 1,

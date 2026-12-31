@@ -666,7 +666,8 @@ class SocialController extends AbstractController
         User $currentUser,
         UserRepository $userRepository,
         UsergroupRepository $usergroupRepository,
-        IllustrationRepository $illustrationRepository
+        IllustrationRepository $illustrationRepository,
+        SettingsManager $settingsManager
     ): JsonResponse {
         // A user may only enumerate their own friend list.
         if ($userId !== $currentUser->getId() && !$this->isGranted('ROLE_ADMIN')) {
@@ -693,7 +694,52 @@ class SocialController extends AbstractController
             ];
         }, $friends);
 
-        return $this->json(['friends' => $friendsList]);
+        return $this->json([
+            'friends' => $friendsList,
+            'canInviteAnyUser' => $this->canInviteAnyUser($settingsManager),
+        ]);
+    }
+
+    /**
+     * The users found by their name to invite them to a group, when the platform does not limit it to friends.
+     */
+    #[Route('/group/{groupId}/invitable-users', name: 'chamilo_core_social_group_invitable_users', requirements: ['groupId' => '\d+'], methods: ['GET'])]
+    public function invitableUsers(
+        int $groupId,
+        Request $request,
+        #[CurrentUser]
+        User $currentUser,
+        UserRepository $userRepository,
+        UsergroupRepository $usergroupRepository,
+        SettingsManager $settingsManager,
+        IllustrationRepository $illustrationRepository
+    ): JsonResponse {
+        $this->getModeratedSocialGroup($groupId, $usergroupRepository);
+        if (!$this->canInviteAnyUser($settingsManager)) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $query = trim((string) $request->query->get('q', ''));
+        if ('' === $query) {
+            return $this->json(['users' => []]);
+        }
+
+        $users = [];
+        foreach ($userRepository->findUsersToSendMessage((int) $currentUser->getId(), $query) as $user) {
+            if (20 === \count($users)) {
+                break;
+            }
+            // The members and the users already invited do not need another invitation.
+            if (null === $usergroupRepository->getUserGroupRole($groupId, (int) $user->getId())) {
+                $users[] = [
+                    'id' => $user->getId(),
+                    'name' => $user->getFullName(),
+                    'avatar' => $illustrationRepository->getIllustrationUrl($user),
+                ];
+            }
+        }
+
+        return $this->json(['users' => $users]);
     }
 
     #[Route('/add-users-to-group/{groupId}', name: 'chamilo_core_social_add_users_to_group')]
@@ -723,7 +769,7 @@ class SocialController extends AbstractController
 
         // Posted ids are free: unless the platform allows inviting non-friends, only the inviter's
         // friends may be added.
-        if ('true' !== $settingsManager->getSetting('group.allow_invite_non_friends_to_social_groups')) {
+        if (!$this->canInviteAnyUser($settingsManager)) {
             $friendIds = $usergroupRepository->getConfirmedFriendIds((int) $currentUser->getId());
             if (!empty(array_diff($userIds, $friendIds))) {
                 return $this->json(
@@ -1208,7 +1254,8 @@ class SocialController extends AbstractController
     public function groupDetails(
         int $groupId,
         UsergroupRepository $usergroupRepository,
-        TrackEOnlineRepository $trackOnlineRepository
+        TrackEOnlineRepository $trackOnlineRepository,
+        IllustrationRepository $illustrationRepository
     ): JsonResponse {
         $user = $this->userHelper->getCurrent();
         if (!$user) {
@@ -1242,6 +1289,7 @@ class SocialController extends AbstractController
             'description' => $group->getDescription(),
             'url' => $group->getUrl(),
             'image' => $usergroupRepository->getUsergroupPicture((int) $group->getId(), 256),
+            'hasPicture' => $illustrationRepository->hasIllustration($group),
             'visibility' => (int) $group->getVisibility(),
             'allowMembersToLeaveGroup' => $group->getAllowMembersToLeaveGroup(),
             'isMember' => $isMember,
@@ -1639,6 +1687,8 @@ class SocialController extends AbstractController
             }
 
             $illustrationRepository->addIllustration($userGroup, $this->userHelper->getCurrent(), $file);
+        } elseif ($request->request->getBoolean('removePicture')) {
+            $illustrationRepository->deleteIllustration($userGroup);
         }
 
         return new JsonResponse(['success' => 'Group and image saved successfully'], Response::HTTP_OK);
@@ -1935,6 +1985,14 @@ class SocialController extends AbstractController
             'acceptDate' => null,
             'message' => '',
         ];
+    }
+
+    /**
+     * It reads the setting of now, not the one that the session of the user keeps.
+     */
+    private function canInviteAnyUser(SettingsManager $settingsManager): bool
+    {
+        return 'true' === $settingsManager->getSetting('group.allow_invite_non_friends_to_social_groups', true);
     }
 
     private function getModeratedSocialGroup(int $groupId, UsergroupRepository $usergroupRepository): Usergroup

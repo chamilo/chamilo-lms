@@ -6772,5 +6772,8 @@
     "Progress of own exercises results over time, against learners average": "Oma harjoitustulojen edistyminen ajan my\u00f6t\u00e4 verrattuna oppilaiden keskiarvoon",
     "New": "Uusi",
     "Attempted": "Aloitettu",
-    "Group added": "Ryhm\u00e4 lis\u00e4tty"
+    "Group added": "Ryhm\u00e4 lis\u00e4tty",
+    "User is subscribed to this group": "K\u00e4ytt\u00e4j\u00e4 on tilattu t\u00e4h\u00e4n ryhm\u00e4\u00e4n",
+    "Member": "J\u00e4sen",
+    "Invitation sent": "Kutsu l\u00e4hetetty"
 }

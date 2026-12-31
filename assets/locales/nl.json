@@ -6772,5 +6772,8 @@
     "Progress of own exercises results over time, against learners average": "Voortgang van eigen oefeningenresultaten door de tijd, vergeleken met studentengemiddelde",
     "New": "Nieuw",
     "Attempted": "Geprobeerd",
-    "Group added": "Groep toegevoegd"
+    "Group added": "Groep toegevoegd",
+    "User is subscribed to this group": "De gebruiker in deze groep ingeschreven",
+    "Member": "Gebruiker",
+    "Invitation sent": "Uitnodiging verzonden"
 }

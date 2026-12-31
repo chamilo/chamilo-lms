@@ -31,7 +31,10 @@
           {{ t("Waiting list") }}
         </BaseAppLink>
       </li>
-      <li class="menu-item">
+      <li
+        v-if="canModerate"
+        class="menu-item"
+      >
         <BaseAppLink :to="{ name: 'UserGroupInvite', params: { group_id: groupInfo.id } }">
           <i
             aria-hidden="true"

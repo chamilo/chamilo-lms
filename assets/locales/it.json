@@ -6772,5 +6772,8 @@
     "Progress of own exercises results over time, against learners average": "Avanzamento progressivo dei propri risultati nei test rispetto alla media dei corsisti",
     "New": "Nuovo",
     "Attempted": "Affrontato",
-    "Group added": "Gruppo aggiunto"
+    "Group added": "Gruppo aggiunto",
+    "User is subscribed to this group": "L'utente si \u00e8 iscritto al gruppo",
+    "Member": "Membro",
+    "Invitation sent": "Invito spedito"
 }

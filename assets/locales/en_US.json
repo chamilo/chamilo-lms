@@ -7044,5 +7044,8 @@
     "Progress of own exercises results over time, against learners average": "Progress of own exercises results over time, against learners average",
     "New": "New",
     "Attempted": "Attempted",
-    "Group added": "Group added"
+    "Group added": "Group added",
+    "User is subscribed to this group": "User is subscribed to this group",
+    "Member": "Member",
+    "Invitation sent": "Invitation sent"
 }

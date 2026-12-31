@@ -54,7 +54,7 @@
         </div>
         <div class="mt-3 text-center">
           <h3 class="font-semibold text-gray-90">{{ group.name }}</h3>
-          <p class="mt-1 text-body-2 text-gray-90">{{ group.description }}</p>
+          <p class="mt-1 text-body-2 text-gray-90">{{ makeExcerpt(group.description, 100) }}</p>
           <a :href="group.url">
             <BaseButton
               class="mt-3"
@@ -77,6 +77,7 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
 import baseService from "../../services/baseService"
+import { makeExcerpt } from "../../utils/htmlText"
 
 const query = ref("")
 const { t } = useI18n()

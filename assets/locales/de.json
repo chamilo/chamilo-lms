@@ -6795,5 +6795,8 @@
     "Progress of own exercises results over time, against learners average": "Fortschritt der eigenen Testergebnisse im Verh\u00e4ltnis zum Duchschnittsergebnis aller Teilnehmer.",
     "New": "Neu",
     "Attempted": "Versucht",
-    "Group added": "Gruppe hinzugef\u00fcgt"
+    "Group added": "Gruppe hinzugef\u00fcgt",
+    "User is subscribed to this group": "Benutzer wurde in diese Gruppe eingetragen",
+    "Member": "Mitglied",
+    "Invitation sent": "Einladung gesendet"
 }

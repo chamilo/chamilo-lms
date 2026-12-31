@@ -23,6 +23,9 @@ on:
       - 'public/documentation/**'
       - '.claude/**'
       - '.agents/**'
+  # Every night, on all the databases of the matrix
+  schedule:
+    - cron: '41 0 * * *'
   workflow_dispatch:
     inputs:
       all_databases:
@@ -40,7 +43,7 @@ permissions:
 # The jobs of that run are skipped, so it needs no runner. The group uses the number of the pull request because two
 # forks can use the same branch name, and the event name because the ref of a merged pull request can be master.
 concurrency:
-    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    group: ${{ github.workflow }}-${{ github.event_name == 'schedule' && 'nightly' || github.event.pull_request.number || github.ref }}
     cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/master' }}
 
 jobs:
@@ -55,10 +58,10 @@ jobs:
                 operating-system: [ubuntu-latest]
                 php-versions: ['8.3']
                 # MariaDB 10.11 is the oldest version of the install requirements. The other
-                # databases are only tested when the workflow is started by hand with
-                # 'all_databases' checked.
+                # databases are tested by the nightly run, and when the workflow is started
+                # by hand with 'all_databases' checked.
                 database: >-
-                    ${{ fromJSON(inputs.all_databases
+                    ${{ fromJSON((inputs.all_databases || github.event_name == 'schedule')
                     && '[{"name":"MariaDB 10.11","image":"mariadb:10.11","version":"10.11.0-MariaDB"},
                     {"name":"MariaDB 11.8","image":"mariadb:11.8","version":"11.8.0-MariaDB"},
                     {"name":"MySQL 8.4","image":"mysql:8.4","version":"8.4.0"}]'

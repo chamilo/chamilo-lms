@@ -10,7 +10,7 @@ parameters:
     # manually-configured .env/.env.local, run
     # `bin/console chamilo:database:detect-server-version` once a DB is
     # reachable. Either one always overrides this default.
-    env(DATABASE_SERVER_VERSION): '10.11.0-MariaDB'
+    env(DATABASE_SERVER_VERSION): '8.0.32'
     # Suffix Doctrine appends to the database name; the session handler DSN must use the same one.
     chamilo.dbname_suffix: ''
 

@@ -410,13 +410,14 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
       </ul>
       Also replace the example value of JWT_PASSPHRASE with a long random passphrase, before section
       4.8 generates the keys that use it.<br>
-      Then record the version of your database server. Without it, Doctrine assumes MariaDB 10.11, even
-      on MySQL, and generates SQL for the wrong server. The installer detects it; from the command
-      line, this command does the same and writes DATABASE_SERVER_VERSION into .env.local:
+      Then record the version of your database server. Without it, Doctrine assumes MySQL 8.0.32 even
+      on MariaDB, and generates SQL for the wrong server. The installer detects it; from the command
+      line, add it to .env yourself, with the version that <em>SELECT VERSION();</em> answers on your
+      database server:
     <pre>
-        cd [/var/www/chamilo3]
-        php bin/console chamilo:database:detect-server-version
+        DATABASE_SERVER_VERSION='10.11.6-MariaDB'
     </pre>
+      A MySQL version is written without suffix, for example '8.4.0'.
 
     <h3>4.6. Running the migrations</h3>
     <a id="cli-upgrade-exec" class="anchor"></a>
@@ -568,14 +569,9 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
       In the status output, "Executed" must equal "Available" and "New" must be 0. The first command
       creates the history table; the second one fails on its own if that table does not exist yet, so
       do not skip it.<br>
-      Now copy the Chamilo 3 code over your installation. Before running the migrations, record the
-      version of your database server: an upgrade keeps your .env file, and if it has no
-      DATABASE_SERVER_VERSION, Chamilo assumes MariaDB 10.11, even on MySQL, and generates SQL for the
-      wrong server. This command detects the version and writes it into .env.local:
-    <pre>
-        php bin/console chamilo:database:detect-server-version
-    </pre>
-      Run it again whenever you change your database server or upgrade it to a new major version.<br>
+      Now copy the Chamilo 3 code over your installation. An upgrade keeps your .env file: if it has no
+      DATABASE_SERVER_VERSION line, add one as in section 4.5 before running the migrations. Update it
+      whenever you change your database server or upgrade it to a new major version.<br>
       Then run the migrations as in section 4.6, without UPDATE_PATH, and follow sections 4.7 and 4.8.
 
     <h3>4.11. Recovering when you copied the new code first</h3>
@@ -729,10 +725,6 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
     This means an installation whose migration history was never seeded is refused, because nothing
     proves that an upgrade is pending. Seed it first, with your current version still deployed, as
     described in section 4.10, then copy the Chamilo 3 code, create the UPGRADE_ENABLED file of section 5.2, and open your URL.<br>
-    Before you open the wizard, record the version of your database server with the
-    <em>chamilo:database:detect-server-version</em> command of section 4.10. Without a shell, add the
-    line to your .env file yourself, with the version your server reports, for example
-    <em>DATABASE_SERVER_VERSION='10.11.6-MariaDB'</em> or <em>DATABASE_SERVER_VERSION='8.4.0'</em>.<br>
     If the wizard refuses your request and you expected an upgrade, run
     <em>php bin/console doctrine:migrations:status</em>. If "Executed" is 0 on a platform that works,
     the history is the cause. You are then in the case of section 4.11. The shortest way out needs no

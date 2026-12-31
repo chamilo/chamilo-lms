@@ -125,7 +125,7 @@ final class SkillAssignmentNotifierTest extends WebTestCase
             ->innerJoin('message.receivers', 'receiver')
             ->where('receiver.receiver = :user')
             ->andWhere('receiver.receiverType = 1')
-            ->setParameter('user', $user)
+            ->setParameter('user', (int) $user->getId())
             ->getQuery()
             ->getResult()
         ;

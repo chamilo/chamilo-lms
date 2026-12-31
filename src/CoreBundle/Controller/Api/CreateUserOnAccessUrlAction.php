@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
@@ -43,6 +44,7 @@ readonly class CreateUserOnAccessUrlAction
         private UserRepository $userRepository,
         private Security $security,
         private AccessUrlHelper $accessUrlHelper,
+        private AccessUrlScopeHelper $accessUrlScope,
     ) {}
 
     public function __invoke(AccessUrl $url, CreateUserOnAccessUrlInput $data): User
@@ -161,7 +163,7 @@ readonly class CreateUserOnAccessUrlAction
 
     /**
      * The access URL comes from the request path, so it has to be one the caller works on: a
-     * global admin on any URL, anyone else only on a URL they are registered on.
+     * global admin within their managed URLs, anyone else only on a URL they are registered on.
      */
     private function denyUnlessCallerWorksOnUrl(AccessUrl $url): void
     {
@@ -171,7 +173,11 @@ readonly class CreateUserOnAccessUrlAction
             throw new AccessDeniedHttpException();
         }
 
-        if (!$this->security->isGranted('ROLE_GLOBAL_ADMIN') && !$url->hasUser($caller)) {
+        $allowed = $this->security->isGranted('ROLE_GLOBAL_ADMIN')
+            ? $this->accessUrlScope->isUrlManaged($caller, (int) $url->getId())
+            : $url->hasUser($caller);
+
+        if (!$allowed) {
             throw new AccessDeniedHttpException('You cannot create users on this access URL.');
         }
     }

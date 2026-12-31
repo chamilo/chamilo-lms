@@ -37,17 +37,50 @@ final readonly class GradebookLearnerStatisticsCalculator
         Course $course,
         ?Session $session,
     ): array {
-        $scores = [];
-        $results = [];
-        $totalStudents = \count($students);
+        return $this->summarize(
+            (int) $currentUser->getId(),
+            $this->calculateResults($item, $students, $course, $session),
+            \count($students),
+        );
+    }
 
+    /**
+     * @param list<User> $students
+     *
+     * @return array<int, array<string, mixed>> the result of every student, keyed by user id
+     */
+    public function calculateResults(
+        GradebookCategory|GradebookEvaluation|GradebookLink $item,
+        array $students,
+        Course $course,
+        ?Session $session,
+    ): array {
+        $results = [];
         foreach ($students as $student) {
             if (!$student instanceof User || null === $student->getId()) {
                 continue;
             }
 
-            $result = $this->calculateItem($item, $student, $course, $session);
-            $userId = (int) $student->getId();
+            $results[(int) $student->getId()] = $this->calculateItem($item, $student, $course, $session);
+        }
+
+        return $results;
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $studentResults as calculateResults() returns them
+     *
+     * @return array{
+     *     ranking: array{position: int, total: int}|null,
+     *     best: array<string, mixed>|null,
+     *     average: array<string, mixed>|null
+     * }
+     */
+    public function summarize(int $currentUserId, array $studentResults, int $totalStudents): array
+    {
+        $scores = [];
+        $results = [];
+        foreach ($studentResults as $userId => $result) {
             $rawScore = true === ($result['hasResult'] ?? false) && is_numeric($result['score'] ?? null)
                 ? (float) $result['score']
                 : 0.0;
@@ -62,7 +95,7 @@ final readonly class GradebookLearnerStatisticsCalculator
         }
 
         arsort($scores, SORT_NUMERIC);
-        $ranking = $this->resolveRanking((int) $currentUser->getId(), $scores, $totalStudents);
+        $ranking = $this->resolveRanking($currentUserId, $scores, $totalStudents);
         $best = null;
         if ([] !== $results) {
             $bestUserId = array_key_first($scores);
@@ -91,7 +124,7 @@ final readonly class GradebookLearnerStatisticsCalculator
     /**
      * @return array<string, mixed>
      */
-    private function calculateItem(
+    public function calculateItem(
         GradebookCategory|GradebookEvaluation|GradebookLink $item,
         User $user,
         Course $course,

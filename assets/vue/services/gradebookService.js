@@ -5,7 +5,7 @@ const API_BASE = "/gradebook"
 export default {
   /**
    * Builds a secure Gradebook download URL for a server-generated export.
-   * @param {string} scope Export scope: flat, evaluation, learner or students.
+   * @param {string} scope Export scope: flat, evaluation, learner, grades or students.
    * @param {string} format Export format.
    * @param {Object} params Course context and scope-specific identifiers.
    * @returns {string} Export URL.

@@ -14,7 +14,7 @@
       />
       <BaseButton
         v-if="report?.totalItems > 0"
-        :label="t('Export to PDF')"
+        :label="t('Export all to PDF')"
         :to-url="gradebookService.buildExportUrl('students', 'pdf', exportContextParams)"
         icon="file-pdf"
         only-icon
@@ -270,7 +270,7 @@ const exportContextParams = computed(() => ({
 }))
 
 function buildLearnerPdfUrl(userId) {
-  return gradebookService.buildExportUrl("learner", "pdf", {
+  return gradebookService.buildExportUrl("grades", "pdf", {
     ...getActionContextParams(),
     userId,
   })

@@ -2338,12 +2338,14 @@ class Statistics
      */
     public static function getSubscriptionsByDay(string $startDate, string $endDate): array
     {
+        $urlCondition = self::getCurrentUrlEventCondition();
         $conn = Database::getManager()->getConnection();
         $sql = "
         SELECT DATE(default_date) AS date, COUNT(default_id) AS count
         FROM track_e_default
         WHERE default_event_type = :eventType
         AND default_date BETWEEN :start AND :end
+        $urlCondition
         GROUP BY DATE(default_date)
         ORDER BY DATE(default_date)
     ";
@@ -2356,16 +2358,34 @@ class Statistics
     }
 
     /**
+     * With several access URLs, an event belongs to the URL of its course or of its session.
+     */
+    private static function getCurrentUrlEventCondition(): string
+    {
+        if (!api_is_multiple_url_enabled()) {
+            return '';
+        }
+
+        $urlId = api_get_current_access_url_id();
+
+        return ' AND (c_id IN (SELECT c_id FROM '.Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE)
+            .' WHERE access_url_id = '.$urlId.') OR session_id IN (SELECT session_id FROM '
+            .Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION).' WHERE access_url_id = '.$urlId.')) ';
+    }
+
+    /**
      * Returns the number of user unsubscriptions grouped by day.
      */
     public static function getUnsubscriptionsByDay(string $startDate, string $endDate): array
     {
+        $urlCondition = self::getCurrentUrlEventCondition();
         $conn = Database::getManager()->getConnection();
         $sql = "
         SELECT DATE(default_date) AS date, COUNT(default_id) AS count
         FROM track_e_default
         WHERE default_event_type IN (:eventType1, :eventType2)
         AND default_date BETWEEN :start AND :end
+        $urlCondition
         GROUP BY DATE(default_date)
         ORDER BY DATE(default_date)
     ";

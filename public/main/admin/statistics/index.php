@@ -646,6 +646,20 @@ switch ($report) {
         $first = max(0, ((int) $table->page_nr - 1) * $perPage);
 
         $courses = CourseManager::get_course_list();
+        // With several access URLs, only the courses of the current one.
+        if (api_is_multiple_url_enabled()) {
+            $urlCourseIds = array_column(
+                Database::store_result(Database::query(
+                    'SELECT c_id FROM '.Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE)
+                    .' WHERE access_url_id = '.api_get_current_access_url_id()
+                )),
+                'c_id'
+            );
+            $courses = array_values(array_filter(
+                $courses,
+                static fn (array $course): bool => in_array($course['real_id'], $urlCourseIds)
+            ));
+        }
         $coursesTotal = count($courses);
         $endDate = (new DateTime())->format('Y-m-d');
         $dateRanges = [

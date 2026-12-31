@@ -34,10 +34,10 @@ if (isset($fileToLoad)) {
  */
 require_once __DIR__.'/../../../vendor/autoload.php';
 
-// Get settings from the created .env file.
+// Get settings from the created .env file, and from the files that override it (.env.local...), as Symfony does.
 $envFile = __DIR__.'/../../../.env';
 if (file_exists($envFile)) {
-    (new Dotenv())->load($envFile);
+    (new Dotenv())->bootEnv($envFile);
 } else {
     throw new RuntimeException('APP_ENV environment variable is not defined.
         You need to define environment variables for configuration to load variables from a .env file.');

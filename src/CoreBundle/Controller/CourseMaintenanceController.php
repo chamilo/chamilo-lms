@@ -9,6 +9,10 @@ namespace Chamilo\CoreBundle\Controller;
 use Chamilo\CoreBundle\Entity\Course as CourseEntity;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Builder\Cc13Capabilities;
 use Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Builder\Cc13Export;
@@ -363,16 +367,27 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
     }
 
     #[Route('/copy/options', name: 'copy_options', methods: ['GET'])]
-    public function copyOptions(int $node, Request $req): JsonResponse
-    {
+    public function copyOptions(
+        int $node,
+        Request $req,
+        UserHelper $userHelper,
+        AccessUrlHelper $accessUrlHelper,
+        CourseRepository $courseRepository,
+    ): JsonResponse {
         $this->setDebugFromRequest($req);
 
         $current = api_get_course_info();
-        $courseList = CourseManager::getCoursesFollowedByUser(api_get_user_id());
+        $user = $userHelper->getCurrent();
+        $accessUrl = $accessUrlHelper->getCurrent();
+
+        // The courses the user may copy from (CourseVoter::COPY_CONTENT): those they teach in this URL.
+        $courseList = $user && $accessUrl
+            ? $courseRepository->getCoursesInfoByUser($user, $accessUrl, CourseRelUser::TEACHER)
+            : [];
 
         $courses = [];
         foreach ($courseList as $c) {
-            if ((int) $c['real_id'] === (int) ($current['real_id'] ?? 0)) {
+            if ((int) $c['id'] === (int) ($current['real_id'] ?? 0)) {
                 continue;
             }
             $courses[] = [
@@ -1185,12 +1200,12 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             throw new NotFoundHttpException('Source course not found');
         }
 
-        $this->denyAccessUnlessGranted(CourseVoter::VIEW, $course);
+        $this->denyAccessUnlessGranted(CourseVoter::COPY_CONTENT, $course);
     }
 
     /**
      * Importing a backup copies its content into the destination course, so it is only allowed for
-     * a backup the user uploaded in this session, or for one made from a course the user may edit. The source course is read from the course code stored
+     * a backup the user uploaded in this session, or for one made from a course the user may copy from. The source course is read from the course code stored
      * in the backup's course_info.dat, not from the file name. A backup whose source course cannot
      * be resolved (a Moodle package, a course that no longer exists) is left to platform admins.
      */
@@ -1212,7 +1227,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
         }
 
         // The backup holds unpublished items too, so the right to view the source course is not enough.
-        $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course);
+        $this->denyAccessUnlessGranted(CourseVoter::COPY_CONTENT, $course);
     }
 
     /**

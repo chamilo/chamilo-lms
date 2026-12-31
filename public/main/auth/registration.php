@@ -1456,7 +1456,9 @@ if ($form->validate()) {
         }
 
         // Saving user to Session if it was set
-        if (!empty($sessionToRedirect) && !$sessionPremiumChecker) {
+        if (!empty($sessionToRedirect) && !$sessionPremiumChecker
+            && SessionManager::isListedForRegistration((int) $sessionToRedirect)
+        ) {
             $sessionInfo = api_get_session_info($sessionToRedirect);
             if (!empty($sessionInfo)) {
                 SessionManager::subscribeUsersToSession(

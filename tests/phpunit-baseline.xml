@@ -309,11 +309,6 @@
    <issue><![CDATA[Chamilo\CourseBundle\Entity\CWikiCategory::children : Using "ASC" as an order by direction is deprecated in favor of passing a SortDirection instance (ClassMetadata.php:2791 called by ClassMetadata.php:2036, https://github.com/doctrine/orm/issues/11313, package doctrine/orm)]]></issue>
   </line>
  </file>
- <file path="../vendor/doctrine/orm/src/Mapping/Table.php">
-  <line number="26" hash="f4d8e2c446f12fc50bdcab23f3669d69788093cd">
-   <issue><![CDATA[Providing the property $indexes on Doctrine\ORM\Mapping\Table does not have any effect and will be removed in Doctrine ORM 4.0. Please use the Doctrine\ORM\Mapping\Index attribute instead. (Table.php:26 called by AiRequests.php:14, https://github.com/doctrine/orm/pull/11357, package doctrine/orm)]]></issue>
-  </line>
- </file>
  <file path="../vendor/doctrine/orm/src/Mapping/ToOneOwningSideMapping.php">
   <line number="136" hash="342287e838ea17e651e841db77baf06ecc21848f">
    <issue><![CDATA[Specifying the "nullable" attribute for join columns in to-one associations (here, Chamilo\CoreBundle\Entity\CourseRelClass::$course) that are part of the identifier is a no-op.

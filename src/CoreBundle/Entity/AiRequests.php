@@ -11,12 +11,8 @@ use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
-#[ORM\Table(
-    name: 'ai_requests',
-    indexes: [
-        new ORM\Index(columns: ['tool_name', 'tool_item_id'], name: 'idx_ai_requests_lookup'),
-    ]
-)]
+#[ORM\Table(name: 'ai_requests')]
+#[ORM\Index(name: 'idx_ai_requests_lookup', columns: ['tool_name', 'tool_item_id'])]
 #[ORM\Entity(repositoryClass: AiRequestsRepository::class)]
 class AiRequests
 {

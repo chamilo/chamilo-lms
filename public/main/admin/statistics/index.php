@@ -6,6 +6,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\UserMergeHelper;
+use Chamilo\CoreBundle\Helpers\UserMergeRefusedException;
 
 /**
  * This tool show global Statistics on general platform events.
@@ -86,7 +87,7 @@ if ($report === 'duplicated_users' && in_array($action, [
                                 static fn (int $id): bool => $id !== $unifyUserId && Statistics::canChangeAccount($id)
                             ));
 
-                            $mergedCount = $userMergeHelper->mergeUsersBatch($unifyUserId, $mergeIds, null, true);
+                            $mergedCount = $userMergeHelper->mergeUsersBatch($unifyUserId, $mergeIds, null, true, api_get_user_entity());
 
                             if ($mergedCount > 0) {
                                 $msg = sprintf(
@@ -102,6 +103,8 @@ if ($report === 'duplicated_users' && in_array($action, [
                                     false
                                 ));
                             }
+                        } catch (UserMergeRefusedException $e) {
+                            Display::addFlash(Display::return_message(Security::remove_XSS($e->getMessage()), 'error', false));
                         } catch (\Throwable $e) {
                             error_log('[DuplicateUsers] Unify group failed: '.$e->getMessage());
 
@@ -124,7 +127,7 @@ if ($report === 'duplicated_users' && in_array($action, [
                     }
 
                     try {
-                        $ok = $userMergeHelper->mergeUsers($keepUserId, $mergeUserId, null, true);
+                        $ok = $userMergeHelper->mergeUsers($keepUserId, $mergeUserId, null, true, api_get_user_entity());
 
                         if ($ok) {
                             $msg = sprintf(

@@ -486,6 +486,7 @@
         "public/main/work/add_document.php",
         "public/main/work/add_user.php",
         "public/main/work/pending.php",
+        "public/main/work/student_work.php",
         "public/main/work/upload.php",
         "public/main/work/work_missing.php"
     ]

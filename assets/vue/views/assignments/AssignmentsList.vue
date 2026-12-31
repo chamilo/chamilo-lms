@@ -37,7 +37,18 @@
       data-key="id"
     >
       <Column :header="t('Learners')">
-        <template #body="{ data }">{{ data.firstname }} {{ data.lastname }}</template>
+        <template #body="{ data }">
+          <BaseAppLink
+            class="table-link"
+            :to="{
+              name: 'AssignmentLearner',
+              params: { node: route.params.node, userId: data.id },
+              query: route.query,
+            }"
+          >
+            {{ data.firstname }} {{ data.lastname }}
+          </BaseAppLink>
+        </template>
       </Column>
       <Column :header="t('Assignments')">
         <template #body="{ data }">{{ data.submissions }} / {{ data.totalAssignments }}</template>

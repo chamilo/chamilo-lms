@@ -114,6 +114,24 @@ async function updateSubmission(id, data) {
   })
 }
 
+/** What a learner handed in, in all the assignments of the course or session. */
+async function getLearnerSubmissions(userId) {
+  return baseService.get(`/assignments/learners/${userId}`, buildCidParams())
+}
+
+/** @returns {string} Address of a download of a learner: `export.pdf` or `files.zip`. */
+function getLearnerDownloadUrl(userId, file) {
+  return `/assignments/learners/${userId}/${file}?${new URLSearchParams(buildCidParams())}`
+}
+
+function getSubmissionDownloadUrl(submissionId) {
+  return `/assignments/submissions/${submissionId}/download?${new URLSearchParams(buildCidParams())}`
+}
+
+async function deleteLearnerSubmissions(userId) {
+  return baseService.delete(`/assignments/learners/${userId}/submissions`, { params: buildCidParams() })
+}
+
 /** Skills that the form of an assignment offers: `options` is null when they are disabled. */
 async function getSkillOptions(assignmentId = 0) {
   return baseService.get("/assignments/skill-options", { ...buildCidParams(), assignment: assignmentId })
@@ -346,6 +364,10 @@ export default {
   deleteAssignmentSubmission,
   updateSubmission,
   updateSubmissionVisibility,
+  getLearnerSubmissions,
+  getLearnerDownloadUrl,
+  getSubmissionDownloadUrl,
+  deleteLearnerSubmissions,
   getSkillOptions,
   getCorrectionOptions,
   setSubmissionSkill,

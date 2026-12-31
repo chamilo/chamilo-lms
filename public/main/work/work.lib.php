@@ -5328,7 +5328,7 @@ function getWorkUserListData(
     if (!empty($userList)) {
         foreach ($userList as $userId) {
             $user = api_get_user_info($userId);
-            $link = api_get_path(WEB_CODE_PATH).'work/student_work.php?'.api_get_cidreq().'&studentId='.$user['user_id'];
+            $link = api_get_path(WEB_PATH).'resources/assignment/'.(int) api_get_course_entity()?->getResourceNode()?->getId().'/learner/'.$user['user_id'].'?'.api_get_cidreq();
             $url = Display::url(api_get_person_name($user['firstname'], $user['lastname']), $link);
             $userWorks = 0;
             if (!empty($workIdList)) {

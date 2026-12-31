@@ -270,6 +270,8 @@ class PlatformConfigurationController extends AbstractController
                 'work.allow_only_one_assignment_per_user',
                 'work.add_fullname_in_file_download',
                 'work.block_assignment_score_edition',
+                'work.block_assignment_edition',
+                'work.block_assignment_add_documents',
                 'work.allow_redirect_to_main_page_after_work_upload',
                 'course.course_creation_form_hide_course_code',
                 'course.course_creation_form_set_course_category_mandatory',

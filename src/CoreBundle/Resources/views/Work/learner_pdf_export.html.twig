@@ -1,0 +1,18 @@
+<h1>{{ learnerName }}</h1>
+<p><strong>{{ 'Course'|trans }}:</strong> {{ course.title }}</p>
+{% if session %}
+    <p><strong>{{ 'Session'|trans }}:</strong> {{ session.title }}</p>
+{% endif %}
+{% for submission in submissions %}
+    <h2>{{ submission.publicationParent.title }} [{{ submission.title }}]</h2>
+    <p>
+        <strong>{{ 'Time of reception'|trans }}:</strong> {{ submission.sentDate|date('Y-m-d H:i') }}<br />
+        <strong>{{ 'Score'|trans }}:</strong>
+        {% if submission.qualificatorId > 0 or submission.qualification != 0 %}
+            {{ submission.qualification }}{% if submission.publicationParent.qualification %} / {{ submission.publicationParent.qualification }}{% endif %}
+        {% else %}
+            {{ 'Not graded yet'|trans }}
+        {% endif %}
+    </p>
+    <div>{{ submission.description|remove_xss|raw }}</div>
+{% endfor %}

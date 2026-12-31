@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Helpers\Gradebook;
 
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookScoreDisplay;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\State\Gradebook\GradebookContextResolver;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -19,6 +20,7 @@ final readonly class GradebookRankingHelper
     public function __construct(
         private GradebookContextResolver $contextResolver,
         private EntityManagerInterface $entityManager,
+        private SettingsManager $settingsManager,
     ) {}
 
     public function isEnabled(): bool
@@ -27,11 +29,12 @@ final readonly class GradebookRankingHelper
     }
 
     /**
-     * @param GradebookCategory $rootCategory the ranges belong to the whole Gradebook, not to its categories
+     * The ranges of the category or, when it has none, those of the category it is in: they are usually set once, on
+     * the main category, for the whole Gradebook.
      *
      * @return list<array{score: float, display: string}>
      */
-    public function getRanges(GradebookCategory $rootCategory): array
+    public function getRanges(GradebookCategory $category): array
     {
         if (!$this->isEnabled()) {
             return [];
@@ -42,11 +45,50 @@ final readonly class GradebookRankingHelper
                 'score' => (float) $row->getScore(),
                 'display' => (string) $row->getDisplay(),
             ],
-            array_values($this->entityManager->getRepository(GradebookScoreDisplay::class)->findBy(
-                ['category' => $rootCategory],
-                ['score' => 'ASC'],
-            )),
+            $this->getRows($category),
         );
+    }
+
+    /**
+     * The percentage under which a score is shown in red, null when the platform does not colour the scores.
+     */
+    public function getColorSplit(GradebookCategory $category): ?float
+    {
+        if (!$this->contextResolver->isSettingEnabled('gradebook.my_display_coloring')) {
+            return null;
+        }
+
+        if ($this->isEnabled()) {
+            $rows = $this->getRows($category);
+            if ([] !== $rows) {
+                return (float) $rows[0]->getScoreColorPercent();
+            }
+        }
+        $value = $this->settingsManager->getSetting('gradebook.gradebook_score_display_colorsplit', true);
+
+        return is_numeric($value) ? (float) $value : 50.0;
+    }
+
+    /**
+     * @return list<GradebookScoreDisplay>
+     */
+    private function getRows(GradebookCategory $category): array
+    {
+        $current = $category;
+        $visited = [];
+        while (null !== $current && !isset($visited[(int) $current->getId()])) {
+            $rows = $this->entityManager->getRepository(GradebookScoreDisplay::class)->findBy(
+                ['category' => $current],
+                ['score' => 'ASC'],
+            );
+            if ([] !== $rows) {
+                return array_values($rows);
+            }
+            $visited[(int) $current->getId()] = true;
+            $current = $current->getParent();
+        }
+
+        return [];
     }
 
     /**

@@ -35,8 +35,22 @@ final readonly class GradebookExportService
         private SettingsManager $settingsManager,
     ) {}
 
-    public function createFlatResponse(GradebookReport $report, string $format, string $courseTitle): Response
-    {
+    /**
+     * @param array<string, string> $summary    the table above the PDF one, label => value
+     * @param bool                  $portrait   orientation of the PDF
+     * @param bool                  $onlyTotals leaves out the columns of the assessments
+     */
+    public function createFlatResponse(
+        GradebookReport $report,
+        string $format,
+        string $courseTitle,
+        array $summary = [],
+        bool $portrait = false,
+        bool $onlyTotals = false,
+    ): Response {
+        if ($onlyTotals) {
+            $report->columns = [];
+        }
         [$headers, $rows] = $this->buildFlatTable($report);
         $baseName = $this->safeFileName('gradebook-results-'.$courseTitle);
 
@@ -49,7 +63,10 @@ final readonly class GradebookExportService
                 $rows,
                 $baseName.'.pdf',
                 $this->translator->trans('List view').' - '.$courseTitle,
-                'L',
+                $portrait ? 'P' : 'L',
+                array_filter($summary, static fn (string $value): bool => '' !== $value),
+                false,
+                true,
             ),
             default => throw new RuntimeException('Unsupported Gradebook flat export format.'),
         };
@@ -215,7 +232,7 @@ final readonly class GradebookExportService
             $headers[] = (string) ($field['label'] ?? $field['variable'] ?? '');
         }
         foreach ($report->columns as $column) {
-            $headers[] = (string) ($column['title'] ?? '');
+            $headers[] = $this->columnTitle($column);
         }
         $headers[] = $this->translator->trans('Total');
         if (true === ($report->settings['customScoreStandalone'] ?? false)) {
@@ -240,9 +257,7 @@ final readonly class GradebookExportService
                 $score = $scores[(string) ($column['key'] ?? '')] ?? null;
                 $values[] = \is_array($score) ? $this->formatScoreResult($score, $report->settings) : '';
             }
-            $values[] = \is_array($row['total'] ?? null)
-                ? $this->formatTotal($row['total'], $report->settings)
-                : '';
+            $values[] = $this->formatFlatTotal($row['total'] ?? null, $report->settings);
             if (true === ($report->settings['customScoreStandalone'] ?? false)) {
                 $values[] = (string) ($row['customScore'] ?? '');
             }
@@ -495,6 +510,7 @@ final readonly class GradebookExportService
         string $orientation,
         array $summary = [],
         bool $showFeedbackArea = false,
+        bool $showSignatures = false,
     ): Response {
         $html = '<html><head><meta charset="UTF-8"><style>'.$this->pdfCss().'</style></head><body>';
         $html .= '<h1>'.$this->escape($title).'</h1>';
@@ -520,6 +536,9 @@ final readonly class GradebookExportService
         $html .= '</tbody></table>';
         if ($showFeedbackArea) {
             $html .= $this->feedbackAreaHtml();
+        }
+        if ($showSignatures) {
+            $html .= $this->signaturesHtml();
         }
         $html .= '</body></html>';
 
@@ -592,6 +611,55 @@ final readonly class GradebookExportService
     private function feedbackAreaHtml(): string
     {
         return '<div class="feedback"><h2>'.$this->escape($this->translator->trans('Feedback')).'</h2><div class="feedback-box">&nbsp;</div></div>';
+    }
+
+    private function signaturesHtml(): string
+    {
+        $html = '<br /><br /><table width="100%"><tr>';
+        foreach (['Drh', 'Teacher', 'Date'] as $signature) {
+            $html .= '<td align="center">_____________________________<br />'
+                .$this->escape($this->translator->trans($signature)).'</td>';
+        }
+
+        return $html.'</tr></table>';
+    }
+
+    /**
+     * @param array<string, mixed> $column
+     */
+    private function columnTitle(array $column): string
+    {
+        $title = (string) ($column['title'] ?? '');
+        $weight = $column['relativeWeight'] ?? null;
+
+        return is_numeric($weight) ? $title.' '.round((float) $weight, 1).' %' : $title;
+    }
+
+    /**
+     * The total of the list view, as the page shows it: "90 % (18 / 20)", or its level in the score model.
+     *
+     * @param array<string, mixed> $settings
+     */
+    private function formatFlatTotal(mixed $total, array $settings): string
+    {
+        if (!\is_array($total) || true !== ($total['hasResult'] ?? false)) {
+            return '';
+        }
+        if (\is_array($total['scoreLevel'] ?? null) || !is_numeric($total['percentage'] ?? null)) {
+            return $this->formatScoreResult($total, $settings);
+        }
+
+        $decimals = max(0, min(6, (int) ($settings['numberDecimals'] ?? 2)));
+        $percentage = $this->number($total['percentage'], $decimals).' %';
+        if (true === ($settings['onlyNumbers'] ?? false)
+            || !is_numeric($total['score'] ?? null)
+            || !is_numeric($total['maxScore'] ?? null)
+        ) {
+            return $percentage;
+        }
+
+        return $percentage.' ('.$this->formatWeightedScore($total['score'], $decimals)
+            .' / '.$this->formatWeightedScore($total['maxScore'], $decimals).')';
     }
 
     private function downloadResponse(string $content, string $contentType, string $fileName): Response

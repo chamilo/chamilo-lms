@@ -110,6 +110,15 @@
             type="secondary-text"
           />
           <BaseButton
+            v-if="canExportTotals(overview.currentCategory)"
+            :label="t('Export to PDF')"
+            :to-url="buildTotalsPdfUrl(overview.currentCategory)"
+            icon="file-pdf"
+            only-icon
+            size="normal"
+            type="primary-text"
+          />
+          <BaseButton
             v-if="overview.settings?.lockingEnabled && !overview.currentCategory?.locked"
             :label="t('Locked')"
             icon="lock"
@@ -515,6 +524,15 @@
                   size="small"
                   type="secondary-text"
                   @click="startMoveCategory(data)"
+                />
+                <BaseButton
+                  v-if="canExportTotals(data)"
+                  :label="t('Export to PDF')"
+                  :to-url="buildTotalsPdfUrl(data)"
+                  icon="file-pdf"
+                  only-icon
+                  size="small"
+                  type="primary-text"
                 />
                 <BaseButton
                   v-if="overview.settings?.lockingEnabled && !data.locked"
@@ -1472,6 +1490,23 @@ function buildCategoryRoute(categoryId) {
     params: { node: route.params.node },
     query,
   }
+}
+
+// Once a category is locked, its totals can be downloaded with room for the signatures
+function canExportTotals(category) {
+  const settings = overview.value?.settings
+
+  return true === settings?.lockingEnabled && true === category?.locked && true !== settings.hidePdfReportButton
+}
+
+function buildTotalsPdfUrl(category) {
+  return gradebookService.buildExportUrl("flat", "pdf", {
+    ...getContextParams(false),
+    categoryId: category.id,
+    sortBy: "lastName",
+    onlyTotals: 1,
+    orientation: "portrait",
+  })
 }
 
 function buildReportRoute(name) {

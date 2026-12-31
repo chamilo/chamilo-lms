@@ -2,6 +2,9 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+
 require_once __DIR__.'/../inc/global.inc.php';
 require_once __DIR__.'/lib/fe/exportgradebook.php';
 
@@ -24,6 +27,15 @@ if (!$isDrhOfCourse) {
 
 $categoryId = isset($_REQUEST['selectcat']) ? (int) $_REQUEST['selectcat'] : 0;
 GradebookUtils::protectElementInCurrentCourse('CATE', $categoryId);
+
+// The teachers have this page in Vue. The human resources managers of the course still need this one.
+if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)
+    && Container::$container->get(IsAllowedToEditHelper::class)->check(coach: true)
+) {
+    header('Location: /gradebook/redirect?'.http_build_query(['view' => 'flat'] + $_GET));
+
+    exit;
+}
 
 if (isset($_POST['submit']) && isset($_POST['keyword'])) {
     $searchKeyword = trim(Security::remove_XSS((string) $_POST['keyword']));

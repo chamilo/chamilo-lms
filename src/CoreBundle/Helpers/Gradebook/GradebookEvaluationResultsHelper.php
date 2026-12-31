@@ -20,11 +20,9 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
-use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\State\Gradebook\GradebookEvaluationImportProcessor;
 use Chamilo\CoreBundle\State\Gradebook\GradebookEvaluationResultActionProcessor;
-use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -45,11 +43,11 @@ final readonly class GradebookEvaluationResultsHelper
         private EntityManagerInterface $entityManager,
         private Security $security,
         private SettingsManager $settingsManager,
-        private CourseSettingPolicyManager $courseSettingPolicyManager,
         private CsrfTokenManagerInterface $csrfTokenManager,
         private ExtraFieldValuesRepository $extraFieldValuesRepository,
         private UserRepository $userRepository,
         private GradebookRankingHelper $rankingHelper,
+        private GradebookScoreModelHelper $scoreModelHelper,
     ) {}
 
     public function buildReport(GradebookContext $resolved, GradebookEvaluationResultsCriteria $criteria): GradebookEvaluationResults
@@ -329,44 +327,8 @@ final readonly class GradebookEvaluationResultsHelper
      */
     public function getScoreOptions(Course $course, float $maxScore): array
     {
-        $setting = $this->settingsManager->getDecodedSetting('exercise.score_grade_model');
-        if (!\is_array($setting) || !isset($setting['models']) || !\is_array($setting['models']) || [] === $setting['models']) {
-            return [];
-        }
-
-        $modelId = -1;
-        $courseSettings = $this->entityManager->getRepository(CCourseSetting::class)->findBy(
-            ['cId' => (int) $course->getId(), 'variable' => 'score_model_id'],
-            ['iid' => 'ASC'],
-        );
-        foreach ($courseSettings as $courseSetting) {
-            if (!$courseSetting instanceof CCourseSetting || null === $courseSetting->getValue()) {
-                continue;
-            }
-
-            $modelId = (int) $courseSetting->getValue();
-
-            break;
-        }
-
-        $modelId = (int) $this->courseSettingPolicyManager->effectiveValue(
-            'score_model_id',
-            -1 === $modelId ? null : (string) $modelId,
-            '-1',
-        );
-
-        $selectedModel = $setting['models'][0];
-        if (-1 !== $modelId) {
-            foreach ($setting['models'] as $model) {
-                if (\is_array($model) && (int) ($model['id'] ?? 0) === $modelId) {
-                    $selectedModel = $model;
-
-                    break;
-                }
-            }
-        }
-
-        if (!\is_array($selectedModel) || !isset($selectedModel['score_list']) || !\is_array($selectedModel['score_list'])) {
+        $selectedModel = $this->scoreModelHelper->getModel($course);
+        if (null === $selectedModel) {
             return [];
         }
 

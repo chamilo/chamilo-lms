@@ -28,5 +28,6 @@ final readonly class GradebookReportCriteria
         public string $sortDirection,
         public bool $exportAll,
         public bool $includeScores,
+        public bool $onlyNumbers = false,
     ) {}
 }

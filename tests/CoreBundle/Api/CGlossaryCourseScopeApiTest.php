@@ -38,7 +38,7 @@ final class CGlossaryCourseScopeApiTest extends AbstractApiTest
      */
     private array $temporaryFiles = [];
 
-    protected function tearDown(): void
+    public function tearDown(): void
     {
         foreach ($this->temporaryFiles as $path) {
             @unlink($path);

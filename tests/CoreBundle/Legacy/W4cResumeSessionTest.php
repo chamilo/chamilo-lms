@@ -26,7 +26,7 @@ final class W4cResumeSessionTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
 
-    protected function setUp(): void
+    public function setUp(): void
     {
         parent::setUp();
         $httpSession = new HttpSession(new MockArraySessionStorage());

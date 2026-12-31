@@ -38,7 +38,7 @@ final class SkillAssignmentScopeTest extends AbstractApiTest
         $settings->updateSetting('skill.allow_skill_rel_items', 'true');
     }
 
-    protected function tearDown(): void
+    public function tearDown(): void
     {
         self::getContainer()->get(SettingsManager::class)
             ->updateSetting('skill.allow_skill_rel_items', (string) $this->originalSetting)

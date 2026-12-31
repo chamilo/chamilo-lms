@@ -42,7 +42,7 @@ final class ApiHrmCourseScopeTest extends AbstractApiTest
         ChamiloSession::erase('_user');
     }
 
-    protected function tearDown(): void
+    public function tearDown(): void
     {
         ChamiloSession::erase('_user');
         self::getContainer()->get('security.token_storage')->setToken(null);

@@ -53,7 +53,7 @@ final class TrackingIsAllowToTrackTest extends AbstractApiTest
         ChamiloSession::erase('is_session_general_coach');
     }
 
-    protected function tearDown(): void
+    public function tearDown(): void
     {
         ChamiloSession::erase('_user');
         ChamiloSession::erase('is_courseTutor');

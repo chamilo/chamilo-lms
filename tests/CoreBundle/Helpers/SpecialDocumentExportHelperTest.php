@@ -35,7 +35,7 @@ final class SpecialDocumentExportHelperTest extends AbstractApiTest
      */
     private array $temporaryFiles = [];
 
-    protected function tearDown(): void
+    public function tearDown(): void
     {
         foreach ($this->temporaryFiles as $file) {
             if (is_file($file)) {

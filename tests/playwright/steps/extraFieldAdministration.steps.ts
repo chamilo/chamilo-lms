@@ -80,6 +80,12 @@ When("I configure the following session extra fields:", async ({ page }, table: 
   }
 })
 
+When("I configure the following {string} extra fields:", async ({ page }, handler: string, table: DataTable) => {
+  for (const row of table.hashes()) {
+    await configureField(page, handler, row)
+  }
+})
+
 When("I manage a temporary {string} extra field through Vue", async ({ page }, handler: string) => {
   expect(["user", "course"]).toContain(handler)
   const variable = `qa07b_${Date.now()}_${handler}`

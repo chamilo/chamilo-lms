@@ -85,6 +85,11 @@ final class LegacyPageGuardsTripwireTest extends TestCase
         $this->assertStringContainsString('array_diff($selectedUserIds, [api_get_user_id()])', $page);
     }
 
+    public function testWritingNotesRequiresARealSubscription(): void
+    {
+        $this->assertStringContainsString('!NotebookManager::canCurrentUserWrite()', $this->page('notebook/index.php'));
+    }
+
     private function page(string $path): string
     {
         return (string) file_get_contents(__DIR__.'/../../../public/main/'.$path);

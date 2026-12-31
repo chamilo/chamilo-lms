@@ -39,6 +39,10 @@ Event::event_access_tool(TOOL_NOTEBOOK);
 $currentUserId = api_get_user_id();
 $action = $_GET['action'] ?? '';
 
+if (in_array($action, ['addnote', 'editnote', 'deletenote'], true) && !NotebookManager::canCurrentUserWrite()) {
+    api_not_allowed(true);
+}
+
 $logInfo = [
     'tool' => TOOL_NOTEBOOK,
     'tool_id' => 0,

@@ -121,6 +121,16 @@ final class PortfolioItemAccessTest extends KernelTestCase
         self::assertStringNotContainsString('onerror', $shown);
     }
 
+    public function testOnlyRegisteredUsersWriteInTheCourse(): void
+    {
+        $member = $this->createUser('pf_write_member');
+        $guest = $this->createUser('pf_write_guest');
+        $course = $this->courseOf('Portfolio write course', $member);
+
+        self::assertTrue($this->call($member, 'canCurrentUserWriteInCourse', [], $course));
+        self::assertFalse($this->call($guest, 'canCurrentUserWriteInCourse', [], $course));
+    }
+
     private function courseOf(string $title, User ...$learners): Course
     {
         $course = $this->createCourse($title);

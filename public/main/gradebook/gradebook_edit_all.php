@@ -87,6 +87,10 @@ $table_evaluated[LINK_SURVEY] = [
 ];
 
 $submitted = isset($_POST['submitted']) ? $_POST['submitted'] : '';
+// The weights form is a hand-built one on a legacy page, so nothing is written without the session token.
+if ((1 == $submitted || isset($_POST['link']) || isset($_POST['evaluation'])) && !Security::check_token('post')) {
+    api_not_allowed(true);
+}
 if (1 == $submitted) {
     Display::addFlash(Display::return_message(get_lang('Weights updated successfully')));
     if (isset($_POST['evaluation'])) {
@@ -147,7 +151,7 @@ foreach ($links as &$row) {
     }
 
     $output .= '<tr><td>'.GradebookUtils::build_type_icon_tag($row['type']).'</td>
-               <td> '.$resource_name.' '.
+               <td> '.Security::remove_XSS((string) $resource_name).' '.
         Display::label(
             $table_evaluated[$row['type']][3],
             'info'
@@ -182,7 +186,7 @@ foreach ($evaluations as $evaluationRow) {
 
     $output .= '<tr>
                 <td>'.GradebookUtils::build_type_icon_tag('evalnotempty').'</td>
-                <td>'.$evaluationRow['title'].' '.Display::label(get_lang('Score')).'</td>';
+                <td>'.Security::remove_XSS($evaluationRow['title']).' '.Display::label(get_lang('Score')).'</td>';
     $output .= '<td>
                     <input type="hidden" name="eval_'.$evaluationRow['id'].'" value="1" />
                     <input
@@ -316,6 +320,7 @@ echo Display::return_message($warning_message, 'warning', false);
         <?php echo $output; ?>
     </table>
     <input type="hidden" name="submitted" value="1"/>
+    <input type="hidden" name="sec_token" value="<?php echo Security::get_existing_token(); ?>"/>
     <br/>
     <button class="btn btn--primary" type="submit" name="name"
             value="<?php echo get_lang('Save'); ?>">

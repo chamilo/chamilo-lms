@@ -182,6 +182,48 @@ Feature: LP tool
     Then I should see "LP 1"
     And I should see "LP category 1"
 
+  # After the scenarios that open "LP 1" as a student: from here on, only the selected users can.
+  Scenario: Restrict the LP to selected users
+    Given I am on "/main/lp/lp_controller.php?cid=3&action=list"
+    And I wait for the page to be loaded when ready
+    When I click the "a[title='Settings']" icon in the LP panel for "LP 1"
+    And I wait up to 30 seconds for the element "text=Save course settings" to appear
+    And the field "title" should have value "LP 1"
+    And I press "Advanced settings"
+    And I check the "Selected users and groups" radio button
+    And I press "Save course settings"
+    And I wait up to 30 seconds for the element "text=Create a new document" to appear
+    And I am on "/main/lp/lp_controller.php?cid=3&action=list"
+    Then I wait up to 30 seconds for the element "a[title='Advanced learning path access']" to appear
+
+  Scenario: Give a student access to the LP between two dates
+    Given I make sure "acostea" is subscribed to the course with id 3 with status 5
+    And I am on "/main/lp/lp_controller.php?cid=3&action=list"
+    And I wait up to 30 seconds for the element "a[title='Advanced learning path access']" to appear
+    When I click the "a[title='Advanced learning path access']" icon in the LP panel for "LP 1"
+    And I wait up to 30 seconds for the element "tr:has-text('acostea')" to appear
+    And I click the "button[title='Add']" icon in the row for "acostea"
+    And I uncheck "is_open_without_date"
+    # A date field with a time is read-only: the day is chosen in the calendar.
+    And I click the "#lp-advanced-access-start-date" element
+    And I click the ".p-datepicker-today .p-datepicker-day" element
+    And I press "Select"
+    And I click the "#lp-advanced-access-end-date" element
+    And I click the ".p-datepicker-next-button" element
+    And I click the ".p-datepicker-day-cell:not(.p-datepicker-other-month) .p-datepicker-day" element
+    And I press "Select"
+    And the field "lp-advanced-access-start-date" should contain "/20"
+    And the field "lp-advanced-access-end-date" should contain "/20"
+    And I remember the value of the field "lp-advanced-access-start-date"
+    And I remember the value of the field "lp-advanced-access-end-date"
+    And I press "Save restriction"
+    And I wait up to 30 seconds for the element "tr:has-text('acostea') button[title='Edit']" to appear
+    And I reload the current page
+    And I wait up to 30 seconds for the element "tr:has-text('acostea') button[title='Edit']" to appear
+    And I click the "button[title='Edit']" icon in the row for "acostea"
+    Then the field "lp-advanced-access-start-date" should have the remembered value
+    And the field "lp-advanced-access-end-date" should have the remembered value
+
   Scenario: Delete a LP
     Given I am on "/main/lp/lp_controller.php?cid=3&action=list"
     And I wait for the page to be loaded when ready

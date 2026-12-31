@@ -75,11 +75,15 @@ final class AiOpenAnswerGradeAccessTest extends AbstractApiTest
 
     private function grade(User $user, int $exeId, int $questionId, Course $course): ResponseInterface
     {
-        return $this->createClientWithCredentials($this->getUserTokenFromUser($user))->request(
+        // On 2.0 only the /api firewall reads a bearer token, so this route needs a session.
+        $client = self::createClient();
+        $client->getKernelBrowser()->loginUser($user);
+
+        return $client->request(
             'POST',
             self::URI,
             [
-                'headers' => ['Accept' => 'application/json'],
+                'headers' => ['Accept' => 'application/json', 'Sec-Fetch-Site' => 'same-origin'],
                 'extra' => [
                     'parameters' => [
                         'exeId' => $exeId,

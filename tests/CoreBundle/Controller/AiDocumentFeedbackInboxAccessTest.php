@@ -66,11 +66,15 @@ final class AiDocumentFeedbackInboxAccessTest extends AbstractApiTest
 
     private function saveToInbox(User $user, Course $course): ResponseInterface
     {
-        return $this->createClientWithCredentials($this->getUserTokenFromUser($user))->request(
+        // On 2.0 only the /api firewall reads a bearer token, so this route needs a session.
+        $client = self::createClient();
+        $client->getKernelBrowser()->loginUser($user);
+
+        return $client->request(
             'POST',
             self::URI,
             [
-                'headers' => ['Accept' => 'application/json'],
+                'headers' => ['Accept' => 'application/json', 'Sec-Fetch-Site' => 'same-origin'],
                 'json' => [
                     'cid' => $course->getId(),
                     'document_title' => 'AI inbox document',

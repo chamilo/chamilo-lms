@@ -33,9 +33,10 @@ final class PlatformConfigurationPushSettingsTest extends AbstractApiTest
             ]),
         );
 
-        $client = $this->createClientWithCredentials($this->getUserTokenFromUser(
-            $this->createUser('push_settings_student'),
-        ));
+        // On 2.0 only the /api firewall reads a bearer token, so this route needs a session.
+        $student = $this->createUser('push_settings_student');
+        $client = self::createClient();
+        $client->getKernelBrowser()->loginUser($student);
         $response = $client->request('GET', '/platform-config/list');
         $this->assertResponseIsSuccessful();
 

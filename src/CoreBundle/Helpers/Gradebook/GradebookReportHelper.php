@@ -946,7 +946,7 @@ final readonly class GradebookReportHelper
      *
      * @return array<string, mixed>
      */
-    private function convertScoreToExercisePlatformScale(array $result, array $settings): array
+    public function convertScoreToExercisePlatformScale(array $result, array $settings): array
     {
         $minimum = $settings['exerciseMinScore'] ?? null;
         $maximum = $settings['exerciseMaxScore'] ?? null;
@@ -971,6 +971,17 @@ final readonly class GradebookReportHelper
         $result['percentage'] = 0.0 !== $maximum ? ($convertedScore / $maximum) * 100.0 : null;
 
         return $result;
+    }
+
+    /**
+     * @return array{exerciseMinScore: float|null, exerciseMaxScore: float|null}
+     */
+    public function getExerciseScaleSettings(): array
+    {
+        return [
+            'exerciseMinScore' => $this->getNumericSetting('exercise.exercise_min_score'),
+            'exerciseMaxScore' => $this->getNumericSetting('exercise.exercise_max_score'),
+        ];
     }
 
     private function getNumericSetting(string $name): ?float

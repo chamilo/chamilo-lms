@@ -459,7 +459,7 @@ Feature: Assessments tool
     Then I should see "Minimum certification score"
     Then I press "Students list report"
     And I wait for the page content to settle
-    And I press "Export to PDF"
+    And I press "Export all to PDF"
     Then I should not see an error
 
   # @skip 2026-08-06: recurring real-CI-only failure across multiple runs.

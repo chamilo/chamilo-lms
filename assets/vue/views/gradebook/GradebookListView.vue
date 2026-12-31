@@ -168,7 +168,7 @@
           <BaseButton
             v-if="!overview.settings?.hidePdfReportButton"
             :label="t('Report')"
-            :to-url="gradebookService.buildExportUrl('learner', 'pdf', getContextParams())"
+            :to-url="gradebookService.buildExportUrl('grades', 'pdf', getContextParams())"
             icon="file-pdf"
             only-icon
             size="normal"

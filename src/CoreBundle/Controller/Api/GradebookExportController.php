@@ -9,10 +9,13 @@ namespace Chamilo\CoreBundle\Controller\Api;
 use Chamilo\CoreBundle\ApiResource\Gradebook\GradebookReport;
 use Chamilo\CoreBundle\Dto\Gradebook\GradebookContext;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\Gradebook\GradebookEvaluationResultsHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookLearnerGradesHelper;
 use Chamilo\CoreBundle\Helpers\Gradebook\GradebookLearnerReportHelper;
 use Chamilo\CoreBundle\Helpers\Gradebook\GradebookReportHelper;
+use Chamilo\CoreBundle\Helpers\ThemeHelper;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookExportService;
 use Chamilo\CoreBundle\State\Gradebook\GradebookContextResolver;
 use Chamilo\CoreBundle\State\Gradebook\GradebookCriteriaFactory;
@@ -33,7 +36,7 @@ use const PHP_SESSION_ACTIVE;
     '/api/gradebook/export/{scope}.{format}',
     name: 'gradebook_export',
     requirements: [
-        'scope' => 'flat|evaluation|learner|students',
+        'scope' => 'flat|evaluation|learner|grades|students',
         'format' => 'csv|xls|docx|pdf|xml',
     ],
     methods: ['GET'],
@@ -49,6 +52,8 @@ final readonly class GradebookExportController
         private GradebookExportService $exportService,
         private EntityManagerInterface $entityManager,
         private TranslatorInterface $translator,
+        private GradebookLearnerGradesHelper $learnerGradesHelper,
+        private ThemeHelper $themeHelper,
     ) {}
 
     public function __invoke(Request $request, string $scope, string $format): Response
@@ -63,7 +68,8 @@ final readonly class GradebookExportController
             'flat' => $this->exportFlat($request, $format, $course),
             'evaluation' => $this->exportEvaluation($request, $format, $course),
             'learner' => $this->exportLearner($request, $format, $course),
-            'students' => $this->exportStudents($request, $format, $course),
+            'grades' => $this->exportGrades($request, $format),
+            'students' => $this->exportStudents($request, $format),
             default => throw new BadRequestHttpException('Unsupported Gradebook export scope.'),
         };
     }
@@ -158,35 +164,72 @@ final readonly class GradebookExportController
         return $this->exportService->createLearnerPdfResponse($report, $course->getTitle());
     }
 
-    private function exportStudents(Request $request, string $format, Course $course): Response
+    /**
+     * The grades of one learner: the same table, statistics and chart as exportStudents().
+     */
+    private function exportGrades(Request $request, string $format): Response
+    {
+        if ('pdf' !== $format) {
+            throw new BadRequestHttpException('The grades of a learner can only be exported as PDF.');
+        }
+
+        $context = $this->contextResolver->resolve($request);
+        if (!$context->canManage
+            && $this->contextResolver->isSettingEnabled('gradebook.gradebook_hide_pdf_report_button')
+        ) {
+            throw new AccessDeniedHttpException('Gradebook PDF reports are disabled by platform settings.');
+        }
+        $userId = $request->query->getInt('userId');
+
+        return $this->createGradesResponse($request, $context, [$userId > 0 ? $userId : (int) $context->user->getId()]);
+    }
+
+    private function exportStudents(Request $request, string $format): Response
     {
         if ('pdf' !== $format) {
             throw new BadRequestHttpException('The learner summary can only be exported as PDF.');
         }
 
-        $resolved = $this->contextResolver->resolve($request);
+        $context = $this->contextResolver->resolve($request);
         $report = $this->reportHelper->buildReport(
-            $resolved,
+            $context,
             $this->criteriaFactory->reportFrom($request, exportAll: true, includeScores: false),
         );
-        $reports = [];
-        foreach ($report->rows as $row) {
-            $user = \is_array($row['user'] ?? null) ? $row['user'] : [];
-            $userId = (int) ($user['id'] ?? 0);
-            if ($userId <= 0) {
-                continue;
-            }
-            $reports[] = $this->learnerReportHelper->buildReport(
-                $resolved,
-                $this->criteriaFactory->learnerReportFrom($request, $userId),
-            );
-        }
 
-        return $this->exportService->createStudentsPdfResponse(
-            $reports,
-            $course->getTitle(),
-            (string) ($report->category['title'] ?? ''),
+        return $this->createGradesResponse(
+            $request,
+            $context,
+            array_map(static fn (array $row): int => (int) $row['user']['id'], $report->rows),
+            true,
         );
+    }
+
+    /**
+     * @param list<int> $learnerIds
+     */
+    private function createGradesResponse(Request $request, GradebookContext $context, array $learnerIds, bool $all = false): Response
+    {
+        $categoryId = $request->query->getInt('categoryId');
+        $grades = $this->learnerGradesHelper->build($context, $categoryId, $learnerIds);
+        $category = $categoryId > 0 ? $this->entityManager->getRepository(GradebookCategory::class)->find($categoryId) : null;
+
+        return $this->exportService->createGradesPdfResponse(
+            $grades,
+            $context->course->getTitle(),
+            null !== $category?->getParent() ? $category->getTitle() : '',
+            $this->getPdfLogo(),
+            $context->canManage ? $context->user->getFullName() : '',
+            $all ? 'all-'.$context->course->getTitle() : $grades[0]->learner->getFullName(),
+        );
+    }
+
+    private function getPdfLogo(): string
+    {
+        $logo = $this->contextResolver->isSettingEnabled('display.pdf_logo_header')
+            ? $this->themeHelper->getAssetBase64Encoded('images/pdf_logo_header.png')
+            : '';
+
+        return '' !== $logo ? $logo : $this->themeHelper->getAssetBase64Encoded('images/header-logo.png');
     }
 
     private function getCourse(Request $request): Course

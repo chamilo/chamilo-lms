@@ -2,6 +2,8 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use ChamiloSession as Session;
 
 require_once __DIR__.'/../inc/global.inc.php';
@@ -11,6 +13,15 @@ api_protect_course_script(true);
 api_set_more_memory_and_time_limits();
 api_block_anonymous_users();
 GradebookUtils::block_students();
+
+// The teachers have this page in Vue.
+if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)
+    && Container::$container->get(IsAllowedToEditHelper::class)->check(coach: true)
+) {
+    header('Location: /gradebook/redirect?'.http_build_query(['view' => 'students'] + $_GET));
+
+    exit;
+}
 
 $cat_id = isset($_GET['selectcat']) ? (int) $_GET['selectcat'] : null;
 $action = isset($_GET['action']) && $_GET['action'] ? $_GET['action'] : null;

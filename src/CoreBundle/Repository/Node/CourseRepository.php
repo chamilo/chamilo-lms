@@ -527,7 +527,6 @@ class CourseRepository extends ResourceRepository
             ->from(Course::class, 'c')
             ->leftJoin(SessionRelCourse::class, 'src', Join::ON, 'src.course = c')
             ->leftJoin('src.session', 's')
-            ->where('c.deletedAt IS NULL')
             ->orderBy('c.title', 'ASC')
             ->addOrderBy('c.id', 'ASC')
             ->addOrderBy('s.title', 'ASC')

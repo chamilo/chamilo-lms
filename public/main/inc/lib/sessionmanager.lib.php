@@ -11573,4 +11573,56 @@ class SessionManager
 
         return $dateTime->format($format);
     }
+
+    /**
+     * Students of a session for the overview of user/resume_session.php, removed users left out. With an access URL
+     * only the users of that URL or of no URL at all are kept ("in_url" tells which).
+     *
+     * @return array<int, array{user_id: int, lastname: string, firstname: string, username: string, in_url: bool}>
+     */
+    public static function getSessionStudentsWithAccessUrl(int $sessionId, ?int $accessUrlId, bool $sortByFirstName): array
+    {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select(
+                'u.id AS user_id',
+                'u.lastname AS lastname',
+                'u.firstname AS firstname',
+                'u.username AS username'
+            )
+            ->from(User::class, 'u')
+            ->innerJoin(
+                SessionRelUser::class,
+                'sru',
+                'WITH',
+                'sru.user = u AND IDENTITY(sru.session) = :sessionId AND sru.relationType = :student'
+            )
+            ->where('u.active <> :softDeleted')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('student', Session::STUDENT)
+            ->setParameter('softDeleted', USER_SOFT_DELETED);
+
+        if (null !== $accessUrlId) {
+            $qb->addSelect('uu.id AS urlRelationId')
+                ->leftJoin(AccessUrlRelUser::class, 'uu', 'WITH', 'uu.user = u')
+                ->andWhere('(IDENTITY(uu.url) = :accessUrlId OR uu.id IS NULL)')
+                ->setParameter('accessUrlId', $accessUrlId);
+        }
+
+        $sortFields = $sortByFirstName ? ['firstname', 'lastname'] : ['lastname', 'firstname'];
+        foreach ($sortFields as $field) {
+            $qb->addOrderBy('u.'.$field, 'ASC');
+        }
+        $qb->addOrderBy('u.id', 'ASC');
+
+        return array_map(
+            static fn (array $row): array => [
+                'user_id' => (int) $row['user_id'],
+                'lastname' => (string) $row['lastname'],
+                'firstname' => (string) $row['firstname'],
+                'username' => (string) $row['username'],
+                'in_url' => null === $accessUrlId || null !== $row['urlRelationId'],
+            ],
+            $qb->getQuery()->getArrayResult()
+        );
+    }
 }

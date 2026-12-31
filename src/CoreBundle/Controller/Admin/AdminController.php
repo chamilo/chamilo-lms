@@ -27,7 +27,6 @@ use Chamilo\CoreBundle\Repository\Node\TicketMessageAttachmentRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\ResourceFileRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
-use Chamilo\CoreBundle\Service\Mailer\MassMailingTransportSelector;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Closure;
@@ -793,7 +792,6 @@ class AdminController extends BaseController
         TranslatorInterface $translator,
         SettingsManager $settingsManager,
         UserHelper $userHelper,
-        MassMailingTransportSelector $transportSelector,
     ): Response {
         $actor = $userHelper->getCurrent();
         if (null === $actor) {
@@ -801,7 +799,8 @@ class AdminController extends BaseController
         }
 
         // Only expose configuration status, never the DSN or its credentials.
-        $mailerConfigured = 'null://null' !== $transportSelector->getMainDsn();
+        $dsn = trim((string) $settingsManager->getSetting('mail.mailer_dsn'));
+        $mailerConfigured = '' !== $dsn && 'null://null' !== $dsn;
         $form = $this->createForm(TestEmailType::class);
         $form->handleRequest($request);
 

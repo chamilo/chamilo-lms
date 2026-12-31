@@ -4997,7 +4997,7 @@ function processWorkForm(
     }
 
     // The upload pages only hide their form after the end date; refuse late submissions here too.
-    $endsOn = $parentResource->getAssignment()?->getEndsOn();
+    $endsOn = Container::getStudentPublicationRepository()->find($workInfo['iid'])?->getAssignment()?->getEndsOn();
     if (null !== $endsOn && new DateTime() > $endsOn && !api_is_allowed_to_edit()) {
         if ($showFlashMessage) {
             Display::addFlash(Display::return_message(get_lang('End date already passed'), 'error'));

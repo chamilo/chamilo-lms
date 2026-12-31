@@ -227,7 +227,9 @@ final class ResourceNodeTypeForcedDownloadTest extends WebTestCase
             $client->request('GET', '/r/document/files/'.$uuid.'/view?cid='.$course->getId());
 
             $this->assertResponseIsSuccessful();
-            $this->assertSame('sandbox', $client->getResponse()->headers->get('Content-Security-Policy'));
+            // No allow-scripts: the markup of a learner never runs in the platform origin. allow-same-origin
+            // keeps the session cookie on its images, which a bare sandbox loses.
+            $this->assertSame('sandbox allow-same-origin', $client->getResponse()->headers->get('Content-Security-Policy'));
         }
     }
 }

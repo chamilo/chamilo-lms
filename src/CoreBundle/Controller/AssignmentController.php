@@ -68,6 +68,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 use ZipArchive;
 
+use const DATE_ATOM;
 use const ENT_HTML5;
 use const ENT_QUOTES;
 use const PATHINFO_EXTENSION;
@@ -117,6 +118,8 @@ class AssignmentController extends AbstractController
         return new JsonResponse([
             'hydra:member' => $data,
             'hydra:totalItems' => \count($data),
+            // Learners also see what the others hand in, unless the course keeps it for the teachers.
+            'othersVisible' => 0 === (int) $course->getShowScore(),
         ]);
     }
 
@@ -274,6 +277,66 @@ class AssignmentController extends AbstractController
             'hydra:member' => $data,
             'hydra:totalItems' => $total,
             'submissionCount' => $submissionLimit->count($assignment, (int) $user->getId()),
+        ]);
+    }
+
+    /**
+     * What the other learners handed in, when the course shows the new submissions to everybody.
+     */
+    #[Route('/{assignmentId}/submissions/others', name: 'chamilo_core_assignment_submissions_of_others', requirements: ['assignmentId' => '\d+'], methods: ['GET'])]
+    public function getSubmissionsOfOthers(
+        int $assignmentId,
+        Request $request,
+        CAssignmentRepository $repo,
+        MobileAssignmentSubmissionAccess $submissionAccess,
+        UserHelper $userHelper,
+    ): JsonResponse {
+        $assignment = $this->getReadableAssignment($assignmentId, $repo, $submissionAccess);
+        $course = $this->cidReqHelper->requireDoctrineCourseEntity();
+        $viewer = $userHelper->getCurrent();
+        if (null === $viewer || 0 !== (int) $course->getShowScore()) {
+            throw $this->createAccessDeniedException('Only the teachers of this course see the submissions of the learners.');
+        }
+
+        [$submissions, $total] = $repo->findSubmissionsOfOthers(
+            $assignment,
+            $viewer,
+            $course,
+            $this->cidReqHelper->getDoctrineSessionEntity(),
+            (int) ($this->cidReqHelper->getGroupId() ?? 0),
+            max(1, $request->query->getInt('page', 1)),
+            min($this->maximumItemsPerPage, max(1, $request->query->getInt('itemsPerPage', 20))),
+            $request->query->getString('sort', 'lastname'),
+            'desc' === $request->query->getString('direction'),
+        );
+        $deadline = $assignment->getAssignment()?->getExpiresOn();
+        $items = [];
+        foreach ($submissions as $submission) {
+            if (!$this->isGranted('VIEW', $submission->getResourceNode())) {
+                continue;
+            }
+            $sentDate = $submission->getSentDate();
+            $items[] = [
+                'id' => $submission->getIid(),
+                'title' => $submission->getTitle(),
+                'firstname' => $submission->getUser()->getFirstname(),
+                'lastname' => $submission->getUser()->getLastname(),
+                'score' => $submission->getQualificatorId() > 0 || 0.0 !== $submission->getQualification() ? $submission->getQualification() : null,
+                'sentDate' => $sentDate?->format(DATE_ATOM),
+                'late' => null !== $deadline && null !== $sentDate && $sentDate > $deadline,
+                'reviewed' => $submission->getQualificatorId() > 0,
+                'hasFile' => true === $submission->getResourceNode()?->hasResourceFile(),
+            ];
+        }
+
+        return new JsonResponse([
+            'assignment' => [
+                'title' => $assignment->getTitle(),
+                'description' => $assignment->getDescription(),
+                'maximumScore' => $assignment->getQualification(),
+            ],
+            'items' => $items,
+            'total' => $total,
         ]);
     }
 

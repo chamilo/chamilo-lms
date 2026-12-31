@@ -6750,5 +6750,7 @@
     "Export LP Quiz results": "LP kv\u00edz eredm\u00e9nyek export\u00e1l\u00e1sa",
     "Time of reception": "Be\u00e9rkez\u00e9si id\u0151",
     "Delete all papers": "Minden beadv\u00e1ny t\u00f6rl\u00e9se",
-    "Download documents first": "El\u0151sz\u00f6r t\u00f6ltsd le a dokumentumokat"
+    "Download documents first": "El\u0151sz\u00f6r t\u00f6ltsd le a dokumentumokat",
+    "Others": "Egy\u00e9b",
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "M\u00e1r elk\u00fcldte ezt a f\u00e1jlt vagy egy azonos nev\u0171 f\u00e1jlt. K\u00e9rj\u00fck, \u00fcgyeljen arra, hogy minden f\u00e1jlt csak egyszer t\u00f6ltse fel."
 }

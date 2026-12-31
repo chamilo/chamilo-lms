@@ -6750,5 +6750,7 @@
     "Export LP Quiz results": "Thumela iziphumo ze-LP Quiz",
     "Time of reception": "Ixesha lokufumana",
     "Delete all papers": "Cima zonke iiphepha",
-    "Download documents first": "Khanisa amaxwebhu kuqala"
+    "Download documents first": "Khanisa amaxwebhu kuqala",
+    "Others": "Abanye",
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Uye wathumela le fayile okanye enye ifayile enegama elifanayo. Nceda uqinise ukuba ulayisha ifayile ngokukodwa kube kanye."
 }

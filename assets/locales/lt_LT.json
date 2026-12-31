@@ -6750,5 +6750,7 @@
     "Export LP Quiz results": "Eksportuoti MP viktorinos rezultatus",
     "Time of reception": "Gavimo laikas",
     "Delete all papers": "I\u0161trinti visus darbus",
-    "Download documents first": "Pirmiausia atsisi\u0173skite dokumentus"
+    "Download documents first": "Pirmiausia atsisi\u0173skite dokumentus",
+    "Others": "Kiti",
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "J\u016bs jau siunt\u0117te \u0161\u012f fail\u0105 arba kit\u0105 fail\u0105 tuo pa\u010diu pavadinimu. \u012esitikinkite, kad \u012fkeliate kiekvien\u0105 fail\u0105 tik vien\u0105 kart\u0105."
 }

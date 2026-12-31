@@ -70,6 +70,12 @@ export default {
       meta: { breadcrumb: "Learner" },
     },
     {
+      name: "AssignmentOthers",
+      path: ":id(\\d+)/others",
+      component: () => import("../views/assignments/AssignmentOthers.vue"),
+      meta: { breadcrumb: "Others" },
+    },
+    {
       name: "AssignmentMissing",
       path: ":id/missing",
       component: () => import("../views/assignments/AssignmentMissing.vue"),

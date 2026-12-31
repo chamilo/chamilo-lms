@@ -551,6 +551,88 @@ final class CAssignmentRepository extends ResourceRepository
         return array_values($qb->getQuery()->getResult());
     }
 
+    /**
+     * What the other learners handed in for an assignment, of what everybody can see: accepted and published.
+     *
+     * @return array{list<CAssignment>, int} The page asked for, and how many there are in all
+     */
+    public function findSubmissionsOfOthers(
+        CAssignment $assignment,
+        User $viewer,
+        Course $course,
+        ?Session $session,
+        int $groupId,
+        int $page,
+        int $itemsPerPage,
+        string $sort = 'lastname',
+        bool $descending = false,
+    ): array {
+        $sorts = [
+            'firstname' => 'user.firstname',
+            'lastname' => 'user.lastname',
+            'title' => 'submission.title',
+            'score' => 'submission.qualification',
+            'sentDate' => 'submission.sentDate',
+            'reviewed' => 'submission.qualificatorId',
+        ];
+        $qb = $this->createQueryBuilder('submission')
+            ->join('submission.user', 'user')
+            ->addSelect('user')
+            ->join('submission.resourceNode', 'resourceNode')
+            ->join('resourceNode.resourceLinks', 'resourceLink')
+            ->where('submission.publicationParent = :assignment')
+            ->andWhere("submission.filetype = 'file'")
+            ->andWhere('submission.active = 1')
+            ->andWhere('submission.accepted = true')
+            ->andWhere('submission.user <> :viewer')
+            ->andWhere('resourceLink.course = :course')
+            ->andWhere('resourceLink.visibility = :published')
+            ->andWhere('resourceLink.deletedAt IS NULL')
+            ->setParameter('assignment', (int) $assignment->getIid())
+            ->setParameter('viewer', (int) $viewer->getId())
+            ->setParameter('course', (int) $course->getId())
+            ->setParameter('published', ResourceLink::VISIBILITY_PUBLISHED)
+            ->orderBy($sorts[$sort] ?? $sorts['lastname'], $descending ? 'DESC' : 'ASC')
+            ->addOrderBy('submission.iid', 'ASC')
+            ->setFirstResult(($page - 1) * $itemsPerPage)
+            ->setMaxResults($itemsPerPage)
+        ;
+        if (null !== $session) {
+            $qb->andWhere('resourceLink.session = :session')->setParameter('session', (int) $session->getId());
+        } else {
+            $qb->andWhere('resourceLink.session IS NULL');
+        }
+        if ($groupId > 0) {
+            $qb->andWhere('IDENTITY(resourceLink.group) = :group')->setParameter('group', $groupId);
+        } else {
+            $qb->andWhere('resourceLink.group IS NULL');
+        }
+
+        $paginator = new Paginator($qb);
+
+        return [array_values(iterator_to_array($paginator)), \count($paginator)];
+    }
+
+    /**
+     * Whether somebody already sent this file, or another one with the same name, for the assignment.
+     */
+    public function hasSubmissionNamed(CAssignment $assignment, string $filename): bool
+    {
+        return (int) $this->createQueryBuilder('submission')
+            ->select('COUNT(submission.iid)')
+            ->leftJoin('submission.resourceNode', 'resourceNode')
+            ->leftJoin('resourceNode.resourceFiles', 'resourceFile')
+            ->where('submission.publicationParent = :assignment')
+            ->andWhere("submission.filetype = 'file'")
+            ->andWhere('submission.active = 1')
+            ->andWhere('submission.title = :filename OR resourceFile.originalName = :filename')
+            ->setParameter('assignment', (int) $assignment->getIid())
+            ->setParameter('filename', $filename)
+            ->getQuery()
+            ->getSingleScalarResult() > 0
+        ;
+    }
+
     public function findAllSubmissionsByAssignment(
         int $assignmentId,
         int $page,

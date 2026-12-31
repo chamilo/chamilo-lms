@@ -6750,5 +6750,7 @@
     "Export LP Quiz results": "Eksportuj wyniki quiz\u00f3w LP",
     "Time of reception": "Czas odbioru",
     "Delete all papers": "Usu\u0144 wszystkie dokumenty",
-    "Download documents first": "Najpierw pobierz dokumenty"
+    "Download documents first": "Najpierw pobierz dokumenty",
+    "Others": "Inne",
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Ju\u017c wys\u0142a\u0142e\u015b ten plik lub inny plik o tej samej nazwie. Upewnij si\u0119, \u017ce ka\u017cdy plik przesy\u0142asz tylko raz."
 }

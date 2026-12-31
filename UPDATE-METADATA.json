@@ -488,6 +488,7 @@
         "public/main/work/pending.php",
         "public/main/work/student_work.php",
         "public/main/work/upload.php",
+        "public/main/work/work_list_others.php",
         "public/main/work/work_missing.php"
     ]
 }

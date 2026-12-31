@@ -6750,5 +6750,7 @@
     "Export LP Quiz results": "\u5bfc\u51faLP\u6d4b\u9a8c\u7ed3\u679c",
     "Time of reception": "\u63a5\u6536\u65f6\u95f4",
     "Delete all papers": "\u5220\u9664\u6240\u6709\u8bd5\u5377",
-    "Download documents first": "\u5148\u4e0b\u8f7d\u6587\u6863"
+    "Download documents first": "\u5148\u4e0b\u8f7d\u6587\u6863",
+    "Others": "\u5176\u4ed6",
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "\u60a8\u5df2\u53d1\u9001\u6b64\u6587\u4ef6\u6216\u540c\u540d\u6587\u4ef6\u3002\u8bf7\u786e\u4fdd\u6bcf\u4e2a\u6587\u4ef6\u4ec5\u4e0a\u4f20\u4e00\u6b21\u3002"
 }

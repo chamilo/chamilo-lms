@@ -74,7 +74,7 @@ concurrency:
 
 jobs:
     build:
-        name: PHP ${{ matrix.php-versions }} Test on ${{ matrix.operating-system }} (${{ matrix.shard }}/${{ matrix.shards }})
+        name: PHPUnit (${{ matrix.shard }}/${{ matrix.shards }}), PHP ${{ matrix.php-versions }}
         if: github.event.action != 'closed'
         runs-on: ${{ matrix.operating-system }}
 

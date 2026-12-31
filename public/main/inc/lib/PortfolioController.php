@@ -2355,7 +2355,7 @@ class PortfolioController
         $originId = $item->getOrigin();
 
         if (empty($originId)) {
-            return $item->getContent();
+            return Security::remove_XSS($item->getContent(), STUDENT);
         }
 
         $em = Database::getManager();
@@ -3654,7 +3654,7 @@ class PortfolioController
 
         $form = new FormValidator('frm_qualify', 'post', $formAction);
         $form->addUserAvatar('user', get_lang('Author'));
-        $form->addLabel(get_lang('Title'), $item->getTitle());
+        $form->addLabel(get_lang('Title'), Security::remove_XSS($item->getTitle(), STUDENT));
 
         $itemContent = $this->generateItemContent($item);
 
@@ -3736,7 +3736,7 @@ class PortfolioController
         $form = new FormValidator('frm_qualify', 'post', $formAction);
         $form->addHtml($commentContext);
         $form->addUserAvatar('user', get_lang('Author'));
-        $form->addLabel(get_lang('Comment'), $comment->getContent());
+        $form->addLabel(get_lang('Comment'), Security::remove_XSS($comment->getContent(), STUDENT));
         $form->addNumeric(
             'score',
             [get_lang('Score'), null, '/ '.api_get_course_setting('portfolio_max_score')]

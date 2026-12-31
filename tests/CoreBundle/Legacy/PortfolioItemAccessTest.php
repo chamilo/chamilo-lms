@@ -106,6 +106,21 @@ final class PortfolioItemAccessTest extends KernelTestCase
         self::assertSame(['Course item', 'Personal item'], $this->listedTitles($owner, $owner));
     }
 
+    public function testTheContentShownForGradingIsFiltered(): void
+    {
+        $owner = $this->createUser('pf_html_owner');
+        $item = $this->item($owner, 'Html item')
+            ->setContent('<p>pf-content</p><img src="x.png" alt="a" onerror="alert(1)">')
+        ;
+        Container::getEntityManager()->flush();
+        Container::getEntityManager()->refresh($item);
+
+        $shown = (string) $this->call($this->getAdmin(), 'generateItemContent', [$item]);
+
+        self::assertStringContainsString('pf-content', $shown);
+        self::assertStringNotContainsString('onerror', $shown);
+    }
+
     private function courseOf(string $title, User ...$learners): Course
     {
         $course = $this->createCourse($title);

@@ -185,7 +185,7 @@ class CidReqListener
                 if (null !== $session) {
                     // A sid only has a meaning for a course of that session. Without this, being a
                     // general coach of any session would grant session teacher rights in every course.
-                    if (!$scopedDescriptionRead && !$session->hasCourse($course)) {
+                    if (!$session->hasCourse($course)) {
                         $this->denyRequest($event, $request, $this->translator->trans("You're not allowed in this session"));
 
                         return;

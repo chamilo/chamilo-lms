@@ -149,6 +149,8 @@ class StudentPublicationController extends AbstractController
         SerializerInterface $serializer,
         CStudentPublicationRepository $repo
     ): JsonResponse {
+        $this->denyUnlessTeacherOfAssignment($assignmentId, $repo);
+
         $page = (int) $request->query->get('page', 1);
         $itemsPerPage = (int) $request->query->get('itemsPerPage', 10);
         $order = $request->query->all('order');
@@ -321,6 +323,8 @@ class StudentPublicationController extends AbstractController
         CStudentPublicationRepository $repo,
         CourseRelUserRepository $courseRelUserRepo
     ): JsonResponse {
+        $this->denyUnlessTeacherOfAssignment($assignmentId, $repo);
+
         $course = $this->cidReqHelper->getCourseEntity();
         $session = $this->cidReqHelper->getSessionEntity();
 
@@ -357,6 +361,8 @@ class StudentPublicationController extends AbstractController
         MessageHelper $messageHelper,
         Security $security
     ): JsonResponse {
+        $this->denyUnlessTeacherOfAssignment($assignmentId, $repo);
+
         $course = $this->cidReqHelper->getCourseEntity();
         $session = $this->cidReqHelper->getSessionEntity();
 
@@ -402,6 +408,7 @@ class StudentPublicationController extends AbstractController
         if (!$assignment) {
             throw $this->createNotFoundException('Assignment not found');
         }
+        $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
 
         [$submissions] = $repo->findAllSubmissionsByAssignment(
             assignmentId: $assignment->getIid(),
@@ -438,6 +445,8 @@ class StudentPublicationController extends AbstractController
         EntityManagerInterface $em,
         CStudentPublicationRepository $repo
     ): JsonResponse {
+        $this->denyUnlessTeacherOfAssignment($assignmentId, $repo);
+
         $submissions = $repo->findAllSubmissionsByAssignment($assignmentId, 1, 10000)[0];
 
         $count = 0;
@@ -847,6 +856,15 @@ class StudentPublicationController extends AbstractController
             throw $this->createNotFoundException('Assignment submission not found.');
         }
         $this->denyAccessUnlessGranted('EDIT', $parent->getResourceNode());
+    }
+
+    private function denyUnlessTeacherOfAssignment(int $assignmentId, CStudentPublicationRepository $repo): void
+    {
+        $assignment = $repo->find($assignmentId);
+        if (!$assignment) {
+            throw $this->createNotFoundException('Assignment not found');
+        }
+        $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
     }
 
     private function cleanFilename(string $name): string

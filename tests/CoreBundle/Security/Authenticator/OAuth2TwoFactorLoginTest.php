@@ -36,7 +36,7 @@ final class OAuth2TwoFactorLoginTest extends WebTestCase
 {
     use ChamiloTestTrait;
 
-    private const string TOTP_SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
+    private const TOTP_SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
 
     public function testMfaUserIsHeldUntilTheTotpStep(): void
     {

@@ -44,6 +44,13 @@ if (!empty($courseIdList)) {
             continue;
         }
 
+        // Only the courses of the current access URL.
+        if (api_is_multiple_url_enabled()
+            && !UrlManager::relation_url_course_exist($course->getId(), api_get_current_access_url_id())
+        ) {
+            continue;
+        }
+
         if (!$isPlatformAdmin && (null === $currentUser || !MySpace::isCourseManagedByUser($course, $currentUser))) {
             continue;
         }

@@ -117,7 +117,7 @@ class CourseSettingsSchema extends AbstractSettingsSchema
                     'allow_base_course_category' => 'false',
                     'hide_course_sidebar' => 'true',
                     'multiple_access_url_show_shared_course_marker' => 'false',
-                    'course_category_code_to_use_as_model' => 'MY_CATEGORY',
+                    'course_category_code_to_use_as_model' => '',
                     'enable_unsubscribe_button_on_my_course_page' => 'false',
                     'course_creation_donate_message_show' => 'false',
                     'course_creation_donate_link' => '<some donate button html>',

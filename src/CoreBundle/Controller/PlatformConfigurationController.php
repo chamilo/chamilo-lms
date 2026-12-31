@@ -267,6 +267,7 @@ class PlatformConfigurationController extends AbstractController
                 'certificate.allow_general_certificate',
                 'language.show_different_course_language',
                 'workflows.allow_users_to_create_courses',
+                'workflows.teacher_can_select_course_template',
                 'work.allow_only_one_assignment_per_user',
                 'work.add_fullname_in_file_download',
                 'work.block_assignment_score_edition',

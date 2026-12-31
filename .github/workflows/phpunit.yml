@@ -6,39 +6,53 @@ name: PHPUnit 🐛
 #
 # Changes to the documentation or to the instructions for coding agents only are not
 # tested: no test reads these files. A workflow is skipped only when all the changed
-# files are left out with '!'. Same definition of documentation as in .github/labeler-files.yml.
-# These tests only run when a change can affect them: not for the Playwright tests or for the other workflows. The order
-# of 'paths' matters, the last pattern that matches a file wins.
+# files are listed. Same definition of documentation as in .github/labeler-files.yml.
 on:
   push:
     branches: [ master, '[0-9]+.*' ]
-    paths:
-      - '**'
-      - '!**/*.md'
-      - '!public/documentation/**'
-      - '!.claude/**'
-      - '!.agents/**'
-      - '!.github/dependabot.yml'
-      - '!.github/workflows/**'
-      - '.github/workflows/phpunit.yml'
-      - '!.github/actions/setup-chamilo-playwright/**'
-      - '!tests/playwright/**'
-      - 'tests/playwright/fixtures/**' # used by some PHPUnit tests
+    paths-ignore:
+      - '**/*.md'
+      - 'public/documentation/**'
+      - '.claude/**'
+      - '.agents/**'
+      # The Playwright tests, but not their fixtures: a PHPUnit test uses one of them
+      - 'tests/playwright/ci-partitions.json'
+      - 'tests/playwright/playwright.config.ts'
+      - 'tests/playwright/features/**'
+      - 'tests/playwright/scripts/**'
+      - 'tests/playwright/steps/**'
+      - '.github/actions/setup-chamilo-playwright/**'
+      # The other workflows
+      - '.github/dependabot.yml'
+      - '.github/workflows/clean_caches.yml'
+      - '.github/workflows/database_beta.yml'
+      - '.github/workflows/format_code.yml'
+      - '.github/workflows/label_*.yml'
+      - '.github/workflows/php_analysis.yml'
+      - '.github/workflows/playwright.yml'
   pull_request:
     # 'closed' only cancels the runs of the pull request, see 'concurrency' below
     types: [ opened, synchronize, reopened, closed ]
-    paths:
-      - '**'
-      - '!**/*.md'
-      - '!public/documentation/**'
-      - '!.claude/**'
-      - '!.agents/**'
-      - '!.github/dependabot.yml'
-      - '!.github/workflows/**'
-      - '.github/workflows/phpunit.yml'
-      - '!.github/actions/setup-chamilo-playwright/**'
-      - '!tests/playwright/**'
-      - 'tests/playwright/fixtures/**' # used by some PHPUnit tests
+    paths-ignore:
+      - '**/*.md'
+      - 'public/documentation/**'
+      - '.claude/**'
+      - '.agents/**'
+      # The Playwright tests, but not their fixtures: a PHPUnit test uses one of them
+      - 'tests/playwright/ci-partitions.json'
+      - 'tests/playwright/playwright.config.ts'
+      - 'tests/playwright/features/**'
+      - 'tests/playwright/scripts/**'
+      - 'tests/playwright/steps/**'
+      - '.github/actions/setup-chamilo-playwright/**'
+      # The other workflows
+      - '.github/dependabot.yml'
+      - '.github/workflows/clean_caches.yml'
+      - '.github/workflows/database_beta.yml'
+      - '.github/workflows/format_code.yml'
+      - '.github/workflows/label_*.yml'
+      - '.github/workflows/php_analysis.yml'
+      - '.github/workflows/playwright.yml'
   workflow_dispatch:
 
 permissions:

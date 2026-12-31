@@ -10,6 +10,14 @@ services:
         tags:
             - {name: kernel.event_listener, event: vich_uploader.post_remove}
 
+    # Runs after RouterListener (32) has resolved the route and its API Platform
+    # attributes, and before the firewall (8).
+    Chamilo\CoreBundle\EventListener\CsrfProtectionListener:
+        arguments:
+            $enforce: '%chamilo.csrf.enforce%'
+        tags:
+            - {name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 9}
+
     Chamilo\CoreBundle\EventListener\CidReqListener:
         tags:
             - {name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 6}

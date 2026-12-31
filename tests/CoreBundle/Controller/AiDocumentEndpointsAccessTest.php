@@ -19,7 +19,8 @@ class AiDocumentEndpointsAccessTest extends WebTestCase
 
     public function testATeacherOfAnotherCourseIsRefused(): void
     {
-        $client = self::createClient();
+        // Without this header the CSRF check would answer the 403 of this test.
+        $client = self::createClient([], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
         $course = $this->createCourse('AI access');
         $teacher = $this->createUser('ai_foreign_teacher', '', '', 'ROLE_TEACHER');
         $client->loginUser($teacher);

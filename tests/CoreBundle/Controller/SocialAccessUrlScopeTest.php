@@ -110,7 +110,8 @@ final class SocialAccessUrlScopeTest extends WebTestCase
 
     public function testSendLegalTermReturns403ForAnAdminWhenTheUserIsOnAnotherAccessUrl(): void
     {
-        $client = self::createClient();
+        // Without this header the CSRF check would answer the 403 of this test.
+        $client = self::createClient([], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
         $settings = self::getContainer()->get(SettingsManager::class);
         $settings->updateSetting('privacy.disable_gdpr', 'false');
         $settings->updateSetting('registration.allow_terms_conditions', 'true');
@@ -133,7 +134,8 @@ final class SocialAccessUrlScopeTest extends WebTestCase
 
     public function testDeleteLegalReturns403ForAnAdminWhenTheUserIsOnAnotherAccessUrl(): void
     {
-        $client = self::createClient();
+        // Without this header the CSRF check would answer the 403 of this test.
+        $client = self::createClient([], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
         self::getContainer()->get(SettingsManager::class)->updateSetting('privacy.disable_gdpr', 'false');
         $child = $this->createChildUrl();
         $otherUrlUser = $this->createUserOnUrl('sadl_other_'.uniqid(), $this->getAccessUrl());

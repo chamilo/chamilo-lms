@@ -22,6 +22,14 @@ parameters:
                 - 'GeneratorBundle::fields.html.twig'
     course_info_is_not_editable: false
 
+    # Whether CsrfProtectionListener rejects the state-changing requests that do
+    # not come from this site. On by default, so that an installation upgraded
+    # without regenerating its .env is protected. Set CHAMILO_CSRF_ENFORCE=false
+    # to only log them (look for "CSRF validation would have rejected"), then
+    # enforce again.
+    env(CHAMILO_CSRF_ENFORCE): '1'
+    chamilo.csrf.enforce: '%env(bool:CHAMILO_CSRF_ENFORCE)%'
+
     #    router.request_context.base_url: '%env(APP_URL_APPEND)%'
     #    asset.request_context.base_path: '%env(APP_URL_APPEND)%'
 

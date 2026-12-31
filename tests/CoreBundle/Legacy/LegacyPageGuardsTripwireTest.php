@@ -78,6 +78,13 @@ final class LegacyPageGuardsTripwireTest extends TestCase
         );
     }
 
+    public function testOnlyPlatformAdministratorsSubscribeThemselvesFromTheCourseUsersPage(): void
+    {
+        $page = $this->page('user/subscribe_user.php');
+        $this->assertStringContainsString('(int) $_REQUEST[\'user_id\'] === api_get_user_id()', $page);
+        $this->assertStringContainsString('array_diff($selectedUserIds, [api_get_user_id()])', $page);
+    }
+
     private function page(string $path): string
     {
         return (string) file_get_contents(__DIR__.'/../../../public/main/'.$path);

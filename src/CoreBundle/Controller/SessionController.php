@@ -142,7 +142,7 @@ class SessionController extends AbstractController
                 $coachData = [
                     'complete_name' => $this->nameConventionHelper->getCompleteName($courseCoach),
                     'image' => $illustrationRepo->getIllustrationUrl($courseCoach),
-                    'diploma' => $courseCoach->getDiplomas(),
+                    'diploma' => LegacySecurity::remove_XSS((string) $courseCoach->getDiplomas(), $readerHtmlProfile),
                     'openarea' => LegacySecurity::remove_XSS((string) $courseCoach->getOpenarea(), $readerHtmlProfile),
                     'extra_fields' => $userValues->getAllValuesForAnItem(
                         $courseCoach->getId(),

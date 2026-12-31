@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Form;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Form\Type\HtmlEditorType;
 use Chamilo\CoreBundle\Form\Type\IllustrationType;
 use Chamilo\CoreBundle\Helpers\ThemeHelper;
 use Chamilo\CoreBundle\Helpers\User\OwnEmailChangePolicy;
@@ -44,6 +45,13 @@ use const JSON_THROW_ON_ERROR;
  */
 class ProfileType extends AbstractType
 {
+    private const array PORTFOLIO_FIELDS = [
+        'competences' => 'My competences',
+        'diplomas' => 'My diplomas',
+        'teach' => 'What I can teach',
+        'openarea' => 'My personal open area',
+    ];
+
     public function __construct(
         private readonly LanguageRepository $languageRepository,
         private readonly SettingsManager $settingsManager,
@@ -468,6 +476,12 @@ class ProfileType extends AbstractType
             $builder->add($tzCfg['field'], $tzCfg['type'], $opts);
         }
 
+        if ('true' === (string) $this->settingsManager->getSetting('profile.extended_profile', true)) {
+            foreach (self::PORTFOLIO_FIELDS as $field => $label) {
+                $builder->add($field, HtmlEditorType::class, ['label' => $label, 'required' => false]);
+            }
+        }
+
         $builder->addEventListener(FormEvents::PRE_SUBMIT, static function (FormEvent $event): void {
             $data = $event->getData();
             if (!\is_array($data)) {
@@ -508,7 +522,7 @@ class ProfileType extends AbstractType
 
         $showPauseTrainingFields = $this->shouldShowPauseTrainingFields();
 
-        if ($extraAllowlist || $showPauseTrainingFields) {
+        if (!$hasFine || $extraAllowlist || $showPauseTrainingFields) {
             $builder->add('extra_fields', ExtraFieldType::class, [
                 'mapped' => false,
                 'label' => false,
@@ -519,6 +533,8 @@ class ProfileType extends AbstractType
                 'forced_editable_map' => $showPauseTrainingFields ? array_fill_keys($pauseTrainingFields, true) : [],
                 'excluded_variables' => array_merge(
                     ProfileNotificationPreferences::VARIABLES,
+                    // The time zone of the user has its own field.
+                    ['timezone'],
                     $showPauseTrainingFields ? [] : $pauseTrainingFields,
                 ),
                 'item' => $builder->getData(),

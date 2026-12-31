@@ -376,6 +376,26 @@ class CourseControllerTest extends WebTestCase
     }
 
     /**
+     * The teacher writes the diplomas with an editor: the page shows the format, but runs no script.
+     */
+    public function testAboutPageShowsTheDiplomasOfTheTeacherAsCleanHtml(): void
+    {
+        $client = static::createClient();
+        $course = $this->createCourse('about diplomas');
+        $teacher = $this->createUser('about_teacher');
+        $teacher->setDiplomas('<p>Master</p><script>window.diploma = 1</script>');
+        $course->addUserAsTeacher($teacher);
+        $this->getEntityManager()->flush();
+        $client->loginUser($this->getUser('admin'));
+
+        $client->request('GET', '/course/'.$course->getId().'/about');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextSame('.course-about-teacher .rich-html-content p', 'Master');
+        $this->assertStringNotContainsString('window.diploma', (string) $client->getResponse()->getContent());
+    }
+
+    /**
      * The about page is public on an open-world course: a draft description is the teacher's work in
      * progress and must not be listed to a visitor.
      */

@@ -39,32 +39,6 @@ switch ($action) {
             );
         }
         break;
-    case 'delete_tag':
-        header('Content-Type: application/json');
-        $tagId = $_REQUEST['tag_id'] ?? 0;
-        $tagRepo = Container::getTagRepository();
-        $extraFieldRepo = Container::getExtraFieldRepository();
-        $tag = $tagRepo->find($tagId);
-
-        if (empty($tag)) {
-            echo json_encode(['items' => []]);
-            exit;
-        }
-
-        $user = api_get_user_entity();
-        // Close the session as we don't need it any further
-        session_write_close();
-
-        $tagRepo = Container::getTagRepository();
-        $deleted = $tagRepo->deleteTagFromUser($user, $tag);
-        if ($deleted) {
-            echo json_encode(['ok' => 1]);
-            exit;
-        } else {
-            echo json_encode(['error' => 1]);
-            exit;
-        }
-        break;
     case 'search_tags':
         // Close the session as we don't need it any further
         session_write_close();

@@ -175,7 +175,7 @@
                                     <div>
                                         <h3 class="course-about-teacher-name">{{ teacher.complete_name }}</h3>
                                         {% if teacher.diploma %}
-                                            <p class="course-about-teacher-extra">{{ teacher.diploma }}</p>
+                                            <div class="rich-html-content course-about-teacher-extra">{{ teacher.diploma|raw }}</div>
                                         {% endif %}
                                         {% if teacher.openarea %}
                                             <div class="rich-html-content course-about-teacher-extra">

@@ -1033,7 +1033,7 @@ class CourseController extends ToolBaseController
             $userData = [
                 'complete_name' => $this->nameConventionHelper->getCompleteName($teacher),
                 'image' => $illustrationRepository->getIllustrationUrl($teacher),
-                'diploma' => $teacher->getDiplomas(),
+                'diploma' => $this->sanitizeCourseAboutHtml((string) $teacher->getDiplomas()),
                 'openarea' => $this->sanitizeCourseAboutHtml((string) $teacher->getOpenarea()),
             ];
 

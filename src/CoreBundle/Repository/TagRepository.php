@@ -126,6 +126,8 @@ class TagRepository extends ServiceEntityRepository
         if ($userRelTags->count() > 0 && $userRelTags->first()) {
             $tag->setCount($tag->getCount() - 1);
             $em->persist($tag);
+            // Out of the collection too: a later persist() of the user would save it again.
+            $user->getUserRelTags()->removeElement($userRelTags->first());
             $em->remove($userRelTags->first());
             $em->flush();
 

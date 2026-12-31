@@ -86,10 +86,10 @@ $interbreadcrumb[] = [
 $action = isset($_REQUEST['action']) ? $_REQUEST['action'] : null;
 $itemId = isset($_REQUEST['item_id']) ? (int) $_REQUEST['item_id'] : null;
 
-// The submission acted on must be one of the folder this page was opened on.
-if (in_array($action, ['delete', 'make_visible', 'make_invisible'], true)
+// The submission acted on must be one of the folder this page was opened on, in the current course and session.
+if (in_array($action, ['export_to_doc', 'delete', 'make_visible', 'make_invisible'], true)
     && !empty($itemId)
-    && !workItemIsInFolder($itemId, $workId)
+    && !workItemIsInFolderOfCourseSession($itemId, $workId, api_get_course_int_id(), api_get_session_id())
 ) {
     api_not_allowed(true);
 }

@@ -1685,7 +1685,7 @@ HTML;
         $session['description'] = $session_info['description'];
         $session['show_description'] = $session_info['show_description'];
         //$session['image'] = SessionManager::getSessionImage($session_info['id']);
-        $session['url'] = api_get_path(WEB_CODE_PATH).'session/index.php?session_id='.$session_info['id'];
+        $session['url'] = api_get_path(WEB_PATH).'sessions/'.$session_info['id'];
 
         $entityManager = Database::getManager();
         $fieldValuesRepo = $entityManager->getRepository(ExtraFieldValues::class);

@@ -6756,5 +6756,21 @@
     "Upload from template": "T\u1ea3i l\u00ean t\u1eeb m\u1eabu",
     "Expiry date already passed": "Ng\u00e0y h\u1ebft h\u1ea1n \u0111\u00e3 qua",
     "Edit session duration": "Ch\u1ec9nh s\u1eeda th\u1eddi l\u01b0\u1ee3ng bu\u1ed5i h\u1ecdc",
-    "Additional access days for this user": "S\u1ed1 ng\u00e0y truy c\u1eadp b\u1ed5 sung cho ng\u01b0\u1eddi d\u00f9ng n\u00e0y"
+    "Additional access days for this user": "S\u1ed1 ng\u00e0y truy c\u1eadp b\u1ed5 sung cho ng\u01b0\u1eddi d\u00f9ng n\u00e0y",
+    "My MCQ": "MCQ c\u1ee7a t\u00f4i",
+    "My statistics": "Th\u1ed1ng k\u00ea c\u1ee7a t\u00f4i",
+    "Best result in course": "K\u1ebft qu\u1ea3 t\u1ed1t nh\u1ea5t trong kh\u00f3a h\u1ecdc",
+    "# of published exercises": "S\u1ed1 b\u00e0i t\u1eadp \u0111\u00e3 c\u00f4ng b\u1ed1",
+    "# of published Learning Paths": "S\u1ed1 \u0111\u01b0\u1eddng d\u1eabn h\u1ecdc t\u1eadp \u0111\u00e3 c\u00f4ng b\u1ed1",
+    "Tests available": "B\u00e0i ki\u1ec3m tra c\u00f3 s\u1eb5n",
+    "New tests": "B\u00e0i ki\u1ec3m tra m\u1edbi",
+    "Average test result": "K\u1ebft qu\u1ea3 b\u00e0i ki\u1ec3m tra trung b\u00ecnh",
+    "My average": "\u0110i\u1ec3m trung b\u00ecnh c\u1ee7a t\u00f4i",
+    "My results": "K\u1ebft qu\u1ea3 c\u1ee7a t\u00f4i",
+    "Since your latest visit": "T\u1eeb l\u1ea7n gh\u00e9 th\u0103m tr\u01b0\u1edbc",
+    "Learning path updated": "L\u1ed9 tr\u00ecnh h\u1ecdc t\u1eadp \u0111\u00e3 c\u1eadp nh\u1eadt",
+    "Progress of own exercises results over time, against learners average": "Ti\u1ebfn \u0111\u1ed9 k\u1ebft qu\u1ea3 b\u00e0i t\u1eadp c\u1ee7a ch\u00ednh b\u1ea1n theo th\u1eddi gian, so v\u1edbi trung b\u00ecnh ng\u01b0\u1eddi h\u1ecdc",
+    "New": "M\u1edbi",
+    "Attempted": "\u0110\u00e3 th\u1eed",
+    "Group added": "Nh\u00f3m \u0111\u00e3 th\u00eam"
 }

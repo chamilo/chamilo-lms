@@ -6756,5 +6756,21 @@
     "Upload from template": "Nahr\u00e1t z \u0161ablony",
     "Expiry date already passed": "Datum expirace ji\u017e uplynulo",
     "Edit session duration": "Upravit d\u00e9lku relace",
-    "Additional access days for this user": "Dal\u0161\u00ed dny p\u0159\u00edstupu pro tohoto u\u017eivatele"
+    "Additional access days for this user": "Dal\u0161\u00ed dny p\u0159\u00edstupu pro tohoto u\u017eivatele",
+    "My MCQ": "Moje MCQ",
+    "My statistics": "Moje statistiky",
+    "Best result in course": "Nejlep\u0161\u00ed v\u00fdsledek v kurzu",
+    "# of published exercises": "Po\u010det publikovan\u00fdch cvi\u010den\u00ed",
+    "# of published Learning Paths": "Po\u010det publikovan\u00fdch v\u00fdukov\u00fdch cest",
+    "Tests available": "Dostupn\u00e9 testy",
+    "New tests": "Nov\u00e9 testy",
+    "Average test result": "Pr\u016fm\u011brn\u00fd v\u00fdsledek testu",
+    "My average": "M\u016fj pr\u016fm\u011br",
+    "My results": "Moje v\u00fdsledky",
+    "Since your latest visit": "Od Va\u0161\u00ed posledn\u00ed n\u00e1v\u0161t\u011bvy",
+    "Learning path updated": "U\u010debn\u00ed cesta aktualizov\u00e1na",
+    "Progress of own exercises results over time, against learners average": "Pokrok v\u00fdsledk\u016f vlastn\u00edch cvi\u010den\u00ed v \u010dase oproti pr\u016fm\u011bru student\u016f",
+    "New": "Nov\u00fd",
+    "Attempted": "Pokus\u016f",
+    "Group added": "Skupina p\u0159id\u00e1na"
 }

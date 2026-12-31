@@ -37,7 +37,6 @@ use Chamilo\CourseBundle\Entity\CGroupRelTutor;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\CourseBundle\Entity\CSurveyInvitation;
 use DateTime;
-use DateTimeInterface;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
@@ -777,16 +776,16 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     #[ORM\Column(name: 'mfa_backup_codes', type: 'text', nullable: true)]
     protected ?string $mfaBackupCodes = null;
     #[ORM\Column(name: 'mfa_last_used', type: 'datetime', nullable: true)]
-    protected ?DateTimeInterface $mfaLastUsed = null;
+    protected ?DateTime $mfaLastUsed = null;
     #[Groups(['user:read', 'user:admin:write'])]
     #[ORM\Column(name: 'password_updated_at', type: 'datetime', nullable: true)]
-    protected ?DateTimeInterface $passwordUpdatedAt = null;
+    protected ?DateTime $passwordUpdatedAt = null;
 
     #[ORM\Column(name: 'must_change_password', type: 'boolean', options: ['default' => false])]
     private bool $mustChangePassword = false;
 
     #[ORM\Column(name: 'password_temporary_expires_at', type: 'datetime', nullable: true)]
-    private ?DateTimeInterface $passwordTemporaryExpiresAt = null;
+    private ?DateTime $passwordTemporaryExpiresAt = null;
 
     /**
      * Context roles must NEVER be persisted.
@@ -2755,12 +2754,12 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         return $this;
     }
 
-    public function getMfaLastUsed(): ?DateTimeInterface
+    public function getMfaLastUsed(): ?DateTime
     {
         return $this->mfaLastUsed;
     }
 
-    public function setMfaLastUsed(?DateTimeInterface $mfaLastUsed): self
+    public function setMfaLastUsed(?DateTime $mfaLastUsed): self
     {
         $this->mfaLastUsed = $mfaLastUsed;
 
@@ -2772,12 +2771,12 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         return $this->mustChangePassword;
     }
 
-    public function getPasswordTemporaryExpiresAt(): ?DateTimeInterface
+    public function getPasswordTemporaryExpiresAt(): ?DateTime
     {
         return $this->passwordTemporaryExpiresAt;
     }
 
-    public function markTemporaryPassword(?DateTimeInterface $expiresAt): self
+    public function markTemporaryPassword(?DateTime $expiresAt): self
     {
         $this->mustChangePassword = true;
         $this->passwordTemporaryExpiresAt = $expiresAt;
@@ -2793,7 +2792,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         return $this;
     }
 
-    public function getPasswordUpdatedAt(): ?DateTimeInterface
+    public function getPasswordUpdatedAt(): ?DateTime
     {
         return $this->passwordUpdatedAt;
     }
@@ -2801,7 +2800,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     /**
      * @return $this
      */
-    public function setPasswordUpdatedAt(?DateTimeInterface $date): self
+    public function setPasswordUpdatedAt(?DateTime $date): self
     {
         $this->passwordUpdatedAt = $date;
 

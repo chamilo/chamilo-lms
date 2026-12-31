@@ -50,7 +50,7 @@ runs:
               Signed-By: /usr/share/keyrings/debsuryorg-archive-keyring.gpg
               EOF
               sudo apt-get update
-              sudo apt-get install -y nodejs npm apache2 \
+              sudo apt-get install -y apache2 \
                 php${PHP_VERSION} \
                 php${PHP_VERSION}-common \
                 php${PHP_VERSION}-cli \

@@ -7012,5 +7012,21 @@
     "Upload from template": "Envoyer depuis un mod\u00e8le",
     "Expiry date already passed": "La date d'expiration est d\u00e9j\u00e0 pass\u00e9e",
     "Edit session duration": "\u00c9diter la dur\u00e9e de la session",
-    "Additional access days for this user": "Jours d'acc\u00e8s extra pour cet utilisateur"
+    "Additional access days for this user": "Jours d'acc\u00e8s extra pour cet utilisateur",
+    "My MCQ": "Mes QCM",
+    "My statistics": "Mes statistiques",
+    "Best result in course": "Meilleur r\u00e9sultat cours",
+    "# of published exercises": "# d'exerices publi\u00e9s",
+    "# of published Learning Paths": "# de parcours publi\u00e9s",
+    "Tests available": "Exercices disponibles",
+    "New tests": "Nouveaux exercices",
+    "Average test result": "Moyenne des r\u00e9sultats \u00e0 l'exercice",
+    "My average": "Ma moyenne",
+    "My results": "Mes r\u00e9sultats",
+    "Since your latest visit": "Depuis votre derni\u00e8re visite",
+    "Learning path updated": "Parcours mis \u00e0 jour",
+    "Progress of own exercises results over time, against learners average": "Progr\u00e8s des r\u00e9sultats aux exercices, face au r\u00e9sultat moyen des apprenants",
+    "New": "Nouveau",
+    "Attempted": "Tent\u00e9",
+    "Group added": "Groupe ajout\u00e9."
 }

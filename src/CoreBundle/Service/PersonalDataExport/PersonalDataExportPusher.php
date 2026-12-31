@@ -10,7 +10,7 @@ use Chamilo\CoreBundle\Entity\ThirdParty;
 use Chamilo\CoreBundle\Entity\ThirdPartyDataExchange;
 use Chamilo\CoreBundle\Entity\ThirdPartyDataExchangeUser;
 use Chamilo\CoreBundle\Entity\User;
-use DateTimeImmutable;
+use DateTime;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
@@ -106,7 +106,7 @@ final class PersonalDataExportPusher
 
     private function recordExchange(User $user, string $url): ThirdPartyDataExchange
     {
-        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        $now = new DateTime('now', new DateTimeZone('UTC'));
         $thirdParty = $this->entityManager->getRepository(ThirdParty::class)->findOneBy([
             'website' => $url,
             'dataExchangeParty' => true,

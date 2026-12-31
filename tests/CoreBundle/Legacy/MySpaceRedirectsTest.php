@@ -47,6 +47,10 @@ final class MySpaceRedirectsTest extends TestCase
 
         yield ['lp_tracking.php', ['student_id' => '5', 'lp_id' => '8', 'course' => 'ABC'], '/reporting/learners/5'];
 
+        yield ['../session/index.php', ['session_id' => '7'], '/sessions/7'];
+
+        yield ['../session/index.php', ['session_id' => '7', 'course_id' => '3'], '/sessions/7?course_id=3'];
+
         yield ['session.php', [], '/reporting/sessions'];
 
         yield ['session.php', ['action' => 'export_to_pdf', 'session_to_export' => '4', 'student' => '5'], '/api/global-reporting/sessions/4/learner-report.pdf?type=attendance&userId=5'];

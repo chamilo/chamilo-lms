@@ -37,8 +37,16 @@ use Symfony\Component\Validator\Constraints as Assert;
             name: 'get_usergroup',
             provider: UsergroupStateProvider::class
         ),
-        new Put(security: "is_granted('EDIT', object)"),
-        new Patch(security: "is_granted('EDIT', object)"), new Delete(security: "is_granted('DELETE', object)"),
+        new Put(
+            security: "is_granted('EDIT', object)",
+            securityPostDenormalize: "object.getGroupType() === previous_object.getGroupType() or is_granted('ROLE_ADMIN')"
+        ),
+        // Only an administrator turns a social group into a class.
+        new Patch(
+            security: "is_granted('EDIT', object)",
+            securityPostDenormalize: "object.getGroupType() === previous_object.getGroupType() or is_granted('ROLE_ADMIN')"
+        ),
+        new Delete(security: "is_granted('DELETE', object)"),
         new GetCollection(
             uriTemplate: '/usergroup/list/my',
             paginationEnabled: false,

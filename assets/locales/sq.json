@@ -6756,5 +6756,21 @@
     "Upload from template": "Ngarko nga shablloni",
     "Expiry date already passed": "Data e skadimit ka kaluar",
     "Edit session duration": "Ndrysho koh\u00ebzgjatjen e sesionit",
-    "Additional access days for this user": "Dit\u00eb shtes\u00eb aksesi p\u00ebr k\u00ebt\u00eb p\u00ebrdorues"
+    "Additional access days for this user": "Dit\u00eb shtes\u00eb aksesi p\u00ebr k\u00ebt\u00eb p\u00ebrdorues",
+    "My MCQ": "MCQ-ja ime",
+    "My statistics": "Statistikat e mia",
+    "Best result in course": "Rezultati m\u00eb i mir\u00eb n\u00eb kurs",
+    "# of published exercises": "# e ushtrimeve t\u00eb publikuara",
+    "# of published Learning Paths": "# e Shtigjeve t\u00eb M\u00ebsimit t\u00eb publikuara",
+    "Tests available": "Testet e disponueshme",
+    "New tests": "Prova t\u00eb reja",
+    "Average test result": "Rezultati mesatar i testit",
+    "My average": "Mesatarja ime",
+    "My results": "Rezultatet e mia",
+    "Since your latest visit": "Q\u00eb nga vizita juaj e fundit",
+    "Learning path updated": "Shtegu i m\u00ebsimit u p\u00ebrdit\u00ebsua",
+    "Progress of own exercises results over time, against learners average": "Progresi i rezultateve t\u00eb ushtrimeve t\u00eb mia me kalimin e koh\u00ebs, krahasuar me mesataren e m\u00ebsimdh\u00ebn\u00ebsve",
+    "New": "I ri",
+    "Attempted": "U p\u00ebrpunu",
+    "Group added": "Grupi u shtua"
 }

@@ -90,6 +90,13 @@ class ResourceController extends AbstractResourceController implements CourseCon
      */
     private const int IMAGE_BROWSER_CACHE_SECONDS = 300;
 
+    /**
+     * Markup that no course editor wrote runs no script, no form and no plugin. It keeps the origin of the
+     * platform so that the browser sends the session cookie with its images and style sheets: a bare
+     * "sandbox" gives it an opaque origin, and its pictures in the course were refused (401).
+     */
+    private const string UNTRUSTED_MARKUP_CSP = 'sandbox allow-same-origin';
+
     public function __construct(
         private readonly UserHelper $userHelper,
         private readonly ResourceNodeRepository $resourceNodeRepository,
@@ -974,7 +981,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
                     $response->headers->set('Content-Disposition', $disposition);
                     $response->headers->set('Content-Type', 'text/html; charset=UTF-8');
                     if (!$this->isTrustedMarkup($resourceNode)) {
-                        $response->headers->set('Content-Security-Policy', 'sandbox');
+                        $response->headers->set('Content-Security-Policy', self::UNTRUSTED_MARKUP_CSP);
                     }
 
                     // Translate HTML: show only spans matching the viewer's language, falling
@@ -1119,7 +1126,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
         }
 
         if ((str_contains($mimeType, 'html') || str_contains($mimeType, 'xml')) && !$this->isTrustedMarkup($resourceNode)) {
-            $response->headers->set('Content-Security-Policy', 'sandbox');
+            $response->headers->set('Content-Security-Policy', self::UNTRUSTED_MARKUP_CSP);
         }
 
         $response->headers->set('Content-Length', (string) $length);

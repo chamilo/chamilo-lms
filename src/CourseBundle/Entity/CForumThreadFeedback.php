@@ -9,7 +9,6 @@ namespace Chamilo\CourseBundle\Entity;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CourseBundle\Repository\CForumThreadFeedbackRepository;
 use DateTime;
-use DateTimeInterface;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Table(name: 'c_forum_thread_feedback')]
@@ -48,10 +47,10 @@ class CForumThreadFeedback
     protected ?string $feedback = null;
 
     #[ORM\Column(name: 'created_at', type: 'datetime', nullable: false)]
-    protected DateTimeInterface $createdAt;
+    protected DateTime $createdAt;
 
     #[ORM\Column(name: 'updated_at', type: 'datetime', nullable: false)]
-    protected DateTimeInterface $updatedAt;
+    protected DateTime $updatedAt;
 
     public function __construct()
     {
@@ -137,24 +136,24 @@ class CForumThreadFeedback
         return $this;
     }
 
-    public function getCreatedAt(): DateTimeInterface
+    public function getCreatedAt(): DateTime
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(DateTimeInterface $createdAt): self
+    public function setCreatedAt(DateTime $createdAt): self
     {
         $this->createdAt = $createdAt;
 
         return $this;
     }
 
-    public function getUpdatedAt(): DateTimeInterface
+    public function getUpdatedAt(): DateTime
     {
         return $this->updatedAt;
     }
 
-    public function setUpdatedAt(DateTimeInterface $updatedAt): self
+    public function setUpdatedAt(DateTime $updatedAt): self
     {
         $this->updatedAt = $updatedAt;
 

@@ -8,7 +8,7 @@ namespace Chamilo\CourseBundle\Entity;
 
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Traits\UserTrait;
-use DateTimeInterface;
+use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -36,7 +36,7 @@ class CPeerAutogroupRelAssignment
     protected ?bool $vote = null;
 
     #[ORM\Column(name: 'date_vote', type: 'datetime', nullable: true)]
-    protected ?DateTimeInterface $dateVote = null;
+    protected ?DateTime $dateVote = null;
 
     #[ORM\ManyToOne(targetEntity: CAssignment::class)]
     #[ORM\JoinColumn(name: 'assignment_id', referencedColumnName: 'iid', nullable: true, onDelete: 'SET NULL')]
@@ -83,12 +83,12 @@ class CPeerAutogroupRelAssignment
         return $this;
     }
 
-    public function getDateVote(): ?DateTimeInterface
+    public function getDateVote(): ?DateTime
     {
         return $this->dateVote;
     }
 
-    public function setDateVote(?DateTimeInterface $dateVote): self
+    public function setDateVote(?DateTime $dateVote): self
     {
         $this->dateVote = $dateVote;
 

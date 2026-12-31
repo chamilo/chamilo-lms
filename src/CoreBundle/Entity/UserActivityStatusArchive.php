@@ -8,7 +8,6 @@ namespace Chamilo\CoreBundle\Entity;
 
 use Chamilo\CoreBundle\Repository\UserActivityStatusArchiveRepository;
 use DateTime;
-use DateTimeInterface;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Table(name: 'user_activity_status_archive')]
@@ -30,7 +29,7 @@ class UserActivityStatusArchive
     protected ?User $user = null;
 
     #[ORM\Column(name: 'session_time_at', type: 'datetime', nullable: true)]
-    protected ?DateTimeInterface $sessionTimeAt = null;
+    protected ?DateTime $sessionTimeAt = null;
 
     #[ORM\Column(name: 'session_time_raw', type: 'string', length: 255, nullable: true)]
     protected ?string $sessionTimeRaw = null;
@@ -39,7 +38,7 @@ class UserActivityStatusArchive
     protected bool $active = false;
 
     #[ORM\Column(name: 'created_at', type: 'datetime', nullable: false)]
-    protected DateTimeInterface $createdAt;
+    protected DateTime $createdAt;
 
     public function __construct()
     {
@@ -75,12 +74,12 @@ class UserActivityStatusArchive
         return $this;
     }
 
-    public function getSessionTimeAt(): ?DateTimeInterface
+    public function getSessionTimeAt(): ?DateTime
     {
         return $this->sessionTimeAt;
     }
 
-    public function setSessionTimeAt(?DateTimeInterface $sessionTimeAt): self
+    public function setSessionTimeAt(?DateTime $sessionTimeAt): self
     {
         $this->sessionTimeAt = $sessionTimeAt;
 
@@ -111,12 +110,12 @@ class UserActivityStatusArchive
         return $this;
     }
 
-    public function getCreatedAt(): DateTimeInterface
+    public function getCreatedAt(): DateTime
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(DateTimeInterface $createdAt): self
+    public function setCreatedAt(DateTime $createdAt): self
     {
         $this->createdAt = $createdAt;
 

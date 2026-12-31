@@ -6756,5 +6756,21 @@
     "Upload from template": "\u012ekelti i\u0161 \u0161ablono",
     "Expiry date already passed": "Galiojimo pabaigos data jau pra\u0117jo",
     "Edit session duration": "Redaguoti sesijos trukm\u0119",
-    "Additional access days for this user": "Papildomos prieigos dienos \u0161iam vartotojui"
+    "Additional access days for this user": "Papildomos prieigos dienos \u0161iam vartotojui",
+    "My MCQ": "Mano MCQ",
+    "My statistics": "Mano statistika",
+    "Best result in course": "Geriausias rezultatas kurse",
+    "# of published exercises": "Paskelbt\u0173 u\u017eduo\u010di\u0173 skai\u010dius",
+    "# of published Learning Paths": "Paskelbt\u0173 mokymosi keli\u0173 skai\u010dius",
+    "Tests available": "Prieinami testai",
+    "New tests": "Nauji testai",
+    "Average test result": "Vidutinis testo rezultatas",
+    "My average": "Mano vidurkis",
+    "My results": "Mano rezultatai",
+    "Since your latest visit": "Nuo J\u016bs\u0173 paskutinio vizito",
+    "Learning path updated": "Mokymosi kelias atnaujintas",
+    "Progress of own exercises results over time, against learners average": "Savo pratim\u0173 rezultat\u0173 pa\u017eanga laikui b\u0117gant, palyginti su mokini\u0173 vidurkiu",
+    "New": "Naujas",
+    "Attempted": "Bandytas",
+    "Group added": "Grup\u0117 prid\u0117ta"
 }

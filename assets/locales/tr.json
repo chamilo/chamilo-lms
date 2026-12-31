@@ -6756,5 +6756,21 @@
     "Upload from template": "\u015eablondan y\u00fckle",
     "Expiry date already passed": "Sona erme tarihi zaten ge\u00e7ildi",
     "Edit session duration": "Oturum s\u00fcresini d\u00fczenle",
-    "Additional access days for this user": "Bu kullan\u0131c\u0131 i\u00e7in ek eri\u015fim g\u00fcnleri"
+    "Additional access days for this user": "Bu kullan\u0131c\u0131 i\u00e7in ek eri\u015fim g\u00fcnleri",
+    "My MCQ": "MCQ'm",
+    "My statistics": "\u0130statistiklerim",
+    "Best result in course": "Kurstaki en iyi sonu\u00e7",
+    "# of published exercises": "Yay\u0131nlanan al\u0131\u015ft\u0131rma say\u0131s\u0131",
+    "# of published Learning Paths": "Yay\u0131nlanan \u00d6\u011frenme Yolu say\u0131s\u0131",
+    "Tests available": "Mevcut testler",
+    "New tests": "Yeni testler",
+    "Average test result": "Ortalama test sonucu",
+    "My average": "Ortalamam",
+    "My results": "Sonu\u00e7lar\u0131m",
+    "Since your latest visit": "Son ziyaretinizden beri",
+    "Learning path updated": "\u00d6\u011frenme yolu g\u00fcncellendi",
+    "Progress of own exercises results over time, against learners average": "Kendi al\u0131\u015ft\u0131rma sonu\u00e7lar\u0131n\u0131n zaman i\u00e7indeki ilerlemesi, \u00f6\u011frenen ortalamas\u0131na kar\u015f\u0131",
+    "New": "Yeni",
+    "Attempted": "Denendi",
+    "Group added": "Grup eklendi"
 }

@@ -6756,5 +6756,21 @@
     "Upload from template": "Pakia kutoka templeti",
     "Expiry date already passed": "Tarehe ya kuhitimu imepita",
     "Edit session duration": "Hariri muda wa kikao",
-    "Additional access days for this user": "Siku za ziada za ufikiaji kwa mtumiaji huyu"
+    "Additional access days for this user": "Siku za ziada za ufikiaji kwa mtumiaji huyu",
+    "My MCQ": "MCQ yangu",
+    "My statistics": "Takwimu zangu",
+    "Best result in course": "Matokeo bora zaidi katika kozi",
+    "# of published exercises": "# ya mazoezi yaliyochapishwa",
+    "# of published Learning Paths": "# ya Njia za Kujifunza zilizochapishwa",
+    "Tests available": "Mitihani inayopatikana",
+    "New tests": "Jaribio mpya",
+    "Average test result": "Matokeo ya wastani ya mtihani",
+    "My average": "Wastani wangu",
+    "My results": "Matokeo yangu",
+    "Since your latest visit": "Tangu ziara yako ya hivi karibuni",
+    "Learning path updated": "Njia ya kujifunza imebainishwa",
+    "Progress of own exercises results over time, against learners average": "Maendeleo ya matokeo ya mazoezi yako mwenyewe kwa muda, dhidi ya wastani wa wajifunzaji",
+    "New": "Mpya",
+    "Attempted": "Imejaribiwa",
+    "Group added": "Kikundi kimeongezwa"
 }

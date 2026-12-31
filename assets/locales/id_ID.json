@@ -6756,5 +6756,21 @@
     "Upload from template": "Unggah dari template",
     "Expiry date already passed": "Tanggal kedaluwarsa sudah lewat",
     "Edit session duration": "Edit durasi sesi",
-    "Additional access days for this user": "Hari akses tambahan untuk pengguna ini"
+    "Additional access days for this user": "Hari akses tambahan untuk pengguna ini",
+    "My MCQ": "MCQ saya",
+    "My statistics": "Statistik saya",
+    "Best result in course": "Hasil terbaik di kursus",
+    "# of published exercises": "Jumlah latihan yang diterbitkan",
+    "# of published Learning Paths": "Jumlah Learning Paths yang diterbitkan",
+    "Tests available": "Tes yang tersedia",
+    "New tests": "Tes baru",
+    "Average test result": "Rata-rata hasil tes",
+    "My average": "Rata-rata saya",
+    "My results": "Hasil saya",
+    "Since your latest visit": "Sejak kunjungan terakhir anda",
+    "Learning path updated": "Jalur pembelajaran diperbarui",
+    "Progress of own exercises results over time, against learners average": "Kemajuan hasil latihan sendiri dari waktu ke waktu, dibandingkan rata-rata peserta didik",
+    "New": "Baru",
+    "Attempted": "Dicoba",
+    "Group added": "Grup ditambahkan"
 }

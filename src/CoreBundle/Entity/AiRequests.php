@@ -8,7 +8,6 @@ namespace Chamilo\CoreBundle\Entity;
 
 use Chamilo\CoreBundle\Repository\AiRequestsRepository;
 use DateTime;
-use DateTimeInterface;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -39,7 +38,7 @@ class AiRequests
 
     #[Assert\NotBlank]
     #[ORM\Column(type: 'datetime')]
-    private DateTimeInterface $requestedAt;
+    private DateTime $requestedAt;
 
     #[Assert\NotBlank]
     #[ORM\Column(type: 'text')]
@@ -110,7 +109,7 @@ class AiRequests
         return $this;
     }
 
-    public function getRequestedAt(): DateTimeInterface
+    public function getRequestedAt(): DateTime
     {
         return $this->requestedAt;
     }

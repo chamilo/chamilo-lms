@@ -6779,5 +6779,21 @@
     "Upload from template": "Von Vorlage hochladen",
     "Expiry date already passed": "Ablaufdatum \u00fcberschritten",
     "Edit session duration": "Sitzungsdauer bearbeiten",
-    "Additional access days for this user": "Zus\u00e4tzliche Tage Zugriff f\u00fcr diesen Benutzer"
+    "Additional access days for this user": "Zus\u00e4tzliche Tage Zugriff f\u00fcr diesen Benutzer",
+    "My MCQ": "Meine Tests",
+    "My statistics": "Meine Auswertungen",
+    "Best result in course": "Bestes Ergebnis im Kurs",
+    "# of published exercises": "Anzahl ver\u00f6ffentlicher Tests",
+    "# of published Learning Paths": "Anzahl ver\u00f6ffentlicher Lernpfade",
+    "Tests available": "Verf\u00fcgbare Tests",
+    "New tests": "Neue Tests",
+    "Average test result": "Durchschnittliches Pr\u00fcfungsergebnis",
+    "My average": "Mein Durchschnitt",
+    "My results": "Meine Ergebnisse",
+    "Since your latest visit": "seit Ihrem letzten Besuch",
+    "Learning path updated": "Lernpfad aktualisiert",
+    "Progress of own exercises results over time, against learners average": "Fortschritt der eigenen Testergebnisse im Verh\u00e4ltnis zum Duchschnittsergebnis aller Teilnehmer.",
+    "New": "Neu",
+    "Attempted": "Versucht",
+    "Group added": "Gruppe hinzugef\u00fcgt"
 }

@@ -6756,5 +6756,21 @@
     "Upload from template": "Wczytaj z szablonu",
     "Expiry date already passed": "Data wa\u017cno\u015bci ju\u017c min\u0119\u0142a",
     "Edit session duration": "Edytuj czas trwania sesji",
-    "Additional access days for this user": "Dodatkowe dni dost\u0119pu dla tego u\u017cytkownika"
+    "Additional access days for this user": "Dodatkowe dni dost\u0119pu dla tego u\u017cytkownika",
+    "My MCQ": "M\u00f3j MCQ",
+    "My statistics": "Moje statystyki",
+    "Best result in course": "Najlepszy wynik w kursie",
+    "# of published exercises": "# opublikowanych \u0107wicze\u0144",
+    "# of published Learning Paths": "# opublikowanych \u015bcie\u017cek nauczania",
+    "Tests available": "Dost\u0119pne \u0107wiczenia",
+    "New tests": "Nowe \u0107wiczenia",
+    "Average test result": "\u015aredni wynik \u0107wiczenia",
+    "My average": "Moja \u015brednia",
+    "My results": "Moje wyniki",
+    "Since your latest visit": "Od ostatniej wizyty",
+    "Learning path updated": "\u015acie\u017cka nauczania zaktualizowana",
+    "Progress of own exercises results over time, against learners average": "Post\u0119p w\u0142asnych wynik\u00f3w \u0107wicze\u0144 w stosunku do \u015bredniej student\u00f3w",
+    "New": "Nowy",
+    "Attempted": "Pr\u00f3bne",
+    "Group added": "Grupa zosta\u0142a dodana"
 }

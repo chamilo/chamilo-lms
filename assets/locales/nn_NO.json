@@ -6756,5 +6756,21 @@
     "Upload from template": "Last opp fr\u00e5 mal",
     "Expiry date already passed": "Utl\u00f8psdato er allereie passa",
     "Edit session duration": "Rediger sesjonsduration",
-    "Additional access days for this user": "Tilknytte \u00e5ndsverkdager for denne brukarar"
+    "Additional access days for this user": "Tilknytte \u00e5ndsverkdager for denne brukarar",
+    "My MCQ": "Mine MCQ",
+    "My statistics": "Min statistikk",
+    "Best result in course": "Best resultat i kurs",
+    "# of published exercises": "Antall publiserte \u00f8vingar",
+    "# of published Learning Paths": "Antall publiserte l\u00e6ringsstiar",
+    "Tests available": "Tilgjengelege testar",
+    "New tests": "Ny testar",
+    "Average test result": "Gjennomsnittleg testresultat",
+    "My average": "Mitt gjennomsnitt",
+    "My results": "Mine resultat",
+    "Since your latest visit": "Siden ditt siste bes\u00f8k",
+    "Learning path updated": "L\u00e6ringssti oppdatert",
+    "Progress of own exercises results over time, against learners average": "Fremskritt p\u00e5 eigne \u00f8vingsresultat over tid, mot l\u00e6rlinggjennomsnitt",
+    "New": "Ny",
+    "Attempted": "Pr\u00f8vd",
+    "Group added": "Gruppe lagt til"
 }

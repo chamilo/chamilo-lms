@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Entity;
 
 use Chamilo\CoreBundle\Traits\UserTrait;
+use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -28,7 +29,7 @@ class TrackEAccessComplete
     protected User $user;
 
     #[ORM\Column(name: 'date_reg', type: 'datetime', nullable: false)]
-    protected int $dateReg;
+    protected DateTime $dateReg;
 
     #[ORM\Column(name: 'tool', type: 'string', length: 255, nullable: false)]
     protected string $tool;

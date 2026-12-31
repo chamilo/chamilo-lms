@@ -6756,5 +6756,21 @@
     "Upload from template": "\u5f9e\u7bc4\u672c\u4e0a\u50b3",
     "Expiry date already passed": "\u5230\u671f\u65e5\u671f\u5df2\u904e",
     "Edit session duration": "\u7de8\u8f2f\u8ab2\u7a0b\u968e\u6bb5\u6301\u7e8c\u6642\u9593",
-    "Additional access days for this user": "\u6b64\u4f7f\u7528\u8005\u7684\u984d\u5916\u5b58\u53d6\u5929\u6578"
+    "Additional access days for this user": "\u6b64\u4f7f\u7528\u8005\u7684\u984d\u5916\u5b58\u53d6\u5929\u6578",
+    "My MCQ": "\u6211\u7684\u9078\u64c7\u984c",
+    "My statistics": "\u6211\u7684\u7d71\u8a08\u8cc7\u6599",
+    "Best result in course": "\u8ab2\u7a0b\u6700\u4f73\u7d50\u679c",
+    "# of published exercises": "\u5df2\u767c\u4f48\u7df4\u7fd2\u6578\u91cf",
+    "# of published Learning Paths": "\u5df2\u767c\u4f48\u5b78\u7fd2\u8def\u5f91\u6578\u91cf",
+    "Tests available": "\u53ef\u7528\u6e2c\u9a57",
+    "New tests": "\u65b0\u6e2c\u9a57",
+    "Average test result": "\u5e73\u5747\u6e2c\u9a57\u7d50\u679c",
+    "My average": "\u6211\u7684\u5e73\u5747\u5206\u6578",
+    "My results": "\u6211\u7684\u7d50\u679c",
+    "Since your latest visit": "\u81ea\u4e0a\u6b21\u8a2a\u554f\u4ee5\u4f86",
+    "Learning path updated": "\u5b78\u7fd2\u8def\u5f91\u5df2\u66f4\u65b0",
+    "Progress of own exercises results over time, against learners average": "\u81ea\u8eab\u7df4\u7fd2\u7d50\u679c\u96a8\u6642\u9593\u9032\u5c55\uff0c\u8207\u5b78\u7fd2\u8005\u5e73\u5747\u503c\u6bd4\u8f03",
+    "New": "\u65b0\u589e",
+    "Attempted": "\u5df2\u5617\u8a66",
+    "Group added": "\u7fa4\u7d44\u5df2\u65b0\u589e"
 }

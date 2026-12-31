@@ -6756,5 +6756,21 @@
     "Upload from template": "\ud15c\ud50c\ub9bf\uc5d0\uc11c \uc5c5\ub85c\ub4dc",
     "Expiry date already passed": "\ub9cc\ub8cc\uc77c\uc774 \uc774\ubbf8 \uc9c0\ub0ac\uc2b5\ub2c8\ub2e4",
     "Edit session duration": "\uc138\uc158 \uae30\uac04 \ud3b8\uc9d1",
-    "Additional access days for this user": "\uc774 \uc0ac\uc6a9\uc790\uc5d0 \ub300\ud55c \ucd94\uac00 \uc561\uc138\uc2a4 \uc77c\uc218"
+    "Additional access days for this user": "\uc774 \uc0ac\uc6a9\uc790\uc5d0 \ub300\ud55c \ucd94\uac00 \uc561\uc138\uc2a4 \uc77c\uc218",
+    "My MCQ": "\ub0b4 MCQ",
+    "My statistics": "\ub0b4 \ud1b5\uacc4",
+    "Best result in course": "\uacfc\uc815 \ucd5c\uace0 \uacb0\uacfc",
+    "# of published exercises": "\uac8c\uc2dc\ub41c \uc5f0\uc2b5 \uc218",
+    "# of published Learning Paths": "\uac8c\uc2dc\ub41c \ud559\uc2b5 \uacbd\ub85c \uc218",
+    "Tests available": "\uc774\uc6a9 \uac00\ub2a5\ud55c \uc2dc\ud5d8",
+    "New tests": "\uc0c8 \uc2dc\ud5d8",
+    "Average test result": "\ud3c9\uade0 \uc2dc\ud5d8 \uacb0\uacfc",
+    "My average": "\ub0b4 \ud3c9\uade0",
+    "My results": "\ub0b4 \uacb0\uacfc",
+    "Since your latest visit": "\ub9c8\uc9c0\ub9c9 \ubc29\ubb38\uc73c\ub85c\ubd80\ud130",
+    "Learning path updated": "\ud559\uc2b5 \uacbd\ub85c \uc5c5\ub370\uc774\ud2b8\ub428",
+    "Progress of own exercises results over time, against learners average": "\uc2dc\uac04\uc5d0 \ub530\ub978 \ub0b4 \uc5f0\uc2b5 \uacb0\uacfc \uc9c4\ud589 \uc0c1\ud669, \ud559\uc2b5\uc790 \ud3c9\uade0 \ub300\ube44",
+    "New": "\uc0c8\ub85c",
+    "Attempted": "\uc2dc\ub3c4\ub428",
+    "Group added": "\uadf8\ub8f9 \ucd94\uac00\ub428"
 }

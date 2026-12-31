@@ -6756,5 +6756,21 @@
     "Upload from template": "Kargatu txantiloitik",
     "Expiry date already passed": "Mugaeguna jadanik gainditu da",
     "Edit session duration": "Editatu saioaren iraupena",
-    "Additional access days for this user": "Erabiltzaile honetarako sarbide egun gehigarriak"
+    "Additional access days for this user": "Erabiltzaile honetarako sarbide egun gehigarriak",
+    "My MCQ": "Nire probak (aukera anitzeko galderak - AAG)",
+    "My statistics": "Estatistikak",
+    "Best result in course": "Ikastaroko emaitzarik onena",
+    "# of published exercises": "Argitaraturiko ariketa kopurua",
+    "# of published Learning Paths": "Argitaraturiko Ikaskuntza Ibilbide kopurua",
+    "Tests available": "Ariketa erabilgarriak",
+    "New tests": "Ariketa berriak",
+    "Average test result": "Ariketaren batez besteko emaitza",
+    "My average": "Batez bestekoa",
+    "My results": "Nik ateratako emaitzak",
+    "Since your latest visit": "Zuk eginiko azken bisitatik",
+    "Learning path updated": "Ikaskuntza ibilbidea eguneratu da",
+    "Progress of own exercises results over time, against learners average": "Ikaslearen ariketen emaitzen aurrerapena denboran, ikasleen batez bestekoarekin alderaturik",
+    "New": "Berria",
+    "Attempted": "Saiatua",
+    "Group added": "Taldea gehitu da"
 }

@@ -6756,5 +6756,21 @@
     "Upload from template": "Aug\u0161upiel\u0101d\u0113t no veidnes",
     "Expiry date already passed": "Termi\u0146a beigu datums jau ir pag\u0101jis",
     "Edit session duration": "Redi\u0123\u0113t sesijas ilgumu",
-    "Additional access days for this user": "Papildu piek\u013cuves dienas \u0161im lietot\u0101jam"
+    "Additional access days for this user": "Papildu piek\u013cuves dienas \u0161im lietot\u0101jam",
+    "My MCQ": "Mans MCQ",
+    "My statistics": "Mana statistika",
+    "Best result in course": "Lab\u0101kie rezult\u0101ti Kurs\u0101",
+    "# of published exercises": "Public\u0113to vingrin\u0101jumu #",
+    "# of published Learning Paths": "M\u0101c\u012bbu kursu #",
+    "Tests available": "Pieejamie uzdevumu / testi",
+    "New tests": "Jauni uzdevumi",
+    "Average test result": "Vid\u0113jie rezult\u0101ti uzdevumos / testos",
+    "My average": "Mani vid\u0113jie",
+    "My results": "Mani rezult\u0101ti",
+    "Since your latest visit": "Kop\u0161 J\u016bsu p\u0113d\u0113j\u0101 apmekl\u0113juma",
+    "Learning path updated": "M\u0101c\u012bbu kurss ir atjaunin\u0101ts.",
+    "Progress of own exercises results over time, against learners average": "Uzdevumu rezult\u0101tu att\u012bst\u012bba laik\u0101, sal\u012bdzinot Kursantu vid\u0113jos rezult\u0101tus tajos",
+    "New": "Jauns",
+    "Attempted": "Ir m\u0113\u0123in\u0101ts",
+    "Group added": "Grupa pievienota"
 }

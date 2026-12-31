@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Security;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use DateTime;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -29,7 +30,7 @@ final class TemporaryPasswordPolicyTest extends TestCase
         ]);
         $policy = new TemporaryPasswordPolicy($settings, $clock);
         $user = new User();
-        $user->markTemporaryPassword($now->modify('-1 hour'));
+        $user->markTemporaryPassword(DateTime::createFromImmutable($now->modify('-1 hour')));
         $policy->issue($user);
         self::assertSame($expectedMark, $user->mustChangePassword());
         self::assertSame(null === $expectedHours ? null : $now->getTimestamp() + $expectedHours * 3600, $user->getPasswordTemporaryExpiresAt()?->getTimestamp());
@@ -56,7 +57,7 @@ final class TemporaryPasswordPolicyTest extends TestCase
         $now = new DateTimeImmutable('2026-12-03T12:00:00+00:00');
         $user = new User();
         self::assertFalse($user->mustChangePassword());
-        $user->markTemporaryPassword($now);
+        $user->markTemporaryPassword(DateTime::createFromImmutable($now));
         self::assertFalse(TemporaryPasswordPolicy::expiredAt($user, $now->modify('-1 second')));
         self::assertTrue(TemporaryPasswordPolicy::expiredAt($user, $now));
         self::assertTrue(TemporaryPasswordPolicy::expiredAt($user, $now->modify('+1 second')));

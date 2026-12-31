@@ -6756,5 +6756,21 @@
     "Upload from template": "Layisha ukusuka kwitemplethi",
     "Expiry date already passed": "Umhla wokuphela uphelile",
     "Edit session duration": "Hlela umxholo weseshini",
-    "Additional access days for this user": "Iintsuku ezongezelelweyo zokufikelela kulo msebenzisi"
+    "Additional access days for this user": "Iintsuku ezongezelelweyo zokufikelela kulo msebenzisi",
+    "My MCQ": "I-MCQ yam",
+    "My statistics": "Iinani zam",
+    "Best result in course": "Esona sixhobo kwisifundo",
+    "# of published exercises": "# yemisebenzi epapashiweyo",
+    "# of published Learning Paths": "# yeendlela zokufunda ezipapashiweyo",
+    "Tests available": "Iimvavanyo ezikhoyo",
+    "New tests": "Uvivinyo olutsha",
+    "Average test result": "Umndilili weziphumo zovavanyo",
+    "My average": "Umndilili wam",
+    "My results": "Iziphumo zam",
+    "Since your latest visit": "Oko uvela kutyelelwelo lwakho lwakutshanje",
+    "Learning path updated": "Indlela yokufunda ihlaziywe",
+    "Progress of own exercises results over time, against learners average": "Inkqubela phambili yeziphumo zoluso lomsebenzi ngokuhambelana nexesha, ngokuchasene nomndilili wabafundi",
+    "New": "Entsha",
+    "Attempted": "Zamazwi",
+    "Group added": "Iqela longezwe"
 }

@@ -249,6 +249,16 @@ final readonly class GlobalReportingSectionQueryService
     }
 
     /**
+     * The tests, learning paths and skills of the current user in a course, without what is hidden for him.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getOwnCourseDetail(GlobalReportingContext $context, int $courseId, int $sessionId): array
+    {
+        return $this->courseDetailSections($context->currentUserId(), $courseId, $sessionId, true);
+    }
+
+    /**
      * @param array<string, mixed> $filters
      *
      * @return array<string, mixed>
@@ -1102,7 +1112,7 @@ final readonly class GlobalReportingSectionQueryService
             $columns,
             \array_slice($rows, $filters['offset'], $filters['itemsPerPage']),
             $selectedCourseId > 0
-                ? $this->courseDetailSections($userId, $selectedCourseId, $sessionId)
+                ? $this->courseDetailSections($userId, $selectedCourseId, $sessionId, true)
                 : [],
             [
                 'user' => [
@@ -3350,7 +3360,7 @@ final readonly class GlobalReportingSectionQueryService
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function courseDetailSections(int $userId, int $courseId, int $sessionId): array
+    private function courseDetailSections(int $userId, int $courseId, int $sessionId, bool $onlyPublished = false): array
     {
         return [
             [
@@ -3364,7 +3374,7 @@ final readonly class GlobalReportingSectionQueryService
                     ['key' => 'bestResultInCourse', 'label' => 'Best result in course', 'type' => 'nullable-percent'],
                     ['key' => 'statistics', 'label' => 'Statistics', 'type' => 'nullable-percent'],
                 ],
-                'items' => $this->exerciseDetailRows($userId, $courseId, $sessionId),
+                'items' => $this->exerciseDetailRows($userId, $courseId, $sessionId, $onlyPublished),
                 'emptyText' => 'There is no test for the moment',
             ],
             [
@@ -3378,7 +3388,7 @@ final readonly class GlobalReportingSectionQueryService
                     ['key' => 'bestScore', 'label' => 'Best score', 'type' => 'nullable-percent'],
                     ['key' => 'lastAccess', 'label' => 'Latest login', 'type' => 'datetime'],
                 ],
-                'items' => $this->learningPathDetailRows($userId, $courseId, $sessionId),
+                'items' => $this->learningPathDetailRows($userId, $courseId, $sessionId, $onlyPublished),
                 'emptyText' => 'No learning path',
             ],
             [
@@ -3397,7 +3407,7 @@ final readonly class GlobalReportingSectionQueryService
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function exerciseDetailRows(int $userId, int $courseId, int $sessionId): array
+    private function exerciseDetailRows(int $userId, int $courseId, int $sessionId, bool $onlyPublished = false): array
     {
         if (!$this->hasTables(['c_quiz', 'resource_link', 'track_e_exercises'])) {
             return [];
@@ -3406,6 +3416,9 @@ final readonly class GlobalReportingSectionQueryService
         $sessionFilter = $sessionId > 0
             ? '(resource_link.session_id IS NULL OR resource_link.session_id = 0 OR resource_link.session_id = :sessionId)'
             : '(resource_link.session_id IS NULL OR resource_link.session_id = 0)';
+        if ($onlyPublished) {
+            $sessionFilter .= ' AND resource_link.visibility = '.ResourceLink::VISIBILITY_PUBLISHED;
+        }
         $quizParameters = ['courseId' => $courseId];
         $quizTypes = ['courseId' => Types::INTEGER];
         if ($sessionId > 0) {
@@ -3601,7 +3614,7 @@ final readonly class GlobalReportingSectionQueryService
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function learningPathDetailRows(int $userId, int $courseId, int $sessionId): array
+    private function learningPathDetailRows(int $userId, int $courseId, int $sessionId, bool $onlyPublished = false): array
     {
         if (!$this->hasTables(['c_lp', 'resource_link', 'c_lp_view', 'c_lp_item_view', 'c_lp_item'])) {
             return [];
@@ -3610,6 +3623,9 @@ final readonly class GlobalReportingSectionQueryService
         $sessionFilter = $sessionId > 0
             ? '(resource_link.session_id IS NULL OR resource_link.session_id = 0 OR resource_link.session_id = :sessionId)'
             : '(resource_link.session_id IS NULL OR resource_link.session_id = 0)';
+        if ($onlyPublished) {
+            $sessionFilter .= ' AND resource_link.visibility = '.ResourceLink::VISIBILITY_PUBLISHED;
+        }
         $rows = $this->connection->fetchAllAssociative(
             'SELECT learning_path.iid AS id,
                     learning_path.resource_node_id AS resourceNodeId,

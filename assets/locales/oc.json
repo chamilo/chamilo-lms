@@ -6756,5 +6756,21 @@
     "Upload from template": "Telecargar dempu\u00e8i lo mod\u00e8l",
     "Expiry date already passed": "Data d'expiracion ja passada",
     "Edit session duration": "Modificar la durada de session",
-    "Additional access days for this user": "Jorns d'acc\u00e8s suplementaris per aqueste utilizaire"
+    "Additional access days for this user": "Jorns d'acc\u00e8s suplementaris per aqueste utilizaire",
+    "My MCQ": "Mon QCM",
+    "My statistics": "Mas estatisticas",
+    "Best result in course": "Melhor resultatz dins lo cors",
+    "# of published exercises": "Nombro d'exercicis publicats",
+    "# of published Learning Paths": "Nombro de Caminhs d'aprendissatge publicats",
+    "Tests available": "Tests disponiblos",
+    "New tests": "Nov\u00e8ls tests",
+    "Average test result": "Resultat mig dels tests",
+    "My average": "Ma mitjana",
+    "My results": "Mes resultats",
+    "Since your latest visit": "De v\u00f2stra darri\u00e8ra visita",
+    "Learning path updated": "Camin d'aprendissatge actualizat",
+    "Progress of own exercises results over time, against learners average": "Progression dels resultats dels propris exercicis au fil del temps, en comparacion amb la mitjana dels aprentisses",
+    "New": "Nov\u00e8l",
+    "Attempted": "Tentat",
+    "Group added": "Grupa aponduda"
 }

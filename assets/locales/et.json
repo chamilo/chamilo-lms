@@ -6756,5 +6756,21 @@
     "Upload from template": "Laadi mallist",
     "Expiry date already passed": "Aegumiskuup\u00e4ev on juba m\u00f6\u00f6das",
     "Edit session duration": "Muuda sessiooni kestust",
-    "Additional access days for this user": "Selle kasutaja t\u00e4iendavad juurdep\u00e4\u00e4sup\u00e4evad"
+    "Additional access days for this user": "Selle kasutaja t\u00e4iendavad juurdep\u00e4\u00e4sup\u00e4evad",
+    "My MCQ": "Minu valikvastustega test",
+    "My statistics": "Minu statistika",
+    "Best result in course": "Parim tulemus kursusel",
+    "# of published exercises": "Avaldatud harjutuste arv",
+    "# of published Learning Paths": "Avaldatud \u00f5piteede arv",
+    "Tests available": "Saadaolevad testid",
+    "New tests": "Uued testid",
+    "Average test result": "Keskmine testi tulemus",
+    "My average": "Minu keskmine",
+    "My results": "Minu tulemused",
+    "Since your latest visit": "Alates sinu viimasest k\u00fclastusest",
+    "Learning path updated": "\u00d5pitee uuendatud",
+    "Progress of own exercises results over time, against learners average": "Oma harjutuste tulemuste edenemine ajas v\u00f5rreldes \u00f5ppijate keskmisega",
+    "New": "Uus",
+    "Attempted": "Katsetatud",
+    "Group added": "Grupp lisatud"
 }

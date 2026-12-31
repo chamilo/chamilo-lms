@@ -11354,7 +11354,7 @@ class BuyCoursesPlugin extends Plugin
 
             case self::PRODUCT_TYPE_SESSION:
                 $sessionId = (int) $saleInfo['product_id'];
-                $url = api_get_path(WEB_CODE_PATH).'session/index.php?session_id='.$sessionId;
+                $url = api_get_path(WEB_PATH).'sessions/'.$sessionId;
 
                 break;
 

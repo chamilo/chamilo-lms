@@ -91,7 +91,8 @@ class ValidationTokenControllerTest extends WebTestCase
 
         $this->client->request('GET', $path, $query);
 
-        self::assertResponseRedirects('/tickets/'.$ticketId);
+        // On 2.0 the ticket page is still the legacy one.
+        self::assertResponseRedirects('/main/ticket/ticket_details.php?ticket_id='.$ticketId);
         $this->assertFalse($this->isSubscribed($ticketId, $holder));
 
         // Single use: the same link cannot be replayed.

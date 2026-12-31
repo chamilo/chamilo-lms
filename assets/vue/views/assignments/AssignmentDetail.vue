@@ -73,6 +73,7 @@
           @click="toggleFollow"
         />
         <BaseButton
+          v-if="platformConfigStore.getSetting('work.block_assignment_add_documents') !== 'true'"
           :label="t('Add document')"
           icon="file-add"
           only-icon
@@ -99,6 +100,7 @@
           @click="exportPdf"
         />
         <BaseButton
+          v-if="platformConfigStore.getSetting('work.block_assignment_edition') !== 'true' || securityStore.isAdmin"
           :label="t('Edit assignment')"
           icon="edit"
           only-icon

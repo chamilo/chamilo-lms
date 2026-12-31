@@ -64,6 +64,12 @@ export default {
       meta: { breadcrumb: "Add users" },
     },
     {
+      name: "AssignmentLearner",
+      path: "learner/:userId(\\d+)",
+      component: () => import("../views/assignments/AssignmentLearner.vue"),
+      meta: { breadcrumb: "Learner" },
+    },
+    {
       name: "AssignmentMissing",
       path: ":id/missing",
       component: () => import("../views/assignments/AssignmentMissing.vue"),

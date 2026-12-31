@@ -517,6 +517,40 @@ final class CAssignmentRepository extends ResourceRepository
         ];
     }
 
+    /**
+     * What a learner handed in, in all the assignments of the course or of the session, the latest first.
+     *
+     * @return list<CAssignment>
+     */
+    public function findSubmissionsOfLearner(User $learner, Course $course, ?Session $session, ?CGroup $group = null): array
+    {
+        $qb = $this->createQueryBuilder('submission')
+            ->join('submission.publicationParent', 'assignment')
+            ->addSelect('assignment')
+            ->join('submission.resourceNode', 'resourceNode')
+            ->join('resourceNode.resourceLinks', 'resourceLink')
+            ->where('submission.user = :learner')
+            ->andWhere("submission.filetype = 'file'")
+            ->andWhere('submission.active IN (0, 1)')
+            ->andWhere('resourceLink.course = :course')
+            ->andWhere('resourceLink.deletedAt IS NULL')
+            ->setParameter('learner', (int) $learner->getId())
+            ->setParameter('course', (int) $course->getId())
+            ->orderBy('submission.sentDate', 'DESC')
+            ->addOrderBy('submission.iid', 'DESC')
+        ;
+        if (null !== $session) {
+            $qb->andWhere('resourceLink.session = :session')->setParameter('session', (int) $session->getId());
+        } else {
+            $qb->andWhere('resourceLink.session IS NULL');
+        }
+        if (null !== $group) {
+            $qb->andWhere('IDENTITY(resourceLink.group) = :group')->setParameter('group', (int) $group->getIid());
+        }
+
+        return array_values($qb->getQuery()->getResult());
+    }
+
     public function findAllSubmissionsByAssignment(
         int $assignmentId,
         int $page,

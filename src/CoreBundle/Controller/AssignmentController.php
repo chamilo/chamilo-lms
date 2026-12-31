@@ -652,6 +652,7 @@ class AssignmentController extends AbstractController
         MessageHelper $messageHelper,
         MobileAssignmentSubmissionAccess $submissionAccess,
         UserHelper $userHelper,
+        SettingsManager $settingsManager,
     ): JsonResponse {
         $submission = $repo->find($id);
 
@@ -662,6 +663,9 @@ class AssignmentController extends AbstractController
         $this->assertSubmissionContext($submission);
         $this->denyAccessUnlessGranted('EDIT', $submission->getResourceNode());
         $this->assertNonTeacherCanActOnSubmission($submission, $submissionAccess, $userHelper, false);
+        if ('true' === $settingsManager->getSetting('work.block_assignment_edition', true) && !$this->isGranted('ROLE_ADMIN')) {
+            throw $this->createAccessDeniedException('The submissions can no longer be edited.');
+        }
 
         $data = json_decode($request->getContent(), true);
         $title = $data['title'] ?? null;

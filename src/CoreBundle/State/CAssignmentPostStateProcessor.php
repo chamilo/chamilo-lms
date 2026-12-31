@@ -78,6 +78,14 @@ final class CAssignmentPostStateProcessor implements ProcessorInterface
         $previous = $context['previous_data'] ?? null;
         $originalUser = $previous instanceof CAssignment ? $previous->getUser() : null;
 
+        if ($isUpdate
+            && 'folder' === $publication->getFiletype()
+            && 'true' === $this->settingsManager->getSetting('work.block_assignment_edition', true)
+            && !$this->security->isGranted('ROLE_ADMIN')
+        ) {
+            throw new AccessDeniedHttpException('The assignments can no longer be edited.');
+        }
+
         /** @var User|null $currentUser */
         $currentUser = $this->security->getUser();
         if (!$currentUser instanceof User) {

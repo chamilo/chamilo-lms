@@ -85,9 +85,9 @@
           >
             <div class="text-lg">
               <template v-if="report.total.score !== null && report.total.score !== undefined">
-                {{ formatNumber(report.total.score) }}
+                {{ formatWeightedScore(report.total.score, report.settings?.numberDecimals) }}
                 <template v-if="report.total.maxScore !== null && report.total.maxScore !== undefined">
-                  / {{ formatNumber(report.total.maxScore) }}
+                  / {{ formatWeightedScore(report.total.maxScore, report.settings?.numberDecimals) }}
                 </template>
                 <template v-if="report.total.percentage !== null && report.total.percentage !== undefined">
                   ({{ formatNumber(report.total.percentage) }}%)
@@ -123,7 +123,7 @@
           <template #body="{ data }">
             <BaseIcon
               :icon="data.icon"
-              :tooltip="t(data.typeLabel)"
+              :title="t(data.typeLabel)"
               size="small"
             />
           </template>
@@ -278,6 +278,7 @@ import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import gradebookService from "../../services/gradebookService"
+import { formatWeightedScore } from "../../utils/gradebookScore"
 
 const { t } = useI18n()
 const { showErrorNotification, showSuccessNotification } = useNotification()

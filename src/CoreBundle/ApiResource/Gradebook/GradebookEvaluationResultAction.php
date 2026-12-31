@@ -78,6 +78,14 @@ final class GradebookEvaluationResultAction
     #[Groups(['gradebook_evaluation_result_action:write'])]
     public array $scores = [];
 
+    /**
+     * The learners whose results are deleted by delete_scores.
+     *
+     * @var list<int>
+     */
+    #[Groups(['gradebook_evaluation_result_action:write'])]
+    public array $userIds = [];
+
     #[Groups(['gradebook_evaluation_result_action:write'])]
     public string $submittedCsrfToken = '';
 

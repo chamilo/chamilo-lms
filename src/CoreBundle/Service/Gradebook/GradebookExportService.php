@@ -59,6 +59,8 @@ final readonly class GradebookExportService
         GradebookEvaluationResults $results,
         string $format,
         string $courseTitle,
+        string $trainerName = '',
+        string $sessionTitle = '',
     ): Response {
         [$headers, $rows] = $this->buildEvaluationTable($results);
         $title = (string) ($results->evaluation['title'] ?? $this->translator->trans('Assessment details'));
@@ -74,10 +76,12 @@ final readonly class GradebookExportService
                 $baseName.'.pdf',
                 $title.' - '.$courseTitle,
                 'P',
-                [
+                array_filter([
+                    $this->translator->trans('Trainer') => $trainerName,
+                    $this->translator->trans('Session') => $sessionTitle,
                     $this->translator->trans('Score') => $this->formatNumber($results->evaluation['maxScore'] ?? null, $results),
                     $this->translator->trans('Weight') => $this->formatNumber($results->evaluation['weight'] ?? null, $results),
-                ],
+                ], static fn (string $value): bool => '' !== $value),
             ),
             default => throw new RuntimeException('Unsupported Gradebook evaluation export format.'),
         };
@@ -379,12 +383,16 @@ final readonly class GradebookExportService
             $this->translator->trans('Score'),
             $this->translator->trans('Date'),
         ];
+        $withRanking = true === ($results->settings['customScoreDisplay'] ?? false);
+        if ($withRanking) {
+            $headers[] = $this->translator->trans('Ranking');
+        }
         $rows = [];
         foreach ($results->results as $result) {
             $score = null !== ($result['resultId'] ?? null)
                 ? $this->formatNumber($result['score'] ?? null, $results)
                 : $this->translator->trans('The user did not take the exam.');
-            $rows[] = [
+            $row = [
                 (string) ($result['officialCode'] ?? ''),
                 (string) ($result['username'] ?? ''),
                 (string) ($result['firstname'] ?? ''),
@@ -394,6 +402,10 @@ final readonly class GradebookExportService
                     ? $this->formatDate((string) ($result['createdAt'] ?? ''))
                     : '',
             ];
+            if ($withRanking) {
+                $row[] = (string) ($result['ranking'] ?? '');
+            }
+            $rows[] = $row;
         }
 
         return [$headers, $rows];
@@ -628,12 +640,34 @@ final readonly class GradebookExportService
             return $result['display'];
         }
 
-        return $this->formatScorePair(
-            $result['score'] ?? null,
-            $result['maxScore'] ?? null,
-            $result['percentage'] ?? null,
-            $settings,
-        );
+        $decimals = max(0, min(6, (int) ($settings['numberDecimals'] ?? 2)));
+        $score = $result['score'] ?? null;
+        $maxScore = $result['maxScore'] ?? null;
+        $percentage = $result['percentage'] ?? null;
+        if (null === $score) {
+            return $this->formatScorePair(null, $maxScore, $percentage, $settings);
+        }
+
+        $total = $this->formatWeightedScore($score, $decimals);
+        if (null !== $maxScore) {
+            $total .= ' / '.$this->formatWeightedScore($maxScore, $decimals);
+        }
+
+        return null !== $percentage ? $total.' ('.$this->number($percentage, $decimals).'%)' : $total;
+    }
+
+    /**
+     * The points of a total depend on the weights, often small: with no decimals, 0.9 of 1 would read "1 / 1 (90%)". It
+     * shows two decimals when the ones of the platform hide a part of the number.
+     */
+    private function formatWeightedScore(mixed $value, int $decimals): string
+    {
+        $number = $this->number($value, $decimals);
+        if (!is_numeric($value) || (float) $number === round((float) $value, max(2, $decimals))) {
+            return $number;
+        }
+
+        return (string) round((float) $value, 2);
     }
 
     /**

@@ -85,13 +85,14 @@ final readonly class GradebookExportController
             throw new BadRequestHttpException('The requested format is not supported for manual evaluation results.');
         }
 
+        $context = $this->contextResolver->resolve($request);
+
         return $this->exportService->createEvaluationResponse(
-            $this->evaluationResultsHelper->buildReport(
-                $this->contextResolver->resolve($request),
-                $this->criteriaFactory->evaluationResultsFrom($request),
-            ),
+            $this->evaluationResultsHelper->buildReport($context, $this->criteriaFactory->evaluationResultsFrom($request)),
             $format,
             $course->getTitle(),
+            $context->user->getFullName(),
+            $context->session?->getTitle() ?? '',
         );
     }
 

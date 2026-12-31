@@ -192,6 +192,7 @@ import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import gradebookService from "../../services/gradebookService"
+import { formatWeightedScore } from "../../utils/gradebookScore"
 
 const { t } = useI18n()
 const { showErrorNotification } = useNotification()
@@ -336,7 +337,19 @@ function formatTotal(result, settings) {
     return result.display
   }
 
-  return formatScorePair(result.score, result.maxScore, result.percentage, settings)
+  if (result.score === null || result.score === undefined) {
+    return formatScorePair(result.score, result.maxScore, result.percentage, settings)
+  }
+
+  const decimals = Math.max(0, Number(settings?.numberDecimals || 0))
+  let total = formatWeightedScore(result.score, decimals)
+  if (result.maxScore !== null && result.maxScore !== undefined) {
+    total += ` / ${formatWeightedScore(result.maxScore, decimals)}`
+  }
+
+  return result.percentage === null || result.percentage === undefined
+    ? total
+    : `${total} (${formatNumber(result.percentage, settings)}%)`
 }
 
 function formatDate(value) {

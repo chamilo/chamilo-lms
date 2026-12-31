@@ -69,7 +69,6 @@
           type="primary-text"
         />
         <BaseButton
-          v-if="data.settings?.allowStats"
           :label="t('Statistics')"
           :route="statisticsRoute"
           icon="graph"
@@ -102,8 +101,8 @@
           type="neutral"
         />
         <BaseTag
-          v-if="data.settings?.allowStats"
-          :label="`${t('Average')}: ${formatNumber(data.evaluation?.averageScore)}`"
+          v-if="null !== averagePercentage"
+          :label="`${t('Average')}: ${formatNumber(averagePercentage)}%`"
           type="neutral"
         />
         <BaseTag
@@ -119,6 +118,7 @@
       </div>
 
       <BaseTable
+        v-model:selected-items="selectedRows"
         :is-loading="isLoading"
         :text-for-empty="t('No data available')"
         :total-items="rows.length"
@@ -126,24 +126,43 @@
         data-key="userId"
       >
         <Column
+          v-if="data.canManage"
+          header-style="width: 2.5rem"
+          selection-mode="multiple"
+        />
+        <Column
           :header="t('Code')"
           field="officialCode"
+          sortable
         />
         <Column
           :header="t('Username')"
           field="username"
+          sortable
         />
-        <Column :header="t('Last name')">
+        <Column
+          :header="t('Last name')"
+          field="lastname"
+          sortable
+        >
           <template #body="{ data: row }">
             {{ row.lastname }}
           </template>
         </Column>
-        <Column :header="t('First name')">
+        <Column
+          :header="t('First name')"
+          field="firstname"
+          sortable
+        >
           <template #body="{ data: row }">
             {{ row.firstname }}
           </template>
         </Column>
-        <Column :header="t('Score')">
+        <Column
+          :header="t('Score')"
+          field="score"
+          sortable
+        >
           <template #body="{ data: row }">
             <div class="flex min-w-40 items-center gap-2">
               <BaseSelect
@@ -169,6 +188,32 @@
                 / {{ formatNumber(data.evaluation?.maxScore) }}
               </span>
             </div>
+          </template>
+        </Column>
+        <Column
+          :header="t('Percentage')"
+          field="percentage"
+          sortable
+        >
+          <template #body="{ data: row }">
+            <span
+              v-if="null !== row.percentage"
+              :class="percentageClass(row.percentage)"
+              class="font-semibold"
+            >
+              {{ formatNumber(row.percentage) }}%
+            </span>
+            <span v-else>-</span>
+          </template>
+        </Column>
+        <Column
+          v-if="data.settings?.customScoreDisplay"
+          :header="t('Ranking')"
+          field="percentage"
+          sortable
+        >
+          <template #body="{ data: row }">
+            {{ row.ranking || "-" }}
           </template>
         </Column>
         <Column
@@ -213,8 +258,15 @@
 
       <div
         v-if="data.canManage && rows.length > 0"
-        class="flex justify-end"
+        class="flex flex-wrap justify-between gap-2"
       >
+        <BaseButton
+          :disabled="isSaving || !selectedResults.length"
+          :label="t('Delete selected')"
+          icon="delete"
+          type="danger"
+          @click="confirmDeleteSelected"
+        />
         <BaseButton
           :disabled="isSaving"
           :is-loading="isSaving"
@@ -253,9 +305,7 @@
           name="gradebook_import_ignore_errors"
         />
 
-        <p class="text-sm text-gray-90">
-          username;official_code;lastname;firstname;score;date
-        </p>
+        <p class="text-sm text-gray-90">username;official_code;lastname;firstname;score;date</p>
       </div>
 
       <template #footer>
@@ -393,6 +443,7 @@ const data = ref(null)
 const isLoading = ref(false)
 const isSaving = ref(false)
 const scores = reactive({})
+const selectedRows = ref([])
 const attemptDialogVisible = ref(false)
 const importDialogVisible = ref(false)
 const importFile = ref(null)
@@ -413,6 +464,21 @@ const scoreOptions = computed(() =>
         value: Number(option.value),
       }))
     : [],
+)
+const averagePercentage = computed(() => {
+  const percentages = rows.value.map((row) => row.percentage).filter((percentage) => null !== percentage)
+
+  return percentages.length ? percentages.reduce((sum, percentage) => sum + percentage, 0) / percentages.length : null
+})
+const selectedResults = computed(() => selectedRows.value.filter((row) => row.resultId))
+// Only these are saved: the learners without a score keep none, they do not get a 0.
+const changedScores = computed(() =>
+  Object.fromEntries(
+    rows.value
+      .map((row) => [String(row.userId), toScore(row.score), toScore(scores[row.userId])])
+      .filter(([, saved, current]) => saved !== current)
+      .map(([userId, , current]) => [userId, current]),
+  ),
 )
 const hasStoredResults = computed(() => rows.value.some((row) => Number(row.resultId || 0) > 0))
 const backRoute = computed(() => {
@@ -488,6 +554,18 @@ function formatNumber(value) {
   return number.toFixed(decimals)
 }
 
+function toScore(value) {
+  return null === value || undefined === value || "" === value ? null : Number(value)
+}
+
+function percentageClass(percentage) {
+  if (percentage >= 80) {
+    return "text-success"
+  }
+
+  return percentage >= 50 ? "text-warning" : "text-danger"
+}
+
 function formatDate(value) {
   if (!value) {
     return ""
@@ -512,6 +590,7 @@ async function loadResults() {
   try {
     data.value = await gradebookService.getEvaluationResults(getFetchParams())
     syncScores()
+    selectedRows.value = []
     if (selectedRow.value) {
       selectedRow.value = rows.value.find((row) => Number(row.userId) === Number(selectedRow.value.userId)) || null
     }
@@ -555,15 +634,24 @@ async function runResultAction(payload) {
 }
 
 async function saveAllScores() {
-  const payloadScores = {}
-  for (const row of rows.value) {
-    const score = scores[row.userId]
-    payloadScores[String(row.userId)] = score === null || score === undefined || score === "" ? null : Number(score)
+  if (!Object.keys(changedScores.value).length) {
+    return
   }
 
   await runResultAction({
     action: "save_scores",
-    scores: payloadScores,
+    scores: { ...changedScores.value },
+  })
+}
+
+function confirmDeleteSelected() {
+  requireConfirmation({
+    message: t("Are you sure you want to delete the selected items?"),
+    accept: () =>
+      runResultAction({
+        action: "delete_scores",
+        userIds: selectedResults.value.map((row) => Number(row.userId)),
+      }),
   })
 }
 

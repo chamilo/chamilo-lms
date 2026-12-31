@@ -3,6 +3,8 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 
 require_once __DIR__.'/../inc/global.inc.php';
 require_once __DIR__.'/lib/fe/exportgradebook.php';
@@ -29,6 +31,15 @@ if (empty($select_eval)) {
 }
 
 GradebookUtils::protectElementInCurrentCourse('EVAL', $select_eval);
+
+// The teachers have this page in Vue. The human resources managers of the course still need this one.
+if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)
+    && Container::$container->get(IsAllowedToEditHelper::class)->check(coach: true)
+) {
+    header('Location: /gradebook/redirect?'.http_build_query(['view' => 'evaluation-results'] + $_GET));
+
+    exit;
+}
 // A DRH may read this page but not change anything in it.
 if (isset($_GET['delete_mark']) || isset($_GET['editres']) || isset($_GET['import']) || isset($_GET['resultdelete'])
     || isset($_GET['deleteall']) || isset($_GET['action']) || isset($_POST['action'])

@@ -12,7 +12,9 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -57,6 +59,29 @@ final class GradebookExportServiceTest extends TestCase
         foreach (['E3', 'F3', 'G3', 'H3', 'I3', 'J3'] as $coordinate) {
             self::assertNull($sheet->getCell($coordinate)->getValue(), $coordinate.' should be empty');
         }
+    }
+
+    /**
+     * @param array<string, float> $total
+     */
+    #[DataProvider('totals')]
+    public function testTheTotalDoesNotHideTheDecimalsOfTheWeights(array $total, int $decimals, string $expected): void
+    {
+        $service = new GradebookExportService($this->identityTranslator(), $this->createStub(SettingsManager::class));
+
+        self::assertSame($expected, (new ReflectionMethod($service, 'formatTotal'))->invoke($service, ['hasResult' => true] + $total, ['numberDecimals' => $decimals]));
+    }
+
+    /**
+     * @return iterable<string, array{0: array<string, float>, 1: int, 2: string}>
+     */
+    public static function totals(): iterable
+    {
+        yield 'weight of 1' => [['score' => 0.9, 'maxScore' => 1.0, 'percentage' => 90.0], 0, '0.9 / 1 (90%)'];
+
+        yield 'whole numbers' => [['score' => 18.0, 'maxScore' => 20.0, 'percentage' => 90.0], 0, '18 / 20 (90%)'];
+
+        yield 'two decimals' => [['score' => 18.0, 'maxScore' => 20.0, 'percentage' => 90.0], 2, '18.00 / 20.00 (90.00%)'];
     }
 
     private function exportFlatXls(GradebookReport $report): Worksheet

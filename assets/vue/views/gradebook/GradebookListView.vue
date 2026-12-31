@@ -367,7 +367,7 @@
               <BaseIcon
                 :icon="itemIcon(data)"
                 size="small"
-                :tooltip="itemTypeLabel(data)"
+                :title="itemTypeLabel(data)"
               />
             </template>
           </Column>
@@ -1158,6 +1158,7 @@ import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import gradebookService from "../../services/gradebookService"
+import { formatWeightedScore } from "../../utils/gradebookScore"
 import GradingElectronicExport from "../../components/gradebook/GradingElectronicExport.vue"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
@@ -1285,10 +1286,11 @@ const currentCategoryTitle = computed(() => {
 const currentCategoryDescription = computed(() => overview.value?.currentCategory?.description || "")
 const scoreSummaryLabel = computed(() => {
   const summary = overview.value?.scoreSummary || {}
-  let label = `${t("Score")}: ${formatNumber(summary.score)}`
+  const decimals = Math.max(0, Number(overview.value?.settings?.numberDecimals || 0))
+  let label = `${t("Score")}: ${formatWeightedScore(summary.score, decimals)}`
 
   if (summary.maxScore !== null && summary.maxScore !== undefined) {
-    label += ` / ${formatNumber(summary.maxScore)}`
+    label += ` / ${formatWeightedScore(summary.maxScore, decimals)}`
   }
 
   if (summary.percentage !== null && summary.percentage !== undefined) {

@@ -49,6 +49,7 @@ final readonly class GradebookEvaluationResultsHelper
         private CsrfTokenManagerInterface $csrfTokenManager,
         private ExtraFieldValuesRepository $extraFieldValuesRepository,
         private UserRepository $userRepository,
+        private GradebookRankingHelper $rankingHelper,
     ) {}
 
     public function buildReport(GradebookContext $resolved, GradebookEvaluationResultsCriteria $criteria): GradebookEvaluationResults
@@ -96,6 +97,9 @@ final readonly class GradebookEvaluationResultsHelper
             null,
         );
 
+        $ranges = $this->rankingHelper->getRanges($rootCategory);
+        $maxScore = (float) $evaluation->getMax();
+
         $results = [];
         foreach ($students as $student) {
             if (!$student instanceof User || null === $student->getId()) {
@@ -125,6 +129,9 @@ final readonly class GradebookEvaluationResultsHelper
                 }
             }
 
+            $score = $result?->getScore();
+            $percentage = null !== $score && $maxScore > 0.0 ? 100 * (float) $score / $maxScore : null;
+
             $results[] = [
                 'userId' => $studentId,
                 'resultId' => $result instanceof GradebookResult ? (int) $result->getId() : null,
@@ -132,7 +139,9 @@ final readonly class GradebookEvaluationResultsHelper
                 'username' => $student->getUsername(),
                 'firstname' => (string) ($student->getFirstname() ?? ''),
                 'lastname' => (string) ($student->getLastname() ?? ''),
-                'score' => $result instanceof GradebookResult ? $result->getScore() : null,
+                'score' => $score,
+                'percentage' => $percentage,
+                'ranking' => $this->rankingHelper->resolve($percentage, $ranges),
                 'createdAt' => $result instanceof GradebookResult ? $result->getCreatedAt()->format(DATE_ATOM) : null,
                 'attempts' => $attempts,
             ];
@@ -157,6 +166,7 @@ final readonly class GradebookEvaluationResultsHelper
         $response->settings = [
             'multipleEvaluationAttempts' => $allowMultipleAttempts,
             'numberDecimals' => $this->getNumberDecimals(),
+            'customScoreDisplay' => $this->rankingHelper->isEnabled(),
             'allowStats' => $this->isSettingEnabled('gradebook.allow_gradebook_stats'),
         ];
         $response->context = [

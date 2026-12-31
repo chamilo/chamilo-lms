@@ -521,7 +521,7 @@ class ResourceNodeVoter extends Voter
         if (empty($rights)
             && $learnerMayRead
             && ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility()
-            && $this->mayUseDefaultReadFallback($link, $resourceNode, $user)
+            && $this->mayUseDefaultReadFallback($link, $user)
         ) {
             // Give just read access.
             $resourceRight = (new ResourceRight())
@@ -831,11 +831,8 @@ class ResourceNodeVoter extends Voter
      * context roles describe the course of the request rather than the one the link belongs to.
      * A course link therefore needs an open course or a real subscription to it.
      */
-    private function mayUseDefaultReadFallback(
-        ResourceLink $link,
-        ResourceNode $resourceNode,
-        ?UserInterface $user
-    ): bool {
+    private function mayUseDefaultReadFallback(ResourceLink $link, ?UserInterface $user): bool
+    {
         $linkCourse = $link->getCourse();
         if (!$linkCourse instanceof Course) {
             return true;
@@ -862,7 +859,9 @@ class ResourceNodeVoter extends Voter
             return true;
         }
 
-        return $user instanceof User && $this->belongsToResourceCourse($resourceNode, $user);
+        // The subscription must be to this link's course or session: a member of another course the
+        // resource is shared with does not read it through this link.
+        return $user instanceof User && $this->belongsToLink($link, $user);
     }
 
     /**
@@ -888,63 +887,8 @@ class ResourceNodeVoter extends Voter
             // belongsToLink() does not come back here, so two Closed courses do not call each other.
             $mayRead = $other->getSession() instanceof Session || Course::CLOSED === $otherCourse->getVisibility()
                 ? $this->belongsToLink($other, $user)
-                : $this->mayUseDefaultReadFallback($other, $other->getResourceNode(), $user);
+                : $this->mayUseDefaultReadFallback($other, $user);
             if ($mayRead) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * Whether the user takes part in one of the courses the resource is linked to,
-     * as a real subscription rather than as a visitor of an open course.
-     */
-    private function belongsToResourceCourse(ResourceNode $resourceNode, User $user): bool
-    {
-        foreach ($resourceNode->getResourceLinks() as $link) {
-            if (true === $link->getCourse()?->isHidden()) {
-                continue;
-            }
-
-            // Corrections and feedback are linked to the student they were sent to.
-            $linkUser = $link->getUser();
-            if ($linkUser instanceof User && $linkUser->getId() === $user->getId()) {
-                return true;
-            }
-
-            $linkCourse = $link->getCourse();
-            if (!$linkCourse instanceof Course) {
-                continue;
-            }
-
-            $linkSession = $link->getSession();
-
-            // Only the teachers and coaches take part in a Closed course.
-            if (Course::CLOSED === $linkCourse->getVisibility()) {
-                if ($this->isTeacherOrCoachOfLink($link, $linkCourse, $user)) {
-                    return true;
-                }
-
-                continue;
-            }
-
-            if ($linkSession instanceof Session) {
-                if ($linkSession->hasUserAsGeneralCoach($user)
-                    || $linkSession->hasCourseCoachInCourse($user, $linkCourse)
-                    || $linkSession->hasUserInCourse($user, $linkCourse, Session::STUDENT)
-                ) {
-                    return true;
-                }
-
-                continue;
-            }
-
-            if ($linkCourse->hasUserAsTeacher($user)
-                || $linkCourse->hasSubscriptionByUser($user)
-                || $this->isSubscribedToCourseThroughSession($user, $linkCourse)
-            ) {
                 return true;
             }
         }
@@ -978,7 +922,7 @@ class ResourceNodeVoter extends Voter
     }
 
     /**
-     * The teaching half of belongsToResourceCourse(): the course the resource belongs to, not the
+     * The teaching half of belongsToLink(): the course the resource belongs to, not the
      * one the request carries, and without the student terms that method also accepts.
      */
     private function teachesResourceCourse(ResourceNode $resourceNode, User $user): bool

@@ -180,6 +180,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         ),
         new Delete(security: "is_granted('DELETE', object.resourceNode)"),
         new GetCollection(
+            paginationEnabled: false,
             controller: GetLinksCollectionController::class,
             openapi: new Operation(
                 parameters: [

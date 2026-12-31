@@ -22,7 +22,7 @@ trait ReportingResourceFixturesTrait
     {
         $this->conn()->executeStatement(
             "INSERT INTO resource_node (resource_type_id, creator_id, parent_id, title, slug, level, path, created_at, updated_at, public, uuid)
-             VALUES (?, ?, ?, ?, ?, 1, ?, '2001-01-01 00:00:00', '2001-01-01 00:00:00', 0, UNHEX(REPLACE(UUID(), '-', '')))",
+             VALUES (?, ?, ?, ?, ?, 1, ?, '2001-01-01 00:00:00', '2001-01-01 00:00:00', 0, UNHEX(INSERT(REPLACE(UUID(), '-', ''), 13, 1, '4')))",
             [$this->resourceTypeId($type), $creator, $parent, $title, 'r3-'.getmypid().'-'.(++$this->rpSeq), 'r3-'.$this->rpSeq]
         );
 

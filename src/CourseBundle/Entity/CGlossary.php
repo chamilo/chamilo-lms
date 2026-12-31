@@ -99,6 +99,7 @@ use Symfony\Component\Validator\Constraints as Assert;
             deserialize: false
         ),
         new GetCollection(
+            paginationEnabled: false,
             controller: GetGlossaryCollectionController::class,
             openapi: new Operation(
                 parameters: [

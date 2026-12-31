@@ -377,7 +377,7 @@ final class UserInformationController extends AbstractController
                 'id' => $sid,
                 'title' => $session->getTitle(),
                 'dates' => strip_tags($this->sessionLabelHelper->getDates($session)['access']),
-                'certificateUrl' => '/main/my_space/session.php?'.http_build_query(['action' => 'export_to_pdf', 'type' => 'achievement', 'session_to_export' => $sid, 'student' => $id]),
+                'certificateUrl' => '/api/global-reporting/sessions/'.$sid.'/learner-report.pdf?type=achievement&userId='.$id,
                 'courses' => $sessionCourses,
             ];
         }
@@ -438,7 +438,7 @@ final class UserInformationController extends AbstractController
             $actions = array_values(array_filter($actions, static fn (array $action): bool => 'Add Human Resources Manager to user' !== $action['label']));
         }
         if ($canManageAccount && SkillModel::isAllowed($id, false)) {
-            $actions[] = ['label' => 'Add skill', 'icon' => 'shield-star', 'url' => '/main/skills/assign.php?user='.$id];
+            $actions[] = ['label' => 'Add skill', 'icon' => 'shield-star', 'url' => '/skill/assign/'.$id];
         }
         $portals = [];
         if ($this->accessUrls->isMultiple()) {

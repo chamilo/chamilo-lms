@@ -123,6 +123,16 @@
               type="success-text"
             />
             <BaseButton
+              v-if="data.canEdit"
+              icon="edit"
+              only-icon
+              size="small"
+              :class="actionBtnClass"
+              :label="t('Edit')"
+              @click="editSubmission(data)"
+              type="secondary-text"
+            />
+            <BaseButton
               v-if="canDeleteSubmission(data)"
               icon="delete"
               only-icon
@@ -145,6 +155,13 @@
       @commentSent="loadData"
       @update:modelValue="handleDialogVisibility"
     />
+
+    <EditStudentSubmissionForm
+      v-model="showEditDialog"
+      :item="editingItem"
+      by-learner
+      @updated="loadData"
+    />
   </div>
 </template>
 
@@ -157,6 +174,7 @@ import BaseIcon from "../basecomponents/BaseIcon.vue"
 import BaseTable from "../basecomponents/BaseTable.vue"
 import BaseTag from "../basecomponents/BaseTag.vue"
 import CorrectAndRateModal from "./CorrectAndRateModal.vue"
+import EditStudentSubmissionForm from "./EditStudentSubmissionForm.vue"
 import { useFormatDate } from "../../composables/formatDate"
 import { useNotification } from "../../composables/notification"
 import { useConfirmation } from "../../composables/useConfirmation"
@@ -170,7 +188,7 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(["update:submissionCount"])
+const emit = defineEmits(["update:submissionCount", "update:answeredDocuments"])
 
 const { t } = useI18n()
 const { abbreviatedDatetime } = useFormatDate()
@@ -189,6 +207,14 @@ const loadParams = reactive({
 
 const showCorrectAndRateDialog = ref(false)
 const correctingItem = ref(null)
+
+const showEditDialog = ref(false)
+const editingItem = ref(null)
+
+function editSubmission(item) {
+  editingItem.value = item
+  showEditDialog.value = true
+}
 
 /**
  * Bigger icon-only buttons for better readability and click area.
@@ -284,6 +310,7 @@ async function loadData() {
     submissions.value = response["hydra:member"]
     totalRecords.value = response["hydra:totalItems"]
     emit("update:submissionCount", response.submissionCount ?? totalRecords.value)
+    emit("update:answeredDocuments", response.answeredDocuments ?? [])
   } catch (error) {
     notification.showErrorNotification(error)
   } finally {

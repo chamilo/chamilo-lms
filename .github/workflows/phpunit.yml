@@ -15,6 +15,23 @@ on:
       - 'public/documentation/**'
       - '.claude/**'
       - '.agents/**'
+      # The Playwright tests, but not their fixtures: a PHPUnit test uses one of them
+      - 'tests/playwright/ci-partitions.json'
+      - 'tests/playwright/playwright.config.ts'
+      - 'tests/playwright/features/**'
+      - 'tests/playwright/scripts/**'
+      - 'tests/playwright/steps/**'
+      - '.github/actions/setup-chamilo-playwright/**'
+      # The other workflows
+      - '.github/dependabot.yml'
+      - '.github/actionlint.yaml'
+      - '.github/workflows/actionlint.yml'
+      - '.github/workflows/clean_caches.yml'
+      - '.github/workflows/database_beta.yml'
+      - '.github/workflows/format_code.yml'
+      - '.github/workflows/label_*.yml'
+      - '.github/workflows/php_analysis.yml'
+      - '.github/workflows/playwright.yml'
   pull_request:
     # 'closed' only cancels the runs of the pull request, see 'concurrency' below
     types: [ opened, synchronize, reopened, closed ]
@@ -23,7 +40,32 @@ on:
       - 'public/documentation/**'
       - '.claude/**'
       - '.agents/**'
+      # The Playwright tests, but not their fixtures: a PHPUnit test uses one of them
+      - 'tests/playwright/ci-partitions.json'
+      - 'tests/playwright/playwright.config.ts'
+      - 'tests/playwright/features/**'
+      - 'tests/playwright/scripts/**'
+      - 'tests/playwright/steps/**'
+      - '.github/actions/setup-chamilo-playwright/**'
+      # The other workflows
+      - '.github/dependabot.yml'
+      - '.github/actionlint.yaml'
+      - '.github/workflows/actionlint.yml'
+      - '.github/workflows/clean_caches.yml'
+      - '.github/workflows/database_beta.yml'
+      - '.github/workflows/format_code.yml'
+      - '.github/workflows/label_*.yml'
+      - '.github/workflows/php_analysis.yml'
+      - '.github/workflows/playwright.yml'
+  # Every night, on all the databases of the matrix
+  schedule:
+    - cron: '41 0 * * *'
   workflow_dispatch:
+    inputs:
+      all_databases:
+        description: 'Also test on MariaDB 11.8 and MySQL 8.4'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -35,12 +77,12 @@ permissions:
 # The jobs of that run are skipped, so it needs no runner. The group uses the number of the pull request because two
 # forks can use the same branch name, and the event name because the ref of a merged pull request can be master.
 concurrency:
-    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    group: ${{ github.workflow }}-${{ github.event_name == 'schedule' && 'nightly' || github.event.pull_request.number || github.ref }}
     cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/master' }}
 
 jobs:
     build:
-        name: PHP ${{ matrix.php-versions }} Test on ${{ matrix.operating-system }}
+        name: PHPUnit (${{ matrix.shard }}/${{ matrix.shards }}), PHP ${{ matrix.php-versions }}, ${{ matrix.database.name }}
         if: github.event.action != 'closed'
         runs-on: ${{ matrix.operating-system }}
 
@@ -49,6 +91,19 @@ jobs:
             matrix:
                 operating-system: [ubuntu-latest]
                 php-versions: ['8.3']
+                # MariaDB 10.11 is the oldest version of the install requirements. The other
+                # databases are tested by the nightly run, and when the workflow is started
+                # by hand with 'all_databases' checked.
+                database: >-
+                    ${{ fromJSON((inputs.all_databases || github.event_name == 'schedule')
+                    && '[{"name":"MariaDB 10.11","image":"mariadb:10.11","version":"10.11.0-MariaDB"},
+                    {"name":"MariaDB 11.8","image":"mariadb:11.8","version":"11.8.0-MariaDB"},
+                    {"name":"MySQL 8.4","image":"mysql:8.4","version":"8.4.0"}]'
+                    || '[{"name":"MariaDB 10.11","image":"mariadb:10.11","version":"10.11.0-MariaDB"}]') }}
+                # One process takes more than 90 minutes to run all the tests, so each job runs a part of the
+                # test files, with its own database. To change the number of parts, change both lines.
+                shards: [4]
+                shard: [1, 2, 3, 4]
 
         # Set explicitly so a locally modified .env.test can never point CI at
         # another database.
@@ -60,7 +115,7 @@ jobs:
             DATABASE_PASSWORD: 'root'
             # Must match the image of the service container below: without it, Doctrine
             # assumes the default version of config/packages/doctrine.yaml.
-            DATABASE_SERVER_VERSION: '8.4.0'
+            DATABASE_SERVER_VERSION: ${{ matrix.database.version }}
 
         # The runner image stopped shipping MySQL with ubuntu-26.04, so the old
         # `sudo /etc/init.d/mysql start` step now fails with "command not found".
@@ -70,7 +125,7 @@ jobs:
         # the container only publishes a TCP port.
         services:
             mysql:
-                image: mysql:8.4
+                image: ${{ matrix.database.image }}
                 env:
                     MYSQL_ROOT_PASSWORD: root
                 ports:
@@ -92,14 +147,13 @@ jobs:
             - name: Install poppler-utils
               run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
 
-            - name: Setup PHP, with composer and extensions
-              uses: shivammathur/setup-php@v2
+            - name: Install PHP
+              uses: ./.github/actions/install-php
               with:
                   php-version: ${{ matrix.php-versions }}
-                  extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, dom, gd, json, soap, zip, bcmath
-                  ini-values: post_max_size=256M, max_execution_time=600, memory_limit=4096M, date.timezone=Europe/Paris
-                  # Coverage makes the tests about 30% slower, so it is only measured on the branches, not on pull requests
-                  coverage: ${{ github.event_name == 'pull_request' && 'none' || 'pcov' }}
+                  # sqlite3: many tests use a database in memory. pcov measures the coverage, which makes the tests
+                  # about 30% slower: only on the branches, not on pull requests.
+                  packages: sqlite3 ${{ github.event_name != 'pull_request' && 'pcov' || '' }}
 
             - name: Get composer cache directory
               id: composer-cache
@@ -157,15 +211,49 @@ jobs:
                   php bin/console --env=test doctrine:schema:create
                   php bin/console --env=test doctrine:fixtures:load --no-interaction
 
+            # Takes one file out of every N of the sorted list: the slow tests are grouped by directory, so
+            # consecutive files would make some parts much longer than others.
             - name: Run PHPUnit tests
-              run: php bin/phpunit --testdox ${{ github.event_name != 'pull_request' && '--coverage-clover clover.xml' || '' }}
+              shell: bash # with pipefail, unlike the default shell
+              run: |
+                  php bin/phpunit --list-test-files | sed -n 's/^ - //p' | sort \
+                    | awk 'NR % ${{ matrix.shards }} == ${{ matrix.shard }} - 1' > shard.txt
+                  # Without any path, PHPUnit would run all the tests
+                  test -s shard.txt
+                  mapfile -t files < shard.txt
+                  php bin/phpunit --testdox ${{ github.event_name != 'pull_request' && '--coverage-clover clover.xml' || '' }} "${files[@]}"
 
+            - name: Keep the coverage of this part
+              if: github.event_name != 'pull_request' && matrix.database.name == 'MariaDB 10.11'
+              uses: actions/upload-artifact@v7
+              with:
+                  name: coverage-${{ matrix.php-versions }}-${{ matrix.shard }}
+                  path: clover.xml
+                  retention-days: 1
+
+    # Only sent when all the parts pass: with one missing, the coverage would seem to drop.
+    coverage:
+        name: Coverage
+        needs: build
+        if: github.event_name != 'pull_request'
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Get the coverage of all the parts
+              uses: actions/download-artifact@v8
+              with:
+                  pattern: coverage-*
+                  path: coverage
+
+            # Codecov merges the reports of the same commit
             - name: Coverage
-              if: github.event_name != 'pull_request'
               uses: codecov/codecov-action@v7
               with:
                   token: ${{ secrets.CODECOV_TOKEN }} # not required for public repos
-                  files: ./clover.xml
+                  directory: ./coverage
                   name: codecov-umbrella # optional
                   fail_ci_if_error: false
                   verbose: true

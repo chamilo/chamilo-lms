@@ -1,0 +1,27 @@
+{% extends '@ChamiloCore/GlobalReporting/learner_report_layout.html.twig' %}
+{% import '@ChamiloCore/GlobalReporting/_macros.html.twig' as report_macros %}
+
+{% block content %}
+    <h3 style="font-size: 14px;">{{ 'Extraction from %s'|trans|replace({'%s': extractedAt}) }}</h3>
+    <table>
+        <thead>
+        <tr>
+            <th>{{ 'First connection'|trans }}</th>
+            <th>{{ 'Last connection'|trans }}</th>
+            <th>{{ 'Total time spent'|trans }}</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <th>{{ summary.first ? summary.first|date('d/m/Y', false) }}</th>
+            <th>{{ summary.last ? summary.last|date('d/m/Y', false) }}</th>
+            <th>{{ report_macros.duration(summary.seconds) }}</th>
+        </tr>
+        </tbody>
+    </table>
+    {{ report_macros.course_totals(summary.courses) }}
+    {% if summary.courses %}
+        <pagebreak />
+        {{ report_macros.courses(summary.courses) }}
+    {% endif %}
+{% endblock %}

@@ -13,9 +13,9 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\Helpers\AssignmentCommentVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
-use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentFeedbackNotifier;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentScoreLock;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAssignmentComment;
 use Chamilo\CourseBundle\Repository\CAssignmentCommentRepository;
@@ -39,11 +39,11 @@ class CreateAssignmentCommentAction extends BaseResourceFileAction
         EntityManagerInterface $em,
         KernelInterface $kernel,
         TranslatorInterface $translator,
-        MessageHelper $messageHelper,
         Security $security,
         CidReqHelper $cidReqHelper,
         AiDisclosureHelper $aiDisclosureHelper,
-        AssignmentFeedbackNotifier $feedbackNotifier
+        AssignmentFeedbackNotifier $feedbackNotifier,
+        AssignmentScoreLock $scoreLock
     ): CAssignmentComment {
         $fileExistsOption = $request->request->get('fileExistsOption', 'rename');
 
@@ -91,6 +91,14 @@ class CreateAssignmentCommentAction extends BaseResourceFileAction
         $canGrade = $this->isAllowedToGrade($submission, $securityUser, $security);
         if ($hasQualification && !$canGrade) {
             throw new AccessDeniedHttpException('You are not allowed to grade this submission.');
+        }
+
+        // The form sends the score with every comment: only a different one is refused.
+        if ($hasQualification
+            && (float) $qualification !== $submission->getQualification()
+            && $scoreLock->isLocked($submission->getQualification())
+        ) {
+            throw new AccessDeniedHttpException('The score of this submission can no longer be changed.');
         }
 
         // A learner may reply with text but cannot attach a new submission as feedback.
@@ -143,7 +151,7 @@ class CreateAssignmentCommentAction extends BaseResourceFileAction
             $em->persist($commentEntity);
         }
 
-        if ($hasQualification) {
+        if ($hasQualification && !$scoreLock->isLocked($submission->getQualification())) {
             $submission->setQualification((float) $qualification);
             $submission->setQualificatorId($managedUser->getId());
             $submission->setDateOfQualification(new DateTime());
@@ -164,33 +172,25 @@ class CreateAssignmentCommentAction extends BaseResourceFileAction
             }
         }
 
-        // Existing mail logic (unchanged)
+        // The course comes from the submission itself, not from the request, so a cid parameter cannot redirect the
+        // notifications.
+        $submissionLink = $submission->getFirstResourceLink();
+        $submissionCourse = $submissionLink?->getCourse();
+
         // A teacher-only comment is never announced: the learner must not learn it exists.
-        if ($sendMail && $canGrade && !$teacherOnly && $submission->getUser() instanceof User) {
-            /** @var User $receiverUser */
-            $receiverUser = $submission->getUser();
-            $senderUserId = $managedUser->getId() ?? 0;
-
-            $subject = \sprintf('New feedback for your submission "%s"', $submission->getTitle());
-            $content = \sprintf(
-                'Hello %s, there is a new comment on your assignment submission "%s". Please review it in the platform.',
-                $receiverUser->getFullName(),
-                $submission->getTitle()
-            );
-
-            $messageHelper->sendMessageSimple(
-                $receiverUser->getId(),
-                $subject,
-                $content,
-                $senderUserId
+        if ($sendMail && $canGrade && !$teacherOnly && $submissionCourse instanceof Course) {
+            $feedbackNotifier->notifyTeacherFeedback(
+                $submission,
+                $submissionCourse,
+                $submissionLink->getSession(),
+                $submissionLink->getGroup(),
+                $securityUser,
+                (string) $commentText
             );
         }
 
         // A learner commented: tell the teachers following the assignment, as the legacy
-        // work/view.php page does. The course comes from the submission itself, not from
-        // the request, so a cid parameter cannot redirect the notification.
-        $submissionLink = $submission->getFirstResourceLink();
-        $submissionCourse = $submissionLink?->getCourse();
+        // work/view.php page does.
         if (($hasFile || $hasComment)
             && $submissionCourse instanceof Course
             && !$canGrade

@@ -315,6 +315,29 @@ class AccountTwoFactorActivationTest extends WebTestCase
     }
 
     /**
+     * The date decides when the password must be renewed (security.password_rotation_days). It is saved
+     * in UTC, so it must not move when the server is in another time zone.
+     */
+    public function testTheDateOfAPasswordChangeIsKeptOutsideUtc(): void
+    {
+        $username = 'password_change_date';
+        $previousTimezone = date_default_timezone_get();
+        date_default_timezone_set('Asia/Tokyo');
+
+        try {
+            $client = $this->loginAs($username, false);
+            $this->submitChange($client, $username, 'New-password-42!', 'New-password-42!');
+
+            self::assertResponseRedirects('/account/home');
+            $date = $this->reloadUser($username)->getPasswordUpdatedAt();
+            self::assertNotNull($date);
+            self::assertEqualsWithDelta(time(), $date->getTimestamp(), 60);
+        } finally {
+            date_default_timezone_set($previousTimezone);
+        }
+    }
+
+    /**
      * @return array{password: ?string, updatedAt: ?string}
      */
     private function credentialSnapshot(User $user): array

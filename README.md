@@ -58,6 +58,9 @@ You can try out Chamilo at https://campus.chamilo.net/ (use the "Teach courses" 
 
 ## Quick install
 
+The full list of requirements is in the
+[Administration Guide](https://docs.chamilo.org/administration-guide/admin-guide/installation/server-requirements).
+
 ### Minimum hardware requirements
 
 #### Server
@@ -81,7 +84,7 @@ You should have:
 
 - A web server with a virtualhost in a domain or subdomain (not in a subfolder inside a domain with another application).
 - A working PHP configuration with PHP 8.3, 8.4 or 8.5
-- MariaDB 10 or higher (alternatively, MySQL 5.7 or higher can also be used)
+- MariaDB 10.11 or higher (alternatively, MySQL 8.4 or higher can also be used)
 
 ### Software stack installation (Ubuntu)
 
@@ -155,9 +158,16 @@ environment). This will improve maintainability through different Chamilo upgrad
 
 ## Documentation
 
-For more information on Chamilo, visit https://campus.chamilo.net/documentation/index.html
-For Chamilo usage documentation, most of the documentation at
-https://docs.chamilo.org/ is up to date.
+The guides are at https://docs.chamilo.org/:
+- [Teacher Guide](https://docs.chamilo.org/teacher-guide/): create courses, add content, assess learners
+- [Student Guide](https://docs.chamilo.org/student-guide/): follow courses, take tests, track your progress
+- [Administration Guide](https://docs.chamilo.org/administration-guide/): install, configure and maintain Chamilo
+- [Developer Guide](https://docs.chamilo.org/developer-guide/): architecture, plugins, API
+
+To correct or improve them, see [chamilo/docs](https://github.com/chamilo/docs).
+
+The installation guide, changelog and other technical documents of each version are in
+[public/documentation/](public/documentation/), and under `/documentation/` on your own Chamilo site.
 
 ## JWT Authentication
 

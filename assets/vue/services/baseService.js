@@ -1,6 +1,13 @@
 import qs from "qs"
 import api from "../config/api"
 
+/**
+ * Largest page that the API returns (pagination_maximum_items_per_page in config/packages/api_platform.yaml).
+ */
+export const MAX_ITEMS_PER_PAGE = 500
+
+const MAX_PAGES = 20
+
 export default {
   /**
    * @param {string} iri
@@ -42,6 +49,33 @@ export default {
       items: data["hydra:member"],
       nextPageParams,
     }
+  },
+
+  /**
+   * Gets all the items of a paginated collection, one page after the other. It fails instead of returning an
+   * incomplete list, so use it only for a collection of a limited size, not for all the users of the platform.
+   * @param {string} endpoint
+   * @param {Object} [searchParams]
+   * @returns {Promise<Object[]>}
+   */
+  async getAllItems(endpoint, searchParams = {}) {
+    const allItems = []
+
+    for (let page = 1; page <= MAX_PAGES; page++) {
+      const { items, nextPageParams } = await this.getCollection(endpoint, {
+        ...searchParams,
+        page,
+        itemsPerPage: MAX_ITEMS_PER_PAGE,
+      })
+
+      allItems.push(...items)
+
+      if (!nextPageParams) {
+        return allItems
+      }
+    }
+
+    throw new Error(`[baseService] Too many items in ${endpoint}`)
   },
 
   /**

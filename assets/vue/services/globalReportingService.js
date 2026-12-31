@@ -69,6 +69,87 @@ export default {
     })
   },
 
+  /**
+   * The learner and the dates that the form of their activity report proposes.
+   *
+   * @param {number|string} userId
+   * @param {{cid?: string, sid?: string}} scope
+   * @returns {Promise<{user: string, from: string, to: string}>}
+   */
+  async getLearnerActivityReport(userId, scope) {
+    return await baseService.get(`/api/global-reporting/learners/${userId}/activity-report`, cleanParams(scope))
+  },
+
+  getLearnerActivityReportUrl(userId, params) {
+    return `/api/global-reporting/learners/${userId}/activity-report.pdf?${new URLSearchParams(cleanParams(params))}`
+  },
+
+  /**
+   * @param {number|string} userId
+   * @param {{from?: string, to?: string}} period Dates and times as "YYYY-MM-DD HH:mm"
+   * @returns {Promise<{user: string, from: string, to: string, items: Array}>}
+   */
+  async getLearnerAttendances(userId, period) {
+    return await baseService.get(`/api/global-reporting/learners/${userId}/attendances`, cleanParams(period))
+  },
+
+  /**
+   * The messages between a learner and another user.
+   *
+   * @param {number|string} userId
+   * @param {number|string} contactId
+   * @param {{sid?: string}} params
+   * @returns {Promise<{user: string, contact: string, messages: Array}>}
+   */
+  async getLearnerConversation(userId, contactId, params) {
+    return await baseService.get(
+      `/api/global-reporting/learners/${userId}/conversations/${contactId}`,
+      cleanParams(params),
+    )
+  },
+
+  /**
+   * The attempts of a learner in a learning path of a course.
+   *
+   * @param {number|string} userId
+   * @param {number|string} lpId
+   * @param {{courseId: string, sessionId?: string}} params
+   * @returns {Promise<Object>} The report of LpReporting, with the detail of this learner only
+   */
+  async getLearnerLearningPath(userId, lpId, params) {
+    return await baseService.get(`/api/global-reporting/learners/${userId}/learning-paths/${lpId}`, cleanParams(params))
+  },
+
+  /**
+   * Adds the time that an assignment is worth to the time of a learner in the course, or removes it.
+   *
+   * @param {number|string} userId
+   * @param {number} assignmentId
+   * @param {{action: "add"|"remove", courseId: number, sessionId: number}} payload
+   * @returns {Promise<{updated: boolean}>}
+   */
+  async changeLearnerWorkTime(userId, assignmentId, payload) {
+    return await baseService.post(
+      `/api/global-reporting/learners/${userId}/assignments/${assignmentId}/work-time`,
+      payload,
+    )
+  },
+
+  /**
+   * Generates again the general certificate of a learner.
+   *
+   * @param {number|string} userId
+   * @returns {Promise<Blob>}
+   */
+  async generateLearnerCertificate(userId) {
+    return await baseService.post(
+      `/api/global-reporting/learners/${userId}/certificate`,
+      {},
+      {},
+      { responseType: "blob" },
+    )
+  },
+
   async downloadSection(section, format, params = {}) {
     return await baseService.getRaw(`/api/global-reporting/export/${section}.${format}`, {
       params: cleanParams(params),

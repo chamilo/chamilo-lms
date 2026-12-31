@@ -44,21 +44,22 @@ Feature: Learner report tracking settings
   @slow-scenario
   Scenario: Create the session with both courses, its coach and the learner
     Given I am a platform administrator
-    And I am on "/main/session/session_add.php"
+    And I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     When I fill in the following:
       | title | Learner report settings test |
-    And I select "mmosquera" from the ajax select "coach_username"
-    And I press "submit"
+    And I replace the session tutors with "mmosquera"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
-    And I select "LDSET1" from the ajax select "courses"
-    And I select "LDSET2" from the ajax select "courses"
-    And I press "submit"
+    And I choose "LDSET1" in the session enrollment list
+    And I choose "LDSET2" in the session enrollment list
+    And I press "session_enrollment_submit"
     And wait very long for the page to be loaded
     Then I should see "Subscribe users to this session"
-    And I select "acostea" from the ajax select "users"
-    And I press "submit"
+    And I choose "acostea" in the session enrollment list
+    And I press "session_enrollment_submit"
     And wait very long for the page to be loaded
     Then I should see "Learner report settings test"
     And I should see "acostea"

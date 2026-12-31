@@ -25,6 +25,8 @@ knpu_oauth2_client:
             redirect_route: chamilo.oauth2_keycloak_check
             auth_server_url: null
             realm: null
+            # From this version, the library requests the "openid" scope that recent Keycloak versions require.
+            version: '20.0.0'
 
         azure:
             type: azure

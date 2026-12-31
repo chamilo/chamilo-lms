@@ -28,6 +28,29 @@ class PluginRegionController extends AbstractController
         private readonly CidReqHelper $cidReqHelper,
     ) {}
 
+    /**
+     * The blocks of several regions in one request: a page shows several regions at once, and each request of the same
+     * browser waits for the previous one (session lock), so one request per region delayed the whole page.
+     */
+    #[Route('', name: 'chamilo_core_plugin_regions', methods: ['GET'])]
+    public function regions(Request $request): JsonResponse
+    {
+        $requested = $request->query->all('regions');
+        $regions = [];
+        foreach ($requested as $region) {
+            if (!\is_string($region) || !\in_array($region, AppPlugin::$plugin_regions, true)) {
+                throw $this->createNotFoundException('Invalid region.');
+            }
+            $regions[$region] = $region;
+        }
+
+        if ([] === $regions) {
+            throw $this->createNotFoundException('No region requested.');
+        }
+
+        return new JsonResponse(['regions' => $this->renderBlocks(array_values($regions), $request)]);
+    }
+
     #[Route('/{region}', name: 'chamilo_core_plugin_region', methods: ['GET'])]
     public function __invoke(string $region, Request $request): JsonResponse
     {
@@ -35,6 +58,16 @@ class PluginRegionController extends AbstractController
             throw $this->createNotFoundException('Invalid region: '.$region);
         }
 
+        return new JsonResponse(['blocks' => $this->renderBlocks([$region], $request)[$region]]);
+    }
+
+    /**
+     * @param string[] $regions regions already checked against AppPlugin::$plugin_regions
+     *
+     * @return array<string, list<array{pluginName: string, region: string, html: string}>>
+     */
+    private function renderBlocks(array $regions, Request $request): array
+    {
         $accessUrl = $this->accessUrlHelper->getCurrent();
 
         if (!$accessUrl) {
@@ -49,7 +82,7 @@ class PluginRegionController extends AbstractController
         // current course (defense-in-depth on top of CidReqListener's VIEW enforcement).
         $course = $this->cidReqHelper->getCourseEntity();
         $canViewCourse = $course instanceof Course && $this->isGranted(CourseVoter::VIEW, $course);
-        $blocks = [];
+        $blocks = array_fill_keys($regions, []);
 
         foreach ($installedPlugins as $plugin) {
             $configByAccessUrl = $plugin->getConfigurationsByAccessUrl($accessUrl);
@@ -58,37 +91,38 @@ class PluginRegionController extends AbstractController
                 continue;
             }
 
-            $html = '';
-
-            $regions = $configByAccessUrl->getConfiguration()['regions'] ?? [];
+            $pluginRegions = $configByAccessUrl->getConfiguration()['regions'] ?? [];
             $title = $plugin->getTitle();
-
-            if (\in_array($region, $regions)) {
-                $html .= $appPlugin->loadRegion($title, $region, $context);
-            }
-
             $pluginInfo = $appPlugin->getPluginInfo($title);
-
-            if (($pluginInfo['is_course_plugin'] ?? false)
+            $rendersCourseRegions = ($pluginInfo['is_course_plugin'] ?? false)
                 && $courseId
                 && $canViewCourse
-                && isset($pluginInfo['obj']) && $pluginInfo['obj'] instanceof Plugin
-            ) {
-                $html .= $pluginInfo['obj']->renderRegion($region);
-            }
+                && isset($pluginInfo['obj']) && $pluginInfo['obj'] instanceof Plugin;
 
-            if ('' === trim($html)) {
-                continue;
-            }
+            foreach ($regions as $region) {
+                $html = '';
 
-            $blocks[] = [
-                'pluginName' => $title,
-                'region' => $region,
-                'html' => $html,
-            ];
+                if (\in_array($region, $pluginRegions)) {
+                    $html .= $appPlugin->loadRegion($title, $region, $context);
+                }
+
+                if ($rendersCourseRegions) {
+                    $html .= $pluginInfo['obj']->renderRegion($region);
+                }
+
+                if ('' === trim($html)) {
+                    continue;
+                }
+
+                $blocks[$region][] = [
+                    'pluginName' => $title,
+                    'region' => $region,
+                    'html' => $html,
+                ];
+            }
         }
 
-        return new JsonResponse(['blocks' => $blocks]);
+        return $blocks;
     }
 
     private static function sanitizeContext(Request $request): array

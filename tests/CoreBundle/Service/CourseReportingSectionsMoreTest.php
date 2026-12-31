@@ -8,13 +8,18 @@ namespace Chamilo\Tests\CoreBundle\Service;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingContext;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingSectionQueryService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
+use Database;
 use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 /**
  * Characterization of the groups, resources, tools, exams, audit and learning-paths sections of
@@ -33,10 +38,19 @@ final class CourseReportingSectionsMoreTest extends KernelTestCase
     protected function setUp(): void
     {
         self::bootKernel();
+        $httpSession = new HttpSession(new MockArraySessionStorage());
+        $request = new Request();
+        $request->setSession($httpSession);
+        self::getContainer()->get('request_stack')->push($request);
+        Container::setContainer(self::getContainer());
+        Container::setSession($httpSession);
+        Container::setRequest($request);
+        Database::setManager($this->getEntityManager());
+        Database::setConnection($this->getEntityManager()->getConnection());
         $this->service = self::getContainer()->get(CourseReportingSectionQueryService::class);
     }
 
-    private function ctx(int $courseId = 1, ?int $sessionId = null, int $groupId = 0): CourseReportingContext
+    private function ctx(int $courseId = 1, ?int $sessionId = null, int $groupId = 0, bool $courseTeam = true): CourseReportingContext
     {
         $this->fresh();
         $em = $this->getEntityManager();
@@ -46,9 +60,9 @@ final class CourseReportingSectionsMoreTest extends KernelTestCase
             null === $sessionId ? null : $em->find(Session::class, $sessionId),
             $groupId,
             $this->entityUser(1),
-            true,
-            true,
-            false,
+            $courseTeam,
+            $courseTeam,
+            !$courseTeam,
             false,
             false,
             false,
@@ -108,7 +122,7 @@ final class CourseReportingSectionsMoreTest extends KernelTestCase
         $this->assertSame(2, $result['summary'][1]['value'], 'distinct members over the listed groups');
 
         $inSession = $this->section('groups', ['keyword' => 'r3_grp_'], $this->ctx(1, $session));
-        $this->assertSame(['r3_grp_a', 'r3_grp_b', 'r3_grp_session'], array_column($inSession['items'], 'title'), 'a session lists the course groups and its own');
+        $this->assertSame(['r3_grp_session'], array_column($inSession['items'], 'title'), 'a session only lists its own groups, as the groups tool');
 
         $page = $this->section('groups', ['keyword' => 'r3_grp_', 'itemsPerPage' => 1, 'page' => 2]);
         $this->assertSame(['r3_grp_b'], array_column($page['items'], 'title'));
@@ -308,7 +322,7 @@ final class CourseReportingSectionsMoreTest extends KernelTestCase
 
         $this->assertSame(2, $testRow['learners']);
         $this->assertSame(3, $testRow['attempts']);
-        $this->assertSame(80.0, $testRow['averageScore']);
+        $this->assertSame(85.0, $testRow['averageScore']);
         $this->assertSame(100.0, $testRow['bestScore']);
         $this->assertSame(2, $lpRow['learners']);
         $this->assertSame(50.0, $lpRow['averageProgress']);
@@ -385,7 +399,9 @@ final class CourseReportingSectionsMoreTest extends KernelTestCase
         $byUser = array_column($result['items'], null, 'userId');
         $this->assertArrayNotHasKey($gone, $byUser);
         $this->assertSame(['Fail', 'Pass', 'No attempts'], [$byUser[$a]['status'], $byUser[$b]['status'], $byUser[$c]['status']]);
-        $this->assertSame([60.0, 70.0, 0.0], [$byUser[$a]['percentage'], $byUser[$b]['percentage'], $byUser[$c]['percentage']], 'the best attempt; the threshold (70) is inclusive');
+        $this->assertSame([60, 70, null], [$byUser[$a]['percentage'], $byUser[$b]['percentage'], $byUser[$c]['percentage']], 'the best attempt; the threshold (70) is inclusive; nothing without attempts');
+        $attempted = array_values(array_intersect(array_column($result['items'], 'userId'), [$a, $b, $c]));
+        $this->assertSame([$b, $a, $c], $attempted, 'the best results of the test first');
         $this->assertSame([2, 1, 0], [$byUser[$a]['attempts'], $byUser[$b]['attempts'], $byUser[$c]['attempts']]);
         $this->assertSame($quiz.'-'.$a, $byUser[$a]['id']);
         $this->assertSame(70, $result['meta']['score']);
@@ -402,6 +418,84 @@ final class CourseReportingSectionsMoreTest extends KernelTestCase
         $page = $this->section('exams', ['exerciseId' => $quiz, 'itemsPerPage' => 1, 'page' => 2]);
         $this->assertCount(1, $page['items']);
         $this->assertSame(3, $page['total']);
+    }
+
+    /**
+     * The averages are those of all the learners of the course (0 for who did not start), only with the finished
+     * attempts made outside the learning paths; the chat counts the last 7 days and the links open the tools.
+     */
+    public function testToolsAverageAllTheLearnersOfTheCourseAndLinkTheTools(): void
+    {
+        $before = \count($this->section('total-time', ['itemsPerPage' => 200])['items']);
+        $a = $this->learner('r3av1a');
+        $this->learner('r3av1b');
+        $learners = $before + 2;
+        $quiz = $this->newQuiz('r3_av_quiz');
+        $this->exerciseAttempt($a, $quiz, 5, 10);
+        $this->exerciseAttempt($a, $quiz, 10, 10);
+        $lp = $this->newLp('r3_av_lp');
+        $this->lpView($a, $lp, 50);
+        foreach (['-1 day', '-20 days'] as $when) {
+            $this->conn()->executeStatement(
+                "INSERT INTO track_e_access (access_user_id, access_date, c_id, access_tool, session_id, user_ip) VALUES (?, ?, 1, 'chat', 0, '')",
+                [$a, gmdate('Y-m-d H:i:s', strtotime($when))]
+            );
+        }
+
+        $result = $this->section('tools');
+
+        $sections = array_column($result['sections'], null, 'key');
+        $test = array_column($sections['tests']['items'], null, 'title')['r3_av_quiz'];
+        $path = array_column($sections['learning-paths']['items'], null, 'title')['r3_av_lp'];
+        $this->assertSame(round(75 / $learners, 2), $test['averageScore']);
+        $this->assertSame(round(50 / $learners, 1), $path['averageProgress']);
+        $this->assertStringContainsString('/'.$quiz.'/overview?cid=1&sid=0&gid=0', $test['titleUrl']);
+        $this->assertSame(1, $sections['chat']['items'][0]['value']);
+        $forum = array_column($result['items'], null, 'title')['Forums'];
+        $this->assertStringStartsWith('/resources/forum/', $forum['titleUrl']);
+    }
+
+    public function testToolsOfAGroupOnlyReportItsForums(): void
+    {
+        $result = $this->section('tools', [], $this->ctx(1, null, 987654));
+
+        $this->assertSame(['Forums', 'Forum threads', 'Forum posts'], array_column($result['items'], 'title'));
+        $this->assertSame([], $result['sections']);
+    }
+
+    /**
+     * A human resources manager can open neither the profile of any user nor a group he is not in.
+     */
+    public function testOnlyTheLinksTheViewerCanOpenAreGiven(): void
+    {
+        $this->newLp('r3_link_lp');
+        foreach ([true, false] as $courseTeam) {
+            $groups = $this->section('groups', [], $this->ctx(1, null, 0, $courseTeam));
+            $this->assertSame($courseTeam, \in_array('group-detail', array_column($groups['columns'], 'type'), true));
+            $resources = $this->section('resources', ['keyword' => 'r3_link_lp'], $this->ctx(1, null, 0, $courseTeam));
+            $this->assertCount(1, $resources['items']);
+            $this->assertSame($courseTeam, null !== $resources['items'][0]['userUrl']);
+        }
+    }
+
+    public function testLearningPathReportHasEveryLearnerEvenWithoutViews(): void
+    {
+        $a = $this->learner('r3lr1a');
+        $b = $this->learner('r3lr1b');
+        $lp = $this->newLp('r3_lr_lp');
+        $view = $this->lpView($a, $lp, 40);
+        $this->lpItemView($view, $this->newLpItem($lp), 5, '10', 100, 1000000000);
+
+        $result = $this->section('learning-paths', ['mode' => 'learners', 'itemsPerPage' => 200, 'keyword' => 'r3lr1']);
+
+        $rows = array_column($result['items'], null, 'id');
+        $this->assertSame([$a, $b], array_keys($rows));
+        $this->assertSame(40.0, $rows[$a]['lp'.$lp.'Progress']);
+        $this->assertSame('2001-09-09 01:46:40', $rows[$a]['lp'.$lp.'First']);
+        $this->assertNotNull($rows[$a]['lp'.$lp.'Last']);
+        $this->assertSame([0.0, null, null, 0], [$rows[$b]['lp'.$lp.'Progress'], $rows[$b]['lp'.$lp.'First'], $rows[$b]['lp'.$lp.'Last'], $rows[$b]['lp'.$lp.'Time']]);
+        $suffixes = array_unique(array_column($result['columns'], 'suffix'));
+        $this->assertContains('r3_lr_lp', $suffixes);
     }
 
     // ---------------------------------------------------------------- audit
@@ -530,17 +624,23 @@ final class CourseReportingSectionsMoreTest extends KernelTestCase
         $q1 = (int) $this->conn()->lastInsertId();
         $this->insert('c_quiz_question', ['question' => 'r3_question_two', 'ponderation' => 4, 'position' => 2]);
         $q2 = (int) $this->conn()->lastInsertId();
+        $item = $this->newLpItem($lp);
+        $this->conn()->executeStatement('UPDATE c_lp_item SET path = ? WHERE iid = ?', [(string) $quiz, $item]);
+        foreach ([$q1, $q2] as $order => $question) {
+            $this->insert('c_quiz_rel_question', ['quiz_id' => $quiz, 'question_id' => $question, 'question_order' => $order + 1]);
+        }
         $inLp1 = $this->exerciseAttempt($a, $quiz, 5, 14, null, 1, '2001-01-01 10:00:00', $lp);
         $inLp2 = $this->exerciseAttempt($a, $quiz, 9, 14, null, 1, '2001-01-02 10:00:00', $lp);
         $standalone = $this->exerciseAttempt($a, $quiz, 14, 14);
         $otherCourse = $this->exerciseAttempt($a, $quiz, 14, 14, null, 2, '2001-01-01 10:00:00', $lp);
+        $this->conn()->executeStatement('UPDATE track_e_exercises SET orig_lp_item_id = ? WHERE orig_lp_id = ?', [$item, $lp]);
         foreach ([[$inLp1, $q1, 5], [$inLp2, $q1, 10], [$inLp1, $q2, 0], [$standalone, $q2, 4], [$otherCourse, $q2, 4]] as [$exe, $q, $marks]) {
             $this->insert('track_e_attempt', ['exe_id' => $exe, 'user_id' => $a, 'question_id' => $q, 'marks' => $marks]);
         }
 
         $result = $this->section('learning-paths', ['mode' => 'questions', 'keyword' => 'r3_question']);
 
-        $this->assertSame(['r3_question_one', 'r3_question_two'], array_column($result['items'], 'title'), 'most attempted first');
+        $this->assertSame(['r3_question_one', 'r3_question_two'], array_column($result['items'], 'title'), 'in the order of the test');
         $this->assertSame([2, 1], array_column($result['items'], 'quantity'));
         $this->assertSame(['7.5 / 10', '0 / 4'], array_column($result['items'], 'score'));
         $this->assertSame(2, $result['total']);

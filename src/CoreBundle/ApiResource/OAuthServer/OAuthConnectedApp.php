@@ -26,6 +26,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             uriTemplate: '/oauth_connected_apps',
             security: "is_granted('IS_AUTHENTICATED_FULLY')",
             name: 'get_oauth_connected_apps',
+            paginationEnabled: false,
             provider: OAuthConnectedAppProvider::class,
         ),
         new Delete(

@@ -81,7 +81,7 @@ use Symfony\Component\Validator\Constraints as Assert;
                     description: 'Group identifier',
                 ),
             ],
-            paginationClientEnabled: true,
+            paginationEnabled: false,
             name: 'get_lp_collection_with_progress',
             provider: LearningPathCollectionProvider::class,
             security: "is_granted('ROLE_CURRENT_COURSE_STUDENT') or is_granted('ROLE_CURRENT_COURSE_SESSION_STUDENT')",
@@ -264,7 +264,6 @@ use Symfony\Component\Validator\Constraints as Assert;
         'enable_max_depth' => true,
     ],
     denormalizationContext: ['groups' => ['lp:write']],
-    paginationEnabled: true,
 )]
 #[ApiFilter(SearchFilter::class, properties: [
     'title' => 'partial',

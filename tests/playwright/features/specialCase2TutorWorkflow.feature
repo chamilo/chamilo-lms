@@ -115,17 +115,19 @@ Feature: Special case 2 — tutor workflow
     # deletes its own sessions in its teardown, and four would not be enough anyway, so this file creates the five it
     # needs, with the extra field values the learner chose (domaine "vie-quotidienne", theme "theme1"), and deletes
     # them in its own teardown scenario.
-    When I am on "/main/session/session_add.php"
+    When I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     And I fill in the following:
       | title | TutorSession 1 |
-    And I press "submit"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
-    When I select "TEMP" from the ajax select "courses"
-    And I press "submit"
+    When I choose "TEMP" in the session enrollment list
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
-    And I press "submit"
+    Then I should see "Subscribe users to this session"
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
     Then I should not see an error
     When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
@@ -135,17 +137,19 @@ Feature: Special case 2 — tutor workflow
     And I save the session
     Then I should not see an error
 
-    When I am on "/main/session/session_add.php"
+    When I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     And I fill in the following:
       | title | TutorSession 2 |
-    And I press "submit"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
-    When I select "TEMP" from the ajax select "courses"
-    And I press "submit"
+    When I choose "TEMP" in the session enrollment list
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
-    And I press "submit"
+    Then I should see "Subscribe users to this session"
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
     Then I should not see an error
     When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
@@ -155,17 +159,19 @@ Feature: Special case 2 — tutor workflow
     And I save the session
     Then I should not see an error
 
-    When I am on "/main/session/session_add.php"
+    When I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     And I fill in the following:
       | title | TutorSession 3 |
-    And I press "submit"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
-    When I select "TEMP" from the ajax select "courses"
-    And I press "submit"
+    When I choose "TEMP" in the session enrollment list
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
-    And I press "submit"
+    Then I should see "Subscribe users to this session"
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
     Then I should not see an error
     When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
@@ -175,17 +181,19 @@ Feature: Special case 2 — tutor workflow
     And I save the session
     Then I should not see an error
 
-    When I am on "/main/session/session_add.php"
+    When I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     And I fill in the following:
       | title | TutorSession 4 |
-    And I press "submit"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
-    When I select "TEMP" from the ajax select "courses"
-    And I press "submit"
+    When I choose "TEMP" in the session enrollment list
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
-    And I press "submit"
+    Then I should see "Subscribe users to this session"
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
     Then I should not see an error
     When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
@@ -195,17 +203,19 @@ Feature: Special case 2 — tutor workflow
     And I save the session
     Then I should not see an error
 
-    When I am on "/main/session/session_add.php"
+    When I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     And I fill in the following:
       | title | TutorSession 5 |
-    And I press "submit"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
-    When I select "TEMP" from the ajax select "courses"
-    And I press "submit"
+    When I choose "TEMP" in the session enrollment list
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
-    And I press "submit"
+    Then I should see "Subscribe users to this session"
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
     Then I should not see an error
     When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
@@ -233,19 +243,14 @@ Feature: Special case 2 — tutor workflow
     And I resolve the user id for "parkur01"
 
     # ---- LEARNER PROFILE ----
-    # myStudents.php?student=<id> — NOT the Behat source's hardcoded
-    # "student=67" (never reproducible; see the "USER_ID" step's own
-    # header comment) — still the real page for this, confirmed live:
-    # /reporting/learners/<id> (the modern report the sidebar's own
-    # "Apprenants" link points to) renders an empty panel for a learner
-    # with no course/session activity yet, which parkur01 genuinely has
-    # none of at this point in the story.
-    When I am on "/main/my_space/myStudents.php?student=USER_ID" with the resolved user id
-    And I wait for the page to be loaded
+    # NOT the Behat source's hardcoded "student=67" (never reproducible; see
+    # the "USER_ID" step's own header comment).
+    When I am on "/reporting/learners/USER_ID" with the resolved user id
+    And I wait up to 30 seconds for the element "[data-testid='learner-legal-action']" to appear
     Then I should see "Test Learner"
     And I should see "Statut"
     And I should see "Code officiel"
-    And I should see "Tél"
+    And I should see "Téléphone"
     And I should see "Fuseau horaire"
 
     # ---- DIAGNOSTIC PAGE ----
@@ -284,13 +289,12 @@ Feature: Special case 2 — tutor workflow
     Then I should not see an error
 
     # ---- LEGAL AGREEMENT ----
-    # "Envoyer le contrat d'apprentissage" on myStudents.php is a small POST
-    # form (CSRF token) to /legal-agreement/{id}/send, which redirects back
-    # to the page. Targeted by its action rather than its label, which
-    # depends on the portal's language.
-    When I am on "/main/my_space/myStudents.php?student=USER_ID&course=" with the resolved user id
-    And I wait for the page to be loaded
-    And I click the "form[action$='/send'] button" element
+    # The button of the learner report posts to /legal-agreement/{id}/send.
+    # Targeted by its test id rather than its label, which depends on the
+    # portal's language.
+    When I am on "/reporting/learners/USER_ID" with the resolved user id
+    And I wait up to 30 seconds for the element "[data-testid='learner-legal-action']" to appear
+    And I click the "[data-testid='learner-legal-action']" element
     And I wait for the page to be loaded
     Then I should not see an error
 
@@ -406,13 +410,12 @@ Feature: Special case 2 — tutor workflow
     And I resolve the user id for "parkur01"
 
     # ---- OPEN SKILLS PANEL ----
-    # /main/skills/assign.php?user=<id> — reached live via the same
-    # "i.mdi-shield-star" icon on myStudents.php the Behat source itself
-    # used, still exactly that icon.
-    When I am on "/main/my_space/myStudents.php?student=USER_ID" with the resolved user id
-    And I wait for the page to be loaded
-    And I click the "i.mdi-shield-star" element
-    And I wait for the page to be loaded
+    # /skill/assign/<id> — reached via the same "shield-star" icon the
+    # Behat source itself used, on the learner report.
+    When I am on "/reporting/learners/USER_ID" with the resolved user id
+    And I wait up to 30 seconds for the element "a:has(.mdi-shield-star)" to appear
+    And I click the "a:has(.mdi-shield-star)" element
+    And I wait up to 30 seconds for the element "#skill-assignment-skill" to appear
     Then I should see "Assigner la compétence"
 
     # ---- SELECT A SKILL ----
@@ -420,12 +423,10 @@ Feature: Special case 2 — tutor workflow
     # skill of the platform that specialCase1PlatformSettings creates
     # earlier in the chain (the 4-level "Compétences linguistiques" tree
     # this step used before was a customer fixture no installation has).
-    # Confirmed live: assigning a skill needs only the "skill" select, the
-    # sub-skill selects are optional (assign.php).
-    And I select "NewSkill" from "skill"
-    And I wait for the page to be loaded
-    And I fill in "argumentation" with "test skills"
-    And I press "assign_skill_save"
+    When I select the dropdown option "NewSkill" in "skill-assignment-skill"
+    And I wait up to 30 seconds for the element "#skill-assignment-argumentation" to appear
+    And I fill in "skill-assignment-argumentation" with "test skills"
+    And I press "Enregistrer"
     And I wait for the page to be loaded
     Then I should not see an error
 
@@ -439,7 +440,7 @@ Feature: Special case 2 — tutor workflow
 
   Scenario: Tuteur deletes legal agreement and generates document
     # "Delete legal agreement" only appears once the learner has actually
-    # ACCEPTED the agreement — confirmed live: myStudents.php showed
+    # ACCEPTED the agreement — confirmed live: the learner report showed
     # "Envoyer l'accord légal" (Send) both before AND right
     # after the tutor sends it in the earlier scenario, and only switches
     # to "Supprimer l'accord légal" (Delete) once parkur01 goes
@@ -460,19 +461,13 @@ Feature: Special case 2 — tutor workflow
     And I am logged as "tuteur_fr" with password "TuteurFr01!"
     And I wait for the page to be loaded
     And I resolve the user id for "parkur01"
-    When I am on "/main/my_space/myStudents.php?student=USER_ID" with the resolved user id
-    And I wait for the page to be loaded
+    When I am on "/reporting/learners/USER_ID" with the resolved user id
+    And I wait up to 30 seconds for the element "[data-testid='learner-legal-action']" to appear
     Then I should see "Supprimer l'accord légal"
 
-    # "Générer" — confirmed live as the Certificate row's own action
-    # (generate_certificate), matching the Behat source's own "Generate"
-    # exactly, just under its current French label. Not navigated to via
-    # "I am on ... with the resolved user id": confirmed live it's a real
-    # file download, not a page navigation — that step's own page.goto()
-    # throws "Download is starting" rather than landing anywhere, so this
-    # uses the download-aware variant instead, which treats that exact
-    # outcome as success.
-    When I trigger the download at "/main/my_space/myStudents.php?action=generate_certificate&student=USER_ID&cid=0&course=" with the resolved user id
+    # "Générer" — the action of the Certificate card, matching the Behat
+    # source's own "Generate" under its current French label.
+    When I download a file by clicking the "[data-testid='learner-certificate-generate']" element
     Then I should not see an error
 
   Scenario: Teardown — delete the tutors and parkur01

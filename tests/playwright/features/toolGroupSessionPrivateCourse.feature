@@ -22,19 +22,20 @@ Feature: Groups of a private course used in a session
     And I am on "/admin/session-list?keyword=Private+course+groups+session"
     And I wait for the page to be loaded
     And I delete the session "Private course groups session" if present
-    And I am on "/main/session/session_add.php"
+    And I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     When I fill in the following:
       | title | Private course groups session |
-    And I press "submit"
+    And I press "session_add_submit"
     And wait very long for the page to be loaded
     Then I should see "Add courses to this session"
-    When I select "TEMPPRIVATE" from the ajax select "courses"
-    And I press "submit"
+    When I choose "TEMPPRIVATE" in the session enrollment list
+    And I press "session_enrollment_submit"
     And wait very long for the page to be loaded
     Then I should see "Subscribe users to this session"
-    When I select "acostea" from the ajax select "users"
-    And I press "submit"
+    When I choose "acostea" in the session enrollment list
+    And I press "session_enrollment_submit"
     And wait very long for the page to be loaded
     Then I should see "Private course groups session"
     And I should see "acostea"

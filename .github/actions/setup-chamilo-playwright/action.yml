@@ -11,43 +11,44 @@ description: >
   afterwards — this action only gets the platform to the point where
   `yarn test:playwright*` can run.
 
-  The MySQL server is NOT provisioned here: a composite action cannot declare
+  The database server is NOT provisioned here: a composite action cannot declare
   `services:`, which only exists at job level. Every job using this action must
-  declare the mysql service container itself (see playwright.yml), because the
+  declare the database service container itself (see playwright.yml), because the
   runner image stopped shipping MySQL with ubuntu-26.04 and the former
   `sudo /etc/init.d/mysql start` step fails with "command not found".
 
 inputs:
   php-version:
-    description: PHP version to install (passed straight to shivammathur/setup-php).
+    description: PHP version to install, as in the package names of packages.sury.org (8.3, 8.4...).
     required: true
 
 runs:
   using: "composite"
   steps:
-      # As of PHP 8.5, opcache is compiled into core (php-src RFC "Make OPcache a
-      # non-optional part of PHP") and no longer ships as its own loadable
-      # extension/package — there's no php8.5-opcache in ondrej/php, and
-      # requesting the "opcache" extension by name would fail. Both spots below
-      # that reference it (this apt package list, and the extensions: list two
-      # steps down) skip it for 8.5 accordingly. Computed here in plain bash
-      # rather than a GitHub Actions `${{ cond && a || b }}` expression — a first
-      # attempt at that pattern broke on the classic JS-ternary-via-&&/||
-      # pitfall (the "true" branch value was '', which is falsy, so `||` fell
-      # through to the fallback branch instead — i.e. it did the opposite of
-      # what was intended, and 8.5 tried to install php8.5-opcache anyway,
-      # failing the whole apt-get install command). Extend the version check if
-      # a future PHP version keeps this behavior, since it isn't range-proofed.
+      # Since PHP 8.5, opcache is compiled into core (php-src RFC "Make OPcache a
+      # non-optional part of PHP"), so there is no opcache package to install.
       -   name: Setup apache
           shell: bash
           run: |
               PHP_VERSION="${{ inputs.php-version }}"
               OPCACHE_PACKAGE="php${PHP_VERSION}-opcache"
-              if [ "$PHP_VERSION" = "8.5" ]; then
+              if dpkg --compare-versions "$PHP_VERSION" ge 8.5; then
                 OPCACHE_PACKAGE=""
               fi
-              sudo apt-get install software-properties-common
-              sudo add-apt-repository ppa:ondrej/php
+              # The steps of https://packages.sury.org/php/README.txt, plus a check of
+              # the keyring, which is installed as root. When it changes, review the
+              # new package before updating its hash here and in CONTRIBUTING.md.
+              . /etc/os-release
+              curl -fsSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb
+              echo "7511384559c9ddf1d5ce5f60be429ae9d4e7d01d9480d6f1b7a30c0810cf8b60  /tmp/debsuryorg-archive-keyring.deb" | sha256sum -c -
+              sudo dpkg -i /tmp/debsuryorg-archive-keyring.deb
+              sudo tee /etc/apt/sources.list.d/php.sources > /dev/null <<EOF
+              Types: deb
+              URIs: https://packages.sury.org/php/
+              Suites: ${VERSION_CODENAME}
+              Components: main
+              Signed-By: /usr/share/keyrings/debsuryorg-archive-keyring.gpg
+              EOF
               sudo apt-get update
               sudo apt-get install -y nodejs npm apache2 \
                 php${PHP_VERSION} \
@@ -66,14 +67,28 @@ runs:
                 php${PHP_VERSION}-zip \
                 libapache2-mod-php${PHP_VERSION}
               sudo a2enmod rewrite actions
-              sudo chmod 777 -R $HOME
 
-      -   name: Setup PHP, with composer and extensions
-          uses: shivammathur/setup-php@v2
-          with:
-              php-version: ${{ inputs.php-version }}
-              extensions: bcmath, ctype, curl, dom, gd, iconv, intl, json, ldap, mbstring, pdo_mysql, mysqli, soap, xml, zip${{ inputs.php-version != '8.5' && ', opcache' || '' }}
-              ini-values: post_max_size=256M, max_execution_time=600, memory_limit=4096M, date.timezone=Europe/Paris, opcache.enable=1, opcache.memory_consumption=64M
+      # The runner has its own, newer PHP, which stays the default for the command
+      # line otherwise. It also provides Composer.
+      -   name: Configure PHP
+          shell: bash
+          run: |
+              PHP_VERSION="${{ inputs.php-version }}"
+              sudo update-alternatives --set php "/usr/bin/php${PHP_VERSION}"
+              # Keep a time zone other than UTC: a date that is saved without being
+              # converted to UTC looks correct when PHP is in UTC, and the tests miss it.
+              sudo tee "/etc/php/${PHP_VERSION}/mods-available/chamilo-ci.ini" > /dev/null <<EOF
+              post_max_size=256M
+              max_execution_time=600
+              memory_limit=4096M
+              date.timezone=Europe/Paris
+              opcache.memory_consumption=256
+              opcache.interned_strings_buffer=32
+              opcache.max_accelerated_files=20000
+              EOF
+              sudo phpenmod -v "$PHP_VERSION" chamilo-ci
+              php -v
+              composer --version
 
       -   name: Get composer cache directory
           id: composer-cache
@@ -89,6 +104,9 @@ runs:
 
       -   name: Install dependencies with composer
           shell: bash
+          env:
+              # GitHub limits the anonymous downloads.
+              COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ github.token }}"}}'
           run: composer install --no-progress
 
       -   name: Install assets
@@ -125,47 +143,81 @@ runs:
           shell: bash
           run: node_modules/.bin/bddgen --config=tests/playwright/playwright.config.ts
 
+      # Webpack keeps its work in node_modules/.cache/webpack and only redoes what changed: it checks each source file.
+      # It does not notice a change of its own settings or of a package, so the key does.
+      # Only master saves it, once a day: a pull request can read the caches of master, but not those of another one.
+      # The month in the key makes it start from scratch now and then, so that it does not keep growing.
+      -   name: Get the date for the Encore cache
+          id: encore-cache-date
+          shell: bash
+          run: |
+              echo "month=$(date -u +%Y-%m)" >> $GITHUB_OUTPUT
+              echo "day=$(date -u +%d)" >> $GITHUB_OUTPUT
+
+      -   name: Restore the Encore cache
+          id: encore-cache
+          uses: actions/cache/restore@v6
+          with:
+              path: node_modules/.cache/webpack
+              key: ${{ runner.os }}-encore-${{ hashFiles('yarn.lock', 'package.json', 'webpack.config.js', 'tailwind.config.js', 'tsconfig.json') }}-${{ steps.encore-cache-date.outputs.month }}-${{ steps.encore-cache-date.outputs.day }}
+              restore-keys: ${{ runner.os }}-encore-${{ hashFiles('yarn.lock', 'package.json', 'webpack.config.js', 'tailwind.config.js', 'tsconfig.json') }}-${{ steps.encore-cache-date.outputs.month }}-
+
       -   name: Yarn run encore
           shell: bash
           run: yarn run encore production
 
+      -   name: Save the Encore cache
+          if: github.ref == 'refs/heads/master' && steps.encore-cache.outputs.cache-hit != 'true'
+          uses: actions/cache/save@v6
+          with:
+              path: node_modules/.cache/webpack
+              key: ${{ steps.encore-cache.outputs.cache-primary-key }}
+
       # The browser binary is the single largest download of this job. The key
       # follows yarn.lock, so it changes whenever the Playwright version does.
+      # It has the architecture too: Playwright does not download the browser again
+      # when it finds one, even if it is for another architecture.
       # `--with-deps` still runs on a hit: it installs the system libraries the
       # browser needs, which apt handles in seconds.
       -   name: Cache Playwright browsers
           uses: actions/cache@v6
           with:
               path: ~/.cache/ms-playwright
-              key: ${{ runner.os }}-playwright-${{ hashFiles('yarn.lock') }}
-              restore-keys: ${{ runner.os }}-playwright-
+              key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('yarn.lock') }}
+              restore-keys: ${{ runner.os }}-${{ runner.arch }}-playwright-
 
       -   name: Install Playwright browsers
           shell: bash
           run: yarn playwright install --with-deps chromium
 
-      # Deliberately last, right before Apache is actually needed, not
-      # right after `apt-get install apache2` back in "Setup apache".
-      # A previous run showed 000-default.conf was still the stock
-      # /var/www/html vhost by this point in the job, despite "Setup
-      # apache" copying gh-apache into it and re-enabling the site
-      # without error — something in between (most likely
-      # shivammathur/setup-php@v2, which manages the Apache/PHP
-      # integration) was resetting it. Applying the vhost swap here
-      # instead, as the last write before first use, sidesteps that
-      # regardless of which exact step was clobbering it.
+      # The vhost is the example given to administrators, so the suite also
+      # tests that file. Only its path and host name change, the installer gets a
+      # known administrator password (see public/main/install/index.php), and the
+      # memory limit comes from "Configure PHP" above: the installer needs more
+      # than the 256M that the example sets, and cannot raise it (#10511).
       -   name: Configure apache vhost
           shell: bash
           run: |
               sudo a2dissite 000-default.conf
-              sudo cp -f ${{ github.workspace }}/.github/gh-apache /etc/apache2/sites-available/000-default.conf
+              sed -e 's#/var/www/chamilo#${{ github.workspace }}#' \
+                -e 's#my\.chamilo\.net#localhost#' \
+                -e 's/php_.*memory_limit/#&/' \
+                -e 's#^</VirtualHost>#  SetEnv CHAMILO_INSTALLER_DEFAULT_ADMIN_PASSWORD admin\n&#' \
+                public/main/install/apache.dist.conf | sudo tee /etc/apache2/sites-available/000-default.conf
               sudo a2ensite 000-default.conf
+              # Since Ubuntu 26.04, the Apache service cannot write under /home
+              # (ProtectHome=read-only), whatever the permissions of the files.
+              sudo mkdir -p /etc/systemd/system/apache2.service.d
+              printf '[Service]\nReadWritePaths=%s\n' '${{ github.workspace }}' | sudo tee /etc/systemd/system/apache2.service.d/chamilo.conf
+              # Apache runs as the owner of the files, so the installer can write without changing any permission.
+              # Only for this throwaway machine: on a real server, follow the Security Guide for administrators.
+              sudo sed -i "s/^export APACHE_RUN_\(USER\|GROUP\)=.*/export APACHE_RUN_\1=$(id -un)/" /etc/apache2/envvars
+              sudo systemctl daemon-reload
               sudo systemctl restart apache2
 
       -   name: Check apache is up
           shell: bash
           run: |
-              sudo chmod 777 -R ${{ github.workspace }}
               curl http://localhost/main/install/index.php
 
       -   name: Install chamilo
@@ -179,8 +231,10 @@ runs:
               if grep -q "APP_ENV='prod'" .env; then
                 printf 'framework:\n    http_cache: true\n' > config/packages/prod/framework.yaml
               fi
-              sudo php bin/console cache:clear
-              sudo chmod -R 777 var
+              php bin/console cache:clear
+              # The installation fills OPcache with files that are deleted since. Without a restart, no room is
+              # left for the container of the production site, and PHP compiles it again on every request.
+              sudo systemctl restart apache2
 
       # Seeds the fixed test accounts (mmosquera, acostea, ptook, etc.)
       # that the rest of the suite logs in as via "I am a teacher" /

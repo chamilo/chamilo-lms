@@ -43,7 +43,7 @@ final class LoginJsonRedirectTest extends WebTestCase
 
         $data = $this->login($client, 'login_json_redirect_unsafe');
 
-        self::assertSame('/', $data['afterLogin']);
+        self::assertSame('/home', $data['afterLogin']);
     }
 
     private function login(KernelBrowser $client, string $username): array

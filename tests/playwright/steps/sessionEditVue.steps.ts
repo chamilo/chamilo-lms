@@ -3,7 +3,8 @@ import { createBdd } from "playwright-bdd"
 
 const { When } = createBdd()
 
-// Steps for the session edit form (SessionEdit.vue, which renders SessionAdd.vue).
+// Steps for the session forms (SessionAdd.vue, also rendered by SessionEdit.vue) and for the two pages that follow
+// the creation of a session (SessionEnrollmentStep.vue).
 
 When("I replace the session tutors with {string}", async ({ page }, username: string) => {
   const input = page.locator("#coach_username")
@@ -43,4 +44,54 @@ When("I save the session", async ({ page }) => {
   await page.locator("#session-add-submit").click()
   // A successful save leaves the form for the session overview.
   await expect(page.locator("#session-add-submit")).toHaveCount(0)
+})
+
+When("I choose {string} in the session enrollment list", async ({ page }, text: string) => {
+  const search = page.locator("#session-enrollment-search")
+  await expect(search).toBeEnabled()
+  await search.fill(text)
+  await page.locator('button[name="session_enrollment_search"]').click()
+  const available = page.getByTestId("session-enrollment-available")
+  // The code of the course, or the username, is in brackets: "TEMP" must not choose "TEMP_PRIVATE (TEMPPRIVATE)".
+  const exact = available.getByRole("checkbox", { name: `(${text})` })
+  const option = exact.or(available.getByRole("checkbox", { name: text })).first()
+  await expect(option).toBeVisible()
+  await ((await exact.count()) > 0 ? exact.first() : option).check()
+  await expect(page.getByTestId("session-enrollment-selected")).toContainText(text, { ignoreCase: true })
+})
+
+// The date fields of the session form have a time, and then BaseCalendar does not let anyone type in them. The time
+// stays as it is.
+When("I set the session date {string} to {string}", async ({ page }, field: string, date: string) => {
+  const [year, month, day] = date.split("-").map(Number)
+  const input = page.locator(`#${field}`)
+  // The calendar opens above the field when there is no room below it, and then part of it is out of the window.
+  await input.evaluate((element: HTMLElement) => {
+    element.style.scrollMarginTop = "150px"
+    element.scrollIntoView({ block: "start" })
+  })
+  await input.click()
+  const panel = page.locator(".p-datepicker-panel")
+  await expect(panel).toHaveCount(1)
+  await panel.locator(".p-datepicker-select-year").click()
+  const firstYear = async () => Number.parseInt(await panel.locator(".p-datepicker-year").first().innerText(), 10)
+  while ((await firstYear()) > year) {
+    await panel.locator(".p-datepicker-prev-button").click()
+  }
+  while ((await firstYear()) + 9 < year) {
+    await panel.locator(".p-datepicker-next-button").click()
+  }
+  // PrimeVue repeats the text of the chosen year in a hidden element, so the text is not exactly the year.
+  await panel
+    .locator(".p-datepicker-year")
+    .filter({ hasText: String(year) })
+    .click()
+  await panel
+    .locator(".p-datepicker-month")
+    .nth(month - 1)
+    .click()
+  await panel.locator(`.p-datepicker-day-cell:not(.p-datepicker-other-month)[aria-label="${day}"]`).click()
+  await panel.locator(".base-calendar-footer button").last().click()
+  await expect(panel).toHaveCount(0)
+  await expect(input).toHaveValue(new RegExp(String(year)))
 })

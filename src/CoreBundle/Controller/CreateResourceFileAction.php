@@ -19,6 +19,9 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
+use const UPLOAD_ERR_FORM_SIZE;
+use const UPLOAD_ERR_INI_SIZE;
+
 class CreateResourceFileAction
 {
     private const int BYTES_PER_TOKEN = 1048576;
@@ -35,6 +38,13 @@ class CreateResourceFileAction
         $uploadedFile = $request->files->get('file');
         if (!$uploadedFile) {
             throw new BadRequestHttpException('"file" is required');
+        }
+
+        // PHP itself refused the file: there is nothing to read.
+        if (!$uploadedFile->isValid()) {
+            $tooLarge = \in_array($uploadedFile->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true);
+
+            throw $tooLarge ? new HttpException(413, 'The file is too large.') : new BadRequestHttpException('The file could not be uploaded.');
         }
 
         $this->checkUploadLimits($uploadedFile);

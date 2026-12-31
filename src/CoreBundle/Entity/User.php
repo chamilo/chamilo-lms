@@ -79,6 +79,7 @@ use Symfony\Component\Validator\Mapping\ClassMetadata;
         new Post(security: "is_granted('ROLE_ADMIN')", processor: UserRolesProcessor::class),
         new GetCollection(
             uriTemplate: '/users/{id}/skills',
+            paginationEnabled: false,
             controller: UserSkillsController::class,
             normalizationContext: ['groups' => ['user_skills:read']],
             security: "is_granted('ROLE_ADMIN') or user.getId() == request.attributes.get('id')",
@@ -209,6 +210,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         'session:item:read',
         'course_catalogue:read',
         'assignment_comment:read',
+        'third_party_user:read',
     ])]
     #[ORM\Column(name: 'id', type: 'integer')]
     #[ORM\Id]
@@ -249,6 +251,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         'user_subscriptions:sessions',
         'assignment_rel_user:read',
         'course_catalogue:read',
+        'third_party_user:read',
     ])]
     #[ORM\Column(name: 'firstname', type: 'string', length: 255, nullable: true)]
     protected ?string $firstname = null;
@@ -263,6 +266,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         'user_subscriptions:sessions',
         'assignment_rel_user:read',
         'course_catalogue:read',
+        'third_party_user:read',
     ])]
     #[ORM\Column(name: 'lastname', type: 'string', length: 255, nullable: true)]
     protected ?string $lastname = null;

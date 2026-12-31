@@ -248,6 +248,14 @@
           :rooms="roomOptions"
         />
       </div>
+
+      <BaseAutocomplete
+        v-if="canSelectCourseTemplate"
+        id="course-template"
+        v-model="courseTemplate"
+        :label="t('Pick a course as template for this new course')"
+        :search="courseService.searchTemplates"
+      />
     </div>
 
     <section v-if="requiresApproval">
@@ -340,6 +348,7 @@ import { computed, nextTick, onMounted, ref, watch } from "vue"
 import { useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
 import BaseInputText from "../basecomponents/BaseInputText.vue"
+import BaseAutocomplete from "../basecomponents/BaseAutocomplete.vue"
 import BaseAdvancedSettingsButton from "../basecomponents/BaseAdvancedSettingsButton.vue"
 import BaseSelect from "../basecomponents/BaseSelect.vue"
 import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
@@ -350,6 +359,7 @@ import BaseTextArea from "../basecomponents/BaseTextArea.vue"
 import SectionHeader from "../layout/SectionHeader.vue"
 import languageService from "../../services/languageService"
 import roomService from "../../services/roomService"
+import courseService from "../../services/courseService"
 import RoomFloorPlanPicker from "../room/RoomFloorPlanPicker.vue"
 import baseService from "../../services/baseService"
 import CourseCategorySelect from "../coursecategory/CourseCategorySelect.vue"
@@ -411,6 +421,13 @@ const acceptedTerms = ref(false)
 
 const hideCourseCode = computed(() => {
   return platformConfigStore.getSetting("course.course_creation_form_hide_course_code") === "true"
+})
+
+// A course request is created later by an administrator: only a direct creation can copy a template
+const canSelectCourseTemplate = computed(() => {
+  return (
+    !props.requiresApproval && platformConfigStore.getSetting("workflows.teacher_can_select_course_template") === "true"
+  )
 })
 
 const isCourseCategoryMandatory = computed(() => {

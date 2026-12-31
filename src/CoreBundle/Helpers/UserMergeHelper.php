@@ -958,6 +958,7 @@ final class UserMergeHelper
             ['table' => 'resource_tag', 'field' => 'author_id'],
             ['table' => 'resource_user_tag', 'field' => 'user_id'],
             ['table' => 'c_survey_template', 'field' => 'created_by_id'],
+            ['table' => 'common_file', 'field' => 'created_by'],
             ['table' => 'c_toolbox_version', 'field' => 'created_by_id'],
             ['table' => 'mail_template', 'field' => 'author_id'],
             ['table' => 'page_layout', 'field' => 'created_by'],

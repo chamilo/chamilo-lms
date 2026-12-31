@@ -3,6 +3,36 @@ import { useRoute, useRouter } from "vue-router"
 import { useCidReqStore } from "../store/cidReq"
 import pluginRegionService from "../services/pluginRegionService"
 
+// The regions of a page ask for their blocks at the same time and with the same context: they are sent as one
+// request, since each request of the same browser waits for the previous one on the server (session lock).
+const pendingBatches = new Map()
+
+function requestRegionBlocks(region, params, key) {
+  return new Promise((resolve, reject) => {
+    let batch = pendingBatches.get(key)
+
+    if (!batch) {
+      batch = { params, waiters: [] }
+      pendingBatches.set(key, batch)
+      setTimeout(() => sendBatch(key, batch), 0)
+    }
+
+    batch.waiters.push({ region, resolve, reject })
+  })
+}
+
+async function sendBatch(key, batch) {
+  pendingBatches.delete(key)
+  const regions = [...new Set(batch.waiters.map((waiter) => waiter.region))]
+
+  try {
+    const blocksByRegion = await pluginRegionService.getRegions(regions, { params: batch.params })
+    batch.waiters.forEach((waiter) => waiter.resolve(blocksByRegion[waiter.region] || []))
+  } catch (error) {
+    batch.waiters.forEach((waiter) => waiter.reject(error))
+  }
+}
+
 /**
  * @param {string} region
  * @returns {{blocks: Ref<[]>}}
@@ -44,18 +74,21 @@ export function usePluginRegion(region) {
     }
 
     abortController = new AbortController()
+    const { signal } = abortController
 
     cleanupInjectedElements()
 
     blocks.value = []
 
     try {
-      const data = await pluginRegionService.getRegion(region, {
-        params: resolvedParams.value,
-        signal: abortController.signal,
-      })
+      const regionBlocks = await requestRegionBlocks(region, resolvedParams.value, requestKey.value)
 
-      blocks.value = data.blocks || []
+      // The shared request cannot be cancelled for one region: a newer context or an unmount drops its answer.
+      if (signal.aborted) {
+        return
+      }
+
+      blocks.value = regionBlocks
 
       await nextTick()
 

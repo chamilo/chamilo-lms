@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use DateTime;
+use DateTimeZone;
 use OnlyofficeTools;
 
 /**
@@ -54,14 +55,14 @@ final class OnlyofficeExerciseAttemptEditableTest extends PluginCharacterization
 
     public function testIncompleteAttemptPastItsOwnExpiryIsNotEditable(): void
     {
-        $exeId = $this->createRawAttempt('incomplete', (new DateTime())->modify('-1 minute'));
+        $exeId = $this->createRawAttempt('incomplete', (new DateTime('now', new DateTimeZone('UTC')))->modify('-1 minute'));
 
         $this->assertFalse(OnlyofficeTools::exerciseAttemptIsStillEditable($exeId));
     }
 
     public function testIncompleteAttemptStillWithinItsOwnTimeWindowIsEditable(): void
     {
-        $exeId = $this->createRawAttempt('incomplete', (new DateTime())->modify('+1 hour'));
+        $exeId = $this->createRawAttempt('incomplete', (new DateTime('now', new DateTimeZone('UTC')))->modify('+1 hour'));
 
         $this->assertTrue(OnlyofficeTools::exerciseAttemptIsStillEditable($exeId));
     }
@@ -87,7 +88,7 @@ final class OnlyofficeExerciseAttemptEditableTest extends PluginCharacterization
     public function testQuizPastItsEndTimeIsNotEditableEvenWithNoAttemptExpiry(): void
     {
         $courseId = $this->createRawCourse();
-        $quizId = $this->createRawQuiz(null, (new DateTime())->modify('-1 minute'), $courseId);
+        $quizId = $this->createRawQuiz(null, (new DateTime('now', new DateTimeZone('UTC')))->modify('-1 minute'), $courseId);
         $exeId = $this->createRawAttempt('incomplete', null, $quizId, $courseId);
 
         $this->assertFalse(OnlyofficeTools::exerciseAttemptIsStillEditable($exeId));
@@ -96,7 +97,7 @@ final class OnlyofficeExerciseAttemptEditableTest extends PluginCharacterization
     public function testQuizNotYetStartedIsNotEditable(): void
     {
         $courseId = $this->createRawCourse();
-        $quizId = $this->createRawQuiz((new DateTime())->modify('+1 hour'), null, $courseId);
+        $quizId = $this->createRawQuiz((new DateTime('now', new DateTimeZone('UTC')))->modify('+1 hour'), null, $courseId);
         $exeId = $this->createRawAttempt('incomplete', null, $quizId, $courseId);
 
         $this->assertFalse(OnlyofficeTools::exerciseAttemptIsStillEditable($exeId));
@@ -105,7 +106,7 @@ final class OnlyofficeExerciseAttemptEditableTest extends PluginCharacterization
     public function testQuizWithinItsOwnWindowIsStillEditable(): void
     {
         $courseId = $this->createRawCourse();
-        $quizId = $this->createRawQuiz((new DateTime())->modify('-1 hour'), (new DateTime())->modify('+1 hour'), $courseId);
+        $quizId = $this->createRawQuiz((new DateTime('now', new DateTimeZone('UTC')))->modify('-1 hour'), (new DateTime('now', new DateTimeZone('UTC')))->modify('+1 hour'), $courseId);
         $exeId = $this->createRawAttempt('incomplete', null, $quizId, $courseId);
 
         $this->assertTrue(OnlyofficeTools::exerciseAttemptIsStillEditable($exeId));

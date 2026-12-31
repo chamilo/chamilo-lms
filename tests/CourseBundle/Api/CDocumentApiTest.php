@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceHistory;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\CreateUploadedFileHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\ResourceFileRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
@@ -233,6 +234,23 @@ final class CDocumentApiTest extends AbstractApiTest
     // Unauthenticated access
     // -------------------------------------------------------------------------
 
+    /**
+     * The number of documents of a page is limited, and the total still counts all of them.
+     */
+    public function testListDocumentsByPages(): void
+    {
+        $ctx = $this->bootstrapDocumentScenario('pages');
+        $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacher']));
+        $url = '/api/documents?cid='.$ctx['course']->getId().'&resourceNode.parent='.$ctx['course']->getResourceNode()->getId();
+
+        $first = $client->request('GET', $url.'&itemsPerPage=1&page=1')->toArray();
+        $second = $client->request('GET', $url.'&itemsPerPage=1&page=2')->toArray();
+        $this->assertCount(1, $first['hydra:member']);
+        $this->assertCount(1, $second['hydra:member']);
+        $this->assertNotSame($first['hydra:member'][0]['iid'], $second['hydra:member'][0]['iid']);
+        $this->assertSame(2, $first['hydra:totalItems']);
+    }
+
     public function testListDocumentsRequiresAuthentication(): void
     {
         $ctx = $this->bootstrapDocumentScenario('auth_required');
@@ -439,6 +457,8 @@ final class CDocumentApiTest extends AbstractApiTest
 
         $resourceFile = self::getContainer()->get(ResourceFileRepository::class)->find($resourceFileId);
         self::assertSame('new.html', $resourceFile->getOriginalName());
+        // The content alone looks like plain text, which the page would not render.
+        self::assertSame('text/html', $resourceFile->getMimeType());
         $revisions = $this->getEntityManager()->getRepository(ResourceHistory::class)
             ->findBy(['file' => $resourceFile], ['revision' => 'ASC'])
         ;
@@ -446,6 +466,79 @@ final class CDocumentApiTest extends AbstractApiTest
             ['content of old.html', '<p>New</p>'],
             array_map(static fn (ResourceHistory $revision): string => $revision->read($resourceFile), $revisions)
         );
+    }
+
+    /**
+     * The resized copies of the previous image must not be served any longer.
+     */
+    public function testAReplacedImageIsServedInsteadOfItsCachedCopy(): void
+    {
+        $course = $this->createCourse('Replace an image');
+        $document = $this->createStoredDocument($course, 'photo.png', 'image/png', $this->createPng(255, 0, 0));
+        $documentId = (int) $document->getIid();
+        $url = '/r/document/files/'.$document->getResourceNode()->getUuid()->toRfc4122().'/view?w=10&cid='.$course->getId();
+
+        self::assertSame(['red' => 255, 'green' => 0, 'blue' => 0], $this->viewedColor($url));
+
+        $this->replaceFile($course, $documentId, 'photo.png', 'image/png', $this->createPng(0, 0, 255));
+
+        self::assertSame(['red' => 0, 'green' => 0, 'blue' => 255], $this->viewedColor($url));
+    }
+
+    /**
+     * The browser cache of an image depends on this date, and nothing else in the file record changes here.
+     */
+    public function testAReplacedFileOfTheSameSizeHasANewDate(): void
+    {
+        $course = $this->createCourse('Replace a file');
+        $document = $this->createStoredDocument($course, 'note.txt', 'text/plain', 'first');
+        $documentId = (int) $document->getIid();
+        $resourceFileId = $document->getResourceNode()->getFirstResourceFile()->getId();
+        $this->getEntityManager()->getConnection()->executeStatement(
+            "UPDATE resource_file SET updated_at = '2020-01-02 03:04:05' WHERE id = :id",
+            ['id' => $resourceFileId]
+        );
+        $this->getEntityManager()->clear();
+
+        $this->replaceFile($course, $documentId, 'note.txt', 'text/plain', 'other');
+
+        $this->getEntityManager()->clear();
+        $resourceFile = self::getContainer()->get(ResourceFileRepository::class)->find($resourceFileId);
+        self::assertEqualsWithDelta(time(), $resourceFile->getUpdatedAt()->getTimestamp(), 60);
+    }
+
+    /**
+     * The second upload for the same URL updates the variation: it does not add another one.
+     */
+    public function testAVariationIsCreatedAndThenUpdated(): void
+    {
+        $course = $this->createCourse('File variation');
+        $document = $this->createStoredDocument($course, 'note.txt', 'text/plain', 'original');
+        $nodeId = (int) $document->getResourceNode()->getId();
+        $accessUrlId = (int) $this->getAccessUrl()->getId();
+        $token = $this->getUserToken([]);
+
+        foreach (['first', 'other'] as $content) {
+            $this->createClientWithCredentials($token)->request('POST', '/api/resource_files/add_variant', [
+                'headers' => ['Content-Type' => 'multipart/form-data'],
+                'extra' => [
+                    'parameters' => ['resourceNodeId' => $nodeId, 'accessUrlId' => $accessUrlId],
+                    'files' => ['file' => CreateUploadedFileHelper::fromString('note.txt', 'text/plain', $content)],
+                ],
+            ]);
+            $this->assertResponseIsSuccessful();
+
+            $this->getEntityManager()->clear();
+            $variations = self::getContainer()->get(ResourceFileRepository::class)
+                ->findBy(['resourceNode' => $nodeId, 'accessUrl' => $accessUrlId])
+            ;
+            self::assertCount(1, $variations);
+            self::assertSame(
+                $content,
+                self::getContainer()->get(ResourceNodeRepository::class)
+                    ->getResourceNodeFileContent($variations[0]->getResourceNode(), $variations[0])
+            );
+        }
     }
 
     public function testSavingDocumentContentRespectsTheCourseQuota(): void
@@ -718,6 +811,67 @@ final class CDocumentApiTest extends AbstractApiTest
         ;
         $documentRepo->create($document);
         $documentRepo->addFileFromString($document, $fileName, 'text/plain', 'content of '.$fileName, true);
+    }
+
+    private function createStoredDocument(Course $course, string $fileName, string $mimeType, string $content): CDocument
+    {
+        $documentRepo = self::getContainer()->get(CDocumentRepository::class);
+        $document = (new CDocument())
+            ->setFiletype('file')
+            ->setTitle($fileName)
+            ->setParent($course)
+            ->setCreator($this->getAdmin())
+            ->addCourseLink($course)
+        ;
+        $documentRepo->create($document);
+        $documentRepo->addFileFromString($document, $fileName, $mimeType, $content, true);
+
+        return $document;
+    }
+
+    private function replaceFile(Course $course, int $documentId, string $fileName, string $mimeType, string $content): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'replace');
+        file_put_contents($path, $content);
+
+        $this->createClientWithCredentials($this->getUserToken([]))->request(
+            'POST',
+            '/api/documents/'.$documentId.'/replace?cid='.$course->getId(),
+            [
+                'headers' => ['Content-Type' => 'multipart/form-data'],
+                'extra' => ['files' => ['file' => new UploadedFile($path, $fileName, $mimeType, null, true)]],
+            ]
+        );
+        @unlink($path);
+
+        $this->assertResponseIsSuccessful();
+    }
+
+    private function createPng(int $red, int $green, int $blue): string
+    {
+        $image = imagecreatetruecolor(40, 40);
+        imagefill($image, 0, 0, imagecolorallocate($image, $red, $green, $blue));
+        ob_start();
+        imagepng($image);
+
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * @return array{red: int, green: int, blue: int}
+     */
+    private function viewedColor(string $url): array
+    {
+        $client = self::createClient();
+        $client->loginUser($this->getAdmin());
+        $client->getKernelBrowser()->request('GET', $url);
+        $this->assertResponseIsSuccessful();
+
+        $image = imagecreatefromstring($client->getKernelBrowser()->getInternalResponse()->getContent());
+        self::assertSame(10, imagesx($image), 'The image must be a resized copy.');
+        $color = imagecolorsforindex($image, imagecolorat($image, 5, 5));
+
+        return ['red' => $color['red'], 'green' => $color['green'], 'blue' => $color['blue']];
     }
 
     /**

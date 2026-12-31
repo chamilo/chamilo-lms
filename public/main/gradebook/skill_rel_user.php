@@ -56,6 +56,12 @@ foreach ($skills as $skill) {
     if ($skillRelItemRelUser) {
         $itemInfo['url_activity'] = $codePath.$skillRelItemRelUser->getUserItemResultUrl(api_get_cidreq());
     }
+    if (ITEM_TYPE_ASSIGNMENT === $skill->getItemType()) {
+        $itemInfo['url_activity'] = getWorkVueUrl(
+            'submission/'.$skill->getItemId(),
+            $skillRelItemRelUser ? ['submission' => $skillRelItemRelUser->getResultId()] : [],
+        );
+    }
 
     $itemsPerSkill[$skillId][]['info'] = $itemInfo;
 }

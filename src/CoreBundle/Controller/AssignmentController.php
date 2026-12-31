@@ -19,15 +19,21 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Helpers\AssignmentCommentVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookEvaluationResultsHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\ResourceHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentExtraFields;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentHtmlSubmission;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentScoreLock;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionCoachAccess;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentSkills;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSubmissionLimit;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentWorkTime;
 use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CAssignment;
@@ -37,6 +43,7 @@ use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Repository\CAssignmentCorrectionRepository;
 use Chamilo\CourseBundle\Repository\CAssignmentFollowRepository;
 use Chamilo\CourseBundle\Repository\CAssignmentRepository;
+use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Mpdf\MpdfException;
@@ -63,8 +70,10 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 use ZipArchive;
 
+use const DATE_ATOM;
 use const ENT_HTML5;
 use const ENT_QUOTES;
+use const ENT_SUBSTITUTE;
 use const PATHINFO_EXTENSION;
 use const PATHINFO_FILENAME;
 
@@ -78,6 +87,8 @@ class AssignmentController extends AbstractController
         private readonly AssignmentGroupCategoryResolver $assignmentGroupCategoryResolver,
         #[Autowire('%kernel.cache_dir%')]
         private readonly string $cacheDir,
+        #[Autowire('%api_platform.collection.pagination.maximum_items_per_page%')]
+        private readonly int $maximumItemsPerPage,
     ) {}
 
     #[Route('/student', name: 'chamilo_core_assignment_student_list', methods: ['GET'])]
@@ -90,7 +101,12 @@ class AssignmentController extends AbstractController
 
         $assignments = $this->assignmentRepo->findVisibleAssignmentsForStudent($course, $session, $gid);
 
-        $data = array_map(function ($row) use ($serializer) {
+        $viewer = $this->getUser();
+        $latestSubmissions = $viewer instanceof User
+            ? $this->assignmentRepo->findLatestSubmissions($viewer, array_map(static fn (array $row): int => (int) $row[0]->getIid(), $assignments))
+            : [];
+
+        $data = array_map(function ($row) use ($serializer, $latestSubmissions) {
             $publication = $row[0] ?? null;
             $commentsCount = (int) ($row['commentsCount'] ?? 0);
             $correctionsCount = (int) ($row['correctionsCount'] ?? 0);
@@ -103,6 +119,8 @@ class AssignmentController extends AbstractController
             $item['commentsCount'] = $commentsCount;
             $item['feedbackCount'] = $correctionsCount;
             $item['lastUpload'] = $lastUpload;
+            $latest = $latestSubmissions[$publication?->getIid()] ?? null;
+            $item['latestSubmission'] = null === $latest ? null : ['sentDate' => $latest['sentDate']?->format(DATE_ATOM)] + $latest;
 
             return $item;
         }, $assignments);
@@ -110,6 +128,8 @@ class AssignmentController extends AbstractController
         return new JsonResponse([
             'hydra:member' => $data,
             'hydra:totalItems' => \count($data),
+            // Learners also see what the others hand in, unless the course keeps it for the teachers.
+            'othersVisible' => 0 === (int) $course->getShowScore(),
         ]);
     }
 
@@ -134,41 +154,9 @@ class AssignmentController extends AbstractController
         int $assignmentId,
         SerializerInterface $serializer,
         CAssignmentRepository $repo,
-        Security $security,
         MobileAssignmentSubmissionAccess $submissionAccess
     ): JsonResponse {
-        $course = $this->cidReqHelper->getCourseEntity();
-        $session = $this->cidReqHelper->getSessionEntity();
-        $assignment = null;
-
-        try {
-            $managementContext = $submissionAccess->resolveCourseContext(
-                $course->getId(),
-                $session?->getId(),
-            );
-            $assignment = $submissionAccess->resolveVisibleAssignment(
-                $assignmentId,
-                $managementContext['course'],
-                $managementContext['session'],
-                (int) ($this->cidReqHelper->getGroupId() ?? 0),
-            );
-        } catch (AccessDeniedHttpException $exception) {
-            $assignment = $repo->find($assignmentId);
-
-            if (
-                !$assignment instanceof CAssignment
-                || 'folder' !== $assignment->getFiletype()
-                || !$submissionAccess->hasExactCourseSessionLink($assignment, $course, $session)
-            ) {
-                throw new NotFoundHttpException('Assignment not found in the current course context.');
-            }
-
-            if (!$security->isGranted('VIEW', $assignment->getResourceNode())) {
-                throw $exception;
-            }
-        }
-
-        $this->assertPublicationContext($assignment);
+        $assignment = $this->getReadableAssignment($assignmentId, $repo, $submissionAccess);
 
         $data = json_decode($serializer->serialize(
             $assignment,
@@ -257,7 +245,7 @@ class AssignmentController extends AbstractController
         }
 
         $page = (int) $request->query->get('page', '1');
-        $itemsPerPage = (int) $request->query->get('itemsPerPage', '10');
+        $itemsPerPage = min($this->maximumItemsPerPage, max(1, $request->query->getInt('itemsPerPage', 10)));
         $order = $request->query->all('order');
 
         [$submissions, $total] = $repo->findAssignmentSubmissionsPaginated(
@@ -299,6 +287,67 @@ class AssignmentController extends AbstractController
             'hydra:member' => $data,
             'hydra:totalItems' => $total,
             'submissionCount' => $submissionLimit->count($assignment, (int) $user->getId()),
+            'answeredDocuments' => $repo->findAnsweredDocumentIds($assignment, $user),
+        ]);
+    }
+
+    /**
+     * What the other learners handed in, when the course shows the new submissions to everybody.
+     */
+    #[Route('/{assignmentId}/submissions/others', name: 'chamilo_core_assignment_submissions_of_others', requirements: ['assignmentId' => '\d+'], methods: ['GET'])]
+    public function getSubmissionsOfOthers(
+        int $assignmentId,
+        Request $request,
+        CAssignmentRepository $repo,
+        MobileAssignmentSubmissionAccess $submissionAccess,
+        UserHelper $userHelper,
+    ): JsonResponse {
+        $assignment = $this->getReadableAssignment($assignmentId, $repo, $submissionAccess);
+        $course = $this->cidReqHelper->requireDoctrineCourseEntity();
+        $viewer = $userHelper->getCurrent();
+        if (null === $viewer || 0 !== (int) $course->getShowScore()) {
+            throw $this->createAccessDeniedException('Only the teachers of this course see the submissions of the learners.');
+        }
+
+        [$submissions, $total] = $repo->findSubmissionsOfOthers(
+            $assignment,
+            $viewer,
+            $course,
+            $this->cidReqHelper->getDoctrineSessionEntity(),
+            (int) ($this->cidReqHelper->getGroupId() ?? 0),
+            max(1, $request->query->getInt('page', 1)),
+            min($this->maximumItemsPerPage, max(1, $request->query->getInt('itemsPerPage', 20))),
+            $request->query->getString('sort', 'lastname'),
+            'desc' === $request->query->getString('direction'),
+        );
+        $deadline = $assignment->getAssignment()?->getExpiresOn();
+        $items = [];
+        foreach ($submissions as $submission) {
+            if (!$this->isGranted('VIEW', $submission->getResourceNode())) {
+                continue;
+            }
+            $sentDate = $submission->getSentDate();
+            $items[] = [
+                'id' => $submission->getIid(),
+                'title' => $submission->getTitle(),
+                'firstname' => $submission->getUser()->getFirstname(),
+                'lastname' => $submission->getUser()->getLastname(),
+                'score' => $submission->getQualificatorId() > 0 || 0.0 !== $submission->getQualification() ? $submission->getQualification() : null,
+                'sentDate' => $sentDate?->format(DATE_ATOM),
+                'late' => null !== $deadline && null !== $sentDate && $sentDate > $deadline,
+                'reviewed' => $submission->getQualificatorId() > 0,
+                'hasFile' => true === $submission->getResourceNode()?->hasResourceFile(),
+            ];
+        }
+
+        return new JsonResponse([
+            'assignment' => [
+                'title' => $assignment->getTitle(),
+                'description' => $assignment->getDescription(),
+                'maximumScore' => $assignment->getQualification(),
+            ],
+            'items' => $items,
+            'total' => $total,
         ]);
     }
 
@@ -343,7 +392,7 @@ class AssignmentController extends AbstractController
         $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
 
         $page = (int) $request->query->get('page', '1');
-        $itemsPerPage = (int) $request->query->get('itemsPerPage', '10');
+        $itemsPerPage = min($this->maximumItemsPerPage, max(1, $request->query->getInt('itemsPerPage', 10)));
         $order = $request->query->all('order');
 
         // Optional filter is only used after the existing teacher EDIT check.
@@ -616,6 +665,7 @@ class AssignmentController extends AbstractController
         ResourceHelper $trackHelper,
         MobileAssignmentSubmissionAccess $submissionAccess,
         UserHelper $userHelper,
+        AssignmentWorkTime $workTime,
     ): JsonResponse {
         $submission = $repo->find($id);
 
@@ -632,6 +682,7 @@ class AssignmentController extends AbstractController
             $trackHelper->createAndSaveResourceEvent($resourceNode, 'deletion');
         }
 
+        $workTime->removeWithSubmissions([$submission]);
         $em->remove($resourceNode);
         $em->flush();
 
@@ -647,6 +698,8 @@ class AssignmentController extends AbstractController
         MessageHelper $messageHelper,
         MobileAssignmentSubmissionAccess $submissionAccess,
         UserHelper $userHelper,
+        SettingsManager $settingsManager,
+        AssignmentHtmlSubmission $htmlSubmission,
     ): JsonResponse {
         $submission = $repo->find($id);
 
@@ -657,6 +710,9 @@ class AssignmentController extends AbstractController
         $this->assertSubmissionContext($submission);
         $this->denyAccessUnlessGranted('EDIT', $submission->getResourceNode());
         $this->assertNonTeacherCanActOnSubmission($submission, $submissionAccess, $userHelper, false);
+        if ('true' === $settingsManager->getSetting('work.block_assignment_edition', true) && !$this->isGranted('ROLE_ADMIN')) {
+            throw $this->createAccessDeniedException('The submissions can no longer be edited.');
+        }
 
         $data = json_decode($request->getContent(), true);
         $title = $data['title'] ?? null;
@@ -667,7 +723,7 @@ class AssignmentController extends AbstractController
             $submission->setTitle($title);
         }
         if (null !== $description) {
-            $submission->setDescription($description);
+            $this->updateSubmissionText($submission, (string) $description, $repo, $htmlSubmission);
         }
 
         $em->flush();
@@ -1038,6 +1094,215 @@ class AssignmentController extends AbstractController
             'success' => true,
             'deleted' => $count,
         ]);
+    }
+
+    /**
+     * The skills that the form of an assignment offers, null when they are disabled.
+     */
+    #[Route('/skill-options', name: 'chamilo_core_assignment_skill_options', methods: ['GET'], priority: 1)]
+    public function getSkillOptions(Request $request, CAssignmentRepository $repo, AssignmentSkills $skills): JsonResponse
+    {
+        if (!$this->isGranted('ROLE_CURRENT_COURSE_TEACHER') && !$this->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER')) {
+            throw $this->createAccessDeniedException('Only the teachers of the course link skills to its assignments.');
+        }
+        $course = $this->cidReqHelper->requireDoctrineCourseEntity();
+        $session = $this->cidReqHelper->getDoctrineSessionEntity();
+        $assignment = $request->query->getInt('assignment') > 0 ? $repo->find($request->query->getInt('assignment')) : null;
+        if ($assignment instanceof CAssignment) {
+            $this->assertPublicationContext($assignment);
+        }
+
+        return new JsonResponse([
+            'options' => $skills->isEnabled() ? $skills->getOptions($course, $session, $assignment) : null,
+            'selected' => $skills->getSkillIds($assignment),
+        ]);
+    }
+
+    /**
+     * The extra fields that the form of an assignment offers.
+     */
+    #[Route('/extra-field-options', name: 'chamilo_core_assignment_extra_field_options', methods: ['GET'], priority: 1)]
+    public function getExtraFieldOptions(Request $request, CAssignmentRepository $repo, AssignmentExtraFields $extraFields): JsonResponse
+    {
+        if (!$this->isGranted('ROLE_CURRENT_COURSE_TEACHER') && !$this->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER')) {
+            throw $this->createAccessDeniedException('Only the teachers of the course fill the extra fields of its assignments.');
+        }
+        $assignment = $request->query->getInt('assignment') > 0 ? $repo->find($request->query->getInt('assignment')) : null;
+        if ($assignment instanceof CAssignment) {
+            $this->assertPublicationContext($assignment);
+        }
+
+        return new JsonResponse(['fields' => $extraFields->getDefinitions($assignment?->getIid())]);
+    }
+
+    /**
+     * The extra fields shown in the page of an assignment, to whoever can open it.
+     */
+    #[Route('/{assignmentId}/extra-fields', name: 'chamilo_core_assignment_extra_fields', requirements: ['assignmentId' => '\d+'], methods: ['GET'])]
+    public function getExtraFields(
+        int $assignmentId,
+        CAssignmentRepository $repo,
+        MobileAssignmentSubmissionAccess $submissionAccess,
+        AssignmentExtraFields $extraFields,
+    ): JsonResponse {
+        $assignment = $this->getReadableAssignment($assignmentId, $repo, $submissionAccess);
+
+        return new JsonResponse($extraFields->getDisplay((int) $assignment->getIid()));
+    }
+
+    /**
+     * A document of the assignment, as the starting point of the submission of a learner.
+     */
+    #[Route('/{assignmentId}/templates/{documentId}', name: 'chamilo_core_assignment_template', requirements: ['assignmentId' => '\d+', 'documentId' => '\d+'], methods: ['GET'])]
+    public function getTemplate(
+        int $assignmentId,
+        int $documentId,
+        CAssignmentRepository $repo,
+        CDocumentRepository $documentRepository,
+        MobileAssignmentSubmissionAccess $submissionAccess,
+        AssignmentHtmlSubmission $htmlSubmission,
+        NameConventionHelper $nameConventionHelper,
+        UserHelper $userHelper,
+    ): JsonResponse {
+        $assignment = $this->getReadableAssignment($assignmentId, $repo, $submissionAccess);
+        $document = $repo->findDocumentOfAssignment($assignment, $documentId);
+        $user = $userHelper->getCurrent();
+        if (null === $document || null === $user) {
+            throw $this->createNotFoundException('Document not found in this assignment.');
+        }
+
+        $file = $document->getResourceNode()?->getFirstResourceFile();
+        $extension = strtolower(pathinfo((string) $file?->getOriginalName(), PATHINFO_EXTENSION));
+        $html = '';
+        // The other documents are downloaded, filled and uploaded.
+        if (\in_array($extension, ['html', 'htm', 'txt'], true) && (int) $file?->getSize() <= 512000) {
+            $content = $documentRepository->getResourceFileContent($document);
+            $html = 'txt' === $extension ? nl2br(htmlspecialchars($content, ENT_QUOTES | ENT_SUBSTITUTE)) : $htmlSubmission->sanitizeFragment($content);
+        }
+
+        return new JsonResponse([
+            'title' => implode('_', [
+                $nameConventionHelper->getPersonName($user),
+                pathinfo($document->getTitle(), PATHINFO_FILENAME),
+                gmdate('Y-m-d'),
+            ]),
+            'html' => $html,
+        ]);
+    }
+
+    /**
+     * The files of the extra fields: the other values are saved with the assignment.
+     */
+    #[Route('/{assignmentId}/extra-files', name: 'chamilo_core_assignment_extra_files', requirements: ['assignmentId' => '\d+'], methods: ['POST'])]
+    public function saveExtraFiles(
+        int $assignmentId,
+        Request $request,
+        CAssignmentRepository $repo,
+        AssignmentExtraFields $extraFields,
+        SettingsManager $settingsManager,
+        UserHelper $userHelper,
+    ): JsonResponse {
+        $assignment = $repo->find($assignmentId);
+        if (!$assignment instanceof CAssignment || 'folder' !== $assignment->getFiletype()) {
+            throw $this->createNotFoundException('Assignment not found.');
+        }
+        $this->assertPublicationContext($assignment);
+        if (!$this->isGranted('ROLE_CURRENT_COURSE_TEACHER') && !$this->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER')) {
+            throw $this->createAccessDeniedException('Only the teachers of the course fill the extra fields of its assignments.');
+        }
+        $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
+        // Whoever creates an assignment sends its files right after, even when it can not be edited later.
+        if ('true' === $settingsManager->getSetting('work.block_assignment_edition', true)
+            && !$this->isGranted('ROLE_ADMIN')
+            && ($assignment->getUser()->getId() !== $userHelper->getCurrent()?->getId() || $extraFields->hasFiles($assignmentId))
+        ) {
+            throw $this->createAccessDeniedException('The assignments can no longer be edited.');
+        }
+
+        try {
+            $extraFields->saveFiles($assignmentId, $request);
+        } catch (BadRequestHttpException $exception) {
+            // Says which file was refused, and why.
+            return new JsonResponse(['error' => $exception->getMessage()], 400);
+        }
+
+        return new JsonResponse(null, 204);
+    }
+
+    /**
+     * What a teacher needs to correct a submission: the skills linked to its assignment and the scores of the score model.
+     */
+    #[Route('/submissions/{id}/correction-options', name: 'chamilo_core_assignment_correction_options', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function getCorrectionOptions(
+        int $id,
+        CAssignmentRepository $repo,
+        AssignmentSkills $skills,
+        GradebookEvaluationResultsHelper $evaluationResults,
+    ): JsonResponse {
+        $submission = $this->getSubmissionToCorrect($id, $repo);
+        $course = $submission->getFirstResourceLink()?->getCourse();
+        $maximumScore = (float) $submission->getPublicationParent()?->getQualification();
+
+        return new JsonResponse([
+            'skills' => $skills->getLearnerSkills($submission),
+            'scoreOptions' => null !== $course && $maximumScore > 0
+                ? $evaluationResults->getScoreOptions($course, $maximumScore)
+                : [],
+        ]);
+    }
+
+    #[Route('/submissions/{id}/skills/{skillId}', name: 'chamilo_core_assignment_submission_skill', requirements: ['id' => '\d+', 'skillId' => '\d+'], methods: ['PUT'])]
+    public function setSubmissionSkill(
+        int $id,
+        int $skillId,
+        Request $request,
+        CAssignmentRepository $repo,
+        AssignmentSkills $skills,
+        UserHelper $userHelper,
+    ): JsonResponse {
+        $submission = $this->getSubmissionToCorrect($id, $repo);
+        $teacher = $userHelper->getCurrent() ?? throw $this->createAccessDeniedException();
+        $skills->setAcquired($submission, $skillId, true === ($request->toArray()['acquired'] ?? null), $teacher);
+
+        return new JsonResponse(['skills' => $skills->getLearnerSkills($submission)]);
+    }
+
+    /**
+     * On the assignment, which the learner who owns the submission cannot edit.
+     */
+    private function getSubmissionToCorrect(int $id, CAssignmentRepository $repo): CAssignment
+    {
+        $submission = $repo->find($id);
+        if (!$submission instanceof CAssignment) {
+            throw $this->createNotFoundException('Assignment submission not found.');
+        }
+        $this->assertSubmissionContext($submission);
+        $this->denyAccessUnlessGranted('EDIT', $submission->getPublicationParent()?->getResourceNode());
+
+        return $submission;
+    }
+
+    #[Route('/submissions/{id}/correction', name: 'chamilo_core_assignment_delete_correction', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    public function deleteCorrection(
+        int $id,
+        EntityManagerInterface $em,
+        CAssignmentRepository $repo,
+        AssignmentScoreLock $scoreLock,
+    ): JsonResponse {
+        $submission = $this->getSubmissionToCorrect($id, $repo);
+        if ($scoreLock->isLocked($submission->getQualification())) {
+            throw $this->createAccessDeniedException('The correction of this submission can no longer be changed.');
+        }
+
+        $correction = $submission->getCorrection();
+        if (null === $correction) {
+            throw $this->createNotFoundException('This submission has no correction.');
+        }
+        $em->remove($correction);
+        $submission->setExtensions(null);
+        $em->flush();
+
+        return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
 
     #[Route('/{assignmentId}/download-package', name: 'chamilo_core_assignment_download_package', methods: ['GET'])]
@@ -1558,6 +1823,46 @@ class AssignmentController extends AbstractController
         return null;
     }
 
+    /**
+     * An assignment of the course, or of the session, that the current user is allowed to open.
+     */
+    private function getReadableAssignment(int $assignmentId, CAssignmentRepository $repo, MobileAssignmentSubmissionAccess $submissionAccess): CAssignment
+    {
+        $course = $this->cidReqHelper->getCourseEntity();
+        $session = $this->cidReqHelper->getSessionEntity();
+
+        try {
+            $managementContext = $submissionAccess->resolveCourseContext(
+                $course->getId(),
+                $session?->getId(),
+            );
+            $assignment = $submissionAccess->resolveVisibleAssignment(
+                $assignmentId,
+                $managementContext['course'],
+                $managementContext['session'],
+                (int) ($this->cidReqHelper->getGroupId() ?? 0),
+            );
+        } catch (AccessDeniedHttpException $exception) {
+            $assignment = $repo->find($assignmentId);
+
+            if (
+                !$assignment instanceof CAssignment
+                || 'folder' !== $assignment->getFiletype()
+                || !$submissionAccess->hasExactCourseSessionLink($assignment, $course, $session)
+            ) {
+                throw new NotFoundHttpException('Assignment not found in the current course context.');
+            }
+
+            if (!$this->isGranted('VIEW', $assignment->getResourceNode())) {
+                throw $exception;
+            }
+        }
+
+        $this->assertPublicationContext($assignment);
+
+        return $assignment;
+    }
+
     private function assertPublicationContext(CAssignment $publication): void
     {
         $course = $this->cidReqHelper->getDoctrineCourseEntity();
@@ -1627,6 +1932,30 @@ class AssignmentController extends AbstractController
             throw $this->createNotFoundException('Assignment submission not found.');
         }
         $this->denyAccessUnlessGranted('EDIT', $parent->getResourceNode());
+    }
+
+    /**
+     * A text written online is kept twice, as the description and as an HTML file: both are changed. A file that was
+     * uploaded is never touched.
+     */
+    private function updateSubmissionText(CAssignment $submission, string $text, CAssignmentRepository $repo, AssignmentHtmlSubmission $htmlSubmission): void
+    {
+        $current = (string) $submission->getDescription();
+        $file = $submission->getResourceNode()?->getFirstResourceFile();
+        $isWrittenOnline = '' !== $current
+            && null !== $file
+            && 'text/html' === $file->getMimeType()
+            && $repo->getResourceFileContent($submission) === $htmlSubmission->createDocument($current);
+
+        if ($isWrittenOnline) {
+            $prepared = $htmlSubmission->prepare('text', $text);
+            $repo->updateResourceFileContent($submission, $prepared['document']);
+            $text = $prepared['description'];
+        } elseif (str_contains($text, '<')) {
+            $text = $htmlSubmission->sanitizeFragment($text);
+        }
+
+        $submission->setDescription($text);
     }
 
     private function assertSubmissionContext(CAssignment $submission): void

@@ -318,6 +318,7 @@ use Symfony\Component\Validator\Constraints as Assert;
                 ],
             ),
             security: "is_granted('ROLE_CURRENT_COURSE_STUDENT') or is_granted('ROLE_CURRENT_COURSE_SESSION_STUDENT')",
+            paginationEnabled: false,
             provider: ForumCollectionStateProvider::class,
             parameters: [
                 'cid' => new QueryParameter(
@@ -489,7 +490,8 @@ class CForum extends AbstractResource implements ResourceInterface, ResourceShow
 
     public function getForumComment(): string
     {
-        return $this->forumComment;
+        // NULL in forums migrated from 1.11
+        return $this->forumComment ?? '';
     }
 
     public function setForumThreads(int $forumThreads): self
@@ -632,7 +634,8 @@ class CForum extends AbstractResource implements ResourceInterface, ResourceShow
 
     public function getForumGroupPublicPrivate(): string
     {
-        return $this->forumGroupPublicPrivate;
+        // NULL in forums migrated from 1.11
+        return $this->forumGroupPublicPrivate ?? '';
     }
 
     public function setForumGroupPublicPrivate(string $forumGroupPublicPrivate): static

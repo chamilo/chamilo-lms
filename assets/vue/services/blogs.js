@@ -404,12 +404,10 @@ async function getManyPostRatingsApi(blogId, postIds = []) {
 async function listBlogMembers(blogId) {
   const params = withCourseParams({
     blog: iri("c_blogs", blogId),
-    itemsPerPage: 1000,
   })
-  const { items } = await baseService.getCollection(`/api/c_blog_rel_users`, params)
-  const arr = items ?? []
+  const items = await baseService.getAllItems(`/api/c_blog_rel_users`, params)
   const hydrated = await Promise.all(
-    arr.map(async (row) => {
+    items.map(async (row) => {
       const relId = extractId(row)
       const base = await ensureUserInfo(row.user)
       return { relId, userId: base.id, name: base.name, avatar: base.avatar, role: "member" }
@@ -459,10 +457,9 @@ async function listCourseOrSessionUsers() {
     const params = withCourseParams({
       session: iri("sessions", sid),
       course: iri("courses", cid),
-      itemsPerPage: 1000,
     })
-    const { items } = await baseService.getCollection(`/api/session_rel_course_rel_users`, params)
-    await addUsers(items ?? [], "session")
+    const items = await baseService.getAllItems(`/api/session_rel_course_rel_users`, params)
+    await addUsers(items, "session")
 
     return Array.from(usersById.values()).sort((a, b) => a.name.localeCompare(b.name))
   }
@@ -470,10 +467,9 @@ async function listCourseOrSessionUsers() {
   if (sid) {
     const params = withCourseParams({
       session: iri("sessions", sid),
-      itemsPerPage: 1000,
     })
-    const { items } = await baseService.getCollection(`/api/session_rel_users`, params)
-    await addUsers(items ?? [], "session")
+    const items = await baseService.getAllItems(`/api/session_rel_users`, params)
+    await addUsers(items, "session")
 
     return Array.from(usersById.values()).sort((a, b) => a.name.localeCompare(b.name))
   }
@@ -481,10 +477,9 @@ async function listCourseOrSessionUsers() {
   if (cid) {
     const params = withCourseParams({
       course: iri("courses", cid),
-      itemsPerPage: 1000,
     })
-    const { items } = await baseService.getCollection(`/api/course_rel_users`, params)
-    await addUsers(items ?? [], "course")
+    const items = await baseService.getAllItems(`/api/course_rel_users`, params)
+    await addUsers(items, "course")
   }
 
   return Array.from(usersById.values()).sort((a, b) => a.name.localeCompare(b.name))
@@ -528,11 +523,9 @@ async function mapAssignmentRow(row) {
 async function listTasks(blogId = resolveBlogIdFromPath()) {
   const params = withCourseParams({
     blog: iri("c_blogs", blogId),
-    itemsPerPage: 1000,
   })
-  const { items } = await baseService.getCollection(`/api/c_blog_tasks`, params)
-  const arr = items ?? []
-  return arr.map(mapTaskRow)
+  const items = await baseService.getAllItems(`/api/c_blog_tasks`, params)
+  return items.map(mapTaskRow)
 }
 
 /** PATCH /c_blog_tasks/{id} */
@@ -574,11 +567,9 @@ async function createTask(
 async function listAssignments({ blogId = resolveBlogIdFromPath() } = {}) {
   const params = withCourseParams({
     blog: iri("c_blogs", blogId),
-    itemsPerPage: 1000,
   })
-  const { items } = await baseService.getCollection(`/api/c_blog_task_rel_users`, params)
-  const arr = items ?? []
-  return Promise.all(arr.map(mapAssignmentRow))
+  const items = await baseService.getAllItems(`/api/c_blog_task_rel_users`, params)
+  return Promise.all(items.map(mapAssignmentRow))
 }
 
 /** POST /c_blog_task_rel_users */

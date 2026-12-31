@@ -79,12 +79,13 @@ final class AccessScopeFollowUpTest extends AbstractApiTest
         }
     }
 
-    public function testAClosedCourseOpensItsSessionGradebookToTheSessionLearnersOnly(): void
+    public function testAClosedCourseOpensItsSessionGradebookToTheSessionCoachesOnly(): void
     {
         $em = $this->getEntityManager();
         $suffix = uniqid();
         $sessionLearner = $this->createUser('scope_gb_session_'.$suffix);
         $courseLearner = $this->createUser('scope_gb_course_'.$suffix);
+        $courseCoach = $this->createUser('scope_gb_coach_'.$suffix);
 
         $course = $this->createCourse('Scope closed '.$suffix);
         $course->setVisibility(Course::CLOSED);
@@ -93,6 +94,7 @@ final class AccessScopeFollowUpTest extends AbstractApiTest
         $session = $this->createSession('Scope session '.$suffix);
         $session->addCourse($course);
         $session->addUserInCourse(Session::STUDENT, $sessionLearner, $course);
+        $session->addUserInCourse(Session::COURSE_COACH, $courseCoach, $course);
 
         $categories = [];
         foreach (['base' => null, 'session' => $session] as $name => $categorySession) {
@@ -109,7 +111,9 @@ final class AccessScopeFollowUpTest extends AbstractApiTest
         }
         $em->flush();
 
-        $this->assertSame(200, $this->getStatus($sessionLearner, $categories['session']));
+        $this->assertSame(200, $this->getStatus($courseCoach, $categories['session']));
+        $this->assertSame(403, $this->getStatus($courseCoach, $categories['base']));
+        $this->assertSame(403, $this->getStatus($sessionLearner, $categories['session']));
         $this->assertSame(403, $this->getStatus($sessionLearner, $categories['base']));
         $this->assertSame(403, $this->getStatus($courseLearner, $categories['base']));
         $this->assertSame(403, $this->getStatus($courseLearner, $categories['session']));

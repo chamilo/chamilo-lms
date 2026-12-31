@@ -190,7 +190,7 @@ final readonly class CourseSessionManager
             'totalItems' => $totalItems,
             'active' => $activeFilter,
             'canCreate' => $this->security->isGranted('ROLE_ADMIN'),
-            'createSessionUrl' => '/main/session/session_add.php',
+            'createSessionUrl' => '/admin/session-add',
             'addToCategoryUrl' => '/admin/session-category-assign',
             'categoriesUrl' => '/admin/session-categories',
         ];

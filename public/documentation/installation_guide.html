@@ -42,7 +42,7 @@
   It might be installed in other contexts, as PHP is very portable, but the following has been thoroughly tested for production environments.
   <ul>
       <li>Apache 2.4+ (with mod-rewrite enabled)</li>
-      <li>MariaDB 10+ or MySQL 5+</li>
+      <li>MariaDB 10.11+ or MySQL 8.4+</li>
       <li>PHP 8.3, 8.4 or 8.5</li>
       <li>Optional: A local Redis server</li>
   </ul>
@@ -568,8 +568,14 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
       In the status output, "Executed" must equal "Available" and "New" must be 0. The first command
       creates the history table; the second one fails on its own if that table does not exist yet, so
       do not skip it.<br>
-      Now copy the Chamilo 3 code over your installation and run the migrations as in section 4.6,
-      without UPDATE_PATH, then follow sections 4.7 and 4.8.
+      Now copy the Chamilo 3 code over your installation. Before running the migrations, record the
+      version of your database server: an upgrade keeps your .env file, which may have no
+      DATABASE_SERVER_VERSION line. This command detects the version and writes it into .env:
+    <pre>
+        php bin/console chamilo:database:detect-server-version
+    </pre>
+      Run it again whenever you change your database server or upgrade it to a new major version.<br>
+      Then run the migrations as in section 4.6, without UPDATE_PATH, and follow sections 4.7 and 4.8.
 
     <h3>4.11. Recovering when you copied the new code first</h3>
     <a id="cli-upgrade-history-recovery" class="anchor"></a>

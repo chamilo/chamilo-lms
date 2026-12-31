@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\FormatHelper;
+use Chamilo\CoreBundle\Helpers\RuntimeLimitsHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -266,6 +267,10 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
     public function importRestore(int $node, string $backupId, Request $req, EntityManagerInterface $em): JsonResponse
     {
         $this->setDebugFromRequest($req);
+        // A whole course can take longer than the default 30 s of CPU time: past it, PHP kills the request inside
+        // the archive or the copy, without any error message (exit code 124). 1.11 raised the limits the same way,
+        // with api_set_more_memory_and_time_limits().
+        RuntimeLimitsHelper::raiseFor(1800, '256M');
         $this->logDebug('[importRestore] begin', ['node' => $node, 'backupId' => $backupId]);
         $this->assertBackupSourceAccess($req, $backupId, $em);
 
@@ -452,6 +457,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
     public function copyExecute(int $node, Request $req, EntityManagerInterface $em, CidReqHelper $cidReqHelper): JsonResponse
     {
         $this->setDebugFromRequest($req);
+        RuntimeLimitsHelper::raiseFor(1800, '256M');
 
         $payload = $this->getJsonPayload($req);
 
@@ -818,6 +824,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
     public function moodleExportExecute(int $node, Request $req, UserRepository $users, CidReqHelper $cidReqHelper): BinaryFileResponse|JsonResponse
     {
         $this->setDebugFromRequest($req);
+        RuntimeLimitsHelper::raiseFor(1800, '256M');
 
         $p = $this->getJsonPayload($req);
 
@@ -991,6 +998,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
     public function cc13ExportExecute(int $node, Request $req, CidReqHelper $cidReqHelper): JsonResponse
     {
         $this->setDebugFromRequest($req);
+        RuntimeLimitsHelper::raiseFor(1800, '256M');
 
         $payload = $this->getJsonPayload($req);
 

@@ -69,6 +69,17 @@
     </Column>
 
     <Column
+      :header="t('Sent date')"
+      :sortable="true"
+      field="sentDate"
+    >
+      <template #body="slotProps">
+        <span v-if="slotProps.data.isBaseCourseAssignment">—</span>
+        <span v-else>{{ abbreviatedDatetime(slotProps.data.sentDate) }}</span>
+      </template>
+    </Column>
+
+    <Column
       :header="t('Deadline')"
       :sortable="true"
       field="assignment.expiresOn"
@@ -159,6 +170,7 @@
             @click="() => downloadAssignments(slotProps.data)"
           />
           <BaseButton
+            v-if="!editionBlocked"
             :label="t('Edit')"
             icon="edit"
             only-icon
@@ -201,6 +213,7 @@ import { useConfirmation } from "../../composables/useConfirmation"
 import resourceLinkService from "../../services/resourcelink"
 import { useRoute, useRouter } from "vue-router"
 import { useIsAllowedToEdit } from "../../composables/userPermissions"
+import { usePlatformConfig } from "../../store/platformConfig"
 import { useSecurityStore } from "../../store/securityStore"
 
 defineOptions({ inheritAttrs: false })
@@ -223,6 +236,11 @@ const notification = useNotification()
 
 const { requireConfirmation } = useConfirmation()
 const securityStore = useSecurityStore()
+const platformConfigStore = usePlatformConfig()
+// With work.block_assignment_edition, only an administrator edits an assignment.
+const editionBlocked = computed(
+  () => platformConfigStore.getSetting("work.block_assignment_edition") === "true" && !securityStore.isAdmin,
+)
 const isCurrentTeacher = computed(() => securityStore.isCurrentTeacher)
 const showBaseAssignments = computed(() => sid > 0 && gid === 0 && isCurrentTeacher.value)
 const visibleAssignments = computed(() =>

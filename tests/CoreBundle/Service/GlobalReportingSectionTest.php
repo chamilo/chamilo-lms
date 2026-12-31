@@ -402,7 +402,7 @@ final class GlobalReportingSectionTest extends KernelTestCase
         $this->assertSame(1, $byId[$course]['courses'], 'a course coach sees only the courses he coaches');
         $this->assertSame('Your sessions', $result['title']);
         $this->assertSame(
-            '/main/my_space/session.php?action=export_to_pdf&type=achievement&session_to_export='.$general.'&all_students=1',
+            '/api/global-reporting/sessions/'.$general.'/learner-reports.zip?type=achievement',
             $byId[$general]['achievementPdfUrl']
         );
     }

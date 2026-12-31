@@ -1607,7 +1607,7 @@ class SessionManager
                 'sid' => (int) $sessionId,
             ]).'"> %s </a>';
             $linkForum = '<a href="'.getForumToolUrl((int) $course['real_id'], (int) $sessionId).'"> %s </a>';
-            $linkWork = '<a href="'.api_get_path(WEB_CODE_PATH).'work/work.php?cid='.$course['real_id'].'&sid='.$sessionId.'"> %s </a>';
+            $linkWork = '<a href="'.getWorkVueUrl('', [], (int) $course['real_id'], (int) $sessionId, 0).'"> %s </a>';
             // The survey tool lives at /resources/survey/{courseResourceNodeId}/; the legacy
             // list it used to point at links on to survey/reporting.php, which now denies
             // access. Without a resource node there is nothing to link to, so plain text.
@@ -4405,6 +4405,27 @@ class SessionManager
         }
 
         return true;
+    }
+
+    /**
+     * Whether the current user manages this session in the administration pages in Vue: they are for administrators
+     * and session administrators, and only change the sessions, and the courses, of the current access URL. The
+     * other sessions, and the tutors that manage their own sessions, still need the legacy pages.
+     */
+    public static function isManagedInVue(?Session $session): bool
+    {
+        if (null === $session || (!api_is_platform_admin() && !api_is_session_admin())) {
+            return false;
+        }
+
+        $urlId = (int) api_get_current_access_url_id();
+        $isInUrl = static fn ($key, $relation): bool => $relation->getUrl()?->getId() === $urlId;
+
+        return 1 === $session->getUrls()->count()
+            && $session->getUrls()->exists($isInUrl)
+            && $session->getCourses()->forAll(
+                static fn ($key, $relation): bool => $relation->getCourse()->getUrls()->exists($isInUrl)
+            );
     }
 
     public static function allowToManageSessions(): bool

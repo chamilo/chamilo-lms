@@ -35,6 +35,7 @@ use Chamilo\CourseBundle\Entity\CTool;
 use Chamilo\CourseBundle\Repository\CLinkRepository;
 use Chamilo\CourseBundle\Repository\CToolRepository;
 use Chamilo\LtiBundle\Entity\ExternalTool;
+use Closure;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\ORM\EntityManagerInterface;
 use enshrined\svgSanitize\Sanitizer as SvgSanitizer;
@@ -47,6 +48,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -58,6 +60,7 @@ use Symfony\Component\Serializer\SerializerInterface;
 use ZipStream\Option\Archive;
 use ZipStream\ZipStream;
 
+use const DATE_ATOM;
 use const ENT_HTML5;
 use const ENT_QUOTES;
 use const JSON_HEX_AMP;
@@ -79,6 +82,13 @@ class ResourceController extends AbstractResourceController implements CourseCon
     use CourseControllerTrait;
     use GradebookControllerTrait;
     use ResourceControllerTrait;
+
+    /**
+     * How long the browser keeps a viewed image without asking again. Short, because a file can be
+     * replaced in place (variants, alternative formats): after it, the browser revalidates with the
+     * ETag and gets a 304 as long as the file did not change.
+     */
+    private const int IMAGE_BROWSER_CACHE_SECONDS = 300;
 
     public function __construct(
         private readonly UserHelper $userHelper,
@@ -215,6 +225,24 @@ class ResourceController extends AbstractResourceController implements CourseCon
             throw new FileNotFoundException($this->trans('Resource file not found for the given resource node'));
         }
 
+        // An image the browser already has is answered here, after the access check and before the
+        // tracking and the processing, which an unchanged file does not need.
+        $isImage = $this->isImageForBrowserCache($resourceFile);
+        if ($isImage) {
+            // Nothing writes the session while an image is served, and a page shows several images at
+            // once (the custom icons of the course tools, the pictures of a document): holding the
+            // session lock made the browser wait for each of them in turn. The session stays readable.
+            if (\function_exists('session_write_close')) {
+                session_write_close();
+            }
+
+            $notModified = new Response();
+            $this->applyImageBrowserCache($request, $resourceFile, $notModified);
+            if ($notModified->isNotModified($request)) {
+                return $notModified;
+            }
+        }
+
         $user = $this->userHelper->getCurrent();
         $firstResourceLink = $resourceNode->getResourceLinks()->first();
         if ($firstResourceLink && $user) {
@@ -226,9 +254,12 @@ class ResourceController extends AbstractResourceController implements CourseCon
 
         $cid = (int) $request->query->get('cid');
         $sid = (int) $request->query->get('sid');
+        // The certificate tags are only replaced in an HTML file. Computing them reads the gradebook, the
+        // user's extra fields and the course teachers, so it is left to processFile(), which only calls it
+        // for such a file: an image (a custom tool icon, a picture in a document) does not pay for it.
         $allUserInfo = null;
         if ($cid && $user) {
-            $allUserInfo = $this->getAllInfoToCertificate(
+            $allUserInfo = fn (): array => $this->getAllInfoToCertificate(
                 $user->getId(),
                 $cid,
                 $sid,
@@ -236,7 +267,12 @@ class ResourceController extends AbstractResourceController implements CourseCon
             );
         }
 
-        return $this->processFile($request, $resourceNode, $resourceFile, 'show', $filter, $allUserInfo);
+        $response = $this->processFile($request, $resourceNode, $resourceFile, 'show', $filter, $allUserInfo);
+        if ($isImage && $response instanceof Response && $response->isSuccessful()) {
+            $this->applyImageBrowserCache($request, $resourceFile, $response);
+        }
+
+        return $response;
     }
 
     /**
@@ -696,7 +732,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
                 'title' => $variant->getOriginalName(),
                 'mimeType' => $variant->getMimeType(),
                 'size' => $variant->getSize(),
-                'updatedAt' => $variant->getUpdatedAt()->format('Y-m-d H:i:s'),
+                'updatedAt' => $variant->getUpdatedAt()->format(DATE_ATOM),
                 'url' => $variant->getAccessUrl() ? $variant->getAccessUrl()->getUrl() : null,
                 'path' => $this->resourceNodeRepository->getResourceFileUrl($variant->getResourceNode(), [], null, $variant),
                 'creator' => $variant->getResourceNode()->getCreator() ? $variant->getResourceNode()->getCreator()->getFullName() : 'Unknown',
@@ -760,7 +796,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
         return $allowed;
     }
 
-    private function processFile(Request $request, ResourceNode $resourceNode, ResourceFile $resourceFile, string $mode = 'show', string $filter = '', ?array $allUserInfo = null): mixed
+    private function processFile(Request $request, ResourceNode $resourceNode, ResourceFile $resourceFile, string $mode = 'show', string $filter = '', ?Closure $allUserInfo = null): mixed
     {
         $this->denyAccessUnlessGranted(
             ResourceNodeVoter::VIEW,
@@ -919,8 +955,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
                     $content = $resourceNodeRepo->getResourceNodeFileContent($resourceNode, $resourceFile);
 
                     if (null !== $allUserInfo) {
-                        $tagsToReplace = $allUserInfo[0];
-                        $replacementValues = $allUserInfo[1];
+                        [$tagsToReplace, $replacementValues] = $allUserInfo();
                         $content = str_replace($tagsToReplace, $replacementValues, $content);
                     }
 
@@ -1182,6 +1217,41 @@ class ResourceController extends AbstractResourceController implements CourseCon
         }
 
         return [$start, $end, $end - $start + 1, true];
+    }
+
+    private function isImageForBrowserCache(ResourceFile $resourceFile): bool
+    {
+        $mimeType = $this->normalizeImageMimeType(
+            (string) $resourceFile->getMimeType(),
+            (string) $resourceFile->getOriginalName()
+        );
+
+        return str_starts_with(strtolower($mimeType), 'image/');
+    }
+
+    /**
+     * Lets the browser of this user, and no shared cache, keep a viewed image for a short time, then
+     * revalidate it. The ETag covers the stored file and every query parameter, since Glide renders
+     * a different image for other sizes or filters.
+     */
+    private function applyImageBrowserCache(Request $request, ResourceFile $resourceFile, Response $response): void
+    {
+        $updatedAt = $resourceFile->getUpdatedAt();
+
+        $response->setPrivate();
+        $response->setMaxAge(self::IMAGE_BROWSER_CACHE_SECONDS);
+        $response->headers->addCacheControlDirective('must-revalidate');
+        $response->setExpires(null);
+        $response->setEtag(hash('sha256', implode('|', [
+            (string) $resourceFile->getId(),
+            $updatedAt?->format('U') ?? '',
+            (string) $resourceFile->getSize(),
+            (string) $resourceFile->getCrop(),
+            (string) $request->getQueryString(),
+        ])));
+        $response->setLastModified($updatedAt);
+        // Otherwise the session listener replaces these headers with "private, max-age=0".
+        $response->headers->set(AbstractSessionListener::NO_AUTO_CACHE_CONTROL_HEADER, 'true');
     }
 
     /**

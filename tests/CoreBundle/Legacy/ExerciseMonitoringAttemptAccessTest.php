@@ -254,7 +254,7 @@ final class ExerciseMonitoringAttemptAccessTest extends KernelTestCase
     /**
      * Runs an upload controller on one file and returns the HTTP status.
      *
-     * @param class-string $controllerClass
+     * @param class-string<ExerciseSubmitController|StartController> $controllerClass
      */
     private function upload(string $controllerClass, string $field, string $content, bool $enabled, int $writes): int
     {

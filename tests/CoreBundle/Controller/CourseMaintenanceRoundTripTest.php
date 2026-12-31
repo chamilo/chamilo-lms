@@ -49,6 +49,7 @@ use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
+use DateTimeZone;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -552,8 +553,8 @@ class CourseMaintenanceRoundTripTest extends WebTestCase
     public function testTheDatesOfTheSourceAreCopiedOnlyWhenAsked(?bool $resetDates): void
     {
         $em = $this->getEntityManager();
-        $start = new DateTime('2020-03-04 10:20:00');
-        $end = new DateTime('2020-04-05 11:30:00');
+        $start = new DateTime('2020-03-04 10:20:00', new DateTimeZone('UTC'));
+        $end = new DateTime('2020-04-05 11:30:00', new DateTimeZone('UTC'));
 
         $this->inTheSource((new CQuiz())->setTitle('Exam')->setStartTime($start)->setEndTime($end));
         $this->inTheSource((new CSurvey())->setTitle('Opinion')->setCode('OPINION')->setLang('en')->setInviteMail('')->setReminderMail('')->setAvailFrom($start)->setAvailTill($end));

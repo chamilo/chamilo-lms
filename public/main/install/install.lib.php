@@ -2429,6 +2429,17 @@ function executeMigration(): array
     $connection = $manager->getConnection();
 
     try {
+        // A 2.x upgrade keeps its .env, which may lack the server version: without it, the kernel booted
+        // below assumes MySQL. This connection has detected the server itself. Upgrades are MySQL/MariaDB only.
+        $serverVersion = getInstallerDatabaseServerVersion($connection, InstallerDatabase::MYSQL);
+        if (null !== $serverVersion) {
+            $envFile = api_get_path(SYMFONY_SYS_PATH).'.env';
+            if (is_writable($envFile)) {
+                setEnvDatabaseServerVersion($envFile, $serverVersion);
+            }
+            $_ENV['DATABASE_SERVER_VERSION'] = $_SERVER['DATABASE_SERVER_VERSION'] = $serverVersion;
+        }
+
         $config = new PhpFile(api_get_path(SYS_CODE_PATH) . 'install/migrations.php');
         $dependency = DependencyFactory::fromConnection($config, new ExistingConnection($connection));
 

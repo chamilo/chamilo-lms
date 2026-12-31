@@ -67,6 +67,19 @@ on:
             - 'public/documentation/**'
             - '.claude/**'
             - '.agents/**'
+            # The PHPUnit tests, but not their images: some features upload them
+            - 'tests/CoreBundle/**/*.php'
+            - 'tests/CourseBundle/**/*.php'
+            # The other workflows
+            - '.github/dependabot.yml'
+            - '.github/actionlint.yaml'
+            - '.github/workflows/actionlint.yml'
+            - '.github/workflows/clean_caches.yml'
+            - '.github/workflows/database_beta.yml'
+            - '.github/workflows/format_code.yml'
+            - '.github/workflows/label_*.yml'
+            - '.github/workflows/php_analysis.yml'
+            - '.github/workflows/phpunit.yml'
     pull_request:
         # 'closed' only cancels the runs of the pull request, see 'concurrency' below
         types: [ opened, synchronize, reopened, closed ]
@@ -75,7 +88,23 @@ on:
             - 'public/documentation/**'
             - '.claude/**'
             - '.agents/**'
+            # The PHPUnit tests, but not their images: some features upload them
+            - 'tests/CoreBundle/**/*.php'
+            - 'tests/CourseBundle/**/*.php'
+            # The other workflows
+            - '.github/dependabot.yml'
+            - '.github/actionlint.yaml'
+            - '.github/workflows/actionlint.yml'
+            - '.github/workflows/clean_caches.yml'
+            - '.github/workflows/database_beta.yml'
+            - '.github/workflows/format_code.yml'
+            - '.github/workflows/label_*.yml'
+            - '.github/workflows/php_analysis.yml'
+            - '.github/workflows/phpunit.yml'
     workflow_dispatch:
+
+permissions:
+    contents: read
 
 # Cancel a still-running job when a newer commit lands on the same branch.
 # On master, a run that has started always finishes, but only the newest waiting run
@@ -101,16 +130,11 @@ jobs:
             fail-fast: false
             matrix:
                 # Pinned, where the other workflows still say ubuntu-latest: this
-                # job is the only one installing PHP with apt, from the
-                # ondrej/php PPA, because it needs a real Apache and
-                # libapache2-mod-php. That PPA publishes nothing for Ubuntu
-                # 26.04 ("resolute"), which ubuntu-latest became on 2026-11-06,
-                # so `apt-get update` answers 404 and the whole step dies before
-                # anything is installed. Moving to packages.sury.org/php, which
-                # the PPA itself now names as the canonical channel, is what
-                # lifts this pin — the other workflows need none of it, since
-                # shivammathur/setup-php works on 26.04.
-                operating-system: [ ubuntu-24.04 ]
+                # job is the only one installing PHP with apt, from
+                # packages.sury.org, because it needs a real Apache and
+                # libapache2-mod-php. A new Ubuntu release can become
+                # ubuntu-latest before that repository has packages for it.
+                operating-system: [ ubuntu-26.04 ]
                 # 8.4/8.5 temporarily disabled: focusing on getting the full suite green on
                 # 8.3 first, then re-enabling the rest — that split also makes any future
                 # failure easier to read as "version-specific" instead of muddying it with
@@ -139,7 +163,8 @@ jobs:
         # socket, which no longer exists.
         services:
             mysql:
-                image: mysql:8.4
+                # The oldest MariaDB version of the install requirements
+                image: mariadb:10.11
                 env:
                     MYSQL_ROOT_PASSWORD: root
                 ports:
@@ -228,7 +253,7 @@ jobs:
             fail-fast: false
             matrix:
                 # Pinned for the same reason as the "build" job above.
-                operating-system: [ ubuntu-24.04 ]
+                operating-system: [ ubuntu-26.04 ]
                 php-versions: [ '8.3' ] # , '8.4', '8.5'
 
         # Same service container as the "build" job above, for the same reason —
@@ -236,7 +261,8 @@ jobs:
         # one needs its own database server.
         services:
             mysql:
-                image: mysql:8.4
+                # The oldest MariaDB version of the install requirements
+                image: mariadb:10.11
                 env:
                     MYSQL_ROOT_PASSWORD: root
                 ports:

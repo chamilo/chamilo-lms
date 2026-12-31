@@ -1,0 +1,59 @@
+{% extends '@ChamiloCore/GlobalReporting/learner_report_layout.html.twig' %}
+
+{% import '@ChamiloCore/GlobalReporting/_macros.html.twig' as report_macros %}
+
+{% block content %}
+    {% if attendance %}
+        <table>
+            <thead>
+            <tr>
+                <th>{{ 'Time spent'|trans }}</th>
+                <th>{{ 'Number of visits'|trans }}</th>
+                <th>{{ 'Global progress'|trans }}</th>
+                <th>{{ 'First connection'|trans }}</th>
+                <th>{{ 'Last connexion date'|trans }}</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>{{ report_macros.duration(report.seconds) }}</td>
+                <td>{{ report.visits }}</td>
+                <td>{{ report.progress }}%</td>
+                <td>{{ report.first }}</td>
+                <td>{{ report.last }}</td>
+            </tr>
+            </tbody>
+        </table>
+    {% endif %}
+
+    <div style="padding-bottom: 20px; margin-top: 20px; font-weight: bold;">
+        {{ 'In session %s, you had the following results'|trans|replace({'%s': subtitle}) }}
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>{{ 'Formation unit'|trans }}</th>
+            {% if not hideConnectionTime %}<th>{{ 'Connection time'|trans }}</th>{% endif %}
+            <th>{{ 'Progress'|trans }}</th>
+            {% if attendance %}<th>{{ 'Score'|trans }}</th>{% endif %}
+        </tr>
+        </thead>
+        <tbody>
+        {% for course in report.courses %}
+            <tr>
+                <td><a href="{{ course.url }}">{{ course.title }}</a></td>
+                {% if not hideConnectionTime %}<td>{{ report_macros.duration(course.seconds) }}</td>{% endif %}
+                <td>{{ course.progress }}%</td>
+                {% if attendance %}<td>{{ course.score }}%</td>{% endif %}
+            </tr>
+        {% endfor %}
+        <tr>
+            <th>{{ 'Total'|trans }}</th>
+            {% if not hideConnectionTime %}<th>{{ report_macros.duration(report.totals.seconds) }}</th>{% endif %}
+            <th>{{ report.totals.progress|round(2) }}%</th>
+            {% if attendance %}<th>{{ report.totals.score|round(2) }}%</th>{% endif %}
+        </tr>
+        </tbody>
+    </table>
+{% endblock %}

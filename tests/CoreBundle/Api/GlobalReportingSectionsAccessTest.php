@@ -125,11 +125,11 @@ final class GlobalReportingSectionsAccessTest extends WebTestCase
         self::assertNull($rows[$taught->getId()]['editUrl'], 'a manager who follows users only manages those');
 
         $rows = array_column($this->getReport($client, $administrator, ['section' => 'learners'])['items'], null, 'id');
-        self::assertNotNull($rows[$taught->getId()]['editUrl']);
+        self::assertSame('/admin/user-edit/'.$taught->getId(), $rows[$taught->getId()]['editUrl']);
 
         // The page has the same rule. A global administrator is only for another one.
         $editor = $this->getEntityManager()->find(User::class, $administrator->getId());
-        $ids = [$followed->getId(), $taught->getId(), $this->getUser('admin')->getId()];
+        $ids = [(int) $followed->getId(), (int) $taught->getId(), (int) $this->getUser('admin')->getId()];
         self::assertEqualsCanonicalizing(
             [$followed->getId(), $taught->getId()],
             UserManager::getUserIdsEditableFromReporting($editor, $ids)

@@ -7,7 +7,7 @@ parameters:
     # is touched -- which happens during ordinary kernel boot (e.g.
     # `assets:install`), long before a database is configured. The web
     # installer detects and writes the real value on install; for a
-    # manually-configured .env/.env.local, run
+    # manually-configured .env, run
     # `bin/console chamilo:database:detect-server-version` once a DB is
     # reachable. Either one always overrides this default.
     env(DATABASE_SERVER_VERSION): '8.0.32'

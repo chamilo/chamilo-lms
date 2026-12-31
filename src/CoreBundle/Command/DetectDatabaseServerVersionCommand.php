@@ -17,7 +17,7 @@ use Throwable;
 
 #[AsCommand(
     name: 'chamilo:database:detect-server-version',
-    description: 'Detect the connected DB server version and pin it into .env.local as DATABASE_SERVER_VERSION.',
+    description: 'Detect the connected DB server version and pin it into .env as DATABASE_SERVER_VERSION.',
 )]
 class DetectDatabaseServerVersionCommand extends Command
 {
@@ -35,7 +35,7 @@ class DetectDatabaseServerVersionCommand extends Command
             'config/packages/doctrine.yaml pins DATABASE_SERVER_VERSION so Doctrine never needs '
             .'a live connection just to resolve its platform (needed for any console command to '
             .'boot, not just this one). The web installer detects and writes the real value '
-            .'automatically; this command exists for setups that configure .env/.env.local by '
+            .'automatically; this command exists for setups that configure .env by '
             .'hand and skip the web installer (Docker entrypoints, CI, manual upgrades). Run it '
             .'once a real database is reachable, and re-run it after migrating to a different '
             .'DB server or major version.'
@@ -61,19 +61,26 @@ class DetectDatabaseServerVersionCommand extends Command
         }
 
         $version = trim($version);
-        $envLocalFile = $this->projectDir.'/.env.local';
+        // .env and not .env.local: Chamilo does not use the latter, and the legacy pages only read .env.
+        $envFile = $this->projectDir.'/.env';
+        if (!is_file($envFile) || !is_writable($envFile)) {
+            $io->error(\sprintf('%s does not exist or is not writable.', $envFile));
+
+            return Command::FAILURE;
+        }
+
         $line = "DATABASE_SERVER_VERSION='".str_replace("'", "\\'", $version)."'";
 
-        $contents = is_file($envLocalFile) ? (string) file_get_contents($envLocalFile) : '';
+        $contents = (string) file_get_contents($envFile);
         if (preg_match('/^DATABASE_SERVER_VERSION=.*$/m', $contents)) {
             $contents = preg_replace('/^DATABASE_SERVER_VERSION=.*$/m', $line, $contents);
         } else {
             $contents = rtrim($contents)."\n".$line."\n";
         }
 
-        file_put_contents($envLocalFile, ltrim($contents, "\n"));
+        file_put_contents($envFile, $contents);
 
-        $io->success(\sprintf('Detected "%s" and pinned it as DATABASE_SERVER_VERSION in %s', $version, $envLocalFile));
+        $io->success(\sprintf('Detected "%s" and pinned it as DATABASE_SERVER_VERSION in %s', $version, $envFile));
 
         return Command::SUCCESS;
     }

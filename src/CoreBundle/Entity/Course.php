@@ -61,7 +61,6 @@ use const SORT_NATURAL;
             processor: CourseDeleteProcessor::class
         ),
         new GetCollection(
-            paginationClientEnabled: true,
             security: "is_granted('ROLE_TEACHER') or is_granted('ROLE_ADMIN') or is_granted('ROLE_SESSION_MANAGER')",
             extraProperties: ['sessionManagerScoped' => true],
         ),

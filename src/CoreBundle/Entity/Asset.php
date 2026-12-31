@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Entity;
 
 use DateTime;
-use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Mapping\Annotation as Gedmo;
 use Gedmo\Timestampable\Traits\TimestampableEntity;
@@ -17,6 +16,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
+use Vich\UploaderBundle\FileAbstraction\ReplacingFile;
 use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
 #[Vich\Uploadable]
@@ -63,7 +63,7 @@ class Asset implements Stringable
         dimensions: 'dimensions'
     )]
     #[Assert\NotNull]
-    protected File $file;
+    protected ?File $file = null;
 
     #[ORM\Column(type: 'boolean')]
     protected bool $compressed;
@@ -92,7 +92,7 @@ class Asset implements Stringable
     protected ?string $description = null;
 
     /**
-     * @var DateTime|DateTimeImmutable
+     * @var DateTime
      */
     #[Gedmo\Timestampable(on: 'update')]
     #[ORM\Column(type: 'datetime')]
@@ -280,7 +280,7 @@ class Asset implements Stringable
         return $this;
     }
 
-    public function getFile(): File
+    public function getFile(): ?File
     {
         return $this->file;
     }
@@ -289,10 +289,18 @@ class Asset implements Stringable
     {
         $this->file = $file;
 
-        if (null !== $file) {
-            // It is required that at least one field changes if you are using doctrine
-            // otherwise the event listeners won't be called and the file is lost
-            $this->updatedAt = new DateTimeImmutable();
+        // It is required that at least one field changes if you are using doctrine
+        // otherwise the event listeners won't be called and the file is lost.
+        // Only for a new file: VichUploader also calls this method with the stored file (a plain File)
+        // each time the entity is loaded.
+        if ($file instanceof UploadedFile || $file instanceof ReplacingFile) {
+            // Not a DateTimeImmutable: this column type would save it without converting it to UTC.
+            $updatedAt = new DateTime();
+            // Doctrine ignores a date that is the same to the second, and the file would be lost.
+            if ($this->updatedAt?->getTimestamp() === $updatedAt->getTimestamp()) {
+                $updatedAt->modify('+1 second');
+            }
+            $this->updatedAt = $updatedAt;
         }
 
         return $this;
@@ -300,7 +308,7 @@ class Asset implements Stringable
 
     public function hasFile(): bool
     {
-        return !empty($this->file);
+        return null !== $this->file;
     }
 
     public function getTitle(): ?string

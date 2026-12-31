@@ -1,0 +1,70 @@
+{% extends '@ChamiloCore/GlobalReporting/learner_report_layout.html.twig' %}
+{% import '@ChamiloCore/GlobalReporting/_macros.html.twig' as report_macros %}
+
+{% block content %}
+    {% if results.candidate %}<p>{{ 'Candidate'|trans }}: {{ results.candidate }}</p>{% endif %}
+    <table>
+        <thead>
+        <tr>
+            <th>{{ 'Attempt'|trans }}</th>
+            <th>{{ 'Score'|trans }}</th>
+            {% if not hideTime %}<th>{{ 'Duration'|trans }}</th>{% endif %}
+            <th>{{ 'Start Time'|trans }}</th>
+            <th>{{ 'End Time'|trans }}</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>{{ attempt }}</td>
+            <td>{{ report_macros.score(results.correct, results.total) }}</td>
+            {% if not hideTime %}<td>{{ report_macros.duration(seconds) }}</td>{% endif %}
+            <td>{{ startDate }}</td>
+            <td>{{ endDate }}</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <table style="margin-top: 20px;">
+        <thead>
+        <tr>
+            <th>{{ 'Domains'|trans }}</th>
+            <th>{{ 'Score'|trans }}</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for question in results.questions %}
+            <tr>
+                <td>{{ question.title }}</td>
+                <td>{{ report_macros.score(question.correct, question.options|length) }}</td>
+            </tr>
+        {% endfor %}
+        <tr>
+            <th>{{ 'General total'|trans }}</th>
+            <th>{{ report_macros.score(results.correct, results.total) }}</th>
+        </tr>
+        </tbody>
+    </table>
+
+    {% if results.questions %}
+        <pagebreak />
+        {% for question in results.questions %}
+            <h3 style="font-size: 14px; text-align: center;">{{ question.title }}</h3>
+            <table>
+                <tbody>
+                {% for option in question.options %}
+                    <tr>
+                        <td style="width: 8%;">Q{{ loop.index }}</td>
+                        <td>{{ option.text }}</td>
+                        <td style="width: 20%;">{{ (option.correct ? 'Correct' : 'Wrong')|trans }}</td>
+                    </tr>
+                {% endfor %}
+                <tr>
+                    <th>{{ 'Total'|trans }}</th>
+                    <th>{{ question.title }}</th>
+                    <th>{{ report_macros.score(question.correct, question.options|length) }}</th>
+                </tr>
+                </tbody>
+            </table>
+        {% endfor %}
+    {% endif %}
+{% endblock %}

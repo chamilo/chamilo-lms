@@ -37,7 +37,7 @@ concurrency:
 
 jobs:
     build:
-        name: PHP ${{ matrix.php-versions }} Test on ${{ matrix.operating-system }}
+        name: Psalm, PHP ${{ matrix.php-versions }}
         if: github.event.action != 'closed'
         runs-on: ${{ matrix.operating-system }}
 
@@ -50,12 +50,10 @@ jobs:
             - name: Checkout
               uses: actions/checkout@v7
 
-            - name: Setup PHP, with composer and extensions
-              uses: shivammathur/setup-php@v2
+            - name: Install PHP
+              uses: ./.github/actions/install-php
               with:
                   php-version: ${{ matrix.php-versions }}
-                  extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, dom, gd, json, soap, zip, bcmath
-                  ini-values: post_max_size=256M, max_execution_time=600, memory_limit=4096M
 
 #            - name: Composer validate
 #              id: composer-validate
@@ -75,7 +73,11 @@ jobs:
             - name: Install dependencies with composer
               run: composer install --no-progress
 
+            # Psalm reads the container of the dev environment (see psalm.xml), and .env.dist sets prod.
             - name: Cache clear
+              env:
+                  APP_ENV: dev
+                  APP_DEBUG: '1'
               run: php bin/console cache:clear --no-warmup
 
             - name: Check Symfony requirements

@@ -2408,7 +2408,7 @@ class CourseBuilder
                 'template' => (string) ($s->getTemplate() ?? 'template'),
                 'intro' => (string) ($s->getIntro() ?? ''),
                 'surveythanks' => (string) ($s->getSurveythanks() ?? ''),
-                'creation_date' => $s->getCreationDate()?->format('Y-m-d H:i:s') ?: date('Y-m-d H:i:s'),
+                'creation_date' => $s->getCreationDate()?->format('Y-m-d H:i:s') ?: gmdate('Y-m-d H:i:s'),
                 'invited' => (int) $s->getInvited(),
                 'answered' => (int) $s->getAnswered(),
                 'invite_mail' => (string) $s->getInviteMail(),

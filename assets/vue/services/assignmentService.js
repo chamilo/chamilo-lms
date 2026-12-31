@@ -114,6 +114,77 @@ async function updateSubmission(id, data) {
   })
 }
 
+/** The extra fields that the form of an assignment offers, with its values. */
+async function getExtraFieldOptions(assignmentId = 0) {
+  return baseService.get(`/assignments/extra-field-options`, {
+    ...buildCidParams(),
+    ...(assignmentId ? { assignment: assignmentId } : {}),
+  })
+}
+
+/** The extra fields that the page of an assignment shows. */
+async function getExtraFields(assignmentId) {
+  return baseService.get(`/assignments/${assignmentId}/extra-fields`, buildCidParams())
+}
+
+/** A document of the assignment as the starting point of a submission: a title, and the text when it has one. */
+async function getTemplate(assignmentId, documentId) {
+  return baseService.get(`/assignments/${assignmentId}/templates/${documentId}`, buildCidParams())
+}
+
+/** The files of the extra fields, once the assignment is saved. */
+async function saveExtraFiles(assignmentId, files) {
+  if (!Object.keys(files).length) return
+  const formData = new FormData()
+  Object.entries(files).forEach(([key, value]) => formData.append(key, value))
+  await baseService.post(`/assignments/${assignmentId}/extra-files`, formData, {}, { params: buildCidParams() })
+}
+
+/** What the other learners handed in for an assignment, when the course shows it to everybody. */
+async function getSubmissionsOfOthers(assignmentId, params) {
+  return baseService.get(`/assignments/${assignmentId}/submissions/others`, { ...buildCidParams(), ...params })
+}
+
+/** What a learner handed in, in all the assignments of the course or session. */
+async function getLearnerSubmissions(userId) {
+  return baseService.get(`/assignments/learners/${userId}`, buildCidParams())
+}
+
+/** @returns {string} Address of a download of a learner: `export.pdf` or `files.zip`. */
+function getLearnerDownloadUrl(userId, file) {
+  return `/assignments/learners/${userId}/${file}?${new URLSearchParams(buildCidParams())}`
+}
+
+function getSubmissionDownloadUrl(submissionId) {
+  return `/assignments/submissions/${submissionId}/download?${new URLSearchParams(buildCidParams())}`
+}
+
+async function deleteLearnerSubmissions(userId) {
+  return baseService.delete(`/assignments/learners/${userId}/submissions`, { params: buildCidParams() })
+}
+
+/** Skills that the form of an assignment offers: `options` is null when they are disabled. */
+async function getSkillOptions(assignmentId = 0) {
+  return baseService.get("/assignments/skill-options", { ...buildCidParams(), assignment: assignmentId })
+}
+
+/** Skills linked to the assignment of a submission and scores of the score model of the course. */
+async function getCorrectionOptions(submissionId) {
+  return baseService.get(`/assignments/submissions/${submissionId}/correction-options`, buildCidParams())
+}
+
+async function setSubmissionSkill(submissionId, skillId, acquired) {
+  return baseService.put(
+    `/assignments/submissions/${submissionId}/skills/${skillId}`,
+    { acquired },
+    { params: buildCidParams() },
+  )
+}
+
+async function deleteCorrection(submissionId) {
+  await baseService.delete(`/assignments/submissions/${submissionId}/correction`, { params: buildCidParams() })
+}
+
 async function uploadComment(submissionId, parentResourceNodeId, formData, sendMail = false) {
   formData.set("submissionId", String(submissionId))
   formData.set("parentResourceNodeId", String(parentResourceNodeId))
@@ -324,6 +395,19 @@ export default {
   deleteAssignmentSubmission,
   updateSubmission,
   updateSubmissionVisibility,
+  getTemplate,
+  getExtraFieldOptions,
+  getExtraFields,
+  saveExtraFiles,
+  getSubmissionsOfOthers,
+  getLearnerSubmissions,
+  getLearnerDownloadUrl,
+  getSubmissionDownloadUrl,
+  deleteLearnerSubmissions,
+  getSkillOptions,
+  getCorrectionOptions,
+  setSubmissionSkill,
+  deleteCorrection,
   uploadComment,
   loadComments,
   deleteComment,

@@ -37,6 +37,7 @@ final class TrackingSelectorPagesScopingTest extends TestCase
             'course_user_details' => '/resources/course-reporting/learners/',
             'exams' => '/resources/course-reporting/exams?',
             'lp_report' => '/resources/course-reporting/learning-paths?',
+            'messages' => '/reporting/learners/',
             'question_course_report' => '/resources/course-reporting/learning-paths?',
             'total_time' => '/resources/course-reporting/total-time?',
         ] as $page => $target) {

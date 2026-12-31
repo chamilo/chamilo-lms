@@ -97,6 +97,30 @@ final class SocialGroupMembersApiTest extends AbstractApiTest
         $this->assertSame(Usergroup::GROUP_USER_PERMISSION_READER, $this->relation($this->member));
     }
 
+    /**
+     * A page only holds a part of the members, so the total must say how many there are, without the pending requests.
+     */
+    public function testTheMembersAreListedByPages(): void
+    {
+        $first = $this->listMembers('itemsPerPage=3&page=1');
+        $second = $this->listMembers('itemsPerPage=3&page=2');
+
+        $this->assertSame(['sgm_member', 'sgm_moderator', 'sgm_moderator2'], array_column($first['hydra:member'], 'username'));
+        $this->assertSame(['sgm_owner'], array_column($second['hydra:member'], 'username'));
+        $this->assertSame([4, 4], [$first['hydra:totalItems'], $second['hydra:totalItems']]);
+    }
+
+    private function listMembers(string $query): array
+    {
+        $response = $this->createClientWithCredentials($this->getUserTokenFromUser($this->owner))->request(
+            'GET',
+            '/api/usergroups/'.$this->group.'/members?'.$query,
+        );
+        $this->assertResponseIsSuccessful();
+
+        return $response->toArray();
+    }
+
     private function change(User $user, User $target, string $action, int $status = 200): void
     {
         $this->call($user, 'POST', ['userId' => $target->getId(), 'action' => $action]);

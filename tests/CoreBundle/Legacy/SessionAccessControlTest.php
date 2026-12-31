@@ -205,6 +205,40 @@ final class SessionAccessControlTest extends AbstractApiTest
         $this->actAs('admin');
     }
 
+    /**
+     * The legacy pages of a session send the administrators to Vue, but only for the sessions that Vue can change.
+     */
+    public function testOnlyTheSessionsOfThisUrlAreManagedInVue(): void
+    {
+        [$mine] = $this->fixture();
+        $course = $this->rawCourse('vue');
+        $this->conn()->executeStatement('INSERT INTO access_url_rel_course (access_url_id, c_id) VALUES (1, ?)', [$course]);
+        $this->conn()->executeStatement('INSERT INTO session_rel_course (session_id, c_id, nbr_users, position) VALUES (?, ?, 0, 0)', [$mine, $course]);
+        $inVue = static fn (int $id): bool => SessionManager::isManagedInVue(api_get_session_entity($id));
+
+        foreach (['admin' => true, 'owner' => true, 'student' => false] as $role => $expected) {
+            $this->actAs($role);
+            $this->assertSame($expected, $inVue($mine), $role);
+        }
+
+        $this->actAs('admin');
+        $this->assertFalse(SessionManager::isManagedInVue(null));
+        $this->assertFalse($inVue($this->rawSession('nourl', ['no_url' => true])));
+
+        // Shared with another access URL.
+        $this->conn()->executeStatement("INSERT INTO access_url (url, active, description, created_by, lft, rgt, lvl) VALUES ('http://sa2.invalid/', 1, '', 1, 1, 2, 0)");
+        $url = (int) $this->conn()->lastInsertId();
+        $this->conn()->executeStatement('INSERT INTO access_url_rel_session (session_id, access_url_id) VALUES (?, ?)', [$mine, $url]);
+        $this->fresh();
+        $this->assertFalse($inVue($mine));
+
+        // Only here again, but with a course that is not.
+        $this->conn()->executeStatement('DELETE FROM access_url_rel_session WHERE access_url_id = ?', [$url]);
+        $this->conn()->executeStatement('DELETE FROM access_url_rel_course WHERE c_id = ?', [$course]);
+        $this->fresh();
+        $this->assertFalse($inVue($mine));
+    }
+
     public function testFilterManageableSessionIdsDropsForeignAndGarbageIds(): void
     {
         [$mine, $theirs] = $this->fixture();

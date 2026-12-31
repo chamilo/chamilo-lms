@@ -156,6 +156,7 @@ final class UploadFilenamePolicy
             'webm',
             'h5p',
             'zip',
+            'imscc',
         ];
 
         return array_values(array_unique(array_merge($extensions, $builtInSafeExtensions)));

@@ -10,7 +10,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use Chamilo\CoreBundle\ApiResource\Gradebook\GradebookGraph;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
-use Chamilo\CoreBundle\Entity\GradebookScoreDisplay;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookRankingHelper;
 use Chamilo\CoreBundle\Helpers\Gradebook\GradebookReportHelper;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -28,6 +28,7 @@ final readonly class GradebookGraphProvider implements ProviderInterface
         private GradebookContextResolver $contextResolver,
         private GradebookCriteriaFactory $criteriaFactory,
         private EntityManagerInterface $entityManager,
+        private GradebookRankingHelper $rankingHelper,
     ) {}
 
     /**
@@ -61,16 +62,7 @@ final readonly class GradebookGraphProvider implements ProviderInterface
             return $resource;
         }
 
-        $rows = $this->entityManager->getRepository(GradebookScoreDisplay::class)->findBy(
-            ['category' => $category],
-            ['score' => 'ASC'],
-        );
-        $ranges = [];
-        foreach ($rows as $row) {
-            if ($row instanceof GradebookScoreDisplay) {
-                $ranges[] = ['score' => (float) $row->getScore(), 'display' => (string) $row->getDisplay()];
-            }
-        }
+        $ranges = $this->rankingHelper->getRanges($category);
         if ([] === $ranges) {
             return $resource;
         }

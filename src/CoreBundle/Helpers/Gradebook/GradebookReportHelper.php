@@ -15,7 +15,6 @@ use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookComment;
 use Chamilo\CoreBundle\Entity\GradebookEvaluation;
 use Chamilo\CoreBundle\Entity\GradebookLink;
-use Chamilo\CoreBundle\Entity\GradebookScoreDisplay;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
@@ -28,9 +27,11 @@ use Chamilo\CourseBundle\Entity\CLpItem;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
+use NumberFormatter;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Builds the read-only score matrix behind the Vue Gradebook reports.
@@ -43,6 +44,12 @@ final readonly class GradebookReportHelper
     public const string HIGHLIGHT_YELLOW = 'yellow';
     public const string HIGHLIGHT_GREEN = 'green';
 
+    /**
+     * Values of gradebook.gradebook_report_score_style (SCORE_PERCENT, SCORE_BAR, SCORE_SIMPLE and SCORE_NUMERIC).
+     */
+    private const int SCORE_STYLE_PERCENT = 2;
+    private const array SCORE_STYLES_WITHOUT_COLOR = [6, 7, 14];
+
     public function __construct(
         private GradebookContextResolver $contextResolver,
         private EntityManagerInterface $entityManager,
@@ -53,6 +60,9 @@ final readonly class GradebookReportHelper
         private ExtraFieldRepository $extraFieldRepository,
         private Connection $connection,
         private CsrfTokenManagerInterface $csrfTokenManager,
+        private GradebookRankingHelper $rankingHelper,
+        private GradebookScoreModelHelper $scoreModelHelper,
+        private TranslatorInterface $translator,
     ) {}
 
     public function buildReport(GradebookContext $resolved, GradebookReportCriteria $criteria): GradebookReport
@@ -75,10 +85,31 @@ final readonly class GradebookReportHelper
         $report->context = $this->buildContext($criteria, $course, $session, $groupId);
         $report->category = $this->normalizeCategory($category);
         $certificateMinScore = $this->getCertificateMinScore($category);
-        $report->columns = $includeScores ? $this->buildColumns($category, $course, $session, $groupId) : [];
-        $report->extraFieldColumns = $includeScores ? $this->getExtraFieldDefinitions() : [];
         $report->settings = $this->buildSettings($category);
-        $scoreDisplayRanges = $this->getScoreDisplayRanges($category);
+        $scoreModel = $includeScores ? $this->scoreModelHelper->getModel($course) : null;
+        $scoreFormat = (int) ($this->getNumericSetting('exercise.exercise_score_format') ?? 0);
+        if (null !== $scoreModel && $scoreFormat > 0) {
+            // The score format of the platform wins over the score model.
+            $report->settings['reportScoreStyle'] = $scoreFormat;
+        }
+        if ($criteria->onlyNumbers) {
+            $report->settings['reportScoreStyle'] = self::SCORE_STYLE_PERCENT;
+            $report->settings['onlyNumbers'] = true;
+        }
+        // The exports, the printed list and the charts have one column per category, never its details.
+        $detailItems = $includeScores && !$criteria->exportAll && $report->settings['detailedAdminView']
+            ? $this->getDetailItems($category, $course, $session)
+            : [];
+        $report->columns = $includeScores
+            ? $this->buildColumns($category, $course, $session, $groupId, $detailItems, null !== $scoreModel)
+            : [];
+        if (null !== $scoreModel && ($scoreFormat > 0 || $criteria->onlyNumbers)) {
+            $scoreModel = null;
+        }
+        $report->extraFieldColumns = $includeScores ? $this->getExtraFieldDefinitions() : [];
+        $scoreDisplayRanges = $this->rankingHelper->getRanges($category);
+        $report->settings['hasScoreRanges'] = [] !== $scoreDisplayRanges;
+        $colorSplit = $this->rankingHelper->getColorSplit($category);
         $upperLimitIncluded = $this->contextResolver->isSettingEnabled('gradebook.gradebook_score_display_upperlimit');
         if ($report->settings['allowComments']) {
             $report->commentCsrfToken = (string) $this->csrfTokenManager->getToken(
@@ -130,7 +161,9 @@ final readonly class GradebookReportHelper
             $course,
             $session,
         );
-        $reportItems = $includeScores ? $this->getReportItems($category, $course, $session) : [];
+        $reportItems = $includeScores
+            ? array_merge($this->getReportItems($category, $course, $session), ...array_values($detailItems))
+            : [];
         $commentsByUserId = $report->settings['allowComments']
             ? $this->getCommentsByUserId($category, $students)
             : [];
@@ -146,12 +179,20 @@ final readonly class GradebookReportHelper
                         $course,
                         $session,
                     );
+                    $scoreLevel = $this->resolveScoreLevel($itemResult, $scoreModel, $report->settings);
+                    // The plain score of an evaluation or a link is never coloured, as in the previous list view.
+                    $itemColorSplit = $item instanceof GradebookCategory
+                        || !\in_array($report->settings['reportScoreStyle'], self::SCORE_STYLES_WITHOUT_COLOR, true)
+                        ? $colorSplit
+                        : null;
                     $itemResult = $this->applyExerciseDisplaySettings($item, $itemResult, $report->settings);
                     $scores[$this->getItemKey($item)] = $this->decorateScoreResult(
                         $itemResult,
                         $report->settings,
                         $scoreDisplayRanges,
                         $upperLimitIncluded,
+                        $itemColorSplit,
+                        $scoreLevel,
                     );
                 }
             }
@@ -162,6 +203,7 @@ final readonly class GradebookReportHelper
                 : null;
             $reachedCertificateMinScore = $this->reachesCertificateMinScore($total, $certificateMinScore);
             if (\is_array($total)) {
+                $scoreLevel = $this->resolveScoreLevel($total, $scoreModel, $report->settings);
                 if (true === ($report->settings['useExerciseScoreSettingsInTotal'] ?? false)) {
                     $total = $this->convertScoreToExercisePlatformScale($total, $report->settings);
                 }
@@ -170,6 +212,8 @@ final readonly class GradebookReportHelper
                     $report->settings,
                     $scoreDisplayRanges,
                     $upperLimitIncluded,
+                    $colorSplit,
+                    $scoreLevel,
                 );
             }
             $customScore = null;
@@ -315,6 +359,27 @@ final readonly class GradebookReportHelper
     }
 
     /**
+     * The links and evaluations of each category column (gradebook.gradebook_detailed_admin_view).
+     *
+     * @return array<string, list<GradebookEvaluation|GradebookLink>> keyed by the key of the category column
+     */
+    private function getDetailItems(GradebookCategory $category, Course $course, ?Session $session): array
+    {
+        $details = [];
+        foreach ($this->getReportItems($category, $course, $session) as $item) {
+            if (!$item instanceof GradebookCategory) {
+                continue;
+            }
+            $items = [...$this->getDirectLinks($item, $course), ...$this->getDirectEvaluations($item, $course)];
+            if ([] !== $items) {
+                $details[$this->getItemKey($item)] = $items;
+            }
+        }
+
+        return $details;
+    }
+
+    /**
      * @return list<GradebookCategory>
      */
     private function getDirectSubCategories(GradebookCategory $category, Course $course, ?Session $session): array
@@ -396,10 +461,18 @@ final readonly class GradebookReportHelper
     }
 
     /**
+     * @param array<string, list<GradebookEvaluation|GradebookLink>> $detailItems
+     *
      * @return list<array<string, mixed>>
      */
-    private function buildColumns(GradebookCategory $category, Course $course, ?Session $session, int $groupId): array
-    {
+    private function buildColumns(
+        GradebookCategory $category,
+        Course $course,
+        ?Session $session,
+        int $groupId,
+        array $detailItems = [],
+        bool $hasScoreModel = false,
+    ): array {
         $items = $this->getReportItems($category, $course, $session);
         $categoryWeights = [];
         $itemWeights = [];
@@ -423,12 +496,31 @@ final readonly class GradebookReportHelper
             $rawWeight = (float) $item->getWeight();
             $weightScale = $item instanceof GradebookCategory ? $categoryWeightScale : $itemWeightScale;
             $relativeWeight = 0.0 !== $weightScale ? round(100 * $rawWeight / $weightScale, 1) : 0.0;
+            if ($hasScoreModel && !$item instanceof GradebookCategory) {
+                // With a score model, the title of an evaluation or a link does not carry its weight.
+                $relativeWeight = null;
+            }
+
+            $details = $detailItems[$this->getItemKey($item)] ?? [];
+            foreach ($details as $detail) {
+                $columns[] = [
+                    'key' => $this->getItemKey($detail),
+                    'id' => (int) $detail->getId(),
+                    'kind' => $this->getItemKind($detail),
+                    'title' => $this->getItemTitle($detail, $course, $session, $groupId),
+                    'weight' => (float) $detail->getWeight(),
+                    'relativeWeight' => (float) $detail->getWeight(),
+                    'visible' => 1 === (int) $detail->getVisible(),
+                    'categoryTitle' => $this->getItemTitle($item, $course, $session),
+                ];
+            }
 
             $columns[] = [
                 'key' => $this->getItemKey($item),
                 'id' => (int) $item->getId(),
                 'kind' => $kind,
                 'title' => $this->getItemTitle($item, $course, $session, $groupId),
+                'hasDetails' => [] !== $details,
                 'weight' => $item instanceof GradebookLink
                     && GradebookLinkResourceResolver::LINK_FORUM_PARTICIPATION === (int) $item->getType()
                     ? max(
@@ -586,7 +678,7 @@ final readonly class GradebookReportHelper
      */
     private function getExtraFieldDefinitions(): array
     {
-        $setting = $this->settingsManager->getSetting('gradebook.gradebook_flatview_extrafields_columns', true);
+        $setting = $this->settingsManager->getDecodedSetting('gradebook.gradebook_flatview_extrafields_columns');
         if (!\is_array($setting) || !isset($setting['variables']) || !\is_array($setting['variables'])) {
             return [];
         }
@@ -600,12 +692,9 @@ final readonly class GradebookReportHelper
         }
 
         $definitions = [];
-        foreach ($this->extraFieldRepository->getExtraFields(ExtraField::USER_FIELD_TYPE) as $field) {
-            $variable = (string) $field->getVariable();
-            if (!\in_array($variable, $variables, true)) {
-                continue;
-            }
-
+        // Any field that the platform has chosen for this page, also those that the learner does not see in the profile.
+        foreach ($this->extraFieldRepository->findBy(['itemType' => ExtraField::USER_FIELD_TYPE, 'variable' => $variables]) as $field) {
+            $variable = $field->getVariable();
             $definitions[$variable] = [
                 'id' => (int) $field->getId(),
                 'variable' => $variable,
@@ -640,7 +729,7 @@ final readonly class GradebookReportHelper
             'SELECT
                 field_values.item_id AS user_id,
                 field.variable,
-                field_values.value
+                field_values.field_value AS value
                FROM extra_field_values field_values
                INNER JOIN extra_field field
                    ON field.id = field_values.field_id
@@ -902,35 +991,32 @@ final readonly class GradebookReportHelper
     }
 
     /**
-     * @return list<array{score: float, display: string}>
+     * @param array<string, mixed>      $result   the score as calculated, before any display conversion
+     * @param array<string, mixed>|null $model
+     * @param array<string, mixed>      $settings
+     *
+     * @return array{label: string, cssClass: string, showLabel: bool}|null
      */
-    private function getScoreDisplayRanges(GradebookCategory $category): array
+    private function resolveScoreLevel(array $result, ?array $model, array $settings): ?array
     {
-        if (!$this->contextResolver->isSettingEnabled('gradebook.gradebook_score_display_custom')) {
-            return [];
+        if (null === $model || true !== ($result['hasResult'] ?? false)) {
+            return null;
         }
 
-        $rows = $this->entityManager->getRepository(GradebookScoreDisplay::class)->findBy(
-            ['category' => $category],
-            ['score' => 'ASC'],
-        );
-        $ranges = [];
-        foreach ($rows as $row) {
-            if ($row instanceof GradebookScoreDisplay) {
-                $ranges[] = [
-                    'score' => (float) $row->getScore(),
-                    'display' => (string) $row->getDisplay(),
-                ];
-            }
+        $percentage = $this->convertScoreToExercisePlatformScale($result, $settings)['percentage'] ?? null;
+        $level = is_numeric($percentage) ? $this->scoreModelHelper->resolveLevel($model, (float) $percentage) : null;
+        if (null !== $level && '' !== $level['label']) {
+            $level['label'] = $this->translator->trans($level['label']);
         }
 
-        return $ranges;
+        return $level;
     }
 
     /**
-     * @param array<string, mixed>                       $result
-     * @param array<string, mixed>                       $settings
-     * @param list<array{score: float, display: string}> $ranges
+     * @param array<string, mixed>                                         $result
+     * @param array<string, mixed>                                         $settings
+     * @param list<array{score: float, display: string}>                   $ranges
+     * @param array{label: string, cssClass: string, showLabel: bool}|null $scoreLevel
      *
      * @return array<string, mixed>
      */
@@ -939,7 +1025,11 @@ final readonly class GradebookReportHelper
         array $settings,
         array $ranges,
         bool $upperLimitIncluded,
+        ?float $colorSplit = null,
+        ?array $scoreLevel = null,
     ): array {
+        $result['belowColorSplit'] = false;
+        $result['scoreLevel'] = $scoreLevel;
         if (true !== ($result['hasResult'] ?? false)) {
             $result['display'] = '';
             $result['customScore'] = null;
@@ -960,6 +1050,11 @@ final readonly class GradebookReportHelper
             $customScore,
             max(0, min(6, (int) ($settings['numberDecimals'] ?? 2))),
         );
+        if (null !== $scoreLevel) {
+            $result['display'] = $scoreLevel['label'];
+        } elseif (null !== $colorSplit && null !== $percentage) {
+            $result['belowColorSplit'] = $percentage < $colorSplit;
+        }
 
         return $result;
     }
@@ -1016,10 +1111,21 @@ final readonly class GradebookReportHelper
             8 => '',
             9 => ('' !== $division && '' !== $percentText ? $percentText.' ('.$division.')' : $division.$percentText).$customSuffix,
             10 => $customScore ?? '',
-            11, 12 => $scoreText.$customSuffix,
+            11 => $scoreText.$customSuffix,
+            12 => $scoreText.$this->spellOut($scoreText).$customSuffix,
             14 => null !== $percentage ? (string) round($percentage) : '',
             default => $scoreText,
         };
+    }
+
+    private function spellOut(string $scoreText): string
+    {
+        if ('' === $scoreText) {
+            return '';
+        }
+        $letters = (new NumberFormatter($this->translator->getLocale(), NumberFormatter::SPELLOUT))->format((float) $scoreText);
+
+        return false === $letters ? '' : ' ('.mb_strtoupper($letters).')';
     }
 
     /**

@@ -145,6 +145,29 @@ final class GradebookExportApiTest extends AbstractApiTest
         $this->assertStringContainsString("'=HYPERLINK", $file['body'], 'It is escaped with a leading quote instead.');
     }
 
+    public function testTheCsvHasTheWeightsAndTheTotalOfThePage(): void
+    {
+        $ctx = $this->bootstrap('csvtotal');
+        $this->gbSetSetting('gradebook.gradebook_score_display_custom', 'true');
+        $this->gbPost($ctx['client'], '/api/gradebook/scoring-settings/action', $ctx['course'], [
+            'ranges' => [['score' => 60, 'display' => 'Fail'], ['score' => 100, 'display' => 'Pass']],
+            'submittedCsrfToken' => $this->gbGet($ctx['client'], '/api/gradebook/scoring-settings', $ctx['course'])['csrfToken'],
+        ]);
+        $this->assertResponseIsSuccessful();
+        $this->gbSetSetting('gradebook.gradebook_report_score_style', '9');
+        $row = fn (array $extra = []): string => implode("\n", array_filter(
+            explode("\n", $this->download($ctx['client'], $ctx['course'], 'flat', 'csv', $extra)['body']),
+            static fn (string $line): bool => str_contains($line, $ctx['s1']->getUsername()) || str_contains($line, 'Midterm'),
+        ));
+
+        $this->assertStringContainsString('"Midterm 100 %"', $row());
+        $this->assertStringContainsString('"75% (15 / 20) - Pass";"75 % (75 / 100)"', $row());
+        $this->assertStringContainsString(';75%;"75 %"', $row(['onlyNumbers' => 1]), 'Without the ranking.');
+        $this->assertStringNotContainsString('Midterm', $row(['onlyTotals' => 1]));
+        $this->assertStringContainsString('"75 % (75 / 100)"', $row(['onlyTotals' => 1]));
+        $this->assertSame(200, $this->download($ctx['client'], $ctx['course'], 'flat', 'pdf', ['orientation' => 'portrait', 'onlyTotals' => 1])['status']);
+    }
+
     public function testEvaluationResultsExportAsCsvAndXmlButNotAsWord(): void
     {
         $ctx = $this->bootstrap('eval');

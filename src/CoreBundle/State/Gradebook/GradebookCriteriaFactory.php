@@ -48,6 +48,7 @@ final readonly class GradebookCriteriaFactory
                 : 'asc',
             exportAll: $exportAll ?? $this->readBoolean($request, 'all', false),
             includeScores: $includeScores ?? $this->readBoolean($request, 'includeScores', true),
+            onlyNumbers: $this->readBoolean($request, 'onlyNumbers', false),
         );
     }
 

@@ -37,6 +37,7 @@
 
       <BaseTable
         :text-for-empty="t('No results found')"
+        :rows="Math.max(flatRows.length, 1)"
         :total-items="flatRows.length"
         :values="flatRows"
         data-key="id"
@@ -69,7 +70,7 @@
         <Column
           v-for="column in payload.columns || []"
           :key="column.key"
-          :header="column.title"
+          :header="columnTitle(column)"
         >
           <template #body="{ data }">
             {{ formatScore(data.scores?.[column.key], payload.settings) }}
@@ -77,7 +78,7 @@
         </Column>
         <Column :header="t('Total')">
           <template #body="{ data }">
-            {{ formatTotal(data.total, payload.settings) }}
+            {{ formatFlatTotal(data.total, payload.settings) }}
           </template>
         </Column>
         <Column
@@ -98,6 +99,7 @@
 
       <BaseTable
         :text-for-empty="t('No results found')"
+        :rows="Math.max(evaluationRows.length, 1)"
         :total-items="evaluationRows.length"
         :values="evaluationRows"
         data-key="userId"
@@ -152,6 +154,7 @@
 
       <BaseTable
         :text-for-empty="t('No data available')"
+        :rows="Math.max(learnerRows.length, 1)"
         :total-items="learnerRows.length"
         :values="learnerRows"
         data-key="rowKey"
@@ -257,7 +260,7 @@ async function loadData() {
         ...getContextParams(),
         all: true,
         search: getQueryValue(route.query.search) || "",
-        sortBy: getQueryValue(route.query.sortBy) || "fullName",
+        sortBy: getQueryValue(route.query.sortBy) || "lastName",
         sortDirection: getQueryValue(route.query.sortDirection) || "asc",
       })
     } else if (scope.value === "evaluation") {
@@ -327,6 +330,22 @@ function formatScorePair(score, maxScore, percentage, settings) {
   }
 
   return value
+}
+
+function columnTitle(column) {
+  return Number.isFinite(column.relativeWeight)
+    ? `${column.title} ${Math.round(column.relativeWeight * 10) / 10} %`
+    : column.title
+}
+
+function formatFlatTotal(result, settings) {
+  if (!result || result.hasResult !== true || result.scoreLevel || !Number.isFinite(result.percentage)) {
+    return formatScore(result, settings)
+  }
+
+  const decimals = numberDecimals(settings)
+
+  return `${formatNumber(result.percentage, settings)} % (${formatWeightedScore(result.score, decimals)} / ${formatWeightedScore(result.maxScore, decimals)})`
 }
 
 function formatTotal(result, settings) {

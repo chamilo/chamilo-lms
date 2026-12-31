@@ -6,7 +6,10 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller\Api;
 
+use Chamilo\CoreBundle\ApiResource\Gradebook\GradebookReport;
+use Chamilo\CoreBundle\Dto\Gradebook\GradebookContext;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\Gradebook\GradebookEvaluationResultsHelper;
 use Chamilo\CoreBundle\Helpers\Gradebook\GradebookLearnerReportHelper;
 use Chamilo\CoreBundle\Helpers\Gradebook\GradebookReportHelper;
@@ -14,12 +17,14 @@ use Chamilo\CoreBundle\Service\Gradebook\GradebookExportService;
 use Chamilo\CoreBundle\State\Gradebook\GradebookContextResolver;
 use Chamilo\CoreBundle\State\Gradebook\GradebookCriteriaFactory;
 use Doctrine\ORM\EntityManagerInterface;
+use IntlDateFormatter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const PHP_SESSION_ACTIVE;
 
@@ -43,6 +48,7 @@ final readonly class GradebookExportController
         private GradebookCriteriaFactory $criteriaFactory,
         private GradebookExportService $exportService,
         private EntityManagerInterface $entityManager,
+        private TranslatorInterface $translator,
     ) {}
 
     public function __invoke(Request $request, string $scope, string $format): Response
@@ -68,15 +74,54 @@ final readonly class GradebookExportController
             throw new BadRequestHttpException('The requested format is not supported for the Gradebook list view.');
         }
 
+        $context = $this->contextResolver->resolve($request);
         $report = $this->reportHelper->buildReport(
-            $this->contextResolver->resolve($request),
+            $context,
             $this->criteriaFactory->reportFrom($request, exportAll: true, includeScores: true),
         );
         if ('pdf' === $format && true === ($report->settings['hidePdfReportButton'] ?? false)) {
             throw new AccessDeniedHttpException('Gradebook PDF reports are disabled by platform settings.');
         }
 
-        return $this->exportService->createFlatResponse($report, $format, $course->getTitle());
+        return $this->exportService->createFlatResponse(
+            $report,
+            $format,
+            $course->getTitle(),
+            $this->flatPdfSummary($context, $report),
+            'portrait' === $request->query->get('orientation'),
+            $request->query->getBoolean('onlyTotals'),
+        );
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function flatPdfSummary(GradebookContext $context, GradebookReport $report): array
+    {
+        $session = $context->session;
+        $start = $session?->getAccessStartDate();
+        $end = $session?->getAccessEndDate();
+
+        return [
+            $this->translator->trans('Trainer') => $context->user->getFullName(),
+            $this->translator->trans('Session') => $session?->getTitle() ?? '',
+            $this->translator->trans('Period') => null !== $start && null !== $end
+                ? \sprintf(
+                    $this->translator->trans('From %s to %s'),
+                    DateTimeHelper::formatLocal($start, IntlDateFormatter::MEDIUM, IntlDateFormatter::SHORT),
+                    DateTimeHelper::formatLocal($end, IntlDateFormatter::MEDIUM, IntlDateFormatter::SHORT),
+                )
+                : '',
+            $this->translator->trans('Course') => $context->course->getTitle().' ('.$context->course->getCode().')',
+            $this->translator->trans('Category') => ($report->category['parentId'] ?? 0) > 0
+                ? (string) ($report->category['title'] ?? '')
+                : '',
+            $this->translator->trans('Date') => DateTimeHelper::formatLocal(
+                DateTimeHelper::nowUtc(),
+                IntlDateFormatter::LONG,
+                IntlDateFormatter::SHORT,
+            ),
+        ];
     }
 
     private function exportEvaluation(Request $request, string $format, Course $course): Response

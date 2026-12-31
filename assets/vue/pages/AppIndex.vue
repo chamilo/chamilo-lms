@@ -22,7 +22,6 @@
 
 <script setup>
 import { computed, ref } from "vue"
-import { useStore } from "vuex"
 import { useI18n } from "vue-i18n"
 import Login from "../components/Login"
 import PluginRegion from "../components/layout/PluginRegion.vue"
@@ -30,8 +29,8 @@ import PageCardList from "../components/page/PageCardList"
 import SystemAnnouncementCardList from "../components/systemannouncement/SystemAnnouncementCardList.vue"
 import PageList from "../components/page/PageList.vue"
 import { useSecurityStore } from "../store/securityStore"
+import pageService from "../services/pageService"
 
-const store = useStore()
 const { locale } = useI18n()
 
 const securityStore = useSecurityStore()
@@ -39,16 +38,18 @@ const isAuthenticated = computed(() => securityStore.isAuthenticated)
 
 const pages = ref([])
 
-const findAllPages = () => {
-  pages.value = []
+/**
+ * Loads the enabled pages of the category "index" for the current language.
+ * @returns {Promise<void>}
+ */
+async function findAllPages() {
+  const { items } = await pageService.findAll({
+    "category.title": "index",
+    enabled: "1",
+    locale: [locale.value, "all"],
+  })
 
-  store
-    .dispatch("page/findAll", {
-      "category.title": "index",
-      enabled: "1",
-      locale: [locale.value, "all"],
-    })
-    .then((response) => (pages.value = response))
+  pages.value = items
 }
 
 findAllPages()

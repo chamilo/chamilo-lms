@@ -1,18 +1,29 @@
 import { computed, onMounted, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
-import { useStore } from "vuex"
 import { storeToRefs } from "pinia"
 import { useSecurityStore } from "../store/securityStore"
 import { RESOURCE_LINK_PUBLISHED } from "../constants/entity/resourcelink"
 import { useCidReqStore } from "../store/cidReq"
 import documentsService from "../services/documents"
+import personalFileService from "../services/personalfile"
 import baseService from "../services/baseService"
 import { useNotification } from "./notification"
+
+const services = {
+  personalfile: {
+    createFolder: (folder) => personalFileService.createFolder(folder),
+    deleteFile: (file) => personalFileService.deleteFile(file["@id"]),
+  },
+  documents: {
+    createFolder: (folder) => documentsService.createWithFormData(folder),
+    deleteFile: (file) => documentsService.deleteDocument(file.iid),
+  },
+}
 
 export function useFileManager(entity, apiEndpoint, uploadRoute, isCourseDocument = false) {
   const route = useRoute()
   const router = useRouter()
-  const store = useStore()
+  const service = services[entity]
   const securityStore = useSecurityStore()
   const { isAuthenticated, user } = storeToRefs(securityStore)
   // Always resolve course context so personal mode can reject a course root parent.
@@ -425,10 +436,11 @@ export function useFileManager(entity, apiEndpoint, uploadRoute, isCourseDocumen
         item.value.resourceLinkList = JSON.stringify([{ visibility: RESOURCE_LINK_PUBLISHED }])
 
         try {
-          await store.dispatch(`${entity}/createWithFormData`, item.value)
+          await service.createFolder(item.value)
           await onUpdateOptions()
         } catch (error) {
           console.error("[FILEMANAGER] Error creating folder:", error)
+          showErrorNotification(error)
         }
       }
       dialog.value = false
@@ -451,7 +463,7 @@ export function useFileManager(entity, apiEndpoint, uploadRoute, isCourseDocumen
    * @returns {Promise<void>}
    */
   const deleteMultipleItems = async () => {
-    const results = await Promise.allSettled(selectedFiles.value.map((file) => store.dispatch(`${entity}/del`, file)))
+    const results = await Promise.allSettled(selectedFiles.value.map(service.deleteFile))
     const failure = results.find(({ status }) => "rejected" === status)
 
     deleteMultipleDialog.value = false
@@ -468,7 +480,7 @@ export function useFileManager(entity, apiEndpoint, uploadRoute, isCourseDocumen
     if (isCourseDocument) {
       if (itemToDelete.value && itemToDelete.value.iid) {
         try {
-          await documentsService.deleteDocument(itemToDelete.value.iid)
+          await service.deleteFile(itemToDelete.value)
           deleteDialog.value = false
           itemToDelete.value = { resourceNode: {} }
           await onUpdateOptions()
@@ -482,7 +494,7 @@ export function useFileManager(entity, apiEndpoint, uploadRoute, isCourseDocumen
     } else {
       if (itemToDelete.value && itemToDelete.value.id) {
         try {
-          await store.dispatch(`${entity}/del`, itemToDelete.value)
+          await service.deleteFile(itemToDelete.value)
           deleteDialog.value = false
           itemToDelete.value = null
           onUpdateOptions()

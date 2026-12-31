@@ -21,6 +21,19 @@ export default makeService("personal_files", {
   },
 
   /**
+   * Creates a folder.
+   * @param {Object} params
+   * @param {string} params.title
+   * @param {string} params.filetype Always "folder".
+   * @param {number} params.parentResourceNodeId
+   * @param {string} params.resourceLinkList JSON list of links.
+   * @returns {Promise<Object>}
+   */
+  async createFolder(params) {
+    return baseService.postForm("/api/personal_files", params)
+  },
+
+  /**
    * @param {string} iri
    * @param {Object} params
    * @returns {Promise<Object>}

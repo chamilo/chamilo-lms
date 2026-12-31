@@ -11226,6 +11226,17 @@ class Exercise
      */
     public function getFinishText(int|float $score, int|float $maxScore): string
     {
+        // COURSEMANAGERLOWSECURITY is not used: without security.teacher_use_js it filters nothing.
+        $strict = 'true' === api_get_setting('exercise.exercise_result_end_text_html_strict_filtering');
+
+        return (string) Security::remove_XSS(
+            $this->selectFinishText($score, $maxScore),
+            $strict ? STUDENT : COURSEMANAGER
+        );
+    }
+
+    private function selectFinishText(int|float $score, int|float $maxScore): string
+    {
         $passPercentage = $this->selectPassPercentage();
         if (!empty($passPercentage)) {
             $percentage = float_format(
@@ -11240,8 +11251,6 @@ class Exercise
         } else {
             return $this->getTextWhenFinished();
         }
-
-        return '';
     }
 
     /**

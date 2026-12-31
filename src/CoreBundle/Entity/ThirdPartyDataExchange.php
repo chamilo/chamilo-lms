@@ -9,7 +9,7 @@ namespace Chamilo\CoreBundle\Entity;
 use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
 use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Metadata\ApiResource;
-use DateTimeInterface;
+use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -39,7 +39,7 @@ class ThirdPartyDataExchange
     #[Groups(['third_party_exchange:read', 'third_party_exchange:write'])]
     #[Assert\NotBlank]
     #[ORM\Column(type: 'datetime')]
-    protected DateTimeInterface $sentAt;
+    protected DateTime $sentAt;
 
     #[Groups(['third_party_exchange:read', 'third_party_exchange:write'])]
     #[ORM\Column(type: 'text', nullable: true)]
@@ -66,12 +66,12 @@ class ThirdPartyDataExchange
         return $this;
     }
 
-    public function getSentAt(): DateTimeInterface
+    public function getSentAt(): DateTime
     {
         return $this->sentAt;
     }
 
-    public function setSentAt(DateTimeInterface $sentAt): static
+    public function setSentAt(DateTime $sentAt): static
     {
         $this->sentAt = $sentAt;
 

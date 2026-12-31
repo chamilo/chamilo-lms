@@ -11,7 +11,7 @@ use Chamilo\CoreBundle\Entity\Listener\ResourceLinkListener;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Traits\TimestampableTypedEntity;
 use Chamilo\CourseBundle\Entity\CGroup;
-use DateTimeInterface;
+use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -100,10 +100,10 @@ class ResourceLink implements Stringable
     protected int $visibility;
     #[Groups(['resource_node:read', 'resource_node:write', 'document:write', 'document:read'])]
     #[ORM\Column(name: 'start_visibility_at', type: 'datetime', nullable: true)]
-    protected ?DateTimeInterface $startVisibilityAt = null;
+    protected ?DateTime $startVisibilityAt = null;
     #[Groups(['resource_node:read', 'resource_node:write', 'document:write', 'document:read'])]
     #[ORM\Column(name: 'end_visibility_at', type: 'datetime', nullable: true)]
-    protected ?DateTimeInterface $endVisibilityAt = null;
+    protected ?DateTime $endVisibilityAt = null;
 
     /**
      * Parent link for the document hierarchy by context (course/session).
@@ -334,24 +334,24 @@ class ResourceLink implements Stringable
         return array_flip(static::getVisibilityList())[$this->getVisibility()];
     }
 
-    public function getStartVisibilityAt(): ?DateTimeInterface
+    public function getStartVisibilityAt(): ?DateTime
     {
         return $this->startVisibilityAt;
     }
 
-    public function setStartVisibilityAt(?DateTimeInterface $startVisibilityAt): self
+    public function setStartVisibilityAt(?DateTime $startVisibilityAt): self
     {
         $this->startVisibilityAt = $startVisibilityAt;
 
         return $this;
     }
 
-    public function getEndVisibilityAt(): ?DateTimeInterface
+    public function getEndVisibilityAt(): ?DateTime
     {
         return $this->endVisibilityAt;
     }
 
-    public function setEndVisibilityAt(?DateTimeInterface $endVisibilityAt): self
+    public function setEndVisibilityAt(?DateTime $endVisibilityAt): self
     {
         $this->endVisibilityAt = $endVisibilityAt;
 

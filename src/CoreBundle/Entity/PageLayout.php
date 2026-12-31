@@ -7,7 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
-use DateTimeInterface;
+use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
@@ -48,11 +48,11 @@ class PageLayout
 
     #[Groups(['page_layout:read'])]
     #[ORM\Column(name: 'created_at', type: 'datetime', nullable: true)]
-    private ?DateTimeInterface $createdAt = null;
+    private ?DateTime $createdAt = null;
 
     #[Groups(['page_layout:read'])]
     #[ORM\Column(name: 'updated_at', type: 'datetime', nullable: true)]
-    private ?DateTimeInterface $updatedAt = null;
+    private ?DateTime $updatedAt = null;
 
     #[Groups(['page_layout:read'])]
     #[ORM\OneToOne(targetEntity: User::class)]
@@ -117,24 +117,24 @@ class PageLayout
         return $this;
     }
 
-    public function getCreatedAt(): ?DateTimeInterface
+    public function getCreatedAt(): ?DateTime
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(?DateTimeInterface $createdAt): self
+    public function setCreatedAt(?DateTime $createdAt): self
     {
         $this->createdAt = $createdAt;
 
         return $this;
     }
 
-    public function getUpdatedAt(): ?DateTimeInterface
+    public function getUpdatedAt(): ?DateTime
     {
         return $this->updatedAt;
     }
 
-    public function setUpdatedAt(?DateTimeInterface $updatedAt): self
+    public function setUpdatedAt(?DateTime $updatedAt): self
     {
         $this->updatedAt = $updatedAt;
 

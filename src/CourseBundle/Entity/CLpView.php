@@ -9,7 +9,7 @@ namespace Chamilo\CourseBundle\Entity;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
-use DateTimeInterface;
+use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -53,7 +53,7 @@ class CLpView
     protected ?int $progress = null;
 
     #[ORM\Column(name: 'completion_date', type: 'date', nullable: true)]
-    protected ?DateTimeInterface $completionDate = null;
+    protected ?DateTime $completionDate = null;
 
     public function getIid(): ?int
     {
@@ -111,12 +111,12 @@ class CLpView
         return $this->progress;
     }
 
-    public function getCompletionDate(): ?DateTimeInterface
+    public function getCompletionDate(): ?DateTime
     {
         return $this->completionDate;
     }
 
-    public function setCompletionDate(?DateTimeInterface $completionDate): self
+    public function setCompletionDate(?DateTime $completionDate): self
     {
         $this->completionDate = $completionDate;
 

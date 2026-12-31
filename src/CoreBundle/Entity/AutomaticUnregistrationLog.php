@@ -8,7 +8,6 @@ namespace Chamilo\CoreBundle\Entity;
 
 use Chamilo\CoreBundle\Repository\AutomaticUnregistrationLogRepository;
 use DateTime;
-use DateTimeInterface;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Table(name: 'automatic_unregistration_log')]
@@ -38,19 +37,19 @@ class AutomaticUnregistrationLog
     protected ?int $legacyCourseId = null;
 
     #[ORM\Column(name: 'deleted_at', type: 'datetime', nullable: true)]
-    protected ?DateTimeInterface $deletedAt = null;
+    protected ?DateTime $deletedAt = null;
 
     #[ORM\Column(name: 'deleted_at_raw', type: 'string', length: 255, nullable: true)]
     protected ?string $deletedAtRaw = null;
 
     #[ORM\Column(name: 'last_access_at', type: 'datetime', nullable: true)]
-    protected ?DateTimeInterface $lastAccessAt = null;
+    protected ?DateTime $lastAccessAt = null;
 
     #[ORM\Column(name: 'last_access_raw', type: 'string', length: 255, nullable: true)]
     protected ?string $lastAccessRaw = null;
 
     #[ORM\Column(name: 'created_at', type: 'datetime', nullable: false)]
-    protected DateTimeInterface $createdAt;
+    protected DateTime $createdAt;
 
     public function __construct()
     {
@@ -110,12 +109,12 @@ class AutomaticUnregistrationLog
         return $this;
     }
 
-    public function getDeletedAt(): ?DateTimeInterface
+    public function getDeletedAt(): ?DateTime
     {
         return $this->deletedAt;
     }
 
-    public function setDeletedAt(?DateTimeInterface $deletedAt): self
+    public function setDeletedAt(?DateTime $deletedAt): self
     {
         $this->deletedAt = $deletedAt;
 
@@ -134,12 +133,12 @@ class AutomaticUnregistrationLog
         return $this;
     }
 
-    public function getLastAccessAt(): ?DateTimeInterface
+    public function getLastAccessAt(): ?DateTime
     {
         return $this->lastAccessAt;
     }
 
-    public function setLastAccessAt(?DateTimeInterface $lastAccessAt): self
+    public function setLastAccessAt(?DateTime $lastAccessAt): self
     {
         $this->lastAccessAt = $lastAccessAt;
 
@@ -158,12 +157,12 @@ class AutomaticUnregistrationLog
         return $this;
     }
 
-    public function getCreatedAt(): DateTimeInterface
+    public function getCreatedAt(): DateTime
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(DateTimeInterface $createdAt): self
+    public function setCreatedAt(DateTime $createdAt): self
     {
         $this->createdAt = $createdAt;
 

@@ -153,7 +153,9 @@ class CoursesControllerDocumentVisibilityTest extends WebTestCase
 
         $client->request('GET', $this->viewUrl($document));
 
-        $this->assertContains($client->getResponse()->getStatusCode(), [Response::HTTP_UNAUTHORIZED, Response::HTTP_FORBIDDEN]);
+        // An anonymous visitor is sent to the login page.
+        $this->assertResponseRedirects();
+        $this->assertStringContainsString('/login', (string) $client->getResponse()->headers->get('Location'));
 
         $client->loginUser($this->subscribeStudent($course, 'doc_vis_student_c'));
         $client->request('GET', $this->viewUrl($document));

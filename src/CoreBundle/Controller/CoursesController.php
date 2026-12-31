@@ -7,10 +7,11 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ResourceNode;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
-use Chamilo\CoreBundle\Security\ResourceAccessResolver;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Gedmo\Sluggable\Util\Urlizer;
@@ -37,7 +38,7 @@ class CoursesController extends AbstractController
      * Redirects legacy /courses/ABC/document/images/file.jpg to the /r/document/file/123/view URL.
      */
     #[Route('/{code}/document/{path}', name: 'chamilo_core_course_document_redirect', requirements: ['path' => '.*'])]
-    public function documentRedirect(Course $course, string $path, CDocumentRepository $documentRepository, ResourceAccessResolver $resourceAccessResolver): Response
+    public function documentRedirect(Course $course, string $path, CDocumentRepository $documentRepository): Response
     {
         // Require course access before resolving any slug: otherwise the 302-vs-403
         // outcome difference is an existence oracle for (hidden) documents of any course.
@@ -65,7 +66,7 @@ class CoursesController extends AbstractController
         if (null !== $node
             && $node->hasResourceFile()
             && ($this->isGranted(ResourceNodeVoter::VIEW, $node)
-                || ($user instanceof User && $resourceAccessResolver->teachesResourceCourse($node, $user)))
+                || ($user instanceof User && $this->teachesResourceCourse($node, $user)))
         ) {
             return $this->redirectToRoute('chamilo_core_resource_view', [
                 'tool' => 'document',
@@ -75,5 +76,35 @@ class CoursesController extends AbstractController
         }
 
         throw new AccessDeniedException('File not found');
+    }
+
+    /**
+     * Whether the user teaches (or coaches) the course the resource belongs to, not the one of the request.
+     */
+    private function teachesResourceCourse(ResourceNode $resourceNode, User $user): bool
+    {
+        foreach ($resourceNode->getResourceLinks() as $link) {
+            $linkCourse = $link->getCourse();
+            if (!$linkCourse instanceof Course || $linkCourse->isHidden()) {
+                continue;
+            }
+
+            $linkSession = $link->getSession();
+            if ($linkSession instanceof Session) {
+                if ($linkSession->hasUserAsGeneralCoach($user)
+                    || $linkSession->hasCourseCoachInCourse($user, $linkCourse)
+                ) {
+                    return true;
+                }
+
+                continue;
+            }
+
+            if ($linkCourse->hasUserAsTeacher($user)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

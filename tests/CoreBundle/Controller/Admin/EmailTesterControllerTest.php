@@ -8,10 +8,8 @@ namespace Chamilo\Tests\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Helpers\MailHelper;
 use Chamilo\CoreBundle\Helpers\ThemeHelper;
-use Chamilo\CoreBundle\Service\Mailer\MassMailingTransportSelector;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\MailerInterface;
@@ -25,7 +23,9 @@ final class EmailTesterControllerTest extends WebTestCase
 {
     use ChamiloTestTrait;
 
-    #[DataProvider('deliveryCases')]
+    /**
+     * @dataProvider deliveryCases
+     */
     public function testDeliveryFeedbackWithoutSendingRealEmail(string $dsn, bool $fail, string $flashType, string $message): void
     {
         $client = self::createClient();
@@ -36,9 +36,7 @@ final class EmailTesterControllerTest extends WebTestCase
         self::assertNotNull($portal);
         $settings->setUrl($portal);
         $previousSender = $settings->getSetting('mail.mailer_from_email', true);
-        $selectorSettings = $this->createStub(SettingsManager::class);
-        $selectorSettings->method('getSetting')->willReturnCallback(static fn (string $name): string => 'mail.mailer_dsn' === $name ? $dsn : '');
-        $selector = new MassMailingTransportSelector($selectorSettings);
+        $previousDsn = $settings->getSetting('mail.mailer_dsn', true);
         $mailer = $this->createMock(MailerInterface::class);
         $expectation = $mailer->expects('null://null' === $dsn ? self::never() : self::once())->method('send');
         if ($fail) {
@@ -46,18 +44,17 @@ final class EmailTesterControllerTest extends WebTestCase
         }
 
         // Replace the actual helper with one that cannot open a network transport.
-        $container->set(MassMailingTransportSelector::class, $selector);
         $container->set(MailHelper::class, new MailHelper(
             $mailer,
             $this->createStub(BodyRendererInterface::class),
             $container->get(ThemeHelper::class),
             $container->get(ValidatorInterface::class),
             $settings,
-            $selector,
         ));
 
         try {
             $settings->updateSetting('mail.mailer_from_email', 'qa08c-sender@example.test');
+            $settings->updateSetting('mail.mailer_dsn', $dsn);
             $client->loginUser($this->getAdmin());
             $crawler = $client->request('GET', '/admin/email_tester');
             self::assertResponseIsSuccessful();
@@ -79,6 +76,7 @@ final class EmailTesterControllerTest extends WebTestCase
             }
         } finally {
             $settings->setUrl($portal);
+            $settings->updateSetting('mail.mailer_dsn', $previousDsn ?? 'null://null');
             $settings->updateSetting('mail.mailer_from_email', $previousSender ?? '');
         }
     }

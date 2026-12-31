@@ -12,7 +12,6 @@ use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ContactCategoryVoter;
 use Doctrine\DBAL\Connection;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -20,7 +19,9 @@ use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 
 final class ContactCategoryVoterTest extends TestCase
 {
-    #[DataProvider('accessCases')]
+    /**
+     * @dataProvider accessCases
+     */
     public function testSharedCategoryAccess(array $roles, int $portals, bool $unrestricted, bool $active, bool $studentView, bool $allowed): void
     {
         $actor = (new User())->setRoles($roles)->setActive($active ? 1 : 0);

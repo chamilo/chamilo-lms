@@ -32,6 +32,13 @@ final class LegacyPageGuardsTripwireTest extends TestCase
         );
     }
 
+    public function testForumGradingRequiresAccessToTheGroupOfTheForum(): void
+    {
+        $qualify = $this->page('forum/forumqualify.php');
+        $this->assertStringContainsString('!userCanAccessForumGroup($forumEntity)', $qualify);
+        $this->assertStringContainsString('$threadEntity->isVisible($course)', $qualify);
+    }
+
     private function page(string $path): string
     {
         return (string) file_get_contents(__DIR__.'/../../../public/main/'.$path);

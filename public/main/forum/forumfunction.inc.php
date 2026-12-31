@@ -5595,6 +5595,23 @@ function forumBelongsToCurrentContext(?CForum $forum): bool
 }
 
 /**
+ * Whether the current user may use this forum given its group: always true for a forum without group.
+ */
+function userCanAccessForumGroup(CForum $forum): bool
+{
+    $groupId = (int) $forum->getForumOfGroup();
+    if ($groupId <= 0) {
+        return true;
+    }
+
+    return GroupManager::userHasAccess(
+        api_get_user_id(),
+        api_get_group_entity($groupId),
+        GroupManager::GROUP_TOOL_FORUM
+    );
+}
+
+/**
  * Whether the forum category, forum or thread is linked to the current course, either in the
  * current session or in the base course.
  */

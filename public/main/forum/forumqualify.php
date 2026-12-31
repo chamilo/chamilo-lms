@@ -106,6 +106,7 @@ $session = api_get_session_entity();
 if (!forumBelongsToCurrentContext($forumEntity)
     || !resourceBelongsToCurrentContext($threadEntity)
     || $threadEntity->getForum()?->getIid() !== $forumEntity->getIid()
+    || !userCanAccessForumGroup($forumEntity)
 ) {
     api_not_allowed(true);
 }
@@ -116,6 +117,7 @@ if ($allowed_to_edit) {
 } else {
     $allowToQualify = $threadEntity->isThreadPeerQualify()
         && $forumEntity->isVisible($course)
+        && ($threadEntity->isVisible($course) || (null !== $session && $threadEntity->isVisible($course, $session)))
         && null !== $userIdToQualify
         && $userIdToQualify !== $currentUserId;
 }

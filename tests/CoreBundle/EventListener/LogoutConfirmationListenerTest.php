@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\EventListener;
 
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /**
@@ -18,7 +17,9 @@ final class LogoutConfirmationListenerTest extends WebTestCase
     /**
      * @param array<string, string> $headers
      */
-    #[DataProvider('origins')]
+    /**
+     * @dataProvider origins
+     */
     public function testOnlyThisPortalSignsTheUserOut(array $headers, bool $signsOut): void
     {
         $client = self::createClient();

@@ -9,12 +9,11 @@ namespace Chamilo\Tests\CourseBundle\Api;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
-use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
+use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The course decides whether learners may change what they already handed in, and a reviewed submission is final.
@@ -24,7 +23,9 @@ final class CAssignmentLearnerChangeTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
 
-    #[DataProvider('changes')]
+    /**
+     * @dataProvider changes
+     */
     public function testLearnerCannotChangeWhenTheCourseDoesNotAllowIt(string $method, string $path): void
     {
         $ctx = $this->bootstrapScenario(false);
@@ -35,7 +36,9 @@ final class CAssignmentLearnerChangeTest extends AbstractApiTest
         $this->assertSame('Submission', $this->reload($ctx['submission'])?->getTitle());
     }
 
-    #[DataProvider('changes')]
+    /**
+     * @dataProvider changes
+     */
     public function testLearnerCannotChangeAReviewedSubmission(string $method, string $path): void
     {
         $ctx = $this->bootstrapScenario(true);
@@ -48,7 +51,9 @@ final class CAssignmentLearnerChangeTest extends AbstractApiTest
         $this->assertSame('Submission', $this->reload($ctx['submission'])?->getTitle());
     }
 
-    #[DataProvider('changes')]
+    /**
+     * @dataProvider changes
+     */
     public function testLearnerCanChangeWhenTheCourseAllowsIt(string $method, string $path): void
     {
         $ctx = $this->bootstrapScenario(true);
@@ -59,7 +64,9 @@ final class CAssignmentLearnerChangeTest extends AbstractApiTest
         $this->assertSame('PATCH' === $method ? 'Changed' : null, $this->reload($ctx['submission'])?->getTitle());
     }
 
-    #[DataProvider('changes')]
+    /**
+     * @dataProvider changes
+     */
     public function testTeacherCanAlwaysChangeASubmission(string $method, string $path): void
     {
         $ctx = $this->bootstrapScenario(false);
@@ -79,7 +86,7 @@ final class CAssignmentLearnerChangeTest extends AbstractApiTest
 
         yield 'delete' => ['DELETE', '/assignments/submissions/%d'];
 
-        yield 'delete with the API' => ['DELETE', '/api/c_assignments/%d'];
+        yield 'delete with the API' => ['DELETE', '/api/c_student_publications/%d'];
     }
 
     /**
@@ -95,7 +102,7 @@ final class CAssignmentLearnerChangeTest extends AbstractApiTest
     }
 
     /**
-     * @return array{course: Course, teacher: User, student: User, submission: CAssignment}
+     * @return array{course: Course, teacher: User, student: User, submission: CStudentPublication}
      */
     private function bootstrapScenario(bool $learnersMayChange): array
     {
@@ -108,7 +115,7 @@ final class CAssignmentLearnerChangeTest extends AbstractApiTest
         $course->addUserAsStudent($student);
         self::getContainer()->get(CourseRepository::class)->update($course);
 
-        $assignment = (new CAssignment())
+        $assignment = (new CStudentPublication())
             ->setTitle('Assignment')
             ->setParent($course)
             ->setFiletype('folder')
@@ -118,7 +125,7 @@ final class CAssignmentLearnerChangeTest extends AbstractApiTest
             ->setActive(1)
             ->addCourseLink($course)
         ;
-        $submission = (new CAssignment())
+        $submission = (new CStudentPublication())
             ->setTitle('Submission')
             ->setParent($assignment)
             ->setPublicationParent($assignment)
@@ -150,12 +157,12 @@ final class CAssignmentLearnerChangeTest extends AbstractApiTest
         return ['course' => $course, 'teacher' => $teacher, 'student' => $student, 'submission' => $submission];
     }
 
-    private function reload(CAssignment $submission): ?CAssignment
+    private function reload(CStudentPublication $submission): ?CStudentPublication
     {
         $iid = $submission->getIid();
         $em = $this->getEntityManager();
         $em->clear();
 
-        return $em->getRepository(CAssignment::class)->find($iid);
+        return $em->getRepository(CStudentPublication::class)->find($iid);
     }
 }

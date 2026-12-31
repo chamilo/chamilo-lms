@@ -10,7 +10,6 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -27,7 +26,9 @@ final class ResetPasswordPolicyTest extends WebTestCase
 
     private const string REQUIREMENTS = '{"min":{"length":8,"lowercase":2,"uppercase":2,"numeric":3,"specials":2}}';
 
-    #[DataProvider('passwords')]
+    /**
+     * @dataProvider passwords
+     */
     public function testTheNewPasswordFollowsThePolicy(string $password, bool $check, bool $accepted): void
     {
         $client = self::createClient();
@@ -50,7 +51,9 @@ final class ResetPasswordPolicyTest extends WebTestCase
         self::assertSame($accepted, self::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($user, $password));
     }
 
-    #[DataProvider('passwords')]
+    /**
+     * @dataProvider passwords
+     */
     public function testTheLegacyFormsFollowTheSamePolicy(string $password, bool $check, bool $accepted): void
     {
         self::bootKernel();

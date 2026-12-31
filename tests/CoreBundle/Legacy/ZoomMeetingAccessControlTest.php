@@ -18,8 +18,8 @@ final class ZoomMeetingAccessControlTest extends TestCase
         $dir = __DIR__.'/../../../public/plugin/Zoom/';
         $source = (string) file_get_contents($dir.'start.php');
 
-        $this->assertStringContainsString("Security::check_token('get')", $source);
-        $this->assertStringContainsString('$meeting->getCourse()->getId() === $course->getId()', $source);
-        $this->assertStringContainsString('&sec_token={{ delete_token', (string) file_get_contents($dir.'view/start.tpl'));
+        $this->assertStringContainsString("Security::check_token('post')", $source);
+        $this->assertStringContainsString('$plugin->meetingMatchesCurrentCourseContext($meeting)', $source);
+        $this->assertStringContainsString('name="sec_token" value="{{ sec_token }}"', (string) file_get_contents($dir.'view/start.tpl'));
     }
 }

@@ -65,7 +65,7 @@ final class OAuth2TwoFactorLoginTest extends WebTestCase
 
         [$response, $request] = $this->runOnAuthenticationSuccess($user);
 
-        $this->assertSame('/', parse_url($response->getTargetUrl(), PHP_URL_PATH));
+        $this->assertSame('/home', parse_url($response->getTargetUrl(), PHP_URL_PATH));
         $this->assertNotNull(self::getContainer()->get(TokenStorageInterface::class)->getToken());
         $this->assertFalse($request->getSession()->has(AbstractAuthenticator::PENDING_2FA_SESSION_KEY));
     }
@@ -108,7 +108,7 @@ final class OAuth2TwoFactorLoginTest extends WebTestCase
 
         [$response] = $this->runOnAuthenticationSuccess($user);
 
-        $this->assertSame('/', $response->getTargetUrl());
+        $this->assertSame('/home', $response->getTargetUrl());
     }
 
     public function testTotpPageWithoutPendingLoginGoesBackToLogin(): void

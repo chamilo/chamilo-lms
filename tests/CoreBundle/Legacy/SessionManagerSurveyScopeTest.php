@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\Tests\ChamiloTestTrait;
+use Database;
 use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -23,6 +24,7 @@ final class SessionManagerSurveyScopeTest extends KernelTestCase
     {
         self::bootKernel();
         Container::setContainer(self::getContainer());
+        Database::setManager($this->getEntityManager());
 
         $course = $this->createCourse('survey_scope_own');
         $other = $this->createCourse('survey_scope_other');
@@ -31,6 +33,7 @@ final class SessionManagerSurveyScopeTest extends KernelTestCase
             ->setCode('survey_scope')
             ->setTitle('survey_scope')
             ->setParent($course)
+            ->setCreator($this->getUser('admin'))
             ->addCourseLink($course)
         ;
         $em = $this->getEntityManager();

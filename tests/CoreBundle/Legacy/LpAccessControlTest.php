@@ -217,7 +217,7 @@ final class LpAccessControlTest extends KernelTestCase
     {
         // It sends e-mails to the coaches on a plain GET: it must not be triggerable by a cross-site link.
         $this->assertMatchesRegularExpression(
-            "/case 'send_notify_teacher':\s+\$requireToken\(\);/",
+            '/case \'send_notify_teacher\':\s+\$requireToken\(\);/',
             $this->source('public/main/lp/lp_controller.php')
         );
     }

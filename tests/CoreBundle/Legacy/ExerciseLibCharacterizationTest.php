@@ -58,7 +58,6 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $_SERVER['HTTP_USER_AGENT'] = 'qs_agent';
         $_SERVER['REQUEST_URI'] = '/qs_uri';
         unset($_GET['gradebook'], $_GET['filter_by_user'], $_REQUEST['learnpath_id']);
-        $this->setSetting('tracking.hide_ip_address', 'true');
         $this->setSetting('exercise.show_exercise_session_attempts_in_base_course', 'false');
     }
 

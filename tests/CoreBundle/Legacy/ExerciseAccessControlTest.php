@@ -190,6 +190,9 @@ final class ExerciseAccessControlTest extends KernelTestCase
         $exe = $this->attempt(1);
 
         // No course in the legacy context: the default course id is 0 and nothing matches.
+        ChamiloSession::erase('_real_cid');
+        ChamiloSession::erase('_cid');
+        ChamiloSession::erase('_course');
         $this->assertFalse(ExerciseLib::attemptBelongsToCourse($exe));
     }
 

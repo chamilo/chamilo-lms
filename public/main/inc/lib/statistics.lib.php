@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use Chamilo\CoreBundle\Helpers\UserMergeHelper;
 use Doctrine\DBAL\ParameterType;
@@ -2744,7 +2745,7 @@ class Statistics
                         LOWER(TRIM(COALESCE(lastname, ''))) AS d_lastname,
                         COUNT(*) AS qty
                     FROM $userTable
-                    WHERE active <> ".USER_SOFT_DELETED."
+                    WHERE active <> ".USER_SOFT_DELETED.self::getDuplicateScopeCondition($userTable)."
                       AND (
                             TRIM(COALESCE(firstname, '')) <> ''
                          OR TRIM(COALESCE(lastname, '')) <> ''
@@ -2756,7 +2757,7 @@ class Statistics
                 ) d
                     ON d.d_firstname = LOWER(TRIM(COALESCE(u.firstname, '')))
                    AND d.d_lastname = LOWER(TRIM(COALESCE(u.lastname, '')))
-                WHERE u.active <> ".USER_SOFT_DELETED."
+                WHERE u.active <> ".USER_SOFT_DELETED.self::getDuplicateScopeCondition('u')."
                 ORDER BY
                     duplicate_label ASC,
                     u.created_at ASC,
@@ -2785,13 +2786,13 @@ class Statistics
                         LOWER(TRIM(COALESCE(email, ''))) AS d_email,
                         COUNT(*) AS qty
                     FROM $userTable
-                    WHERE active <> ".USER_SOFT_DELETED."
+                    WHERE active <> ".USER_SOFT_DELETED.self::getDuplicateScopeCondition($userTable)."
                       AND TRIM(COALESCE(email, '')) <> ''
                     GROUP BY LOWER(TRIM(COALESCE(email, '')))
                     HAVING COUNT(*) > 1
                 ) d
                     ON d.d_email = LOWER(TRIM(COALESCE(u.email, '')))
-                WHERE u.active <> ".USER_SOFT_DELETED."
+                WHERE u.active <> ".USER_SOFT_DELETED.self::getDuplicateScopeCondition('u')."
                 ORDER BY
                     duplicate_label ASC,
                     u.created_at ASC,
@@ -2831,13 +2832,13 @@ class Statistics
                     INNER JOIN $userTable u2
                         ON u2.id = efv2.item_id
                     WHERE efv2.field_id = ".(int) $extraFieldId."
-                      AND u2.active <> ".USER_SOFT_DELETED."
+                      AND u2.active <> ".USER_SOFT_DELETED.self::getDuplicateScopeCondition('u2')."
                       AND TRIM(COALESCE(efv2.field_value, '')) <> ''
                     GROUP BY LOWER(TRIM(COALESCE(efv2.field_value, '')))
                     HAVING COUNT(*) > 1
                 ) d
                     ON d.d_value = LOWER(TRIM(COALESCE(efv.field_value, '')))
-                WHERE u.active <> ".USER_SOFT_DELETED."
+                WHERE u.active <> ".USER_SOFT_DELETED.self::getDuplicateScopeCondition('u')."
                 ORDER BY
                     duplicate_label ASC,
                     u.created_at ASC,
@@ -3197,7 +3198,39 @@ class Statistics
     {
         return $userId > 0
             && $userId !== api_get_user_id()
-            && api_global_admin_can_edit_admin($userId);
+            && api_global_admin_can_edit_admin($userId)
+            && (!api_is_multiple_url_enabled() || self::isWithinUrlScope($userId));
+    }
+
+    private static function isWithinUrlScope(int $userId): bool
+    {
+        $actor = api_get_user_entity();
+        $target = api_get_user_entity($userId);
+
+        return null !== $actor
+            && null !== $target
+            && Container::$container->get(AccessUrlScopeHelper::class)->canEditUser($actor, $target);
+    }
+
+    /**
+     * SQL condition limiting the duplicate users report to the current access URL and, for a global administrator
+     * of that URL, to its descendants. Empty with a single URL.
+     */
+    private static function getDuplicateScopeCondition(string $userRef): string
+    {
+        if (!api_is_multiple_url_enabled()) {
+            return '';
+        }
+
+        $urlId = (int) api_get_current_access_url_id();
+        $actor = api_get_user_entity();
+        $urlIds = null === $actor
+            ? [$urlId]
+            : Container::$container->get(AccessUrlScopeHelper::class)->getReportUrlIds($actor, $urlId);
+        $urlRelTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
+
+        return " AND EXISTS (SELECT 1 FROM $urlRelTable scope_rel WHERE scope_rel.user_id = $userRef.id"
+            .' AND scope_rel.access_url_id IN ('.implode(', ', array_map('intval', $urlIds)).'))';
     }
 
     public static function updateUserActiveStatus(int $userId, int $active): bool
@@ -3279,13 +3312,11 @@ class Statistics
         }
 
         $userTable = Database::get_main_table(TABLE_MAIN_USER);
-        $urlRelTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        [$joinUrl, $whereUrl] = self::getAccessUrlJoinAndWhere('u', 'url', $urlRelTable);
+        $whereUrl = self::getDuplicateScopeCondition('u');
 
-        // Load target row (and make sure it belongs to current URL when multi-url).
+        // Load target row (and make sure it belongs to the report scope when multi-url).
         $sqlTarget = "SELECT u.id, u.firstname, u.lastname, u.email
         FROM $userTable u
-        $joinUrl
         WHERE u.id = $targetUserId
           AND u.active <> ".USER_SOFT_DELETED."
           $whereUrl
@@ -3312,7 +3343,6 @@ class Statistics
 
             $sql = "SELECT u.id
             FROM $userTable u
-            $joinUrl
             WHERE u.active <> ".USER_SOFT_DELETED."
               $whereUrl
               AND LOWER(TRIM(COALESCE(u.firstname, ''))) = '$fnEsc'
@@ -3328,7 +3358,6 @@ class Statistics
 
             $sql = "SELECT u.id
             FROM $userTable u
-            $joinUrl
             WHERE u.active <> ".USER_SOFT_DELETED."
               $whereUrl
               AND TRIM(COALESCE(u.email, '')) <> ''
@@ -3345,7 +3374,6 @@ class Statistics
             $sqlVal = "SELECT TRIM(COALESCE(v.field_value, '')) AS v
             FROM $valuesTable v
             INNER JOIN $userTable u ON u.id = v.item_id
-            $joinUrl
             WHERE u.id = $targetUserId
               AND u.active <> ".USER_SOFT_DELETED."
               $whereUrl
@@ -3365,7 +3393,6 @@ class Statistics
             $sql = "SELECT u.id
             FROM $userTable u
             INNER JOIN $valuesTable v ON v.item_id = u.id AND v.field_id = $extraFieldId
-            $joinUrl
             WHERE u.active <> ".USER_SOFT_DELETED."
               $whereUrl
               AND TRIM(COALESCE(v.field_value, '')) <> ''
@@ -3425,7 +3452,7 @@ class Statistics
                 SELECT u.id, u.firstname, u.lastname, u.email, u.created_at, u.status, u.active
                 FROM $userTable u
                 $joinUrl
-                WHERE u.active <> ".USER_SOFT_DELETED."
+            WHERE u.active <> ".USER_SOFT_DELETED."
                 $whereUrl
                 AND u.firstname = '$firstname'
                 AND u.lastname = '$lastname'

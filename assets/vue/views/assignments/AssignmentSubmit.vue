@@ -93,11 +93,13 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { usePlatformConfig } from "../../store/platformConfig"
 import { useUppyLocale } from "../../composables/uppyLocale"
 const { t } = useI18n()
 const { uppyLocale } = useUppyLocale()
 const route = useRoute()
 const router = useRouter()
+const platformConfigStore = usePlatformConfig()
 const { cid, sid, gid } = getCourseContext()
 const { showSuccessNotification, showErrorNotification } = useNotification()
 const allowText = route.query.allowText === "1"
@@ -239,7 +241,7 @@ async function submitFiles() {
   try {
     await assignmentService.uploadStudentAssignment(formData, queryParams)
     showSuccessNotification(t("File uploaded successfully"))
-    goBack()
+    leaveAfterSubmitting()
   } catch (e) {
     const detail = e?.response?.data?.detail
     showErrorNotification(typeof detail === "string" ? t(detail) : e)
@@ -265,11 +267,7 @@ async function submitText() {
   try {
     await assignmentService.uploadStudentAssignment(formData, queryParams)
     showSuccessNotification(t("Text submitted successfully"))
-    router.push({
-      name: "AssignmentDetail",
-      params: { id: publicationId, node: parentResourceNodeId },
-      query: returnQuery(),
-    })
+    leaveAfterSubmitting()
   } catch (e) {
     const detail = e?.response?.data?.detail
     showErrorNotification(typeof detail === "string" ? t(detail) : e)
@@ -288,6 +286,17 @@ function submit() {
     return submitText()
   }
   return submitFiles()
+}
+// With work.allow_redirect_to_main_page_after_work_upload, to the list of assignments; never out of a learning path.
+function leaveAfterSubmitting() {
+  if (
+    route.query.origin !== "learnpath" &&
+    platformConfigStore.getSetting("work.allow_redirect_to_main_page_after_work_upload") === "true"
+  ) {
+    router.push({ name: "AssignmentsList", params: { node: parentResourceNodeId }, query: { cid, sid, gid } })
+    return
+  }
+  goBack()
 }
 function goBack() {
   router.push({

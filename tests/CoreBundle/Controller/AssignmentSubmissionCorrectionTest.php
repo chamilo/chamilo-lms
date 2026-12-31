@@ -8,6 +8,8 @@ namespace Chamilo\Tests\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Message;
+use Chamilo\CoreBundle\Entity\Skill;
+use Chamilo\CoreBundle\Entity\SkillRelCourse;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CAssignment;
@@ -17,6 +19,8 @@ use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+
+use const JSON_THROW_ON_ERROR;
 
 /**
  * What a teacher did on main/work/view.php and does in the dialog of a submission: its correction, its score, which
@@ -116,6 +120,70 @@ final class AssignmentSubmissionCorrectionTest extends WebTestCase
         $this->assertSame($this->assignment->getIid(), $data['publicationParent']['iid']);
     }
 
+    public function testTheSkillsOfTheCourseAreLinkedToTheAssignmentAndGivenToTheLearner(): void
+    {
+        $settings = self::getContainer()->get(SettingsManager::class);
+        $settings->updateSetting('skill.allow_skill_rel_items', 'true');
+        $em = $this->getEntityManager();
+        $skills = [];
+        foreach (['Write', 'Read', 'Of another course'] as $title) {
+            $skills[] = $skill = (new Skill())->setTitle($title)->setShortCode('asc')->setDescription('')->setIcon('')->setAccessUrlId(1)->setStatus(Skill::STATUS_ENABLED);
+            $em->persist($skill);
+            if ('Of another course' !== $title) {
+                $em->persist((new SkillRelCourse())->setSkill($skill)->setCourse($this->course));
+            }
+        }
+        $em->flush();
+        [$write, $read, $foreign] = array_map(static fn (Skill $skill): int => (int) $skill->getId(), $skills);
+
+        $this->client->loginUser($this->teacher);
+        $options = $this->get('/assignments/skill-options?assignment='.$this->assignment->getIid().'&cid='.$this->course->getId());
+        $this->assertSame([$read, $write], array_column($options['options'], 'value'));
+        $this->assertSame([], $options['selected']);
+
+        $this->assertSame(200, $this->saveSkills([$write, $read]));
+        $this->assertGreaterThanOrEqual(400, $this->saveSkills([$write, $foreign]));
+        $optionsUrl = $this->url($this->submission->getIid().'/correction-options');
+        $this->assertSame(
+            [['id' => $write, 'title' => 'Write', 'acquired' => false], ['id' => $read, 'title' => 'Read', 'acquired' => false]],
+            $this->get($optionsUrl)['skills']
+        );
+
+        $skillUrl = $this->url($this->submission->getIid().'/skills/'.$write);
+        $this->assertSame(200, $this->put($skillUrl, true));
+        $this->assertSame(200, $this->put($skillUrl, true), 'giving it twice changes nothing');
+        $this->assertSame(404, $this->put($this->url($this->submission->getIid().'/skills/'.$foreign), true));
+        $this->assertSame(200, $this->saveSkills([$write]));
+        $this->assertSame([['id' => $write, 'title' => 'Write', 'acquired' => true]], $this->get($optionsUrl)['skills'], 'the learner keeps the skill that stays');
+        $this->assertSame(200, $this->put($skillUrl, false));
+        $this->assertFalse($this->get($optionsUrl)['skills'][0]['acquired']);
+
+        $this->client->loginUser($this->learner);
+        $this->assertSame(403, $this->put($skillUrl, true));
+        $this->assertSame(403, $this->send('GET', $optionsUrl));
+        $this->assertSame(403, $this->send('GET', '/assignments/skill-options?cid='.$this->course->getId()));
+
+        $settings->updateSetting('skill.allow_skill_rel_items', 'false');
+        $this->client->loginUser($this->teacher);
+        $this->assertSame([], $this->get($optionsUrl)['skills']);
+        $this->assertSame(403, $this->put($skillUrl, true));
+    }
+
+    public function testTheScoresOfTheScoreModelAreOfTheMaximumOfTheAssignment(): void
+    {
+        $this->client->loginUser($this->teacher);
+        $url = $this->url($this->submission->getIid().'/correction-options');
+        $settings = self::getContainer()->get(SettingsManager::class);
+        $settings->updateSetting('exercise.score_grade_model', '');
+        $this->assertSame([], $this->get($url)['scoreOptions']);
+
+        $settings->updateSetting('exercise.score_grade_model', json_encode(['models' => [['id' => 1, 'variable' => 'Model', 'score_list' => [
+            ['variable' => 'Bad', 'css_class' => 'btn-danger', 'min' => 0, 'max' => 50, 'score_to_qualify' => 25],
+            ['variable' => 'Good', 'css_class' => 'btn-success', 'min' => 51, 'max' => 100, 'score_to_qualify' => 100],
+        ]]]], JSON_THROW_ON_ERROR));
+        $this->assertSame([['label' => 'Bad', 'value' => 5], ['label' => 'Good', 'value' => 20]], $this->get($url)['scoreOptions']);
+    }
+
     private function work(string $title, string $filetype, User $user, ?CAssignment $parent = null): CAssignment
     {
         $work = (new CAssignment())
@@ -149,6 +217,33 @@ final class AssignmentSubmissionCorrectionTest extends WebTestCase
         $this->submission->setExtensions('corrected.txt');
         $this->getEntityManager()->flush();
         $this->getEntityManager()->refresh($this->submission->getResourceNode());
+    }
+
+    /**
+     * @param int[] $skillIds
+     */
+    private function saveSkills(array $skillIds): int
+    {
+        $this->client->request('PATCH', '/api/c_assignments/'.$this->assignment->getIid().'?cid='.$this->course->getId(), server: ['HTTP_SEC_FETCH_SITE' => 'same-origin', 'CONTENT_TYPE' => 'application/merge-patch+json'], content: json_encode(['skillIds' => $skillIds], JSON_THROW_ON_ERROR));
+
+        return $this->client->getResponse()->getStatusCode();
+    }
+
+    private function put(string $url, bool $acquired): int
+    {
+        $this->client->request('PUT', $url, server: ['HTTP_SEC_FETCH_SITE' => 'same-origin', 'CONTENT_TYPE' => 'application/json'], content: json_encode(['acquired' => $acquired], JSON_THROW_ON_ERROR));
+
+        return $this->client->getResponse()->getStatusCode();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function get(string $url): array
+    {
+        $this->assertSame(200, $this->send('GET', $url), (string) $this->client->getResponse()->getContent());
+
+        return json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
     }
 
     /**

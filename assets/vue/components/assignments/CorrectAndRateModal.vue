@@ -248,9 +248,37 @@
           </small>
         </div>
 
+        <!-- Skills linked to the assignment: a click gives the skill to the learner, or takes it back -->
+        <div
+          v-if="skills.length"
+          class="mb-5 flex flex-wrap items-center gap-2"
+          data-testid="assignment-skills"
+        >
+          <span class="text-body-2">{{ t("Skills") }}:</span>
+          <BaseButton
+            v-for="skill in skills"
+            :key="skill.id"
+            :aria-pressed="skill.acquired"
+            :disabled="savingSkill"
+            :icon="skill.acquired ? 'check' : 'close'"
+            :label="skill.title"
+            :type="skill.acquired ? 'success' : 'tertiary-alternative'"
+            size="small"
+            @click="toggleSkill(skill)"
+          />
+        </div>
+
+        <BaseSelect
+          v-if="!forceStudentView && !scoreLocked && scoreOptions.length"
+          id="assignment-score-model"
+          v-model="qualification"
+          :label="t('Score')"
+          :options="scoreOptions"
+          name="qualification"
+        />
         <!-- Not BaseInputNumber: the score needs one decimal at most and the locale of the platform -->
         <div
-          v-if="!forceStudentView && !scoreLocked"
+          v-else-if="!forceStudentView && !scoreLocked"
           class="field"
         >
           <FloatLabel variant="on">
@@ -411,12 +439,13 @@ import BaseTag from "../basecomponents/BaseTag.vue"
 import BaseTextArea from "../basecomponents/BaseTextArea.vue"
 import SectionHeader from "../layout/SectionHeader.vue"
 import assignmentService from "../../services/assignmentService"
-import { useRoute } from "vue-router"
+import { useRoute, useRouter } from "vue-router"
 import { useSecurityStore } from "../../store/securityStore"
 import InputNumber from "primevue/inputnumber"
 import DOMPurify from "dompurify"
 
 // Settings gating
+import { getCourseContext } from "../../utils/courseContext"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { useCourseSettings } from "../../store/courseSettingStore"
 
@@ -447,6 +476,7 @@ const selectedFile = ref(null)
 const qualification = ref(null)
 const submitting = ref(false)
 const route = useRoute()
+const router = useRouter()
 const routeParentNodeId = parseInt(route.params.node ?? "0", 10)
 const parentResourceNodeId = computed(() => props.parentNodeId ?? routeParentNodeId)
 const securityStore = useSecurityStore()
@@ -484,6 +514,36 @@ function deleteCorrection() {
       }
     },
   })
+}
+
+const skills = ref([])
+const savingSkill = ref(false)
+// Scores of the score model of the course, when it has one: they replace the free score.
+const scoreOptions = ref([])
+
+async function loadCorrectionOptions() {
+  skills.value = []
+  scoreOptions.value = []
+  if (forceStudentView.value) return
+  try {
+    const options = await assignmentService.getCorrectionOptions(props.item.iid)
+    skills.value = options.skills
+    scoreOptions.value = options.scoreOptions.map(({ label, value }) => ({ label: `${t(label)} (${value})`, value }))
+  } catch (e) {
+    notification.showErrorNotification(e)
+  }
+}
+
+async function toggleSkill(skill) {
+  savingSkill.value = true
+  try {
+    const response = await assignmentService.setSubmissionSkill(props.item.iid, skill.id, !skill.acquired)
+    skills.value = response.skills
+  } catch (e) {
+    notification.showErrorNotification(e)
+  } finally {
+    savingSkill.value = false
+  }
 }
 
 const { relativeDatetime } = useFormatDate()
@@ -900,6 +960,8 @@ watch(
       notification.showErrorNotification(e)
     }
 
+    await loadCorrectionOptions()
+
     if (canUseAiTaskGrader.value) {
       await loadAiProviders()
       await loadDefaultAiPrompt()
@@ -913,6 +975,19 @@ function onHide() {
 
 function close() {
   emit("update:modelValue", false)
+}
+
+// With work.allow_redirect_to_main_page_after_work_upload, sending goes back to the assignments. Not from the list of
+// the pending ones, which gives the node itself.
+function closeAfterSending() {
+  if (
+    props.parentNodeId === null &&
+    platform.getSetting("work.allow_redirect_to_main_page_after_work_upload") === "true"
+  ) {
+    router.push({ name: "AssignmentsList", params: { node: route.params.node }, query: getCourseContext() })
+    return
+  }
+  close()
 }
 
 async function submit() {
@@ -952,7 +1027,7 @@ async function submit() {
 
       notification.showSuccessNotification(t("Score updated successfully"))
       emit("commentSent")
-      close()
+      closeAfterSending()
     } catch (e) {
       console.warn("[Assignments][CorrectAndRateModal] Failed to update score through correction endpoint", e)
       notification.showErrorNotification(e)
@@ -997,7 +1072,7 @@ async function submit() {
     teacherOnly.value = false
     selectedFile.value = null
     emit("commentSent")
-    close()
+    closeAfterSending()
   } catch (e) {
     console.warn("[Assignments][CorrectAndRateModal] Failed to submit comment/grade/file", e)
     notification.showErrorNotification(e)

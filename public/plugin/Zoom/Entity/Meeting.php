@@ -22,6 +22,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Exception\NotSupported;
 use Doctrine\ORM\Mapping as ORM;
 use Exception;
+use Stringable;
 use ZoomPlugin;
 
 #[ORM\Entity(repositoryClass: MeetingRepository::class)]
@@ -413,7 +414,7 @@ class Meeting
      */
     public function getIntroduction(): string
     {
-        $introduction = sprintf('<h1>%s</h1>', $this->meetingInfoGet->topic);
+        $introduction = sprintf('<h1>%s</h1>', $this->escape($this->meetingInfoGet->topic));
         if (!$this->isGlobalMeeting()) {
             if (!empty($this->formattedStartTime)) {
                 $introduction .= $this->formattedStartTime;
@@ -423,19 +424,24 @@ class Meeting
             }
         }
         if ($this->user) {
-            $introduction .= sprintf('<p>%s</p>', $this->user->getFullName());
+            $introduction .= sprintf('<p>%s</p>', $this->escape($this->user->getFullName()));
         } elseif ($this->isCourseMeeting()) {
             if (null === $this->session) {
-                $introduction .= sprintf('<p class="main">%s</p>', $this->course);
+                $introduction .= sprintf('<p class="main">%s</p>', $this->escape($this->course));
             } else {
-                $introduction .= sprintf('<p class="main">%s (%s)</p>', $this->course, $this->session);
+                $introduction .= sprintf('<p class="main">%s (%s)</p>', $this->escape($this->course), $this->escape($this->session));
             }
         }
         if (!empty($this->meetingInfoGet->agenda)) {
-            $introduction .= sprintf('<p>%s</p>', $this->meetingInfoGet->agenda);
+            $introduction .= sprintf('<p>%s</p>', nl2br($this->escape($this->meetingInfoGet->agenda)));
         }
 
         return $introduction;
+    }
+
+    private function escape(string|Stringable|null $text): string
+    {
+        return htmlspecialchars((string) $text, ENT_QUOTES);
     }
 
     /**

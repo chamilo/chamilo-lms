@@ -90,6 +90,16 @@ final class LegacyPageGuardsTripwireTest extends TestCase
         $this->assertStringContainsString('!NotebookManager::canCurrentUserWrite()', $this->page('notebook/index.php'));
     }
 
+    public function testAccountCreationStaysBlockedWhenRegistrationIsDisabled(): void
+    {
+        $page = $this->page('auth/registration.php');
+        $this->assertStringNotContainsString('CourseInvitationRegistrationGate', $page);
+        $this->assertStringContainsString(
+            'if (\'false\' === api_get_setting(\'allow_registration\') && false === $userAlreadyRegisteredShowTerms) {',
+            $page
+        );
+    }
+
     private function page(string $path): string
     {
         return (string) file_get_contents(__DIR__.'/../../../public/main/'.$path);

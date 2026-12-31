@@ -12252,9 +12252,6 @@ msgstr "מידע על הקורס"
 msgid "No additional fields will be exported"
 msgstr "לא ייוצאו שדות נוספים"
 
-msgid "Time in course"
-msgstr "זמן בקורס"
-
 msgid "Average of all learners in all courses"
 msgstr "ממוצע של כל הלומדים בכל הקורסים"
 
@@ -15317,9 +15314,6 @@ msgstr "רשימת משתמשים שהוקצו למנהל משאבי אנוש"
 
 msgid "Assign courses to %s"
 msgstr "הקצה קורסים ל-%s"
-
-msgid "List of sessions on the platform"
-msgstr "רשימת הפעלות בפלטפורמה"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "הקצאת הפעלות למנהל משאבי אנוש"
@@ -27412,12 +27406,6 @@ msgstr "שמאל"
 msgid "Right"
 msgstr "ימין"
 
-msgid "Month"
-msgstr "חודש"
-
-msgid "Week"
-msgstr "שבוע"
-
 msgid "Icons text"
 msgstr "טקסט אייקונים"
 
@@ -27468,9 +27456,6 @@ msgstr "אחוז ציון"
 
 msgid "Score div percent"
 msgstr "ציון מחולק באחוז"
-
-msgid "Exercise and learning path"
-msgstr "מסלול תרגול ולמידה"
 
 msgid "Hide catalogue"
 msgstr "הסתר קטלוג"
@@ -27540,9 +27525,6 @@ msgstr "צ'מילו LMS"
 
 msgid "No course sessions for this user"
 msgstr "אין הפעלות קורס למשתמש זה"
-
-msgid "The attempted oral questions are %s"
-msgstr "ניסיונות השאלות בעל פה הם %s"
 
 msgid "Configure Chamilo colors"
 msgstr "הגדר צבעי Chamilo"
@@ -27730,14 +27712,8 @@ msgstr "שלב 1 - שפת התקנה"
 msgid "Please select installation language"
 msgstr "אנא בחר שפת התקנה"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "לא מוצא את השפה שלך ברשימה? צור איתנו קשר בכתובת info@chamilo.org כדי לתרום כמתרגם."
-
 msgid "Step 2 - Requirements"
 msgstr "שלב 2 - דרישות"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "אנא קרא את הדרישות הבאות ביסודיות."
 
 msgid "For more details %s"
 msgstr "לפרטים נוספים %s"
@@ -27852,9 +27828,6 @@ msgstr "חזור לחודשים"
 
 msgid "User registrations by creator"
 msgstr "הרשמות משתמשים לפי יוצר"
-
-msgid "Tools access"
-msgstr "גישה לכלים"
 
 msgid "Courses count"
 msgstr "מספר קורסים"
@@ -28385,9 +28358,6 @@ msgstr "אישור"
 msgid "Days"
 msgstr "ימים"
 
-msgid "Notification to remind the event"
-msgstr "התראה להזכרת האירוע"
-
 msgid "Checking push subscription..."
 msgstr "בודק מנוי דחיפה..."
 
@@ -28567,9 +28537,6 @@ msgstr "יעד דוא\"ל ניסיון"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "מסד נתונים באותו שם כבר קיים. הוא יימחק."
-
-msgid "Dear user"
-msgstr "משתמש יקר"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "אתה עומד להתחיל להשתמש באחת מפלטפורמות הלמידה המקוונות בקוד פתוח הטובות ביותר בשוק. כמו פרויקטים רבים אחרים בקוד פתוח, Chamilo נתמך על ידי קהילה גדולה של סטודנטים, מורים, מפתחים, יוצרי תוכן ועסקים המעוניינים לקדם את הפרויקט טוב יותר."
@@ -28840,9 +28807,6 @@ msgstr "משקל ציון"
 
 msgid "No invitations or records found"
 msgstr "לא נמצאו הזמנות או רישומים"
-
-msgid "Accept invitation"
-msgstr "קבל הזמנה"
 
 msgid "Reject invitation"
 msgstr "דחה הזמנה"
@@ -29420,9 +29384,6 @@ msgstr "הסר משתמשים מכתובות URL נבחרות"
 msgid "Add users to selected URLs"
 msgstr "הוסף משתמשים לכתובות URL נבחרות"
 
-msgid "Search users"
-msgstr "חפש משתמשים"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "חשבונות המשתמשים הוסרו מהקישור"
 
@@ -29459,9 +29420,6 @@ msgstr "שדות חובה"
 msgid "%s extension not available"
 msgstr "הרחבת %s אינה זמינה"
 
-msgid "Unknown"
-msgstr "לא ידוע"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "המשתמשים הבאים נכנסו לאחד או יותר קורסים מבלי להיות רשומים רשמית. הם יצרו פעילות בקורסים פתוחים אך אינם מופיעים בטבלאות ההרשמה לקורס."
 
@@ -29476,9 +29434,6 @@ msgstr "ביטולים"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "הרשמות מול ביטולים, לפי יום"
-
-msgid "Quarterly report"
-msgstr "דוח רבעוני"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "הרשמות קורס/מפגש, לפי יום"
@@ -29873,9 +29828,6 @@ msgstr "נדרש כתובת URL"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "אופציונלי - לדוגמה ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "תבנית פריסה"
-
 msgid "Loading templates..."
 msgstr "טוען תבניות..."
 
@@ -29884,9 +29836,6 @@ msgstr "בחר תבנית"
 
 msgid "Layout templates"
 msgstr "תבניות פריסה"
-
-msgid "Create template"
-msgstr "צור תבנית"
 
 msgid "Back to layouts"
 msgstr "חזור לפריסות"
@@ -29905,9 +29854,6 @@ msgstr "הצג JSON"
 
 msgid "Layout JSON details"
 msgstr "פרטי JSON של תבנית פריסה"
-
-msgid "Confirm deletion"
-msgstr "אשר מחיקה"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "האם אתה בטוח שברצונך למחוק תבנית זו?"
@@ -29941,9 +29887,6 @@ msgstr "פרטי פריסת עמוד"
 
 msgid "Loading layout..."
 msgstr "טוען פריסה..."
-
-msgid "Page layouts"
-msgstr "פריסות עמוד"
 
 msgid "Create layout"
 msgstr "צור פריסה"
@@ -30677,9 +30620,6 @@ msgstr "תג"
 msgid "Question media"
 msgstr "מדיה של שאלה"
 
-msgid "Loading..."
-msgstr "טוען..."
-
 msgid "ex. localhost"
 msgstr "למשל localhost"
 
@@ -30850,12 +30790,6 @@ msgstr "העלה לוגואים אופציונליים לכותרת ולדוא\"
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "כתוב שם קורס קצר ומשפיע, לדוגמה: ניהול חדשנות"
-
-msgid "Show advanced settings"
-msgstr "הצג הגדרות מתקדמות"
-
-msgid "Hide advanced settings"
-msgstr "הסתר הגדרות מתקדמות"
 
 msgid "Quality"
 msgstr "איכות"
@@ -31340,15 +31274,6 @@ msgstr "האם אתה בטוח שברצונך לנקות שיחה זו?"
 msgid "New messages"
 msgstr "הודעות חדשות"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "שלום %s,<br><br>אתה רשום ב-%s.<br>תוכל לגשת לחשבון שלך מ-<a href=\"%s\">כאן</a>.<br><br>פרטי הכניסה שלך הם:<br>שם משתמש: <strong>%s</strong><br>סיסמה: <strong>%s</strong><br><br>בברכה,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "אתה רשום ב-%s"
-
-msgid "You have been enrolled in a new course"
-msgstr "הרשמה לקורס חדש"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "שלום %s,<br><br>הרשמת לקבלת סשן חדש: <strong>%s</strong>.<br>תוכל לגשת לקורסים שלך מ-<a href=\"%s\">כאן</a>.<br><br>הסשנים הפעילים הנוכחיים שלך הם:<br><ul>%s</ul><br>בברכה,<br>Chamilo"
 
@@ -31495,9 +31420,6 @@ msgstr "טיפ: בחר “— העלה בלבד —” כדי לשמור ללא 
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "נא לבחור לפחות נמען אחד (“— העלה בלבד —” או משתמש כלשהו)"
-
-msgid "Sharing"
-msgstr "שיתוף"
 
 msgid "Selected files"
 msgstr "קבצים שנבחרו"
@@ -33293,9 +33215,6 @@ msgstr "הוספת וריאציה"
 msgid "Editor demo"
 msgstr "הדגמת עורך"
 
-msgid "Tool introduction"
-msgstr "מבוא לכלי"
-
 msgid "Data exchanges"
 msgstr "החלפת נתונים"
 
@@ -34006,9 +33925,6 @@ msgstr "אזורים זמינים"
 
 msgid "Selected paragraph"
 msgstr "פסקה נבחרת"
-
-msgid "Destination folder"
-msgstr "תיקיית יעד"
 
 msgid "Generate AI media"
 msgstr "יצירת מדיה מבוססת AI"
@@ -39893,9 +39809,6 @@ msgstr "קורסי מקור מהסשן"
 msgid "Destination courses from session"
 msgstr "קורסי יעד מהסשן"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "גישה ציבורית (גישה מורשית לכל חבר בקורס)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "צור %d מונחי מילון מונחים לקורס בנושא '%s', כל מונח בשורה נפרדת, עם ההגדרה בשורה הבאה ושורה ריקה אחת בין כל מונח. אל תוסיף עיצוב אחר לכותרת או להגדרה."
 
@@ -41242,9 +41155,6 @@ msgstr "טקסט נבחר"
 
 msgid "Learning technique"
 msgstr "טכניקת למידה"
-
-msgid "AI response"
-msgstr "תגובת בינה מלאכותית"
 
 msgid "AI request failed."
 msgstr "בקשת הבינה המלאכותית נכשלה."
@@ -46405,18 +46315,6 @@ msgstr "התג מוכן לשמירה"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "בחר תמונה (העלאה או Badge Studio) כדי לאפשר שמירה."
 
-msgid "Activities audit"
-msgstr "ביקורת פעילויות"
-
-msgid "Important activities"
-msgstr "פעילויות חשובות"
-
-msgid "Data type"
-msgstr "סוג דאטה"
-
-msgid "Reports catalog"
-msgstr "קטלוג דוחות"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "משאב"
@@ -46437,18 +46335,6 @@ msgstr "ערכי אירועים מוגנים מושמטים. חיפוש לפי �
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "כתובות IP מוסתרות; חיפוש לפי מילת מפתח אינו כולל ערכי אירועים."
 
-msgid "Login attempts"
-msgstr "ניסיונות כניסה"
-
-msgid "Simple IDS"
-msgstr "IDS פשוט"
-
-msgid "Detection type"
-msgstr "סוג זיהוי"
-
-msgid "All event types"
-msgstr "כל סוגי האירועים"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "100 הרשומות האחרונות"
@@ -46464,18 +46350,6 @@ msgstr "כתובות URL של בקשות, פרמטרים ומטענים מושמ
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "כתובות IP מוסתרות."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS מושבת כרגע. הגדר IDS_ENABLED=true בקובץ .env כדי להפעיל סריקה."
-
-msgid "Events by day (last 7 days)"
-msgstr "אירועים לפי יום (7 ימים אחרונים)"
-
-msgid "Events by type (last 30 days)"
-msgstr "אירועים לפי סוג (30 ימים אחרונים)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "כתובות IP תוקפות מובילות (30 ימים אחרונים)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46505,9 +46379,6 @@ msgstr "כתובות IP ייחודיות ליום (30 הימים האחרוני�
 msgid "Failed attempts"
 msgstr "ניסיונות כושלים"
 
-msgid "Failed"
-msgstr "נכשל"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "כתובות IP ייחודיות"
@@ -46522,14 +46393,8 @@ msgstr "למחוק ללא זיהוי חשבון זה? הנתונים האישי�
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "למחוק חשבון זה? החשבון יסומן כמחוק, ולא יימחק לצמיתות."
 
-msgid "Remove legal agreement"
-msgstr "הסר הסכם משפטי"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "להסיר את ההסכם המשפטי ואת בקשת הביטול שלו? בקשות הסרת חשבון אחרות יישמרו."
-
-msgid "Request type"
-msgstr "סוג בקשה"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "בקשות עבור משתמשים משותפים עם פורטלים אחרים מוגבלות למנהלים גלובליים."
@@ -46540,26 +46405,8 @@ msgstr "הזכות להישכח"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "לא ניתן היה לעבד את הבקשה. ייתכן שהיא השתנתה או שהפעולה מוגבלת."
 
-msgid "User consent list"
-msgstr "רשימת הסכמות משתמש"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% קובץ/ים לא ניתן/ו לקריאה (הרשאות) ולכן דולג/ו."
-
 msgid "A full scan can take several minutes."
 msgstr "סריקה מלאה עשויה להימשך מספר דקות."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "סריקה קודמת (החלה ב־%date%) הופסקה לפני שהסתיימה — התהליך אינו פעיל עוד. ניתן להתחיל סריקה חדשה בבטחה."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "סריקה מתבצעת כעת (החלה ב־%date%). סריקה מלאה עשויה להימשך מספר דקות; ניתן לטעון מחדש את הדף בבטחה כדי לבדוק את ההתקדמות."
-
-msgid "Alert history"
-msgstr "היסטוריית התראות"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "התראות מושהות כעת לצורכי תחזוקה. הן יחודשו אוטומטית ב-%date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "האם אתה בטוח שברצונך לאפס את סיסמאות המשתמשים שנבחרו?"
@@ -46573,71 +46420,17 @@ msgstr "בדוק את הדוח הנוכחי לפני ניסיון חוזר של 
 msgid "Commonly used password detected"
 msgstr "זוהתה סיסמה נפוצה"
 
-msgid "Currently processing"
-msgstr "מעבד כעת"
-
-msgid "E-mail settings need to be configured"
-msgstr "יש להגדיר את הגדרות הדוא\"ל"
-
-msgid "Establish new baseline"
-msgstr "הקם קו בסיס חדש"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "כל סריקה שמצאה משהו נשמרת גם לאחר פתרון הסטייה או קביעת בסיס חדש — בניגוד לדוח לעיל, סריקה נקייה או איפוס בסיס אינם מוחקים אותה לעולם."
-
-msgid "File integrity"
-msgstr "שלמות קבצים"
-
-msgid "Files scanned"
-msgstr "קבצים שנסרקו"
-
 msgid "Forced password reset"
 msgstr "איפוס סיסמה כפוי"
-
-msgid "Git remote changed"
-msgstr "ה־Git המרוחק שונה"
 
 msgid "Invalid user IDs."
 msgstr "מזהי משתמש לא חוקיים."
 
-msgid "Last scan"
-msgstr "סריקה אחרונה"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "השאר שדה זה ריק כדי לסרוק את כל המשתמשים הפעילים."
 
-msgid "No alert has been recorded yet."
-msgstr "טרם נרשמה התראה."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "טרם נוצר קו בסיס: סריקה זו הקימה אחד. שינויים ידווחו החל מהסריקה הבאה."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "עדיין אין קו בסיס. הסריקה הראשונה תקים אחד."
-
-msgid "No changes detected since the baseline."
-msgstr "לא זוהו שינויים מאז קו הבסיס."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "טרם בוצעה סריקה. ניתן להפעיל סריקה מכאן או משורת הפקודה עם app:file-integrity:scan."
-
-msgid "Password strength checker"
-msgstr "בודק חוזק סיסמה"
-
-msgid "Password to confirm pausing alerts"
-msgstr "סיסמה לאישור השהיית התראות"
-
-msgid "Password to confirm the new baseline"
-msgstr "סיסמה לאישור קו הבסיס החדש"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "השהה התראות למשך שעה אחת (לתחזוקה)"
-
-msgid "Pause for 1 hour"
-msgstr "השהה למשך שעה אחת"
-
-msgid "Permissions changed"
-msgstr "הרשאות שונו"
 
 msgid "Request password change"
 msgstr "בקש שינוי סיסמה"
@@ -46645,44 +46438,20 @@ msgstr "בקש שינוי סיסמה"
 msgid "Run a new scan"
 msgstr "הפעל סריקה חדשה"
 
-msgid "Run a scan now"
-msgstr "הפעל סריקה כעת"
-
 msgid "Run password strength scan"
 msgstr "הפעל סריקת חוזק סיסמאות"
 
 msgid "Scanning passwords..."
 msgstr "סורק סיסמאות..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "תזמן את הסריקה מ-crontab של המערכת, לדוגמה"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "חלק מהמשתמשים דולגו או שהפעולה נכשלה."
-
-msgid "Stop"
-msgstr "עצור"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "הגדרת ה-Git המרוחקת (.git\/config) השתנתה. יש לוודא ששינוי זה צפוי."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "הסריקה הופסקה מוקדם מכיוון שלא ניתן לקרוא תיקיית משנה (בדוק הרשאות קבצים). התוצאות להלן עשויות להיות חלקיות."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "רשומה זו קוצרה בזמן הלכידה; ראה את יומן ה־CEF לרשימה המלאה."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "דוח זה משווה את הקבצים המותקנים (הכולל את כל התיקיות למעט var\/ ו-.git\/, אם כי .git\/config עדיין נצפה כדי לזהות שליטה מרוחקת שנחטפה) מול קו בסיס מהימן, כדי לזהות הוספות, שינויים או מחיקות בלתי צפויות."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "דוח זה מציג משתמשים פעילים שסיסמתם הנוכחית תואמת לרשימת סיסמאות נפוצות. הסיסמה עצמה אינה מוצגת לעולם."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "הסריקה עשויה להימשך זמן רב מכיוון שיש לבדוק את סיסמת כל משתמש פעיל מול רשימת סיסמאות נפוצות. הסיסמאות אינן מוצגות לעולם."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "פעולה זו תסמוך על כל קובץ נוכחי כתקין, כולל כל שינוי שלא נסקר. להמשיך?"
 
 msgid "User IDs to scan"
 msgstr "מזהי משתמשים לסריקה"
@@ -46696,17 +46465,8 @@ msgstr "משתמשים עם סיסמאות נפוצות שנמצאו עד כה"
 msgid "Verified users"
 msgstr "משתמשים שאומתו"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "ניתן לעיין בדוח האחרון להלן. הפעלת סריקה, השהיית התראות או הקמת קו בסיס חדש דורשת מנהל מערכת גלובלי."
-
-msgid "files"
-msgstr "קבצים"
-
 msgid "Acronym"
 msgstr "ראשי תיבות"
-
-msgid "The sum of all values must be 100"
-msgstr "הסכום של כל הערכים חייב להיות 100"
 
 msgid "This grading model is in use."
 msgstr "מודל הציון הזה נמצא בשימוש."
@@ -46759,9 +46519,6 @@ msgstr "פרמטרי בקשה לא חוקיים."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "מסמכי HTML רב־לשוניים אינם נתמכים בעריכה באמצעות בינה מלאכותית."
 
-msgid "Next"
-msgstr "הבא"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "לא נמצאו המלצות ליישום או שינויים במסמך."
 
@@ -46782,9 +46539,6 @@ msgstr "ממתין לבדיקה"
 
 msgid "Preview available"
 msgstr "תצוגה מקדימה זמינה"
-
-msgid "Previous"
-msgstr "קודם"
 
 msgid "Restore original version"
 msgstr "שחזור הגרסה המקורית"
@@ -46809,12 +46563,6 @@ msgstr "בחר לפחות המלצה אחת."
 
 msgid "Selected recommendations"
 msgstr "המלצות שנבחרו"
-
-msgid "Session"
-msgstr "מושב"
-
-msgid "Status"
-msgstr "סטטוס"
 
 msgid "The AI analysis could not be completed."
 msgstr "לא ניתן היה להשלים את ניתוח הבינה המלאכותית."
@@ -46873,9 +46621,6 @@ msgstr "מסמך מקורי"
 msgid "Proposed document"
 msgstr "מסמך מוצע"
 
-msgid "Open document"
-msgstr "פתח מסמך"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "הניתוח הגיע למגבלה המוגדרת של %limit% מסמכים עצמאיים. ייתכן שמסמכים אחרים לא נכללו."
 
@@ -46891,53 +46636,8 @@ msgstr "מצב: TXT (עיבוד טקסט)"
 msgid "Write your question for the AI..."
 msgstr "כתוב את שאלתך לבינה המלאכותית..."
 
-msgid "Navigation"
-msgstr "ניווט"
-
-msgid "Documents"
-msgstr "מסמכים"
-
-msgid "AI analyzer"
-msgstr "מנתח AI"
-
-msgid "Course homepage"
-msgstr "דף הבית של הקורס"
-
-msgid "In progress"
-msgstr "בתהליך"
-
-msgid "Added"
-msgstr "התווסף"
-
-msgid "Removed"
-msgstr "הוסר"
-
 msgid "Mode: unsupported"
 msgstr "מצב: לא נתמך"
-
-msgid "AI provider"
-msgstr "ספק AI"
-
-msgid "Prompt"
-msgstr "הנחיה"
-
-msgid "Answer"
-msgstr "תשובה"
-
-msgid "Student linking requests"
-msgstr "בקשות קישור של סטודנטים"
-
-msgid "Linked to student"
-msgstr "מקושר לתלמיד"
-
-msgid "Student linking request accepted"
-msgstr "בקשת קישור סטודנט התקבלה"
-
-msgid "Student linking request rejected"
-msgstr "בקשת קישור לתלמיד נדחתה"
-
-msgid "Student link removed"
-msgstr "קישור סטודנט הוסר"
 
 msgid "This student linking request is no longer available."
 msgstr "בקשת קישור הסטודנט אינה זמינה עוד."
@@ -46945,167 +46645,26 @@ msgstr "בקשת קישור הסטודנט אינה זמינה עוד."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "סטודנט זה כבר מקושר למנהל משאבי האנוש."
 
-msgid "Request linking to student"
-msgstr "בקש קישור לתלמיד"
-
-msgid "Request linking with student"
-msgstr "בקש קישור עם תלמיד"
-
-msgid "Link me to student"
-msgstr "קשר אותי לתלמיד"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "אנא בחר את התלמיד שאליו ברצונך לבקש קישור, כדי שמנהלי המערכת יוכלו לבדוק ולאשר את בקשתך. אנא שים לב שהליכים ניהוליים נאותים היו צריכים לפעול תחילה כדי להבטיח שהמנהל יוכל לקבל את בקשתך באופן חוקי."
-
-msgid "Linking request added"
-msgstr "נוספה בקשת קישור"
-
 msgid "No new linking requests were needed."
 msgstr "לא נדרשו בקשות קישור חדשות."
 
 msgid "Select no more than 100 students at a time."
 msgstr "בחר לא יותר מ־100 סטודנטים בכל פעם."
 
-msgid "Report role matrix"
-msgstr "דוח מטריצת תפקידים"
-
-msgid "Report permission categories"
-msgstr "דוח קטגוריות הרשאות"
-
-msgid "Permission"
-msgstr "הרשאה"
-
-msgid "Canonical URL"
-msgstr "כתובת URL קנונית"
-
-msgid "Legacy URL"
-msgstr "כתובת URL מדור קודם"
-
-msgid "Permission category"
-msgstr "קטגוריית הרשאה"
-
-msgid "Teachers time report"
-msgstr "דוח זמן של המורים"
-
-msgid "Excel export"
-msgstr "ייצוא לאקסל"
-
 msgid "Invalid date range."
 msgstr "טווח תאריכים לא תקין."
-
-msgid "Time spent between %s and %s"
-msgstr "זמן שהוקדש בין %s ל-%s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "דוח שעות כולל כל הקורסים והמפגשים, לפי מורה"
-
-msgid "Time report for course %s"
-msgstr "דוח זמן עבור הקורס %s"
-
-msgid "Time report for session %s"
-msgstr "דוח זמן עבור הפגישה %s"
-
-msgid "Time report for teacher %s"
-msgstr "דוח זמן למורה %s"
-
-msgid "Tutor"
-msgstr "מדריך"
-
-msgid "Total time"
-msgstr "סך הכל זמן"
-
-msgid "Code"
-msgstr "מזהה"
-
-msgid "Tutor name"
-msgstr "שם המדריך"
-
-msgid "Time spent in portal"
-msgstr "זמן שהייה בפורטל"
-
-msgid "First login in platform"
-msgstr "כניסה ראשונה לפלטפורמה"
-
-msgid "Latest login in platform"
-msgstr "כניסה אחרונה לפלטפורמה"
 
 msgid "Number of students"
 msgstr "מספר סטודנטים"
 
-msgid "Number of works"
-msgstr "מספר יצירות"
-
-msgid "Last work"
-msgstr "עבודה אחרונה"
-
-msgid "h"
-msgstr "ש"
-
-msgid "Access denied"
-msgstr "גישה נדחתה"
-
-msgid "Add"
-msgstr "הוסף"
-
-msgid "An error occurred. Please try again."
-msgstr "אירעה שגיאה. נסה שוב."
-
-msgid "Back"
-msgstr "חזרה"
-
-msgid "Cancel"
-msgstr "ביטול"
-
-msgid "Category exists"
-msgstr "קיימת קטגוריה"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "בדוק את גיליון הציונים ואת התלויות שלו."
-
-msgid "Course"
-msgstr "קורס"
-
-msgid "Course list"
-msgstr "רשימת קורסים"
-
-msgid "Depends on assessments"
-msgstr "תלוי בהערכות"
-
-msgid "Detail"
-msgstr "פרט"
-
-msgid "Edit"
-msgstr "ערוך"
-
-msgid "Gradebooks"
-msgstr "פנקסי ציונים"
-
-msgid "Loading"
-msgstr "טוען"
 
 msgid "Mandatory courses"
 msgstr "קורסים חובה"
 
-msgid "Minimum number of assessments to validate"
-msgstr "מספר מינימלי של הערכות לאימות"
-
-msgid "Name"
-msgstr "שם"
-
 msgid "Name or course code"
 msgstr "שם או קוד קורס"
-
-msgid "No"
-msgstr "לא"
-
-msgid "No results found"
-msgstr "לא נמצאו תוצאות"
-
-msgid "Not found"
-msgstr "לא נמצא"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "מספר הערכות לאימות בתלות"
 
 msgid "Other courses"
 msgstr "קורסים אחרים"
@@ -47113,59 +46672,17 @@ msgstr "קורסים אחרים"
 msgid "Other courses passed"
 msgstr "קורסים אחרים שעברו"
 
-msgid "Passed"
-msgstr "עבר"
-
-msgid "Reset"
-msgstr "אתחול"
-
-msgid "Save"
-msgstr "שמור"
-
-msgid "Search"
-msgstr "חיפוש"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "המספר הנדרש עולה על התלויות שנבחרו."
 
-msgid "This gradebook has no dependency"
-msgstr "לספר הציונים הזה אין תלות"
-
-msgid "Update successful"
-msgstr "העדכון הצליח"
-
-msgid "Users"
-msgstr "משתמשים"
-
-msgid "Weight"
-msgstr "משקל"
-
-msgid "Yes"
-msgstr "כן"
-
-msgid "Special exports"
-msgstr "ייצוא מיוחד"
-
-msgid "Special create full backup"
-msgstr "יצירת גיבוי מלא מיוחד"
-
-msgid "Special let me select items"
-msgstr "תן לי לבחור פריטים מיוחדים"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "זו פעולה כבדה מאוד. הפעל אותה מחוץ לשעות השימוש הרגילות."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "מסמכים שהם טיוטות (לא פורסמו) נכללים בייצוא: שם הקובץ שלהם מסתיים ב־(#) לפני הסיומת."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "בחירת מפגש כוללת גם את מסמכי קורס הבסיס."
 
 msgid "No documents to export."
 msgstr "אין מסמכים לייצוא."
-
-msgid "Create a backup"
-msgstr "צור גיבוי"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "ציון חלקי: חלק מהתשובות עדיין לא נבדקו."
@@ -47245,12 +46762,6 @@ msgstr "בתרגיל זה אין שאלה לציון ידני."
 msgid "This exercise is locked by gradebook."
 msgstr "תרגיל זה נעול על ידי ספר הציונים."
 
-msgid "Assign users to URLs from CSV"
-msgstr "הקצה משתמשים לכתובות URL מקובץ CSV"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "הסר משתמשים מכתובות URL באמצעות קובץ CSV"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "העלו קובץ CSV עם שתי עמודות: שם משתמש וכתובת URL. כל כתובת URL חייבת להתחיל ב־https:// ולהסתיים ב־/. משימות קיימות לא יוסרו."
 
@@ -47304,9 +46815,6 @@ msgstr "ערוץ Slack"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "מזהה ערוץ (למשל C0123456789) להתראות של קורס זה. השאר ריק כדי להשתמש בערוץ הפלטפורמה. הזמן תחילה את אפליקציית Slack לערוץ."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "סיסמה זו פשוטה מדי. השתמש בכרטיס כזה"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "גרסה זו תשוחזר. התוכן הנוכחי יישאר בהיסטוריה."

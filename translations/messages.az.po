@@ -12244,9 +12244,6 @@ msgstr "Kurs haqqında məlumat"
 msgid "No additional fields will be exported"
 msgstr "Əlavə sahələr ixrac edilməyəcək"
 
-msgid "Time in course"
-msgstr "Kursda keçirilmiş vaxt"
-
 msgid "Average of all learners in all courses"
 msgstr "Bütün kurslardakı bütün tələbələrin orta göstəricisi"
 
@@ -15309,9 +15306,6 @@ msgstr "İnsan resursları menecerinə təyin edilmiş istifadəçilərin siyah�
 
 msgid "Assign courses to %s"
 msgstr "%s üçün kurslar təyin et"
-
-msgid "List of sessions on the platform"
-msgstr "Platformadakı sessiyaların siyahısı"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "İnsan resursları menecerinə sessiyalar təyin et"
@@ -27400,12 +27394,6 @@ msgstr "Sol"
 msgid "Right"
 msgstr "Sağ"
 
-msgid "Month"
-msgstr "Ay"
-
-msgid "Week"
-msgstr "Həftə"
-
 msgid "Icons text"
 msgstr "İşarələrin mətni"
 
@@ -27456,9 +27444,6 @@ msgstr "Bal faizi"
 
 msgid "Score div percent"
 msgstr "Bal nisbəti və faizi"
-
-msgid "Exercise and learning path"
-msgstr "Tapşırıq və təlim yolu"
 
 msgid "Hide catalogue"
 msgstr "Kataloqu gizlət"
@@ -27528,9 +27513,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "Bu istifadəçi üçün kurs sessiyası yoxdur"
-
-msgid "The attempted oral questions are %s"
-msgstr "Cavablandırılmağa cəhd edilmiş şifahi suallar: %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Chamilo rənglərini tənzimlə"
@@ -27718,14 +27700,8 @@ msgstr "Addım 1: quraşdırma dili"
 msgid "Please select installation language"
 msgstr "Quraşdırma dilini seçin"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "Dilinizi siyahıda tapa bilmirsiniz? Tərcüməçi kimi töhfə vermək üçün info@chamilo.org ünvanında bizimlə əlaqə saxlayın."
-
 msgid "Step 2 - Requirements"
 msgstr "Addım 2: tələblər"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Aşağıdakı tələbləri diqqətlə oxuyun."
 
 msgid "For more details %s"
 msgstr "Ətraflı məlumat üçün %s"
@@ -27840,9 +27816,6 @@ msgstr "Aylara qayıt"
 
 msgid "User registrations by creator"
 msgstr "Yaradana görə istifadəçi qeydiyyatları"
-
-msgid "Tools access"
-msgstr "Alətlərə giriş"
 
 msgid "Courses count"
 msgstr "Kurs sayı"
@@ -28372,9 +28345,6 @@ msgstr "Təsdiq"
 msgid "Days"
 msgstr "Gün"
 
-msgid "Notification to remind the event"
-msgstr "Tədbiri xatırladan bildiriş"
-
 msgid "Checking push subscription..."
 msgstr "Ani bildirişlərə abunəlik yoxlanılır..."
 
@@ -28554,9 +28524,6 @@ msgstr "Sınaq e-poçtunun təyinat ünvanı"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "Eyni adlı verilənlər bazası artıq mövcuddur. O silinəcək."
-
-msgid "Dear user"
-msgstr "Hörmətli istifadəçi"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "Siz bazarda mövcud olan ən yaxşı açıq mənbəli elektron təhsil platformalarından birindən istifadə etməyə başlamaq üzrəsiniz. Bir çox digər açıq mənbəli layihələr kimi Chamilo da layihəni daha yaxşı tanıtmaq istəyən tələbələrdən, müəllimlərdən, proqramçılardan, məzmun yaradıcılarından və müəssisələrdən ibarət böyük icma tərəfindən dəstəklənir."
@@ -28827,9 +28794,6 @@ msgstr "Qiymətin çəkisi"
 
 msgid "No invitations or records found"
 msgstr "Dəvət və ya qeyd tapılmadı"
-
-msgid "Accept invitation"
-msgstr "Dəvəti qəbul et"
 
 msgid "Reject invitation"
 msgstr "Dəvəti rədd et"
@@ -29407,9 +29371,6 @@ msgstr "İstifadəçiləri seçilmiş URL-lərdən çıxar"
 msgid "Add users to selected URLs"
 msgstr "İstifadəçiləri seçilmiş URL-lərə əlavə et"
 
-msgid "Search users"
-msgstr "İstifadəçiləri axtar"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "İstifadəçi hesablarının URL-ə təyinatı ləğv edildi"
 
@@ -29446,9 +29407,6 @@ msgstr "Məcburi sahələr"
 msgid "%s extension not available"
 msgstr "%s genişlənməsi mövcud deyil"
 
-msgid "Unknown"
-msgstr "Naməlum"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "Aşağıdakı istifadəçilər rəsmi qeydiyyatdan keçmədən bir və ya bir neçə kursa daxil olublar. Onlar açıq kurslarda fəaliyyət göstəriblər, lakin kursa qeydiyyat cədvəllərində göstərilmirlər."
 
@@ -29463,9 +29421,6 @@ msgstr "Qeydiyyatın ləğvi"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Günlər üzrə qeydiyyatlar və qeydiyyat ləğvləri"
-
-msgid "Quarterly report"
-msgstr "Rüblük hesabat"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Günlər üzrə kurs/sessiya qeydiyyatları"
@@ -29860,9 +29815,6 @@ msgstr "URL tələb olunur"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "İstəyə bağlıdır, məsələn, ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Tərtibat şablonu"
-
 msgid "Loading templates..."
 msgstr "Şablonlar yüklənir..."
 
@@ -29871,9 +29823,6 @@ msgstr "Şablon seçin"
 
 msgid "Layout templates"
 msgstr "Tərtibat şablonları"
-
-msgid "Create template"
-msgstr "Şablon yarat"
 
 msgid "Back to layouts"
 msgstr "Tərtibatlara qayıt"
@@ -29892,9 +29841,6 @@ msgstr "JSON-a bax"
 
 msgid "Layout JSON details"
 msgstr "Tərtibatın JSON təfərrüatları"
-
-msgid "Confirm deletion"
-msgstr "Silinməni təsdiqlə"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "Bu şablonu silmək istədiyinizə əminsiniz?"
@@ -29928,9 +29874,6 @@ msgstr "Səhifə tərtibatının təfərrüatları"
 
 msgid "Loading layout..."
 msgstr "Tərtibat yüklənir..."
-
-msgid "Page layouts"
-msgstr "Səhifə tərtibatları"
 
 msgid "Create layout"
 msgstr "Tərtibat yarat"
@@ -30664,9 +30607,6 @@ msgstr "Nişan"
 msgid "Question media"
 msgstr "Sualın media faylı"
 
-msgid "Loading..."
-msgstr "Yüklənir..."
-
 msgid "ex. localhost"
 msgstr "məsələn, localhost"
 
@@ -30837,12 +30777,6 @@ msgstr "İstəyə bağlı başlıq və e-poçt loqolarını yükləyin. SVG form
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Qısa və diqqətçəkən kurs adı yazın, məsələn: İnnovasiyaların idarə edilməsi"
-
-msgid "Show advanced settings"
-msgstr "Əlavə parametrləri göstər"
-
-msgid "Hide advanced settings"
-msgstr "Əlavə parametrləri gizlət"
 
 msgid "Quality"
 msgstr "Keyfiyyət"
@@ -31327,15 +31261,6 @@ msgstr "Bu söhbəti təmizləmək istədiyinizə əminsiniz?"
 msgid "New messages"
 msgstr "Yeni mesajlar"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Salam %s,<br><br>Siz %s üzərində qeydiyyatdan keçmisiniz.<br>Hesabınıza <a href=\"%s\">buradan</a> daxil ola bilərsiniz.<br><br>Giriş məlumatlarınız:<br>İstifadəçi adı: <strong>%s</strong><br>Parol: <strong>%s</strong><br><br>Hörmətlə,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "Siz %s üzərində qeydiyyatdan keçmisiniz"
-
-msgid "You have been enrolled in a new course"
-msgstr "Yeni kursa yazılmısınız"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Salam %s,<br><br>Yeni sessiyaya yazılmısınız: <strong>%s</strong>.<br>Kurslarınıza <a href=\"%s\">buradan</a> daxil ola bilərsiniz.<br><br>Hazırda aktiv sessiyalarınız:<br><ul>%s</ul><br>Hörmətlə,<br>Chamilo"
 
@@ -31482,9 +31407,6 @@ msgstr "Məsləhət: heç kimə göndərmədən saxlamaq üçün “Yalnız yük
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Ən azı bir alıcı seçin (“Yalnız yüklə” və ya istənilən istifadəçi)"
-
-msgid "Sharing"
-msgstr "Paylaşma"
 
 msgid "Selected files"
 msgstr "Seçilmiş fayllar"
@@ -33280,9 +33202,6 @@ msgstr "Variant əlavə et"
 msgid "Editor demo"
 msgstr "Redaktorun nümayişi"
 
-msgid "Tool introduction"
-msgstr "Alətin təqdimatı"
-
 msgid "Data exchanges"
 msgstr "Məlumat mübadilələri"
 
@@ -33993,9 +33912,6 @@ msgstr "Mövcud sahələr"
 
 msgid "Selected paragraph"
 msgstr "Seçilmiş abzas"
-
-msgid "Destination folder"
-msgstr "Hədəf qovluq"
 
 msgid "Generate AI media"
 msgstr "Süni intellektlə media yarat"
@@ -39880,9 +39796,6 @@ msgstr "Sessiyadakı mənbə kurslar"
 msgid "Destination courses from session"
 msgstr "Sessiyadakı hədəf kurslar"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Ümumi giriş (kursun istənilən üzvünə giriş icazəsi verilir)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Lüğət üçün %d termin yarat. Kursun mövzusu: '%s'. Hər termini ayrıca sətirdə, tərifini növbəti sətirdə yaz və terminlər arasında bir boş sətir saxla. Başlıq və tərif üçün başqa heç bir formatlaşdırma əlavə etmə."
 
@@ -41229,9 +41142,6 @@ msgstr "Seçilmiş mətn"
 
 msgid "Learning technique"
 msgstr "Öyrənmə üsulu"
-
-msgid "AI response"
-msgstr "Süni intellektin cavabı"
 
 msgid "AI request failed."
 msgstr "Süni intellekt sorğusu uğursuz oldu."
@@ -46392,18 +46302,6 @@ msgstr "Nişan yadda saxlamağa hazırdır"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Yadda saxlamağı aktivləşdirmək üçün şəkil seçin (yükləmə və ya Badge Studio)."
 
-msgid "Activities audit"
-msgstr "Fəaliyyətlərin auditi"
-
-msgid "Important activities"
-msgstr "Vacib fəaliyyətlər"
-
-msgid "Data type"
-msgstr "Verilənlərin növü"
-
-msgid "Reports catalog"
-msgstr "Hesabat kataloqu"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Resurs"
@@ -46424,18 +46322,6 @@ msgstr "Qorunan hadisə dəyərləri buraxılır. Açar söz axtarışı qorunan
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP ünvanları gizlədilir; açar söz axtarışı hadisə dəyərlərini istisna edir."
 
-msgid "Login attempts"
-msgstr "Giriş cəhdləri"
-
-msgid "Simple IDS"
-msgstr "Sadə IDS"
-
-msgid "Detection type"
-msgstr "Aşkarlama növü"
-
-msgid "All event types"
-msgstr "Bütün hadisə növləri"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Son 100 qeyd"
@@ -46451,18 +46337,6 @@ msgstr "Həssas məlumatları qorumaq üçün sorğu URL-ləri, parametrlər və
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP ünvanları gizlədilir."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS hazırda deaktivdir. Skanlamanı aktivləşdirmək üçün .env faylında IDS_ENABLED=true təyin edin."
-
-msgid "Events by day (last 7 days)"
-msgstr "Günlər üzrə hadisələr (son 7 gün)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Növlər üzrə hadisələr (son 30 gün)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "Ən çox hücum edən IP-lər (son 30 gün)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46492,9 +46366,6 @@ msgstr "Günə görə unikal IP-lər (son 30 gün)"
 msgid "Failed attempts"
 msgstr "Uğursuz cəhdlər"
 
-msgid "Failed"
-msgstr "Keçməyib"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Unikal IP-lər"
@@ -46509,14 +46380,8 @@ msgstr "Bu hesabı anonimləşdirmək? Şəxsi məlumatlar geri dönməz şəkil
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Bu hesabı silmək? Hesab silinmiş kimi işarələnəcək, daimi silinməyəcək."
 
-msgid "Remove legal agreement"
-msgstr "Hüquqi razılığı ləğv et"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Hüquqi razılaşmanı və onun geri çəkilmə sorğusunu silmək? Digər hesab silmə sorğuları saxlanılacaq."
-
-msgid "Request type"
-msgstr "Sorğunun növü"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Digər portallarla paylaşılan istifadəçilər üçün sorğular yalnız qlobal administratorlarla məhdudlaşır."
@@ -46527,26 +46392,8 @@ msgstr "Unudulma hüququ"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Sorğu emal edilə bilmədi. Dəyişmiş ola bilər və ya əməliyyat məhdudlaşdırılmış ola bilər."
 
-msgid "User consent list"
-msgstr "İstifadəçi razılıqları siyahısı"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% faylı oxumaq mümkün olmadı (icazələr) və onlar ötürüldü."
-
 msgid "A full scan can take several minutes."
 msgstr "Tam skan bir neçə dəqiqə çəkə bilər."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "Əvvəlki yoxlama (başlama vaxtı: %date%) tamamlanmadan kəsilib. Proses artıq işləmir. Təhlükəsiz şəkildə yeni yoxlama başlada bilərsiniz."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "Hazırda yoxlama davam edir (başlama vaxtı: %date%). Tam yoxlama bir neçə dəqiqə çəkə bilər; gedişatı yoxlamaq üçün bu səhifəni təhlükəsiz yenidən yükləmək olar."
-
-msgid "Alert history"
-msgstr "Xəbərdarlıq tarixçəsi"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "Texniki xidmət üçün xəbərdarlıqlar hazırda dayandırılıb. Onlar %date% tarixində avtomatik bərpa olunacaq."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Seçilmiş istifadəçilərin parollarını sıfırlamaq istədiyinizə əminsiniz?"
@@ -46560,71 +46407,17 @@ msgstr "Bu əməliyyatı yenidən cəhd etməzdən əvvəl cari hesabatı yoxlay
 msgid "Commonly used password detected"
 msgstr "Tez-tez istifadə olunan parol aşkarlandı"
 
-msgid "Currently processing"
-msgstr "Hazırda emal edilir"
-
-msgid "E-mail settings need to be configured"
-msgstr "E-poçt parametrləri tənzimlənməlidir"
-
-msgid "Establish new baseline"
-msgstr "Yeni ilkin vəziyyət təyin et"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Dəyişiklik aşkar edən hər yoxlama, uyğunsuzluq aradan qaldırıldıqdan və ya yeni ilkin vəziyyət təyin edildikdən sonra da saxlanılır. Yuxarıdakı hesabatdan fərqli olaraq, problemsiz yoxlama və ya ilkin vəziyyətin yenidən təyin edilməsi bu tarixçəni heç vaxt təmizləmir."
-
-msgid "File integrity"
-msgstr "Fayl bütövlüyü"
-
-msgid "Files scanned"
-msgstr "Yoxlanılmış fayllar"
-
 msgid "Forced password reset"
 msgstr "Məcburi parol sıfırlanması"
-
-msgid "Git remote changed"
-msgstr "Git uzaq repozitoriyası dəyişdirilib"
 
 msgid "Invalid user IDs."
 msgstr "Etibarsız istifadəçi ID-ləri."
 
-msgid "Last scan"
-msgstr "Son yoxlama"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Bütün aktiv istifadəçiləri skan etmək üçün bu sahəni boş buraxın."
 
-msgid "No alert has been recorded yet."
-msgstr "Hələ xəbərdarlıq qeydə alınmayıb."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "İlkin vəziyyət hələ mövcud deyildi: bu yoxlama onu yaratdı. Dəyişikliklər növbəti yoxlamadan etibarən bildiriləcək."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Hələ baza xətti yoxdur. İlk skan onu yaradacaq."
-
-msgid "No changes detected since the baseline."
-msgstr "İlkin vəziyyətdən sonra dəyişiklik aşkar edilməyib."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Hələ yoxlama aparılmayıb. Buradan və ya əmr sətrində app:file-integrity:scan əmri ilə yoxlama başladın."
-
-msgid "Password strength checker"
-msgstr "Parolun etibarlılıq yoxlayıcısı"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Xəbərdarlıqların dayandırılmasını təsdiqləmək üçün parol"
-
-msgid "Password to confirm the new baseline"
-msgstr "Yeni ilkin vəziyyəti təsdiqləmək üçün parol"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Xəbərdarlıqları 1 saatlıq dayandır (texniki xidmət üçün)"
-
-msgid "Pause for 1 hour"
-msgstr "1 saatlıq dayandır"
-
-msgid "Permissions changed"
-msgstr "İcazələr dəyişdirilib"
 
 msgid "Request password change"
 msgstr "Parol dəyişikliyi tələb et"
@@ -46632,44 +46425,20 @@ msgstr "Parol dəyişikliyi tələb et"
 msgid "Run a new scan"
 msgstr "Yeni skan işə sal"
 
-msgid "Run a scan now"
-msgstr "İndi yoxlama apar"
-
 msgid "Run password strength scan"
 msgstr "Parol gücü skanını işə sal"
 
 msgid "Scanning passwords..."
 msgstr "Parollar skan edilir..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "Yoxlamanı sistemin crontab faylından planlaşdırın, məsələn"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Bəzi istifadəçilər atlandı və ya əməliyyat uğursuz oldu."
-
-msgid "Stop"
-msgstr "Dayandır"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Git uzaq repozitoriya konfiqurasiyası (.git/config) dəyişib. Bunun gözlənilən dəyişiklik olduğunu yoxlayın."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "Alt qovluğu oxumaq mümkün olmadığı üçün yoxlama vaxtından əvvəl dayandı (fayl icazələrini yoxlayın). Aşağıdakı nəticələr natamam ola bilər."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "Bu qeyd qeydə alınarkən qısaldılıb; tam siyahı üçün CEF jurnalına baxın."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "Bu hesabat gözlənilməz əlavələri, dəyişiklikləri və ya silinmələri aşkar etmək üçün quraşdırılmış faylları etibarlı ilkin vəziyyətlə müqayisə edir (var/ və .git/ istisna olmaqla hər şey yoxlanılır, lakin ələ keçirilmiş uzaq repozitoriyanı aşkar etmək üçün .git/config izlənməyə davam edir)."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Bu hesabat cari parolu tez-tez istifadə olunan parollar siyahısına uyğun gələn aktiv istifadəçiləri sadalayır. Parolun özü heç vaxt göstərilmir."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Bu skan vaxt apara bilər, çünki hər aktiv istifadəçi parolu tez-tez istifadə olunan parollar siyahısı ilə yoxlanılmalıdır. Parollar heç vaxt göstərilmir."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "Bu əməl yoxlanılmamış dəyişikliklər də daxil olmaqla bütün cari faylları düzgün hesab edəcək. Davam edilsin?"
 
 msgid "User IDs to scan"
 msgstr "Skan ediləcək istifadəçi ID-ləri"
@@ -46683,17 +46452,8 @@ msgstr "İndiyədək tapılan tez-tez istifadə olunan parolları olan istifadə
 msgid "Verified users"
 msgstr "Yoxlanılmış istifadəçilər"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "Ən son hesabatı aşağıda nəzərdən keçirə bilərsiniz. Yoxlama aparmaq, xəbərdarlıqları dayandırmaq və ya yeni ilkin vəziyyət təyin etmək üçün ümumi administrator səlahiyyəti tələb olunur."
-
-msgid "files"
-msgstr "fayl"
-
 msgid "Acronym"
 msgstr "Akronim"
-
-msgid "The sum of all values must be 100"
-msgstr "Bütün dəyərlərin cəmi 100 olmalıdır"
 
 msgid "This grading model is in use."
 msgstr "Bu qiymətləndirmə modeli istifadədədir."
@@ -46746,9 +46506,6 @@ msgstr "Yanlış sorğu parametrləri."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Çoxdilli HTML sənədləri AI redaktəsi tərəfindən dəstəklənmir."
 
-msgid "Next"
-msgstr "Növbəti"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Tətbiq edilə bilən tövsiyə və ya sənəd dəyişikliyi tapılmadı."
 
@@ -46769,9 +46526,6 @@ msgstr "Nəzərdən keçirmə gözləyir"
 
 msgid "Preview available"
 msgstr "Önizləmə mövcuddur"
-
-msgid "Previous"
-msgstr "Əvvəlki"
 
 msgid "Restore original version"
 msgstr "Orijinal versiyanı bərpa et"
@@ -46796,12 +46550,6 @@ msgstr "Ən azı bir tövsiyə seçin."
 
 msgid "Selected recommendations"
 msgstr "Seçilmiş tövsiyələr"
-
-msgid "Session"
-msgstr "Sessiya"
-
-msgid "Status"
-msgstr "Vəziyyət"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI analizi tamamlanmadı."
@@ -46860,9 +46608,6 @@ msgstr "Orijinal sənəd"
 msgid "Proposed document"
 msgstr "Təklif olunan sənəd"
 
-msgid "Open document"
-msgstr "Sənədi aç"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analiz %limit% müstəqil sənəd limitinə çatıb. Digər sənədlər daxil edilməmiş ola bilər."
 
@@ -46878,53 +46623,8 @@ msgstr "Rejim: TXT (mətn emalı)"
 msgid "Write your question for the AI..."
 msgstr "AI üçün sualınızı yazın..."
 
-msgid "Navigation"
-msgstr "Naviqasiya"
-
-msgid "Documents"
-msgstr "Sənədlər"
-
-msgid "AI analyzer"
-msgstr "Süni intellekt təhlilçisi"
-
-msgid "Course homepage"
-msgstr "Kursun ana səhifəsi"
-
-msgid "In progress"
-msgstr "İcra olunur"
-
-msgid "Added"
-msgstr "Əlavə edilib"
-
-msgid "Removed"
-msgstr "Çıxarıldı"
-
 msgid "Mode: unsupported"
 msgstr "Rejim: dəstəklənmir"
-
-msgid "AI provider"
-msgstr "Süni intellekt təminatçısı"
-
-msgid "Prompt"
-msgstr "Sorğu"
-
-msgid "Answer"
-msgstr "Cavab"
-
-msgid "Student linking requests"
-msgstr "Tələbə ilə əlaqələndirilmə sorğuları"
-
-msgid "Linked to student"
-msgstr "Tələbə ilə əlaqələndirilib"
-
-msgid "Student linking request accepted"
-msgstr "Tələbə ilə əlaqələndirilmə sorğusu qəbul edildi"
-
-msgid "Student linking request rejected"
-msgstr "Tələbə ilə əlaqələndirilmə sorğusu rədd edildi"
-
-msgid "Student link removed"
-msgstr "Tələbə ilə əlaqə silindi"
 
 msgid "This student linking request is no longer available."
 msgstr "Bu tələbə əlaqələndirmə sorğusu artıq mövcud deyil."
@@ -46932,167 +46632,26 @@ msgstr "Bu tələbə əlaqələndirmə sorğusu artıq mövcud deyil."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Bu tələbə artıq İnsan Resursları Meneceri ilə əlaqələndirilib."
 
-msgid "Request linking to student"
-msgstr "Tələbə ilə əlaqələndirilmə sorğusu göndər"
-
-msgid "Request linking with student"
-msgstr "Tələbə ilə əlaqələndirilmə sorğusu göndər"
-
-msgid "Link me to student"
-msgstr "Məni tələbə ilə əlaqələndir"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "Əlaqələndirilmək istədiyiniz tələbəni seçin ki, administratorlar sorğunuzu nəzərdən keçirib təsdiqləyə bilsinlər. Administratorun sorğunuzu qanuni olaraq qəbul edə bilməsi üçün əvvəlcə müvafiq inzibati prosedurlara əməl olunmalıdır."
-
-msgid "Linking request added"
-msgstr "Əlaqələndirilmə sorğusu əlavə edildi"
-
 msgid "No new linking requests were needed."
 msgstr "Yeni əlaqələndirmə sorğularına ehtiyac yox idi."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Birdəfəyə 100-dən çox tələbə seçməyin."
 
-msgid "Report role matrix"
-msgstr "Hesabat rolları matrisi"
-
-msgid "Report permission categories"
-msgstr "Hesabat icazəsi kateqoriyaları"
-
-msgid "Permission"
-msgstr "İcazə"
-
-msgid "Canonical URL"
-msgstr "Kanonik URL"
-
-msgid "Legacy URL"
-msgstr "Köhnə URL"
-
-msgid "Permission category"
-msgstr "İcazə kateqoriyası"
-
-msgid "Teachers time report"
-msgstr "Müəllimlərin vaxt hesabatı"
-
-msgid "Excel export"
-msgstr "Excel formatına ixrac"
-
 msgid "Invalid date range."
 msgstr "Etibarsız tarix aralığı."
-
-msgid "Time spent between %s and %s"
-msgstr "%s və %s arasında sərf edilən vaxt"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "Müəllim üzrə bütün kurs və sessiyaları əhatə edən vaxt hesabatı"
-
-msgid "Time report for course %s"
-msgstr "%s kursu üzrə vaxt hesabatı"
-
-msgid "Time report for session %s"
-msgstr "%s sessiyası üzrə vaxt hesabatı"
-
-msgid "Time report for teacher %s"
-msgstr "%s müəllimi üzrə vaxt hesabatı"
-
-msgid "Tutor"
-msgstr "Təlimçi"
-
-msgid "Total time"
-msgstr "Ümumi vaxt"
-
-msgid "Code"
-msgstr "Kod"
-
-msgid "Tutor name"
-msgstr "Təlimçinin adı"
-
-msgid "Time spent in portal"
-msgstr "Portalda keçirilmiş vaxt"
-
-msgid "First login in platform"
-msgstr "Platformaya ilk giriş"
-
-msgid "Latest login in platform"
-msgstr "Platformaya son giriş"
 
 msgid "Number of students"
 msgstr "Tələbələrin sayı"
 
-msgid "Number of works"
-msgstr "İşlərin sayı"
-
-msgid "Last work"
-msgstr "Son iş"
-
-msgid "h"
-msgstr "s"
-
-msgid "Access denied"
-msgstr "Giriş qadağandır"
-
-msgid "Add"
-msgstr "Əlavə et"
-
-msgid "An error occurred. Please try again."
-msgstr "Xəta baş verdi. Yenidən cəhd edin."
-
-msgid "Back"
-msgstr "Geri"
-
-msgid "Cancel"
-msgstr "Ləğv et"
-
-msgid "Category exists"
-msgstr "Kateqoriya mövcuddur"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Qiymət kitabçasını və onun asılılıqlarını yoxlayın."
-
-msgid "Course"
-msgstr "Kurs"
-
-msgid "Course list"
-msgstr "Kurs siyahısı"
-
-msgid "Depends on assessments"
-msgstr "Qiymətləndirmələrdən asılıdır"
-
-msgid "Detail"
-msgstr "Təfərrüat"
-
-msgid "Edit"
-msgstr "Redaktə et"
-
-msgid "Gradebooks"
-msgstr "Qiymət kitabçaları"
-
-msgid "Loading"
-msgstr "Yüklənir"
 
 msgid "Mandatory courses"
 msgstr "Məcburi kurslar"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Təsdiqlənəcək qiymətləndirmələrin minimum sayı"
-
-msgid "Name"
-msgstr "Ad"
-
 msgid "Name or course code"
 msgstr "Ad və ya kurs kodu"
-
-msgid "No"
-msgstr "Xeyr"
-
-msgid "No results found"
-msgstr "Nəticə tapılmadı"
-
-msgid "Not found"
-msgstr "Tapılmadı"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Asılılıqlarda təsdiqlənəcək qiymətləndirmələrin sayı"
 
 msgid "Other courses"
 msgstr "Digər kurslar"
@@ -47100,59 +46659,17 @@ msgstr "Digər kurslar"
 msgid "Other courses passed"
 msgstr "Keçilmiş digər kurslar"
 
-msgid "Passed"
-msgstr "Keçib"
-
-msgid "Reset"
-msgstr "Sıfırla"
-
-msgid "Save"
-msgstr "Yadda saxla"
-
-msgid "Search"
-msgstr "Axtarış"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "Tələb olunan say seçilmiş asılılıqları aşır."
 
-msgid "This gradebook has no dependency"
-msgstr "Bu qiymət cədvəlinin asılılığı yoxdur"
-
-msgid "Update successful"
-msgstr "Uğurla yeniləndi"
-
-msgid "Users"
-msgstr "İstifadəçilər"
-
-msgid "Weight"
-msgstr "Çəki"
-
-msgid "Yes"
-msgstr "Bəli"
-
-msgid "Special exports"
-msgstr "Xüsusi ixraclar"
-
-msgid "Special create full backup"
-msgstr "Xüsusi tam ehtiyat nüsxə yarat"
-
-msgid "Special let me select items"
-msgstr "Xüsusi element seçiminə icazə ver"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Bu çox ağır əməliyyatdır. Onu normal istifadə saatlarından kənar yerinə yetirin."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Qaralama (nəşr olunmamış) sənədlər ixracata daxildir: fayl adları uzantıdan əvvəl (#) ilə bitir."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "Sessiya seçimi əsas kurs sənədlərini də daxil edir."
 
 msgid "No documents to export."
 msgstr "İxrac ediləcək sənəd yoxdur."
-
-msgid "Create a backup"
-msgstr "Ehtiyat nüsxə yarat"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Qismən bal: bəzi cavablar hələ yoxlanılmayıb."
@@ -47232,12 +46749,6 @@ msgstr "Bu tapşırıqda əl ilə qiymətləndiriləcək sual yoxdur."
 msgid "This exercise is locked by gradebook."
 msgstr "Bu tapşırıq qiymət jurnalı tərəfindən kilidlənib."
 
-msgid "Assign users to URLs from CSV"
-msgstr "CSV-dən istifadəçiləri URL-lərə təyin et"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "CSV faylı ilə istifadəçiləri URL-lərdən çıxar"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "İki sütunlu CSV faylı yükləyin: istifadəçi adı və url. Hər url https:// ilə başlamalı və / ilə bitməlidir. Mövcud təyinatlar silinməyəcək."
 
@@ -47291,9 +46802,6 @@ msgstr "Slack kanalı"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "Bu kursun bildirişləri üçün kanal ID (məs. C0123456789). Platforma kanalından istifadə etmək üçün boş buraxın. Əvvəlcə Slack tətbiqini kanala dəvət edin."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "Bu parol çox sadədir. Buna bənzər paroldan istifadə edin"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "Bu versiya bərpa ediləcək. Cari məzmun tarixdə qalır."

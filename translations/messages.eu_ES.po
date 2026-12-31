@@ -12245,9 +12245,6 @@ msgstr "Ikastaroaren gaineko informazioa"
 msgid "No additional fields will be exported"
 msgstr "Eremu gehigarriak ez dira esportatuko"
 
-msgid "Time in course"
-msgstr "Ikastaroan emandako denbora"
-
 msgid "Average of all learners in all courses"
 msgstr "Ikasle guztien batez bestekoa ikastaro guztietan"
 
@@ -15310,9 +15307,6 @@ msgstr "Giza Baliabideen zuzendariari emandako erabiltzaile zerrenda"
 
 msgid "Assign courses to %s"
 msgstr "Eman ikastaroak honakoari: %s"
-
-msgid "List of sessions on the platform"
-msgstr "Saio zerrenda plataforman"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "Eman saioak Giza Baliabideen zuzendariari"
@@ -27406,12 +27400,6 @@ msgstr "Ezkerra"
 msgid "Right"
 msgstr "Eskuina"
 
-msgid "Month"
-msgstr "Hila"
-
-msgid "Week"
-msgstr "Astea"
-
 msgid "Icons text"
 msgstr "Ikurren testua"
 
@@ -27462,9 +27450,6 @@ msgstr "Puntuazioaren ehunekoa"
 
 msgid "Score div percent"
 msgstr "Puntuazioa ehunekoaren zatidura"
-
-msgid "Exercise and learning path"
-msgstr "Ariketak eta ikasketa bidea"
 
 msgid "Hide catalogue"
 msgstr "Ezkutatu katalogoa"
@@ -27534,9 +27519,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "Ez dago ikastaro-saiorik erabiltzaile honentzat"
-
-msgid "The attempted oral questions are %s"
-msgstr "Erantzun diren ahozko galderak honakoak dira: %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Chamilo koloreak konfiguratu"
@@ -27724,14 +27706,8 @@ msgstr "1. urratsa - Instalazio hizkuntza"
 msgid "Please select installation language"
 msgstr "Mesedez hautatu instalazio hizkuntza"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "Zure hizkuntza ez du zerrendan aurkitzen? Jarri gurekin harremanetan info@chamilo.org(e)an itzultzaile gisa laguntzeko."
-
 msgid "Step 2 - Requirements"
 msgstr "2. urratsa - Eskakizunak"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Mesedez, irakurri itzazu hurrengo eskakizunak oso adi"
 
 msgid "For more details %s"
 msgstr "Xehetasun gehiagorako %s"
@@ -27846,9 +27822,6 @@ msgstr "Itzuli hilabeteetara"
 
 msgid "User registrations by creator"
 msgstr "Erabiltzaileen izen-emateak sortzailez"
-
-msgid "Tools access"
-msgstr "Tresnetarako sarbideak"
 
 msgid "Courses count"
 msgstr "Ikastaroen kopurua"
@@ -28379,9 +28352,6 @@ msgstr "Baieztapena"
 msgid "Days"
 msgstr "Egunak"
 
-msgid "Notification to remind the event"
-msgstr "Jakinarazpena gertaera gogorarazteko"
-
 msgid "Checking push subscription..."
 msgstr "Egiaztatzen push harpidetza…"
 
@@ -28561,9 +28531,6 @@ msgstr "Proba postaren helmuga"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "Izengoitzeko datu-base bera izena duena dagoeneko existitzen da. Ezabatu egingo da."
-
-msgid "Dear user"
-msgstr "Erabiltzaile estimatu hori"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "Merkatuko Open Source e-learning plataforma onenetako bat erabiltzen hasi zara. Chamilo bezalako Open Source proiektu askok ikasle, irakasle, garatzaile, eduki sortzaile eta enpresen komunitate handi batek babesten du, proiektua hobeto sustatzeko."
@@ -28834,9 +28801,6 @@ msgstr "Kalifikazioaren pisua"
 
 msgid "No invitations or records found"
 msgstr "Gonbidapenik edo erregistrorik ez aurkitu"
-
-msgid "Accept invitation"
-msgstr "Onartu gonbitea"
 
 msgid "Reject invitation"
 msgstr "Gonbidapena baztertzea"
@@ -29414,9 +29378,6 @@ msgstr "Kendu erabiltzaileak hautatutako URL-etatik"
 msgid "Add users to selected URLs"
 msgstr "Gehitu erabiltzaileak hautatutako URL-etan"
 
-msgid "Search users"
-msgstr "Bilatu erabiltzaileak"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "Erabiltzaile kontuak URL-tik desesleitu dira"
 
@@ -29453,9 +29414,6 @@ msgstr "Eremu derrigorriak"
 msgid "%s extension not available"
 msgstr "%s hedapenik ez dago eskuragarri"
 
-msgid "Unknown"
-msgstr "Ezezagunak"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "Hurrengo erabiltzaileek sarbide egin diote ikastaro bati edo gehiagori ofizialki inskribatu gabe. Jarduera sortu dute irekitako ikastaroetan baina ez daude ikastaro harpidetza tauletan."
 
@@ -29470,9 +29428,6 @@ msgstr "Desharpidetzak"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Harpidetza vs desharpidetzak, egunero"
-
-msgid "Quarterly report"
-msgstr "Txostena hiruhilekoa"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Ikastaro/Saio harpidetzak, egunero"
@@ -29867,9 +29822,6 @@ msgstr "URLa beharrezkoa da"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "Aukeratua - ad. ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Diseinu txantiloia"
-
 msgid "Loading templates..."
 msgstr "Txantiloiak kargatzen..."
 
@@ -29878,9 +29830,6 @@ msgstr "Hautatu txantiloi bat"
 
 msgid "Layout templates"
 msgstr "Diseinu txantiloiak"
-
-msgid "Create template"
-msgstr "Sortu txantiloia"
 
 msgid "Back to layouts"
 msgstr "Itzuli diseinuetara"
@@ -29899,9 +29848,6 @@ msgstr "Ikusi JSON"
 
 msgid "Layout JSON details"
 msgstr "Diseinuko JSON xehetasunak"
-
-msgid "Confirm deletion"
-msgstr "Berretsi ezabaketa"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "Ziur zaude txantiloi hau ezabatu nahi duzula?"
@@ -29935,9 +29881,6 @@ msgstr "Orrialdearen diseinuaren xehetasunak"
 
 msgid "Loading layout..."
 msgstr "Diseinua kargatzen..."
-
-msgid "Page layouts"
-msgstr "Orrialde diseinuak"
 
 msgid "Create layout"
 msgstr "Sortu diseinua"
@@ -30671,9 +30614,6 @@ msgstr "Domina"
 msgid "Question media"
 msgstr "Galderaren multimedia"
 
-msgid "Loading..."
-msgstr "Kargatzen..."
-
 msgid "ex. localhost"
 msgstr "ad. localhost"
 
@@ -30844,12 +30784,6 @@ msgstr "Igo goiburuko eta posta-eletrondikoko logo aukerakoak. SVG formatua hobe
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Idatzi labur eta erakargarria den ikastariko izena, adibidez: Berrikuntzaren Kudeaketa"
-
-msgid "Show advanced settings"
-msgstr "Erakutsi ezarpen aurreratua"
-
-msgid "Hide advanced settings"
-msgstr "Ezkutatu ezarpen aurreratuak"
 
 msgid "Quality"
 msgstr "Kalitatea"
@@ -31334,15 +31268,6 @@ msgstr "Ziur zaude elkarrizketa hau garbitu nahi duzula?"
 msgid "New messages"
 msgstr "Mezu berriak"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Kaixo %s,<br><br>Erregistratuta zaude %s(e)n.<br>Sartu zure kontura <a href=\"%s\">hemendik</a>.<br><br>Zure saio-hasiera kredentzialak hauek dira:<br>Erabiltzaile-izena: <strong>%s</strong><br>Pasahitza: <strong>%s</strong><br><br>Agur beroak,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "%s(e)n erregistratuta zaude"
-
-msgid "You have been enrolled in a new course"
-msgstr "Ikastaro berri batean matrikulatuta zaude"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Kaixo %s,<br><br>Saio berri batean matrikulatuta zaude: <strong>%s</strong>.<br>Sartu zure ikastaroetara <a href=\"%s\">hemendik</a>.<br><br>Zure saio aktiboak hauek dira:<br><ul>%s</ul><br>Agur beroak,<br>Chamilo"
 
@@ -31489,9 +31414,6 @@ msgstr "Aholku: hautatu «— soilik igo —» inorentzat bidali gabe gordetzeko
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Hautatu behintz gutxienez hartzaile bat («— soilik igo —» edo edozein erabiltzaile)"
-
-msgid "Sharing"
-msgstr "Partekatzea"
 
 msgid "Selected files"
 msgstr "Hautatutako fitxategiak"
@@ -33287,9 +33209,6 @@ msgstr "Aldaketa gehitu"
 msgid "Editor demo"
 msgstr "Editorearen demoa"
 
-msgid "Tool introduction"
-msgstr "Tresna sartzea"
-
 msgid "Data exchanges"
 msgstr "Datu-trukaketak"
 
@@ -34000,9 +33919,6 @@ msgstr "Eskualde erabilgarriak"
 
 msgid "Selected paragraph"
 msgstr "Hautatutako paragrafoa"
-
-msgid "Destination folder"
-msgstr "Helburuko karpeta"
 
 msgid "Generate AI media"
 msgstr "Sortu AI multimedia"
@@ -39887,9 +39803,6 @@ msgstr "Jatorrizko ikastaroak saiotik"
 msgid "Destination courses from session"
 msgstr "Helmuga-ikastaroak saiotik"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Sarbide publikoa (ikastaroko edozein kideri baimentzen zaio sarrera)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Sortu %d glosario-terminoa '%s' ikastarorako, termino bakoitza lerro bakarrean, definizioa hurrengo lerroan eta lerro hutsa termino bakoitzaren artean. Ez gehitu beste formaturik ez izenbururako ez definiziorako."
 
@@ -41236,9 +41149,6 @@ msgstr "Hautatutako testua"
 
 msgid "Learning technique"
 msgstr "Ikasketa-teknika"
-
-msgid "AI response"
-msgstr "AAren erantzuna"
 
 msgid "AI request failed."
 msgstr "AA eskaerak huts egin du."
@@ -46399,18 +46309,6 @@ msgstr "Insignia gordetzeko prest"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Hautatu irudi bat (igoera edo Badge Studio) gordetzea gaitzeko."
 
-msgid "Activities audit"
-msgstr "Jardueren auditoretza"
-
-msgid "Important activities"
-msgstr "Jarduera garrantzitsuak"
-
-msgid "Data type"
-msgstr "Datu mota"
-
-msgid "Reports catalog"
-msgstr "Txosten-katalogoa"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Baliabidea"
@@ -46431,18 +46329,6 @@ msgstr "Babestutako gertaera-balioak ezabatzen dira. Gako-hitz bilaketak ez ditu
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP helbideak ezkutatuta daude; gako-hitz bilaketak gertaera-balioak kanpoan uzten ditu."
 
-msgid "Login attempts"
-msgstr "Saio-hasierako saiakerak"
-
-msgid "Simple IDS"
-msgstr "IDS sinplea"
-
-msgid "Detection type"
-msgstr "Detekzio mota"
-
-msgid "All event types"
-msgstr "Ezaugarri guztiak"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Azken 100 erregistroak"
@@ -46458,18 +46344,6 @@ msgstr "Eskaera-URLak, parametroak eta kargak ezabatzen dira datu sentikorrak ba
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP helbideak ezkutatuta daude."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS desgaituta dago une honetan. Ezarri IDS_ENABLED=egia zure .env fitxategian eskaneoa gaitzeko."
-
-msgid "Events by day (last 7 days)"
-msgstr "Ezaugarriak egunero (azken 7 egunak)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Ezaugarriak motaren arabera (azken 30 egunak)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "Eraso IP nagusiak (azken 30 egunak)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46499,9 +46373,6 @@ msgstr "IP bakarrak eguneko (azken 30 egunak)"
 msgid "Failed attempts"
 msgstr "Huts egindako saiakerak"
 
-msgid "Failed"
-msgstr "Huts eginda"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IP bakarrak"
@@ -46516,14 +46387,8 @@ msgstr "Kontu hau anonimizatu? Datu pertsonalak atzeraezinez aldatuko dira."
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Kontu hau ezabatu? Kontua ezabatutzat markatuko da, ez behin betiko ezabatuko."
 
-msgid "Remove legal agreement"
-msgstr "Kendu lege-itun"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Lege-akordioa eta haren atzeraegite-eskaera kendu? Beste kontu-ezabatze eskaerak gordeko dira."
-
-msgid "Request type"
-msgstr "Eskaera mota"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Beste atariekin partekatutako erabiltzaileen eskaerak administratzaile globalei mugatuta daude."
@@ -46534,26 +46399,8 @@ msgstr "Ahaztua izateko eskubidea"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Eskaera ezin izan da prozesatu. Baliteke aldatu izana edo ekintza mugatuta egotea."
 
-msgid "User consent list"
-msgstr "Erabiltzaileen baimen-zerrenda"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% fitxategi ezin izan dira irakurri (baimenak) eta saltatu egin dira."
-
 msgid "A full scan can take several minutes."
 msgstr "Eskaneatze osoak hainbat minutu iraun ditzake."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "Aurreko eskaneatze bat (%date% hasita) amaitu aurretik eten zen — prozesua ez da gehiago martxan. Seguru hasi dezakezu berri bat."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "Eskaneatze bat martxan dago (%date% hasita). Eskaneatze oso batek hainbat minutu behar ditzake; orri hau modu seguruan birkargatu daiteke aurrerapena egiaztatzeko."
-
-msgid "Alert history"
-msgstr "Alerta-historia"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "Alerta mantentze-lanetarako geldituta dago une honetan. Automatikoki berrabiaraziko da %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Ziur zaude hautatutako erabiltzaileen pasahitzak berrezarri nahi dituzula?"
@@ -46567,71 +46414,17 @@ msgstr "Egiaztatu uneko txostena eragiketa hau berriro saiatu aurretik."
 msgid "Commonly used password detected"
 msgstr "Ohiko pasahitza detektatu da"
 
-msgid "Currently processing"
-msgstr "Une honetan prozesatzen"
-
-msgid "E-mail settings need to be configured"
-msgstr "E-posta ezikuntzak konfiguratu behar dira"
-
-msgid "Establish new baseline"
-msgstr "Ezarri oinarri berria"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Ezer aurkitu duen eskaneatze bakoitza, desbideratzea konpondu edo oinarri berria ezarri ondoren ere gordetzen da — goiko txostenaren aldean, eskaneatze garbi batek edo oinarri berri batek ez du hau garbitzen."
-
-msgid "File integrity"
-msgstr "Fitxategien osotasuna"
-
-msgid "Files scanned"
-msgstr "Eskaneatutako fitxategiak"
-
 msgid "Forced password reset"
 msgstr "Behartutako pasahitz-berrezarpena"
-
-msgid "Git remote changed"
-msgstr "Git urruneko aldaketa"
 
 msgid "Invalid user IDs."
 msgstr "Erabiltzaile-ID baliogabeak."
 
-msgid "Last scan"
-msgstr "Azken eskaneatzea"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Utzi eremu hau hutsik erabiltzaile aktibo guztiak eskaneatzeko."
 
-msgid "No alert has been recorded yet."
-msgstr "Oraindik ez da alertarik erregistratu."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "Oraindik ez zen oinarri-lerroik existitzen: eskaneatze honek bat ezarri du. Aldaketak hurrengo eskaneatzetik aurrera jakinaraziko dira."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Oraindik ez dago oinarririk. Lehen eskaneatzeak bat ezarriko du."
-
-msgid "No changes detected since the baseline."
-msgstr "Ez da aldaketarik detektatu oinarri-lerrotik."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Oraindik ez da eskaneatzerik egin. Exekutatu bat hemendik, edo komando-lerrotik app:file-integrity:scan erabiliz."
-
-msgid "Password strength checker"
-msgstr "Pasahitz indar neurgailua"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Pasahitza alertak pausatzea berresteko"
-
-msgid "Password to confirm the new baseline"
-msgstr "Pasahitza oinarri berria berresteko"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Gelditu alerta 1 ordurako (mantentze-lanetarako)"
-
-msgid "Pause for 1 hour"
-msgstr "Pausatu 1 ordurako"
-
-msgid "Permissions changed"
-msgstr "Baimenak aldatu dira"
 
 msgid "Request password change"
 msgstr "Eskatu pasahitz-aldaketa"
@@ -46639,44 +46432,20 @@ msgstr "Eskatu pasahitz-aldaketa"
 msgid "Run a new scan"
 msgstr "Exekutatu eskaneatze berria"
 
-msgid "Run a scan now"
-msgstr "Exekutatu eskaneatze bat orain"
-
 msgid "Run password strength scan"
 msgstr "Exekutatu pasahitz-indarraren eskaneatzea"
 
 msgid "Scanning passwords..."
 msgstr "Pasahitzak eskaneatzen..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "Programatu eskaneatzea sistemaren crontab batetik, adibidez"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Erabiltzaile batzuk saltatu egin dira edo eragiketak huts egin du."
-
-msgid "Stop"
-msgstr "Gelditu"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Git urruneko konfigurazioa (.git/config) aldatu da. Egiaztatu hau espero zena zen."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "Eskaneatzea goiz gelditu da azpidirektorio bat ezin izan delako irakurri (egiaztatu fitxategien baimenak). Beheko emaitzak partzialak izan daitezke."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "Sarrera hau kapturatu zen unean moztu zen; ikusi CEF erregistroa zerrenda osoa lortzeko."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "Txosten honek instalatutako fitxategiak (var/ eta .git/ izan ezik, nahiz eta .git/config urruneko bahiketa bat harrapatzeko ikusten den) konfiantzazko oinarri-lerro batekin alderatzen ditu, ustekabeko gehikuntzak, aldaketak edo ezabatzeak detektatzeko."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Txosten honek pasahitz ohikoenen zerrenda batekin bat datozen pasahitza duten erabiltzaile aktiboak zerrendatzen ditu. Pasahitza bera inoiz ez da erakusten."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Eskaneatze honek denbora har dezake, erabiltzaile aktibo guztien pasahitzak pasahitz ohikoenen zerrenda batekin alderatu behar direlako. Pasahitzak inoiz ez dira erakusten."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "Honek uneko fitxategi guztiak zuzen gisa fidatuko ditu, berrikusi gabeko aldaketa barne. Jarraitu?"
 
 msgid "User IDs to scan"
 msgstr "Eskaneatzeko erabiltzaile-IDak"
@@ -46690,17 +46459,8 @@ msgstr "Orain arte aurkitutako pasahitz ohikoenak dituzten erabiltzaileak"
 msgid "Verified users"
 msgstr "Egiaztatutako erabiltzaileak"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "Azken txostena behean ikus dezakezu. Eskaneatze bat exekutatzeko, alerta gelditzeko edo oinarri-lerro berri bat ezartzeko administratzaile global bat behar da."
-
-msgid "files"
-msgstr "fitxategiak"
-
 msgid "Acronym"
 msgstr "Akronimoa"
-
-msgid "The sum of all values must be 100"
-msgstr "Balio guztien batuketa 100 izan behar da"
 
 msgid "This grading model is in use."
 msgstr "Kalifikazio-eredu hau erabiltzen ari da."
@@ -46753,9 +46513,6 @@ msgstr "Eskaera-parametro baliogabeak."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "HTML dokumentu eleaniztunak ez dira onartzen AAren ediziorako."
 
-msgid "Next"
-msgstr "Hurrengoa"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Ez da aurkitu gomendio ekingarririk edo dokumentu-aldaketarik."
 
@@ -46776,9 +46533,6 @@ msgstr "Berrikusteko zain"
 
 msgid "Preview available"
 msgstr "Aurrebista erabilgarri"
-
-msgid "Previous"
-msgstr "Aurrekoa"
 
 msgid "Restore original version"
 msgstr "Berreskuratu jatorrizko bertsioa"
@@ -46803,12 +46557,6 @@ msgstr "Hautatu gutxienez gomendio bat."
 
 msgid "Selected recommendations"
 msgstr "Hautatutako gomendioak"
-
-msgid "Session"
-msgstr "Saioa"
-
-msgid "Status"
-msgstr "Egoera"
 
 msgid "The AI analysis could not be completed."
 msgstr "Ezin izan da osatu AAren analisia."
@@ -46867,9 +46615,6 @@ msgstr "Jatorrizko dokumentua"
 msgid "Proposed document"
 msgstr "Proposatutako dokumentua"
 
-msgid "Open document"
-msgstr "Ireki dokumentua"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analisiak %limit% dokumentu independenteko muga konfiguratura iritsi da. Baliteke beste dokumentu batzuk sartu ez izatea."
 
@@ -46885,53 +46630,8 @@ msgstr "Modua: TXT (testuen prozesamendua)"
 msgid "Write your question for the AI..."
 msgstr "Idatzi zure galdera AIrentzat..."
 
-msgid "Navigation"
-msgstr "Nabigazioa"
-
-msgid "Documents"
-msgstr "Dokumentuak"
-
-msgid "AI analyzer"
-msgstr "AI analizatzailea"
-
-msgid "Course homepage"
-msgstr "Ikastaroaren orri nagusia"
-
-msgid "In progress"
-msgstr "Martxan"
-
-msgid "Added"
-msgstr "Gehitua"
-
-msgid "Removed"
-msgstr "KenduDa"
-
 msgid "Mode: unsupported"
 msgstr "Modua: onartu gabea"
-
-msgid "AI provider"
-msgstr "AI hornitzailea"
-
-msgid "Prompt"
-msgstr "Prompt"
-
-msgid "Answer"
-msgstr "Erantzuna"
-
-msgid "Student linking requests"
-msgstr "Ikasleen lotura eskaerak"
-
-msgid "Linked to student"
-msgstr "Ikaslearekin lotua"
-
-msgid "Student linking request accepted"
-msgstr "Ikaslearen lotura eskaera onartua"
-
-msgid "Student linking request rejected"
-msgstr "Ikaslearen lotura eskaera baztertu da"
-
-msgid "Student link removed"
-msgstr "Ikaslearen lotura kendu da"
 
 msgid "This student linking request is no longer available."
 msgstr "Ikaslea lotzeko eskaera hau jada ez dago erabilgarri."
@@ -46939,167 +46639,26 @@ msgstr "Ikaslea lotzeko eskaera hau jada ez dago erabilgarri."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Ikasle hau jada lotuta dago Giza Baliabideen arduradunarekin."
 
-msgid "Request linking to student"
-msgstr "Eskatu ikaslearekin loturak"
-
-msgid "Request linking with student"
-msgstr "Eskatu lotura ikaslearekin"
-
-msgid "Link me to student"
-msgstr "Lotu nazazu ikaslearekin"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "Hautatu lotura eskatzen duzun ikaslea, administratzaileek zure eskaera berrikusi eta onartu dezaten. Kontuan hartu admin-ek zure eskaera legez onartu dezakeela bermatzeko admin prozedura egokiak jarraitu behar direla."
-
-msgid "Linking request added"
-msgstr "Lotura eskaera gehitu da"
-
 msgid "No new linking requests were needed."
 msgstr "Ez zen lotura-eskaera berririk behar."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Hautatu gehienez 100 ikasle aldi berean."
 
-msgid "Report role matrix"
-msgstr "Txosten rol-matrizea"
-
-msgid "Report permission categories"
-msgstr "Txosten baimen-kategoriak"
-
-msgid "Permission"
-msgstr "Baimena"
-
-msgid "Canonical URL"
-msgstr "URL kanonikoa"
-
-msgid "Legacy URL"
-msgstr "URL zaharra"
-
-msgid "Permission category"
-msgstr "Baimen-kategoria"
-
-msgid "Teachers time report"
-msgstr "Irakasleen denbora txostena"
-
-msgid "Excel export"
-msgstr "Excel-era esportatu"
-
 msgid "Invalid date range."
 msgstr "Data-tarte baliogabea."
-
-msgid "Time spent between %s and %s"
-msgstr "%s eta %s bitartean emandako denbora"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "Denbora txostena ikastaro eta saio guztiekin, irakasleka"
-
-msgid "Time report for course %s"
-msgstr "%s ikastarorako denbora txostena"
-
-msgid "Time report for session %s"
-msgstr "%s saiorako denbora txostena"
-
-msgid "Time report for teacher %s"
-msgstr "%s irakaslearentzako denbora txostena"
-
-msgid "Tutor"
-msgstr "Tutorea"
-
-msgid "Total time"
-msgstr "Denbora totala"
-
-msgid "Code"
-msgstr "Ikastaroaren kodea"
-
-msgid "Tutor name"
-msgstr "Tutoraren izena"
-
-msgid "Time spent in portal"
-msgstr "Plataforman emandako denbora"
-
-msgid "First login in platform"
-msgstr "Lehen saio-hasiera plataformaan"
-
-msgid "Latest login in platform"
-msgstr "Azken saio-hasiera plataformaan"
 
 msgid "Number of students"
 msgstr "Ikasle kopurua"
 
-msgid "Number of works"
-msgstr "Lan kopurua"
-
-msgid "Last work"
-msgstr "Azken lana"
-
-msgid "h"
-msgstr "o"
-
-msgid "Access denied"
-msgstr "Sarbidea ukatua"
-
-msgid "Add"
-msgstr "Gehitu"
-
-msgid "An error occurred. Please try again."
-msgstr "Errore bat gertatu da. Mesedez, saiatu berriro."
-
-msgid "Back"
-msgstr "Atzera"
-
-msgid "Cancel"
-msgstr "Utzi"
-
-msgid "Category exists"
-msgstr "Kategoria existitzen da"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Egiaztatu kalifikazio-liburua eta haren menpekotasunak."
-
-msgid "Course"
-msgstr "Ikastaroa"
-
-msgid "Course list"
-msgstr "Ikastaro zerrenda"
-
-msgid "Depends on assessments"
-msgstr "Menpekotasuna ebaluazioetan"
-
-msgid "Detail"
-msgstr "Xehetasunak"
-
-msgid "Edit"
-msgstr "Editatu"
-
-msgid "Gradebooks"
-msgstr "Kalifikazio-liburuak"
-
-msgid "Loading"
-msgstr "Kargatzen"
 
 msgid "Mandatory courses"
 msgstr "Derrigorrezko ikastaroak"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Baliozkotzeko ebaluazio gutxieneko zenbakia"
-
-msgid "Name"
-msgstr "Izena"
-
 msgid "Name or course code"
 msgstr "Izena edo ikastaro-kodea"
-
-msgid "No"
-msgstr "Ez"
-
-msgid "No results found"
-msgstr "Ez da emaitzarik aurkitu"
-
-msgid "Not found"
-msgstr "Ez da aurkitu"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Menpekotasunetan baliozkotzeko ebaluazio kopurua"
 
 msgid "Other courses"
 msgstr "Beste ikastaroak"
@@ -47107,59 +46666,17 @@ msgstr "Beste ikastaroak"
 msgid "Other courses passed"
 msgstr "Gainditutako beste ikastaroak"
 
-msgid "Passed"
-msgstr "Onarturik"
-
-msgid "Reset"
-msgstr "Berrezarri"
-
-msgid "Save"
-msgstr "Gorde"
-
-msgid "Search"
-msgstr "Bilatu"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "Beharrezko kopuruak hautatutako menpekotasunak gainditzen ditu."
 
-msgid "This gradebook has no dependency"
-msgstr "Nota-liburu honek ez du menpekotasunik"
-
-msgid "Update successful"
-msgstr "Eguneraketa ongi egin da"
-
-msgid "Users"
-msgstr "Erabiltzaileak"
-
-msgid "Weight"
-msgstr "Ponderazioa"
-
-msgid "Yes"
-msgstr "Bai"
-
-msgid "Special exports"
-msgstr "Esportazio bereziak"
-
-msgid "Special create full backup"
-msgstr "Sortu babeskopia berezi osoa esportazeko"
-
-msgid "Special let me select items"
-msgstr "Utzidazu elementuak eskuz hautatzen"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Eragiketa oso astuna da. Exekutatu erabilera normalaren ordutegitik kanpo."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Zirriborro diren (argitaratu gabeko) dokumentuak esportazioan sartzen dira: haien fitxategi-izenak (#) amaitzen du luzapenaren aurretik."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "Saio bat hautatzeak oinarrizko ikastaroko dokumentuak ere sartzen ditu."
 
 msgid "No documents to export."
 msgstr "Ez dago esportatzeko dokumenturik."
-
-msgid "Create a backup"
-msgstr "Sortu babeskopia"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Puntuazio partziala: erantzun batzuk oraindik ez dira berrikusi."
@@ -47239,12 +46756,6 @@ msgstr "Ariketa honek ez du eskuz kalifikatzeko galderarik."
 msgid "This exercise is locked by gradebook."
 msgstr "Ariketa hau kalifikazio-liburuak blokeatuta dago."
 
-msgid "Assign users to URLs from CSV"
-msgstr "Erabiltzaileak URL-ei CSV-tik esleitzeko"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "Erabiltzaileak URL-etatik CSV fitxategi batekin kentzea"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Igo bi zutabeko CSV fitxategi bat: erabiltzaile-izena eta url. Url bakoitzak https://-rekin hasi eta /-rekin amaitu behar du. Lehendik dauden esleipenak ez dira kenduko."
 
@@ -47298,9 +46809,6 @@ msgstr "Slack kanala"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "Kanalaren IDa (adib. C0123456789) ikastaro honen jakinarazpenetarako. Utzi hutsik plataformaren kanala erabiltzeko. Gonbidatu lehenik Slack aplikazioa kanalera."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "pasahitz hau errazegia da. Erabili hau bezalako beste pasahitz bat:"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "Bertsio hau leheneratuko da. Uneko edukia historian geratzen da."

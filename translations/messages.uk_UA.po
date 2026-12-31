@@ -12240,9 +12240,6 @@ msgstr "Інформація про курс"
 msgid "No additional fields will be exported"
 msgstr "Додаткові поля не будуть експортовані"
 
-msgid "Time in course"
-msgstr "Час у курсі"
-
 msgid "Average of all learners in all courses"
 msgstr "Середній показник усіх учнів у всіх курсах"
 
@@ -15305,9 +15302,6 @@ msgstr "Список користувачів, призначених менед
 
 msgid "Assign courses to %s"
 msgstr "Призначити курси до %s"
-
-msgid "List of sessions on the platform"
-msgstr "Список сесій на платформі"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "Призначити сесії менеджеру з персоналу"
@@ -27396,12 +27390,6 @@ msgstr "Ліворуч"
 msgid "Right"
 msgstr "Праворуч"
 
-msgid "Month"
-msgstr "Місяць"
-
-msgid "Week"
-msgstr "Тиждень"
-
 msgid "Icons text"
 msgstr "Текст іконок"
 
@@ -27452,9 +27440,6 @@ msgstr "Відсоток балу"
 
 msgid "Score div percent"
 msgstr "Ділення балу на відсоток"
-
-msgid "Exercise and learning path"
-msgstr "Вправа та маршрут навчання"
 
 msgid "Hide catalogue"
 msgstr "Приховати каталог"
@@ -27524,9 +27509,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "Немає сесій курсу для цього користувача"
-
-msgid "The attempted oral questions are %s"
-msgstr "Спробовані усні запитання становлять %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Налаштувати кольори Chamilo"
@@ -27714,14 +27696,8 @@ msgstr "Крок 1 - Мова встановлення"
 msgid "Please select installation language"
 msgstr "Будь ласка, виберіть мову встановлення"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "Не знайшли свою мову у списку? Зв'яжіться з нами за адресою info@chamilo.org, щоб долучитися як перекладач."
-
 msgid "Step 2 - Requirements"
 msgstr "Крок 2 - Вимоги"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Будь ласка, уважно прочитайте наступні вимоги."
 
 msgid "For more details %s"
 msgstr "Докладніше %s"
@@ -27836,9 +27812,6 @@ msgstr "Повернутися до місяців"
 
 msgid "User registrations by creator"
 msgstr "Реєстрації користувачів за творцем"
-
-msgid "Tools access"
-msgstr "Доступ до інструментів"
 
 msgid "Courses count"
 msgstr "Кількість курсів"
@@ -28368,9 +28341,6 @@ msgstr "Підтвердження"
 msgid "Days"
 msgstr "Дні"
 
-msgid "Notification to remind the event"
-msgstr "Повідомлення для нагадування про подію"
-
 msgid "Checking push subscription..."
 msgstr "Перевірка підписки на push…"
 
@@ -28550,9 +28520,6 @@ msgstr "Адресат тестового email"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "База даних з такою назвою вже існує. Вона буде видалена."
-
-msgid "Dear user"
-msgstr "Шановний користувачу"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "Ви sắpні почати використовувати одну з найкращих платформ Open Source для електронного навчання на ринку. Як і багато інших проєктів з відкритим кодом, Chamilo підтримується великою спільнотою студентів, викладачів, розробників, творців контенту та компаній, які прагнуть краще просувати проєкт."
@@ -28823,9 +28790,6 @@ msgstr "Вага оцінки"
 
 msgid "No invitations or records found"
 msgstr "Не знайдено запрошень чи записів"
-
-msgid "Accept invitation"
-msgstr "Прийняти запрошення"
 
 msgid "Reject invitation"
 msgstr "Відхилити запрошення"
@@ -29403,9 +29367,6 @@ msgstr "Видалити користувачів з вибраних URL"
 msgid "Add users to selected URLs"
 msgstr "Додати користувачів до вибраних URL"
 
-msgid "Search users"
-msgstr "Пошук користувачів"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "Облікові записи користувачів вилучено з URL"
 
@@ -29442,9 +29403,6 @@ msgstr "Обов'язкові поля"
 msgid "%s extension not available"
 msgstr "Розширення %s недоступне"
 
-msgid "Unknown"
-msgstr "Невідомо"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "Наступні користувачі отримали доступ до одного або кількох курсів без офіційної реєстрації. Вони генерували активність у відкритих курсах, але не вказані в таблицях реєстрації курсів."
 
@@ -29459,9 +29417,6 @@ msgstr "Відписки"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Підписки проти відписок, за днем"
-
-msgid "Quarterly report"
-msgstr "Квартальний звіт"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Підписки на курси/сесії, за днем"
@@ -29856,9 +29811,6 @@ msgstr "URL є обов'язковим"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "Необов'язково - наприклад, ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Шаблон макета"
-
 msgid "Loading templates..."
 msgstr "Завантаження шаблонів..."
 
@@ -29867,9 +29819,6 @@ msgstr "Виберіть шаблон"
 
 msgid "Layout templates"
 msgstr "Шаблони макетів"
-
-msgid "Create template"
-msgstr "Створити шаблон"
 
 msgid "Back to layouts"
 msgstr "Повернутися до макетів"
@@ -29888,9 +29837,6 @@ msgstr "Переглянути JSON"
 
 msgid "Layout JSON details"
 msgstr "Деталі JSON макета"
-
-msgid "Confirm deletion"
-msgstr "Підтвердити видалення"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "Ви впевнені, що хочете видалити цей шаблон?"
@@ -29924,9 +29870,6 @@ msgstr "Деталі макета сторінки"
 
 msgid "Loading layout..."
 msgstr "Завантаження макета..."
-
-msgid "Page layouts"
-msgstr "Макети сторінок"
 
 msgid "Create layout"
 msgstr "Створити макет"
@@ -30660,9 +30603,6 @@ msgstr "Бейдж"
 msgid "Question media"
 msgstr "Медіа питання"
 
-msgid "Loading..."
-msgstr "Завантаження..."
-
 msgid "ex. localhost"
 msgstr "наприклад, localhost"
 
@@ -30833,12 +30773,6 @@ msgstr "Завантажте необов'язкові логотипи заго
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Напишіть коротку та влучну назву курсу, наприклад: Управління інноваціями"
-
-msgid "Show advanced settings"
-msgstr "Показати розширені налаштування"
-
-msgid "Hide advanced settings"
-msgstr "Приховати розширені налаштування"
 
 msgid "Quality"
 msgstr "Якість"
@@ -31323,15 +31257,6 @@ msgstr "Ви впевнені, що хочете очистити цю розм�
 msgid "New messages"
 msgstr "Нові повідомлення"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Привіт %s,<br><br>Ви зареєстровані на %s.<br>Ви можете отримати доступ до свого облікового запису <a href=\"%s\">тут</a>.<br><br>Ваші облікові дані:<br>Ім'я користувача: <strong>%s</strong><br>Пароль: <strong>%s</strong><br><br>З найкращими побажаннями,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "Ви зареєстровані на %s"
-
-msgid "You have been enrolled in a new course"
-msgstr "Вас зараховано на новий курс"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Привіт %s,<br><br>Вас зараховано на нову сесію: <strong>%s</strong>.<br>Ви можете отримати доступ до своїх курсів <a href=\"%s\">тут</a>.<br><br>Ваші поточні активні сесії:<br><ul>%s</ul><br>З найкращими побажаннями,<br>Chamilo"
 
@@ -31478,9 +31403,6 @@ msgstr "Порада: оберіть «— Просто завантажити �
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Будь ласка, оберіть щонайменше одного отримувача («— Просто завантажити —» або будь-якого користувача)"
-
-msgid "Sharing"
-msgstr "Спільний доступ"
 
 msgid "Selected files"
 msgstr "Обрані файли"
@@ -33276,9 +33198,6 @@ msgstr "Додати варіацію"
 msgid "Editor demo"
 msgstr "Демо редактора"
 
-msgid "Tool introduction"
-msgstr "Вступ до інструменту"
-
 msgid "Data exchanges"
 msgstr "Обмін даними"
 
@@ -33989,9 +33908,6 @@ msgstr "Доступні області"
 
 msgid "Selected paragraph"
 msgstr "Вибраний абзац"
-
-msgid "Destination folder"
-msgstr "Папка призначення"
 
 msgid "Generate AI media"
 msgstr "Генерувати медіа ШІ"
@@ -39876,9 +39792,6 @@ msgstr "Початкові курси сесії"
 msgid "Destination courses from session"
 msgstr "Цільові курси сесії"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Публічний доступ із домашньої сторінки порталу (без паролю)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Згенеруйте %d термінів глосарію для курсу «%s», кожен термін в окремому рядку, визначення — у наступному рядку, і один порожній рядок між термінами. Не додавайте жодного іншого форматування для назви чи визначення."
 
@@ -41225,9 +41138,6 @@ msgstr "Вибраний текст"
 
 msgid "Learning technique"
 msgstr "Техніка навчання"
-
-msgid "AI response"
-msgstr "Відповідь ШІ"
 
 msgid "AI request failed."
 msgstr "Запит до ШІ не вдався."
@@ -46388,18 +46298,6 @@ msgstr "Значок готовий до збереження"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Виберіть зображення (завантаження або Badge Studio), щоб увімкнути збереження."
 
-msgid "Activities audit"
-msgstr "Аудит дій"
-
-msgid "Important activities"
-msgstr "Важливі активності"
-
-msgid "Data type"
-msgstr "Тип даних"
-
-msgid "Reports catalog"
-msgstr "Каталог звітів"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Ресурс"
@@ -46420,18 +46318,6 @@ msgstr "Захищені значення подій пропущено. Пош�
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP-адреси приховано; пошук за ключовими словами не включає значення подій."
 
-msgid "Login attempts"
-msgstr "Спроби входу"
-
-msgid "Simple IDS"
-msgstr "Простий IDS"
-
-msgid "Detection type"
-msgstr "Тип виявлення"
-
-msgid "All event types"
-msgstr "Усі типи подій"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Останні 100 записів"
@@ -46447,18 +46333,6 @@ msgstr "URL-адреси запитів, параметри та корисні 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP-адреси приховано."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS зараз вимкнено. Встановіть IDS_ENABLED=true у вашому .env для активації сканування."
-
-msgid "Events by day (last 7 days)"
-msgstr "Події за днем (останні 7 днів)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Події за типом (останні 30 днів)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "Найактивніші IP-адреси атак (останні 30 днів)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46488,9 +46362,6 @@ msgstr "Унікальні IP за день (останні 30 днів)"
 msgid "Failed attempts"
 msgstr "Невдалі спроби"
 
-msgid "Failed"
-msgstr "Нездано"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Унікальні IP"
@@ -46505,14 +46376,8 @@ msgstr "Анонімізувати цей обліковий запис? Осо�
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Видалити цей обліковий запис? Обліковий запис буде позначено як видалений, а не стерто остаточно."
 
-msgid "Remove legal agreement"
-msgstr "Видалити юридичну угоду"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Видалити юридичну угоду та запит на її відкликання? Інші запити на видалення облікового запису буде збережено."
-
-msgid "Request type"
-msgstr "Тип запиту"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Запити щодо користувачів, спільних з іншими порталами, доступні лише глобальним адміністраторам."
@@ -46523,26 +46388,8 @@ msgstr "Право на забуття"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Запит не вдалося обробити. Можливо, він змінився або дію обмежено."
 
-msgid "User consent list"
-msgstr "Список згоди користувачів"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% файл(ів) не вдалося прочитати (права доступу) і їх пропущено."
-
 msgid "A full scan can take several minutes."
 msgstr "Повне сканування може зайняти кілька хвилин."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "Попереднє сканування (почалося %date%) було перервано до завершення — процес більше не виконується. Ви можете безпечно почати нове."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "Сканування зараз виконується (почалося %date%). Повне сканування може тривати кілька хвилин; цю сторінку можна безпечно перезавантажити, щоб перевірити прогрес."
-
-msgid "Alert history"
-msgstr "Історія сповіщень"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "Сповіщення наразі призупинено для обслуговування. Воно автоматично відновиться о %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Справді скинути паролі вибраних користувачів?"
@@ -46556,71 +46403,17 @@ msgstr "Перевірте поточний звіт перед повторно
 msgid "Commonly used password detected"
 msgstr "Виявлено поширений пароль"
 
-msgid "Currently processing"
-msgstr "Поточна обробка"
-
-msgid "E-mail settings need to be configured"
-msgstr "Налаштування електронної пошти потрібно налаштувати"
-
-msgid "Establish new baseline"
-msgstr "Встановити нову базову лінію"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Кожне сканування, яке виявило щось, зберігається навіть після усунення відхилень або встановлення нової базової лінії — на відміну від звіту вище, чисте сканування або повторне встановлення базової лінії ніколи не очищає цю історію."
-
-msgid "File integrity"
-msgstr "Цілісність файлів"
-
-msgid "Files scanned"
-msgstr "Відскановано файлів"
-
 msgid "Forced password reset"
 msgstr "Примусове скидання пароля"
-
-msgid "Git remote changed"
-msgstr "Змінено віддалений репозиторій Git"
 
 msgid "Invalid user IDs."
 msgstr "Недійсні ідентифікатори користувачів."
 
-msgid "Last scan"
-msgstr "Останнє сканування"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Залиште це поле порожнім, щоб сканувати всіх активних користувачів."
 
-msgid "No alert has been recorded yet."
-msgstr "Сповіщень ще не зафіксовано."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "Базової лінії ще не існувало: це сканування її встановило. Зміни будуть повідомлятися, починаючи з наступного сканування."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Базової лінії ще немає. Перше сканування її створить."
-
-msgid "No changes detected since the baseline."
-msgstr "З моменту встановлення базової лінії змін не виявлено."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Сканування ще не виконувалося. Запустіть його звідси або з командного рядка за допомогою app:file-integrity:scan."
-
-msgid "Password strength checker"
-msgstr "Перевіряльник сили пароля"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Пароль для підтвердження призупинення сповіщень"
-
-msgid "Password to confirm the new baseline"
-msgstr "Пароль для підтвердження нової базової лінії"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Призупинити сповіщення на 1 годину (для обслуговування)"
-
-msgid "Pause for 1 hour"
-msgstr "Призупинити на 1 годину"
-
-msgid "Permissions changed"
-msgstr "Змінено дозволи"
 
 msgid "Request password change"
 msgstr "Запит на зміну пароля"
@@ -46628,44 +46421,20 @@ msgstr "Запит на зміну пароля"
 msgid "Run a new scan"
 msgstr "Запустити нове сканування"
 
-msgid "Run a scan now"
-msgstr "Запустити сканування зараз"
-
 msgid "Run password strength scan"
 msgstr "Запустити перевірку надійності паролів"
 
 msgid "Scanning passwords..."
 msgstr "Сканування паролів..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "Запланувати сканування через системний crontab, наприклад"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Деяких користувачів пропущено або операція не вдалася."
-
-msgid "Stop"
-msgstr "Стоп"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Конфігурація віддаленого репозиторію Git (.git/config) змінилася. Перевірте, чи це очікувалося."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "Сканування зупинилося достроково, оскільки не вдалося прочитати підкаталог (перевірте права доступу до файлів). Результати нижче можуть бути неповними."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "Цей запис було скорочено під час захоплення; повний список дивіться в журналі CEF."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "Цей звіт порівнює встановлені файли (усе, крім var/ та .git/, хоча .git/config все одно відстежується для виявлення захопленого віддаленого репозиторію) з довіреною базовою лінією, щоб виявити несподівані додавання, зміни чи видалення."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "У цьому звіті перелічено активних користувачів, чий поточний пароль збігається зі списком поширених паролів. Сам пароль ніколи не відображається."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Це сканування може зайняти час, бо пароль кожного активного користувача потрібно перевірити зі списком поширених паролів. Паролі ніколи не відображаються."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "Це довірить усі поточні файли як правильні, включно з будь-якими непереглянутими змінами. Продовжити?"
 
 msgid "User IDs to scan"
 msgstr "ID користувачів для сканування"
@@ -46679,17 +46448,8 @@ msgstr "Знайдено користувачів із поширеними па
 msgid "Verified users"
 msgstr "Перевірені користувачі"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "Ви можете переглянути останній звіт нижче. Запуск сканування, призупинення сповіщень або встановлення нової базової лінії потребує глобального адміністратора."
-
-msgid "files"
-msgstr "файли"
-
 msgid "Acronym"
 msgstr "Абревіатура"
-
-msgid "The sum of all values must be 100"
-msgstr "Сума всіх значень має становити 100"
 
 msgid "This grading model is in use."
 msgstr "Ця модель оцінювання використовується."
@@ -46742,9 +46502,6 @@ msgstr "Недійсні параметри запиту."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Багатомовні HTML-документи не підтримуються редагуванням ШІ."
 
-msgid "Next"
-msgstr "Наступний"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Практичних рекомендацій або змін документа не знайдено."
 
@@ -46765,9 +46522,6 @@ msgstr "Очікує перегляду"
 
 msgid "Preview available"
 msgstr "Попередній перегляд доступний"
-
-msgid "Previous"
-msgstr "Попередній"
 
 msgid "Restore original version"
 msgstr "Відновити оригінальну версію"
@@ -46792,12 +46546,6 @@ msgstr "Виберіть принаймні одну рекомендацію."
 
 msgid "Selected recommendations"
 msgstr "Вибрані рекомендації"
-
-msgid "Session"
-msgstr "Сесія"
-
-msgid "Status"
-msgstr "Стан"
 
 msgid "The AI analysis could not be completed."
 msgstr "Аналіз ШІ не вдалося завершити."
@@ -46856,9 +46604,6 @@ msgstr "Оригінальний документ"
 msgid "Proposed document"
 msgstr "Запропонований документ"
 
-msgid "Open document"
-msgstr "Відкрити документ"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Аналіз досяг налаштованого ліміту %limit% окремих документів. Інші документи могли не бути включені."
 
@@ -46874,53 +46619,8 @@ msgstr "Режим: TXT (обробка тексту)"
 msgid "Write your question for the AI..."
 msgstr "Напишіть своє запитання для ШІ..."
 
-msgid "Navigation"
-msgstr "Навігація"
-
-msgid "Documents"
-msgstr "Документи"
-
-msgid "AI analyzer"
-msgstr "Аналізатор ШІ"
-
-msgid "Course homepage"
-msgstr "Головна сторінка курсу"
-
-msgid "In progress"
-msgstr "У процесі"
-
-msgid "Added"
-msgstr "Додано"
-
-msgid "Removed"
-msgstr "Видалено"
-
 msgid "Mode: unsupported"
 msgstr "Режим: не підтримується"
-
-msgid "AI provider"
-msgstr "Постачальник ШІ"
-
-msgid "Prompt"
-msgstr "Запит"
-
-msgid "Answer"
-msgstr "Відповідь"
-
-msgid "Student linking requests"
-msgstr "Запити на прив’язку студентів"
-
-msgid "Linked to student"
-msgstr "Прив’язано до студента"
-
-msgid "Student linking request accepted"
-msgstr "Запит на прив’язку студента прийнято"
-
-msgid "Student linking request rejected"
-msgstr "Запит на зв’язок зі студентом відхилено"
-
-msgid "Student link removed"
-msgstr "Зв’язок зі студентом видалено"
 
 msgid "This student linking request is no longer available."
 msgstr "Цей запит на прив’язку студента більше недоступний."
@@ -46928,167 +46628,26 @@ msgstr "Цей запит на прив’язку студента більше
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Цей студент уже прив’язаний до менеджера з персоналу."
 
-msgid "Request linking to student"
-msgstr "Запит на прив’язку до студента"
-
-msgid "Request linking with student"
-msgstr "Запит на зв’язок зі студентом"
-
-msgid "Link me to student"
-msgstr "Пов’язати мене зі студентом"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "Виберіть студента, з яким ви хочете запросити зв’язок, щоб адміністратори могли переглянути та схвалити ваш запит. Зверніть увагу, що спочатку слід дотримуватися належних адміністративних процедур, щоб адміністратор міг законно прийняти ваш запит."
-
-msgid "Linking request added"
-msgstr "Запит на прив’язку додано"
-
 msgid "No new linking requests were needed."
 msgstr "Нових запитів на прив’язку не потрібно."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Виберіть не більше 100 студентів одночасно."
 
-msgid "Report role matrix"
-msgstr "Матриця ролей звітів"
-
-msgid "Report permission categories"
-msgstr "Категорії дозволів звітів"
-
-msgid "Permission"
-msgstr "Дозвіл"
-
-msgid "Canonical URL"
-msgstr "Канонічна URL-адреса"
-
-msgid "Legacy URL"
-msgstr "Застаріла URL-адреса"
-
-msgid "Permission category"
-msgstr "Категорія дозволів"
-
-msgid "Teachers time report"
-msgstr "Звіт про час викладачів"
-
-msgid "Excel export"
-msgstr "Експорт в Excel"
-
 msgid "Invalid date range."
 msgstr "Недійсний діапазон дат."
-
-msgid "Time spent between %s and %s"
-msgstr "Час, витрачений між %s і %s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "Звіт часу для всіх курсів і сесій за викладачем"
-
-msgid "Time report for course %s"
-msgstr "Звіт часу для курсу %s"
-
-msgid "Time report for session %s"
-msgstr "Звіт про час для сесії %s"
-
-msgid "Time report for teacher %s"
-msgstr "Звіт часу для викладача %s"
-
-msgid "Tutor"
-msgstr "Тьютор"
-
-msgid "Total time"
-msgstr "Загальний час"
-
-msgid "Code"
-msgstr "Код курсу"
-
-msgid "Tutor name"
-msgstr "Ім’я тьютора"
-
-msgid "Time spent in portal"
-msgstr "Час у порталі"
-
-msgid "First login in platform"
-msgstr "Перший вхід на платформу"
-
-msgid "Latest login in platform"
-msgstr "Останній вхід на платформу"
 
 msgid "Number of students"
 msgstr "Кількість студентів"
 
-msgid "Number of works"
-msgstr "Кількість робіт"
-
-msgid "Last work"
-msgstr "Остання робота"
-
-msgid "h"
-msgstr "г"
-
-msgid "Access denied"
-msgstr "Доступ заборонено"
-
-msgid "Add"
-msgstr "Додати"
-
-msgid "An error occurred. Please try again."
-msgstr "Сталася помилка. Спробуйте ще раз."
-
-msgid "Back"
-msgstr "Назад"
-
-msgid "Cancel"
-msgstr "Відмінити"
-
-msgid "Category exists"
-msgstr "Категорія існує"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Перевірте журнал оцінок та його залежності."
-
-msgid "Course"
-msgstr "Курс"
-
-msgid "Course list"
-msgstr "Список курсів"
-
-msgid "Depends on assessments"
-msgstr "Залежить від оцінок"
-
-msgid "Detail"
-msgstr "детально"
-
-msgid "Edit"
-msgstr "Редагувати"
-
-msgid "Gradebooks"
-msgstr "Журнали оцінок"
-
-msgid "Loading"
-msgstr "Завантаження"
 
 msgid "Mandatory courses"
 msgstr "Обов’язкові курси"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Мінімальна кількість оцінок для підтвердження"
-
-msgid "Name"
-msgstr "Назва"
-
 msgid "Name or course code"
 msgstr "Назва або код курсу"
-
-msgid "No"
-msgstr "Ні"
-
-msgid "No results found"
-msgstr "Результати не знайдено"
-
-msgid "Not found"
-msgstr "Не знайдено"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Кількість оцінок для підтвердження в залежностях"
 
 msgid "Other courses"
 msgstr "Інші курси"
@@ -47096,59 +46655,17 @@ msgstr "Інші курси"
 msgid "Other courses passed"
 msgstr "Інші пройдені курси"
 
-msgid "Passed"
-msgstr "Здано"
-
-msgid "Reset"
-msgstr "Скинути"
-
-msgid "Save"
-msgstr "Зберегти"
-
-msgid "Search"
-msgstr "Пошук"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "Необхідна кількість перевищує вибрані залежності."
 
-msgid "This gradebook has no dependency"
-msgstr "Цей журнал оцінок не має залежностей"
-
-msgid "Update successful"
-msgstr "Оновлення успішне"
-
-msgid "Users"
-msgstr "Користувачі"
-
-msgid "Weight"
-msgstr "Вага"
-
-msgid "Yes"
-msgstr "так"
-
-msgid "Special exports"
-msgstr "Спеціальні експорти"
-
-msgid "Special create full backup"
-msgstr "Спеціальне створення повного резервного копіювання"
-
-msgid "Special let me select items"
-msgstr "Спеціально дозволити обрати елементи"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Це дуже ресурсомістка операція. Виконуйте її поза годинами звичайного використання."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Документи-чернетки (неопубліковані) включено до експорту: їхня назва файлу закінчується на (#) перед розширенням."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "Вибір сесії також включає документи базового курсу."
 
 msgid "No documents to export."
 msgstr "Немає документів для експорту."
-
-msgid "Create a backup"
-msgstr "створити резервну копію"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Часткова оцінка: деякі відповіді ще не перевірено."
@@ -47228,12 +46745,6 @@ msgstr "У цій вправі немає питань для ручного о�
 msgid "This exercise is locked by gradebook."
 msgstr "Цю вправу заблоковано журналом оцінок."
 
-msgid "Assign users to URLs from CSV"
-msgstr "Призначити користувачів URL з CSV"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "Видалити користувачів з URL за допомогою CSV-файлу"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Завантажте CSV-файл із двома стовпцями: username та url. Кожна url має починатися з https:// і закінчуватися на /. Існуючі призначення не буде видалено."
 
@@ -47287,9 +46798,6 @@ msgstr "Канал Slack"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "ID каналу (напр. C0123456789) для сповіщень цього курсу. Залиште порожнім, щоб використовувати канал платформи. Спочатку запросіть застосунок Slack до каналу."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "цей пароль надто простий. Використовуйте пароль типу такого"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "Цю версію буде відновлено. Поточний вміст залишиться в історії."

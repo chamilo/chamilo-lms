@@ -12245,9 +12245,6 @@ msgstr "ข้อมูลคอร์ส"
 msgid "No additional fields will be exported"
 msgstr "ไม่มีฟิลด์เพิ่มเติมที่จะถูกส่งออก"
 
-msgid "Time in course"
-msgstr "เวลาในคอร์ส"
-
 msgid "Average of all learners in all courses"
 msgstr "ค่าเฉลี่ยของผู้เรียนทั้งหมดในทุกคอร์ส"
 
@@ -15310,9 +15307,6 @@ msgstr "รายการผู้ใช้ที่กำหนดให้ผ
 
 msgid "Assign courses to %s"
 msgstr "กำหนดคอร์สให้ %s"
-
-msgid "List of sessions on the platform"
-msgstr "รายการเซสชันในแพลตฟอร์ม"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "กำหนดเซสชันให้ผู้จัดการทรัพยากรบุคคล"
@@ -27401,12 +27395,6 @@ msgstr "ซ้าย"
 msgid "Right"
 msgstr "ขวา"
 
-msgid "Month"
-msgstr "เดือน"
-
-msgid "Week"
-msgstr "สัปดาห์"
-
 msgid "Icons text"
 msgstr "ข้อความไอคอน"
 
@@ -27457,9 +27445,6 @@ msgstr "เปอร์เซ็นต์คะแนน"
 
 msgid "Score div percent"
 msgstr "คะแนนเปอร์เซ็นต์ของ div"
-
-msgid "Exercise and learning path"
-msgstr "แบบฝึกหัดและเส้นทางเรียนรู้"
 
 msgid "Hide catalogue"
 msgstr "ซ่อนแคตตาล็อก"
@@ -27529,9 +27514,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "ไม่มีเซสชันหลักสูตรสำหรับผู้ใช้นี้"
-
-msgid "The attempted oral questions are %s"
-msgstr "คำถามปากเปล่าที่พยายามคือ %s"
 
 msgid "Configure Chamilo colors"
 msgstr "กำหนดค่าสี Chamilo"
@@ -27719,14 +27701,8 @@ msgstr "ขั้นตอนที่ 1 - ภาษาการติดตั�
 msgid "Please select installation language"
 msgstr "กรุณาเลือกภาษาการติดตั้ง"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "ไม่พบภาษาของคุณในรายการ? ติดต่อเราที่ info@chamilo.org เพื่อมีส่วนร่วมในฐานะนักแปล"
-
 msgid "Step 2 - Requirements"
 msgstr "ขั้นตอนที่ 2 - ข้อกำหนด"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "กรุณาอ่านรายละเอียดก่อนทำการติดตั้ง"
 
 msgid "For more details %s"
 msgstr "รายละเอียดเพิ่มเติม %s"
@@ -27841,9 +27817,6 @@ msgstr "กลับไปเดือน"
 
 msgid "User registrations by creator"
 msgstr "การลงทะเบียนผู้ใช้ตามผู้สร้าง"
-
-msgid "Tools access"
-msgstr "เข้าใช้เครื่องมือ"
 
 msgid "Courses count"
 msgstr "จำนวนคอร์ส"
@@ -28374,9 +28347,6 @@ msgstr "การยืนยัน"
 msgid "Days"
 msgstr "วัน"
 
-msgid "Notification to remind the event"
-msgstr "การแจ้งเตือนเพื่อเตือนเหตุการณ์"
-
 msgid "Checking push subscription..."
 msgstr "กำลังตรวจสอบการสมัครรับการแจ้งเตือนแบบ push..."
 
@@ -28556,9 +28526,6 @@ msgstr "ปลายทางของอีเมลทดสอบ"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "ฐานข้อมูลชื่อเดียวกันมีอยู่แล้ว จะถูกลบ"
-
-msgid "Dear user"
-msgstr "เรียน ผู้ใช้"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "คุณกำลังจะเริ่มใช้งานหนึ่งในแพลตฟอร์ม e-learning โอเพ่นซอร์สที่ดีที่สุดในตลาด เช่นเดียวกับโครงการโอเพ่นซอร์สอื่นๆ Chamilo ได้รับการสนับสนุนจากชุมชนขนาดใหญ่ของนักเรียน ครู นักพัฒนา ผู้สร้างเนื้อหา และธุรกิจที่ต้องการส่งเสริมโครงการนี้ให้ดีขึ้น"
@@ -28829,9 +28796,6 @@ msgstr "น้ำหนักเกรด"
 
 msgid "No invitations or records found"
 msgstr "ไม่พบคำเชิญหรือบันทึก"
-
-msgid "Accept invitation"
-msgstr "ยอมรับคำเชิญ"
 
 msgid "Reject invitation"
 msgstr "ปฏิเสธคำเชิญ"
@@ -29409,9 +29373,6 @@ msgstr "ลบผู้ใช้จาก URL ที่เลือก"
 msgid "Add users to selected URLs"
 msgstr "เพิ่มผู้ใช้ไปยัง URL ที่เลือก"
 
-msgid "Search users"
-msgstr "ค้นหาผู้ใช้"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "บัญชีผู้ใช้ถูกยกเลิกการกำหนดจาก URL"
 
@@ -29448,9 +29409,6 @@ msgstr "ช่องข้อมูลบังคับ"
 msgid "%s extension not available"
 msgstr "ส่วนขยาย %s ไม่พร้อมใช้งาน"
 
-msgid "Unknown"
-msgstr "ไม่ทราบ"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "ผู้ใช้ต่อไปนี้ได้เข้าถึงคอร์สหนึ่งคอร์สหรือมากกว่าหนึ่งคอร์สโดยไม่ลงทะเบียนอย่างเป็นทางการ พวกเขาสร้างกิจกรรมในคอร์สเปิดแต่ไม่ได้อยู่ในตารางการสมัครคอร์ส"
 
@@ -29465,9 +29423,6 @@ msgstr "การยกเลิกการสมัคร"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "การสมัครเทียบกับการยกเลิกการสมัคร ตามวัน"
-
-msgid "Quarterly report"
-msgstr "รายงานรายไตรมาส"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "การสมัครคอร์ส/เซสชัน ตามวัน"
@@ -29862,9 +29817,6 @@ msgstr "ต้องระบุ URL"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "ไม่บังคับ - เช่น ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "เทมเพลตเค้าโครง"
-
 msgid "Loading templates..."
 msgstr "กำลังโหลดเทมเพลต..."
 
@@ -29873,9 +29825,6 @@ msgstr "เลือกเทมเพลต"
 
 msgid "Layout templates"
 msgstr "เทมเพลตเค้าโครง"
-
-msgid "Create template"
-msgstr "สร้างเทมเพลต"
 
 msgid "Back to layouts"
 msgstr "กลับไปยังเค้าโครง"
@@ -29894,9 +29843,6 @@ msgstr "ดู JSON"
 
 msgid "Layout JSON details"
 msgstr "รายละเอียด JSON เค้าโครง"
-
-msgid "Confirm deletion"
-msgstr "ยืนยันการลบ"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "คุณแน่ใจหรือไม่ว่าต้องการลบเทมเพลตนี้?"
@@ -29930,9 +29876,6 @@ msgstr "รายละเอียดเค้าโครงหน้า"
 
 msgid "Loading layout..."
 msgstr "กำลังโหลดเค้าโครง..."
-
-msgid "Page layouts"
-msgstr "เค้าโครงหน้า"
 
 msgid "Create layout"
 msgstr "สร้างเค้าโครง"
@@ -30666,9 +30609,6 @@ msgstr "ตราสัญลักษณ์"
 msgid "Question media"
 msgstr "สื่อคำถาม"
 
-msgid "Loading..."
-msgstr "กำลังโหลด..."
-
 msgid "ex. localhost"
 msgstr "เช่น localhost"
 
@@ -30839,12 +30779,6 @@ msgstr "อัปโหลดโลโก้ส่วนหัวและอี
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "เขียนชื่อหลักสูตรที่สั้นและโดดเด่น เช่น การจัดการนวัตกรรม"
-
-msgid "Show advanced settings"
-msgstr "แสดงการตั้งค่าขั้นสูง"
-
-msgid "Hide advanced settings"
-msgstr "ซ่อนการตั้งค่าขั้นสูง"
 
 msgid "Quality"
 msgstr "คุณภาพ"
@@ -31329,15 +31263,6 @@ msgstr "คุณแน่ใจหรือไม่ว่าต้องกา
 msgid "New messages"
 msgstr "ข้อความใหม่"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "สวัสดี %s,<br><br>คุณได้ลงทะเบียนใน %s แล้ว<br>คุณสามารถเข้าถึงบัญชีของคุณได้จาก <a href=\"%s\">ที่นี่</a><br><br>ข้อมูลการเข้าสู่ระบบของคุณคือ:<br>ชื่อผู้ใช้: <strong>%s</strong><br>รหัสผ่าน: <strong>%s</strong><br><br>ด้วยความเคารพ,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "คุณได้ลงทะเบียนใน %s แล้ว"
-
-msgid "You have been enrolled in a new course"
-msgstr "คุณได้ลงทะเบียนในคอร์สใหม่"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "สวัสดี %s,<br><br>คุณได้ลงทะเบียนในเซสชันใหม่: <strong>%s</strong><br>คุณสามารถเข้าถึงคอร์สของคุณได้จาก <a href=\"%s\">ที่นี่</a><br><br>เซสชันที่ใช้งานปัจจุบันของคุณคือ:<br><ul>%s</ul><br>ด้วยความเคารพ,<br>Chamilo"
 
@@ -31484,9 +31409,6 @@ msgstr "เคล็ดลับ: เลือก “— แค่อัปโ�
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "กรุณาเลือกผู้รับอย่างน้อยหนึ่งราย (“— แค่อัปโหลด —” หรือผู้ใช้ใดก็ได้)"
-
-msgid "Sharing"
-msgstr "การแบ่งปัน"
 
 msgid "Selected files"
 msgstr "ไฟล์ที่เลือก"
@@ -33282,9 +33204,6 @@ msgstr "เพิ่มการเปลี่ยนแปลง"
 msgid "Editor demo"
 msgstr "ตัวอย่างตัวแก้ไข"
 
-msgid "Tool introduction"
-msgstr "แนะนำเครื่องมือ"
-
 msgid "Data exchanges"
 msgstr "การแลกเปลี่ยนข้อมูล"
 
@@ -33995,9 +33914,6 @@ msgstr "พื้นที่ที่มี"
 
 msgid "Selected paragraph"
 msgstr "ย่อหน้ที่เลือก"
-
-msgid "Destination folder"
-msgstr "โฟลเดอร์ปลายทาง"
 
 msgid "Generate AI media"
 msgstr "สร้างสื่อ AI"
@@ -39882,9 +39798,6 @@ msgstr "รายวิชาต้นทางจากเซสชัน"
 msgid "Destination courses from session"
 msgstr "รายวิชาปลายทางจากเซสชัน"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "บุคคลทั่วไปเข้าโฮมเพจได้โดยไม่ต้องใช้รหัส"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "สร้างคำศัพท์อภิธานศัพท์ %d คำสำหรับรายวิชาเกี่ยวกับ '%s' โดยแต่ละคำอยู่บรรทัดเดียว คำจำกัดความอยู่บรรทัดถัดไป และเว้นบรรทัดว่างหนึ่งบรรทัดระหว่างแต่ละคำ อย่าเพิ่มการจัดรูปแบบอื่นใดทั้งชื่อและคำจำกัดความ"
 
@@ -41231,9 +41144,6 @@ msgstr "ข้อความที่เลือก"
 
 msgid "Learning technique"
 msgstr "เทคนิคการเรียนรู้"
-
-msgid "AI response"
-msgstr "การตอบกลับของ AI"
 
 msgid "AI request failed."
 msgstr "คำขอ AI ล้มเหลว"
@@ -46394,18 +46304,6 @@ msgstr "เหรียญตราพร้อมบันทึกแล้ว
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "เลือกรูปภาพ (อัปโหลดหรือ Badge Studio) เพื่อเปิดใช้งานการบันทึก"
 
-msgid "Activities audit"
-msgstr "การตรวจสอบกิจกรรม"
-
-msgid "Important activities"
-msgstr "กิจกรรมสำคัญ"
-
-msgid "Data type"
-msgstr "ประเภทข้อมูล"
-
-msgid "Reports catalog"
-msgstr "แคตตาล็อกรายงาน"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "ทรัพยากร"
@@ -46426,18 +46324,6 @@ msgstr "ค่าเหตุการณ์ที่ได้รับการ
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "ที่อยู่ IP ถูกซ่อน การค้นหาด้วยคำสำคัญไม่รวมค่าเหตุการณ์"
 
-msgid "Login attempts"
-msgstr "จำนวนครั้งที่พยายามเข้าสู่ระบบ"
-
-msgid "Simple IDS"
-msgstr "IDS ง่าย"
-
-msgid "Detection type"
-msgstr "ประเภทการตรวจจับ"
-
-msgid "All event types"
-msgstr "ทุกรูปแบบเหตุการณ์"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "บันทึกล่าสุด 100 รายการ"
@@ -46453,18 +46339,6 @@ msgstr "URL ของคำขอ พารามิเตอร์ และเ
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "ที่อยู่ IP ถูกซ่อน"
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS ปัจจุบันถูกปิดใช้งาน ตั้งค่า IDS_ENABLED=true ในไฟล์ .env เพื่อเปิดใช้งานการสแกน"
-
-msgid "Events by day (last 7 days)"
-msgstr "เหตุการณ์ตามวัน (7 วันล่าสุด)"
-
-msgid "Events by type (last 30 days)"
-msgstr "เหตุการณ์ตามประเภท (30 วันล่าสุด)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "IP ที่โจมตีมากที่สุด (30 วันล่าสุด)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46494,9 +46368,6 @@ msgstr "IP ที่ไม่ซ้ำต่อวัน (30 วันล่า�
 msgid "Failed attempts"
 msgstr "ความพยายามที่ล้มเหลว"
 
-msgid "Failed"
-msgstr "ล้มเหลว:Failed"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IP ที่ไม่ซ้ำ"
@@ -46511,14 +46382,8 @@ msgstr "ทำให้บัญชีนี้ไม่ระบุตัวต
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "ลบบัญชีนี้หรือไม่ บัญชีจะถูกทำเครื่องหมายว่าถูกลบ ไม่ใช่ลบถาวร"
 
-msgid "Remove legal agreement"
-msgstr "ลบข้อตกลงทางกฎหมาย"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "ลบข้อตกลงทางกฎหมายและคำขอถอนของมันหรือไม่ คำขอลบบัญชีอื่นๆ จะยังคงอยู่"
-
-msgid "Request type"
-msgstr "ประเภทคำขอ"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "คำขอสำหรับผู้ใช้ที่แชร์กับพอร์ทัลอื่นถูกจำกัดเฉพาะผู้ดูแลระบบส่วนกลาง"
@@ -46529,26 +46394,8 @@ msgstr "สิทธิ์ที่จะถูกลืม"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "ไม่สามารถประมวลผลคำขอได้ อาจมีการเปลี่ยนแปลงหรือการดำเนินการอาจถูกจำกัด"
 
-msgid "User consent list"
-msgstr "รายชื่อความยินยอมของผู้ใช้"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% ไฟล์ไม่สามารถอ่านได้ (สิทธิ์) และถูกข้าม"
-
 msgid "A full scan can take several minutes."
 msgstr "การสแกนเต็มรูปแบบอาจใช้เวลาหลายนาที"
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "การสแกนก่อนหน้า (เริ่มเมื่อ %date%) ถูกขัดจังหวะก่อนเสร็จสิ้น — กระบวนการไม่ได้ทำงานอีกต่อไป คุณสามารถเริ่มการสแกนใหม่ได้อย่างปลอดภัย"
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "กำลังสแกนอยู่ (เริ่มเมื่อ %date%) การสแกนเต็มรูปแบบอาจใช้เวลาหลายนาที สามารถโหลดหน้านี้ใหม่เพื่อตรวจสอบความคืบหน้าได้อย่างปลอดภัย"
-
-msgid "Alert history"
-msgstr "ประวัติการแจ้งเตือน"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "การแจ้งเตือนถูกหยุดชั่วคราวเพื่อการบำรุงรักษาในขณะนี้ จะกลับมาทำงานโดยอัตโนมัติที่ %date%"
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "คุณแน่ใจหรือไม่ว่าต้องการรีเซ็ตรหัสผ่านของผู้ใช้ที่เลือก"
@@ -46562,71 +46409,17 @@ msgstr "ตรวจสอบรายงานปัจจุบันก่อ
 msgid "Commonly used password detected"
 msgstr "ตรวจพบรหัสผ่านที่ใช้กันทั่วไป"
 
-msgid "Currently processing"
-msgstr "กำลังประมวลผล"
-
-msgid "E-mail settings need to be configured"
-msgstr "ต้องกำหนดการตั้งค่าอีเมล"
-
-msgid "Establish new baseline"
-msgstr "สร้าง baseline ใหม่"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "ทุกการสแกนที่พบปัญหาจะถูกเก็บรักษาไว้ แม้ปัญหาจะได้รับการแก้ไขหรือมีการกำหนดฐานข้อมูลใหม่ — ต่างจากรายงานด้านบน การสแกนที่ไม่มีปัญหาหรือการกำหนดฐานข้อมูลใหม่จะไม่ล้างข้อมูลนี้"
-
-msgid "File integrity"
-msgstr "ความสมบูรณ์ของไฟล์"
-
-msgid "Files scanned"
-msgstr "ไฟล์ที่สแกน"
-
 msgid "Forced password reset"
 msgstr "บังคับรีเซ็ตรหัสผ่าน"
-
-msgid "Git remote changed"
-msgstr "รีโมท Git เปลี่ยนแปลง"
 
 msgid "Invalid user IDs."
 msgstr "รหัสผู้ใช้ไม่ถูกต้อง"
 
-msgid "Last scan"
-msgstr "สแกนล่าสุด"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "ปล่อยช่องนี้ว่างไว้เพื่อสแกนผู้ใช้ที่ใช้งานอยู่ทั้งหมด"
 
-msgid "No alert has been recorded yet."
-msgstr "ยังไม่มีบันทึกการแจ้งเตือน"
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "ยังไม่มี baseline: การสแกนนี้ได้สร้าง baseline ขึ้นมา การเปลี่ยนแปลงจะถูกรายงานเริ่มจากการสแกนครั้งถัดไป"
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "ยังไม่มีเส้นฐาน การสแกนครั้งแรกจะสร้างขึ้น"
-
-msgid "No changes detected since the baseline."
-msgstr "ไม่พบการเปลี่ยนแปลงตั้งแต่ baseline"
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "ยังไม่มีการสแกนใด ๆ เกิดขึ้น สแกนจากที่นี่ หรือจากบรรทัดคำสั่งด้วย app:file-integrity:scan"
-
-msgid "Password strength checker"
-msgstr "ตัวตรวจสอบความแข็งแกร่งรหัสผ่าน"
-
-msgid "Password to confirm pausing alerts"
-msgstr "รหัสผ่านเพื่อยืนยันการหยุดแจ้งเตือนชั่วคราว"
-
-msgid "Password to confirm the new baseline"
-msgstr "รหัสผ่านเพื่อยืนยันฐานข้อมูลใหม่"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "หยุดการแจ้งเตือนเป็นเวลา 1 ชั่วโมง (เพื่อการบำรุงรักษา)"
-
-msgid "Pause for 1 hour"
-msgstr "หยุดเป็นเวลา 1 ชั่วโมง"
-
-msgid "Permissions changed"
-msgstr "สิทธิ์การเข้าถึงเปลี่ยนแปลง"
 
 msgid "Request password change"
 msgstr "ขอเปลี่ยนรหัสผ่าน"
@@ -46634,44 +46427,20 @@ msgstr "ขอเปลี่ยนรหัสผ่าน"
 msgid "Run a new scan"
 msgstr "เรียกใช้การสแกนใหม่"
 
-msgid "Run a scan now"
-msgstr "รันสแกนตอนนี้"
-
 msgid "Run password strength scan"
 msgstr "เรียกใช้การสแกนความแข็งแกร่งของรหัสผ่าน"
 
 msgid "Scanning passwords..."
 msgstr "กำลังสแกนรหัสผ่าน..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "กำหนดการสแกนจาก crontab ของระบบ เช่น"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "ผู้ใช้บางรายถูกข้ามหรือการดำเนินการล้มเหลว"
-
-msgid "Stop"
-msgstr "หยุด"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "การกำหนดค่ารีโมท Git (.git/config) มีการเปลี่ยนแปลง โปรดตรวจสอบว่าคาดการณ์ไว้"
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "การสแกนหยุดก่อนกำหนดเนื่องจากไม่สามารถอ่านไดเรกทอรีย่อยได้ (ตรวจสอบสิทธิ์ไฟล์) ผลลัพธ์ด้านล่างอาจไม่สมบูรณ์"
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "รายการนี้ถูกตัดทอนในขณะที่บันทึก ดูบันทึก CEF สำหรับรายการทั้งหมด"
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "รายงานนี้เปรียบเทียบไฟล์ที่ติดตั้ง (ทุกอย่างยกเว้น var/ และ .git/ แม้ว่า .git/config จะยังถูกตรวจสอบเพื่อจับการไฮแจ็กรีโมท) กับ baseline ที่เชื่อถือได้ เพื่อตรวจจับการเพิ่ม การแก้ไข หรือการลบที่ไม่คาดคิด"
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "รายงานนี้แสดงรายชื่อผู้ใช้ที่ใช้งานอยู่ซึ่งรหัสผ่านปัจจุบันตรงกับรายการรหัสผ่านที่ใช้กันทั่วไป รหัสผ่านจะไม่ถูกแสดง"
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "การสแกนนี้อาจใช้เวลานาน เนื่องจากต้องตรวจสอบรหัสผ่านของผู้ใช้ที่ใช้งานอยู่ทุกรายกับรายการรหัสผ่านที่ใช้กันทั่วไป รหัสผ่านจะไม่ถูกแสดง"
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "การดำเนินการนี้จะเชื่อถือทุกไฟล์ปัจจุบันว่าถูกต้อง รวมถึงการเปลี่ยนแปลงที่ยังไม่ได้ตรวจสอบ ดำเนินการต่อ?"
 
 msgid "User IDs to scan"
 msgstr "รหัสผู้ใช้ที่จะสแกน"
@@ -46685,17 +46454,8 @@ msgstr "พบผู้ใช้ที่มีรหัสผ่านที่
 msgid "Verified users"
 msgstr "ผู้ใช้ที่ตรวจสอบแล้ว"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "คุณสามารถตรวจสอบรายงานล่าสุดด้านล่าง การรันสแกน การหยุดการแจ้งเตือนชั่วคราว หรือการสร้าง baseline ใหม่ต้องใช้ผู้ดูแลระบบระดับโลก"
-
-msgid "files"
-msgstr "ไฟล์"
-
 msgid "Acronym"
 msgstr "อักษรย่อ"
-
-msgid "The sum of all values must be 100"
-msgstr "ผลรวมของค่าทั้งหมดต้องเป็น 100"
 
 msgid "This grading model is in use."
 msgstr "โมเดลการให้คะแนนนี้กำลังถูกใช้งาน"
@@ -46748,9 +46508,6 @@ msgstr "พารามิเตอร์คำขอไม่ถูกต้อ
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "เอกสาร HTML หลายภาษาไม่รองรับการแก้ไขด้วย AI"
 
-msgid "Next"
-msgstr "ต่อไป:Next"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "ไม่พบคำแนะนำที่นำไปปฏิบัติได้หรือการเปลี่ยนแปลงเอกสาร"
 
@@ -46771,9 +46528,6 @@ msgstr "รอการตรวจสอบ"
 
 msgid "Preview available"
 msgstr "มีตัวอย่างพร้อมใช้งาน"
-
-msgid "Previous"
-msgstr "ที่ผ่านมา:Previous"
 
 msgid "Restore original version"
 msgstr "กู้คืนเวอร์ชันต้นฉบับ"
@@ -46798,12 +46552,6 @@ msgstr "เลือกอย่างน้อยหนึ่งคำแนะ
 
 msgid "Selected recommendations"
 msgstr "คำแนะนำที่เลือก"
-
-msgid "Session"
-msgstr "เซสชัน"
-
-msgid "Status"
-msgstr "สถานะ:Status"
 
 msgid "The AI analysis could not be completed."
 msgstr "การวิเคราะห์ด้วย AI ไม่สามารถเสร็จสมบูรณ์ได้"
@@ -46862,9 +46610,6 @@ msgstr "เอกสารต้นฉบับ"
 msgid "Proposed document"
 msgstr "เอกสารที่เสนอ"
 
-msgid "Open document"
-msgstr "เปิดเอกสาร"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "การวิเคราะห์ถึงขีดจำกัดที่กำหนดไว้ที่ %limit% เอกสารแบบแยก เอกสารอื่นอาจไม่ถูกรวม"
 
@@ -46880,53 +46625,8 @@ msgstr "โหมด: TXT (การประมวลผลข้อควา�
 msgid "Write your question for the AI..."
 msgstr "เขียนคำถามของคุณสำหรับ AI..."
 
-msgid "Navigation"
-msgstr "การนำทาง"
-
-msgid "Documents"
-msgstr "เอกสาร"
-
-msgid "AI analyzer"
-msgstr "ตัววิเคราะห์ AI"
-
-msgid "Course homepage"
-msgstr "หน้าหลักคอร์ส"
-
-msgid "In progress"
-msgstr "กำลังดำเนินการ"
-
-msgid "Added"
-msgstr "เพิ่มแล้ว"
-
-msgid "Removed"
-msgstr "นำออกแล้ว"
-
 msgid "Mode: unsupported"
 msgstr "โหมด: ไม่รองรับ"
-
-msgid "AI provider"
-msgstr "ผู้ให้บริการ AI"
-
-msgid "Prompt"
-msgstr "พรอมต์"
-
-msgid "Answer"
-msgstr "คำตอบ"
-
-msgid "Student linking requests"
-msgstr "คำขอเชื่อมโยงนักเรียน"
-
-msgid "Linked to student"
-msgstr "เชื่อมโยงกับนักเรียน"
-
-msgid "Student linking request accepted"
-msgstr "คำขอเชื่อมโยงนักเรียนได้รับการยอมรับ"
-
-msgid "Student linking request rejected"
-msgstr "คำขอลิงก์นักเรียนถูกปฏิเสธ"
-
-msgid "Student link removed"
-msgstr "ลิงก์นักเรียนถูกลบ"
 
 msgid "This student linking request is no longer available."
 msgstr "คำขอลิงก์นักเรียนนี้ไม่พร้อมใช้งานอีกต่อไป"
@@ -46934,167 +46634,26 @@ msgstr "คำขอลิงก์นักเรียนนี้ไม่พ
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "นักเรียนคนนี้ถูกลิงก์กับผู้จัดการทรัพยากรบุคคลแล้ว"
 
-msgid "Request linking to student"
-msgstr "ขอเชื่อมโยงกับนักเรียน"
-
-msgid "Request linking with student"
-msgstr "ขอเชื่อมโยงกับนักเรียน"
-
-msgid "Link me to student"
-msgstr "ลิงก์ฉันกับนักเรียน"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "กรุณาเลือกนักเรียนที่คุณต้องการขอเชื่อมโยง เพื่อให้ผู้ดูแลระบบตรวจสอบและอนุมัติคำขอของคุณ โปรดทราบว่าควรปฏิบัติตามขั้นตอนการบริหารที่เหมาะสมก่อนเพื่อให้แน่ใจว่าผู้ดูแลระบบสามารถยอมรับคำขอของคุณได้อย่างถูกกฎหมาย"
-
-msgid "Linking request added"
-msgstr "เพิ่มคำขอเชื่อมโยง"
-
 msgid "No new linking requests were needed."
 msgstr "ไม่จำเป็นต้องมีคำขอลิงก์ใหม่"
 
 msgid "Select no more than 100 students at a time."
 msgstr "เลือกนักเรียนได้ไม่เกิน 100 คนต่อครั้ง"
 
-msgid "Report role matrix"
-msgstr "รายงานเมทริกซ์บทบาท"
-
-msgid "Report permission categories"
-msgstr "รายงานหมวดหมู่สิทธิ์"
-
-msgid "Permission"
-msgstr "สิทธิ์"
-
-msgid "Canonical URL"
-msgstr "URL มาตรฐาน"
-
-msgid "Legacy URL"
-msgstr "URL เดิม"
-
-msgid "Permission category"
-msgstr "หมวดหมู่สิทธิ์"
-
-msgid "Teachers time report"
-msgstr "รายงานเวลา教师"
-
-msgid "Excel export"
-msgstr "ส่งออก Excel"
-
 msgid "Invalid date range."
 msgstr "ช่วงวันที่ไม่ถูกต้อง"
-
-msgid "Time spent between %s and %s"
-msgstr "เวลาที่ใช้ระหว่าง %s ถึง %s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "รายงานเวลารวมหลักสูตรและเซสชันทั้งหมด แยกตามครูผู้สอน"
-
-msgid "Time report for course %s"
-msgstr "รายงานเวลา หลักสูตร %s"
-
-msgid "Time report for session %s"
-msgstr "รายงานเวลาใช้งานสำหรับเซสชัน %s"
-
-msgid "Time report for teacher %s"
-msgstr "รายงานเวลาใช้งานสำหรับครู %s"
-
-msgid "Tutor"
-msgstr "ผู้สอน"
-
-msgid "Total time"
-msgstr "เวลารวม"
-
-msgid "Code"
-msgstr "รหัส"
-
-msgid "Tutor name"
-msgstr "ชื่อผู้สอน"
-
-msgid "Time spent in portal"
-msgstr "เวลาที่ใช้ในพอร์ทัล"
-
-msgid "First login in platform"
-msgstr "การเข้าสู่ระบบครั้งแรกในแพลตฟอร์ม"
-
-msgid "Latest login in platform"
-msgstr "การเข้าสู่ระบบล่าสุดในแพลตฟอร์ม"
 
 msgid "Number of students"
 msgstr "จำนวนนักเรียน"
 
-msgid "Number of works"
-msgstr "จำนวนงาน"
-
-msgid "Last work"
-msgstr "งานล่าสุด"
-
-msgid "h"
-msgstr ":"
-
-msgid "Access denied"
-msgstr "ปฏิเสธการเข้าถึง"
-
-msgid "Add"
-msgstr "เพิ่ม"
-
-msgid "An error occurred. Please try again."
-msgstr "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง"
-
-msgid "Back"
-msgstr "ย้อนกลับ"
-
-msgid "Cancel"
-msgstr "ยกเลิก"
-
-msgid "Category exists"
-msgstr "หมวดหมู่มีอยู่แล้ว"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "ตรวจสอบสมุดคะแนนและการพึ่งพาที่เกี่ยวข้อง"
-
-msgid "Course"
-msgstr "หลักสูตร"
-
-msgid "Course list"
-msgstr "รายการหลักสูตร"
-
-msgid "Depends on assessments"
-msgstr "ขึ้นอยู่กับการประเมิน"
-
-msgid "Detail"
-msgstr "รายละเอียด"
-
-msgid "Edit"
-msgstr "แก้ไข"
-
-msgid "Gradebooks"
-msgstr "สมุดเกรด"
-
-msgid "Loading"
-msgstr "กำลังโหลด"
 
 msgid "Mandatory courses"
 msgstr "หลักสูตรบังคับ"
 
-msgid "Minimum number of assessments to validate"
-msgstr "จำนวนการประเมินขั้นต่ำเพื่อยืนยัน"
-
-msgid "Name"
-msgstr "ชื่อเอกสาร"
-
 msgid "Name or course code"
 msgstr "ชื่อหรือรหัสหลักสูตร"
-
-msgid "No"
-msgstr "ไม่"
-
-msgid "No results found"
-msgstr "ไม่พบผลลัพธ์"
-
-msgid "Not found"
-msgstr "ไม่พบ"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "จำนวนการประเมินเพื่อยืนยันในความสัมพันธ์"
 
 msgid "Other courses"
 msgstr "หลักสูตรอื่น"
@@ -47102,59 +46661,17 @@ msgstr "หลักสูตรอื่น"
 msgid "Other courses passed"
 msgstr "หลักสูตรอื่นที่ผ่านแล้ว"
 
-msgid "Passed"
-msgstr "ผ่าน:Passed"
-
-msgid "Reset"
-msgstr "รีเซ็ต"
-
-msgid "Save"
-msgstr "บันทึกการสนทนา"
-
-msgid "Search"
-msgstr "ค้นหา"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "จำนวนที่ต้องการเกินการพึ่งพาที่เลือก"
 
-msgid "This gradebook has no dependency"
-msgstr "สมุดเกรดนี้ไม่มีขึ้นอยู่"
-
-msgid "Update successful"
-msgstr "อัปเดตสำเร็จ"
-
-msgid "Users"
-msgstr "ผู้ใช้ในระบบ"
-
-msgid "Weight"
-msgstr "น้ำหนัก"
-
-msgid "Yes"
-msgstr "ใช่"
-
-msgid "Special exports"
-msgstr "การส่งออกพิเศษ"
-
-msgid "Special create full backup"
-msgstr "สร้างสำรองเต็มพิเศษ"
-
-msgid "Special let me select items"
-msgstr "ให้ฉันเลือกไอเท็มพิเศษ"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "นี่เป็นการดำเนินการที่หนักมาก โปรดรันนอกช่วงเวลาใช้งานปกติ"
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "เอกสารที่เป็นฉบับร่าง (ยังไม่ได้เผยแพร่) จะรวมในการส่งออก: ชื่อไฟล์ลงท้ายด้วย (#) ก่อนนามสกุลไฟล์"
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "การเลือกเซสชันจะรวมเอกสารของหลักสูตรพื้นฐานด้วย"
 
 msgid "No documents to export."
 msgstr "ไม่มีเอกสารที่จะส่งออก"
-
-msgid "Create a backup"
-msgstr "ทำการสำรองข้อมูล"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "คะแนนบางส่วน: คำตอบบางข้อยังไม่ได้ตรวจ"
@@ -47234,12 +46751,6 @@ msgstr "แบบฝึกหัดนี้ไม่มีคำถามที
 msgid "This exercise is locked by gradebook."
 msgstr "แบบฝึกหัดนี้ถูกล็อกโดยสมุดคะแนน"
 
-msgid "Assign users to URLs from CSV"
-msgstr "กำหนดผู้ใช้ให้ URL จาก CSV"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "ลบผู้ใช้จาก URL ด้วยไฟล์ CSV"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "อัปโหลดไฟล์ CSV ที่มีสองคอลัมน์: username และ url แต่ละ url ต้องขึ้นต้นด้วย https:// และลงท้ายด้วย / การมอบหมายที่มีอยู่จะไม่ถูกลบ"
 
@@ -47293,9 +46804,6 @@ msgstr "ช่อง Slack"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "รหัสช่อง (เช่น C0123456789) สำหรับการแจ้งเตือนของรายวิชานี้ เว้นว่างเพื่อใช้ช่องของแพลตฟอร์ม เชิญแอป Slack เข้าช่องก่อน"
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "���ʼ�ҹ�������Թ� �ͧ�������"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "เวอร์ชันนี้จะถูกกู้คืน เนื้อหาปัจจุบันจะยังอยู่ในประวัติ"

@@ -12244,9 +12244,6 @@ msgstr "သင်တန်းအချက်အလက်"
 msgid "No additional fields will be exported"
 msgstr "ထပ်ဆောင်းအကွက်များကို ထုတ်ယူမည်မဟုတ်ပါ"
 
-msgid "Time in course"
-msgstr "သင်တန်းတွင် အချိန်"
-
 msgid "Average of all learners in all courses"
 msgstr "သင်တန်းအားလုံးရှိ သင်ယူသူအားလုံး၏ ပျမ်းမျှ"
 
@@ -15309,9 +15306,6 @@ msgstr "လူ့စွမ်းအားအရင်းအမြစ်မန်
 
 msgid "Assign courses to %s"
 msgstr "%s သို့ သင်တန်းများသတ်မှတ်ပါ"
-
-msgid "List of sessions on the platform"
-msgstr "ပလပ်ဖောင်းပေါ်ရှိ အစည်းအဝေးများစာရင်း"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "လူ့စွမ်းအားအရင်းအမြစ်မန်�နေဂျာထံ အစည်းအဝေးများသတ်မှတ်ပါ"
@@ -27400,12 +27394,6 @@ msgstr "ဘယ်ဘက်"
 msgid "Right"
 msgstr "ညာဘက်"
 
-msgid "Month"
-msgstr "လ"
-
-msgid "Week"
-msgstr "အပတ်"
-
 msgid "Icons text"
 msgstr "အိုင်ကွန်စာသား"
 
@@ -27456,9 +27444,6 @@ msgstr "ရမှတ်ရာခိုင်နှုန်း"
 
 msgid "Score div percent"
 msgstr "ရမှတ်ပိုင်းရာခိုင်နှုန်း"
-
-msgid "Exercise and learning path"
-msgstr "လေ့ကျင့်ခန်းနှင့် သင်ယူမှုလမ်းကြောင်း"
 
 msgid "Hide catalogue"
 msgstr "ကတ်တလောက်ကို ဖျောက်ထားပါ"
@@ -27528,9 +27513,6 @@ msgstr "ချမ်မီလို သင်ယူမှုစီမံခန�
 
 msgid "No course sessions for this user"
 msgstr "ဤအသုံးပြုသူအတွက် သင်တန်းအစည်းအဝေးများ မရှိပါ"
-
-msgid "The attempted oral questions are %s"
-msgstr "ကြိုးစားဖြေကြားထားသော ပါးစပ်မေးခွန်းများမှာ %s ဖြစ်သည်"
 
 msgid "Configure Chamilo colors"
 msgstr "ချမ်မီလိုအရောင်များကို ပြင်ဆင်သတ်မှတ်ပါ"
@@ -27718,14 +27700,8 @@ msgstr "အဆင့် ၁ - တပ်ဆင်မှုဘာသာစကာ�
 msgid "Please select installation language"
 msgstr "တပ်ဆင်မှုဘာသာစကားကို ရွေးချယ်ပါ"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "စာရင်းတွင် သင့်ဘာသာစကားကို မတွေ့ဘူးလား။ ဘာသာပြန်သူအဖြစ် ပါဝင်ကူညီရန် info@chamilo.org သို့ ဆက်သွယ်ပါ။"
-
 msgid "Step 2 - Requirements"
 msgstr "အဆင့် ၂ - လိုအပ်ချက်များ"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "အောက်ပါလိုအပ်ချက်များကို သေချာဖတ်ရှုပါ။"
 
 msgid "For more details %s"
 msgstr "နောက်ထပ်အသေးစိတ်အတွက် %s"
@@ -27840,9 +27816,6 @@ msgstr "လများသို့ ပြန်သွားပါ"
 
 msgid "User registrations by creator"
 msgstr "ဖန်တီးသူအလိုက် အသုံးပြုသူစာရင်းသွင်းမှုများ"
-
-msgid "Tools access"
-msgstr "တူးလ်များဝင်ရောက်ခွင့်"
 
 msgid "Courses count"
 msgstr "သင်တန်းအရေအတွက်"
@@ -28372,9 +28345,6 @@ msgstr "အတည်ပြုခြင်း"
 msgid "Days"
 msgstr "ရက်များ"
 
-msgid "Notification to remind the event"
-msgstr "ဖြစ်ရပ်ကို သတိပေးရန် အကြောင်းကြားစာ"
-
 msgid "Checking push subscription..."
 msgstr "တွန်းအားပေးစာရင်းသွင်းမှုကို စစ်ဆေးနေသည်..."
 
@@ -28554,9 +28524,6 @@ msgstr "စမ်းသပ်အီးမေးလ်၏ ဦးတည်ရာ"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "တူညီသောအမည်ဖြင့် ဒေတာဘေ့စ်တစ်ခု ရှိနှင့်ပြီးဖြစ်သည်။ ၎င်းကို ဖျက်ပစ်မည်ဖြစ်သည်။"
-
-msgid "Dear user"
-msgstr "လေးစားအပ်သော အသုံးပြုသူ"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "သင်သည် ဈေးကွက်တွင် အကောင်းဆုံး အခမဲ့သုံးနိုင်သော အီးလာနင်ပလပ်ဖောင်းတစ်ခုကို စတင်အသုံးပြုတော့မည်ဖြစ်သည်။ အခြားအခမဲ့သုံးနိုင်သော ပရောဂျက်များစွာကဲ့သို့ပင်၊ ချမ်မီလိုသည် ကျောင်းသားများ၊ ဆရာများ၊ ဆော့ဖ်ဝဲရေးသားသူများ၊ အကြောင်းအရာဖန်တီးသူများနှင့် ပရောဂျက်ကို ပိုမိုမြှင့်တင်လိုသော လုပ်ငန်းများ၏ ကြီးမားသော အသိုင်းအဝိုင်းမှ ထောက်ခံထားသည်။"
@@ -28827,9 +28794,6 @@ msgstr "အဆင့်အလေးချိန်"
 
 msgid "No invitations or records found"
 msgstr "ဖိတ်ကြားချက်များ သို့မဟုတ် မှတ်တမ်းများ မတွေ့ရှိပါ"
-
-msgid "Accept invitation"
-msgstr "ဖိတ်ကြားချက်ကို လက်ခံပါ"
 
 msgid "Reject invitation"
 msgstr "ဖိတ်ကြားချက်ကို ငြင်းပယ်ပါ"
@@ -29407,9 +29371,6 @@ msgstr "ရွေးချယ်ထားသော URL များမှ အသ
 msgid "Add users to selected URLs"
 msgstr "ရွေးချယ်ထားသော URL များသို့ အသုံးပြုသူများကို ထည့်ပါ"
 
-msgid "Search users"
-msgstr "အသုံးပြုသူများရှာဖွေပါ"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "အသုံးပြုသူအကောင့်များကို URL မှ သတ်မှတ်မှုဖယ်ရှားပြီး"
 
@@ -29446,9 +29407,6 @@ msgstr "မရှိမဖြစ်လိုအပ်သော အကွက်�
 msgid "%s extension not available"
 msgstr "%s တိုးချဲ့မှု မရရှိနိုင်ပါ"
 
-msgid "Unknown"
-msgstr "မသိပါ"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "အောက်ပါအသုံးပြုသူများသည် တရားဝင်မှတ်ပုံတင်မထားဘဲ သင်တန်းတစ်ခု သို့မဟုတ် တစ်ခုထက်ပိုသော သင်တန်းများကို ဝင်ရောက်ခဲ့သည်။ ၎င်းတို့သည် ပွင့်လင်းသင်တန်းများတွင် လှုပ်ရှားမှုများကို ဖန်တီးခဲ့သော်လည်း သင်တန်းစာရင်းသွင်းမှုဇယားများတွင် စာရင်းမသွင်းထားပါ။"
 
@@ -29463,9 +29421,6 @@ msgstr "စာရင်းမှဖယ်ရှားမှုများ"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "စာရင်းသွင်းမှုများနှင့် စာရင်းမှဖယ်ရှားမှုများ၊ ရက်အလိုက်"
-
-msgid "Quarterly report"
-msgstr "သုံးလတစ်ကြိမ်အစီရင်ခံစာ"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "သင်တန်း/အစည်းအဝေးစာရင်းသွင်းမှုများ၊ ရက်အလိုက်"
@@ -29860,9 +29815,6 @@ msgstr "URL သည် လိုအပ်သည်"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "ရွေးချယ်နိုင်သည် - ဥပမာ- ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "အပြင်အဆင်တင်းပလိတ်"
-
 msgid "Loading templates..."
 msgstr "တင်းပလိတ်များကို ဖွင့်နေသည်..."
 
@@ -29871,9 +29823,6 @@ msgstr "တင်းပလိတ်တစ်ခုကို ရွေးချ�
 
 msgid "Layout templates"
 msgstr "အပြင်အဆင်တင်းပလိတ်များ"
-
-msgid "Create template"
-msgstr "တင်းပလိတ်ဖန်တီးပါ"
 
 msgid "Back to layouts"
 msgstr "အပြင်အဆင်များသို့ ပြန်သွားပါ"
@@ -29892,9 +29841,6 @@ msgstr "JSON ကို ကြည့်ပါ"
 
 msgid "Layout JSON details"
 msgstr "အပြင်အဆင် JSON အသေးစိတ်အချက်အလက်များ"
-
-msgid "Confirm deletion"
-msgstr "ဖျက်ခြင်းကို အတည်ပြုပါ"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "သင်သည် ဤတင်းပလိတ်ကို ဖျက်လိုသည်မှာ သေချာပါသလား။"
@@ -29928,9 +29874,6 @@ msgstr "စာမျက်နှာအပြင်အဆင်အသေးစိ
 
 msgid "Loading layout..."
 msgstr "အပြင်အဆင်ကို ဖွင့်နေသည်..."
-
-msgid "Page layouts"
-msgstr "စာမျက်နှာအပြင်အဆင်များ"
 
 msgid "Create layout"
 msgstr "အပြင်အဆင်ဖန်တီးပါ"
@@ -30664,9 +30607,6 @@ msgstr "တံဆိပ်"
 msgid "Question media"
 msgstr "မေးခွန်းမီဒီယာ"
 
-msgid "Loading..."
-msgstr "ဖွင့်နေသည်..."
-
 msgid "ex. localhost"
 msgstr "ဥပမာ- localhost"
 
@@ -30837,12 +30777,6 @@ msgstr "ရွေးချယ်နိုင်သော ခေါင်းစ�
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "သင်တန်းနာမည်ကို တိုတို ထင်ရှားစွာ ရေးပါ၊ ဥပမာ- ဆန်းသစ်တီထွင်မှု စီမံခန့်ခွဲမှု"
-
-msgid "Show advanced settings"
-msgstr "အဆင့်မြင့်ဆက်တင်များကို ပြသပါ"
-
-msgid "Hide advanced settings"
-msgstr "အဆင့်မြင့်ဆက်တင်များကို ဖျောက်ထားပါ"
 
 msgid "Quality"
 msgstr "အရည်အသွေး"
@@ -31327,15 +31261,6 @@ msgstr "ဤစကားဝိုင်းကို ရှင်းလင်း�
 msgid "New messages"
 msgstr "မက်ဆေ့ချ်အသစ်များ"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "မင်္ဂလာပါ %s၊<br><br>သင်သည် %s တွင် မှတ်ပုံတင်ထားပြီးဖြစ်သည်။<br>သင့်အကောင့်ကို <a href=\"%s\">ဤနေရာ</a> မှ ဝင်ရောက်နိုင်သည်။<br><br>သင့်ဝင်ရောက်မှုအထောက်အထားများမှာ-<br>အသုံးပြုသူအမည်- <strong>%s</strong><br>စကားဝှက်- <strong>%s</strong><br><br>အကောင်းဆုံး နှုတ်ဆက်စကားဖြင့်၊<br>%s"
-
-msgid "You are registered on %s"
-msgstr "သင်သည် %s တွင် မှတ်ပုံတင်ထားပြီးဖြစ်သည်"
-
-msgid "You have been enrolled in a new course"
-msgstr "သင်သည် သင်တန်းသစ်တစ်ခုတွင် စာရင်းသွင်းခံရပြီးဖြစ်သည်"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "မင်္ဂလာပါ %s၊<br><br>သင်သည် သင်တန်းအသစ်တစ်ခု <strong>%s</strong> တွင် စာရင်းသွင်းခံရပါသည်။<br>သင့်သင်တန်းများကို <a href=\"%s\">ဤနေရာမှ</a> ဝင်ရောက်နိုင်ပါသည်။<br><br>သင့်လက်ရှိ တက်နေသော သင်တန်းများမှာ -<br><ul>%s</ul><br>အကောင်းဆုံးနှုတ်ဆက်ချက်၊<br>Chamilo"
 
@@ -31482,9 +31407,6 @@ msgstr "အကြံပြုချက်။ “— မည်သူ့ကို�
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "လက်ခံသူ အနည်းဆုံး တစ်ဦး ရွေးချယ်ပါ (“— မည်သူ့ကိုမျှ မပို့ဘဲ သိမ်းဆည်းရန် —” သို့မဟုတ် မည်သည့်အသုံးပြုသူမဆို)"
-
-msgid "Sharing"
-msgstr "မျှဝေခြင်း"
 
 msgid "Selected files"
 msgstr "ရွေးချယ်ထားသော ဖိုင်များ"
@@ -33280,9 +33202,6 @@ msgstr "ပြောင်းလဲမှုထည့်ရန်"
 msgid "Editor demo"
 msgstr "တည်းဖြတ်ကိရိယာနမူနာ"
 
-msgid "Tool introduction"
-msgstr "ကိရိယာမိတ်ဆက်"
-
 msgid "Data exchanges"
 msgstr "ဒေတာဖလှယ်မှုများ"
 
@@ -33993,9 +33912,6 @@ msgstr "ရရှိနိုင်သော ဧရိယာများ"
 
 msgid "Selected paragraph"
 msgstr "ရွေးချယ်ထားသော စာပိုဒ်"
-
-msgid "Destination folder"
-msgstr "ဦးတည်ရာဖိုင်တွဲ"
 
 msgid "Generate AI media"
 msgstr "AI မီဒီယာ ထုတ်လုပ်ပါ"
@@ -39880,9 +39796,6 @@ msgstr "ဆက်ရှင်မှ မူလသင်တန်းများ"
 msgid "Destination courses from session"
 msgstr "ဆက်ရှင်မှ ဦးတည်သင်တန်းများ"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "အများပြည်သူဝင်ရောက်ခွင့် (သင်တန်းအဖွဲ့ဝင်မည်သူမဆိုသို့ ဝင်ရောက်ခွင့်ပြုသည်)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "'%s' သင်တန်းအတွက် ဝေါဟာရ %d ခု ထုတ်ပါ၊ ဝေါဟာရတစ်ခုစီကို တစ်ကြောင်း၊ အဓိပ္ပာယ်ကို နောက်ကြောင်းတွင် ထားပြီး ဝေါဟာရတစ်ခုနှင့်တစ်ခုကြား ဗလာကြောင်းတစ်ကြောင်း ထားပါ။ ခေါင်းစဉ်နှင့် အဓိပ္ပာယ်အတွက် အခြားပုံစံမထည့်ပါနှင့်။"
 
@@ -41229,9 +41142,6 @@ msgstr "ရွေးချယ်ထားသော စာသား"
 
 msgid "Learning technique"
 msgstr "သင်ယူမှု နည်းစနစ်"
-
-msgid "AI response"
-msgstr "AI တုံ့ပြန်ချက်"
 
 msgid "AI request failed."
 msgstr "AI တောင်းဆိုမှု မအောင်မြင်ပါ။"
@@ -46392,18 +46302,6 @@ msgstr "တံဆိပ်ကို သိမ်းဆည်းရန် အဆ�
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "သိမ်းဆည်းခြင်းကို ဖွင့်ရန် ပုံတစ်ပုံ (အပ်လုဒ် သို့မဟုတ် Badge Studio) ကို ရွေးချယ်ပါ။"
 
-msgid "Activities audit"
-msgstr "လုပ်ဆောင်မှုများ စစ်ဆေးမှု"
-
-msgid "Important activities"
-msgstr "အရေးကြီးသောလှုပ်ရှားမှုများ"
-
-msgid "Data type"
-msgstr "ဒေတာအမျိုးအစား"
-
-msgid "Reports catalog"
-msgstr "အစီရင်ခံစာများ ကတ်တလောက်"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "အရင်းအမြစ်"
@@ -46424,18 +46322,6 @@ msgstr "ကာကွယ်ထားသော ဖြစ်ရပ်တန်ဖ�
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP လိပ်စာများကို ဖုံးကွယ်ထားသည်၊ သော့ချက်စာလုံး ရှာဖွေမှုတွင် ဖြစ်ရပ်တန်ဖိုးများ မပါဝင်ပါ။"
 
-msgid "Login attempts"
-msgstr "လော့ဂ်အင်ကြိုးစားမှုများ"
-
-msgid "Simple IDS"
-msgstr "ရိုးရှင်းသော IDS"
-
-msgid "Detection type"
-msgstr "ရှာဖွေတွေ့ရှိမှုအမျိုးအစား"
-
-msgid "All event types"
-msgstr "ဖြစ်ရပ်အမျိုးအစားအားလုံး"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "နောက်ဆုံး မှတ်တမ်း ၁၀၀ ခု"
@@ -46451,18 +46337,6 @@ msgstr "အရေးကြီးဒေတာကို ကာကွယ်ရန�
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP လိပ်စာများကို ဖုံးကွယ်ထားသည်။"
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS ကို လက်ရှိပိတ်ထားပါသည်။ စကင်ဖတ်ခြင်းကို ဖွင့်ရန် သင်၏ .env တွင် IDS_ENABLED=true ထားပါ။"
-
-msgid "Events by day (last 7 days)"
-msgstr "နေ့စဉ်ဖြစ်ရပ်များ (နောက်ဆုံး ၇ ရက်)"
-
-msgid "Events by type (last 30 days)"
-msgstr "အမျိုးအစားအလိုက်ဖြစ်ရပ်များ (နောက်ဆုံး ၃၀ ရက်)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "ထိပ်တန်းတိုက်ခိုက်နေသော IP များ (နောက်ဆုံး ၃၀ ရက်)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46492,9 +46366,6 @@ msgstr "နေ့အလိုက် ထူးခြားသော IP မျာ�
 msgid "Failed attempts"
 msgstr "မအောင်မြင်သော ကြိုးပမ်းမှုများ"
 
-msgid "Failed"
-msgstr "မအောင်မြင်ပါ"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "ထူးခြားသော IP များ"
@@ -46509,14 +46380,8 @@ msgstr "ဤအကောင့်ကို အမည်မဖော်ဘဲ ပ�
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "ဤအကောင့်ကို ဖျက်မလား။ အကောင့်ကို ဖျက်ပြီးအဖြစ် မှတ်သားမည်ဖြစ်ပြီး အပြီးတိုင် ဖျက်ပစ်မည် မဟုတ်ပါ။"
 
-msgid "Remove legal agreement"
-msgstr "တရားဝင်သဘောတူညီချက်ကို ဖယ်ရှားပါ"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "ဥပဒေရေးရာ သဘောတူညီချက်နှင့် ၎င်း၏ ရုပ်သိမ်းတောင်းဆိုမှုကို ဖယ်ရှားမလား။ အခြားအကောင့်ဖယ်ရှားရေး တောင်းဆိုမှုများကို ထိန်းသိမ်းထားမည်။"
-
-msgid "Request type"
-msgstr "တောင်းဆိုမှုအမျိုးအစား"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "အခြားပေါ်တယ်များနှင့် မျှဝေထားသော အသုံးပြုသူများအတွက် တောင်းဆိုမှုများကို ကမ္ဘာလုံးဆိုင်ရာ စီမံခန့်ခွဲသူများသာ ကန့်သတ်ထားသည်။"
@@ -46527,26 +46392,8 @@ msgstr "မေ့ပျောက်ခံပိုင်ခွင့်"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "တောင်းဆိုမှုကို ဆောင်ရွက်၍ မရပါ။ ၎င်း ပြောင်းလဲသွားခြင်း သို့မဟုတ် လုပ်ဆောင်ချက် ကန့်သတ်ထားခြင်း ဖြစ်နိုင်သည်။"
 
-msgid "User consent list"
-msgstr "အသုံးပြုသူ သဘောတူညီချက် စာရင်း"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% ဖိုင်(များ) ကို ဖတ်၍မရပါ (ခွင့်ပြုချက်များ) နှင့် ကျော်သွားပါသည်။"
-
 msgid "A full scan can take several minutes."
 msgstr "အပြည့်အဝ စကင်ဖတ်ခြင်းသည် မိနစ်အနည်းငယ် ကြာနိုင်သည်။"
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "ယခင်စကင်ဖတ်မှုတစ်ခု (%date% တွင် စတင်ခဲ့သည်) ပြီးဆုံးမီ ရပ်တန့်သွားပါသည် — လုပ်ငန်းစဉ်သည် ဆက်လက်လုပ်ဆောင်နေခြင်း မရှိတော့ပါ။ သင်သည် အသစ်တစ်ခုကို ဘေးကင်းစွာ စတင်နိုင်ပါသည်။"
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "စကင်ဖတ်မှုတစ်ခု လက်ရှိတွင် လုပ်ဆောင်နေပါသည် (%date% တွင် စတင်ခဲ့သည်)။ အပြည့်အစုံ စကင်ဖတ်မှုတစ်ခုသည် မိနစ်အတော်ကြာ ကြာနိုင်ပါသည်။ ဤစာမျက်နှာကို တိုးတက်မှု စစ်ဆေးရန် ဘေးကင်းစွာ ပြန်လည်တင်နိုင်ပါသည်။"
-
-msgid "Alert history"
-msgstr "သတိပေးချက် မှတ်တမ်း"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "ပြုပြင်ထိန်းသိမ်းမှုအတွက် သတိပေးချက်များကို လက်ရှိတွင် ခေတ္တရပ်ဆိုင်းထားပါသည်။ ၎င်းသည် %date% တွင် အလိုအလျောက် ပြန်လည်စတင်ပါမည်။"
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "ရွေးချယ်ထားသော အသုံးပြုသူများ၏ စကားဝှက်များကို ပြန်သတ်မှတ်ရန် သေချာပါသလား။"
@@ -46560,71 +46407,17 @@ msgstr "ဤလုပ်ဆောင်ချက်ကို ပြန်လည�
 msgid "Commonly used password detected"
 msgstr "အသုံးများသော စကားဝှက် တွေ့ရှိထားသည်"
 
-msgid "Currently processing"
-msgstr "လက်ရှိ လုပ်ဆောင်နေသည်"
-
-msgid "E-mail settings need to be configured"
-msgstr "အီးမေးလ် ဆက်တင်များကို ပြင်ဆင်ရန်လိုအပ်သည်"
-
-msgid "Establish new baseline"
-msgstr "အခြေခံအသစ် သတ်မှတ်ပါ"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "တစ်စုံတစ်ရာ တွေ့ရှိခဲ့သော စကင်ဖတ်မှုတိုင်းကို ထိန်းသိမ်းထားပါသည်၊ ပင်ကိုယ်ပြောင်းလဲမှု ဖြေရှင်းပြီးနောက် သို့မဟုတ် အခြေခံအသစ် သတ်မှတ်ပြီးနောက်တွင်ပင် — အထက်ပါ အစီရင်ခံစာနှင့် မတူဘဲ၊ သန့်ရှင်းသော စကင်ဖတ်မှု သို့မဟုတ် အခြေခံပြန်လည်သတ်မှတ်မှုသည် ဤအရာကို ဘယ်သောအခါမှ ရှင်းလင်းမပေးပါ။"
-
-msgid "File integrity"
-msgstr "ဖိုင်များ မှန်ကန်မှု"
-
-msgid "Files scanned"
-msgstr "စကင်ဖတ်ခဲ့သော ဖိုင်များ"
-
 msgid "Forced password reset"
 msgstr "အတင်းအကျပ် စကားဝှက် ပြန်သတ်မှတ်ခြင်း"
-
-msgid "Git remote changed"
-msgstr "Git အဝေးထိန်း ပြောင်းလဲသွားပါပြီ"
 
 msgid "Invalid user IDs."
 msgstr "မမှန်ကန်သော အသုံးပြုသူ ID များ။"
 
-msgid "Last scan"
-msgstr "နောက်ဆုံး စကင်ဖတ်မှု"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "တက်ကြွသော အသုံးပြုသူအားလုံးကို စကင်ဖတ်ရန် ဤအကွက်ကို ဗလာထားပါ။"
 
-msgid "No alert has been recorded yet."
-msgstr "သတိပေးချက် မှတ်တမ်းတင်ထားခြင်း မရှိသေးပါ။"
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "အခြေခံ မရှိသေးပါ။ ဤစကင်ဖတ်မှုက အခြေခံတစ်ခု သတ်မှတ်လိုက်ပါသည်။ ပြောင်းလဲမှုများကို နောက်ထပ်စကင်ဖတ်မှုမှ စတင်၍ အစီရင်ခံပါမည်။"
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "အခြေခံလိုင်း မရှိသေးပါ။ ပထမ စကင်ဖတ်ခြင်းက တစ်ခု တည်ဆောက်ပေးမည်။"
-
-msgid "No changes detected since the baseline."
-msgstr "အခြေခံမှ စ၍ ပြောင်းလဲမှုများ မတွေ့ရှိပါ။"
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "စကင်ဖတ်မှု မလုပ်ဆောင်ရသေးပါ။ ဤနေရာမှ သို့မဟုတ် အမိန့်ပေးစာကြောင်း app:file-integrity:scan ဖြင့် တစ်ခု လုပ်ဆောင်ပါ။"
-
-msgid "Password strength checker"
-msgstr "စကားဝှက်အားသန်မှုစစ်ဆေးကိရိယာ"
-
-msgid "Password to confirm pausing alerts"
-msgstr "သတိပေးချက်များ ခေတ္တရပ်ဆိုင်းရန် စကားဝှက်"
-
-msgid "Password to confirm the new baseline"
-msgstr "အခြေခံအသစ်ကို အတည်ပြုရန် စကားဝှက်"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "သတိပေးချက်များကို ၁ နာရီ ခေတ္တရပ်ဆိုင်းပါ (ပြုပြင်ထိန်းသိမ်းမှုအတွက်)"
-
-msgid "Pause for 1 hour"
-msgstr "၁ နာရီ ခေတ္တရပ်ဆိုင်းပါ"
-
-msgid "Permissions changed"
-msgstr "ခွင့်ပြုချက်များ ပြောင်းလဲသွားပါပြီ"
 
 msgid "Request password change"
 msgstr "စကားဝှက် ပြောင်းလဲရန် တောင်းဆိုရန်"
@@ -46632,44 +46425,20 @@ msgstr "စကားဝှက် ပြောင်းလဲရန် တော�
 msgid "Run a new scan"
 msgstr "စကင်အသစ် တစ်ခု လုပ်ဆောင်ရန်"
 
-msgid "Run a scan now"
-msgstr "ယခု စကင်ဖတ်မှု လုပ်ဆောင်ပါ"
-
 msgid "Run password strength scan"
 msgstr "စကားဝှက် ခိုင်မာမှု စကင် လုပ်ဆောင်ရန်"
 
 msgid "Scanning passwords..."
 msgstr "စကားဝှက်များကို စကင်ဖတ်နေသည်..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "စနစ် crontab မှ စကင်ဖတ်မှုကို အချိန်ဇယားချပါ၊ ဥပမာ"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "အသုံးပြုသူအချို့ကို ကျော်သွားခဲ့သည် သို့မဟုတ် လုပ်ဆောင်မှု မအောင်မြင်ပါ။"
-
-msgid "Stop"
-msgstr "ရပ်တန့်ပါ"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Git အဝေးထိန်း ပြင်ဆင်မှု (.git/config) ပြောင်းလဲသွားပါပြီ။ ဤအရာကို မျှော်မှန်းထားခြင်း ရှိမရှိ စစ်ဆေးပါ။"
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "စကင်ဖတ်မှုကို စောစီးစွာ ရပ်တန့်လိုက်ပါသည်။ အကြောင်းမှာ လက်အောက်ခံ ဖိုင်တွဲတစ်ခုကို ဖတ်၍မရသောကြောင့် ဖြစ်သည် (ဖိုင်ခွင့်ပြုချက်များကို စစ်ဆေးပါ)။ အောက်ပါ ရလဒ်များမှာ တစ်စိတ်တစ်ပိုင်း ဖြစ်နိုင်ပါသည်။"
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "ဤအချက်အလက်ကို ဖမ်းယူချိန်တွင် ဖြတ်တောက်ထားပါသည်။ အပြည့်အစုံစာရင်းအတွက် CEF မှတ်တမ်းကို ကြည့်ပါ။"
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "ဤအစီရင်ခံစာသည် တပ်ဆင်ထားသော ဖိုင်များ (var/ နှင့် .git/ မှလွဲ၍၊ သို့သော် .git/config ကို ဆက်လက်စောင့်ကြည့်သည်) ကို ယုံကြည်စိတ်ချရသော အခြေခံတစ်ခုနှင့် နှိုင်းယှဉ်ကာ မမျှော်လင့်ထားသော ထည့်သွင်းမှုများ၊ ပြင်ဆင်မှုများ သို့မဟုတ် ဖျက်ပစ်မှုများကို ရှာဖွေသည်။"
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "ဤအစီရင်ခံစာသည် လက်ရှိစကားဝှက်သည် အသုံးများသော စကားဝှက်စာရင်းနှင့် ကိုက်ညီသော တက်ကြွအသုံးပြုသူများကို ဖော်ပြသည်။ စကားဝှက်ကိုယ်တိုင်ကို ဘယ်သောအခါမှ ပြသမည်မဟုတ်ပါ။"
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "တက်ကြွအသုံးပြုသူတိုင်း၏ စကားဝှက်ကို အသုံးများသော စကားဝှက်စာရင်းနှင့် စစ်ဆေးရသောကြောင့် ဤစကင်သည် အချိန်ယူနိုင်သည်။ စကားဝှက်များကို ဘယ်သောအခါမှ ပြသမည်မဟုတ်ပါ။"
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "ဤအရာသည် လက်ရှိ ဖိုင်တိုင်းကို မှန်ကန်သည်ဟု ယုံကြည်စေမည်ဖြစ်ပြီး ပြန်လည်သုံးသပ်မထားသော ပြောင်းလဲမှုများလည်း ပါဝင်ပါသည်။ ဆက်လက်လုပ်ဆောင်မည်လား?"
 
 msgid "User IDs to scan"
 msgstr "စကင်လုပ်မည့် အသုံးပြုသူ ID များ"
@@ -46683,17 +46452,8 @@ msgstr "ယခုအထိ တွေ့ရှိသော အသုံးမျ�
 msgid "Verified users"
 msgstr "အတည်ပြုပြီးသော အသုံးပြုသူများ"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "နောက်ဆုံး အစီရင်ခံစာကို အောက်တွင် ပြန်လည်သုံးသပ်နိုင်ပါသည်။ စကင်ဖတ်မှုတစ်ခု လုပ်ဆောင်ခြင်း၊ သတိပေးချက်များ ခေတ္တရပ်ဆိုင်းခြင်း သို့မဟုတ် အခြေခံအသစ်တစ်ခု သတ်မှတ်ခြင်းအတွက် ကမ္ဘာလုံးဆိုင်ရာ စီမံခန့်ခွဲသူ လိုအပ်ပါသည်။"
-
-msgid "files"
-msgstr "ဖိုင်များ"
-
 msgid "Acronym"
 msgstr "အတိုကောက်"
-
-msgid "The sum of all values must be 100"
-msgstr "တန်ဖိုးအားလုံး၏ စုစုပေါင်းသည် ၁၀၀ ဖြစ်ရမည်"
 
 msgid "This grading model is in use."
 msgstr "ဤအမှတ်ပေးမော်ဒယ်ကို အသုံးပြုနေသည်။"
@@ -46746,9 +46506,6 @@ msgstr "မမှန်ကန်သော တောင်းဆိုမှု �
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "ဘာသာစကားမျိုးစုံ HTML စာရွက်စာတမ်းများကို AI တည်းဖြတ်ခြင်းက ပံ့ပိုးမထားပါ။"
 
-msgid "Next"
-msgstr "နောက်တစ်ခု"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "လုပ်ဆောင်နိုင်သော အကြံပြုချက်များ သို့မဟုတ် စာရွက်စာတမ်း ပြောင်းလဲမှုများ မတွေ့ပါ။"
 
@@ -46769,9 +46526,6 @@ msgstr "ပြန်လည်သုံးသပ်ရန် စောင့်�
 
 msgid "Preview available"
 msgstr "ကြိုတင်ကြည့်ရှုမှု ရရှိနိုင်သည်"
-
-msgid "Previous"
-msgstr "ယခင်"
 
 msgid "Restore original version"
 msgstr "မူရင်းဗားရှင်း ပြန်လည်ထားရှိရန်"
@@ -46796,12 +46550,6 @@ msgstr "အကြံပြုချက် အနည်းဆုံး တစ်�
 
 msgid "Selected recommendations"
 msgstr "ရွေးချယ်ထားသော အကြံပြုချက်များ"
-
-msgid "Session"
-msgstr "အစည်းအဝေး"
-
-msgid "Status"
-msgstr "အခြေအနေ"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI ခွဲခြမ်းစိတ်ဖြာမှုကို ပြီးစီးအောင် မလုပ်နိုင်ခဲ့ပါ။"
@@ -46860,9 +46608,6 @@ msgstr "မူရင်း စာရွက်စာတမ်း"
 msgid "Proposed document"
 msgstr "အဆိုပြုထားသော စာရွက်စာတမ်း"
 
-msgid "Open document"
-msgstr "စာရွက်စာတမ်းဖွင့်ပါ"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "ခွဲခြမ်းစိတ်ဖြာမှုသည် သီးခြားစာရွက်စာတမ်း %limit% ခု၏ ပြင်ဆင်ထားသော ကန့်သတ်ချက်သို့ ရောက်ရှိပါပြီ။ အခြားစာရွက်စာတမ်းများ ပါဝင်မထားနိုင်ပါ။"
 
@@ -46878,53 +46623,8 @@ msgstr "မုဒ်: TXT (စာသား စီမံဆောင်ရွက�
 msgid "Write your question for the AI..."
 msgstr "AI အတွက် သင့်မေးခွန်းကို ရေးပါ..."
 
-msgid "Navigation"
-msgstr "သွားလာမှု"
-
-msgid "Documents"
-msgstr "စာရွက်စာတမ်းများ"
-
-msgid "AI analyzer"
-msgstr "AI ခွဲခြမ်းစိတ်ဖြာမှု"
-
-msgid "Course homepage"
-msgstr "သင်တန်းပင်မစာမျက်နှာ"
-
-msgid "In progress"
-msgstr "ဆောင်ရွက်နေသည်"
-
-msgid "Added"
-msgstr "ထည့်သွင်းပြီးဖြစ်သည်"
-
-msgid "Removed"
-msgstr "ဖယ်ရှားပြီး"
-
 msgid "Mode: unsupported"
 msgstr "မုဒ်: ပံ့ပိုးမထားပါ"
-
-msgid "AI provider"
-msgstr "ဉာဏ်ရည်ထုတ်လုပ်သူ"
-
-msgid "Prompt"
-msgstr "တိုင်းညှိမှု"
-
-msgid "Answer"
-msgstr "အဖြေ"
-
-msgid "Student linking requests"
-msgstr "သင်ယူသူချိတ်ဆက်မှု တောင်းဆိုမှုများ"
-
-msgid "Linked to student"
-msgstr "သင်ယူသူနှင့် ချိတ်ဆက်ထားသည်"
-
-msgid "Student linking request accepted"
-msgstr "သင်ယူသူချိတ်ဆက်မှု တောင်းဆိုမှုကို လက်ခံပြီးဖြစ်သည်"
-
-msgid "Student linking request rejected"
-msgstr "သင်ယူသူချိတ်ဆက်မှု တောင်းဆိုမှုကို ပယ်ချထားသည်"
-
-msgid "Student link removed"
-msgstr "သင်ယူသူလင့်ခ်ကို ဖယ်ရှားပြီးဖြစ်သည်"
 
 msgid "This student linking request is no longer available."
 msgstr "ဤကျောင်းသား ချိတ်ဆက်တောင်းဆိုမှုသည် ယခု မရရှိနိုင်တော့ပါ။"
@@ -46932,167 +46632,26 @@ msgstr "ဤကျောင်းသား ချိတ်ဆက်တောင�
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "ဤကျောင်းသားသည် လူ့စွမ်းအားအရင်းအမြစ် မန်နေဂျာနှင့် ချိတ်ဆက်ပြီးသားဖြစ်သည်။"
 
-msgid "Request linking to student"
-msgstr "သင်ယူသူနှင့် ချိတ်ဆက်မှု တောင်းဆိုပါ"
-
-msgid "Request linking with student"
-msgstr "သင်ယူသူနှင့် ချိတ်ဆက်မှု တောင်းဆိုပါ"
-
-msgid "Link me to student"
-msgstr "ကျွန်ုပ်ကို သင်ယူသူနှင့် ချိတ်ဆက်ပါ"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "စီမံခန့်ခွဲသူများမှ သင့်တောင်းဆိုမှုကို သုံးသပ်ပြီး အတည်ပြုနိုင်ရန် သင်ချိတ်ဆက်လိုသော သင်ယူသူကို ရွေးချယ်ပါ။ စီမံခန့်ခွဲသူမှ သင့်တောင်းဆိုမှုကို တရားဝင်လက်ခံနိုင်ကြောင်း သေချာစေရန် သင့်လျော်သော စီမံခန့်ခွဲရေးလုပ်ထုံးလုပ်နည်းများကို ဦးစွာ လိုက်နာထားရမည်ကို သတိပြုပါ။"
-
-msgid "Linking request added"
-msgstr "ချိတ်ဆက်မှု တောင်းဆိုမှု ထည့်သွင်းပြီးဖြစ်သည်"
-
 msgid "No new linking requests were needed."
 msgstr "ချိတ်ဆက်တောင်းဆိုမှုအသစ်များ မလိုအပ်ပါ။"
 
 msgid "Select no more than 100 students at a time."
 msgstr "တစ်ကြိမ်လျှင် ကျောင်းသား ၁၀၀ ဦးထက် မပိုရွေးချယ်ပါနှင့်။"
 
-msgid "Report role matrix"
-msgstr "အခန်းကဏ္ဍ မက်ထရစ် အစီရင်ခံစာ"
-
-msgid "Report permission categories"
-msgstr "ခွင့်ပြုချက် အမျိုးအစားများ အစီရင်ခံစာ"
-
-msgid "Permission"
-msgstr "ခွင့်ပြုချက်"
-
-msgid "Canonical URL"
-msgstr "စံ URL"
-
-msgid "Legacy URL"
-msgstr "အမွေဆက်ခံ URL"
-
-msgid "Permission category"
-msgstr "ခွင့်ပြုချက် အမျိုးအစား"
-
-msgid "Teachers time report"
-msgstr "ဆရာများ၏ အချိန်အစီရင်ခံစာ"
-
-msgid "Excel export"
-msgstr "Excel ထုတ်ယူမှု"
-
 msgid "Invalid date range."
 msgstr "မမှန်ကန်သော ရက်စွဲအပိုင်းအခြား။"
-
-msgid "Time spent between %s and %s"
-msgstr "%s နှင့် %s အကြား အချိန်သုံးစွဲချိန်"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "ဆရာအလိုက် သင်တန်းများနှင့် အစည်းအဝေးများအားလုံးပါဝင်သော အချိန်အစီရင်ခံစာ"
-
-msgid "Time report for course %s"
-msgstr "%s သင်တန်းအတွက် အချိန်အစီရင်ခံစာ"
-
-msgid "Time report for session %s"
-msgstr "အစည်းအဝေး %s အတွက် အချိန်အစီရင်ခံစာ"
-
-msgid "Time report for teacher %s"
-msgstr "ဆရာ %s အတွက် အချိန်အစီရင်ခံစာ"
-
-msgid "Tutor"
-msgstr "နည်းပြ"
-
-msgid "Total time"
-msgstr "စုစုပေါင်းအချိန်"
-
-msgid "Code"
-msgstr "ကုဒ်"
-
-msgid "Tutor name"
-msgstr "နည်းပြအမည်"
-
-msgid "Time spent in portal"
-msgstr "ဝဘ်ပေါ်တယ်တွင် အချိန်ကုန်လွန်မှု"
-
-msgid "First login in platform"
-msgstr "ပလပ်ဖောင်းတွင် ပထမဆုံးဝင်ရောက်မှု"
-
-msgid "Latest login in platform"
-msgstr "ပလပ်ဖောင်းတွင် နောက်ဆုံးဝင်ရောက်မှု"
 
 msgid "Number of students"
 msgstr "ကျောင်းသားအရေအတွက်"
 
-msgid "Number of works"
-msgstr "လုပ်ငန်းအရေအတွက်"
-
-msgid "Last work"
-msgstr "နောက်ဆုံးလုပ်ငန်း"
-
-msgid "h"
-msgstr "နာရီ"
-
-msgid "Access denied"
-msgstr "ဝင်ရောက်ခွင့်ငြင်းပယ်ခံရသည်"
-
-msgid "Add"
-msgstr "ထည့်ပါ"
-
-msgid "An error occurred. Please try again."
-msgstr "အမှားတစ်ခု ဖြစ်ပေါ်ခဲ့သည်။ ထပ်မံကြိုးစားပါ။"
-
-msgid "Back"
-msgstr "ပြန်သွားပါ"
-
-msgid "Cancel"
-msgstr "ပယ်ဖျက်ပါ"
-
-msgid "Category exists"
-msgstr "အမျိုးအစားရှိပြီးဖြစ်သည်"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "အမှတ်စာရင်းနှင့် ၎င်း၏ မှီခိုမှုများကို စစ်ဆေးပါ။"
-
-msgid "Course"
-msgstr "သင်တန်း"
-
-msgid "Course list"
-msgstr "သင်တန်းစာရင်း"
-
-msgid "Depends on assessments"
-msgstr "အကဲဖြတ်မှုများပေါ်တွင် မှီခိုသည်"
-
-msgid "Detail"
-msgstr "အသေးစိတ်"
-
-msgid "Edit"
-msgstr "တည်းဖြတ်ပါ"
-
-msgid "Gradebooks"
-msgstr "အဆင့်စာအုပ်များ"
-
-msgid "Loading"
-msgstr "ဖွင့်နေသည်"
 
 msgid "Mandatory courses"
 msgstr "မဖြစ်မနေ သင်တန်းများ"
 
-msgid "Minimum number of assessments to validate"
-msgstr "အတည်ပြုရန် အနည်းဆုံး အကဲဖြတ်မှုအရေအတွက်"
-
-msgid "Name"
-msgstr "အမည်"
-
 msgid "Name or course code"
 msgstr "အမည် သို့မဟုတ် သင်တန်းကုဒ်"
-
-msgid "No"
-msgstr "မဟုတ်ပါ"
-
-msgid "No results found"
-msgstr "ရလဒ်များ မတွေ့ပါ"
-
-msgid "Not found"
-msgstr "မတွေ့ပါ"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "မှီခိုမှုများတွင် အတည်ပြုရန် အကဲဖြတ်မှုအရေအတွက်"
 
 msgid "Other courses"
 msgstr "အခြား သင်တန်းများ"
@@ -47100,59 +46659,17 @@ msgstr "အခြား သင်တန်းများ"
 msgid "Other courses passed"
 msgstr "အောင်မြင်ပြီးသော အခြား သင်တန်းများ"
 
-msgid "Passed"
-msgstr "အောင်မြင်ပြီး"
-
-msgid "Reset"
-msgstr "ပြန်လည်သတ်မှတ်ပါ"
-
-msgid "Save"
-msgstr "သိမ်းဆည်းပါ"
-
-msgid "Search"
-msgstr "ရှာဖွေပါ"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "လိုအပ်သော အရေအတွက်သည် ရွေးချယ်ထားသော မှီခိုမှုများကို ကျော်လွန်နေသည်။"
 
-msgid "This gradebook has no dependency"
-msgstr "ဤအဆင့်စာအုပ်တွင် မှီခိုမှုမရှိပါ"
-
-msgid "Update successful"
-msgstr "အပ်ဒိတ်အောင်မြင်သည်"
-
-msgid "Users"
-msgstr "အသုံးပြုသူများ"
-
-msgid "Weight"
-msgstr "အလေးချိန်"
-
-msgid "Yes"
-msgstr "ဟုတ်ကဲ့"
-
-msgid "Special exports"
-msgstr "အထူးတင်ပို့မှုများ"
-
-msgid "Special create full backup"
-msgstr "အထူးဖန်တီးမှု အပြည့်အဝအရန်သိမ်းဆည်းမှု"
-
-msgid "Special let me select items"
-msgstr "အထူးရွေးချယ်မှု ပစ္စည်းများကို ရွေးချယ်ခွင့်ပြုပါ"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "ဤသည်မှာ အလွန်လေးလံသော လုပ်ဆောင်ချက်ဖြစ်သည်။ ပုံမှန်အသုံးပြုချိန်ပြင်ပတွင် လုပ်ဆောင်ပါ။"
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "မူကြမ်း (မထုတ်ဝေရသေးသော) စာရွက်စာတမ်းများသည် တင်ပို့မှုတွင် ပါဝင်သည်- ၎င်းတို့၏ ဖိုင်အမည်သည် တိုးချဲ့မှုမတိုင်မီ (#) ဖြင့် အဆုံးသတ်သည်။"
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "ဆက်ရှင်တစ်ခု ရွေးချယ်ခြင်းသည် အခြေခံ သင်တန်း စာရွက်စာတမ်းများကိုလည်း ပါဝင်စေသည်။"
 
 msgid "No documents to export."
 msgstr "တင်ပို့ရန် စာရွက်စာတမ်းများ မရှိပါ။"
-
-msgid "Create a backup"
-msgstr "အရန်သိမ်းဆည်းမှုဖန်တီးပါ"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "တစ်စိတ်တစ်ပိုင်း အမှတ်- အချို့အဖြေများကို မသုံးသပ်ရသေးပါ။"
@@ -47232,12 +46749,6 @@ msgstr "ဤလေ့ကျင့်ခန်းတွင် လက်ဖြင�
 msgid "This exercise is locked by gradebook."
 msgstr "ဤလေ့ကျင့်ခန်းကို gradebook ဖြင့် သော့ခတ်ထားသည်။"
 
-msgid "Assign users to URLs from CSV"
-msgstr "CSV မှ URL များသို့ အသုံးပြုသူများကို သတ်မှတ်ပါ"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "CSV ဖိုင်ဖြင့် URL များမှ အသုံးပြုသူများကို ဖယ်ရှားပါ"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "ကော်လံနှစ်ခုပါ CSV ဖိုင် တင်ပါ- username နှင့် url။ url တစ်ခုစီသည် https:// ဖြင့် စတင်ပြီး / ဖြင့် အဆုံးသတ်ရမည်။ ရှိပြီးသား တာဝန်ပေးမှုများကို ဖယ်ရှားမည် မဟုတ်ပါ။"
 
@@ -47291,9 +46802,6 @@ msgstr "Slack ချန်နယ်"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "ဤသင်တန်း၏ အသိပေးချက်များအတွက် ချန်နယ် ID (ဥပမာ C0123456789)။ ပလက်ဖောင်း ချန်နယ်ကို အသုံးပြုရန် ဗလာထားပါ။ ချန်နယ်သို့ Slack အက်ပ်ကို ဦးစွာ ဖိတ်ကြားပါ။"
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "ဤစကားဝှက်သည် ရိုးလွန်းသည်။ ဤကဲ့သို့သော စကားဝှက်ကို အသုံးပြုပါ"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "ဤဗားရှင်းကို ပြန်လည်ထားရှိမည်။ လက်ရှိအကြောင်းအရာသည် မှတ်တမ်းတွင် ကျန်ရှိနေမည်။"

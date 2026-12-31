@@ -12245,9 +12245,6 @@ msgstr "Kursuse teave"
 msgid "No additional fields will be exported"
 msgstr "Täiendavaid välju ei ekspordita"
 
-msgid "Time in course"
-msgstr "Aeg kursusel"
-
 msgid "Average of all learners in all courses"
 msgstr "Kõigi õppijate keskmine kõigil kursustel"
 
@@ -15310,9 +15307,6 @@ msgstr "Personalijuhile määratud kasutajate loend"
 
 msgid "Assign courses to %s"
 msgstr "Määra kursused kasutajale %s"
-
-msgid "List of sessions on the platform"
-msgstr "Platvormi sessioonide loend"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "Määra sessioonid personalijuhile"
@@ -27401,12 +27395,6 @@ msgstr "Vasak"
 msgid "Right"
 msgstr "Parem"
 
-msgid "Month"
-msgstr "Kuu"
-
-msgid "Week"
-msgstr "Nädal"
-
 msgid "Icons text"
 msgstr "Ikoonide tekst"
 
@@ -27457,9 +27445,6 @@ msgstr "Tulemus protsentides"
 
 msgid "Score div percent"
 msgstr "Tulemus jagatud protsentidega"
-
-msgid "Exercise and learning path"
-msgstr "Harjutus ja õpitee"
 
 msgid "Hide catalogue"
 msgstr "Peida kataloog"
@@ -27529,9 +27514,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "Sellel kasutajal pole kursusesessioone"
-
-msgid "The attempted oral questions are %s"
-msgstr "Proovitud suulisi küsimusi on %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Seadista Chamilo värvid"
@@ -27719,14 +27701,8 @@ msgstr "1. samm – installikeel"
 msgid "Please select installation language"
 msgstr "Palun valige installikeel"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "Ei leia oma keelt loendist? Võtke meiega ühendust aadressil info@chamilo.org, et aidata kaasa tõlkijana."
-
 msgid "Step 2 - Requirements"
 msgstr "2. samm – nõuded"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Palun lugege järgmised nõuded hoolikalt läbi."
 
 msgid "For more details %s"
 msgstr "Lisateabe saamiseks %s"
@@ -27841,9 +27817,6 @@ msgstr "Tagasi kuude juurde"
 
 msgid "User registrations by creator"
 msgstr "Kasutajate registreerimine looja järgi"
-
-msgid "Tools access"
-msgstr "Tööriistade kasutamine"
 
 msgid "Courses count"
 msgstr "Kursuste arv"
@@ -28373,9 +28346,6 @@ msgstr "Kinnitus"
 msgid "Days"
 msgstr "Päevad"
 
-msgid "Notification to remind the event"
-msgstr "Sündmuse meeldetuletuse teavitus"
-
 msgid "Checking push subscription..."
 msgstr "Push-tellimuse kontrollimine..."
 
@@ -28555,9 +28525,6 @@ msgstr "Test-e-kirja sihtkoht"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "Sama nimega andmebaas on juba olemas. See kustutatakse."
-
-msgid "Dear user"
-msgstr "Lugupeetud kasutaja"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "Oled alustamas ühe parima avatud lähtekoodiga e-õppe platvormi kasutamist turul. Nagu paljud teised avatud lähtekoodiga projektid, toetab Chamilo suurt kogukonda õpilasi, õpetajaid, arendajaid, sisuloojaid ja ettevõtteid, kes soovivad projekti paremini edendada."
@@ -28828,9 +28795,6 @@ msgstr "Hinde kaal"
 
 msgid "No invitations or records found"
 msgstr "Kutseid ega kirjeid ei leitud"
-
-msgid "Accept invitation"
-msgstr "Nõustu kutsega"
 
 msgid "Reject invitation"
 msgstr "Lükka kutse tagasi"
@@ -29408,9 +29372,6 @@ msgstr "Eemalda kasutajad valitud URL-idest"
 msgid "Add users to selected URLs"
 msgstr "Lisa kasutajad valitud URL-idele"
 
-msgid "Search users"
-msgstr "Otsi kasutajaid"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "Kasutajakontod on URL-ist eemaldatud"
 
@@ -29447,9 +29408,6 @@ msgstr "Kohustuslikud väljad"
 msgid "%s extension not available"
 msgstr "%s laiendus pole saadaval"
 
-msgid "Unknown"
-msgstr "Tundmatu"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "Järgmised kasutajad on pääsenud ligi ühele või mitmele kursusele ilma ametliku registreerumiseta. Nad on loonud tegevust avatud kursustel, kuid ei ole kursuse tellimuste tabelites loetletud."
 
@@ -29464,9 +29422,6 @@ msgstr "Tühistamised"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Tellimused vs tühistamised, päevade kaupa"
-
-msgid "Quarterly report"
-msgstr "Kvartaliaruanne"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Kursuse/seansi tellimused, päevade kaupa"
@@ -29861,9 +29816,6 @@ msgstr "URL on kohustuslik"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "Valikuline – nt ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Paigutuse mall"
-
 msgid "Loading templates..."
 msgstr "Mallide laadimine..."
 
@@ -29872,9 +29824,6 @@ msgstr "Vali mall"
 
 msgid "Layout templates"
 msgstr "Paigutuse mallid"
-
-msgid "Create template"
-msgstr "Loo mall"
 
 msgid "Back to layouts"
 msgstr "Tagasi paigutuste juurde"
@@ -29893,9 +29842,6 @@ msgstr "Vaata JSON-i"
 
 msgid "Layout JSON details"
 msgstr "Paigutuse JSON-i üksikasjad"
-
-msgid "Confirm deletion"
-msgstr "Kinnita kustutamine"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "Kas oled kindel, et soovid selle malli kustutada?"
@@ -29929,9 +29875,6 @@ msgstr "Lehe paigutuse üksikasjad"
 
 msgid "Loading layout..."
 msgstr "Paigutuse laadimine..."
-
-msgid "Page layouts"
-msgstr "Lehe paigutused"
 
 msgid "Create layout"
 msgstr "Loo paigutus"
@@ -30665,9 +30608,6 @@ msgstr "Märk"
 msgid "Question media"
 msgstr "Küsimuse meedia"
 
-msgid "Loading..."
-msgstr "Laadimine..."
-
 msgid "ex. localhost"
 msgstr "nt localhost"
 
@@ -30838,12 +30778,6 @@ msgstr "Laadi üles valikulised päise- ja e-posti logod. Eelistatud on SVG-vorm
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Kirjuta lühike ja mõjuv kursuse nimi, näiteks: Innovatsioonijuhtimine"
-
-msgid "Show advanced settings"
-msgstr "Kuva täpsemad seaded"
-
-msgid "Hide advanced settings"
-msgstr "Peida täpsemad seaded"
 
 msgid "Quality"
 msgstr "Kvaliteet"
@@ -31328,15 +31262,6 @@ msgstr "Kas oled kindel, et soovid selle vestluse tühjendada?"
 msgid "New messages"
 msgstr "Uued sõnumid"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Tere %s,<br><br>Olete registreeritud platvormil %s.<br>Teie kontole pääsete ligi <a href=\"%s\">siit</a>.<br><br>Teie sisselogimisandmed on:<br>Kasutajanimi: <strong>%s</strong><br>Parool: <strong>%s</strong><br><br>Parimate soovidega,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "Olete registreeritud platvormil %s"
-
-msgid "You have been enrolled in a new course"
-msgstr "Teid on registreeritud uuele kursusele"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Tere %s,<br><br>Teid on registreeritud uude sessiooni: <strong>%s</strong>.<br>Teie kursustele pääsete ligi <a href=\"%s\">siit</a>.<br><br>Teie praegused aktiivsed sessioonid on:<br><ul>%s</ul><br>Parimate soovidega,<br>Chamilo"
 
@@ -31483,9 +31408,6 @@ msgstr "Vihje: vali „— Ainult üleslaadimine —”, et salvestada ilma kell
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Palun vali vähemalt üks saaja („— Ainult üleslaadimine —” või mõni kasutaja)"
-
-msgid "Sharing"
-msgstr "Jagamine"
 
 msgid "Selected files"
 msgstr "Valitud failid"
@@ -33281,9 +33203,6 @@ msgstr "Lisa variatsioon"
 msgid "Editor demo"
 msgstr "Redaktori demo"
 
-msgid "Tool introduction"
-msgstr "Tööriista tutvustus"
-
 msgid "Data exchanges"
 msgstr "Andmevahetused"
 
@@ -33994,9 +33913,6 @@ msgstr "Saadaolevad piirkonnad"
 
 msgid "Selected paragraph"
 msgstr "Valitud lõik"
-
-msgid "Destination folder"
-msgstr "Sihtkaust"
 
 msgid "Generate AI media"
 msgstr "Loo AI-meedia"
@@ -39881,9 +39797,6 @@ msgstr "Lähtekursused sessioonist"
 msgid "Destination courses from session"
 msgstr "Sihtkursused sessioonist"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Avalik juurdepääs (lubatud kõigile kursuse liikmetele)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Genereeri %d sõnastikuterminit kursusele teemal '%s', iga termin eraldi real, selle definitsioon järgmisel real ja üks tühi rida iga termini vahel. Ära lisa pealkirjale ega definitsioonile muud vormindust."
 
@@ -41230,9 +41143,6 @@ msgstr "Valitud tekst"
 
 msgid "Learning technique"
 msgstr "Õppetehnika"
-
-msgid "AI response"
-msgstr "AI vastus"
 
 msgid "AI request failed."
 msgstr "AI päring ebaõnnestus."
@@ -46393,18 +46303,6 @@ msgstr "Märk on salvestamiseks valmis"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Salvestamise lubamiseks valige pilt (üleslaadimine või Badge Studio)."
 
-msgid "Activities audit"
-msgstr "Tegevuste audit"
-
-msgid "Important activities"
-msgstr "Olulised tegevused"
-
-msgid "Data type"
-msgstr "Andmetüüp"
-
-msgid "Reports catalog"
-msgstr "Aruannete kataloog"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Ressurss"
@@ -46425,18 +46323,6 @@ msgstr "Kaitstud sündmuse väärtused on välja jäetud. Märksõnaotsing ei h�
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP-aadressid on peidetud; märksõnaotsing välistab sündmuse väärtused."
 
-msgid "Login attempts"
-msgstr "Sisselogimiskatsed"
-
-msgid "Simple IDS"
-msgstr "Lihtne IDS"
-
-msgid "Detection type"
-msgstr "Tuvastamise tüüp"
-
-msgid "All event types"
-msgstr "Kõik sündmuste tüübid"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Viimased 100 kirjet"
@@ -46452,18 +46338,6 @@ msgstr "Päringu URL-id, parameetrid ja koormused on tundlike andmete kaitseks v
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP-aadressid on peidetud."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS on praegu keelatud. Seadista IDS_ENABLED=true oma .env-failis skannimise aktiveerimiseks."
-
-msgid "Events by day (last 7 days)"
-msgstr "Sündmused päevade kaupa (viimased 7 päeva)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Sündmused tüüpide kaupa (viimased 30 päeva)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "Ründavad IP-d (viimased 30 päeva)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46493,9 +46367,6 @@ msgstr "Unikaalsed IP-d päevas (viimased 30 päeva)"
 msgid "Failed attempts"
 msgstr "Ebaõnnestunud katsed"
 
-msgid "Failed"
-msgstr "Ebaõnnestunud"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Unikaalsed IP-d"
@@ -46510,14 +46381,8 @@ msgstr "Anonimiseerida see konto? Isikuandmed muudetakse pöördumatult."
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Kustutada see konto? Konto märgitakse kustutatuks, mitte ei kustutata jäädavalt."
 
-msgid "Remove legal agreement"
-msgstr "Eemalda juriidiline kokkulepe"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Eemaldada õiguslik leping ja selle tühistamise taotlus? Muud konto eemaldamise taotlused säilitatakse."
-
-msgid "Request type"
-msgstr "Taotluse tüüp"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Teiste portaalidega jagatud kasutajate taotlused on piiratud globaalsete administraatoritega."
@@ -46528,26 +46393,8 @@ msgstr "Õigus olla unustatud"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Taotlust ei saanud töödelda. See võis muutuda või toiming võib olla piiratud."
 
-msgid "User consent list"
-msgstr "Kasutaja nõusolekute loend"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% faili ei saanud lugeda (õiguste puudumise tõttu) ja need jäeti vahele."
-
 msgid "A full scan can take several minutes."
 msgstr "Täielik skaneerimine võib võtta mitu minutit."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "Eelmine skannimine (alustatud %date%) katkestati enne lõpetamist — protsess ei tööta enam. Uue skannimise saab ohutult käivitada."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "Skannimine on praegu käimas (alustatud %date%). Täielik skannimine võib võtta mitu minutit; selle lehe saab edasijõudmise kontrollimiseks ohutult uuesti laadida."
-
-msgid "Alert history"
-msgstr "Hoiatuste ajalugu"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "Hoiatuste saatmine on hoolduseks praegu peatatud. See jätkub automaatselt %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Kas olete kindel, et soovite valitud kasutajate paroole lähtestada?"
@@ -46561,71 +46408,17 @@ msgstr "Kontrollige praegust aruannet enne selle toimingu uuesti proovimist."
 msgid "Commonly used password detected"
 msgstr "Tuvastati levinud parool"
 
-msgid "Currently processing"
-msgstr "Praegu töödeldakse"
-
-msgid "E-mail settings need to be configured"
-msgstr "E-posti seaded tuleb konfigureerida"
-
-msgid "Establish new baseline"
-msgstr "Loo uus baastase"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Iga skannimine, mis midagi tuvastas, säilitatakse isegi pärast kõrvalekalde lahendamist või uue baastaseme loomist — erinevalt ülaltoodud aruandest ei kustuta puhast skannimist ega baastaseme uuendamist seda."
-
-msgid "File integrity"
-msgstr "Failide terviklikkus"
-
-msgid "Files scanned"
-msgstr "Skannitud faile"
-
 msgid "Forced password reset"
 msgstr "Sunnitud parooli lähtestamine"
-
-msgid "Git remote changed"
-msgstr "Git-i kaugserver muudetud"
 
 msgid "Invalid user IDs."
 msgstr "Kehtetud kasutaja ID-d."
 
-msgid "Last scan"
-msgstr "Viimane skannimine"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Jätke see väli tühjaks, et skaneerida kõiki aktiivseid kasutajaid."
 
-msgid "No alert has been recorded yet."
-msgstr "Hoiatust pole veel salvestatud."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "Baastaset ei olnud veel olemas: see skannimine lõi selle. Muudatustest teatatakse alates järgmisest skannimisest."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Lähtealust veel pole. Esimene skaneerimine loob selle."
-
-msgid "No changes detected since the baseline."
-msgstr "Baastasemega võrreldes muudatusi ei tuvastatud."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Skannimist pole veel käivitatud. Käivitage see siit või käsurealt käsuga app:file-integrity:scan."
-
-msgid "Password strength checker"
-msgstr "Parooli tugevuse kontrollija"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Parool hoiatuste peatamise kinnitamiseks"
-
-msgid "Password to confirm the new baseline"
-msgstr "Parool uue baastaseme kinnitamiseks"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Peata hoiatuste saatmine 1 tunniks (hoolduseks)"
-
-msgid "Pause for 1 hour"
-msgstr "Peata 1 tunniks"
-
-msgid "Permissions changed"
-msgstr "Õigused muudetud"
 
 msgid "Request password change"
 msgstr "Taotle parooli muutmist"
@@ -46633,44 +46426,20 @@ msgstr "Taotle parooli muutmist"
 msgid "Run a new scan"
 msgstr "Käivita uus skaneerimine"
 
-msgid "Run a scan now"
-msgstr "Käivita skannimine kohe"
-
 msgid "Run password strength scan"
 msgstr "Käivita parooli tugevuse skaneerimine"
 
 msgid "Scanning passwords..."
 msgstr "Paroolide skaneerimine..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "Planeeri skannimine süsteemi crontabist, näiteks"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Mõned kasutajad jäeti vahele või toiming ebaõnnestus."
-
-msgid "Stop"
-msgstr "Peata"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Git-i kaugserveri seadistus (.git/config) on muutunud. Kontrollige, kas see oli oodatud."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "Skannimine lõpetati enneaegselt, kuna alamkausta ei saanud lugeda (kontrollige failiõigusi). Allpool toodud tulemused võivad olla osalised."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "See kirje kärbiti salvestamise ajal; täieliku loendi leiate CEF-i logist."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "See aruanne võrdleb installitud faile (kõik peale var/ ja .git/, kuigi .git/config on endiselt jälgimisel, et tuvastada kaaperdatud kaugserverit) usaldusväärse baastasemega, et tuvastada ootamatuid lisamisi, muudatusi või kustutamisi."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "See aruanne loetleb aktiivsed kasutajad, kelle praegune parool vastab levinud paroolide loendile. Parooli ennast ei kuvata kunagi."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "See skaneerimine võib aega võtta, sest iga aktiivse kasutaja parooli tuleb kontrollida levinud paroolide loendi suhtes. Paroole ei kuvata kunagi."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "See usaldab kõik praegused failid õigetena, sealhulgas kõik ülevaatamata muudatused. Kas jätkata?"
 
 msgid "User IDs to scan"
 msgstr "Skaneeritavad kasutaja ID-d"
@@ -46684,17 +46453,8 @@ msgstr "Seni leitud kasutajad levinud paroolidega"
 msgid "Verified users"
 msgstr "Kontrollitud kasutajad"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "Viimast aruannet saate vaadata allpool. Skannimise käivitamine, hoiatuste peatamine või uue baastaseme loomine nõuab globaalset administraatorit."
-
-msgid "files"
-msgstr "faile"
-
 msgid "Acronym"
 msgstr "Akronüüm"
-
-msgid "The sum of all values must be 100"
-msgstr "Kõigi väärtuste summa peab olema 100"
 
 msgid "This grading model is in use."
 msgstr "See hindamismudel on kasutusel."
@@ -46747,9 +46507,6 @@ msgstr "Sobimatud päringu parameetrid."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Mitmekeelseid HTML-dokumente AI redigeerimine ei toeta."
 
-msgid "Next"
-msgstr "Järgmine"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Rakendatavaid soovitusi ega dokumendi muudatusi ei leitud."
 
@@ -46770,9 +46527,6 @@ msgstr "Ootab ülevaatamist"
 
 msgid "Preview available"
 msgstr "Eelvaade saadaval"
-
-msgid "Previous"
-msgstr "Eelmine"
 
 msgid "Restore original version"
 msgstr "Taasta algne versioon"
@@ -46797,12 +46551,6 @@ msgstr "Valige vähemalt üks soovitus."
 
 msgid "Selected recommendations"
 msgstr "Valitud soovitused"
-
-msgid "Session"
-msgstr "Sessioon"
-
-msgid "Status"
-msgstr "Olek"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI analüüsi ei õnnestunud lõpule viia."
@@ -46861,9 +46609,6 @@ msgstr "Algne dokument"
 msgid "Proposed document"
 msgstr "Esitatud dokument"
 
-msgid "Open document"
-msgstr "Ava dokument"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analüüs jõudis seadistatud limiidini %limit% eraldiseisvat dokumenti. Teisi dokumente ei pruugitud kaasata."
 
@@ -46879,53 +46624,8 @@ msgstr "Režiim: TXT (tekstitöötlus)"
 msgid "Write your question for the AI..."
 msgstr "Kirjutage oma küsimus tehisintellektile..."
 
-msgid "Navigation"
-msgstr "Navigeerimine"
-
-msgid "Documents"
-msgstr "Dokumendid"
-
-msgid "AI analyzer"
-msgstr "AI analüsaator"
-
-msgid "Course homepage"
-msgstr "Kursuse avaleht"
-
-msgid "In progress"
-msgstr "Käimas"
-
-msgid "Added"
-msgstr "Lisatud"
-
-msgid "Removed"
-msgstr "Eemaldatud"
-
 msgid "Mode: unsupported"
 msgstr "Režiim: toetamata"
-
-msgid "AI provider"
-msgstr "AI teenusepakkuja"
-
-msgid "Prompt"
-msgstr "Küsimus"
-
-msgid "Answer"
-msgstr "Vastus"
-
-msgid "Student linking requests"
-msgstr "Õpilaste linkimistaotlused"
-
-msgid "Linked to student"
-msgstr "Lingitud õpilasega"
-
-msgid "Student linking request accepted"
-msgstr "Õpilase linkimistaotlus vastu võetud"
-
-msgid "Student linking request rejected"
-msgstr "Õpilase linkimistaotlus tagasi lükatud"
-
-msgid "Student link removed"
-msgstr "Õpilase link eemaldatud"
 
 msgid "This student linking request is no longer available."
 msgstr "See õppija sidumise taotlus ei ole enam saadaval."
@@ -46933,167 +46633,26 @@ msgstr "See õppija sidumise taotlus ei ole enam saadaval."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "See õppija on juba personalijuhi külge seotud."
 
-msgid "Request linking to student"
-msgstr "Taotlus õpilasega linkimiseks"
-
-msgid "Request linking with student"
-msgstr "Taotle õpilasega linkimist"
-
-msgid "Link me to student"
-msgstr "Seo mind õpilasega"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "Palun vali õpilane, kellele soovid linki taotleda, et administraatorid saaksid taotluse üle vaadata ja kinnitada. Palun arvesta, et enne tuleb järgida nõuetekohaseid haldusprotseduure, et tagada administraatori seaduslik võimalus taotlust vastu võtta."
-
-msgid "Linking request added"
-msgstr "Linkimistaotlus lisatud"
-
 msgid "No new linking requests were needed."
 msgstr "Uusi sidumise taotlusi ei olnud vaja."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Valige korraga mitte rohkem kui 100 õppijat."
 
-msgid "Report role matrix"
-msgstr "Rollimaatriksi aruanne"
-
-msgid "Report permission categories"
-msgstr "Õiguste kategooriate aruanne"
-
-msgid "Permission"
-msgstr "Õigus"
-
-msgid "Canonical URL"
-msgstr "Kanooniline URL"
-
-msgid "Legacy URL"
-msgstr "Pärand-URL"
-
-msgid "Permission category"
-msgstr "Õiguste kategooria"
-
-msgid "Teachers time report"
-msgstr "Õpetajate ajaaruanne"
-
-msgid "Excel export"
-msgstr "Ekspordi Excelisse"
-
 msgid "Invalid date range."
 msgstr "Kehtetu kuupäevavahemik."
-
-msgid "Time spent between %s and %s"
-msgstr "Aeg kulutatud vahemikus %s kuni %s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "Ajaaruanne kõigi kursuste ja sessioonide kohta, õpetaja poolt"
-
-msgid "Time report for course %s"
-msgstr "Ajaaruanne kursusele %s"
-
-msgid "Time report for session %s"
-msgstr "Ajaraport sessioonile %s"
-
-msgid "Time report for teacher %s"
-msgstr "Ajaraport õpetajale %s"
-
-msgid "Tutor"
-msgstr "Juhendaja"
-
-msgid "Total time"
-msgstr "Koguaeg"
-
-msgid "Code"
-msgstr "Kood"
-
-msgid "Tutor name"
-msgstr "Juhendaja nimi"
-
-msgid "Time spent in portal"
-msgstr "Aeg portaalis"
-
-msgid "First login in platform"
-msgstr "Esimene sisselogimine platvormil"
-
-msgid "Latest login in platform"
-msgstr "Viimane sisselogimine platvormil"
 
 msgid "Number of students"
 msgstr "Õppijate arv"
 
-msgid "Number of works"
-msgstr "Tööde arv"
-
-msgid "Last work"
-msgstr "Viimane töö"
-
-msgid "h"
-msgstr "t"
-
-msgid "Access denied"
-msgstr "Juurdepääs keelatud"
-
-msgid "Add"
-msgstr "Lisa"
-
-msgid "An error occurred. Please try again."
-msgstr "Tekkis viga. Palun proovige uuesti."
-
-msgid "Back"
-msgstr "Tagasi"
-
-msgid "Cancel"
-msgstr "Tühista"
-
-msgid "Category exists"
-msgstr "Kategooria on olemas"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Kontrollige hindamisraamatut ja selle sõltuvusi."
-
-msgid "Course"
-msgstr "Kursus"
-
-msgid "Course list"
-msgstr "Kursuste loend"
-
-msgid "Depends on assessments"
-msgstr "Sõltub hinnangutest"
-
-msgid "Detail"
-msgstr "Detail"
-
-msgid "Edit"
-msgstr "Muuda"
-
-msgid "Gradebooks"
-msgstr "Hinnetelehed"
-
-msgid "Loading"
-msgstr "Laadimine"
 
 msgid "Mandatory courses"
 msgstr "Kohustuslikud kursused"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Minimaalne hinnangute arv kinnitamiseks"
-
-msgid "Name"
-msgstr "Nimi"
-
 msgid "Name or course code"
 msgstr "Nimi või kursuse kood"
-
-msgid "No"
-msgstr "Ei"
-
-msgid "No results found"
-msgstr "Tulemusi ei leitud"
-
-msgid "Not found"
-msgstr "Ei leitud"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Sõltuvustes kinnitatavate hinnangute arv"
 
 msgid "Other courses"
 msgstr "Muud kursused"
@@ -47101,59 +46660,17 @@ msgstr "Muud kursused"
 msgid "Other courses passed"
 msgstr "Muud läbitud kursused"
 
-msgid "Passed"
-msgstr "Sooritatud"
-
-msgid "Reset"
-msgstr "Lähtesta"
-
-msgid "Save"
-msgstr "Salvesta"
-
-msgid "Search"
-msgstr "Otsing"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "Nõutav arv ületab valitud sõltuvusi."
 
-msgid "This gradebook has no dependency"
-msgstr "Sellel hinneteraamatul pole sõltuvusi"
-
-msgid "Update successful"
-msgstr "Uuendamine õnnestus"
-
-msgid "Users"
-msgstr "Kasutajad"
-
-msgid "Weight"
-msgstr "Kaal"
-
-msgid "Yes"
-msgstr "Jah"
-
-msgid "Special exports"
-msgstr "Eri ekspordid"
-
-msgid "Special create full backup"
-msgstr "Eri täieliku varukoopia loomine"
-
-msgid "Special let me select items"
-msgstr "Eri luba mul valida üksusi"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "See on väga koormav toiming. Käivitage see väljaspool tavakasutuse aegu."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Ekspordi hulka kuuluvad mustandid (avaldamata) dokumendid: nende failinimi lõpeb enne laiendit märgiga (#)."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "Sessiooni valimisel kaasatakse ka baaskursuse dokumendid."
 
 msgid "No documents to export."
 msgstr "Eksporditavaid dokumente pole."
-
-msgid "Create a backup"
-msgstr "Loo varukoopia"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Osaline tulemus: mõnda vastust pole veel üle vaadatud."
@@ -47233,12 +46750,6 @@ msgstr "Selles harjutuses pole käsitsi hindamiseks küsimusi."
 msgid "This exercise is locked by gradebook."
 msgstr "See harjutus on lukustatud hindetabeli poolt."
 
-msgid "Assign users to URLs from CSV"
-msgstr "Määra kasutajad URL-idele CSV-failist"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "Eemalda kasutajad URL-idest CSV-failiga"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Laadige üles CSV-fail kahe veeruga: kasutajanimi ja url. Iga url peab algama https:// ja lõppema /. Olemasolevaid määranguid ei eemaldata."
 
@@ -47292,9 +46803,6 @@ msgstr "Slacki kanal"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "Kanali ID (nt C0123456789) selle kursuse teavituste jaoks. Jätke tühjaks, et kasutada platvormi kanalit. Kutsuge esmalt Slacki rakendus kanalisse."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "see parool on liiga lihtne. Kasutage sellist parooli"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "See versioon taastatakse. Praegune sisu jääb ajalukku."

@@ -12240,9 +12240,6 @@ msgstr "اطلاعات دوره"
 msgid "No additional fields will be exported"
 msgstr "هیچ فیلد اضافی صادر نخواهد شد"
 
-msgid "Time in course"
-msgstr "زمان در دوره"
-
 msgid "Average of all learners in all courses"
 msgstr "میانگین همه یادگیرندگان در همه دوره‌ها"
 
@@ -15305,9 +15302,6 @@ msgstr "فهرست کاربران واگذار شده به مدیر منابع �
 
 msgid "Assign courses to %s"
 msgstr "واگذاری دوره‌ها به %s"
-
-msgid "List of sessions on the platform"
-msgstr "فهرست جلسات در پلتفرم"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "واگذاری جلسات به مدیر منابع انسانی"
@@ -27396,12 +27390,6 @@ msgstr "چپ"
 msgid "Right"
 msgstr "راست"
 
-msgid "Month"
-msgstr "ماه"
-
-msgid "Week"
-msgstr "هفته"
-
 msgid "Icons text"
 msgstr "متن آیکون‌ها"
 
@@ -27452,9 +27440,6 @@ msgstr "درصد نمره"
 
 msgid "Score div percent"
 msgstr "تقسیم درصد نمره"
-
-msgid "Exercise and learning path"
-msgstr "تمرین و مسیر یادگیری"
 
 msgid "Hide catalogue"
 msgstr "مخفی کردن کاتالوگ"
@@ -27524,9 +27509,6 @@ msgstr "چامی‌لو LMS"
 
 msgid "No course sessions for this user"
 msgstr "هیچ جلسه دوره‌ای برای این کاربر وجود ندارد"
-
-msgid "The attempted oral questions are %s"
-msgstr "سؤالات شفاهی تلاش شده %s هستند"
 
 msgid "Configure Chamilo colors"
 msgstr "پیکربندی رنگ‌های Chamilo"
@@ -27714,14 +27696,8 @@ msgstr "گام ۱ - زبان نصب"
 msgid "Please select installation language"
 msgstr "لطفاً زبان نصب را انتخاب کنید"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "زبان شما در لیست نیست؟ با ما در info@chamilo.org تماس بگیرید تا به عنوان مترجم همکاری کنید."
-
 msgid "Step 2 - Requirements"
 msgstr "گام ۲ - الزامات"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "لطفاً الزامات زیر را به دقت بخوانید."
 
 msgid "For more details %s"
 msgstr "برای جزئیات بیشتر %s"
@@ -27836,9 +27812,6 @@ msgstr "بازگشت به ماه‌ها"
 
 msgid "User registrations by creator"
 msgstr "ثبت‌نام کاربران بر اساس سازنده"
-
-msgid "Tools access"
-msgstr "دسترسی به ابزارها"
 
 msgid "Courses count"
 msgstr "تعداد درس‌ها"
@@ -28368,9 +28341,6 @@ msgstr "تأیید"
 msgid "Days"
 msgstr "روزها"
 
-msgid "Notification to remind the event"
-msgstr "اطلاع‌رسانی برای یادآوری رویداد"
-
 msgid "Checking push subscription..."
 msgstr "در حال بررسی اشتراک پوش…"
 
@@ -28550,9 +28520,6 @@ msgstr "مقصد ایمیل آزمایشی"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "پایگاه داده‌ای با همین نام از قبل وجود دارد. حذف خواهد شد."
-
-msgid "Dear user"
-msgstr "کاربر گرامی"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "شما در حال شروع استفاده از یکی از بهترین پلتفرم‌های یادگیری الکترونیکی منبع باز در بازار هستید. مانند بسیاری از پروژه‌های منبع باز دیگر، Chamilo توسط جامعه بزرگی از دانشجویان، معلمان، توسعه‌دهندگان، تولیدکنندگان محتوا و کسب‌وکارهایی پشتیبانی می‌شود که مایل به ترویج بهتر پروژه هستند."
@@ -28823,9 +28790,6 @@ msgstr "وزن نمره"
 
 msgid "No invitations or records found"
 msgstr "هیچ دعوت‌نامه یا سابقه‌ای یافت نشد"
-
-msgid "Accept invitation"
-msgstr "پذیرش دعوت‌نامه"
 
 msgid "Reject invitation"
 msgstr "رد دعوت‌نامه"
@@ -29403,9 +29367,6 @@ msgstr "حذف کاربران از آدرس‌های انتخاب شده"
 msgid "Add users to selected URLs"
 msgstr "افزودن کاربران به آدرس‌های انتخاب شده"
 
-msgid "Search users"
-msgstr "جستجوی کاربران"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "حساب‌های کاربری از آدرس حذف شدند"
 
@@ -29442,9 +29403,6 @@ msgstr "فیلدهای اجباری"
 msgid "%s extension not available"
 msgstr "افزونه %s در دسترس نیست"
 
-msgid "Unknown"
-msgstr "ناشناخته"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "کاربران زیر به یک یا چند دوره بدون ثبت‌نام رسمی دسترسی داشته‌اند. آن‌ها در دوره‌های باز فعالیت ایجاد کرده‌اند اما در جداول ثبت‌نام دوره لیست نشده‌اند."
 
@@ -29459,9 +29417,6 @@ msgstr "لغو اشتراک‌ها"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "اشتراک‌ها در مقابل لغو اشتراک‌ها، بر اساس روز"
-
-msgid "Quarterly report"
-msgstr "گزارش سه‌ماهه"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "اشتراک‌های دوره/جلسه، بر اساس روز"
@@ -29856,9 +29811,6 @@ msgstr "URL الزامی است"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "اختیاری - مثال: ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "قالب چیدمان"
-
 msgid "Loading templates..."
 msgstr "در حال بارگذاری قالب‌ها..."
 
@@ -29867,9 +29819,6 @@ msgstr "یک قالب انتخاب کنید"
 
 msgid "Layout templates"
 msgstr "قالب‌های چیدمان"
-
-msgid "Create template"
-msgstr "ایجاد قالب"
 
 msgid "Back to layouts"
 msgstr "بازگشت به چیدمان‌ها"
@@ -29888,9 +29837,6 @@ msgstr "نمایش JSON"
 
 msgid "Layout JSON details"
 msgstr "جزئیات JSON چیدمان"
-
-msgid "Confirm deletion"
-msgstr "تأیید حذف"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "آیا مطمئن هستید که می‌خواهید این قالب را حذف کنید؟"
@@ -29924,9 +29870,6 @@ msgstr "جزئیات چیدمان صفحه"
 
 msgid "Loading layout..."
 msgstr "در حال بارگذاری چیدمان..."
-
-msgid "Page layouts"
-msgstr "چیدمان‌های صفحه"
 
 msgid "Create layout"
 msgstr "ایجاد چیدمان"
@@ -30660,9 +30603,6 @@ msgstr "نشان"
 msgid "Question media"
 msgstr "رسانه سؤال"
 
-msgid "Loading..."
-msgstr "در حال بارگذاری..."
-
 msgid "ex. localhost"
 msgstr "مثال: localhost"
 
@@ -30833,12 +30773,6 @@ msgstr "آپلود لوگوی اختیاری سربرگ و ایمیل. فرمت 
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "نام دوره کوتاه و جذاب بنویسید، مثلاً: مدیریت نوآوری"
-
-msgid "Show advanced settings"
-msgstr "نمایش تنظیمات پیشرفته"
-
-msgid "Hide advanced settings"
-msgstr "مخفی کردن تنظیمات پیشرفته"
 
 msgid "Quality"
 msgstr "کیفیت"
@@ -31323,15 +31257,6 @@ msgstr "آیا مطمئن هستید که می‌خواهید این گفتگو 
 msgid "New messages"
 msgstr "پیام‌های جدید"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "سلام %s،<br><br>شما در %s ثبت‌نام کرده‌اید.<br>می‌توانید حساب خود را از <a href=\"%s\">اینجا</a> دسترسی پیدا کنید.<br><br>اطلاعات ورود شما:<br>نام کاربری: <strong>%s</strong><br>رمز عبور: <strong>%s</strong><br><br>با احترام،<br>%s"
-
-msgid "You are registered on %s"
-msgstr "شما در %s ثبت‌نام کرده‌اید"
-
-msgid "You have been enrolled in a new course"
-msgstr "شما در یک درس جدید ثبت‌نام شده‌اید"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "سلام %s،<br><br>شما در یک جلسه جدید ثبت‌نام شده‌اید: <strong>%s</strong>.<br>می‌توانید به درس‌های خود از <a href=\"%s\">اینجا</a> دسترسی پیدا کنید.<br><br>جلسات فعال فعلی شما:<br><ul>%s</ul><br>با احترام،<br>Chamilo"
 
@@ -31478,9 +31403,6 @@ msgstr "نکته: «— فقط بارگذاری —» را انتخاب کنید
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "لطفاً حداقل یک گیرنده انتخاب کنید («— فقط بارگذاری —» یا هر کاربر)"
-
-msgid "Sharing"
-msgstr "اشتراک‌گذاری"
 
 msgid "Selected files"
 msgstr "فایل‌های انتخاب‌شده"
@@ -33276,9 +33198,6 @@ msgstr "افزودن تنوع"
 msgid "Editor demo"
 msgstr "نمایش ویرایشگر"
 
-msgid "Tool introduction"
-msgstr "معرفی ابزار"
-
 msgid "Data exchanges"
 msgstr "تبادل داده‌ها"
 
@@ -33989,9 +33908,6 @@ msgstr "نواحی موجود"
 
 msgid "Selected paragraph"
 msgstr "پاراگراف انتخاب‌شده"
-
-msgid "Destination folder"
-msgstr "پوشه مقصد"
 
 msgid "Generate AI media"
 msgstr "تولید رسانه هوش مصنوعی"
@@ -39876,9 +39792,6 @@ msgstr "دوره‌های مبدأ از نشست"
 msgid "Destination courses from session"
 msgstr "دوره‌های مقصد از نشست"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "دسترسی عمومی (مجاز برای هر عضو دوره)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "تولید %d اصطلاح واژه‌نامه برای دوره‌ای درباره «%s»، هر اصطلاح در یک خط، تعریف آن در خط بعدی و یک خط خالی میان هر اصطلاح. هیچ قالب‌بندی دیگری برای عنوان یا تعریف اضافه نکنید."
 
@@ -41225,9 +41138,6 @@ msgstr "متن انتخاب‌شده"
 
 msgid "Learning technique"
 msgstr "تکنیک یادگیری"
-
-msgid "AI response"
-msgstr "پاسخ هوش مصنوعی"
 
 msgid "AI request failed."
 msgstr "درخواست هوش مصنوعی ناکام شد."
@@ -46388,18 +46298,6 @@ msgstr "نشان آماده ذخیره شدن است"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "برای فعال‌سازی ذخیره، یک تصویر انتخاب کنید (بارگذاری یا Badge Studio)."
 
-msgid "Activities audit"
-msgstr "حسابرسی فعالیت‌ها"
-
-msgid "Important activities"
-msgstr "فعالیت‌های مهم"
-
-msgid "Data type"
-msgstr "نوع داده"
-
-msgid "Reports catalog"
-msgstr "فهرست گزارش‌ها"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "منبع"
@@ -46420,18 +46318,6 @@ msgstr "مقادیر رویداد محافظت‌شده حذف می‌شوند. 
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "آدرس‌های IP پنهان هستند؛ جستجوی کلیدواژه مقادیر رویداد را شامل نمی‌شود."
 
-msgid "Login attempts"
-msgstr "تلاش‌های ورود"
-
-msgid "Simple IDS"
-msgstr "IDS ساده"
-
-msgid "Detection type"
-msgstr "نوع تشخیص"
-
-msgid "All event types"
-msgstr "تمام انواع رویدادها"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "آخرین ۱۰۰ رکورد"
@@ -46447,18 +46333,6 @@ msgstr "URLهای درخواست، پارامترها و بارهای داده �
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "آدرس‌های IP پنهان هستند."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS در حال حاضر غیرفعال است. IDS_ENABLED=true را در فایل .env خود تنظیم کنید تا اسکن فعال شود."
-
-msgid "Events by day (last 7 days)"
-msgstr "رویدادها بر اساس روز (۷ روز گذشته)"
-
-msgid "Events by type (last 30 days)"
-msgstr "رویدادها بر اساس نوع (۳۰ روز گذشته)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "بالاترین IPهای حمله‌کننده (۳۰ روز گذشته)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46488,9 +46362,6 @@ msgstr "IPهای یکتا در هر روز (۳۰ روز گذشته)"
 msgid "Failed attempts"
 msgstr "تلاش‌های ناموفق"
 
-msgid "Failed"
-msgstr "رد شده"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IPهای یکتا"
@@ -46505,14 +46376,8 @@ msgstr "این حساب را ناشناس کنید؟ داده‌های شخصی 
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "این حساب را حذف کنید؟ حساب به‌عنوان حذف‌شده علامت‌گذاری می‌شود، نه به‌طور دائمی پاک."
 
-msgid "Remove legal agreement"
-msgstr "حذف توافق قانونی"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "توافق قانونی و درخواست انصراف آن را حذف کنید؟ سایر درخواست‌های حذف حساب حفظ خواهند شد."
-
-msgid "Request type"
-msgstr "نوع درخواست"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "درخواست‌های مربوط به کاربران مشترک با سایر پورتال‌ها محدود به مدیران سراسری است."
@@ -46523,26 +46388,8 @@ msgstr "حق فراموش شدن"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "درخواست پردازش نشد. ممکن است تغییر کرده باشد یا اقدام محدود باشد."
 
-msgid "User consent list"
-msgstr "فهرست رضایت کاربر"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% فایل(ها) به دلیل مجوزها قابل خواندن نبودند و نادیده گرفته شدند."
-
 msgid "A full scan can take several minutes."
 msgstr "یک پویش کامل می‌تواند چند دقیقه طول بکشد."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "اسکن قبلی (شروع‌شده در %date%) پیش از پایان قطع شد — فرآیند دیگر در حال اجرا نیست. می‌توانید با خیال راحت اسکن جدیدی شروع کنید."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "اسکنی در حال اجرا است (شروع‌شده در %date%). اسکن کامل ممکن است چند دقیقه طول بکشد؛ این صفحه را می‌توان با خیال راحت برای بررسی پیشرفت بارگذاری مجدد کرد."
-
-msgid "Alert history"
-msgstr "تاریخچه هشدار"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "هشداردهی در حال حاضر برای نگهداری متوقف شده است. به‌طور خودکار در %date% از سر گرفته خواهد شد."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "آیا مطمئن هستید که می‌خواهید گذرواژه‌های کاربران انتخاب‌شده را بازنشانی کنید؟"
@@ -46556,71 +46403,17 @@ msgstr "قبل از تلاش مجدد این عملیات، گزارش فعلی 
 msgid "Commonly used password detected"
 msgstr "گذرواژه پرکاربرد شناسایی شد"
 
-msgid "Currently processing"
-msgstr "در حال پردازش"
-
-msgid "E-mail settings need to be configured"
-msgstr "تنظیمات ایمیل باید پیکربندی شود"
-
-msgid "Establish new baseline"
-msgstr "ایجاد خط پایه جدید"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "هر اسکنی که چیزی یافت، حتی پس از حل انحراف یا ایجاد خط پایه جدید نگه داشته می‌شود — برخلاف گزارش بالا، اسکن تمیز یا بازتنظیم خط پایه هرگز این را پاک نمی‌کند."
-
-msgid "File integrity"
-msgstr "یکپارچگی فایل"
-
-msgid "Files scanned"
-msgstr "فایل‌های اسکن‌شده"
-
 msgid "Forced password reset"
 msgstr "بازنشانی اجباری گذرواژه"
-
-msgid "Git remote changed"
-msgstr "ریموت Git تغییر کرد"
 
 msgid "Invalid user IDs."
 msgstr "شناسه‌های کاربری نامعتبر."
 
-msgid "Last scan"
-msgstr "آخرین اسکن"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "این فیلد را خالی بگذارید تا همه کاربران فعال پویش شوند."
 
-msgid "No alert has been recorded yet."
-msgstr "هنوز هیچ هشداری ثبت نشده است."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "هنوز خط پایه‌ای وجود نداشت: این اسکن یکی ایجاد کرد. تغییرات از اسکن بعدی گزارش خواهند شد."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "هنوز خط پایه‌ای وجود ندارد. اولین پویش یکی را ایجاد خواهد کرد."
-
-msgid "No changes detected since the baseline."
-msgstr "از زمان ایجاد خط پایه هیچ تغییری شناسایی نشد."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "هنوز هیچ اسکنی اجرا نشده است. از اینجا یا از خط فرمان با app:file-integrity:scan اجرا کنید."
-
-msgid "Password strength checker"
-msgstr "بررسی‌کننده قدرت رمز عبور"
-
-msgid "Password to confirm pausing alerts"
-msgstr "رمز عبور برای تأیید توقف هشدارها"
-
-msgid "Password to confirm the new baseline"
-msgstr "رمز عبور برای تأیید خط پایه جدید"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "توقف هشدار برای ۱ ساعت (برای نگهداری)"
-
-msgid "Pause for 1 hour"
-msgstr "توقف برای ۱ ساعت"
-
-msgid "Permissions changed"
-msgstr "مجوزها تغییر کردند"
 
 msgid "Request password change"
 msgstr "درخواست تغییر گذرواژه"
@@ -46628,44 +46421,20 @@ msgstr "درخواست تغییر گذرواژه"
 msgid "Run a new scan"
 msgstr "اجرای پویش جدید"
 
-msgid "Run a scan now"
-msgstr "اکنون اسکن را اجرا کنید"
-
 msgid "Run password strength scan"
 msgstr "اجرای پویش قدرت گذرواژه"
 
 msgid "Scanning passwords..."
 msgstr "در حال پویش گذرواژه‌ها..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "زمان‌بندی اسکن از crontab سیستم، برای مثال"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "برخی کاربران رد شدند یا عملیات ناکام ماند."
-
-msgid "Stop"
-msgstr "توقف"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "پیکربندی ریموت Git (.git/config) تغییر کرده است. بررسی کنید که این تغییر مورد انتظار بوده است."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "اسکن زودتر متوقف شد زیرا یک زیرپوشه قابل خواندن نبود (مجوزهای فایل را بررسی کنید). نتایج زیر ممکن است ناقص باشند."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "این ورودی در زمان ثبت کوتاه شد؛ برای فهرست کامل به لاگ CEF مراجعه کنید."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "این گزارش فایل‌های نصب‌شده (همه به‌جز var/ و .git/، هرچند .git/config همچنان برای شناسایی ربوده شدن ریموت نظارت می‌شود) را با یک خط پایه معتبر مقایسه می‌کند تا افزودن‌ها، تغییرات یا حذف‌های غیرمنتظره را شناسایی کند."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "این گزارش کاربران فعالی را فهرست می‌کند که گذرواژهٔ فعلی‌شان با فهرستی از گذرواژه‌های رایج مطابقت دارد. خود گذرواژه هرگز نمایش داده نمی‌شود."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "این پویش ممکن است زمان‌بر باشد چون گذرواژهٔ هر کاربر فعال باید در برابر فهرستی از گذرواژه‌های رایج بررسی شود. گذرواژه‌ها هرگز نمایش داده نمی‌شوند."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "این کار هر فایل فعلی را به‌عنوان صحیح تأیید می‌کند، از جمله هر تغییری که بررسی نشده است. ادامه می‌دهید؟"
 
 msgid "User IDs to scan"
 msgstr "شناسه‌های کاربر برای پویش"
@@ -46679,17 +46448,8 @@ msgstr "کاربران با گذرواژه‌های رایج یافت‌شده �
 msgid "Verified users"
 msgstr "کاربران تأییدشده"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "می‌توانید گزارش آخرین اسکن را در زیر بررسی کنید. اجرای اسکن، توقف هشدار یا ایجاد خط پایه جدید نیازمند مدیر سراسری است."
-
-msgid "files"
-msgstr "فایل‌ها"
-
 msgid "Acronym"
 msgstr "مخفف"
-
-msgid "The sum of all values must be 100"
-msgstr "مجموع همه مقادیر باید ۱۰۰ باشد"
 
 msgid "This grading model is in use."
 msgstr "این مدل نمره‌دهی در حال استفاده است."
@@ -46742,9 +46502,6 @@ msgstr "پارامترهای درخواست نامعتبر است."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "اسناد HTML چندزبانه توسط ویرایش هوش مصنوعی پشتیبانی نمی‌شوند."
 
-msgid "Next"
-msgstr "بعدی"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "هیچ پیشنهاد قابل اجرا یا تغییر سندی یافت نشد."
 
@@ -46765,9 +46522,6 @@ msgstr "در انتظار بررسی"
 
 msgid "Preview available"
 msgstr "پیش‌نمایش موجود است"
-
-msgid "Previous"
-msgstr "قبلی"
 
 msgid "Restore original version"
 msgstr "بازیابی نسخهٔ اصلی"
@@ -46792,12 +46546,6 @@ msgstr "دست‌کم یک پیشنهاد را انتخاب کنید."
 
 msgid "Selected recommendations"
 msgstr "پیشنهادهای انتخاب‌شده"
-
-msgid "Session"
-msgstr "جلسه"
-
-msgid "Status"
-msgstr "وضعیت"
 
 msgid "The AI analysis could not be completed."
 msgstr "تحلیل هوش مصنوعی تکمیل نشد."
@@ -46856,9 +46604,6 @@ msgstr "سند اصلی"
 msgid "Proposed document"
 msgstr "سند پیشنهادی"
 
-msgid "Open document"
-msgstr "باز کردن سند"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "تحلیل به حد پیکربندی‌شدهٔ %limit% سند مستقل رسید. ممکن است اسناد دیگر گنجانده نشده باشند."
 
@@ -46874,53 +46619,8 @@ msgstr "حالت: TXT (پردازش متن)"
 msgid "Write your question for the AI..."
 msgstr "سؤال خود را برای هوش مصنوعی بنویسید..."
 
-msgid "Navigation"
-msgstr "ناوبری"
-
-msgid "Documents"
-msgstr "اسناد"
-
-msgid "AI analyzer"
-msgstr "تحلیل‌گر هوش مصنوعی"
-
-msgid "Course homepage"
-msgstr "صفحه اصلی دوره"
-
-msgid "In progress"
-msgstr "در حال انجام"
-
-msgid "Added"
-msgstr "اضافه شد"
-
-msgid "Removed"
-msgstr "حذف‌شده"
-
 msgid "Mode: unsupported"
 msgstr "حالت: پشتیبانی‌نشده"
-
-msgid "AI provider"
-msgstr "ارائه‌دهنده هوش مصنوعی"
-
-msgid "Prompt"
-msgstr "پیش‌نهاد"
-
-msgid "Answer"
-msgstr "پاسخ"
-
-msgid "Student linking requests"
-msgstr "درخواست‌های لینک کردن دانش‌آموز"
-
-msgid "Linked to student"
-msgstr "لینک شده به دانش‌آموز"
-
-msgid "Student linking request accepted"
-msgstr "درخواست لینک کردن دانش‌آموز پذیرفته شد"
-
-msgid "Student linking request rejected"
-msgstr "درخواست لینک دانشجو رد شد"
-
-msgid "Student link removed"
-msgstr "لینک دانشجو حذف شد"
 
 msgid "This student linking request is no longer available."
 msgstr "این درخواست پیوند دانش‌آموز دیگر در دسترس نیست."
@@ -46928,167 +46628,26 @@ msgstr "این درخواست پیوند دانش‌آموز دیگر در دس�
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "این دانش‌آموز از قبل به مدیر منابع انسانی پیوند شده است."
 
-msgid "Request linking to student"
-msgstr "درخواست لینک به دانش‌آموز"
-
-msgid "Request linking with student"
-msgstr "درخواست لینک با دانشجو"
-
-msgid "Link me to student"
-msgstr "لینک من به دانشجو"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "لطفاً دانشجویی را که می‌خواهید درخواست لینک به آن دهید انتخاب کنید، تا مدیران بتوانند درخواست شما را بررسی و تأیید کنند. توجه داشته باشید که ابتدا باید رویه‌های اداری مناسب رعایت شود تا مدیر بتواند درخواست شما را به طور قانونی بپذیرد."
-
-msgid "Linking request added"
-msgstr "درخواست لینک اضافه شد"
-
 msgid "No new linking requests were needed."
 msgstr "هیچ درخواست پیوند جدیدی لازم نبود."
 
 msgid "Select no more than 100 students at a time."
 msgstr "در هر بار بیش از ۱۰۰ دانش‌آموز انتخاب نکنید."
 
-msgid "Report role matrix"
-msgstr "گزارش ماتریس نقش"
-
-msgid "Report permission categories"
-msgstr "گزارش دسته‌بندی‌های مجوز"
-
-msgid "Permission"
-msgstr "مجوز"
-
-msgid "Canonical URL"
-msgstr "URL استاندارد"
-
-msgid "Legacy URL"
-msgstr "URL قدیمی"
-
-msgid "Permission category"
-msgstr "دسته‌بندی مجوز"
-
-msgid "Teachers time report"
-msgstr "گزارش زمان معلمان"
-
-msgid "Excel export"
-msgstr "خروجی اکسل"
-
 msgid "Invalid date range."
 msgstr "بازهٔ تاریخی نامعتبر است."
-
-msgid "Time spent between %s and %s"
-msgstr "زمان صرف شده بین %s و %s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "گزارش زمان شامل تمام درس‌ها و جلسات، بر اساس معلم"
-
-msgid "Time report for course %s"
-msgstr "گزارش زمان برای درس %s"
-
-msgid "Time report for session %s"
-msgstr "گزارش زمانی برای جلسه %s"
-
-msgid "Time report for teacher %s"
-msgstr "گزارش زمان برای مدرس %s"
-
-msgid "Tutor"
-msgstr "مربی"
-
-msgid "Total time"
-msgstr "کل زمان"
-
-msgid "Code"
-msgstr "کد"
-
-msgid "Tutor name"
-msgstr "نام مربی"
-
-msgid "Time spent in portal"
-msgstr "زمان صرف شده در پورتال"
-
-msgid "First login in platform"
-msgstr "اولین ورود به پلتفرم"
-
-msgid "Latest login in platform"
-msgstr "آخرین ورود به پلتفرم"
 
 msgid "Number of students"
 msgstr "تعداد دانش‌آموزان"
 
-msgid "Number of works"
-msgstr "تعداد کارهای ارسالی"
-
-msgid "Last work"
-msgstr "آخرین کار ارسالی"
-
-msgid "h"
-msgstr "س"
-
-msgid "Access denied"
-msgstr "دسترسی رد شد"
-
-msgid "Add"
-msgstr "افزودن"
-
-msgid "An error occurred. Please try again."
-msgstr "خطایی رخ داد. لطفاً دوباره تلاش کنید."
-
-msgid "Back"
-msgstr "بازگشت"
-
-msgid "Cancel"
-msgstr "انصراف"
-
-msgid "Category exists"
-msgstr "دسته‌بندی موجود است"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "دفتر نمرات و وابستگی‌های آن را بررسی کنید."
-
-msgid "Course"
-msgstr "درس"
-
-msgid "Course list"
-msgstr "فهرست درس‌ها"
-
-msgid "Depends on assessments"
-msgstr "وابسته به ارزیابی‌ها"
-
-msgid "Detail"
-msgstr "جزئیات"
-
-msgid "Edit"
-msgstr "ویرایش"
-
-msgid "Gradebooks"
-msgstr "دفترچه نمرات"
-
-msgid "Loading"
-msgstr "در حال بارگذاری"
 
 msgid "Mandatory courses"
 msgstr "دوره‌های اجباری"
 
-msgid "Minimum number of assessments to validate"
-msgstr "حداقل تعداد ارزیابی‌ها برای تأیید"
-
-msgid "Name"
-msgstr "نام"
-
 msgid "Name or course code"
 msgstr "نام یا کد دوره"
-
-msgid "No"
-msgstr "خیر"
-
-msgid "No results found"
-msgstr "هیچ نتیجه‌ای یافت نشد"
-
-msgid "Not found"
-msgstr "پیدا نشد"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "تعداد ارزیابی‌ها برای تأیید در وابستگی‌ها"
 
 msgid "Other courses"
 msgstr "سایر دوره‌ها"
@@ -47096,59 +46655,17 @@ msgstr "سایر دوره‌ها"
 msgid "Other courses passed"
 msgstr "سایر دوره‌های گذرانده‌شده"
 
-msgid "Passed"
-msgstr "قبول شده"
-
-msgid "Reset"
-msgstr "بازنشانی"
-
-msgid "Save"
-msgstr "ذخیره"
-
-msgid "Search"
-msgstr "جستجو"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "تعداد مورد نیاز از وابستگی‌های انتخاب‌شده بیشتر است."
 
-msgid "This gradebook has no dependency"
-msgstr "این دفتر نمرات هیچ وابستگی ندارد"
-
-msgid "Update successful"
-msgstr "به‌روزرسانی موفق"
-
-msgid "Users"
-msgstr "کاربران"
-
-msgid "Weight"
-msgstr "وزن"
-
-msgid "Yes"
-msgstr "بله"
-
-msgid "Special exports"
-msgstr "صادرات ویژه"
-
-msgid "Special create full backup"
-msgstr "ایجاد پشتیبان کامل ویژه"
-
-msgid "Special let me select items"
-msgstr "اجازه انتخاب موارد به من"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "این عملیات بسیار سنگین است. آن را خارج از ساعات استفادهٔ عادی اجرا کنید."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "اسنادی که پیش‌نویس هستند (منتشرنشده) در برون‌بری گنجانده می‌شوند: نام پروندهٔ آن‌ها قبل از پسوند با (#) پایان می‌یابد."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "انتخاب یک نشست، اسناد دورهٔ پایه را نیز شامل می‌شود."
 
 msgid "No documents to export."
 msgstr "سندی برای برون‌بری وجود ندارد."
-
-msgid "Create a backup"
-msgstr "ایجاد پشتیبان‌گیری"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "نمرهٔ جزئی: برخی پاسخ‌ها هنوز بررسی نشده‌اند."
@@ -47228,12 +46745,6 @@ msgstr "این تمرین هیچ سؤالی برای نمره‌دهی دستی 
 msgid "This exercise is locked by gradebook."
 msgstr "این تمرین توسط دفتر نمرات قفل شده است."
 
-msgid "Assign users to URLs from CSV"
-msgstr "اختصاص کاربران به URLها از CSV"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "حذف کاربران از URLها با فایل CSV"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "یک فایل CSV با دو ستون بارگذاری کنید: نام کاربری و url. هر url باید با https:// شروع و با / پایان یابد. تکالیف موجود حذف نخواهند شد."
 
@@ -47287,9 +46798,6 @@ msgstr "کانال Slack"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "شناسه کانال (مثلاً C0123456789) برای اعلان‌های این دوره. برای استفاده از کانال پلتفرم خالی بگذارید. ابتدا برنامه Slack را به کانال دعوت کنید."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "این رمز خیلی ساده است. از رمزی مانند این استفاده کنید"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "این نسخه بازیابی خواهد شد. محتوای فعلی در تاریخچه باقی می‌ماند."

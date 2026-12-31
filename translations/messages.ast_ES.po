@@ -12245,9 +12245,6 @@ msgstr "Información del Cursu"
 msgid "No additional fields will be exported"
 msgstr "Los campos adicionales nun se van esportar"
 
-msgid "Time in course"
-msgstr "Tiempu de formación (suma del timpu de permanencia de tolos escolinos)"
-
 msgid "Average of all learners in all courses"
 msgstr "Promediu de tolos alumnos"
 
@@ -15310,9 +15307,6 @@ msgstr "Llista de usuarios asignaos al xefe de Recursu Humanos"
 
 msgid "Assign courses to %s"
 msgstr "Asignar cursos a %s"
-
-msgid "List of sessions on the platform"
-msgstr "Llista de sesiones de la plataforma"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "Asignar sesiones al xefe de Recursu Humanos"
@@ -27401,12 +27395,6 @@ msgstr "Esquierda"
 msgid "Right"
 msgstr "Derecha"
 
-msgid "Month"
-msgstr "Mes"
-
-msgid "Week"
-msgstr "Selmana"
-
 msgid "Icons text"
 msgstr "Testu d'iconos"
 
@@ -27457,9 +27445,6 @@ msgstr "Porcentaxe de puntuación"
 
 msgid "Score div percent"
 msgstr "Puntuación div porcentaxe"
-
-msgid "Exercise and learning path"
-msgstr "Esiercicios y camín d'apreendizaxe"
 
 msgid "Hide catalogue"
 msgstr "Anubrir catálogu"
@@ -27529,9 +27514,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "Nun hai sesiones de cursu pa esti usuariu"
-
-msgid "The attempted oral questions are %s"
-msgstr "Les preguntes orales tentáes son %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Configurar colors de Chamilo"
@@ -27719,14 +27701,8 @@ msgstr "Paso 1 - Llingua d'instalación"
 msgid "Please select installation language"
 msgstr "Seleiciona la llingua d'instalación"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "¿Nun atopas la to llingua na llista? Contautanos en info@chamilo.org pa aportar como traductor."
-
 msgid "Step 2 - Requirements"
 msgstr "Paso 2 - Requisitos"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Llea con atención"
 
 msgid "For more details %s"
 msgstr "Pa más detalles %s"
@@ -27841,9 +27817,6 @@ msgstr "Volver a meses"
 
 msgid "User registrations by creator"
 msgstr "Rexistros d'usuarios por creador"
-
-msgid "Tools access"
-msgstr "Entrada a les ferramientes"
 
 msgid "Courses count"
 msgstr "Nº de cursos"
@@ -28374,9 +28347,6 @@ msgstr "Confirmación"
 msgid "Days"
 msgstr "Díes"
 
-msgid "Notification to remind the event"
-msgstr "Notificación pa recordar l'eventu"
-
 msgid "Checking push subscription..."
 msgstr "Comprobando la subscripción a push..."
 
@@ -28556,9 +28526,6 @@ msgstr "Destín del corréu de prueba"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "Yá existe una base de datos col mesmu nome. Será desaniciada."
-
-msgid "Dear user"
-msgstr "Estimáu usuariu"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "Tas a puntu d'apurar una de les millores plataformas de e-aprendizaxe Open Source del mercáu. Como tantos otros proyectu Open Source, Chamilo ta respaldáu por una gran comunidad d'estudiantes, profesores, desarrolladores, creadores de conteníu y empreses que quiesen promocionar meyor el proyectu."
@@ -28829,9 +28796,6 @@ msgstr "Pesu de la nota"
 
 msgid "No invitations or records found"
 msgstr "Nun se atoparon convitaciones nin rexistros"
-
-msgid "Accept invitation"
-msgstr "Dar preste a invitación"
 
 msgid "Reject invitation"
 msgstr "Rechazar convitación"
@@ -29409,9 +29373,6 @@ msgstr "Desaniciar usuarios de les URLs seleicionaos"
 msgid "Add users to selected URLs"
 msgstr "Amiitar usuarios a les URLs seleicionaos"
 
-msgid "Search users"
-msgstr "Guetar usuarios"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "Les cuentes d'usuariu desasignáronse de la URL"
 
@@ -29448,9 +29409,6 @@ msgstr "Campos obligatorios"
 msgid "%s extension not available"
 msgstr "Extensión %s non disponible"
 
-msgid "Unknown"
-msgstr "Contautos desconocidos"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "Los siguientes usuarios accesaron a un o más cursos ensin tar oficialmente inscribíos. Xeneráron actividá en cursos abiertos pero nun tán llistaos nes tables d'inscripción del cursu."
 
@@ -29465,9 +29423,6 @@ msgstr "Baxes d'inscripción"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Inscripciones vs baxes d'inscripción, por día"
-
-msgid "Quarterly report"
-msgstr "Informe trimestral"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Inscripciones a cursos/sesiones, por día"
@@ -29862,9 +29817,6 @@ msgstr "L'URL ye obligatoria"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "Opcional - p. ej. ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Plantilla de paxu"
-
 msgid "Loading templates..."
 msgstr "Cargando plantíes..."
 
@@ -29873,9 +29825,6 @@ msgstr "Seleiciona una plantilla"
 
 msgid "Layout templates"
 msgstr "Plantíes de paxu"
-
-msgid "Create template"
-msgstr "Criar plantilla"
 
 msgid "Back to layouts"
 msgstr "Volver a paxos"
@@ -29894,9 +29843,6 @@ msgstr "Ver JSON"
 
 msgid "Layout JSON details"
 msgstr "Detalles JSON del llayout"
-
-msgid "Confirm deletion"
-msgstr "Confirmar borrau"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "¿Tas seguru de que quies desaniciar esta plantía?"
@@ -29930,9 +29876,6 @@ msgstr "Detalles del llayout de la páxina"
 
 msgid "Loading layout..."
 msgstr "Cargando llayout..."
-
-msgid "Page layouts"
-msgstr "Llayouts de páxina"
 
 msgid "Create layout"
 msgstr "Crear llayout"
@@ -30666,9 +30609,6 @@ msgstr "Insignia"
 msgid "Question media"
 msgstr "Multimedia de la pregunta"
 
-msgid "Loading..."
-msgstr "Cargando..."
-
 msgid "ex. localhost"
 msgstr "es. localhost"
 
@@ -30839,12 +30779,6 @@ msgstr "Sube loxos opcionales pa cabecera y corréu. El formatu SVG ye preferíu
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Escribe un nome de cursu curtiu y impactante, por exemplu: Xestión de la Innovación"
-
-msgid "Show advanced settings"
-msgstr "Amosar axustes avanzados"
-
-msgid "Hide advanced settings"
-msgstr "Anubrir axustes avanzados"
 
 msgid "Quality"
 msgstr "Calidá"
@@ -31329,15 +31263,6 @@ msgstr "¿Tas seguru de que quies lleer esta conversa?"
 msgid "New messages"
 msgstr "Mensaxes nuevos"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Hola %s,<br><br>Tas rexistráu en %s.<br>Pues acceder a la to cuenta dende <a href=\"%s\">equí</a>.<br><br>Tes credenciales de accesu son:<br>Nome d'usuariu: <strong>%s</strong><br>Contraseña: <strong>%s</strong><br><br>Un saludo,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "Tas rexistráu en %s"
-
-msgid "You have been enrolled in a new course"
-msgstr "Tas matrículu nun cursu nuevu"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Hola %s,<br><br>Tas matrículu nun sesión nuevu: <strong>%s</strong>.<br>Pues acceder a los tos cursos dende <a href=\"%s\">equí</a>.<br><br>Tes sesones actives actuals son:<br><ul>%s</ul><br>Un saludo,<br>Chamilo"
 
@@ -31484,9 +31409,6 @@ msgstr "Conseyu: escueye «— Namái xubir —» pa guardar ensin enviar a ning
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Escueye al menos un destinatariu («— Namái xubir —» o cualesquier usuariu)"
-
-msgid "Sharing"
-msgstr "Compartición"
 
 msgid "Selected files"
 msgstr "Ficherus seleccionaos"
@@ -33282,9 +33204,6 @@ msgstr "Amestar variación"
 msgid "Editor demo"
 msgstr "Demo del editor"
 
-msgid "Tool introduction"
-msgstr "Ferramienta d'Introducción"
-
 msgid "Data exchanges"
 msgstr "Cambeos de datos"
 
@@ -33995,9 +33914,6 @@ msgstr "Rexones disponibles"
 
 msgid "Selected paragraph"
 msgstr "Párrafu seleicionáu"
-
-msgid "Destination folder"
-msgstr "Carbeta de destín"
 
 msgid "Generate AI media"
 msgstr "Xenerar medios IA"
@@ -39882,9 +39798,6 @@ msgstr "Cursos d'orixe de la sesión"
 msgid "Destination courses from session"
 msgstr "Cursos de destín de la sesión"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Entrada pública ensin identificación (dende la páxina d'entamu del campus)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Xenera %d términos de glosariu pa un cursu sobre '%s', cada términu nuna llinia, cola so definición na llinia siguiente y una llinia en blanco ente cada términu. Nun amiestes nengún otru formatu pal títulu nin pa la definición."
 
@@ -41231,9 +41144,6 @@ msgstr "Testu escoyíu"
 
 msgid "Learning technique"
 msgstr "Técnica d'aprendizaxe"
-
-msgid "AI response"
-msgstr "Respuesta d'IA"
 
 msgid "AI request failed."
 msgstr "Falló la solicitú d'IA."
@@ -46394,18 +46304,6 @@ msgstr "Insignia llista pa guardar"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Esbilla una imaxe (xuba o Badge Studio) pa habilitar el guardáu."
 
-msgid "Activities audit"
-msgstr "Auditoría d'actividaes"
-
-msgid "Important activities"
-msgstr "Actividaes importantes"
-
-msgid "Data type"
-msgstr "Triba de dato"
-
-msgid "Reports catalog"
-msgstr "Catálogu d'informes"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Recursu"
@@ -46426,18 +46324,6 @@ msgstr "Los valores d'eventos protexíos omítense. La busca por pallabres clave
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "Les direiciones IP tán ocultes; la busca por pallabres clave esclúi los valores d'eventos."
 
-msgid "Login attempts"
-msgstr "Intentos d'aniciu de sesión"
-
-msgid "Simple IDS"
-msgstr "IDS simple"
-
-msgid "Detection type"
-msgstr "Tipu de detección"
-
-msgid "All event types"
-msgstr "Tolos tipus d'eventos"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Últimos 100 rexistros"
@@ -46453,18 +46339,6 @@ msgstr "Les URL de solicitú, los parámetros y les cargues omítense pa protexe
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "Les direiciones IP tán ocultes."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "L'IDS ta desactivao actualmente. Estableza IDS_ENABLED=true nel to .env pa activar l'escritura."
-
-msgid "Events by day (last 7 days)"
-msgstr "Eventos por día (últimos 7 díes)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Eventos por tipu (últimos 30 díes)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "IPs atacantes más frecuentes (últimos 30 díes)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46494,9 +46368,6 @@ msgstr "IP úniques por día (últimos 30 díes)"
 msgid "Failed attempts"
 msgstr "Intentos fallíos"
 
-msgid "Failed"
-msgstr "Suspensu"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IP úniques"
@@ -46511,14 +46382,8 @@ msgstr "¿Anonimizar esta cuenta? Los datos personales camudaránse de forma irr
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "¿Desaniciar esta cuenta? La cuenta marcaráse como desaniciada, nun s'esborrará de forma permanente."
 
-msgid "Remove legal agreement"
-msgstr "Retirar l'acuerdu llegal"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "¿Quitar l'alcuerdu llegal y la so solicitú de retirada? Otres solicitúes de desaniciu de cuenta caltendránse."
-
-msgid "Request type"
-msgstr "Tipu de solicitú"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Les solicitúes d'usuarios compartíos con otros portales tán acutaes a los alministradores globales."
@@ -46529,26 +46394,8 @@ msgstr "Derechu al escaecimientu"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Nun se pudo procesar la solicitú. Pué ser que camudara o que l'aición tea acutada."
 
-msgid "User consent list"
-msgstr "Llista de consentimientos d'usuarios"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% ficheru(os) nun pudieron lleese (permisos) y saltáronse."
-
 msgid "A full scan can take several minutes."
 msgstr "Un escaneáu completu pue llevar dellos minutos."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "Una esploración anterior (aniciada'l %date%) interrumpióse enantes de finar — el procesu yá nun ta executándose. Pues aniciar una nueva de mou seguru."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "Hai una esploración en cursu (aniciada'l %date%). Una esploración completa pue tardar dellos minutos; esta páxina pue recargase de mou seguru pa comprobar el progresu."
-
-msgid "Alert history"
-msgstr "Historial d'alertes"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "L'alerta ta pospuesta agora pa mantenimientu. Reanudaráse automáticamente en %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "¿Tas seguru de que quies restablecer les contraseñes de los usuarios esbillaos?"
@@ -46562,71 +46409,17 @@ msgstr "Revisa l'informe actual enantes de reintentar esta operación."
 msgid "Commonly used password detected"
 msgstr "Detectóse una contraseña d'usu común"
 
-msgid "Currently processing"
-msgstr "Procesando agora"
-
-msgid "E-mail settings need to be configured"
-msgstr "Hai que configurar los axustes del corréu"
-
-msgid "Establish new baseline"
-msgstr "Establecer nueva llinia base"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Cada esploración que topó daqué, caltenida inclusu depués de resolver la deriva o d'establecer una nueva llinia base — a diferencia del informe d'arriba, una esploración llimpia o una redefinición de llinia base enxamás borra esto."
-
-msgid "File integrity"
-msgstr "Integridá de ficheros"
-
-msgid "Files scanned"
-msgstr "Ficheros escaneaos"
-
 msgid "Forced password reset"
 msgstr "Restablecimientu forzosu de contraseña"
-
-msgid "Git remote changed"
-msgstr "Git remotu camudáu"
 
 msgid "Invalid user IDs."
 msgstr "ID d'usuariu non válidos."
 
-msgid "Last scan"
-msgstr "Últimu escáner"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Dexa esti campu baleru pa escanear tolos usuarios activos."
 
-msgid "No alert has been recorded yet."
-msgstr "Entá nun se grabó nenguna alerta."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "Entá nun esistía llinia base: esti escáner estableció una. Los cambeos informaránse a partir del siguiente escáner."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Entá nun esiste nenguna llinia base. El primer escaneáu establecerá una."
-
-msgid "No changes detected since the baseline."
-msgstr "Nun se detectaron cambeos dende la llinia base."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Entá nun s'executó nengún escáner. Executa unu dende equí o dende la llinia de comandos con app:file-integrity:scan."
-
-msgid "Password strength checker"
-msgstr "Comprobador de fortaleza de contraseña"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Contraseña pa confirmar la posposición d'alertes"
-
-msgid "Password to confirm the new baseline"
-msgstr "Contraseña pa confirmar la nueva llinia base"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Posponer l'alerta 1 hora (pa mantenimientu)"
-
-msgid "Pause for 1 hour"
-msgstr "Posponer 1 hora"
-
-msgid "Permissions changed"
-msgstr "Permisos camudaos"
 
 msgid "Request password change"
 msgstr "Solicitar cambéu de contraseña"
@@ -46634,44 +46427,20 @@ msgstr "Solicitar cambéu de contraseña"
 msgid "Run a new scan"
 msgstr "Executar un escaneáu nuevu"
 
-msgid "Run a scan now"
-msgstr "Executar un escáner agora"
-
 msgid "Run password strength scan"
 msgstr "Executar escaneáu de fortaleza de contraseñes"
 
 msgid "Scanning passwords..."
 msgstr "Escaneando contraseñes..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "Programar l'escáner dende un crontab del sistema, por exemplu"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Saltáronse dalgunos usuarios o falló la operación."
-
-msgid "Stop"
-msgstr "Parar"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "La configuración remota de Git (.git/config) camudó. Verifica que fuera esperáu."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "L'escáner paró enantes porque nun pudo lleese un subdireutoriu (comprueba los permisos de ficheros). Los resultaos embaxo puen ser parciales."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "Esta entrada truncóse nel momentu de la captura; consulta'l rexistru CEF pa ver la llista completa."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "Esti informe compara los ficheros instalaos (too sacante var/ y .git/, anque .git/config tovía se vixila pa detectar un remotu secuestráu) con una llinia base de confianza, pa detectar adiciones, modificaciones o eliminaciones inesperaes."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Esti informe llista los usuarios activos que la so contraseña actual coincide con una llista de contraseñes d'usu común. La contraseña en sí nunca se amuesa."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Esti escaneu puede llevar tiempu porque hai que comprobar la contraseña de cada usuariu activu con una llista de contraseñes d'usu común. Les contraseñes nunca s'amuesen."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "Esto va confiar en tolos ficheros actuales como correutos, incluyendo cualesquier cambéu non revisáu. ¿Continuar?"
 
 msgid "User IDs to scan"
 msgstr "IDs d'usuariu a escanear"
@@ -46685,17 +46454,8 @@ msgstr "Usuarios con contraseñes d'usu común alcontraos hasta agora"
 msgid "Verified users"
 msgstr "Usuarios verificaos"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "Pues revisar l'informe más recién embaxo. Pa executar un escáner, posponer l'alerta o establecer una nueva llinia base, ríquese un alministrador global."
-
-msgid "files"
-msgstr "ficheros"
-
 msgid "Acronym"
 msgstr "Acrónimu"
-
-msgid "The sum of all values must be 100"
-msgstr "La suma de toos los valores tien de ser 100"
 
 msgid "This grading model is in use."
 msgstr "Esti modelu de calificación ta n'usu."
@@ -46748,9 +46508,6 @@ msgstr "Parámetros de la solicitú non válidos."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Los documentos HTML multillingües nun son compatible cola edición por IA."
 
-msgid "Next"
-msgstr "Siguiente"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Nun s'alcontraron recomendaciones accionables nin cambeos nel documentu."
 
@@ -46771,9 +46528,6 @@ msgstr "Pendiente de revisión"
 
 msgid "Preview available"
 msgstr "Vista previa disponible"
-
-msgid "Previous"
-msgstr "Anterior"
 
 msgid "Restore original version"
 msgstr "Restaurar la versión orixinal"
@@ -46798,12 +46552,6 @@ msgstr "Seleiciona polo menos una recomendación."
 
 msgid "Selected recommendations"
 msgstr "Recomendaciones seleicionaes"
-
-msgid "Session"
-msgstr "Sesión"
-
-msgid "Status"
-msgstr "Estáu"
 
 msgid "The AI analysis could not be completed."
 msgstr "Nun pudo completase l'análisis d'IA."
@@ -46862,9 +46610,6 @@ msgstr "Documentu orixinal"
 msgid "Proposed document"
 msgstr "Documentu propuestu"
 
-msgid "Open document"
-msgstr "Abrir documentu"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "L'análisis algamó el llímite configuráu de %limit% documentos independientes. Otros documentos puen nun tar incluyíos."
 
@@ -46880,53 +46625,8 @@ msgstr "Mou: TXT (procesamientu de testu)"
 msgid "Write your question for the AI..."
 msgstr "Escribi la to entruga pa la IA..."
 
-msgid "Navigation"
-msgstr "Navegación"
-
-msgid "Documents"
-msgstr "Documentos"
-
-msgid "AI analyzer"
-msgstr "Analizador d'IA"
-
-msgid "Course homepage"
-msgstr "Portada del cursu"
-
-msgid "In progress"
-msgstr "En cursu"
-
-msgid "Added"
-msgstr "Añadíu"
-
-msgid "Removed"
-msgstr "Desaniciáu"
-
 msgid "Mode: unsupported"
 msgstr "Mou: non compatible"
-
-msgid "AI provider"
-msgstr "Provedor d'IA"
-
-msgid "Prompt"
-msgstr "Solicitú"
-
-msgid "Answer"
-msgstr "Retruque"
-
-msgid "Student linking requests"
-msgstr "Solicitudes d'enllaz d'alumnu"
-
-msgid "Linked to student"
-msgstr "Enllazáu a alumnu"
-
-msgid "Student linking request accepted"
-msgstr "Solicitú d'enllaz d'alumne aceptada"
-
-msgid "Student linking request rejected"
-msgstr "Solicitú d'enllaz d'alumne rechaçada"
-
-msgid "Student link removed"
-msgstr "Enllaz d'alumne desaniciáu"
 
 msgid "This student linking request is no longer available."
 msgstr "Esta solicitú d'enllaz d'estudiante yá nun ta disponible."
@@ -46934,167 +46634,26 @@ msgstr "Esta solicitú d'enllaz d'estudiante yá nun ta disponible."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Esti estudiante yá ta enllazáu al xestor de recursos humanos."
 
-msgid "Request linking to student"
-msgstr "Solicitar enllaz a alumnu"
-
-msgid "Request linking with student"
-msgstr "Solicitar enllaz con alumnu"
-
-msgid "Link me to student"
-msgstr "Enllazame con un alumnu"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "Seleuta l'alumnu col que quies solicitar un enllaz, pa que los administradores puedan revisar y aprobar la to solicitú. Nota que han de siguise los procedures administrativos apropiaos primeru pa garantir que l'admín pues aceptar legalmente la to solicitú."
-
-msgid "Linking request added"
-msgstr "Solicitú d'enllaz amañada"
-
 msgid "No new linking requests were needed."
 msgstr "Nun fizo falta nenguna solicitú nueva d'enllaz."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Seleiciona non más de 100 estudiantes al empar."
 
-msgid "Report role matrix"
-msgstr "Informe de matriz de roles"
-
-msgid "Report permission categories"
-msgstr "Informe de categoríes de permisos"
-
-msgid "Permission"
-msgstr "Permisu"
-
-msgid "Canonical URL"
-msgstr "URL canónica"
-
-msgid "Legacy URL"
-msgstr "URL heredada"
-
-msgid "Permission category"
-msgstr "Categoría de permisos"
-
-msgid "Teachers time report"
-msgstr "Informe de tempu de profesores"
-
-msgid "Excel export"
-msgstr "Esportación a Excel"
-
 msgid "Invalid date range."
 msgstr "Intervalu de dates inválidu."
-
-msgid "Time spent between %s and %s"
-msgstr "Tiempu gastáu ente %s y %s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "Informe de tiempu incluyendo toos los cursos y sesiones, por profesor"
-
-msgid "Time report for course %s"
-msgstr "Informe de tiempu pal cursu %s"
-
-msgid "Time report for session %s"
-msgstr "Informe de tiempu pa sesión %s"
-
-msgid "Time report for teacher %s"
-msgstr "Informe de tiempu pal profesor %s"
-
-msgid "Tutor"
-msgstr "Tutor"
-
-msgid "Total time"
-msgstr "Tiempu total"
-
-msgid "Code"
-msgstr "Códigu del cursu"
-
-msgid "Tutor name"
-msgstr "Nome del tutor"
-
-msgid "Time spent in portal"
-msgstr "Tiempu d'estancia na plataforma"
-
-msgid "First login in platform"
-msgstr "Primera entrada na plataforma"
-
-msgid "Latest login in platform"
-msgstr "Última entrada na plataforma"
 
 msgid "Number of students"
 msgstr "Númberu d'estudiantes"
 
-msgid "Number of works"
-msgstr "Númberu de trabayos"
-
-msgid "Last work"
-msgstr "Postrer trabayu"
-
-msgid "h"
-msgstr "h"
-
-msgid "Access denied"
-msgstr "Accesu denegáu"
-
-msgid "Add"
-msgstr "Amestar"
-
-msgid "An error occurred. Please try again."
-msgstr "He produciu un fallu. Por favor, inténtalo de nuevu."
-
-msgid "Back"
-msgstr "P'atrás"
-
-msgid "Cancel"
-msgstr "Cancelar"
-
-msgid "Category exists"
-msgstr "La categoría esiste"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Comprueba'l cuadernu de notes y les sos dependencies."
-
-msgid "Course"
-msgstr "Cursu"
-
-msgid "Course list"
-msgstr "Llista de cursos"
-
-msgid "Depends on assessments"
-msgstr "Dependente d'evaluar"
-
-msgid "Detail"
-msgstr "Detalles"
-
-msgid "Edit"
-msgstr "Editar"
-
-msgid "Gradebooks"
-msgstr "Libros de calificaciones"
-
-msgid "Loading"
-msgstr "Cargando"
 
 msgid "Mandatory courses"
 msgstr "Cursos obligatorios"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Númberu mínimu d'evaluar pa validar"
-
-msgid "Name"
-msgstr "Nome"
-
 msgid "Name or course code"
 msgstr "Nome o códigu del cursu"
-
-msgid "No"
-msgstr "Non"
-
-msgid "No results found"
-msgstr "Nun s'atoparen resultaos"
-
-msgid "Not found"
-msgstr "Nun alcontráu"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Númberu d'evaluar pa validar en dependencies"
 
 msgid "Other courses"
 msgstr "Otros cursos"
@@ -47102,59 +46661,17 @@ msgstr "Otros cursos"
 msgid "Other courses passed"
 msgstr "Otros cursos aprobaos"
 
-msgid "Passed"
-msgstr "Aprobáu"
-
-msgid "Reset"
-msgstr "Restautar"
-
-msgid "Save"
-msgstr "Guardar"
-
-msgid "Search"
-msgstr "Buscar"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "El númberu riquíu supera les dependencies seleicionaes."
 
-msgid "This gradebook has no dependency"
-msgstr "Esta libreta de calificaciones nun tien dependencia"
-
-msgid "Update successful"
-msgstr "Actualización con èxit"
-
-msgid "Users"
-msgstr "Usuarios"
-
-msgid "Weight"
-msgstr "Pesu"
-
-msgid "Yes"
-msgstr "Sí"
-
-msgid "Special exports"
-msgstr "Esportaciones especiales"
-
-msgid "Special create full backup"
-msgstr "Criar esportación especial completa"
-
-msgid "Special let me select items"
-msgstr "Seleicionar los componentes"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Esta ye una operación muncho pesada. Ejecútala fuera de les hores d'usu normal."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Los documentos que son borradores (non publicaos) inclúyense na esportación: el so nome de ficheru acaba en (#) enantes de la estensión."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "Seleicionar una sesión tamién inclúi los documentos del cursu base."
 
 msgid "No documents to export."
 msgstr "Nun hai documentos pa esportar."
-
-msgid "Create a backup"
-msgstr "Crear una copia de seguridá"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Puntuación parcial: dalgunes respuestes entá nun se revisaron."
@@ -47234,12 +46751,6 @@ msgstr "Esti exerciciu nun tien nenguna entruga pa calificar manualmente."
 msgid "This exercise is locked by gradebook."
 msgstr "Esti exerciciu ta bloquiáu pol cuadru de notes."
 
-msgid "Assign users to URLs from CSV"
-msgstr "Asignar usuarios a URLs dende CSV"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "Desaniciar usuarios de URLs con un ficheru CSV"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Xubi un ficheru CSV con dos columnes: nome d'usuariu y url. Cada url tien d'aniciar con https:// y acabar con /. Les asignaciones esistentes nun se van quitar."
 
@@ -47293,9 +46804,6 @@ msgstr "Canal de Slack"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "ID del canal (p.ex. C0123456789) pa les notificaciones d'esti cursu. Déxalu baleru pa usar el canal de la plataforma. Invita primero l'aplicación de Slack al canal."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "esta seña ye percenciella. Use una d'esti tipu"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "Esta versión va restaurase. El conteníu actual queda nel historial."

@@ -12240,9 +12240,6 @@ msgstr "კურსის ინფორმაცია"
 msgid "No additional fields will be exported"
 msgstr "დამატებითი ველები არ იქნება ექსპორტირებული"
 
-msgid "Time in course"
-msgstr "დრო კურსში"
-
 msgid "Average of all learners in all courses"
 msgstr "ყველა სტუდენტის საშუალო ყველა კურსში"
 
@@ -15305,9 +15302,6 @@ msgstr "კადრების მენეჯერს მინიჭებ�
 
 msgid "Assign courses to %s"
 msgstr "კურსების მინიჭება %s-ს"
-
-msgid "List of sessions on the platform"
-msgstr "პლატფორმის სესიების სია"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "სესიების მინიჭება კადრების მენეჯერს"
@@ -27396,12 +27390,6 @@ msgstr "მარცხენა"
 msgid "Right"
 msgstr "მარჯვენა"
 
-msgid "Month"
-msgstr "თვე"
-
-msgid "Week"
-msgstr "კვირა"
-
 msgid "Icons text"
 msgstr "იკონების ტექსტი"
 
@@ -27452,9 +27440,6 @@ msgstr "შეფასების პროცენტი"
 
 msgid "Score div percent"
 msgstr "შეფასების გაყოფის პროცენტი"
-
-msgid "Exercise and learning path"
-msgstr "ვარჯიში და სწავლის გზა"
 
 msgid "Hide catalogue"
 msgstr "კატალოგის დამალვა"
@@ -27524,9 +27509,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "ამ მომხმარებელს არ აქვს კურსის სესიები"
-
-msgid "The attempted oral questions are %s"
-msgstr "სცადული ზოგიერთი პირადი შეკითხვაა %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Chamilo-ს ფერების კონფიგურაცია"
@@ -27714,14 +27696,8 @@ msgstr "ნაბიჯი 1 - დაყენების ენა"
 msgid "Please select installation language"
 msgstr "გთხოვთ, აირჩიოთ დაყენების ენა"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "ვერ პოულობთ თქვენს ენას სიაში? დაუკავშირდით info@chamilo.org-ს თარგმნელად მონაწილეობისთვის."
-
 msgid "Step 2 - Requirements"
 msgstr "ნაბიჯი 2 - მოთხოვნები"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "გთხოვთ, ყურადღებით წაიკითხოთ შემდეგი მოთხოვნები."
 
 msgid "For more details %s"
 msgstr "დეტალური ინფორმაციისთვის %s"
@@ -27836,9 +27812,6 @@ msgstr "უკან თვეებში"
 
 msgid "User registrations by creator"
 msgstr "მომხმარებლის რეგისტრაციები შემქმნელის მიხედვით"
-
-msgid "Tools access"
-msgstr "საშუალებების გამოყენება"
 
 msgid "Courses count"
 msgstr "კურსების რაოდენობა"
@@ -28368,9 +28341,6 @@ msgstr "დადასტურება"
 msgid "Days"
 msgstr "დღეები"
 
-msgid "Notification to remind the event"
-msgstr "შეხსენება მოვლენის შესახებ"
-
 msgid "Checking push subscription..."
 msgstr "Push გამოწერის შემოწმება..."
 
@@ -28550,9 +28520,6 @@ msgstr "ტესტური ელფოსტის დანიშნულ�
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "მონაცემთა ბაზა იგივე სახელით უკვე არსებობს. ის წაიშალება."
-
-msgid "Dear user"
-msgstr "პატივცემულო მომხმარებელო"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "თქვენ მალე შეგეძლებათ გამოიყენოთ ერთ-ერთი საუკეთესო ღია კოდის ელექტრონული სწავლების პლატფორმა ბაზარზე. Chamilo-ს მსგავსად ბევრი სხვა ღია კოდის პროექტის, მხარდაჭერილია დიდი საზოგადოების მიერ მოსწავლეების, მასწავლებლების, დეველოპერების, კონტენტის შემქმნელების და ბიზნესების, რომლებიც ხელს უწყობენ პროექტის პოპულარიზაციას."
@@ -28823,9 +28790,6 @@ msgstr "შეფასების წონა"
 
 msgid "No invitations or records found"
 msgstr "მიმართულებები ან ჩანაწერები ვერ მოიძებნა"
-
-msgid "Accept invitation"
-msgstr "მიმართულების მიღება"
 
 msgid "Reject invitation"
 msgstr "მიმართულების უარყოფა"
@@ -29403,9 +29367,6 @@ msgstr "მომხმარებლების შერჩეული URL-
 msgid "Add users to selected URLs"
 msgstr "მომხმარებლების შერჩეულ URL-ებზე დამატება"
 
-msgid "Search users"
-msgstr "მომხმარებლების ძიება"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "მომხმარებლის ანგარიშები URL-დან განასხვავდა"
 
@@ -29442,9 +29403,6 @@ msgstr "საჭირო ველები"
 msgid "%s extension not available"
 msgstr "%s გაფართოება არ არის ხელმისაწვდომი"
 
-msgid "Unknown"
-msgstr "უცნობი"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "შემდეგი მომხმარებლები მიუწვდნენ ერთ ან მეტ კურსს ოფიციალურად არარეგისტრირებულები. მათ გენერირებული აქტივობა ღია კურსებში, მაგრამ არ არიან კურსის გამოწერის ცხრილებში."
 
@@ -29459,9 +29417,6 @@ msgstr "გამოწერის შეწყვეტები"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "გამოწერები საწინააღმდეგო გამოწერის შეწყვეტების, დღის მიხედვით"
-
-msgid "Quarterly report"
-msgstr "კვარტალური ანგარიში"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "კურსის/სესიის გამოწერები, დღის მიხედვით"
@@ -29856,9 +29811,6 @@ msgstr "URL სავალდებულოა"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "სურვილისამებრი - მაგ. ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "განლაგების შაბლონი"
-
 msgid "Loading templates..."
 msgstr "შაბლონების ჩატვირთვა..."
 
@@ -29867,9 +29819,6 @@ msgstr "შაბლონის შერჩევა"
 
 msgid "Layout templates"
 msgstr "განლაგების შაბლონები"
-
-msgid "Create template"
-msgstr "შაბლონის შექმნა"
 
 msgid "Back to layouts"
 msgstr "უკან განლაგებებზე"
@@ -29888,9 +29837,6 @@ msgstr "JSON-ის ნახვა"
 
 msgid "Layout JSON details"
 msgstr "განლაგების JSON-ის დეტალები"
-
-msgid "Confirm deletion"
-msgstr "წაშლის დადასტურება"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "დარწმუნებული ხართ რომ გსურთ ამ შაბლონის წაშლა?"
@@ -29924,9 +29870,6 @@ msgstr "გვერდის განლაგების დეტალე�
 
 msgid "Loading layout..."
 msgstr "განლაგების ჩატვირთვა..."
-
-msgid "Page layouts"
-msgstr "გვერდის განლაგებები"
 
 msgid "Create layout"
 msgstr "განლაგების შექმნა"
@@ -30660,9 +30603,6 @@ msgstr "ბეჯი"
 msgid "Question media"
 msgstr "კითხვის მედია"
 
-msgid "Loading..."
-msgstr "იტვირთება..."
-
 msgid "ex. localhost"
 msgstr "მაგ. localhost"
 
@@ -30833,12 +30773,6 @@ msgstr "ატვირთეთ სურვილისამებრ შტ�
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "დაწერეთ მოკლე და მიმზიდველი კურსის სახელი, მაგ.: ინოვაციების მენეჯმენტი"
-
-msgid "Show advanced settings"
-msgstr "გაფართოებული პარამეტრების ჩვენება"
-
-msgid "Hide advanced settings"
-msgstr "გაფართოებული პარამეტრების დამალვა"
 
 msgid "Quality"
 msgstr "ხარისხი"
@@ -31323,15 +31257,6 @@ msgstr "დარწმუნებული ხართ, რომ გსუ�
 msgid "New messages"
 msgstr "ახალი შეტყობინებები"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "გამარჯობა %s,<br><br>თქვენ რეგისტრირებული ხართ %s-ზე.<br>თქვენ შეგიძლიათ შეხვიდეთ თქვენს ანგარიშზე <a href=\"%s\">აქედან</a>.<br><br>თქვენი შესვლის მონაცემებია:<br>მომხმარებლის სახელი: <strong>%s</strong><br>პაროლი: <strong>%s</strong><br><br>საუკეთესო პატივისცემით,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "თქვენ რეგისტრირებული ხართ %s-ზე"
-
-msgid "You have been enrolled in a new course"
-msgstr "თქვენ ჩაწერილი ხართ ახალ კურსში"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "გამარჯობა %s,<br><br>თქვენ ჩაწერილი ხართ ახალ სესიაში: <strong>%s</strong>.<br>თქვენ შეგიძლიათ შეხვიდეთ თქვენს კურსებში <a href=\"%s\">აქედან</a>.<br><br>თქვენი მიმდინარე აქტიური სესიებია:<br><ul>%s</ul><br>საუკეთესო პატივისცემით,<br>Chamilo"
 
@@ -31478,9 +31403,6 @@ msgstr "საბჭოთა: აირჩიეთ „— უბრალო�
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "გთხოვთ, აირჩიოთ მინიმუმ ერთი მიმღები („— უბრალოდ ატვირთვა —“ ან ნებისმიერი მომხმარებელი)"
-
-msgid "Sharing"
-msgstr "გაზიარება"
 
 msgid "Selected files"
 msgstr "შერჩეული ფაილები"
@@ -33276,9 +33198,6 @@ msgstr "ვარიაციის დამატება"
 msgid "Editor demo"
 msgstr "რედაქტორის დემო"
 
-msgid "Tool introduction"
-msgstr "ხელსაწყოს შესავალი"
-
 msgid "Data exchanges"
 msgstr "მონაცემთა გაცვლები"
 
@@ -33989,9 +33908,6 @@ msgstr "ხელმისაწვდომი რეგიონები"
 
 msgid "Selected paragraph"
 msgstr "შერჩეული პარაგრაფი"
-
-msgid "Destination folder"
-msgstr "დანიშნულების საქაღალდე"
 
 msgid "Generate AI media"
 msgstr "AI მედიის გენერაცია"
@@ -39876,9 +39792,6 @@ msgstr "საწყისი კურსები სესიიდან"
 msgid "Destination courses from session"
 msgstr "სამიზნე კურსები სესიიდან"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "საჯარო წვდომა (წვდომა კურსის ნებისმიერი წევრისთვის)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "დააგენერირე %d ტერმინი გლოსარისთვის კურსზე „%s“, თითოეული ტერმინი ცალკე სტრიქონზე, მისი განმარტება შემდეგ სტრიქონზე და ერთი ცარიელი სტრიქონი ტერმინებს შორის. არ დაამატო სხვა ფორმატირება არც სათაურისთვის და არც განმარტებისთვის."
 
@@ -41225,9 +41138,6 @@ msgstr "მონიშნული ტექსტი"
 
 msgid "Learning technique"
 msgstr "სწავლის ტექნიკა"
-
-msgid "AI response"
-msgstr "AI პასუხი"
 
 msgid "AI request failed."
 msgstr "AI მოთხოვნა ვერ შესრულდა."
@@ -46388,18 +46298,6 @@ msgstr "ბეჯი მზადაა შესანახად"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "შესანახად ჩართვისთვის აირჩიეთ სურათი (ატვირთვა ან Badge Studio)."
 
-msgid "Activities audit"
-msgstr "აქტივობების აუდიტი"
-
-msgid "Important activities"
-msgstr "მნიშვნელოვანი აქტივობები"
-
-msgid "Data type"
-msgstr "მონაცემთა ტიპი"
-
-msgid "Reports catalog"
-msgstr "ანგარიშების კატალოგი"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "რესურსი"
@@ -46420,18 +46318,6 @@ msgstr "დაცული მოვლენის მნიშვნელო�
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP მისამართები დამალულია; საკვანძო სიტყვით ძებნა გამორიცხავს მოვლენის მნიშვნელობებს."
 
-msgid "Login attempts"
-msgstr "შესვლის მცდელობები"
-
-msgid "Simple IDS"
-msgstr "მარტივი IDS"
-
-msgid "Detection type"
-msgstr "გამოვლენის ტიპი"
-
-msgid "All event types"
-msgstr "ყველა მოვლენის ტიპი"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "ბოლო 100 ჩანაწერი"
@@ -46447,18 +46333,6 @@ msgstr "მოთხოვნის URL-ები, პარამეტრე�
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP მისამართები დამალულია."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS ამჟამად გამორთულია. ჩართეთ სკანირება .env ფაილში IDS_ENABLED=true-ის მ 설정ით."
-
-msgid "Events by day (last 7 days)"
-msgstr "მოვლენები დღის მიხედვით (ბოლო 7 დღე)"
-
-msgid "Events by type (last 30 days)"
-msgstr "მოვლენები ტიპის მიხედვით (ბოლო 30 დღე)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "საუკეთესო შემტევი IP მისამართები (ბოლო 30 დღე)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46488,9 +46362,6 @@ msgstr "უნიკალური IP-ები დღეში (ბოლო 3
 msgid "Failed attempts"
 msgstr "წარუმატებელი მცდელობები"
 
-msgid "Failed"
-msgstr "ჩავარდნილი"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "უნიკალური IP-ები"
@@ -46505,14 +46376,8 @@ msgstr "განვაანონიმოთ ეს ანგარიში?
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "წავშალოთ ეს ანგარიში? ანგარიში მოინიშნება წაშლილად, არა სამუდამოდ წაიშლება."
 
-msgid "Remove legal agreement"
-msgstr "ლეგალური შეთანხმების მოხსნა"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "წავშალოთ იურიდიული შეთანხმება და მისი გაუქმების მოთხოვნა? ანგარიშის წაშლის სხვა მოთხოვნები შენარჩუნდება."
-
-msgid "Request type"
-msgstr "მოთხოვნის ტიპი"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "სხვა პორტალებთან გაზიარებული მომხმარებლების მოთხოვნები შეზღუდულია გლობალური ადმინისტრატორებისთვის."
@@ -46523,26 +46388,8 @@ msgstr "დავიწყების უფლება"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "მოთხოვნის დამუშავება ვერ მოხერხდა. შესაძლოა შეიცვალა ან მოქმედება შეზღუდულია."
 
-msgid "User consent list"
-msgstr "მომხმარებელთა თანხმობის სია"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% ფაილი ვერ წაიკითხა (უფლებები) და გამოტოვებულია."
-
 msgid "A full scan can take several minutes."
 msgstr "სრული სკანირება შეიძლება რამდენიმე წუთი გაგრძელდეს."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "წინა სკანირება (დაიწყო %date%-ზე) შეწყდა მის დასრულებამდე — პროცესი აღარ მუშაობს. შეგიძლიათ უსაფრთხოდ დაიწყოთ ახალი."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "სკანირება ამჟამად მიმდინარეობს (დაიწყო %date%-ზე). სრულ სკანირებას შეიძლება რამდენიმე წუთი დასჭირდეს; ამ გვერდის უსაფრთხოდ განახლება შესაძლებელია პროგრესის შესამოწმებლად."
-
-msgid "Alert history"
-msgstr "შეტყობინებების ისტორია"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "შეტყობინებები ამჟამად შეჩერებულია მოვლისთვის. ის ავტომატურად განახლდება %date%-ზე."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "დარწმუნებული ხართ, რომ გსურთ შერჩეული მომხმარებლების პაროლების გადაყენება?"
@@ -46556,71 +46403,17 @@ msgstr "შეამოწმეთ მიმდინარე ანგარ�
 msgid "Commonly used password detected"
 msgstr "აღმოჩენილია ხშირად გამოყენებული პაროლი"
 
-msgid "Currently processing"
-msgstr "ამჟამად მუშავდება"
-
-msgid "E-mail settings need to be configured"
-msgstr "ელფოსტის პარამეტრები უნდა იყოს კონფიგურირებული"
-
-msgid "Establish new baseline"
-msgstr "ახალი საბაზისო მონაცემების დადგენა"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "ყველა სკანირება, რომელმაც რამე აღმოაჩინა, ინახება მაშინაც კი, როდესაც გადახრა გადაწყდება ან ახალი საბაზისო მონაცემები დადგინდება — განსხვავებით ზემოთ მოცემული ანგარიშისგან, სუფთა სკანირება ან ხელახალი საბაზისო მონაცემები არასოდეს ასუფთავებს ამას."
-
-msgid "File integrity"
-msgstr "ფაილების მთლიანობა"
-
-msgid "Files scanned"
-msgstr "სკანირებული ფაილები"
-
 msgid "Forced password reset"
 msgstr "იძულებითი პაროლის გადაყენება"
-
-msgid "Git remote changed"
-msgstr "Git-ის დისტანციური კავშირი შეიცვალა"
 
 msgid "Invalid user IDs."
 msgstr "არასწორი მომხმარებლის ID-ები."
 
-msgid "Last scan"
-msgstr "ბოლო სკანირება"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "დატოვეთ ეს ველი ცარიელი ყველა აქტიური მომხმარებლის სკანირებისთვის."
 
-msgid "No alert has been recorded yet."
-msgstr "შეტყობინება ჯერ არ ჩაწერილა."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "საბაზისო მონაცემები ჯერ არ არსებობდა: ამ სკანირებამ დაადგინა ისინი. ცვლილებები მოხსენდება მომდევნო სკანირებიდან."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "საბაზისო ჯერ არ არსებობს. პირველი სკანირება დაადგენს მას."
-
-msgid "No changes detected since the baseline."
-msgstr "საბაზისო მონაცემებიდან ცვლილებები არ გამოვლინდა."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "სკანირება ჯერ არ ჩატარებულა. ჩაატარეთ აქედან ან ბრძანების სტრიქონიდან app:file-integrity:scan-ით."
-
-msgid "Password strength checker"
-msgstr "პაროლის სიმტკიცის შემოწმება"
-
-msgid "Password to confirm pausing alerts"
-msgstr "პაროლი შეტყობინებების შეჩერების დასადასტურებლად"
-
-msgid "Password to confirm the new baseline"
-msgstr "პაროლი ახალი საბაზისო მონაცემების დასადასტურებლად"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "შეტყობინებების შეჩერება 1 საათით (მოვლისთვის)"
-
-msgid "Pause for 1 hour"
-msgstr "შეჩერება 1 საათით"
-
-msgid "Permissions changed"
-msgstr "უფლებები შეიცვალა"
 
 msgid "Request password change"
 msgstr "პაროლის შეცვლის მოთხოვნა"
@@ -46628,44 +46421,20 @@ msgstr "პაროლის შეცვლის მოთხოვნა"
 msgid "Run a new scan"
 msgstr "ახალი სკანირების გაშვება"
 
-msgid "Run a scan now"
-msgstr "სკანირების ჩატარება ახლა"
-
 msgid "Run password strength scan"
 msgstr "პაროლის სიძლიერის სკანირების გაშვება"
 
 msgid "Scanning passwords..."
 msgstr "პაროლების სკანირება..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "სკანირების დაგეგმვა სისტემური კრონტაბიდან, მაგალითად"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "ზოგი მომხმარებელი გამოტოვებულია ან ოპერაცია ვერ შესრულდა."
-
-msgid "Stop"
-msgstr "შეჩერება"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Git-ის დისტანციური კონფიგურაცია (.git/config) შეიცვალა. გადაამოწმეთ, რომ ეს მოსალოდნელი იყო."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "სკანირება ადრე შეწყდა, რადგან ქვედირექტორია ვერ წაიკითხა (შეამოწმეთ ფაილების უფლებები). ქვემოთ მოცემული შედეგები შეიძლება იყოს ნაწილობრივი."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "ეს ჩანაწერი შეკვეცილია ჩაწერის დროს; სრული სიისთვის იხილეთ CEF ჟურნალი."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "ეს ანგარიში ადარებს დაყენებულ ფაილებს (ყველაფერი var/ და .git/ გარდა, თუმცა .git/config მაინც მონიტორინგდება დისტანციური შეჭრის აღმოსაჩენად) სანდო საბაზისო მონაცემებთან, მოულოდნელი დამატებების, ცვლილებების ან წაშლების გამოსავლენად."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "ეს ანგარიში ჩამოთვლის აქტიურ მომხმარებლებს, რომელთა მიმდინარე პაროლი ემთხვევა ხშირად გამოყენებული პაროლების სიას. თავად პაროლი არასოდეს ჩანს."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "ეს სკანირება შეიძლება დიდხანს გაგრძელდეს, რადგან ყოველი აქტიური მომხმარებლის პაროლი უნდა შემოწმდეს ხშირად გამოყენებული პაროლების სიასთან. პაროლები არასოდეს ჩანს."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "ეს ყველა მიმდინარე ფაილს სწორად მიიჩნევს, მათ შორის ნებისმიერ გადაუმოწმებელ ცვლილებას. გავაგრძელოთ?"
 
 msgid "User IDs to scan"
 msgstr "სასკანირებელი მომხმარებლის ID-ები"
@@ -46679,17 +46448,8 @@ msgstr "ამჟამად ნაპოვნია მომხმარე�
 msgid "Verified users"
 msgstr "გადამოწმებული მომხმარებლები"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "შეგიძლიათ ნახოთ უახლესი ანგარიში ქვემოთ. სკანირების ჩატარება, შეტყობინებების შეჩერება ან ახალი საბაზისო მონაცემების დადგენა მოითხოვს გლობალურ ადმინისტრატორს."
-
-msgid "files"
-msgstr "ფაილები"
-
 msgid "Acronym"
 msgstr "აკრონიმი"
-
-msgid "The sum of all values must be 100"
-msgstr "ყველა მნიშვნელობის ჯამი უნდა იყოს 100"
 
 msgid "This grading model is in use."
 msgstr "ეს შეფასების მოდელი გამოყენებაშია."
@@ -46742,9 +46502,6 @@ msgstr "მოთხოვნის არასწორი პარამე�
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "მრავალენოვანი HTML დოკუმენტები AI რედაქტირებით არ არის მხარდაჭერილი."
 
-msgid "Next"
-msgstr "შემდეგი"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "განსახორციელებელი რეკომენდაციები ან დოკუმენტის ცვლილებები ვერ მოიძებნა."
 
@@ -46765,9 +46522,6 @@ msgstr "განხილვის მოლოდინში"
 
 msgid "Preview available"
 msgstr "გადახედვა ხელმისაწვდომია"
-
-msgid "Previous"
-msgstr "წინა"
 
 msgid "Restore original version"
 msgstr "ორიგინალური ვერსიის აღდგენა"
@@ -46792,12 +46546,6 @@ msgstr "აირჩიეთ მინიმუმ ერთი რეკომ
 
 msgid "Selected recommendations"
 msgstr "არჩეული რეკომენდაციები"
-
-msgid "Session"
-msgstr "სესია"
-
-msgid "Status"
-msgstr "სტატუსი"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI ანალიზის დასრულება ვერ მოხერხდა."
@@ -46856,9 +46604,6 @@ msgstr "ორიგინალი დოკუმენტი"
 msgid "Proposed document"
 msgstr "შემოთავაზებული დოკუმენტი"
 
-msgid "Open document"
-msgstr "დokumentის გახსნა"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "ანალიზმა მიაღწია კონფიგურირებულ ლიმიტს %limit% დამოუკიდებელი დოკუმენტისთვის. სხვა დოკუმენტები შესაძლოა არ იყოს ჩართული."
 
@@ -46874,53 +46619,8 @@ msgstr "რეჟიმი: TXT (ტექსტის დამუშავე�
 msgid "Write your question for the AI..."
 msgstr "დაწერეთ თქვენი კითხვა AI-სთვის..."
 
-msgid "Navigation"
-msgstr "ნავიგაცია"
-
-msgid "Documents"
-msgstr "დოკუმენტები"
-
-msgid "AI analyzer"
-msgstr "AI ანალიზატორი"
-
-msgid "Course homepage"
-msgstr "კურსის მთავარი გვერდი"
-
-msgid "In progress"
-msgstr "მიმდინარე"
-
-msgid "Added"
-msgstr "დამატებულია"
-
-msgid "Removed"
-msgstr "წაშლილი"
-
 msgid "Mode: unsupported"
 msgstr "რეჟიმი: მხარდაუჭერელი"
-
-msgid "AI provider"
-msgstr "ხელოვნური ინტელექტის მიმწოდებელი"
-
-msgid "Prompt"
-msgstr "საწყისი მოთხოვნა"
-
-msgid "Answer"
-msgstr "პასუხი"
-
-msgid "Student linking requests"
-msgstr "მოსწავლის მიერთების მოთხოვნები"
-
-msgid "Linked to student"
-msgstr "მიერთებული მოსწავლესთან"
-
-msgid "Student linking request accepted"
-msgstr "მოსწავლის მიერთების მოთხოვნა მიღებულია"
-
-msgid "Student linking request rejected"
-msgstr "მოსწავლესთან კავშირის მოთხოვნა უარყოფილია"
-
-msgid "Student link removed"
-msgstr "მოსწავლესთან კავშირი მოცილდა"
 
 msgid "This student linking request is no longer available."
 msgstr "ამ სტუდენტის დაკავშირების მოთხოვნა აღარ არის ხელმისაწვდომი."
@@ -46928,167 +46628,26 @@ msgstr "ამ სტუდენტის დაკავშირების 
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "ეს სტუდენტი უკვე დაკავშირებულია ადამიანური რესურსების მენეჯერთან."
 
-msgid "Request linking to student"
-msgstr "მოთხოვნა მიერთების მოსწავლესთან"
-
-msgid "Request linking with student"
-msgstr "მოსწავლესთან კავშირის მოთხოვნა"
-
-msgid "Link me to student"
-msgstr "დამიკავშირე მოსწავლესთან"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "გთხოვთ აირჩიოთ მოსწავლე, რომელთანაც კავშირის მოთხოვნას გსურთ, რათა ადმინისტრატორებმა შეძლონ თქვენი მოთხოვნის განხილვა და დამტკიცება. გაითვალისწინეთ, რომ უნდა იყოს დაცული ადმინისტრაციული პროცედურები, რათა ადმინისტრატორი კანონიერად მიიღოს თქვენი მოთხოვნა."
-
-msgid "Linking request added"
-msgstr "მიერთების მოთხოვნა დამატებულია"
-
 msgid "No new linking requests were needed."
 msgstr "ახალი დაკავშირების მოთხოვნები საჭირო არ იყო."
 
 msgid "Select no more than 100 students at a time."
 msgstr "ერთდროულად აირჩიეთ არაუმეტეს 100 სტუდენტი."
 
-msgid "Report role matrix"
-msgstr "როლების მატრიცის ანგარიში"
-
-msgid "Report permission categories"
-msgstr "ნებართვების კატეგორიების ანგარიში"
-
-msgid "Permission"
-msgstr "ნებართვა"
-
-msgid "Canonical URL"
-msgstr "კანონიკური URL"
-
-msgid "Legacy URL"
-msgstr "მემკვიდრეობითი URL"
-
-msgid "Permission category"
-msgstr "ნებართვის კატეგორია"
-
-msgid "Teachers time report"
-msgstr "მასწავლებლის დროის ანგარიში"
-
-msgid "Excel export"
-msgstr "ექსპორტი Excel-ში"
-
 msgid "Invalid date range."
 msgstr "თარიღების დიაპაზონი არასწორია."
-
-msgid "Time spent between %s and %s"
-msgstr "დრო, გატარებული %s-დან %s-მდე"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "დროის ანგარიში ყველა კურსისა და სესიის, მასწავლებლის მიხედვით"
-
-msgid "Time report for course %s"
-msgstr "დროის ანგარიში კურსისთვის %s"
-
-msgid "Time report for session %s"
-msgstr "დროის ანგარიში სესიისთვის %s"
-
-msgid "Time report for teacher %s"
-msgstr "დროის ანგარიში მასწავლებლისთვის %s"
-
-msgid "Tutor"
-msgstr "ტუტორი"
-
-msgid "Total time"
-msgstr "სულ დრო"
-
-msgid "Code"
-msgstr "კოდი"
-
-msgid "Tutor name"
-msgstr "ტუტორის სახელი"
-
-msgid "Time spent in portal"
-msgstr "პორტალში გატარებული დრო"
-
-msgid "First login in platform"
-msgstr "პირველი შესვლა პლატფორმაზე"
-
-msgid "Latest login in platform"
-msgstr "ბოლო შესვლა პლატფორმაზე"
 
 msgid "Number of students"
 msgstr "სტუდენტების რაოდენობა"
 
-msgid "Number of works"
-msgstr "სამუშაოების რაოდენობა"
-
-msgid "Last work"
-msgstr "ბოლო სამუშაო"
-
-msgid "h"
-msgstr "სთ"
-
-msgid "Access denied"
-msgstr "წვდომა უარყოფილია"
-
-msgid "Add"
-msgstr "დამატება"
-
-msgid "An error occurred. Please try again."
-msgstr "მოხდა შეცდომა. გთხოვთ, სცადოთ ხელახლა."
-
-msgid "Back"
-msgstr "უკან"
-
-msgid "Cancel"
-msgstr "გაუქმება"
-
-msgid "Category exists"
-msgstr "კატეგორია უკვე არსებობს"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "შეამოწმეთ შეფასების წიგნი და მისი დამოკიდებულებები."
-
-msgid "Course"
-msgstr "კურსი"
-
-msgid "Course list"
-msgstr "კურსების სია"
-
-msgid "Depends on assessments"
-msgstr "შეფასებებზე დამოკიდებულია"
-
-msgid "Detail"
-msgstr "დეტალები"
-
-msgid "Edit"
-msgstr "რედაქტირება"
-
-msgid "Gradebooks"
-msgstr "შეფასებათა წიგნები"
-
-msgid "Loading"
-msgstr "ჩატვირთება"
 
 msgid "Mandatory courses"
 msgstr "სავალდებულო კურსები"
 
-msgid "Minimum number of assessments to validate"
-msgstr "ვალიდაციისთვის მინიმალური შეფასებების რაოდენობა"
-
-msgid "Name"
-msgstr "სახელი"
-
 msgid "Name or course code"
 msgstr "სახელი ან კურსის კოდი"
-
-msgid "No"
-msgstr "არა"
-
-msgid "No results found"
-msgstr "შედეგები ვერ მოიძებნა"
-
-msgid "Not found"
-msgstr "ნაპოვნი არ არის"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "დამოკიდებულებებში ვალიდაციისთვის შეფასებების რაოდენობა"
 
 msgid "Other courses"
 msgstr "სხვა კურსები"
@@ -47096,59 +46655,17 @@ msgstr "სხვა კურსები"
 msgid "Other courses passed"
 msgstr "სხვა ჩაბარებული კურსები"
 
-msgid "Passed"
-msgstr "ჩაბარებული"
-
-msgid "Reset"
-msgstr "გადატვირთვა"
-
-msgid "Save"
-msgstr "შენახვა"
-
-msgid "Search"
-msgstr "ძიება"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "საჭირო რაოდენობა აღემატება შერჩეულ დამოკიდებულებებს."
 
-msgid "This gradebook has no dependency"
-msgstr "ამ ნოუთბუქს არ აქვს დამოკიდებულება"
-
-msgid "Update successful"
-msgstr "განახლება წარმატებით შესრულდა"
-
-msgid "Users"
-msgstr "მომხმარებლები"
-
-msgid "Weight"
-msgstr "წონა"
-
-msgid "Yes"
-msgstr "დიახ"
-
-msgid "Special exports"
-msgstr "სპეციალური ექსპორტები"
-
-msgid "Special create full backup"
-msgstr "სპეციალური სრული სარეზერვო კოპიის შექმნა"
-
-msgid "Special let me select items"
-msgstr "სპეციალური ჩამოვარჩიო ელემენტები"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "ეს ძალიან მძიმე ოპერაციაა. გაუშვით ჩვეულებრივი გამოყენების საათების გარეთ."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "ექსპორტში შედის დოკუმენტები, რომლებიც მონახაზებია (გამოუქვეყნებელი): მათი ფაილის სახელი მთავრდება (#)-ით გაფართოებამდე."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "სესიის არჩევა ასევე მოიცავს საბაზისო კურსის დოკუმენტებს."
 
 msgid "No documents to export."
 msgstr "ექსპორტისთვის დოკუმენტები არ არის."
-
-msgid "Create a backup"
-msgstr "სარეზერვო ასისთისის შექმნა"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "ნაწილობრივი ქულა: ზოგიერთი პასუხი ჯერ არ არის განხილული."
@@ -47228,12 +46745,6 @@ msgstr "ამ სავარჯიშოს არ აქვს კითხ�
 msgid "This exercise is locked by gradebook."
 msgstr "ეს სავარჯიშო დაბლოკილია შეფასების წიგნით."
 
-msgid "Assign users to URLs from CSV"
-msgstr "მომხმარებლების მიკუთვნება URL-ებზე CSV-დან"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "მომხმარებლების მოცილება URL-ებიდან CSV ფაილით"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "ატვირთეთ CSV ფაილი ორი სვეტით: მომხმარებლის სახელი და url. თითოეული url უნდა იწყებოდეს https://-ით და მთავრდებოდეს /-ით. არსებული დავალებები არ წაიშლება."
 
@@ -47287,9 +46798,6 @@ msgstr "Slack არხი"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "არხის ID (მაგ. C0123456789) ამ კურსის შეტყობინებებისთვის. დატოვეთ ცარიელი პლატფორმის არხის გამოსაყენებლად. ჯერ მოიწვიეთ Slack აპლიკაცია არხში."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "ეს პაროლი ძალიან მარტივია. გამოიყენეთ ასეთი პაროლი"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "ეს ვერსია აღდგება. მიმდინარე შიგთავსი ისტორიაში დარჩება."

@@ -12245,9 +12245,6 @@ msgstr "课程信息"
 msgid "No additional fields will be exported"
 msgstr "不会导出额外字段"
 
-msgid "Time in course"
-msgstr "培训时间"
-
 msgid "Average of all learners in all courses"
 msgstr "全部学员的平均值"
 
@@ -15310,9 +15307,6 @@ msgstr "分配给人力资源经理的用户列表"
 
 msgid "Assign courses to %s"
 msgstr "将课程分配给 %s"
-
-msgid "List of sessions on the platform"
-msgstr "平台会话列表"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "将会话分配给人力资源经理"
@@ -27401,12 +27395,6 @@ msgstr "左"
 msgid "Right"
 msgstr "右"
 
-msgid "Month"
-msgstr "月"
-
-msgid "Week"
-msgstr "周"
-
 msgid "Icons text"
 msgstr "图标文本"
 
@@ -27457,9 +27445,6 @@ msgstr "分数百分比"
 
 msgid "Score div percent"
 msgstr "分数除以百分比"
-
-msgid "Exercise and learning path"
-msgstr "练习和学习路径"
 
 msgid "Hide catalogue"
 msgstr "隐藏目录"
@@ -27529,9 +27514,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "此用户无课程会话"
-
-msgid "The attempted oral questions are %s"
-msgstr "尝试的口头问题为 %s"
 
 msgid "Configure Chamilo colors"
 msgstr "配置 Chamilo 颜色"
@@ -27719,14 +27701,8 @@ msgstr "步骤 1 - 安装语言"
 msgid "Please select installation language"
 msgstr "请选择安装语言"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "在列表中找不到您的语言？请联系 info@chamilo.org 作为译者贡献。"
-
 msgid "Step 2 - Requirements"
 msgstr "步骤 2 - 要求"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "详细阅读"
 
 msgid "For more details %s"
 msgstr "更多详情 %s"
@@ -27841,9 +27817,6 @@ msgstr "返回月份"
 
 msgid "User registrations by creator"
 msgstr "按创建者用户注册"
-
-msgid "Tools access"
-msgstr "工具使用"
 
 msgid "Courses count"
 msgstr "课程数量"
@@ -28374,9 +28347,6 @@ msgstr "确认"
 msgid "Days"
 msgstr "天"
 
-msgid "Notification to remind the event"
-msgstr "事件提醒通知"
-
 msgid "Checking push subscription..."
 msgstr "正在检查推送订阅…"
 
@@ -28556,9 +28526,6 @@ msgstr "测试邮件目的地"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "已存在同名数据库。它将被删除。"
-
-msgid "Dear user"
-msgstr "亲爱的用户"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "您即将开始使用市场上最好的开源电子学习平台之一。像许多其他开源项目一样，Chamilo由大量学生、教师、开发者、内容创建者和企业社区支持，他们希望更好地推广该项目。"
@@ -28829,9 +28796,6 @@ msgstr "成绩权重"
 
 msgid "No invitations or records found"
 msgstr "未找到邀请或记录"
-
-msgid "Accept invitation"
-msgstr "接受邀请"
 
 msgid "Reject invitation"
 msgstr "拒绝邀请"
@@ -29409,9 +29373,6 @@ msgstr "从所选 URL 中移除用户"
 msgid "Add users to selected URLs"
 msgstr "将用户添加到所选 URL"
 
-msgid "Search users"
-msgstr "搜索用户"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "用户帐户已从 URL 取消分配"
 
@@ -29448,9 +29409,6 @@ msgstr "必填字段"
 msgid "%s extension not available"
 msgstr "%s 扩展不可用"
 
-msgid "Unknown"
-msgstr "未知"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "以下用户在未正式注册的情况下访问了一个或多个课程。他们在开放课程中产生了活动，但未列在课程订阅表中。"
 
@@ -29465,9 +29423,6 @@ msgstr "取消订阅"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "订阅与取消订阅，按天"
-
-msgid "Quarterly report"
-msgstr "季度报告"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "课程/会话订阅，按天"
@@ -29862,9 +29817,6 @@ msgstr "URL 必填"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "可选 - 例如 ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "布局模板"
-
 msgid "Loading templates..."
 msgstr "正在加载模板..."
 
@@ -29873,9 +29825,6 @@ msgstr "选择模板"
 
 msgid "Layout templates"
 msgstr "布局模板"
-
-msgid "Create template"
-msgstr "创建模板"
 
 msgid "Back to layouts"
 msgstr "返回布局"
@@ -29894,9 +29843,6 @@ msgstr "查看 JSON"
 
 msgid "Layout JSON details"
 msgstr "布局 JSON 详情"
-
-msgid "Confirm deletion"
-msgstr "确认删除"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "您确定要删除此模板吗？"
@@ -29930,9 +29876,6 @@ msgstr "页面布局详情"
 
 msgid "Loading layout..."
 msgstr "正在加载布局..."
-
-msgid "Page layouts"
-msgstr "页面布局"
 
 msgid "Create layout"
 msgstr "创建布局"
@@ -30666,9 +30609,6 @@ msgstr "徽章"
 msgid "Question media"
 msgstr "问题媒体"
 
-msgid "Loading..."
-msgstr "加载中…"
-
 msgid "ex. localhost"
 msgstr "例如：localhost"
 
@@ -30839,12 +30779,6 @@ msgstr "上传可选的页眉和邮件徽标。首选 SVG 格式。PNG 用作备
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "编写简短醒目的课程名称，例如：创新管理"
-
-msgid "Show advanced settings"
-msgstr "显示高级设置"
-
-msgid "Hide advanced settings"
-msgstr "隐藏高级设置"
 
 msgid "Quality"
 msgstr "质量"
@@ -31329,15 +31263,6 @@ msgstr "您确定要清除此对话吗？"
 msgid "New messages"
 msgstr "新消息"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "您好 %s，<br><br>您已在 %s 注册。<br>您可以从 <a href=\"%s\">这里</a> 访问您的账户。<br><br>您的登录凭据为：<br>用户名：<strong>%s</strong><br>密码：<strong>%s</strong><br><br>此致敬礼，<br>%s"
-
-msgid "You are registered on %s"
-msgstr "您已在 %s 注册"
-
-msgid "You have been enrolled in a new course"
-msgstr "您已注册一门新课程"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "您好 %s，<br><br>您已注册一个新课程：<strong>%s</strong>。<br>您可以从 <a href=\"%s\">这里</a> 访问您的课程。<br><br>您当前活跃的课程为：<br><ul>%s</ul><br>此致敬礼，<br>Chamilo"
 
@@ -31484,9 +31409,6 @@ msgstr "提示：选择“— 仅上传 —”以存储而不发送给任何人�
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "请选择至少一个收件人（“— 仅上传 —”或任何用户）"
-
-msgid "Sharing"
-msgstr "分享"
 
 msgid "Selected files"
 msgstr "已选文件"
@@ -33282,9 +33204,6 @@ msgstr "添加变体"
 msgid "Editor demo"
 msgstr "编辑器演示"
 
-msgid "Tool introduction"
-msgstr "工具介绍"
-
 msgid "Data exchanges"
 msgstr "数据交换"
 
@@ -33995,9 +33914,6 @@ msgstr "可用区域"
 
 msgid "Selected paragraph"
 msgstr "选定的段落"
-
-msgid "Destination folder"
-msgstr "目标文件夹"
 
 msgid "Generate AI media"
 msgstr "生成 AI 媒体"
@@ -39882,9 +39798,6 @@ msgstr "学期中的源课程"
 msgid "Destination courses from session"
 msgstr "学期中的目标课程"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "公共访问-用户不从登录也可访问。"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "生成 %d 个关于“%s”的课程术语表条目，每个术语单独一行，其定义在下一行，各术语之间空一行。不要为标题或定义添加任何其他格式。"
 
@@ -41231,9 +41144,6 @@ msgstr "所选文本"
 
 msgid "Learning technique"
 msgstr "学习方法"
-
-msgid "AI response"
-msgstr "AI 回复"
 
 msgid "AI request failed."
 msgstr "AI 请求失败。"
@@ -46394,18 +46304,6 @@ msgstr "徽章已可保存"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "请选择图像（上传或使用徽章工作室）以启用保存。"
 
-msgid "Activities audit"
-msgstr "活动审计"
-
-msgid "Important activities"
-msgstr "重要活动"
-
-msgid "Data type"
-msgstr "数据类型"
-
-msgid "Reports catalog"
-msgstr "报告目录"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "资源"
@@ -46426,18 +46324,6 @@ msgstr "受保护的事件值已省略。关键词搜索不包含受保护或结
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP 地址已隐藏；关键词搜索排除事件值。"
 
-msgid "Login attempts"
-msgstr "登录尝试次数"
-
-msgid "Simple IDS"
-msgstr "简单 IDS"
-
-msgid "Detection type"
-msgstr "检测类型"
-
-msgid "All event types"
-msgstr "所有事件类型"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "最近 100 条记录"
@@ -46453,18 +46339,6 @@ msgstr "为保护敏感数据，请求 URL、参数和载荷已省略。"
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP 地址已隐藏。"
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS 当前已禁用。请在您的 .env 文件中设置 IDS_ENABLED=true 以激活扫描。"
-
-msgid "Events by day (last 7 days)"
-msgstr "按天的事件 (最近 7 天)"
-
-msgid "Events by type (last 30 days)"
-msgstr "按类型的事件 (最近 30 天)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "顶级攻击 IP (最近 30 天)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46494,9 +46368,6 @@ msgstr "每日唯一 IP 数（最近 30 天）"
 msgid "Failed attempts"
 msgstr "失败尝试"
 
-msgid "Failed"
-msgstr "失败"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "唯一 IP"
@@ -46511,14 +46382,8 @@ msgstr "匿名化此账户？个人数据将被不可逆地更改。"
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "删除此账户？账户将被标记为已删除，而非永久清除。"
 
-msgid "Remove legal agreement"
-msgstr "移除法律协议"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "移除法律协议及其撤回请求？其他账户移除请求将保留。"
-
-msgid "Request type"
-msgstr "请求类型"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "与其他门户共享的用户请求仅限全局管理员处理。"
@@ -46529,26 +46394,8 @@ msgstr "被遗忘权"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "无法处理该请求。它可能已更改，或该操作可能受限。"
 
-msgid "User consent list"
-msgstr "用户同意列表"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% 个文件因权限问题无法读取，已跳过。"
-
 msgid "A full scan can take several minutes."
 msgstr "完整扫描可能需要数分钟。"
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "之前的扫描（开始于 %date%）在完成前被中断——进程已不再运行。您可以安全地启动新的扫描。"
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "当前正在运行扫描（开始于 %date%）。完整扫描可能需要数分钟；可安全刷新此页面以查看进度。"
-
-msgid "Alert history"
-msgstr "警报历史"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "警报当前因维护而暂停。它将在 %date% 自动恢复。"
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "确定要重置所选用户的密码吗？"
@@ -46562,71 +46409,17 @@ msgstr "重试此操作前请检查当前报告。"
 msgid "Commonly used password detected"
 msgstr "检测到常用密码"
 
-msgid "Currently processing"
-msgstr "正在处理"
-
-msgid "E-mail settings need to be configured"
-msgstr "需要配置电子邮件设置"
-
-msgid "Establish new baseline"
-msgstr "建立新基线"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "每次发现问题的扫描都会保留，即使偏差已解决或建立了新基线——与上方报告不同，干净扫描或重新基线不会清除此记录。"
-
-msgid "File integrity"
-msgstr "文件完整性"
-
-msgid "Files scanned"
-msgstr "已扫描文件"
-
 msgid "Forced password reset"
 msgstr "强制密码重置"
-
-msgid "Git remote changed"
-msgstr "Git 远程已更改"
 
 msgid "Invalid user IDs."
 msgstr "无效的用户 ID。"
 
-msgid "Last scan"
-msgstr "上次扫描"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "将此字段留空以扫描所有活动用户。"
 
-msgid "No alert has been recorded yet."
-msgstr "尚未记录任何警报。"
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "尚无基线：本次扫描已建立基线。从下次扫描起将报告更改。"
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "尚无基线。首次扫描将建立基线。"
-
-msgid "No changes detected since the baseline."
-msgstr "自基线以来未检测到更改。"
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "尚未运行扫描。请从此处或使用命令行 app:file-integrity:scan 运行扫描。"
-
-msgid "Password strength checker"
-msgstr "密码强度检查器"
-
-msgid "Password to confirm pausing alerts"
-msgstr "确认暂停警报的密码"
-
-msgid "Password to confirm the new baseline"
-msgstr "确认新基线的密码"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "暂停警报 1 小时（用于维护）"
-
-msgid "Pause for 1 hour"
-msgstr "暂停 1 小时"
-
-msgid "Permissions changed"
-msgstr "权限已更改"
 
 msgid "Request password change"
 msgstr "请求更改密码"
@@ -46634,44 +46427,20 @@ msgstr "请求更改密码"
 msgid "Run a new scan"
 msgstr "运行新扫描"
 
-msgid "Run a scan now"
-msgstr "立即运行扫描"
-
 msgid "Run password strength scan"
 msgstr "运行密码强度扫描"
 
 msgid "Scanning passwords..."
 msgstr "正在扫描密码..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "例如从系统 crontab 计划扫描"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "部分用户被跳过或操作失败。"
-
-msgid "Stop"
-msgstr "停止"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Git 远程配置（.git/config）已更改。请确认此操作是否符合预期。"
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "扫描因无法读取子目录而提前停止（请检查文件权限）。以下结果可能不完整。"
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "此条目在捕获时被截断；请参阅 CEF 日志以获取完整列表。"
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "此报告将已安装的文件（除 var/ 和 .git/ 外，但仍监视 .git/config 以检测远程劫持）与可信基线进行比较，以检测意外的添加、修改或删除。"
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "本报告列出当前密码与常用密码列表匹配的活跃用户。密码本身绝不会显示。"
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "此扫描可能需要较长时间，因为必须将每位活跃用户的密码与常用密码列表进行比对。密码绝不会显示。"
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "这将信任所有当前文件为正确，包括任何未审核的更改。继续？"
 
 msgid "User IDs to scan"
 msgstr "要扫描的用户 ID"
@@ -46685,17 +46454,8 @@ msgstr "目前已发现使用常用密码的用户"
 msgid "Verified users"
 msgstr "已验证用户"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "您可以在下方查看最新报告。运行扫描、暂停警报或建立新基线需要全局管理员权限。"
-
-msgid "files"
-msgstr "文件"
-
 msgid "Acronym"
 msgstr "缩写"
-
-msgid "The sum of all values must be 100"
-msgstr "所有值的总和必须为 100"
 
 msgid "This grading model is in use."
 msgstr "此评分模型正在使用中。"
@@ -46748,9 +46508,6 @@ msgstr "无效的请求参数。"
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "AI 编辑不支持多语言 HTML 文档。"
 
-msgid "Next"
-msgstr "下一个"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "未找到可执行建议或文档更改。"
 
@@ -46771,9 +46528,6 @@ msgstr "待审阅"
 
 msgid "Preview available"
 msgstr "预览可用"
-
-msgid "Previous"
-msgstr "上一个"
 
 msgid "Restore original version"
 msgstr "恢复原始版本"
@@ -46798,12 +46552,6 @@ msgstr "请至少选择一项建议。"
 
 msgid "Selected recommendations"
 msgstr "已选建议"
-
-msgid "Session"
-msgstr "会话"
-
-msgid "Status"
-msgstr "状态"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI 分析未能完成。"
@@ -46862,9 +46610,6 @@ msgstr "原始文档"
 msgid "Proposed document"
 msgstr "提议文档"
 
-msgid "Open document"
-msgstr "打开文档"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "分析已达到配置的独立文档上限 %limit%。其他文档可能未被包含。"
 
@@ -46880,53 +46625,8 @@ msgstr "模式：TXT（文本处理）"
 msgid "Write your question for the AI..."
 msgstr "请输入您向 AI 提出的问题…"
 
-msgid "Navigation"
-msgstr "导航"
-
-msgid "Documents"
-msgstr "文档"
-
-msgid "AI analyzer"
-msgstr "AI 分析器"
-
-msgid "Course homepage"
-msgstr "课程主页"
-
-msgid "In progress"
-msgstr "进行中"
-
-msgid "Added"
-msgstr "添加"
-
-msgid "Removed"
-msgstr "已移除"
-
 msgid "Mode: unsupported"
 msgstr "模式：不支持"
-
-msgid "AI provider"
-msgstr "AI 提供商"
-
-msgid "Prompt"
-msgstr "提示"
-
-msgid "Answer"
-msgstr "答案"
-
-msgid "Student linking requests"
-msgstr "学生关联请求"
-
-msgid "Linked to student"
-msgstr "已关联到学生"
-
-msgid "Student linking request accepted"
-msgstr "学生关联请求已接受"
-
-msgid "Student linking request rejected"
-msgstr "学生链接请求被拒绝"
-
-msgid "Student link removed"
-msgstr "学生链接已移除"
 
 msgid "This student linking request is no longer available."
 msgstr "此学生关联请求已不再可用。"
@@ -46934,167 +46634,26 @@ msgstr "此学生关联请求已不再可用。"
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "该学生已关联到人力资源经理。"
 
-msgid "Request linking to student"
-msgstr "请求关联到学生"
-
-msgid "Request linking with student"
-msgstr "请求与学生链接"
-
-msgid "Link me to student"
-msgstr "链接到学生"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "请选择您想请求链接的学生，以便管理员审查和批准您的请求。请注意，应首先遵循适当的行政程序，以确保管理员可以合法接受您的请求。"
-
-msgid "Linking request added"
-msgstr "关联请求已添加"
-
 msgid "No new linking requests were needed."
 msgstr "无需新的关联请求。"
 
 msgid "Select no more than 100 students at a time."
 msgstr "一次最多选择 100 名学生。"
 
-msgid "Report role matrix"
-msgstr "报告角色矩阵"
-
-msgid "Report permission categories"
-msgstr "报告权限类别"
-
-msgid "Permission"
-msgstr "权限"
-
-msgid "Canonical URL"
-msgstr "规范 URL"
-
-msgid "Legacy URL"
-msgstr "旧版 URL"
-
-msgid "Permission category"
-msgstr "权限类别"
-
-msgid "Teachers time report"
-msgstr "教师时间报告"
-
-msgid "Excel export"
-msgstr "Excel 导出"
-
 msgid "Invalid date range."
 msgstr "日期范围无效。"
-
-msgid "Time spent between %s and %s"
-msgstr "%s 至 %s 之间的时间消耗"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "按教师统计所有课程和届次的的时间报告"
-
-msgid "Time report for course %s"
-msgstr "课程 %s 的时间报告"
-
-msgid "Time report for session %s"
-msgstr "届次 %s 的时间报告"
-
-msgid "Time report for teacher %s"
-msgstr "教师 %s 的时间报告"
-
-msgid "Tutor"
-msgstr "辅导教师"
-
-msgid "Total time"
-msgstr "总时间"
-
-msgid "Code"
-msgstr "课程编号"
-
-msgid "Tutor name"
-msgstr "辅导教师姓名"
-
-msgid "Time spent in portal"
-msgstr "用在平台上的时间"
-
-msgid "First login in platform"
-msgstr "平台首次登录"
-
-msgid "Latest login in platform"
-msgstr "平台最新登录"
 
 msgid "Number of students"
 msgstr "学生人数"
 
-msgid "Number of works"
-msgstr "作业数量"
-
-msgid "Last work"
-msgstr "最新作业"
-
-msgid "h"
-msgstr "时"
-
-msgid "Access denied"
-msgstr "访问被拒绝"
-
-msgid "Add"
-msgstr "添加"
-
-msgid "An error occurred. Please try again."
-msgstr "发生错误。请重试。"
-
-msgid "Back"
-msgstr "后退"
-
-msgid "Cancel"
-msgstr "取消"
-
-msgid "Category exists"
-msgstr "类别已存在"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "请检查成绩册及其依赖项。"
-
-msgid "Course"
-msgstr "课程"
-
-msgid "Course list"
-msgstr "课程列表"
-
-msgid "Depends on assessments"
-msgstr "依赖评估"
-
-msgid "Detail"
-msgstr "详细内容"
-
-msgid "Edit"
-msgstr "编辑文档"
-
-msgid "Gradebooks"
-msgstr "成绩簿"
-
-msgid "Loading"
-msgstr "加载中"
 
 msgid "Mandatory courses"
 msgstr "必修课程"
 
-msgid "Minimum number of assessments to validate"
-msgstr "验证所需最小评估数量"
-
-msgid "Name"
-msgstr "名称"
-
 msgid "Name or course code"
 msgstr "名称或课程代码"
-
-msgid "No"
-msgstr "否"
-
-msgid "No results found"
-msgstr "无结果"
-
-msgid "Not found"
-msgstr "未找到"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "依赖项中验证的评估数量"
 
 msgid "Other courses"
 msgstr "其他课程"
@@ -47102,59 +46661,17 @@ msgstr "其他课程"
 msgid "Other courses passed"
 msgstr "已通过的其他课程"
 
-msgid "Passed"
-msgstr "通过"
-
-msgid "Reset"
-msgstr "重置"
-
-msgid "Save"
-msgstr "保存"
-
-msgid "Search"
-msgstr "检索"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "所需数量超过了所选依赖项。"
 
-msgid "This gradebook has no dependency"
-msgstr "此成绩册无依赖关系"
-
-msgid "Update successful"
-msgstr "更新成功"
-
-msgid "Users"
-msgstr "用户"
-
-msgid "Weight"
-msgstr "权重"
-
-msgid "Yes"
-msgstr "确定"
-
-msgid "Special exports"
-msgstr "特殊导出"
-
-msgid "Special create full backup"
-msgstr "特殊创建完整备份"
-
-msgid "Special let me select items"
-msgstr "特殊让我选择项目"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "此操作非常耗资源。请在非正常使用时段运行。"
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "导出中包含草稿（未发布）文档：其文件名在扩展名之前以 (#) 结尾。"
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "选择会话时也会包含基础课程文档。"
 
 msgid "No documents to export."
 msgstr "没有可导出的文档。"
-
-msgid "Create a backup"
-msgstr "创建备份"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "部分得分：部分答案尚未批阅。"
@@ -47234,12 +46751,6 @@ msgstr "此练习没有需要人工评分的题目。"
 msgid "This exercise is locked by gradebook."
 msgstr "此练习已被成绩册锁定。"
 
-msgid "Assign users to URLs from CSV"
-msgstr "从 CSV 将用户分配到 URL"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "使用 CSV 文件从 URL 中移除用户"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "上传包含两列的 CSV 文件：用户名与网址。每个网址必须以 https:// 开头并以 / 结尾。现有分配不会被移除。"
 
@@ -47293,9 +46804,6 @@ msgstr "Slack 频道"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "本课程通知所用的频道 ID（例如 C0123456789）。留空则使用平台频道。请先将 Slack 应用邀请加入该频道。"
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "这个密码太简单，请使用复杂一些的密码，比如"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "将恢复此版本。当前内容会保留在历史记录中。"

@@ -12245,9 +12245,6 @@ msgstr "Kursinformation"
 msgid "No additional fields will be exported"
 msgstr "Inga ytterligare fält exporteras"
 
-msgid "Time in course"
-msgstr "Tid i kursen"
-
 msgid "Average of all learners in all courses"
 msgstr "Genomsnitt för alla elever i alla kurser"
 
@@ -15310,9 +15307,6 @@ msgstr "Lista över användare tilldelade till HR-chefen"
 
 msgid "Assign courses to %s"
 msgstr "Tilldela kurser till %s"
-
-msgid "List of sessions on the platform"
-msgstr "Lista över sessioner på plattformen"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "Tilldela sessioner till HR-chefen"
@@ -27401,12 +27395,6 @@ msgstr "Vänster"
 msgid "Right"
 msgstr "Höger"
 
-msgid "Month"
-msgstr "Månad"
-
-msgid "Week"
-msgstr "Vecka"
-
 msgid "Icons text"
 msgstr "Ikontext"
 
@@ -27457,9 +27445,6 @@ msgstr "Poängprocent"
 
 msgid "Score div percent"
 msgstr "Poängdelningsprocent"
-
-msgid "Exercise and learning path"
-msgstr "Övning och inlärningsväg"
 
 msgid "Hide catalogue"
 msgstr "Dölj katalog"
@@ -27529,9 +27514,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "Inga kursessioner för denna användare"
-
-msgid "The attempted oral questions are %s"
-msgstr "Försökta muntliga frågor är %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Konfigurera Chamilo-färger"
@@ -27719,14 +27701,8 @@ msgstr "Steg 1 - Installationsspråk"
 msgid "Please select installation language"
 msgstr "Välj installationsspråk"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "Hittar du inte ditt språk i listan? Kontakta oss på info@chamilo.org för att bidra som översättare."
-
 msgid "Step 2 - Requirements"
 msgstr "Steg 2 - Krav"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Läs grundligt"
 
 msgid "For more details %s"
 msgstr "För mer detaljer %s"
@@ -27841,9 +27817,6 @@ msgstr "Tillbaka till månader"
 
 msgid "User registrations by creator"
 msgstr "Användarregistreringar per skapare"
-
-msgid "Tools access"
-msgstr "Tillgång till verktyg"
 
 msgid "Courses count"
 msgstr "Antal kurser"
@@ -28374,9 +28347,6 @@ msgstr "Bekräftelse"
 msgid "Days"
 msgstr "Dagar"
 
-msgid "Notification to remind the event"
-msgstr "Påminnelse om händelsen"
-
 msgid "Checking push subscription..."
 msgstr "Kontrollerar push-prenumeration..."
 
@@ -28556,9 +28526,6 @@ msgstr "Mottagare för test-e-post"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "En databas med samma namn finns redan. Den kommer att raderas."
-
-msgid "Dear user"
-msgstr "Hej"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "Du är på väg att börja använda en av de bästa open source e-lärandeplattformarna på marknaden. Som många andra open source-projekt backas Chamilo upp av en stor community av studenter, lärare, utvecklare, innehållsskapare och företag som vill främja projektet bättre."
@@ -28829,9 +28796,6 @@ msgstr "Betygsvikt"
 
 msgid "No invitations or records found"
 msgstr "Inga inbjudningar eller poster hittades"
-
-msgid "Accept invitation"
-msgstr "Acceptera Inbjudan"
 
 msgid "Reject invitation"
 msgstr "Avvisa inbjudan"
@@ -29409,9 +29373,6 @@ msgstr "Ta bort användare från valda URL:er"
 msgid "Add users to selected URLs"
 msgstr "Lägg till användare till valda URL:er"
 
-msgid "Search users"
-msgstr "Sök användare"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "Användarkonton har tagits bort från URL:en"
 
@@ -29448,9 +29409,6 @@ msgstr "Obligatoriska fält"
 msgid "%s extension not available"
 msgstr "%s-tillägg inte tillgängligt"
 
-msgid "Unknown"
-msgstr "Okänd"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "Följande användare har tillgång till en eller flera kurser utan att vara officiellt registrerade. De har genererat aktivitet i öppna kurser men listas inte i kursprenumerationstabellerna."
 
@@ -29465,9 +29423,6 @@ msgstr "Avprenumerationer"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Prenumerationer vs avprenumerationer, per dag"
-
-msgid "Quarterly report"
-msgstr "Kvartalsrapport"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Kurs/sessionprenumerationer, per dag"
@@ -29862,9 +29817,6 @@ msgstr "URL krävs"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "Valfritt - t.ex. ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Layoutmall"
-
 msgid "Loading templates..."
 msgstr "Laddar mallar..."
 
@@ -29873,9 +29825,6 @@ msgstr "Välj en mall"
 
 msgid "Layout templates"
 msgstr "Layoutmallar"
-
-msgid "Create template"
-msgstr "Skapa mall"
 
 msgid "Back to layouts"
 msgstr "Tillbaka till layouter"
@@ -29894,9 +29843,6 @@ msgstr "Visa JSON"
 
 msgid "Layout JSON details"
 msgstr "Layout JSON-detaljer"
-
-msgid "Confirm deletion"
-msgstr "Bekräfta borttagning"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "Är du säker på att du vill ta bort denna mall?"
@@ -29930,9 +29876,6 @@ msgstr "Sido-layoutdetaljer"
 
 msgid "Loading layout..."
 msgstr "Laddar layout..."
-
-msgid "Page layouts"
-msgstr "Sido-layouter"
 
 msgid "Create layout"
 msgstr "Skapa layout"
@@ -30666,9 +30609,6 @@ msgstr "Märke"
 msgid "Question media"
 msgstr "Frågemedia"
 
-msgid "Loading..."
-msgstr "Laddar..."
-
 msgid "ex. localhost"
 msgstr "t.ex. localhost"
 
@@ -30839,12 +30779,6 @@ msgstr "Ladda upp valfria sidhuvud- och e-postlogotyper. SVG-format föredras. P
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Skriv ett kort och slagkraftigt kursnamn, t.ex.: Innovationsledning"
-
-msgid "Show advanced settings"
-msgstr "Visa avancerade inställningar"
-
-msgid "Hide advanced settings"
-msgstr "Dölj avancerade inställningar"
 
 msgid "Quality"
 msgstr "Kvalitet"
@@ -31329,15 +31263,6 @@ msgstr "Är du säker på att du vill rensa denna konversation?"
 msgid "New messages"
 msgstr "Nya meddelanden"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Hej %s,<br><br>Du är registrerad på %s.<br>Du kan komma åt ditt konto från <a href=\"%s\">här</a>.<br><br>Dina inloggningsuppgifter är:<br>Användarnamn: <strong>%s</strong><br>Lösenord: <strong>%s</strong><br><br>Med vänliga hälsningar,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "Du är registrerad på %s"
-
-msgid "You have been enrolled in a new course"
-msgstr "Du har registrerats på en ny kurs"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Hej %s,<br><br>Du har registrerats på en ny session: <strong>%s</strong>.<br>Du kan komma åt dina kurser från <a href=\"%s\">här</a>.<br><br>Dina aktuella aktiva sessioner är:<br><ul>%s</ul><br>Med vänliga hälsningar,<br>Chamilo"
 
@@ -31484,9 +31409,6 @@ msgstr "Tips: välj “— Bara ladda upp —” för att spara utan att skicka 
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Välj minst en mottagare (“— Bara ladda upp —” eller någon användare)"
-
-msgid "Sharing"
-msgstr "Dela"
 
 msgid "Selected files"
 msgstr "Valda filer"
@@ -33282,9 +33204,6 @@ msgstr "Lägg till variation"
 msgid "Editor demo"
 msgstr "Redigeringsdemo"
 
-msgid "Tool introduction"
-msgstr "Verktygsintroduktion"
-
 msgid "Data exchanges"
 msgstr "Datautbyten"
 
@@ -33995,9 +33914,6 @@ msgstr "Tillgängliga regioner"
 
 msgid "Selected paragraph"
 msgstr "Vald paragraf"
-
-msgid "Destination folder"
-msgstr "Målmapp"
 
 msgid "Generate AI media"
 msgstr "Generera AI-media"
@@ -39882,9 +39798,6 @@ msgstr "Ursprungskurser från session"
 msgid "Destination courses from session"
 msgstr "Destinationskurser från session"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Publik åtkomst från campus hemsida även utan inloggning"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Generera %d ordlistetermer för en kurs om '%s', varje term på en egen rad, med dess definition på nästa rad och en tom rad mellan varje term. Lägg inte till någon annan formatering för titeln eller definitionen."
 
@@ -41231,9 +41144,6 @@ msgstr "Markerad text"
 
 msgid "Learning technique"
 msgstr "Inlärningsteknik"
-
-msgid "AI response"
-msgstr "AI-svar"
 
 msgid "AI request failed."
 msgstr "AI-förfrågan misslyckades."
@@ -46394,18 +46304,6 @@ msgstr "Badge redo att sparas"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Välj en bild (uppladdning eller Badge Studio) för att aktivera sparande."
 
-msgid "Activities audit"
-msgstr "Aktivitetsgranskning"
-
-msgid "Important activities"
-msgstr "Viktiga aktiviteter"
-
-msgid "Data type"
-msgstr "Datatyp"
-
-msgid "Reports catalog"
-msgstr "Rapportkatalog"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Resurs"
@@ -46426,18 +46324,6 @@ msgstr "Skyddade händelsevärden utelämnas. Sökning med nyckelord inkluderar 
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP-adresser döljs; sökning med nyckelord undantar händelsevärden."
 
-msgid "Login attempts"
-msgstr "Inloggningsförsök"
-
-msgid "Simple IDS"
-msgstr "Enkel IDS"
-
-msgid "Detection type"
-msgstr "Upptäcktstyp"
-
-msgid "All event types"
-msgstr "Alla händelsetyper"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Senaste 100 posterna"
@@ -46453,18 +46339,6 @@ msgstr "Begärans-URL:er, parametrar och nyttolaster utelämnas för att skydda 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP-adresser döljs."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS är för närvarande inaktiverad. Sätt IDS_ENABLED=true i din .env för att aktivera skanning."
-
-msgid "Events by day (last 7 days)"
-msgstr "Händelser per dag (senaste 7 dagarna)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Händelser per typ (senaste 30 dagarna)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "Topp angripande IP-adresser (senaste 30 dagarna)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46494,9 +46368,6 @@ msgstr "Unika IP-adresser per dag (senaste 30 dagarna)"
 msgid "Failed attempts"
 msgstr "Misslyckade försök"
 
-msgid "Failed"
-msgstr "Ej godkänd"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Unika IP-adresser"
@@ -46511,14 +46382,8 @@ msgstr "Anonymisera det här kontot? Personuppgifter ändras oåterkalleligt."
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Ta bort det här kontot? Kontot markeras som borttaget, inte permanent raderat."
 
-msgid "Remove legal agreement"
-msgstr "Ta bort juridiskt avtal"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Ta bort det juridiska avtalet och dess återkallelsebegäran? Andra begäranden om borttagning av konto behålls."
-
-msgid "Request type"
-msgstr "Förfråganstyp"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Begäranden för användare som delas med andra portaler är begränsade till globala administratörer."
@@ -46529,26 +46394,8 @@ msgstr "Rätt att bli glömd"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Begäran kunde inte behandlas. Den kan ha ändrats eller åtgärden kan vara begränsad."
 
-msgid "User consent list"
-msgstr "Användarsamtyckeslista"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% fil(er) kunde inte läsas (rättigheter) och hoppades över."
-
 msgid "A full scan can take several minutes."
 msgstr "En fullständig skanning kan ta flera minuter."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "En tidigare genomsökning (startad %date%) avbröts innan den slutfördes – processen körs inte längre. Du kan säkert starta en ny."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "En genomsökning pågår för närvarande (startad %date%). En fullständig genomsökning kan ta flera minuter; denna sida kan laddas om för att kontrollera framsteg."
-
-msgid "Alert history"
-msgstr "Alerthistorik"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "Varningar är för närvarande pausade för underhåll. De återupptas automatiskt den %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Är du säker på att du vill återställa lösenorden för de valda användarna?"
@@ -46562,71 +46409,17 @@ msgstr "Kontrollera den aktuella rapporten innan du försöker igen med den här
 msgid "Commonly used password detected"
 msgstr "Vanligt använt lösenord upptäckt"
 
-msgid "Currently processing"
-msgstr "Bearbetar för närvarande"
-
-msgid "E-mail settings need to be configured"
-msgstr "E-postinställningar behöver konfigureras"
-
-msgid "Establish new baseline"
-msgstr "Upprätta ny baslinje"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Varje genomsökning som hittade något sparas även efter att avvikelsen är löst eller en ny baslinje har upprättats – till skillnad från rapporten ovan rensas aldrig en ren genomsökning eller en ny baslinje."
-
-msgid "File integrity"
-msgstr "Filintegritet"
-
-msgid "Files scanned"
-msgstr "Skannade filer"
-
 msgid "Forced password reset"
 msgstr "Tvingad lösenordsåterställning"
-
-msgid "Git remote changed"
-msgstr "Git-fjärr ändrad"
 
 msgid "Invalid user IDs."
 msgstr "Ogiltiga användar-ID:n."
 
-msgid "Last scan"
-msgstr "Senaste skanning"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Lämna det här fältet tomt för att skanna alla aktiva användare."
 
-msgid "No alert has been recorded yet."
-msgstr "Ingen varning har registrerats ännu."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "Ingen baseline fanns ännu: denna skanning skapade en. Ändringar kommer att rapporteras från nästa skanning."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Ingen baslinje finns ännu. Den första skanningen skapar en."
-
-msgid "No changes detected since the baseline."
-msgstr "Inga ändringar upptäckta sedan baslinjen."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Ingen skanning har körts ännu. Kör en härifrån eller från kommandoraden med app:file-integrity:scan."
-
-msgid "Password strength checker"
-msgstr "Lösenordsstyrkekontroll"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Lösenord för att bekräfta paus av aviseringar"
-
-msgid "Password to confirm the new baseline"
-msgstr "Lösenord för att bekräfta ny baslinje"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Pausa aviseringar i 1 timme (för underhåll)"
-
-msgid "Pause for 1 hour"
-msgstr "Pausa i 1 timme"
-
-msgid "Permissions changed"
-msgstr "Behörigheter ändrade"
 
 msgid "Request password change"
 msgstr "Begär lösenordsbyte"
@@ -46634,44 +46427,20 @@ msgstr "Begär lösenordsbyte"
 msgid "Run a new scan"
 msgstr "Kör en ny skanning"
 
-msgid "Run a scan now"
-msgstr "Kör en genomsökning nu"
-
 msgid "Run password strength scan"
 msgstr "Kör skanning av lösenordsstyrka"
 
 msgid "Scanning passwords..."
 msgstr "Skannar lösenord..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "Schemalägg genomsökningen från en system-crontab, till exempel"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Vissa användare hoppades över eller så misslyckades åtgärden."
-
-msgid "Stop"
-msgstr "Stopp"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Git-fjärrkonfigurationen (.git/config) har ändrats. Kontrollera att detta var förväntat."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "Skanningen avbröts tidigt eftersom en underkatalog inte kunde läsas (kontrollera filrättigheter). Resultaten nedan kan vara ofullständiga."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "Denna post trunkerades vid inspelningstillfället; se CEF-loggen för den fullständiga listan."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "Denna rapport jämför de installerade filerna (allt utom var/ och .git/, även om .git/config fortfarande övervakas för att upptäcka en kapad fjärranslutning) mot en betrodd baseline, för att upptäcka oväntade tillägg, ändringar eller borttagningar."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Denna rapport listar aktiva användare vars nuvarande lösenord matchar en lista över vanligt använda lösenord. Lösenordet i sig visas aldrig."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Denna skanning kan ta tid eftersom varje aktivt användarlösenord måste kontrolleras mot en lista över vanligt använda lösenord. Lösenord visas aldrig."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "Detta kommer att lita på varje aktuell fil som korrekt, inklusive eventuella ogranskade ändringar. Fortsätta?"
 
 msgid "User IDs to scan"
 msgstr "Användar-ID:n att skanna"
@@ -46685,17 +46454,8 @@ msgstr "Användare med vanligt använda lösenord hittade hittills"
 msgid "Verified users"
 msgstr "Verifierade användare"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "Du kan granska den senaste rapporten nedan. Att köra en skanning, pausa varningar eller skapa en ny baseline kräver en global administratör."
-
-msgid "files"
-msgstr "filer"
-
 msgid "Acronym"
 msgstr "Akronym"
-
-msgid "The sum of all values must be 100"
-msgstr "Summan av alla värden måste vara 100"
 
 msgid "This grading model is in use."
 msgstr "Denna betygsmodell används."
@@ -46748,9 +46508,6 @@ msgstr "Ogiltiga begärandeparametrar."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Flerspråkiga HTML-dokument stöds inte av AI-redigering."
 
-msgid "Next"
-msgstr "Nästa"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Inga åtgärdsbara rekommendationer eller dokumentändringar hittades."
 
@@ -46771,9 +46528,6 @@ msgstr "Väntar på granskning"
 
 msgid "Preview available"
 msgstr "Förhandsgranskning tillgänglig"
-
-msgid "Previous"
-msgstr "Föregående"
 
 msgid "Restore original version"
 msgstr "Återställ ursprunglig version"
@@ -46798,12 +46552,6 @@ msgstr "Välj minst en rekommendation."
 
 msgid "Selected recommendations"
 msgstr "Valda rekommendationer"
-
-msgid "Session"
-msgstr "Period"
-
-msgid "Status"
-msgstr "Status"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI-analysen kunde inte slutföras."
@@ -46862,9 +46610,6 @@ msgstr "Originaldokument"
 msgid "Proposed document"
 msgstr "Föreslaget dokument"
 
-msgid "Open document"
-msgstr "Öppna dokument"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analysen nådde den konfigurerade gränsen på %limit% fristående dokument. Andra dokument kanske inte har inkluderats."
 
@@ -46880,53 +46625,8 @@ msgstr "Läge: TXT (textbearbetning)"
 msgid "Write your question for the AI..."
 msgstr "Skriv din fråga till AI:n..."
 
-msgid "Navigation"
-msgstr "Navigering"
-
-msgid "Documents"
-msgstr "Dokument"
-
-msgid "AI analyzer"
-msgstr "AI-analysator"
-
-msgid "Course homepage"
-msgstr "Kursens startsida"
-
-msgid "In progress"
-msgstr "Pågående"
-
-msgid "Added"
-msgstr "Tillagd"
-
-msgid "Removed"
-msgstr "Borttagen"
-
 msgid "Mode: unsupported"
 msgstr "Läge: stöds inte"
-
-msgid "AI provider"
-msgstr "AI-leverantör"
-
-msgid "Prompt"
-msgstr "Prompt"
-
-msgid "Answer"
-msgstr "Svar"
-
-msgid "Student linking requests"
-msgstr "Studentlänkningsförfrågningar"
-
-msgid "Linked to student"
-msgstr "Länkad till student"
-
-msgid "Student linking request accepted"
-msgstr "Studentlänkningsförfrågan accepterad"
-
-msgid "Student linking request rejected"
-msgstr "Begäran om studentlänkning avvisad"
-
-msgid "Student link removed"
-msgstr "Studentlänk borttagen"
 
 msgid "This student linking request is no longer available."
 msgstr "Denna begäran om studentkoppling är inte längre tillgänglig."
@@ -46934,167 +46634,26 @@ msgstr "Denna begäran om studentkoppling är inte längre tillgänglig."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Denna student är redan kopplad till HR-chefen."
 
-msgid "Request linking to student"
-msgstr "Begär länkning till student"
-
-msgid "Request linking with student"
-msgstr "Begär länkning med student"
-
-msgid "Link me to student"
-msgstr "Länka mig till student"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "Välj studenten du vill begära en länk till, så att administratörerna kan granska och godkänna din begäran. Notera att korrekta administrativa procedurer bör ha följts först för att säkerställa att admin kan acceptera din begäran lagligt."
-
-msgid "Linking request added"
-msgstr "Länkningsförfrågan tillagd"
-
 msgid "No new linking requests were needed."
 msgstr "Inga nya kopplingsbegäranden behövdes."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Välj högst 100 studenter åt gången."
 
-msgid "Report role matrix"
-msgstr "Rapport över rollmatris"
-
-msgid "Report permission categories"
-msgstr "Rapport över behörighetskategorier"
-
-msgid "Permission"
-msgstr "Behörighet"
-
-msgid "Canonical URL"
-msgstr "Kanonisk URL"
-
-msgid "Legacy URL"
-msgstr "Äldre URL"
-
-msgid "Permission category"
-msgstr "Behörighetskategori"
-
-msgid "Teachers time report"
-msgstr "Lärarens tidsrapport"
-
-msgid "Excel export"
-msgstr "Excel-export"
-
 msgid "Invalid date range."
 msgstr "Ogiltigt datumintervall."
-
-msgid "Time spent between %s and %s"
-msgstr "Tid spenderad mellan %s och %s"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "Tidsrapport inklusive alla kurser och sessioner, per lärare"
-
-msgid "Time report for course %s"
-msgstr "Tidsrapport för kurs %s"
-
-msgid "Time report for session %s"
-msgstr "Tidsrapport för session %s"
-
-msgid "Time report for teacher %s"
-msgstr "Tidsrapport för lärare %s"
-
-msgid "Tutor"
-msgstr "Handledare"
-
-msgid "Total time"
-msgstr "Total tid"
-
-msgid "Code"
-msgstr "Kurskod"
-
-msgid "Tutor name"
-msgstr "Handledarens namn"
-
-msgid "Time spent in portal"
-msgstr "Tid spenderad i portalen"
-
-msgid "First login in platform"
-msgstr "Första inloggning på plattformen"
-
-msgid "Latest login in platform"
-msgstr "Senaste inloggning på plattformen"
 
 msgid "Number of students"
 msgstr "Antal studenter"
 
-msgid "Number of works"
-msgstr "Antal arbeten"
-
-msgid "Last work"
-msgstr "Senaste arbete"
-
-msgid "h"
-msgstr "t"
-
-msgid "Access denied"
-msgstr "Åtkomst nekad"
-
-msgid "Add"
-msgstr "Lägg till"
-
-msgid "An error occurred. Please try again."
-msgstr "Ett fel uppstod. Försök igen."
-
-msgid "Back"
-msgstr "Tillbaka"
-
-msgid "Cancel"
-msgstr "Avbryt"
-
-msgid "Category exists"
-msgstr "Kategori finns"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Kontrollera betygsboken och dess beroenden."
-
-msgid "Course"
-msgstr "Kurs"
-
-msgid "Course list"
-msgstr "Kurslista"
-
-msgid "Depends on assessments"
-msgstr "Beror på bedömningar"
-
-msgid "Detail"
-msgstr "Detalj"
-
-msgid "Edit"
-msgstr "Ändra"
-
-msgid "Gradebooks"
-msgstr "Betygsböcker"
-
-msgid "Loading"
-msgstr "Laddar"
 
 msgid "Mandatory courses"
 msgstr "Obligatoriska kurser"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Minsta antal bedömningar för validering"
-
-msgid "Name"
-msgstr "Namn"
-
 msgid "Name or course code"
 msgstr "Namn eller kurskod"
-
-msgid "No"
-msgstr "Nej"
-
-msgid "No results found"
-msgstr "Inga resultat"
-
-msgid "Not found"
-msgstr "Inte hittad"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Antal bedömningar att validera i beroenden"
 
 msgid "Other courses"
 msgstr "Övriga kurser"
@@ -47102,59 +46661,17 @@ msgstr "Övriga kurser"
 msgid "Other courses passed"
 msgstr "Övriga godkända kurser"
 
-msgid "Passed"
-msgstr "Avklarad"
-
-msgid "Reset"
-msgstr "Återställ"
-
-msgid "Save"
-msgstr "Spara"
-
-msgid "Search"
-msgstr "Sökning"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "Det krävs fler än de valda beroendena."
 
-msgid "This gradebook has no dependency"
-msgstr "Denna betygsbok har inga beroenden"
-
-msgid "Update successful"
-msgstr "Uppdatering lyckades"
-
-msgid "Users"
-msgstr "Användare"
-
-msgid "Weight"
-msgstr "Vikt"
-
-msgid "Yes"
-msgstr "ja"
-
-msgid "Special exports"
-msgstr "Specialexporter"
-
-msgid "Special create full backup"
-msgstr "Special skapa fullständig säkerhetskopia"
-
-msgid "Special let me select items"
-msgstr "Special låt mig välja objekt"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Detta är en mycket tung operation. Kör den utanför normala användningstider."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Dokument som är utkast (inte publicerade) ingår i exporten: deras filnamn slutar med (#) före filändelsen."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "Om du väljer en session inkluderas även baskursens dokument."
 
 msgid "No documents to export."
 msgstr "Inga dokument att exportera."
-
-msgid "Create a backup"
-msgstr "skapa en säkerhetskopia"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Delpoäng: vissa svar har ännu inte granskats."
@@ -47234,12 +46751,6 @@ msgstr "Denna övning har ingen fråga att betygsätta manuellt."
 msgid "This exercise is locked by gradebook."
 msgstr "Denna övning är låst av betygsboken."
 
-msgid "Assign users to URLs from CSV"
-msgstr "Tilldela användare till URL:er från CSV"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "Ta bort användare från URL:er med en CSV-fil"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Ladda upp en CSV-fil med två kolumner: användarnamn och url. Varje url måste börja med https:// och sluta med /. Befintliga tilldelningar tas inte bort."
 
@@ -47293,9 +46804,6 @@ msgstr "Slack-kanal"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "Kanal-ID (t.ex. C0123456789) för den här kursens aviseringar. Lämna tomt för att använda plattformskanalen. Bjud in Slack-appen till kanalen först."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "detta l�senord �r f�r enkelt. Anv�nd ett som liknar detta:"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "Den här versionen kommer att återställas. Det aktuella innehållet finns kvar i historiken."

@@ -1522,9 +1522,6 @@ msgstr ""
 msgid "Passed"
 msgstr ""
 
-msgid "Failed"
-msgstr ""
-
 msgid "Previous"
 msgstr ""
 
@@ -10246,16 +10243,10 @@ msgstr ""
 msgid "Your gradebook first needs a certificate in order to be linked to a skill"
 msgstr ""
 
-msgid "Data type"
-msgstr ""
-
 msgid "Value"
 msgstr ""
 
 msgid "System"
-msgstr ""
-
-msgid "Important activities"
 msgstr ""
 
 msgid "Search for specific activities"
@@ -12239,9 +12230,6 @@ msgid "Course Information"
 msgstr ""
 
 msgid "No additional fields will be exported"
-msgstr ""
-
-msgid "Time in course"
 msgstr ""
 
 msgid "Average of all learners in all courses"
@@ -15305,9 +15293,6 @@ msgid "List of users assigned to Human Resources manager"
 msgstr ""
 
 msgid "Assign courses to %s"
-msgstr ""
-
-msgid "List of sessions on the platform"
 msgstr ""
 
 msgid "Assign sessions to Human Resources manager"
@@ -27387,12 +27372,6 @@ msgstr ""
 msgid "Right"
 msgstr ""
 
-msgid "Month"
-msgstr ""
-
-msgid "Week"
-msgstr ""
-
 msgid "Icons text"
 msgstr ""
 
@@ -27442,9 +27421,6 @@ msgid "Score percent"
 msgstr ""
 
 msgid "Score div percent"
-msgstr ""
-
-msgid "Exercise and learning path"
 msgstr ""
 
 msgid "Hide catalogue"
@@ -27514,9 +27490,6 @@ msgid "Chamilo LMS"
 msgstr ""
 
 msgid "No course sessions for this user"
-msgstr ""
-
-msgid "The attempted oral questions are %s"
 msgstr ""
 
 msgid "Configure Chamilo colors"
@@ -27705,13 +27678,7 @@ msgstr ""
 msgid "Please select installation language"
 msgstr ""
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr ""
-
 msgid "Step 2 - Requirements"
-msgstr ""
-
-msgid "Please read the following requirements thoroughly."
 msgstr ""
 
 msgid "For more details %s"
@@ -27826,9 +27793,6 @@ msgid "Back to months"
 msgstr ""
 
 msgid "User registrations by creator"
-msgstr ""
-
-msgid "Tools access"
 msgstr ""
 
 msgid "Courses count"
@@ -28347,9 +28311,6 @@ msgstr ""
 msgid "Days"
 msgstr ""
 
-msgid "Notification to remind the event"
-msgstr ""
-
 msgid "Checking push subscription..."
 msgstr ""
 
@@ -28528,9 +28489,6 @@ msgid "Destination of test e-mail"
 msgstr ""
 
 msgid "A database with the same name already exists. It will be deleted."
-msgstr ""
-
-msgid "Dear user"
 msgstr ""
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
@@ -28801,9 +28759,6 @@ msgid "Grade weight"
 msgstr ""
 
 msgid "No invitations or records found"
-msgstr ""
-
-msgid "Accept invitation"
 msgstr ""
 
 msgid "Reject invitation"
@@ -29421,9 +29376,6 @@ msgstr ""
 msgid "%s extension not available"
 msgstr ""
 
-msgid "Unknown"
-msgstr ""
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr ""
 
@@ -29835,9 +29787,6 @@ msgstr ""
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr ""
 
-msgid "Layout template"
-msgstr ""
-
 msgid "Loading templates..."
 msgstr ""
 
@@ -29845,9 +29794,6 @@ msgid "Select a template"
 msgstr ""
 
 msgid "Layout templates"
-msgstr ""
-
-msgid "Create template"
 msgstr ""
 
 msgid "Back to layouts"
@@ -29866,9 +29812,6 @@ msgid "View JSON"
 msgstr ""
 
 msgid "Layout JSON details"
-msgstr ""
-
-msgid "Confirm deletion"
 msgstr ""
 
 msgid "Are you sure you want to delete this template?"
@@ -29902,9 +29845,6 @@ msgid "Page layout details"
 msgstr ""
 
 msgid "Loading layout..."
-msgstr ""
-
-msgid "Page layouts"
 msgstr ""
 
 msgid "Create layout"
@@ -30636,9 +30576,6 @@ msgstr ""
 msgid "Question media"
 msgstr ""
 
-msgid "Loading..."
-msgstr ""
-
 msgid "ex. localhost"
 msgstr ""
 
@@ -30783,9 +30720,6 @@ msgstr ""
 msgid "Allow PDF exports for this item"
 msgstr ""
 
-msgid "Login attempts"
-msgstr ""
-
 msgid "Background"
 msgstr ""
 
@@ -30808,12 +30742,6 @@ msgid "Upload optional header and email logos. The SVG format is preferred. PNG 
 msgstr ""
 
 msgid "Write a short and striking course name, for example: Innovation Management"
-msgstr ""
-
-msgid "Show advanced settings"
-msgstr ""
-
-msgid "Hide advanced settings"
 msgstr ""
 
 msgid "Quality"
@@ -32796,31 +32724,10 @@ msgstr ""
 msgid "Room"
 msgstr ""
 
-msgid "Simple IDS"
-msgstr ""
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr ""
-
-msgid "All event types"
-msgstr ""
-
-msgid "Events by day (last 7 days)"
-msgstr ""
-
-msgid "Events by type (last 30 days)"
-msgstr ""
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr ""
-
 msgid "Flagged IDS events"
 msgstr ""
 
 msgid "No suspicious events detected."
-msgstr ""
-
-msgid "Detection type"
 msgstr ""
 
 msgid "Parameter"
@@ -33190,9 +33097,6 @@ msgid "Add variation"
 msgstr ""
 
 msgid "Editor demo"
-msgstr ""
-
-msgid "Tool introduction"
 msgstr ""
 
 msgid "Data exchanges"
@@ -33904,9 +33808,6 @@ msgid "Available regions"
 msgstr ""
 
 msgid "Selected paragraph"
-msgstr ""
-
-msgid "Destination folder"
 msgstr ""
 
 msgid "Generate AI media"
@@ -34851,9 +34752,6 @@ msgstr ""
 msgid "Quarterly platform report."
 msgstr ""
 
-msgid "Activities audit"
-msgstr ""
-
 msgid "Audit report for important administrative and platform activities."
 msgstr ""
 
@@ -34918,9 +34816,6 @@ msgid "Personal statistics"
 msgstr ""
 
 msgid "Personal gradebook statistics."
-msgstr ""
-
-msgid "Reports catalog"
 msgstr ""
 
 msgid "Central catalog of available reports, roles and permission categories."
@@ -39803,9 +39698,6 @@ msgstr ""
 msgid "Destination courses from session"
 msgstr ""
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr ""
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr ""
 
@@ -41151,9 +41043,6 @@ msgid "Selected text"
 msgstr ""
 
 msgid "Learning technique"
-msgstr ""
-
-msgid "AI response"
 msgstr ""
 
 msgid "AI request failed."
@@ -46549,13 +46438,7 @@ msgstr ""
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr ""
 
-msgid "Remove legal agreement"
-msgstr ""
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
-msgstr ""
-
-msgid "Request type"
 msgstr ""
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
@@ -46567,25 +46450,7 @@ msgstr ""
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr ""
 
-msgid "User consent list"
-msgstr ""
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr ""
-
 msgid "A full scan can take several minutes."
-msgstr ""
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr ""
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr ""
-
-msgid "Alert history"
-msgstr ""
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
 msgstr ""
 
 msgid "Are you sure you want to reset the selected users passwords?"
@@ -46600,70 +46465,16 @@ msgstr ""
 msgid "Commonly used password detected"
 msgstr ""
 
-msgid "Currently processing"
-msgstr ""
-
-msgid "E-mail settings need to be configured"
-msgstr ""
-
-msgid "Establish new baseline"
-msgstr ""
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr ""
-
-msgid "File integrity"
-msgstr ""
-
-msgid "Files scanned"
-msgstr ""
-
 msgid "Forced password reset"
-msgstr ""
-
-msgid "Git remote changed"
 msgstr ""
 
 msgid "Invalid user IDs."
 msgstr ""
 
-msgid "Last scan"
-msgstr ""
-
 msgid "Leave this field empty to scan all active users."
 msgstr ""
 
-msgid "No alert has been recorded yet."
-msgstr ""
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr ""
-
 msgid "No baseline exists yet. The first scan will establish one."
-msgstr ""
-
-msgid "No changes detected since the baseline."
-msgstr ""
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr ""
-
-msgid "Password strength checker"
-msgstr ""
-
-msgid "Password to confirm pausing alerts"
-msgstr ""
-
-msgid "Password to confirm the new baseline"
-msgstr ""
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr ""
-
-msgid "Pause for 1 hour"
-msgstr ""
-
-msgid "Permissions changed"
 msgstr ""
 
 msgid "Request password change"
@@ -46672,43 +46483,19 @@ msgstr ""
 msgid "Run a new scan"
 msgstr ""
 
-msgid "Run a scan now"
-msgstr ""
-
 msgid "Run password strength scan"
 msgstr ""
 
 msgid "Scanning passwords..."
 msgstr ""
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr ""
-
 msgid "Some users were skipped or the operation failed."
-msgstr ""
-
-msgid "Stop"
-msgstr ""
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr ""
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr ""
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr ""
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
 msgstr ""
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr ""
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
-msgstr ""
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
 msgstr ""
 
 msgid "User IDs to scan"
@@ -46723,16 +46510,7 @@ msgstr ""
 msgid "Verified users"
 msgstr ""
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr ""
-
-msgid "files"
-msgstr ""
-
 msgid "Acronym"
-msgstr ""
-
-msgid "The sum of all values must be 100"
 msgstr ""
 
 msgid "This grading model is in use."
@@ -46786,9 +46564,6 @@ msgstr ""
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr ""
 
-msgid "Next"
-msgstr ""
-
 msgid "No actionable recommendations or document changes found."
 msgstr ""
 
@@ -46808,9 +46583,6 @@ msgid "Pending review"
 msgstr ""
 
 msgid "Preview available"
-msgstr ""
-
-msgid "Previous"
 msgstr ""
 
 msgid "Restore original version"
@@ -46835,12 +46607,6 @@ msgid "Select at least one recommendation."
 msgstr ""
 
 msgid "Selected recommendations"
-msgstr ""
-
-msgid "Session"
-msgstr ""
-
-msgid "Status"
 msgstr ""
 
 msgid "The AI analysis could not be completed."
@@ -46900,9 +46666,6 @@ msgstr ""
 msgid "Proposed document"
 msgstr ""
 
-msgid "Open document"
-msgstr ""
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr ""
 
@@ -46918,52 +46681,7 @@ msgstr ""
 msgid "Write your question for the AI..."
 msgstr ""
 
-msgid "Navigation"
-msgstr ""
-
-msgid "Documents"
-msgstr ""
-
-msgid "AI analyzer"
-msgstr ""
-
-msgid "Course homepage"
-msgstr ""
-
-msgid "In progress"
-msgstr ""
-
-msgid "Added"
-msgstr ""
-
-msgid "Removed"
-msgstr ""
-
 msgid "Mode: unsupported"
-msgstr ""
-
-msgid "AI provider"
-msgstr ""
-
-msgid "Prompt"
-msgstr ""
-
-msgid "Answer"
-msgstr ""
-
-msgid "Student linking requests"
-msgstr ""
-
-msgid "Linked to student"
-msgstr ""
-
-msgid "Student linking request accepted"
-msgstr ""
-
-msgid "Student linking request rejected"
-msgstr ""
-
-msgid "Student link removed"
 msgstr ""
 
 msgid "This student linking request is no longer available."
@@ -46972,166 +46690,25 @@ msgstr ""
 msgid "This student is already linked to the Human Resources Manager."
 msgstr ""
 
-msgid "Request linking to student"
-msgstr ""
-
-msgid "Request linking with student"
-msgstr ""
-
-msgid "Link me to student"
-msgstr ""
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr ""
-
-msgid "Linking request added"
-msgstr ""
-
 msgid "No new linking requests were needed."
 msgstr ""
 
 msgid "Select no more than 100 students at a time."
 msgstr ""
 
-msgid "Report role matrix"
-msgstr ""
-
-msgid "Report permission categories"
-msgstr ""
-
-msgid "Permission"
-msgstr ""
-
-msgid "Canonical URL"
-msgstr ""
-
-msgid "Legacy URL"
-msgstr ""
-
-msgid "Permission category"
-msgstr ""
-
-msgid "Teachers time report"
-msgstr ""
-
-msgid "Excel export"
-msgstr ""
-
 msgid "Invalid date range."
-msgstr ""
-
-msgid "Time spent between %s and %s"
-msgstr ""
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr ""
-
-msgid "Time report for course %s"
-msgstr ""
-
-msgid "Time report for session %s"
-msgstr ""
-
-msgid "Time report for teacher %s"
-msgstr ""
-
-msgid "Tutor"
-msgstr ""
-
-msgid "Total time"
-msgstr ""
-
-msgid "Code"
-msgstr ""
-
-msgid "Tutor name"
-msgstr ""
-
-msgid "Time spent in portal"
-msgstr ""
-
-msgid "First login in platform"
-msgstr ""
-
-msgid "Latest login in platform"
 msgstr ""
 
 msgid "Number of students"
 msgstr ""
 
-msgid "Number of works"
-msgstr ""
-
-msgid "Last work"
-msgstr ""
-
-msgid "h"
-msgstr ""
-
-msgid "Access denied"
-msgstr ""
-
-msgid "Add"
-msgstr ""
-
-msgid "An error occurred. Please try again."
-msgstr ""
-
-msgid "Back"
-msgstr ""
-
-msgid "Cancel"
-msgstr ""
-
-msgid "Category exists"
-msgstr ""
-
 msgid "Check the gradebook and its dependencies."
-msgstr ""
-
-msgid "Course"
-msgstr ""
-
-msgid "Course list"
-msgstr ""
-
-msgid "Depends on assessments"
-msgstr ""
-
-msgid "Detail"
-msgstr ""
-
-msgid "Edit"
-msgstr ""
-
-msgid "Gradebooks"
-msgstr ""
-
-msgid "Loading"
 msgstr ""
 
 msgid "Mandatory courses"
 msgstr ""
 
-msgid "Minimum number of assessments to validate"
-msgstr ""
-
-msgid "Name"
-msgstr ""
-
 msgid "Name or course code"
-msgstr ""
-
-msgid "No"
-msgstr ""
-
-msgid "No results found"
-msgstr ""
-
-msgid "Not found"
-msgstr ""
-
-msgid "Number of assessments to validate in dependencies"
 msgstr ""
 
 msgid "Other courses"
@@ -47140,58 +46717,16 @@ msgstr ""
 msgid "Other courses passed"
 msgstr ""
 
-msgid "Passed"
-msgstr ""
-
-msgid "Reset"
-msgstr ""
-
-msgid "Save"
-msgstr ""
-
-msgid "Search"
-msgstr ""
-
 msgid "The required number exceeds the selected dependencies."
 msgstr ""
 
-msgid "This gradebook has no dependency"
-msgstr ""
-
-msgid "Update successful"
-msgstr ""
-
-msgid "Users"
-msgstr ""
-
-msgid "Weight"
-msgstr ""
-
-msgid "Yes"
-msgstr ""
-
-msgid "Special exports"
-msgstr ""
-
-msgid "Special create full backup"
-msgstr ""
-
-msgid "Special let me select items"
-msgstr ""
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
-msgstr ""
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
 msgstr ""
 
 msgid "Selecting a session also includes the base course documents."
 msgstr ""
 
 msgid "No documents to export."
-msgstr ""
-
-msgid "Create a backup"
 msgstr ""
 
 msgid "Attempt ID"
@@ -47222,12 +46757,6 @@ msgid "Recycle bin"
 msgstr ""
 
 msgid "Restore this exercise attempt?"
-msgstr ""
-
-msgid "Assign users to URLs from CSV"
-msgstr ""
-
-msgid "Remove users from URLs with a CSV file"
 msgstr ""
 
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
@@ -47279,9 +46808,6 @@ msgid "Slack channel"
 msgstr ""
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
-msgstr ""
-
-msgid "this password  is too simple. Use a pass like this"
 msgstr ""
 
 msgid "This version will be restored. The current content stays in the history."

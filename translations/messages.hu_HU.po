@@ -12243,9 +12243,6 @@ msgstr "Képzési információ"
 msgid "No additional fields will be exported"
 msgstr "Nem lesznek további mezők exportálva"
 
-msgid "Time in course"
-msgstr "Idő a képzésben"
-
 msgid "Average of all learners in all courses"
 msgstr "A tanulók átlagos száma a képzéshez tartozó összes kurzusban"
 
@@ -15308,9 +15305,6 @@ msgstr "HR menedzserhez hozzárendelt felhasználók listája"
 
 msgid "Assign courses to %s"
 msgstr "Kurzusok hozzárendelése %s-hoz"
-
-msgid "List of sessions on the platform"
-msgstr "A platformon lévő szemináriumok listája"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "Szemináriumok hozzárendelése HR menedzserhez"
@@ -27399,12 +27393,6 @@ msgstr "Bal"
 msgid "Right"
 msgstr "Jobb"
 
-msgid "Month"
-msgstr "Hónap"
-
-msgid "Week"
-msgstr "Hét"
-
 msgid "Icons text"
 msgstr "Ikonok szövege"
 
@@ -27455,9 +27443,6 @@ msgstr "Pontszázalék"
 
 msgid "Score div percent"
 msgstr "Pontszázalék osztva"
-
-msgid "Exercise and learning path"
-msgstr "Feladat és tanulási útvonal"
 
 msgid "Hide catalogue"
 msgstr "Katalógus elrejtése"
@@ -27527,9 +27512,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "Nincs kurzusszesszió ehhez a felhasználóhoz"
-
-msgid "The attempted oral questions are %s"
-msgstr "A megkísérelt szóbeli kérdések %s"
 
 msgid "Configure Chamilo colors"
 msgstr "Chamilo színek beállítása"
@@ -27717,14 +27699,8 @@ msgstr "1. lépés - Telepítési nyelv"
 msgid "Please select installation language"
 msgstr "Válassza ki a telepítési nyelvet"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "Nem találja a nyelvét a listában? Lépjen kapcsolatba velünk az info@chamilo.org címen, hogy hozzájáruljon fordítóként."
-
 msgid "Step 2 - Requirements"
 msgstr "2. lépés - Követelmények"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Olvassa el figyelmesen"
 
 msgid "For more details %s"
 msgstr "További részletekért %s"
@@ -27839,9 +27815,6 @@ msgstr "Vissza a hónapokhoz"
 
 msgid "User registrations by creator"
 msgstr "Felhasználói regisztrációk létrehozó szerint"
-
-msgid "Tools access"
-msgstr "Eszközök elérése"
 
 msgid "Courses count"
 msgstr "Kurzusok száma"
@@ -28372,9 +28345,6 @@ msgstr "Megerősítés"
 msgid "Days"
 msgstr "Napok"
 
-msgid "Notification to remind the event"
-msgstr "Értesítés az esemény emlékeztetőjéhez"
-
 msgid "Checking push subscription..."
 msgstr "Push előfizetés ellenőrzése…"
 
@@ -28554,9 +28524,6 @@ msgstr "Teszt e-mail célja"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "Ugyanezzel a névvel rendelkező adatbázis már létezik. Meg lesz törölve."
-
-msgid "Dear user"
-msgstr "Kedves felhasználó"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "Épp most kezd el használni egyet a piac legjobb nyílt forráskódú e-learning platformjai közül. Mint sok más nyílt forráskódú projekt, a Chamilo-t nagy közösség támogatja: diákok, tanárok, fejlesztők, tartalomkészítők és vállalkozások, akik szeretnék jobban előmozdítani a projektet."
@@ -28827,9 +28794,6 @@ msgstr "Jegy súly"
 
 msgid "No invitations or records found"
 msgstr "Nincs meghívás vagy rekord található"
-
-msgid "Accept invitation"
-msgstr "Meghívás elfogadása"
 
 msgid "Reject invitation"
 msgstr "Meghívás elutasítása"
@@ -29407,9 +29371,6 @@ msgstr "Felhasználók eltávolítása a kiválasztott URL-ekről"
 msgid "Add users to selected URLs"
 msgstr "Felhasználók hozzáadása a kiválasztott URL-ekhez"
 
-msgid "Search users"
-msgstr "Felhasználók keresése"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "A felhasználói fiókok leiratkoztak az URL-ről"
 
@@ -29446,9 +29407,6 @@ msgstr "Kötelező mezők"
 msgid "%s extension not available"
 msgstr "%s bővítmény nem elérhető"
 
-msgid "Unknown"
-msgstr "Ismeretlen"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "A következő felhasználók fértek hozzá egy vagy több kurzushoz hivatalos regisztráció nélkül. Tevékenységet generáltak nyílt kurzusokban, de nem szerepelnek a kurzussal kapcsolatos feliratkozási táblákban."
 
@@ -29463,9 +29421,6 @@ msgstr "Leiratkozások"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Feliratkozások vs leiratkozások, naponta"
-
-msgid "Quarterly report"
-msgstr "Negyedéves jelentés"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Kurzus/Foglalkozás feliratkozások, naponta"
@@ -29860,9 +29815,6 @@ msgstr "Az URL megadása kötelező"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "Választható - pl. ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Elrendezés sablon"
-
 msgid "Loading templates..."
 msgstr "Sablonok betöltése..."
 
@@ -29871,9 +29823,6 @@ msgstr "Sablon kiválasztása"
 
 msgid "Layout templates"
 msgstr "Elrendezés sablonok"
-
-msgid "Create template"
-msgstr "Sablon létrehozása"
 
 msgid "Back to layouts"
 msgstr "Vissza az elrendezésekhez"
@@ -29892,9 +29841,6 @@ msgstr "JSON megtekintése"
 
 msgid "Layout JSON details"
 msgstr "Elrendezés JSON részletek"
-
-msgid "Confirm deletion"
-msgstr "Törlés megerősítése"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "Biztosan törölni szeretné ezt a sablont?"
@@ -29928,9 +29874,6 @@ msgstr "Oldalelrendezés részletek"
 
 msgid "Loading layout..."
 msgstr "Elrendezés betöltése..."
-
-msgid "Page layouts"
-msgstr "Oldalelrendezések"
 
 msgid "Create layout"
 msgstr "Elrendezés létrehozása"
@@ -30664,9 +30607,6 @@ msgstr "Jelvény"
 msgid "Question media"
 msgstr "Kérdés média"
 
-msgid "Loading..."
-msgstr "Betöltés..."
-
 msgid "ex. localhost"
 msgstr "pl. localhost"
 
@@ -30837,12 +30777,6 @@ msgstr "Töltse fel a fejléc és email logókat. Az SVG formátum előnyben ré
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Írjon rövid és figyelemfelkeltő kurzuscímet, például: Innovációkezelés"
-
-msgid "Show advanced settings"
-msgstr "Haladó beállítások megjelenítése"
-
-msgid "Hide advanced settings"
-msgstr "Haladó beállítások elrejtése"
 
 msgid "Quality"
 msgstr "Minőség"
@@ -31327,15 +31261,6 @@ msgstr "Biztosan ki szeretné törölni ezt a beszélgetést?"
 msgid "New messages"
 msgstr "Új üzenetek"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Helló %s,<br><br>Regisztrálva van a %s oldalon.<br>Fiókjához innen férhet hozzá: <a href=\"%s\">ide</a>.<br><br>Bejelentkezési adatai:<br>Felhasználónév: <strong>%s</strong><br>Jelszó: <strong>%s</strong><br><br>Üdvözlettel,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "Regisztrálva van a %s oldalon"
-
-msgid "You have been enrolled in a new course"
-msgstr "Beiratkozott egy új kurzusra"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Helló %s,<br><br>Beiratkozott egy új foglalkozásra: <strong>%s</strong>.<br>Kurzusaihoz innen férhet hozzá: <a href=\"%s\">ide</a>.<br><br>Jelenlegi aktív foglalkozásai:<br><ul>%s</ul><br>Üdvözlettel,<br>Chamilo"
 
@@ -31482,9 +31407,6 @@ msgstr "Tipp: válassza a „— Csak feltöltés —” lehetőséget, ha nem a
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Válasszon legalább egy címzettet („— Csak feltöltés —” vagy bármely felhasználó)"
-
-msgid "Sharing"
-msgstr "Megosztás"
 
 msgid "Selected files"
 msgstr "Kiválasztott fájlok"
@@ -33280,9 +33202,6 @@ msgstr "Változat hozzáadása"
 msgid "Editor demo"
 msgstr "Szerkesztő demó"
 
-msgid "Tool introduction"
-msgstr "Eszközismertető"
-
 msgid "Data exchanges"
 msgstr "Adatcserék"
 
@@ -33993,9 +33912,6 @@ msgstr "Elérhető régiók"
 
 msgid "Selected paragraph"
 msgstr "Kiválasztott bekezdés"
-
-msgid "Destination folder"
-msgstr "Célmappa"
 
 msgid "Generate AI media"
 msgstr "AI média generálása"
@@ -39880,9 +39796,6 @@ msgstr "Forrás kurzusok a sessionből"
 msgid "Destination courses from session"
 msgstr "Célkurzusok a sessionből"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Nyilvános elérhetőség a portál főoldaláról bejelentkezés nélkül"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Generáljon %d szójegyzék-kifejezést egy '%s' kurzushoz, minden kifejezést külön sorba, a definícióját a következő sorba, és egy üres sort a kifejezések között. Ne adjon hozzá semmilyen más formázást a címhez vagy a definícióhoz."
 
@@ -41229,9 +41142,6 @@ msgstr "Kijelölt szöveg"
 
 msgid "Learning technique"
 msgstr "Tanulási technika"
-
-msgid "AI response"
-msgstr "MI-válasz"
 
 msgid "AI request failed."
 msgstr "Az MI-kérés sikertelen."
@@ -46392,18 +46302,6 @@ msgstr "A jelvény mentésre kész"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Válasszon képet (feltöltés vagy Badge Studio), hogy engedélyezze a mentést."
 
-msgid "Activities audit"
-msgstr "Tevékenységek auditja"
-
-msgid "Important activities"
-msgstr "Fontos tevékenységek"
-
-msgid "Data type"
-msgstr "Adattípus"
-
-msgid "Reports catalog"
-msgstr "Jelentéskatalógus"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Erőforrás"
@@ -46424,18 +46322,6 @@ msgstr "A védett eseményértékek el vannak hagyva. A kulcsszavas keresés nem
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "Az IP-címek rejtve vannak; a kulcsszavas keresés kizárja az eseményértékeket."
 
-msgid "Login attempts"
-msgstr "Bejelentkezési kísérletek"
-
-msgid "Simple IDS"
-msgstr "Egyszerű IDS"
-
-msgid "Detection type"
-msgstr "Észlelési típus"
-
-msgid "All event types"
-msgstr "Minden eseménytípus"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Legutóbbi 100 rekord"
@@ -46451,18 +46337,6 @@ msgstr "A kérés URL-jei, paraméterei és payloadjai el vannak hagyva az érz�
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "Az IP-címek rejtve vannak."
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "Az IDS jelenleg ki van kapcsolva. Állítsa be IDS_ENABLED=true a .env fájlban a szkennelés aktiválásához."
-
-msgid "Events by day (last 7 days)"
-msgstr "Események naponta (utolsó 7 nap)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Események típusonként (utolsó 30 nap)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "Legtöbb támadó IP (utolsó 30 nap)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46492,9 +46366,6 @@ msgstr "Egyedi IP-címek naponta (utolsó 30 nap)"
 msgid "Failed attempts"
 msgstr "Sikertelen kísérletek"
 
-msgid "Failed"
-msgstr "Megbukott"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Egyedi IP-címek"
@@ -46509,14 +46380,8 @@ msgstr "Anonimizálja ezt a fiókot? A személyes adatok visszavonhatatlanul meg
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Törli ezt a fiókot? A fiók töröltként lesz megjelölve, nem véglegesen törölve."
 
-msgid "Remove legal agreement"
-msgstr "Jogi megállapodás eltávolítása"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Eltávolítja a jogi megállapodást és annak visszavonási kérelmét? A többi fióktörlési kérelem megmarad."
-
-msgid "Request type"
-msgstr "Kérelem típusa"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "A más portálokkal megosztott felhasználókra vonatkozó kérelmek a globális adminisztrátorokra korlátozódnak."
@@ -46527,26 +46392,8 @@ msgstr "Elfeledtetéshez való jog"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "A kérést nem sikerült feldolgozni. Lehet, hogy megváltozott, vagy a művelet korlátozott."
 
-msgid "User consent list"
-msgstr "Felhasználói hozzájárulási lista"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% fájl nem olvasható (jogosultságok miatt), ezért kihagyásra került."
-
 msgid "A full scan can take several minutes."
 msgstr "A teljes vizsgálat több percig is eltarthat."
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "Egy korábbi vizsgálat (kezdés: %date%) befejezetlenül megszakadt — a folyamat már nem fut. Biztonságosan indíthat újat."
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "Jelenleg vizsgálat fut (kezdés: %date%). A teljes vizsgálat több percet is igénybe vehet; az oldal biztonságosan újratölthető a folyamat ellenőrzéséhez."
-
-msgid "Alert history"
-msgstr "Riasztástörténet"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "A figyelmeztetés jelenleg karbantartás miatt szünetel. Automatikusan folytatódik ekkor: %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Biztosan visszaállítja a kijelölt felhasználók jelszavait?"
@@ -46560,71 +46407,17 @@ msgstr "Ellenőrizze az aktuális jelentést, mielőtt újrapróbálná ezt a m�
 msgid "Commonly used password detected"
 msgstr "Gyakran használt jelszó észlelve"
 
-msgid "Currently processing"
-msgstr "Feldolgozás folyamatban"
-
-msgid "E-mail settings need to be configured"
-msgstr "Az e-mail beállításokat konfigurálni kell"
-
-msgid "Establish new baseline"
-msgstr "Új alapvonal létrehozása"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Minden olyan vizsgálat, amely talált valamit, még akkor is megőrződik, ha az eltérés megoldódott vagy új alapvonalat hoztak létre — ellentétben a fenti jelentéssel, egy tiszta vizsgálat vagy új alapvonal létrehozása soha nem törli ezt."
-
-msgid "File integrity"
-msgstr "Fájlintegritás"
-
-msgid "Files scanned"
-msgstr "Szkennelt fájlok"
-
 msgid "Forced password reset"
 msgstr "Kényszerített jelszó-visszaállítás"
-
-msgid "Git remote changed"
-msgstr "Git távoli tároló megváltozott"
 
 msgid "Invalid user IDs."
 msgstr "Érvénytelen felhasználói azonosítók."
 
-msgid "Last scan"
-msgstr "Utolsó szkennelés"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Hagyja üresen ezt a mezőt az összes aktív felhasználó vizsgálatához."
 
-msgid "No alert has been recorded yet."
-msgstr "Még nem rögzítettek riasztást."
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "Még nem létezett alapvonal: ez a szkennelés hozta létre. A változások a következő szkenneléstől lesznek jelentve."
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Még nincs alapvonal. Az első vizsgálat fogja létrehozni."
-
-msgid "No changes detected since the baseline."
-msgstr "Az alapvonal óta nem észleltek változásokat."
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Még nem futott szkennelés. Futtasson egyet innen, vagy a parancssorból az app:file-integrity:scan paranccsal."
-
-msgid "Password strength checker"
-msgstr "Jelszó erősség ellenőrző"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Jelszó a riasztások szüneteltetésének megerősítéséhez"
-
-msgid "Password to confirm the new baseline"
-msgstr "Jelszó az új alapvonal megerősítéséhez"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Figyelmeztetés szüneteltetése 1 órára (karbantartáshoz)"
-
-msgid "Pause for 1 hour"
-msgstr "Szüneteltetés 1 órára"
-
-msgid "Permissions changed"
-msgstr "Engedélyek megváltoztak"
 
 msgid "Request password change"
 msgstr "Jelszóváltoztatás kérése"
@@ -46632,44 +46425,20 @@ msgstr "Jelszóváltoztatás kérése"
 msgid "Run a new scan"
 msgstr "Új vizsgálat futtatása"
 
-msgid "Run a scan now"
-msgstr "Szkennelés futtatása most"
-
 msgid "Run password strength scan"
 msgstr "Jelszóerősség-vizsgálat futtatása"
 
 msgid "Scanning passwords..."
 msgstr "Jelszavak vizsgálata..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "A szkennelés ütemezése rendszer crontab-ból, például"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Néhány felhasználót kihagytunk, vagy a művelet sikertelen volt."
-
-msgid "Stop"
-msgstr "Megállít"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "A Git távoli konfigurációja (.git\/config) megváltozott. Ellenőrizze, hogy ez volt-e a szándék."
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "A szkennelés idő előtt leállt, mert egy alkönyvtár nem olvasható (ellenőrizze a fájljogosultságokat). Az alábbi eredmények részlegesek lehetnek."
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "Ez a bejegyzés a rögzítéskor csonkolásra került; a teljes listához lásd a CEF naplót."
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "Ez a jelentés összehasonlítja a telepített fájlokat (a var\/ és .git\/ kivételével, bár a .git\/config továbbra is figyelve van a távoli eltérítés észleléséhez) egy megbízható alapvonallal, hogy váratlan hozzáadások, módosítások vagy törlések észlelhetők legyenek."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Ez a jelentés azokat az aktív felhasználókat listázza, akiknek a jelenlegi jelszava egyezik a gyakran használt jelszavak listájával. Maga a jelszó soha nem jelenik meg."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Ez a vizsgálat időigényes lehet, mert minden aktív felhasználó jelszavát ellenőrizni kell a gyakran használt jelszavak listájával. A jelszavak soha nem jelennek meg."
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "Ez minden jelenlegi fájlt helyesnek fogad el, beleértve az át nem tekintett változásokat is. Folytatja?"
 
 msgid "User IDs to scan"
 msgstr "Vizsgálandó felhasználói azonosítók"
@@ -46683,17 +46452,8 @@ msgstr "Eddig talált, gyakran használt jelszóval rendelkező felhasználók"
 msgid "Verified users"
 msgstr "Ellenőrzött felhasználók"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "Az alábbiakban áttekintheti a legfrissebb jelentést. A szkennelés futtatásához, a figyelmeztetés szüneteltetéséhez vagy új alapvonal létrehozásához globális rendszergazdai jogosultság szükséges."
-
-msgid "files"
-msgstr "fájlok"
-
 msgid "Acronym"
 msgstr "Betűszó"
-
-msgid "The sum of all values must be 100"
-msgstr "Az összes érték összege 100 kell legyen"
 
 msgid "This grading model is in use."
 msgstr "Ez az értékelési modell használatban van."
@@ -46746,9 +46506,6 @@ msgstr "Érvénytelen kérésparaméterek."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "A többnyelvű HTML-dokumentumokat az MI-szerkesztés nem támogatja."
 
-msgid "Next"
-msgstr "Következő"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Nem találhatók végrehajtható ajánlások vagy dokumentummódosítások."
 
@@ -46769,9 +46526,6 @@ msgstr "Felülvizsgálatra vár"
 
 msgid "Preview available"
 msgstr "Előnézet elérhető"
-
-msgid "Previous"
-msgstr "Előző"
 
 msgid "Restore original version"
 msgstr "Eredeti verzió visszaállítása"
@@ -46796,12 +46550,6 @@ msgstr "Válasszon ki legalább egy ajánlást."
 
 msgid "Selected recommendations"
 msgstr "Kiválasztott ajánlások"
-
-msgid "Session"
-msgstr "Munkamenet"
-
-msgid "Status"
-msgstr "Eredmény"
 
 msgid "The AI analysis could not be completed."
 msgstr "Az MI-elemzés nem fejeződött be."
@@ -46860,9 +46608,6 @@ msgstr "Eredeti dokumentum"
 msgid "Proposed document"
 msgstr "Javasolt dokumentum"
 
-msgid "Open document"
-msgstr "Dokumentum megnyitása"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Az elemzés elérte a beállított %limit% önálló dokumentum korlátot. Más dokumentumok esetleg nem kerültek bele."
 
@@ -46878,53 +46623,8 @@ msgstr "Mód: TXT (szövegfeldolgozás)"
 msgid "Write your question for the AI..."
 msgstr "Írja be kérdését az MI-nek..."
 
-msgid "Navigation"
-msgstr "Navigálás"
-
-msgid "Documents"
-msgstr "Dokumentumok"
-
-msgid "AI analyzer"
-msgstr "AI-elemző"
-
-msgid "Course homepage"
-msgstr "Kurzus kezdőlap"
-
-msgid "In progress"
-msgstr "Folyamatban"
-
-msgid "Added"
-msgstr "Hozzáadva"
-
-msgid "Removed"
-msgstr "Eltávolítva"
-
 msgid "Mode: unsupported"
 msgstr "Mód: nem támogatott"
-
-msgid "AI provider"
-msgstr "AI szolgáltató"
-
-msgid "Prompt"
-msgstr "Prompt"
-
-msgid "Answer"
-msgstr "Válasz"
-
-msgid "Student linking requests"
-msgstr "Hallgató hozzárendelési kérelmek"
-
-msgid "Linked to student"
-msgstr "Hozzárendelve a hallgatóhoz"
-
-msgid "Student linking request accepted"
-msgstr "Hallgató hozzárendelési kérelem elfogadva"
-
-msgid "Student linking request rejected"
-msgstr "Diák linkelési kérelem elutasítva"
-
-msgid "Student link removed"
-msgstr "Diák link eltávolítva"
 
 msgid "This student linking request is no longer available."
 msgstr "Ez a hallgatói összekapcsolási kérelem már nem érhető el."
@@ -46932,167 +46632,26 @@ msgstr "Ez a hallgatói összekapcsolási kérelem már nem érhető el."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Ez a hallgató már össze van kapcsolva a humánerőforrás-menedzserrel."
 
-msgid "Request linking to student"
-msgstr "Hozzárendelés kérése hallgatóhoz"
-
-msgid "Request linking with student"
-msgstr "Diákhoz való linkelés kérése"
-
-msgid "Link me to student"
-msgstr "Linkeljen engem diákhoz"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "Válassza ki azt a diákot, akivel linket kér, hogy a rendszergazdák megvizsgálhassák és jóváhagyhassák a kérelmét. Kérjük, vegye figyelembe, hogy először megfelelő adminisztratív eljárásokat kell követni annak biztosítása érdekében, hogy az adminisztrátor jogszerűen elfogadja a kérelmét."
-
-msgid "Linking request added"
-msgstr "Hozzárendelési kérelem hozzáadva"
-
 msgid "No new linking requests were needed."
 msgstr "Nem volt szükség új összekapcsolási kérelmekre."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Egyszerre legfeljebb 100 hallgatót válasszon."
 
-msgid "Report role matrix"
-msgstr "Szerepkör-mátrix jelentése"
-
-msgid "Report permission categories"
-msgstr "Jogosultsági kategóriák jelentése"
-
-msgid "Permission"
-msgstr "Jogosultság"
-
-msgid "Canonical URL"
-msgstr "Kanonikus URL"
-
-msgid "Legacy URL"
-msgstr "Örökölt URL"
-
-msgid "Permission category"
-msgstr "Jogosultsági kategória"
-
-msgid "Teachers time report"
-msgstr "Oktatók időjelentése"
-
-msgid "Excel export"
-msgstr "Excel exportálás"
-
 msgid "Invalid date range."
 msgstr "Érvénytelen dátumtartomány."
-
-msgid "Time spent between %s and %s"
-msgstr "Eltöltött idő %s és %s között"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "Időjelentés összes kurzussal és foglalkozással, tanár szerint"
-
-msgid "Time report for course %s"
-msgstr "Időjelentés a %s kurzushoz"
-
-msgid "Time report for session %s"
-msgstr "Időjelentés a foglalkozás %s számára"
-
-msgid "Time report for teacher %s"
-msgstr "Időjelentés a tanár %s számára"
-
-msgid "Tutor"
-msgstr "Oktató"
-
-msgid "Total time"
-msgstr "Teljes idő"
-
-msgid "Code"
-msgstr "Kurzuskód"
-
-msgid "Tutor name"
-msgstr "Oktató neve"
-
-msgid "Time spent in portal"
-msgstr "Eltöltött idő"
-
-msgid "First login in platform"
-msgstr "Első bejelentkezés a platformon"
-
-msgid "Latest login in platform"
-msgstr "Legutóbbi bejelentkezés a platformon"
 
 msgid "Number of students"
 msgstr "Hallgatók száma"
 
-msgid "Number of works"
-msgstr "Munkák száma"
-
-msgid "Last work"
-msgstr "Utolsó munka"
-
-msgid "h"
-msgstr "ó"
-
-msgid "Access denied"
-msgstr "Hozzáférés megtagadva"
-
-msgid "Add"
-msgstr "Hozzáad"
-
-msgid "An error occurred. Please try again."
-msgstr "Hiba történt. Kérjük, próbálja újra."
-
-msgid "Back"
-msgstr "Vissza"
-
-msgid "Cancel"
-msgstr "Mégsem"
-
-msgid "Category exists"
-msgstr "A kategória már létezik"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Ellenőrizze az osztályozót és a függőségeit."
-
-msgid "Course"
-msgstr "Kurzus"
-
-msgid "Course list"
-msgstr "Kurzuslista"
-
-msgid "Depends on assessments"
-msgstr "Függ értékelésektől"
-
-msgid "Detail"
-msgstr "Részletek"
-
-msgid "Edit"
-msgstr "Szerkesztés"
-
-msgid "Gradebooks"
-msgstr "Jegyzetfüzetek"
-
-msgid "Loading"
-msgstr "Betöltés..."
 
 msgid "Mandatory courses"
 msgstr "Kötelező kurzusok"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Értékelések minimális száma az érvényesítéshez"
-
-msgid "Name"
-msgstr "Név"
-
 msgid "Name or course code"
 msgstr "Név vagy kurzuskód"
-
-msgid "No"
-msgstr "Nem"
-
-msgid "No results found"
-msgstr "Eredménytelen keresés"
-
-msgid "Not found"
-msgstr "Nem található"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Értékelések száma az érvényesítéshez a függőségekben"
 
 msgid "Other courses"
 msgstr "Egyéb kurzusok"
@@ -47100,59 +46659,17 @@ msgstr "Egyéb kurzusok"
 msgid "Other courses passed"
 msgstr "Egyéb teljesített kurzusok"
 
-msgid "Passed"
-msgstr "Átment"
-
-msgid "Reset"
-msgstr "Visszaállítás"
-
-msgid "Save"
-msgstr "Ment"
-
-msgid "Search"
-msgstr "Keresés"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "A szükséges szám meghaladja a kiválasztott függőségeket."
 
-msgid "This gradebook has no dependency"
-msgstr "Ennek a jegyzőkönyvnek nincs függősége"
-
-msgid "Update successful"
-msgstr "Frissítés sikeres"
-
-msgid "Users"
-msgstr "Felhasználók"
-
-msgid "Weight"
-msgstr "Súly"
-
-msgid "Yes"
-msgstr "Igen"
-
-msgid "Special exports"
-msgstr "Különleges exportok"
-
-msgid "Special create full backup"
-msgstr "Különleges teljes biztonsági mentés létrehozása"
-
-msgid "Special let me select items"
-msgstr "Különleges elemek kiválasztása"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Ez nagyon terhelő művelet. Futtassa a szokásos használati időn kívül."
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "A vázlat (nem közzétett) dokumentumok is szerepelnek az exportban: a fájlnév a kiterjesztés előtt (#) jellel végződik."
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "Egy munkamenet kiválasztása a báziskurzus dokumentumait is tartalmazza."
 
 msgid "No documents to export."
 msgstr "Nincs exportálandó dokumentum."
-
-msgid "Create a backup"
-msgstr "Mentés létrehozása"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Részleges pontszám: egyes válaszok még nincsenek értékelve."
@@ -47232,12 +46749,6 @@ msgstr "Ebben a gyakorlatban nincs manuálisan értékelendő kérdés."
 msgid "This exercise is locked by gradebook."
 msgstr "Ezt a gyakorlatot a napló zárolta."
 
-msgid "Assign users to URLs from CSV"
-msgstr "Felhasználók hozzárendelése URL-ekhez CSV-ből"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "Felhasználók eltávolítása URL-ekből CSV fájllal"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Töltsön fel egy kétoszlopos CSV-fájlt: felhasználónév és url. Minden url-nek https://-sel kell kezdődnie és /-rel végződnie. A meglévő hozzárendelések nem kerülnek eltávolításra."
 
@@ -47291,9 +46802,6 @@ msgstr "Slack-csatorna"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "Csatornaazonosító (pl. C0123456789) a kurzus értesítéseihez. Hagyja üresen a platformcsatorna használatához. Először hívja meg a Slack-alkalmazást a csatornába."
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "ez a jelszó túl egyszerű. Hasznájon ilyet"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "Ez a verzió lesz visszaállítva. A jelenlegi tartalom megmarad az előzményekben."

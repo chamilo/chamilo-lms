@@ -12244,9 +12244,6 @@ msgstr "Դասընթացի տեղեկատվություն"
 msgid "No additional fields will be exported"
 msgstr "Լրացուցիչ դաշտեր չեն արտահանվի"
 
-msgid "Time in course"
-msgstr "Ժամանակ դասընթացում"
-
 msgid "Average of all learners in all courses"
 msgstr "Բոլոր դասընթացներում բոլոր աշակերտների միջինը"
 
@@ -15309,9 +15306,6 @@ msgstr "Մարդկային ռեսուրսների մենեջերին վերագ�
 
 msgid "Assign courses to %s"
 msgstr "Վերագրել դասընթացներ %s-ին"
-
-msgid "List of sessions on the platform"
-msgstr "Պլատֆորմայի սեսիաների ցուցակ"
 
 msgid "Assign sessions to Human Resources manager"
 msgstr "Վերագրել սեսիաներ Մարդկային ռեսուրսների մենեջերին"
@@ -27400,12 +27394,6 @@ msgstr "Ձախ"
 msgid "Right"
 msgstr "Պատի՞ն"
 
-msgid "Month"
-msgstr "Ամիս"
-
-msgid "Week"
-msgstr "Շաբաթ"
-
 msgid "Icons text"
 msgstr "Նկարների տեքստ"
 
@@ -27456,9 +27444,6 @@ msgstr "Գնահատականի տոկոս"
 
 msgid "Score div percent"
 msgstr "Միավորների տոկոսային բաժանում"
-
-msgid "Exercise and learning path"
-msgstr "Վարժություն և ուսուցման ուղի"
 
 msgid "Hide catalogue"
 msgstr "Թաքցնել կատալոգը"
@@ -27528,9 +27513,6 @@ msgstr "Chamilo LMS"
 
 msgid "No course sessions for this user"
 msgstr "Այս օգտատիրոջ համար դասընթացի սեսիաներ չկան"
-
-msgid "The attempted oral questions are %s"
-msgstr "Փորձարկված բանավոր հարցերը %s են"
 
 msgid "Configure Chamilo colors"
 msgstr "Կարգավորել Chamilo-ի գույները"
@@ -27718,14 +27700,8 @@ msgstr "Քայլ 1 - Տեղադրման լեզու"
 msgid "Please select installation language"
 msgstr "Խնդրում ենք ընտրել տեղադրման լեզուն"
 
-msgid "Cannot find your language in the list? Contact us at info@chamilo.org to contribute as a translator."
-msgstr "Ձեր լեզուն չգտաք ցուցակում? Կապվեք մեզ հետ info@chamilo.org հասցեով՝ թարգմանիչ հանդես գալու համար:"
-
 msgid "Step 2 - Requirements"
 msgstr "Քայլ 2 - Պահանջներ"
-
-msgid "Please read the following requirements thoroughly."
-msgstr "Խնդրում ենք ուշադիր կարդալ հետևյալ պահանջները:"
 
 msgid "For more details %s"
 msgstr "Մանրամասների համար %s"
@@ -27840,9 +27816,6 @@ msgstr "Միջին ամիսներ"
 
 msgid "User registrations by creator"
 msgstr "Օգտատերերի գրանցումներ ստեղծողի համաձայն"
-
-msgid "Tools access"
-msgstr "Գործիքների մուտք"
 
 msgid "Courses count"
 msgstr "Դասընթացների քանակ"
@@ -28372,9 +28345,6 @@ msgstr "Հաստատում"
 msgid "Days"
 msgstr "Օրեր"
 
-msgid "Notification to remind the event"
-msgstr "Միջոցառման մասին հիշեցման ծանուցում"
-
 msgid "Checking push subscription..."
 msgstr "Ստուգվում է push բաժանորդագրությունը..."
 
@@ -28554,9 +28524,6 @@ msgstr "Փորձնական էլ. նամակի հասցեատիրոջը"
 
 msgid "A database with the same name already exists. It will be deleted."
 msgstr "Նույն անունով տվյալների բազա արդեն գոյություն ունի: Այն կջնջվի:"
-
-msgid "Dear user"
-msgstr "Սիրելի օգտատեր"
 
 msgid "You are about to start using one of the best Open Source e-learning platforms on the market. Like many other Open Source projects, Chamilo is backed up by a large community of students, teachers, developers, content creators and businesses who would like to promote the project better."
 msgstr "Դուք պատրաստվում եք սկսել օգտագործել շուկայի ամենալավ բաց կոդով էլեկտրոնային ուսուցման հարթակներից մեկը: Ինչպես շատ այլ բաց կոդով նախագծերի պես, Chamilo-ն աջակցվում է ուսանողների, ուսուցիչների, ծրագրավորողների, բովանդակության ստեղծողների և բիզնեսների մեծ համայնքի կողմից, ովքեր ցանկանում են ավելի լավ խթանել նախագիծը:"
@@ -28827,9 +28794,6 @@ msgstr "Վարկանիշի կշիռ"
 
 msgid "No invitations or records found"
 msgstr "Հաշմանդամներ կամ գրառումներ չեն գտնվել"
-
-msgid "Accept invitation"
-msgstr "Ընդունել հրավեր"
 
 msgid "Reject invitation"
 msgstr "Մերժել հրավեր"
@@ -29407,9 +29371,6 @@ msgstr "Հեռացնել օգտատերերին ընտրված URL-ներից"
 msgid "Add users to selected URLs"
 msgstr "Ավելացնել օգտատերեր ընտրված URL-ներին"
 
-msgid "Search users"
-msgstr "Որոնել օգտատերեր"
-
 msgid "The user accounts have been unassigned from the URL"
 msgstr "Օգտատերերի հաշիվները հանվել են URL-ից"
 
@@ -29446,9 +29407,6 @@ msgstr "Հրարտադիր դաշտեր"
 msgid "%s extension not available"
 msgstr "%s ընդլայնումը հասանելի չէ"
 
-msgid "Unknown"
-msgstr "Անհայտ"
-
 msgid "The following users have accessed one or more courses without being officially registered. They generated activity in open courses but are not listed in the course subscription tables."
 msgstr "Հետևյալ օգտատերերը մուտք են գործել մեկ կամ ավելի դասընթացներ՝ առանց պաշտոնապես գրանցվելու: Նրանք գործունություն են ունեցել բաց դասընթացներում, բայց չեն թվարկված դասընթացի բաժանորդագրության աղյուսակներում:"
 
@@ -29463,9 +29421,6 @@ msgstr "Չբաժանորդագրումներ"
 
 msgid "Subscriptions vs unsubscriptions, by day"
 msgstr "Բաժանորդագրումներ ընդդեմ չբաժանորդագրումների, օրական"
-
-msgid "Quarterly report"
-msgstr "Եռամսյակային զեկույց"
 
 msgid "Course/Session subscriptions, by day"
 msgstr "Դասընթաց/Սեանս բաժանորդագրումներ, օրական"
@@ -29860,9 +29815,6 @@ msgstr "URL-ը պարտադիր է"
 msgid "Optional - e.g. ROLE_TEACHER"
 msgstr "Տրամադրելի - օր. ROLE_TEACHER"
 
-msgid "Layout template"
-msgstr "Տեսքի ձևանմուշ"
-
 msgid "Loading templates..."
 msgstr "Բեռնվում են ձևանմուշները..."
 
@@ -29871,9 +29823,6 @@ msgstr "Ընտրեք ձևանմուշ"
 
 msgid "Layout templates"
 msgstr "Տեսքի ձևանմուշներ"
-
-msgid "Create template"
-msgstr "Ստեղծել ձևանմուշ"
 
 msgid "Back to layouts"
 msgstr "Միջանցք դեպի տեսքեր"
@@ -29892,9 +29841,6 @@ msgstr "Տեսնել JSON"
 
 msgid "Layout JSON details"
 msgstr "Տեսքի JSON մանրամասներ"
-
-msgid "Confirm deletion"
-msgstr "Հաստատել ջնջումը"
 
 msgid "Are you sure you want to delete this template?"
 msgstr "հաստատում եք, որ ցանկանու՞մ եք ջնջել այս ձևանմուշը:"
@@ -29928,9 +29874,6 @@ msgstr "Էջի տեսքի մանրամասներ"
 
 msgid "Loading layout..."
 msgstr "Բեռնվում է տեսքը..."
-
-msgid "Page layouts"
-msgstr "Էջի տեսքեր"
 
 msgid "Create layout"
 msgstr "Ստեղծել տեսք"
@@ -30664,9 +30607,6 @@ msgstr "Նշան"
 msgid "Question media"
 msgstr "Հարցի մեդիա"
 
-msgid "Loading..."
-msgstr "Բեռնվում է..."
-
 msgid "ex. localhost"
 msgstr "օր. localhost"
 
@@ -30837,12 +30777,6 @@ msgstr "Վերբեռնեք ընտրովի վերնագրի և էլ. փոստի �
 
 msgid "Write a short and striking course name, for example: Innovation Management"
 msgstr "Գրեք կարճ և հիշվող կուրսի անուն, օրինակ՝ Ինովացիոն կառավարում"
-
-msgid "Show advanced settings"
-msgstr "Ցույց տալ առաջադեմ կարգավորումներ"
-
-msgid "Hide advanced settings"
-msgstr "Թաքցնել առաջադեմ կարգավորումները"
 
 msgid "Quality"
 msgstr "Որակ"
@@ -31327,15 +31261,6 @@ msgstr "հաստատու՞ն եք, որ ցանկանում եք մաքրել ա�
 msgid "New messages"
 msgstr "Նոր հաղորդագրություններ"
 
-msgid "Hello %s,<br><br>You are registered on %s.<br>You can access your account from <a href=\"%s\">here</a>.<br><br>Your login credentials are:<br>Username: <strong>%s</strong><br>Password: <strong>%s</strong><br><br>Best regards,<br>%s"
-msgstr "Ողջույն %s,<br><br>Դուք գրանցված եք %s-ում:<br>Դուք կարող եք մուտք գործել Ձեր հաշիվը <a href=\"%s\">այստեղից</a>:<br><br>Ձեր մուտքի տվյալները հետևյալն են.<br>Օգտանուն՝ <strong>%s</strong><br>Գաղտնաբառ՝ <strong>%s</strong><br><br>Շնորհակալություն,<br>%s"
-
-msgid "You are registered on %s"
-msgstr "Դուք գրանցված եք %s-ում"
-
-msgid "You have been enrolled in a new course"
-msgstr "Դուք գրանցվել եք նոր դասընթացի"
-
 msgid "Hello %s,<br><br>You have been enrolled in a new session: <strong>%s</strong>.<br>You can access your courses from <a href=\"%s\">here</a>.<br><br>Your current active sessions are:<br><ul>%s</ul><br>Best regards,<br>Chamilo"
 msgstr "Ողջույն %s,<br><br>Դուք գրանցվել եք նոր սեանսի՝ <strong>%s</strong>-ի:<br>Դուք կարող եք մուտք գործել Ձեր դասընթացները <a href=\"%s\">այստեղից</a>:<br><br>Ձեր ընթացիկ ակտիվ սեանսները հետևյալն են.<br><ul>%s</ul><br>Շնորհակալություն,<br>Chamilo"
 
@@ -31482,9 +31407,6 @@ msgstr "Խորհուրդ. ընտրեք «— Միայն վերբեռնել —»
 
 msgid "Please select at least one recipient (“— Just upload —” or any user)"
 msgstr "Խնդրում ենք ընտրել առնվազն մեկ ստացող («— Միայն վերբեռնել —» կամ ցանկացած օգտատեր)"
-
-msgid "Sharing"
-msgstr "Կիսվել"
 
 msgid "Selected files"
 msgstr "Ընտրված նիշքեր"
@@ -33280,9 +33202,6 @@ msgstr "Տարբերություն ավելացնել"
 msgid "Editor demo"
 msgstr "Խմբագրիչի դեմո"
 
-msgid "Tool introduction"
-msgstr "Գործիքի ներածություն"
-
 msgid "Data exchanges"
 msgstr "Տվյալների փոխանակումներ"
 
@@ -33993,9 +33912,6 @@ msgstr "Հասանելի տարածքներ"
 
 msgid "Selected paragraph"
 msgstr "Ընտրված պարբերություն"
-
-msgid "Destination folder"
-msgstr "Նշանակման պապկա"
 
 msgid "Generate AI media"
 msgstr "Ստեղծել AI մեդիա"
@@ -39880,9 +39796,6 @@ msgstr "Նիստի սկզբնական դասընթացներ"
 msgid "Destination courses from session"
 msgstr "Նիստի նպատակային դասընթացներ"
 
-msgid "Public access (access authorized to any member of the course)"
-msgstr "Հանրային մուտք (մուտք թույլատրված է դասընթացի ցանկացած անդամին)"
-
 msgid "Generate %d glossary terms for a course on '%s', each term on a single line, with its definition on the next line and one blank line between each term. Do not add any other formatting for the title nor for the definition."
 msgstr "Ստեղծել %d բառարանային տերմիններ '%s' դասընթացի համար, յուրաքանչյուր տերմին առանձին տողում, սահմանումը հաջորդ տողում և մեկ դատարկ տող յուրաքանչյուր տերմինի միջև։ Մի ավելացրեք որևէ այլ ձևաչափում վերնագրի կամ սահմանման համար։"
 
@@ -41229,9 +41142,6 @@ msgstr "Ընտրված տեքստ"
 
 msgid "Learning technique"
 msgstr "Ուսումնական տեխնիկա"
-
-msgid "AI response"
-msgstr "ԱԲ պատասխան"
 
 msgid "AI request failed."
 msgstr "ԱԲ հարցումը ձախողվեց։"
@@ -46392,18 +46302,6 @@ msgstr "Նշանը պատրաստ է պահպանման"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Ընտրեք պատկեր (վերբեռնում կամ Badge Studio)՝ պահպանումը միացնելու համար։"
 
-msgid "Activities audit"
-msgstr "Գործունեությունների աուդիտ"
-
-msgid "Important activities"
-msgstr "Կարևոր գործունեություններ"
-
-msgid "Data type"
-msgstr "Տվյալների տիպ"
-
-msgid "Reports catalog"
-msgstr "Զեկույցների կատալոգ"
-
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Ռեսուրս"
@@ -46424,18 +46322,6 @@ msgstr "Պաշտպանված իրադարձությունների արժեքնե
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP հասցեները թաքցված են. բանալի բառով որոնումը բացառում է իրադարձությունների արժեքները։"
 
-msgid "Login attempts"
-msgstr "Մուտք գործման փորձեր"
-
-msgid "Simple IDS"
-msgstr "Պարզ IDS"
-
-msgid "Detection type"
-msgstr "Գործնական տեսակ"
-
-msgid "All event types"
-msgstr "Բոլոր իրադարձությունների տեսակները"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Վերջին 100 գրառումները"
@@ -46451,18 +46337,6 @@ msgstr "Հարցումների URL-ները, պարամետրերն ու բեռ�
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP հասցեները թաքցված են։"
-
-msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
-msgstr "IDS-ը ներկայումս անջատված է: Նշեք IDS_ENABLED=true ձեր .env ֆայլում՝ սկանավորումը ակտիվացնելու համար:"
-
-msgid "Events by day (last 7 days)"
-msgstr "Իրադարձություններ օրով (վերջին 7 օր)"
-
-msgid "Events by type (last 30 days)"
-msgstr "Իրադարձություններ տեսակով (վերջին 30 օր)"
-
-msgid "Top attacking IPs (last 30 days)"
-msgstr "Վերին հարձակվող IP-ներ (վերջին 30 օր)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -46492,9 +46366,6 @@ msgstr "Եզակի IP-ներ ըստ օրվա (վերջին 30 օր)"
 msgid "Failed attempts"
 msgstr "Ձախողված փորձեր"
 
-msgid "Failed"
-msgstr "Չհաստատված"
-
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Եզակի IP-ներ"
@@ -46509,14 +46380,8 @@ msgstr "Անանունացնե՞լ այս հաշիվը։ Անձնական տվյ
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Ջնջե՞լ այս հաշիվը։ Հաշիվը կնշվի որպես ջնջված, ոչ թե մշտապես կոչնչացվի։"
 
-msgid "Remove legal agreement"
-msgstr "Ջնջել իրավական համաձայնությունը"
-
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Հեռացնե՞լ իրավական համաձայնագիրը և դրա հետկանչի հարցումը։ Հաշվի հեռացման այլ հարցումները կպահպանվեն։"
-
-msgid "Request type"
-msgstr "Պահանջի տեսակ"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Այլ պորտալների հետ համօգտագործվող օգտատերերի հարցումները սահմանափակված են գլոբալ ադմինիստրատորներով։"
@@ -46527,26 +46392,8 @@ msgstr "Մոռացվելու իրավունք"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Հարցումը չհաջողվեց մշակել։ Հնարավոր է՝ այն փոխվել է, կամ գործողությունը սահմանափակված է։"
 
-msgid "User consent list"
-msgstr "Օգտատերերի համաձայնության ցուցակ"
-
-msgid "%count% file(s) could not be read (permissions) and were skipped."
-msgstr "%count% ֆայլ(եր) հնարավոր չէր կարդալ (թույլտվություններ) և բաց թողնվեցին։"
-
 msgid "A full scan can take several minutes."
 msgstr "Ամբողջական սկանավորումը կարող է տևել մի քանի րոպե։"
-
-msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
-msgstr "Նախորդ սկանավորումը (սկսվել է %date%-ին) ընդհատվել է առանց ավարտվելու — գործընթացն այլևս չի աշխատում։ Դուք կարող եք անվտանգ սկսել նորը։"
-
-msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
-msgstr "Սկանավորումը ընթացքի մեջ է (սկսվել է %date%-ին)։ Ամբողջական սկանավորումը կարող է տևել մի քանի րոպե; այս էջը կարող է անվտանգ վերաբեռնվել՝ առաջընթացը ստուգելու համար։"
-
-msgid "Alert history"
-msgstr "Ահազանգերի պատմություն"
-
-msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
-msgstr "Ահազանգումը ներկայումս դադարեցված է սպասարկման համար։ Այն ավտոմատ կերպով կվերսկսվի %date%-ին։"
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Վստա՞հ եք, որ ցանկանում եք վերակայել ընտրված օգտատերերի գաղտնաբառերը։"
@@ -46560,71 +46407,17 @@ msgstr "Ստուգեք ընթացիկ զեկույցը՝ այս գործողու
 msgid "Commonly used password detected"
 msgstr "Հայտնաբերվել է հաճախ օգտագործվող գաղտնաբառ"
 
-msgid "Currently processing"
-msgstr "Ներկայումս մշակվում է"
-
-msgid "E-mail settings need to be configured"
-msgstr "Էլ. փոստի կարգավորումները կարգին են"
-
-msgid "Establish new baseline"
-msgstr "Ստեղծել նոր ելակետ"
-
-msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
-msgstr "Յուրաքանչյուր սկանավորում, որը հայտնաբերել է ինչ-որ բան, պահպանվում է նույնիսկ շեղման լուծումից կամ նոր ելակետի ստեղծումից հետո — ի տարբերություն վերևի զեկույցի, մաքուր սկանավորումը կամ վերահիմնավորումը երբեք չի ջնջում սա։"
-
-msgid "File integrity"
-msgstr "Ֆայլերի ամբողջականություն"
-
-msgid "Files scanned"
-msgstr "Սկանավորված ֆայլեր"
-
 msgid "Forced password reset"
 msgstr "Պարտադիր գաղտնաբառի վերակայում"
-
-msgid "Git remote changed"
-msgstr "Git հեռակա փոխվել է"
 
 msgid "Invalid user IDs."
 msgstr "Անվավեր օգտատիրոջ ID-ներ։"
 
-msgid "Last scan"
-msgstr "Վերջին սկանավորում"
-
 msgid "Leave this field empty to scan all active users."
 msgstr "Թողեք այս դաշտը դատարկ՝ բոլոր ակտիվ օգտատերերին սկանավորելու համար։"
 
-msgid "No alert has been recorded yet."
-msgstr "Ահազանգ դեռ չի գրանցվել։"
-
-msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
-msgstr "Ելակետ դեռևս չկար՝ այս սկանավորումը ստեղծեց այն։ Փոփոխությունները կհայտնվեն հաջորդ սկանավորումից սկսած։"
-
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Բազային գիծ դեռ գոյություն չունի։ Առաջին սկանավորումը կստեղծի այն։"
-
-msgid "No changes detected since the baseline."
-msgstr "Ելակետից հետո փոփոխություններ չեն հայտնաբերվել։"
-
-msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
-msgstr "Դեռևս սկանավորում չի իրականացվել։ Գործարկեք այն այստեղից կամ հրամանի տողից՝ app:file-integrity:scan։"
-
-msgid "Password strength checker"
-msgstr "Գաղտնաբառի ուժեղության ստուգիչ"
-
-msgid "Password to confirm pausing alerts"
-msgstr "Գաղտնաբառ ահազանգերի դադարեցումը հաստատելու համար"
-
-msgid "Password to confirm the new baseline"
-msgstr "Գաղտնաբառ նոր ելակետը հաստատելու համար"
-
-msgid "Pause alerting for 1 hour (for maintenance)"
-msgstr "Դադարեցնել ահազանգումը 1 ժամով (սպասարկման համար)"
-
-msgid "Pause for 1 hour"
-msgstr "Դադարեցնել 1 ժամով"
-
-msgid "Permissions changed"
-msgstr "Թույլտվությունները փոխվել են"
 
 msgid "Request password change"
 msgstr "Հարցում գաղտնաբառի փոփոխման"
@@ -46632,44 +46425,20 @@ msgstr "Հարցում գաղտնաբառի փոփոխման"
 msgid "Run a new scan"
 msgstr "Գործարկել նոր սկանավորում"
 
-msgid "Run a scan now"
-msgstr "Կատարել սկանավորում հիմա"
-
 msgid "Run password strength scan"
 msgstr "Գործարկել գաղտնաբառի ուժի սկանավորում"
 
 msgid "Scanning passwords..."
 msgstr "Գաղտնաբառերի սկանավորում..."
 
-msgid "Schedule the scan from a system crontab, for example"
-msgstr "Պլանավորել սկանավորումը համակարգային crontab-ից, օրինակ"
-
 msgid "Some users were skipped or the operation failed."
 msgstr "Որոշ օգտատերեր բաց են թողնվել կամ գործողությունը ձախողվել է։"
-
-msgid "Stop"
-msgstr "Դադարեցնել"
-
-msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
-msgstr "Git-ի հեռակա կազմաձևումը (.git/config) փոխվել է։ Ստուգեք, արդյոք դա սպասվող էր։"
-
-msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
-msgstr "Սկանավորումը վաղաժամկետ դադարեցվեց, քանի որ ենթաթղթապանակը հնարավոր չէր կարդալ (ստուգեք ֆայլերի թույլտվությունները)։ Ստորև բերված արդյունքները կարող են մասնակի լինել։"
-
-msgid "This entry was truncated at capture time; see the CEF log for the complete list."
-msgstr "Այս գրառումը կրճատվել է գրավման պահին; ամբողջական ցանկը տեսեք CEF մատյանում։"
-
-msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
-msgstr "Այս զեկույցը համեմատում է տեղադրված ֆայլերը (բացառությամբ var/ և .git/, թեև .git/config-ը դեռևս վերահսկվում է հեռակա կապի գրավման դեպքում) վստահելի ելակետի հետ՝ անսպասելի ավելացումներ, փոփոխություններ կամ ջնջումներ հայտնաբերելու համար։"
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Այս զեկույցը ցուցակում է ակտիվ օգտատերերին, որոնց ընթացիկ գաղտնաբառը համընկնում է հաճախ օգտագործվող գաղտնաբառերի ցանկի հետ։ Գաղտնաբառն ինքը երբեք չի ցուցադրվում։"
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Այս սկանավորումը կարող է ժամանակ պահանջել, քանի որ յուրաքանչյուր ակտիվ օգտատիրոջ գաղտնաբառ պետք է ստուգվի հաճախ օգտագործվող գաղտնաբառերի ցանկի դեմ։ Գաղտնաբառերը երբեք չեն ցուցադրվում։"
-
-msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
-msgstr "Սա կվստահի բոլոր ընթացիկ ֆայլերը որպես ճիշտ, ներառյալ չստուգված փոփոխությունները։ Շարունակե՞լ"
 
 msgid "User IDs to scan"
 msgstr "Սկանավորման ենթակա օգտատերերի ID-ներ"
@@ -46683,17 +46452,8 @@ msgstr "Մինչ այժմ գտնված հաճախ օգտագործվող գաղ�
 msgid "Verified users"
 msgstr "Ստուգված օգտատերեր"
 
-msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
-msgstr "Դուք կարող եք դիտել վերջին զեկույցը ստորև։ Սկանավորման գործարկումը, ահազանգման դադարեցումը կամ նոր ելակետի ստեղծումը պահանջում է գլոբալ ադմինիստրատորի իրավունքներ։"
-
-msgid "files"
-msgstr "ֆայլեր"
-
 msgid "Acronym"
 msgstr "Հապավում"
-
-msgid "The sum of all values must be 100"
-msgstr "Բոլոր արժեքների գումարը պետք է լինի 100"
 
 msgid "This grading model is in use."
 msgstr "Այս գնահատման մոդելն օգտագործվում է։"
@@ -46746,9 +46506,6 @@ msgstr "Հարցման անվավեր պարամետրեր։"
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Բազմալեզու HTML փաստաթղթերը չեն աջակցվում ԱԲ խմբագրմամբ։"
 
-msgid "Next"
-msgstr "Հաջորդ"
-
 msgid "No actionable recommendations or document changes found."
 msgstr "Գործնական առաջարկություններ կամ փաստաթղթի փոփոխություններ չեն գտնվել։"
 
@@ -46769,9 +46526,6 @@ msgstr "Սպասում է վերանայման"
 
 msgid "Preview available"
 msgstr "Նախադիտումը հասանելի է"
-
-msgid "Previous"
-msgstr "Նախորդ"
 
 msgid "Restore original version"
 msgstr "Վերականգնել բնօրինակ տարբերակը"
@@ -46796,12 +46550,6 @@ msgstr "Ընտրեք առնվազն մեկ առաջարկություն։"
 
 msgid "Selected recommendations"
 msgstr "Ընտրված առաջարկություններ"
-
-msgid "Session"
-msgstr "Սեանս"
-
-msgid "Status"
-msgstr "Վիճակ"
 
 msgid "The AI analysis could not be completed."
 msgstr "ԱԲ վերլուծությունը չհաջողվեց ավարտել։"
@@ -46860,9 +46608,6 @@ msgstr "Բնօրինակ փաստաթուղթ"
 msgid "Proposed document"
 msgstr "Առաջարկվող փաստաթուղթ"
 
-msgid "Open document"
-msgstr "Բացել փաստաթուղթը"
-
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Վերլուծությունը հասել է ինքնուրույն փաստաթղթերի կազմաձևված %limit% սահմանաչափին։ Այլ փաստաթղթեր կարող են չներառված լինել։"
 
@@ -46878,53 +46623,8 @@ msgstr "Ռեժիմ՝ TXT (տեքստի մշակում)"
 msgid "Write your question for the AI..."
 msgstr "Գրեք ձեր հարցը AI-ին..."
 
-msgid "Navigation"
-msgstr "Նավիգացիա"
-
-msgid "Documents"
-msgstr "Փաստաթղթեր"
-
-msgid "AI analyzer"
-msgstr "AI վերլուծիչ"
-
-msgid "Course homepage"
-msgstr "Դասընթացի գլխավոր էջ"
-
-msgid "In progress"
-msgstr "Ընթացքի մեջ"
-
-msgid "Added"
-msgstr "Ավելացված"
-
-msgid "Removed"
-msgstr "Հեռացված"
-
 msgid "Mode: unsupported"
 msgstr "Ռեժիմ՝ չաջակցվող"
-
-msgid "AI provider"
-msgstr "ԱԶ տրամադրող"
-
-msgid "Prompt"
-msgstr "Հրահանգ"
-
-msgid "Answer"
-msgstr "Պատասխան"
-
-msgid "Student linking requests"
-msgstr "Ուսանողին կապելու խնդրանքներ"
-
-msgid "Linked to student"
-msgstr "Կապված է ուսանողի հետ"
-
-msgid "Student linking request accepted"
-msgstr "Ուսանողին կապելու խնդրանքն ընդունվել է"
-
-msgid "Student linking request rejected"
-msgstr "Ուսանողի կապի խնդրանքը մերժվել է"
-
-msgid "Student link removed"
-msgstr "Ուսանողի կապը հեռացվել է"
 
 msgid "This student linking request is no longer available."
 msgstr "Ուսանողի կապակցման այս հարցումը այլևս հասանելի չէ։"
@@ -46932,167 +46632,26 @@ msgstr "Ուսանողի կապակցման այս հարցումը այլևս �
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Այս ուսանողն արդեն կապակցված է մարդկային ռեսուրսների կառավարչին։"
 
-msgid "Request linking to student"
-msgstr "Խնդրել կապել ուսանողի հետ"
-
-msgid "Request linking with student"
-msgstr "Խնդրել կապ հաստատել ուսանողի հետ"
-
-msgid "Link me to student"
-msgstr "Հղել ինձ աշակերտին"
-
-msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
-msgstr "Խնդրում ենք ընտրել ուսանողին, որի հետ կապ հաստատման հղում եք խնդրում, որպեսզի վարչական անձնակազմը կարողանա վերանայել և հաստատել ձեր խնդրանքը: Խնդրում ենք հաշվի առնել, որ նախ պետք է հետևել համապատասխան վարչական պրոցեդուրներին, որպեսզի վարչությունը օրինականորեն կարողանա ընդունել ձեր խնդրանքը:"
-
-msgid "Linking request added"
-msgstr "Կապման խնդրանքը ավելացվել է"
-
 msgid "No new linking requests were needed."
 msgstr "Նոր կապակցման հարցումներ անհրաժեշտ չէին։"
 
 msgid "Select no more than 100 students at a time."
 msgstr "Միաժամանակ ընտրեք ոչ ավելի քան 100 ուսանող։"
 
-msgid "Report role matrix"
-msgstr "Հաշվետվության դերերի մատրից"
-
-msgid "Report permission categories"
-msgstr "Հաշվետվության թույլտվությունների կատեգորիաներ"
-
-msgid "Permission"
-msgstr "Թույլտվություն"
-
-msgid "Canonical URL"
-msgstr "Կանոնական URL"
-
-msgid "Legacy URL"
-msgstr "ժառանգական URL"
-
-msgid "Permission category"
-msgstr "Թույլտվության կատեգորիա"
-
-msgid "Teachers time report"
-msgstr "Ուսուցիչների ժամանակի հաշվետվություն"
-
-msgid "Excel export"
-msgstr "Excel արտահանում"
-
 msgid "Invalid date range."
 msgstr "Անվավեր ամսաթվերի միջակայք։"
-
-msgid "Time spent between %s and %s"
-msgstr "%s-ից մինչև %s անցկացրած ժամանակ"
-
-msgid "Time report including all courses and sessions, by teacher"
-msgstr "Ժամանակային զեկույց բոլոր դասընթացների և սեսիաների համար, ըստ հաշվապահի"
-
-msgid "Time report for course %s"
-msgstr "Ժամանակային զեկույց դասընթացի համար %s"
-
-msgid "Time report for session %s"
-msgstr "Ժամանակային հաշվետվություն %s սեանսի համար"
-
-msgid "Time report for teacher %s"
-msgstr "Ժամանակային հաշվետվություն դասախոս %s-ի համար"
-
-msgid "Tutor"
-msgstr "Դասախոս"
-
-msgid "Total time"
-msgstr "Ընդհանուր ժամանակ"
-
-msgid "Code"
-msgstr "Կոդ"
-
-msgid "Tutor name"
-msgstr "Դասախոսի անուն"
-
-msgid "Time spent in portal"
-msgstr "Պորտալում անցկացրած ժամանակ"
-
-msgid "First login in platform"
-msgstr "Առաջին մուտքը հարթակում"
-
-msgid "Latest login in platform"
-msgstr "Վերջին մուտքը հարթակում"
 
 msgid "Number of students"
 msgstr "Ուսանողների քանակ"
 
-msgid "Number of works"
-msgstr "Աշխատանքների քանակ"
-
-msgid "Last work"
-msgstr "Վերջին աշխատանք"
-
-msgid "h"
-msgstr "ժ"
-
-msgid "Access denied"
-msgstr "Մուտքը դրսևորված է"
-
-msgid "Add"
-msgstr "Ավելացնել"
-
-msgid "An error occurred. Please try again."
-msgstr "Սխալ է տեղի ունեցել: Խնդրում ենք նորից փորձել:"
-
-msgid "Back"
-msgstr "Հետ"
-
-msgid "Cancel"
-msgstr "Չեղարկել"
-
-msgid "Category exists"
-msgstr "Կատեգորիան գոյություն ունի"
-
 msgid "Check the gradebook and its dependencies."
 msgstr "Ստուգեք գնահատականների մատյանը և դրա կախվածությունները։"
-
-msgid "Course"
-msgstr "Դասընթաց"
-
-msgid "Course list"
-msgstr "Դասընթացների ցուցակ"
-
-msgid "Depends on assessments"
-msgstr "Կախված է գնահատականներից"
-
-msgid "Detail"
-msgstr "Մանրամասներ"
-
-msgid "Edit"
-msgstr "Խմբագրել"
-
-msgid "Gradebooks"
-msgstr "Վարկանիշային տետրեր"
-
-msgid "Loading"
-msgstr "Բեռնվում է"
 
 msgid "Mandatory courses"
 msgstr "Պարտադիր դասընթացներ"
 
-msgid "Minimum number of assessments to validate"
-msgstr "Նվազագույն գնահատականների քանակ վալիդացման համար"
-
-msgid "Name"
-msgstr "Անուն"
-
 msgid "Name or course code"
 msgstr "Անվանում կամ դասընթացի կոդ"
-
-msgid "No"
-msgstr "Ոչ"
-
-msgid "No results found"
-msgstr "Արդյունքներ չեն գտնվել"
-
-msgid "Not found"
-msgstr "Չգտնվեց"
-
-msgid "Number of assessments to validate in dependencies"
-msgstr "Գնահատականների քանակը վալիդացնելու համար կախվածություններում"
 
 msgid "Other courses"
 msgstr "Այլ դասընթացներ"
@@ -47100,59 +46659,17 @@ msgstr "Այլ դասընթացներ"
 msgid "Other courses passed"
 msgstr "Այլ անցած դասընթացներ"
 
-msgid "Passed"
-msgstr "Հաստատված"
-
-msgid "Reset"
-msgstr "Զրոյացնել"
-
-msgid "Save"
-msgstr "Պահպանել"
-
-msgid "Search"
-msgstr "Որոնել"
-
 msgid "The required number exceeds the selected dependencies."
 msgstr "Պահանջվող քանակը գերազանցում է ընտրված կախվածությունները։"
 
-msgid "This gradebook has no dependency"
-msgstr "Այս գնահատականը կախվածություն չունի"
-
-msgid "Update successful"
-msgstr "Նորեցվեց հաջողությամբ"
-
-msgid "Users"
-msgstr "Օգտատերեր"
-
-msgid "Weight"
-msgstr "Քաշ"
-
-msgid "Yes"
-msgstr "Այո"
-
-msgid "Special exports"
-msgstr "Հատուկ արտահանումներ"
-
-msgid "Special create full backup"
-msgstr "Հատուկ ստեղծել ամբողջական պատճեն"
-
-msgid "Special let me select items"
-msgstr "Հատուկ թողնել ինձ ընտրել տարրերը"
-
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Սա շատ ծանր գործողություն է։ Կատարեք այն սովորական օգտագործման ժամերից դուրս։"
-
-msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
-msgstr "Արտահանման մեջ ներառված են սևագիր (չհրապարակված) փաստաթղթերը. դրանց ֆայլի անունը վերջանում է (#)-ով՝ ընդլայնումից առաջ։"
 
 msgid "Selecting a session also includes the base course documents."
 msgstr "Նիստ ընտրելիս ներառվում են նաև բազային դասընթացի փաստաթղթերը։"
 
 msgid "No documents to export."
 msgstr "Արտահանելու փաստաթղթեր չկան։"
-
-msgid "Create a backup"
-msgstr "Ստեղծել պատճեն"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Մասնակի միավոր. որոշ պատասխաններ դեռ չեն վերանայվել։"
@@ -47232,12 +46749,6 @@ msgstr "Այս վարժությունում ձեռքով գնահատելու հ
 msgid "This exercise is locked by gradebook."
 msgstr "Այս վարժությունը կողպված է գնահատականների մատյանի կողմից։"
 
-msgid "Assign users to URLs from CSV"
-msgstr "Օգտատերերի վերագրում URL-ներին CSV-ից"
-
-msgid "Remove users from URLs with a CSV file"
-msgstr "Օգտատերերի հեռացում URL-ներից CSV ֆայլով"
-
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Վերբեռնեք CSV ֆայլ երկու սյունակով՝ օգտանուն և url։ Յուրաքանչյուր url պետք է սկսվի https://-ով և ավարտվի /-ով։ Առկա նշանակումները չեն հեռացվի։"
 
@@ -47291,9 +46802,6 @@ msgstr "Slack ալիք"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "Ալիքի ID (օր.՝ C0123456789) այս դասընթացի ծանուցումների համար։ Թողեք դատարկ՝ հարթակի ալիքն օգտագործելու համար։ Նախ հրավիրեք Slack հավելվածը ալիք։"
-
-msgid "this password  is too simple. Use a pass like this"
-msgstr "այս գաղտնաբառը շատ պարզ է: Օգտագործեք այսպիսի գաղտնաբառ"
 
 msgid "This version will be restored. The current content stays in the history."
 msgstr "Այս տարբերակը կվերականգնվի։ Ընթացիկ բովանդակությունը կմնա պատմության մեջ։"

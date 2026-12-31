@@ -5817,6 +5817,14 @@ When("I restore the remembered value of the field {string}", async ({ page }, fi
   await fillReliably(await resolveField(page, field), rememberedFieldValues[field])
 })
 
+// New, for toolLp.feature: a date chosen in a calendar depends on the day of the run.
+Then("the field {string} should have the remembered value", async ({ page }, field: string) => {
+  if (!(field in rememberedFieldValues)) {
+    throw new Error(`No value remembered for "${field}" — run "I remember the value of the field ..." first.`)
+  }
+  await expect(await resolveField(page, field)).toHaveValue(rememberedFieldValues[field])
+})
+
 // Turns on main menu entries (comma-separated keys) in the "Main menu entries" JSON (display.show_tabs),
 // keeping every other entry as it is.
 When("I enable the menu entries {string} in the field {string}", async ({ page }, keys: string, field: string) => {

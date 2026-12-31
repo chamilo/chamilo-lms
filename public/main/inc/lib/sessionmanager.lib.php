@@ -7802,6 +7802,31 @@ class SessionManager
     }
 
     /**
+     * Whether a registration link may enrol a new account in this session: one of the current access URL,
+     * with courses, and not hidden from the catalogue.
+     */
+    public static function isListedForRegistration(int $sessionId): bool
+    {
+        $session = api_get_session_entity($sessionId);
+        if (null === $session || $session->getNbrCourses() <= 0) {
+            return false;
+        }
+
+        $urlId = api_get_current_access_url_id();
+        $inUrl = false;
+        foreach ($session->getUrls() as $relation) {
+            $inUrl = $inUrl || $relation->getUrl()?->getId() === $urlId;
+        }
+        if (!$inUrl) {
+            return false;
+        }
+
+        $hidden = (new ExtraFieldValue('session'))->get_values_by_handler_and_field_variable($sessionId, 'hide_from_catalog');
+
+        return !(is_array($hidden) && 1 === (int) ($hidden['value'] ?? 0));
+    }
+
+    /**
      * Get the session coached by a user (general coach and course-session coach).
      *
      * @param int  $coachId                       The coach id

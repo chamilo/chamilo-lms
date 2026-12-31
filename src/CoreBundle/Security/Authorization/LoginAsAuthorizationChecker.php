@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Security\Authorization;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
@@ -47,6 +48,7 @@ final class LoginAsAuthorizationChecker
         private readonly UserRepository $userRepository,
         private readonly RoleHierarchyInterface $roleHierarchy,
         private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly AccessUrlScopeHelper $accessUrlScope,
     ) {}
 
     /**
@@ -62,13 +64,15 @@ final class LoginAsAuthorizationChecker
         // Rule 2: target is a platform admin -> require global-admin-edits-admin policy.
         if ($this->isPlatformAdmin($target)) {
             return $this->globalAdminCanEditAdmin($impersonator, $target)
-                && $this->isInAdminUrlScope($impersonator, $target);
+                && $this->isInAdminUrlScope($impersonator, $target)
+                && $this->mayEditAccount($impersonator, $target);
         }
 
         // Rule 3: impersonator is a platform admin -> may impersonate any non-admin target
         // of the access URLs they manage.
         if ($this->isPlatformAdmin($impersonator)) {
-            return $this->isInAdminUrlScope($impersonator, $target);
+            return $this->isInAdminUrlScope($impersonator, $target)
+                && $this->mayEditAccount($impersonator, $target);
         }
 
         // Rule 4: session administrator path.
@@ -145,6 +149,16 @@ final class LoginAsAuthorizationChecker
         }
 
         return [] !== array_intersect($this->getUrlIds($impersonator), $this->getUrlIds($target));
+    }
+
+    /**
+     * To log in as a user gives everything that the account can do, so an admin may only do it with the accounts
+     * they may edit, see AccessUrlScopeHelper::canEditUser(). With a single access URL there is no scope, and an
+     * admin may not even be registered on it.
+     */
+    private function mayEditAccount(User $impersonator, User $target): bool
+    {
+        return !$this->accessUrlHelper->isMultiple() || $this->accessUrlScope->canEditUser($impersonator, $target);
     }
 
     private function isMainUrlAdmin(User $user): bool

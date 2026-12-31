@@ -94,7 +94,7 @@
                   :class="getEntryIconContainerClass(slotProps.data)"
                   class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border"
                 >
-                  <v-icon
+                  <BaseIcon
                     :icon="getEntryIcon(slotProps.data)"
                     class="text-lg"
                   />
@@ -391,6 +391,7 @@ import { useI18n } from "vue-i18n"
 import { useFormatDate } from "../../composables/formatDate"
 import prettyBytes from "pretty-bytes"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import Upload from "../filemanager/Upload.vue"
 
@@ -618,11 +619,11 @@ function getEntryTypeLabel(entry) {
 function getEntryIcon(entry) {
   const type = getEntryType(entry)
 
-  if (type === "folder") return "mdi-folder"
-  if (type === "image") return "mdi-file-image-outline"
-  if (type === "video") return "mdi-file-video-outline"
-  if (type === "audio") return "mdi-file-music-outline"
-  return "mdi-file-document-outline"
+  if (type === "folder") return "folder-generic"
+  if (type === "image") return "file-image"
+  if (type === "video") return "file-video"
+  if (type === "audio") return "file-audio"
+  return "file-text"
 }
 
 function getEntryIconContainerClass(entry) {

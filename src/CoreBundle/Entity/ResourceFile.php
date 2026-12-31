@@ -96,7 +96,8 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
             deserialize: false,
             name: 'add_variant'
         ),
-        new GetCollection(security: "is_granted('ROLE_USER')"),
+        // Not filtered by what the user may read, and unused by the interface: administrators only.
+        new GetCollection(security: "is_granted('ROLE_ADMIN')"),
     ],
     normalizationContext: [
         'groups' => [

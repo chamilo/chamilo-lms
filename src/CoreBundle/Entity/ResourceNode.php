@@ -53,7 +53,8 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Put(security: "is_granted('EDIT', object)"),
         new Patch(security: "is_granted('EDIT', object)"),
         new Delete(security: "is_granted('DELETE', object)"),
-        new GetCollection(security: "is_granted('ROLE_USER')"),
+        // Not filtered by what the user may read, and unused by the interface: administrators only.
+        new GetCollection(security: "is_granted('ROLE_ADMIN')"),
     ],
     normalizationContext: [
         'groups' => [

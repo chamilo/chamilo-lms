@@ -897,6 +897,10 @@ switch ($action) {
 
         if ($form->validate()) {
             $data = $form->getSubmitValues();
+            // Learners may be allowed to publish: their HTML is filtered before it is stored and sent.
+            if (!api_is_allowed_to_edit(false, true)) {
+                $data['content'] = Security::remove_XSS($data['content'], STUDENT);
+            }
             $data['users'] = $data['users'] ?? [];
             $sendToUsersInSession = $canWidenRecipients && isset($data['send_to_users_in_session']);
             $sendMeCopy = isset($data['send_me_a_copy_by_email']);

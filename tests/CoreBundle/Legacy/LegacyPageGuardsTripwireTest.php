@@ -70,6 +70,14 @@ final class LegacyPageGuardsTripwireTest extends TestCase
         );
     }
 
+    public function testLearnerAnnouncementContentIsFilteredBeforeItIsStored(): void
+    {
+        $this->assertStringContainsString(
+            '$data[\'content\'] = Security::remove_XSS($data[\'content\'], STUDENT);',
+            $this->page('announcements/announcements.php')
+        );
+    }
+
     private function page(string $path): string
     {
         return (string) file_get_contents(__DIR__.'/../../../public/main/'.$path);

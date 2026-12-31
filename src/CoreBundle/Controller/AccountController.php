@@ -128,6 +128,8 @@ class AccountController extends BaseController
         // When rotating password (forced update), we also hide the 2FA widget
         $isRotation = $request->query->getBoolean('rotate', false);
 
+        $session = $request->getSession();
+
         $form = $this->createForm(ChangePasswordType::class, [
             'enable2FA' => $user->getMfaEnabled(),
         ], [
@@ -136,10 +138,11 @@ class AccountController extends BaseController
             'password_hasher' => $passwordHasher,
             'enable_2fa_field' => $twoFaEnabledGlobally && !$isRotation,
             'global_2fa_enabled' => $twoFaEnabledGlobally,
+            // The code typed to enable 2FA must match the secret shown in the QR code.
+            'pending_mfa_secret' => $session->get('temporary_mfa_secret'),
         ]);
         $form->handleRequest($request);
 
-        $session = $request->getSession();
         $qrCodeBase64 = null;
         $showQRCode = false;
 

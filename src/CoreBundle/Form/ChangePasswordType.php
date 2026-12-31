@@ -131,6 +131,14 @@ class ChangePasswordType extends AbstractType
                         if (!$totp->verify((string) $code)) {
                             $form->get('confirm2FACode')->addError(new FormError('The 2FA code is invalid or expired.'));
                         }
+                    } elseif ($enable2FA) {
+                        // First activation: the new secret only lives in the session until the
+                        // user proves, with a valid code, that their authenticator app holds it.
+                        $pendingSecret = (string) ($options['pending_mfa_secret'] ?? '');
+
+                        if ('' === $pendingSecret || !TOTP::create($pendingSecret)->verify((string) $code)) {
+                            $form->get('confirm2FACode')->addError(new FormError('The 2FA code is invalid or expired.'));
+                        }
                     }
                 }
             }
@@ -148,6 +156,8 @@ class ChangePasswordType extends AbstractType
             'user' => null,
             'portal_name' => 'Chamilo',
             'password_hasher' => null,
+            // Secret generated for a first 2FA activation, not saved yet (see AccountController).
+            'pending_mfa_secret' => null,
         ]);
     }
 

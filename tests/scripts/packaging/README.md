@@ -1,3 +1,28 @@
+Building the release ZIP
+========================
+
+Maintainers build the official release ZIP before attaching it to the GitHub release.
+Use this script to build the ZIP:
+
+```bash
+php tests/scripts/packaging/build-release-zip.php HEAD /path/to/output-directory
+```
+
+Arguments are optional: the first is a committed Git revision (default: `HEAD`), and the second is an existing
+output directory (default: the parent of the repository). The output is named `chamilo-<version>.zip`, using
+`version.php` from that revision. The script refuses to overwrite an existing ZIP.
+
+Requirements on Linux: Git, tar, Composer, PHP with the zip extension, and Node.js.
+The script exports the selected revision into a temporary directory, without local configuration or uncommitted
+changes. It installs PHP dependencies from `composer.lock` with
+`composer install --no-dev --optimize-autoloader`, installs the locked JavaScript dependencies, builds the
+frontend, and checks that the production console starts. It then creates a ZIP with the files at its root,
+as in previous official releases. It does not publish anything.
+
+The ZIP contains no Composer development dependencies. It also leaves out tests, repository and editor tooling
+(see `.gitattributes`), `node_modules/`, generated `.env` files, caches and logs.
+Development checkouts should continue to use `composer install` to get the development tools.
+
 Git log script to pre-generate changelog
 ========================================
 

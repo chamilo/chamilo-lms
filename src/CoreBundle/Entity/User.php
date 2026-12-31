@@ -1244,7 +1244,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         return $this->theme;
     }
 
-    public function setTheme(string $theme): self
+    public function setTheme(?string $theme): self
     {
         $this->theme = $theme;
 

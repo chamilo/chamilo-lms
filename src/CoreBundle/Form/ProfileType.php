@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Form;
 
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Form\Type\IllustrationType;
+use Chamilo\CoreBundle\Helpers\ThemeHelper;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Service\User\ProfileNotificationPreferences;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -41,6 +42,7 @@ class ProfileType extends AbstractType
         private readonly LanguageRepository $languageRepository,
         private readonly SettingsManager $settingsManager,
         private readonly ProfileNotificationPreferences $notificationPreferences,
+        private readonly ThemeHelper $themeHelper,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
     ) {}
@@ -106,7 +108,7 @@ class ProfileType extends AbstractType
         $requiredHigh = $expand($requiredOptions);
 
         $languages = array_flip($this->languageRepository->getAllAvailableToArray(true, true));
-        $ignoredKeys = ['theme'];
+        $userThemeEnabled = 'true' === (string) $this->settingsManager->getSetting('profile.user_selected_theme', true);
 
         $pauseTrainingFields = [
             'pause_formation',
@@ -176,8 +178,18 @@ class ProfileType extends AbstractType
             ],
             'theme' => [
                 'field' => 'theme',
-                'type' => TextType::class,
-                'label' => 'Theme (stylesheet)',
+                'type' => ChoiceType::class,
+                'label' => 'Graphical theme',
+                'form_options' => function (): array {
+                    $themes = $this->themeHelper->getSelectableThemes();
+
+                    return [
+                        'choices' => array_map('strval', array_keys($themes)),
+                        'choice_label' => static fn (string $slug): string => $themes[$slug],
+                        'choice_translation_domain' => false,
+                        'placeholder' => 'Platform default',
+                    ];
+                },
             ],
             'date_of_birth' => [
                 'field' => 'date_of_birth',
@@ -222,11 +234,11 @@ class ProfileType extends AbstractType
             $fieldsVisibility,
             $visibleHigh,
             $hasFine,
-            $ignoredKeys,
+            $userThemeEnabled,
             $usersTimezonesEnabled,
             $addressGeolocalizationEnabled
         ): bool {
-            if (\in_array($key, $ignoredKeys, true)) {
+            if ('theme' === $key && !$userThemeEnabled) {
                 return false;
             }
 
@@ -258,14 +270,9 @@ class ProfileType extends AbstractType
         ) use (
             $fieldsVisibility,
             $editableHigh,
-            $ignoredKeys,
             $usersTimezonesEnabled,
             $addressGeolocalizationEnabled
         ): bool {
-            if (\in_array($key, $ignoredKeys, true)) {
-                return false;
-            }
-
             if ('timezone' === $key) {
                 return $usersTimezonesEnabled;
             }
@@ -455,9 +462,6 @@ class ProfileType extends AbstractType
 
         if ($hasFine) {
             foreach ($fieldsVisibility as $key => $bool) {
-                if (\in_array($key, $ignoredKeys, true)) {
-                    continue;
-                }
                 if (!\in_array($key, $coreKeys, true)) {
                     $extraAllowlist[] = $key;
                     $extraEditableMap[$key] = (bool) $bool;

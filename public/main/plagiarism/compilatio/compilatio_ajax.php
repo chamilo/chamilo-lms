@@ -17,7 +17,8 @@ if (isset($_GET['workid'])) {
     $result = '';
     foreach ($workList as $workId) {
         // The id comes from the request: only documents of the current course.
-        if (!empty($workId) && workIsInCourse((int) $workId, api_get_course_int_id())) {
+        $workId = (int) $workId;
+        if ($workId > 0 && workIsInCourse($workId, api_get_course_int_id())) {
             $result .= $compilatio->giveWorkIdState($workId);
         }
     }

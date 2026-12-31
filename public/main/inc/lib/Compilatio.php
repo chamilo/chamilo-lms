@@ -535,6 +535,7 @@ class Compilatio
      */
     public function giveWorkIdState($workId)
     {
+        $workId = (int) $workId;
         $courseId = api_get_course_int_id();
         $compilatioId = $this->getCompilatioId($workId, $courseId);
 

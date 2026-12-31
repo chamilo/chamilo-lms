@@ -65,6 +65,15 @@ function workIsInCourseSession(int $workId, int $courseId, int $sessionId): bool
 }
 
 /**
+ * Checks that a submission is one of the given folder and belongs to the course and session: the folder alone is not
+ * enough, as a course folder holds the submissions of every session.
+ */
+function workItemIsInFolderOfCourseSession(int $itemId, int $workId, int $courseId, int $sessionId): bool
+{
+    return workItemIsInFolder($itemId, $workId) && workIsInCourseSession($itemId, $courseId, $sessionId);
+}
+
+/**
  * Displays action links (for admins, authorized groups members and authorized students).
  *
  * @param   int Whether to show tool options

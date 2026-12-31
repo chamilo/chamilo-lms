@@ -923,13 +923,14 @@ Feature: Special admin settings flows (platform searches, extra fields, teardown
     # a long-lived box, can list the just-created session's name too, and
     # that hidden <option> sorted before the real, visible heading text in
     # DOM order.
-    Given I am on "/main/session/session_add.php"
+    Given I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     And I fill in the following:
       | title | Order By Id Test Session |
-    And I select "jmontoya" from the ajax select "coach_username"
+    And I replace the session tutors with "jmontoya"
     And I wait for the page content to settle
-    And I press "submit"
+    And I press "session_add_submit"
     And I wait for the page to be loaded when ready
     Then I should see "Add courses to this session"
 

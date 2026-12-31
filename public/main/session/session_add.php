@@ -18,6 +18,18 @@ SessionManager::protectSession(null, false);
 
 api_protect_limit_for_session_admin();
 
+// The administrators have this form in Vue. It stays here for the tutors that create their own sessions, and for the
+// extra fields that Vue does not support: then Vue links to this page with legacy=1.
+$legacyEditor = '1' === ($_GET['legacy'] ?? '');
+if (!$legacyEditor
+    && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)
+    && (api_is_platform_admin() || api_is_session_admin())
+) {
+    header('Location: /admin/session-add');
+
+    exit;
+}
+
 $formSent = 0;
 $errorMsg = '';
 
@@ -146,7 +158,7 @@ $(function() {
         storeSelect2Values('coach_username');
         storeSelect2Values('system_template');
         var selectedSessionId = $(this).find('option:selected').val();
-        window.location.href = '/main/session/session_add.php?fromSessionId=' + selectedSessionId;
+        window.location.href = '/main/session/session_add.php?".($legacyEditor ? 'legacy=1&' : '')."fromSessionId=' + selectedSessionId;
     });
 
     // Attach event to form submit to clear sessionStorage

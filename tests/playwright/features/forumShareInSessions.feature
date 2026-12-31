@@ -25,20 +25,21 @@ Feature: Base course forums shared in sessions
   @slow-scenario
   Scenario: Create the session with the TEMP course and a learner
     Given I am a platform administrator
-    And I am on "/main/session/session_add.php"
+    And I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     When I fill in the following:
       | title | Forum sharing session test |
-    And I select "jmontoya" from the ajax select "coach_username"
-    And I press "submit"
+    And I replace the session tutors with "jmontoya"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
-    And I select "TEMP" from the ajax select "courses"
-    And I press "submit"
+    And I choose "TEMP" in the session enrollment list
+    And I press "session_enrollment_submit"
     And wait very long for the page to be loaded
     Then I should see "Subscribe users to this session"
-    And I select "acostea" from the ajax select "users"
-    And I press "submit"
+    And I choose "acostea" in the session enrollment list
+    And I press "session_enrollment_submit"
     And wait very long for the page to be loaded
     Then I should see "Forum sharing session test"
     And I should see "acostea"

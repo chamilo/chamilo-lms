@@ -61,27 +61,30 @@
 #   row-scoped delete button, PrimeVue ConfirmDialog "Yes" — same dead-page
 #   situation as class.feature's usergroups.php). Rewrote both delete
 #   scenarios against the current Vue page instead of porting verbatim.
+# - The administrator creates the sessions in Vue now (SessionAdd.vue, then SessionEnrollmentStep.vue), with the
+#   steps of sessionEditVue.steps.ts: the notes above about the ajax selects are about the former legacy form.
 Feature: Session access
   In order to access a session
   The teacher must be registered as a session coach for this course
 
   Scenario: Create session 1
     Given I am a platform administrator
-    And I am on "/main/session/session_add.php"
+    And I am on "/admin/session-add"
+    And I wait for the element "#title" to appear
     When I fill in the following:
       | title | Session1 |
-    And I select "jmontoya" from the ajax select "coach_username"
-    And I press "submit"
+    And I replace the session tutors with "jmontoya"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
     And I should see "Session1"
-    Then I select "TEMPPRIVATE" from the ajax select "courses"
-    And I press "submit"
+    Then I choose "TEMPPRIVATE" in the session enrollment list
+    And I press "session_enrollment_submit"
     And wait very long for the page to be loaded
     Then I should not see an error
     And I should see "Subscribe users to this session"
-    Then I select "fapple" from the ajax select "users"
-    And I press "submit"
+    Then I choose "fapple" in the session enrollment list
+    And I press "session_enrollment_submit"
     And wait very long for the page to be loaded
     Then I should see "Session1"
     Then I should see "TEMPPRIVATE"
@@ -89,33 +92,35 @@ Feature: Session access
 
   Scenario: Check if same session exists.
     Given I am a platform administrator
-    And I am on "/main/session/session_add.php"
+    And I am on "/admin/session-add"
     And I wait very long for the page to be loaded
+    And I wait for the element "#title" to appear
     When I fill in the following:
       | title | Session1 |
-    And I select "jmontoya" from the ajax select "coach_username"
-    And I press "submit"
+    And I replace the session tutors with "jmontoya"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Session title already exists"
 
   Scenario: Create session 2
     Given I am a platform administrator
-    And I am on "/main/session/session_add.php"
+    And I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     When I fill in the following:
       | title | Session2 |
-    And I select "jmontoya" from the ajax select "coach_username"
-    And I press "submit"
+    And I replace the session tutors with "jmontoya"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
     And I should see "Session2"
-    Then I select "TEMPPRIVATE" from the ajax select "courses"
-    And I press "submit"
+    Then I choose "TEMPPRIVATE" in the session enrollment list
+    And I press "session_enrollment_submit"
     And wait very long for the page to be loaded
     Then I should not see an error
     Then I should see "Subscribe users to this session"
-    Then I select "Michela" from the ajax select "users"
-    And I press "submit"
+    Then I choose "Michela" in the session enrollment list
+    And I press "session_enrollment_submit"
     And wait for the page to be loaded
     Then I should see "Session2"
     Then I should see "TEMPPRIVATE"

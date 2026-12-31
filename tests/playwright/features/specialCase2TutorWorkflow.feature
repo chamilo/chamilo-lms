@@ -115,17 +115,19 @@ Feature: Special case 2 — tutor workflow
     # deletes its own sessions in its teardown, and four would not be enough anyway, so this file creates the five it
     # needs, with the extra field values the learner chose (domaine "vie-quotidienne", theme "theme1"), and deletes
     # them in its own teardown scenario.
-    When I am on "/main/session/session_add.php"
+    When I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     And I fill in the following:
       | title | TutorSession 1 |
-    And I press "submit"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
-    When I select "TEMP" from the ajax select "courses"
-    And I press "submit"
+    When I choose "TEMP" in the session enrollment list
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
-    And I press "submit"
+    Then I should see "Subscribe users to this session"
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
     Then I should not see an error
     When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
@@ -135,17 +137,19 @@ Feature: Special case 2 — tutor workflow
     And I save the session
     Then I should not see an error
 
-    When I am on "/main/session/session_add.php"
+    When I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     And I fill in the following:
       | title | TutorSession 2 |
-    And I press "submit"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
-    When I select "TEMP" from the ajax select "courses"
-    And I press "submit"
+    When I choose "TEMP" in the session enrollment list
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
-    And I press "submit"
+    Then I should see "Subscribe users to this session"
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
     Then I should not see an error
     When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
@@ -155,17 +159,19 @@ Feature: Special case 2 — tutor workflow
     And I save the session
     Then I should not see an error
 
-    When I am on "/main/session/session_add.php"
+    When I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     And I fill in the following:
       | title | TutorSession 3 |
-    And I press "submit"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
-    When I select "TEMP" from the ajax select "courses"
-    And I press "submit"
+    When I choose "TEMP" in the session enrollment list
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
-    And I press "submit"
+    Then I should see "Subscribe users to this session"
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
     Then I should not see an error
     When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
@@ -175,17 +181,19 @@ Feature: Special case 2 — tutor workflow
     And I save the session
     Then I should not see an error
 
-    When I am on "/main/session/session_add.php"
+    When I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     And I fill in the following:
       | title | TutorSession 4 |
-    And I press "submit"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
-    When I select "TEMP" from the ajax select "courses"
-    And I press "submit"
+    When I choose "TEMP" in the session enrollment list
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
-    And I press "submit"
+    Then I should see "Subscribe users to this session"
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
     Then I should not see an error
     When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element
@@ -195,17 +203,19 @@ Feature: Special case 2 — tutor workflow
     And I save the session
     Then I should not see an error
 
-    When I am on "/main/session/session_add.php"
+    When I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     And I fill in the following:
       | title | TutorSession 5 |
-    And I press "submit"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
-    When I select "TEMP" from the ajax select "courses"
-    And I press "submit"
+    When I choose "TEMP" in the session enrollment list
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
-    And I press "submit"
+    Then I should see "Subscribe users to this session"
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
     Then I should not see an error
     When I click the ":is(a[href*='session_edit.php?page=resume_session.php'], a[href*='/admin/session-edit?id_session='])" element

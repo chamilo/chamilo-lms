@@ -43,20 +43,21 @@ Feature: Export platform users from the modern administration page
     Given I am a platform administrator
     And I am on "/admin/session-list?keyword=QA+User+Export+01A"
     And I delete the session "QA User Export 01A" if present
-    And I am on "/main/session/session_add.php"
+    And I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     When I fill in the following:
       | title | QA User Export 01A |
-    And I select "jmontoya" from the ajax select "coach_username"
-    And I press "submit"
+    And I replace the session tutors with "jmontoya"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
-    And I select "TEMP" from the ajax select "courses"
-    And I press "submit"
+    And I choose "TEMP" in the session enrollment list
+    And I press "session_enrollment_submit"
     And wait very long for the page to be loaded
     Then I should see "Subscribe users to this session"
-    And I select "acostea" from the ajax select "users"
-    And I press "submit"
+    And I choose "acostea" in the session enrollment list
+    And I press "session_enrollment_submit"
     And wait very long for the page to be loaded
     And I am on "/admin/user-export"
     And I wait for the element "#course_code" to appear

@@ -17,12 +17,13 @@ Feature: General tutor planning report
 
   Scenario: Create the session shown in this feature
     Given I am a platform administrator
-    And I am on "/main/session/session_add.php"
+    And I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     When I fill in the following:
       | title | Tutor planning session |
-    And I select "jmontoya" from the ajax select "coach_username"
-    And I press "submit"
+    And I replace the session tutors with "jmontoya"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
     And I should not see an error

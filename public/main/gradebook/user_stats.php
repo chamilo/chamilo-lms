@@ -3,6 +3,8 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 
 require_once __DIR__.'/../inc/global.inc.php';
 
@@ -15,6 +17,15 @@ $isDrhOfCourse = CourseManager::isUserSubscribedInCourseAsDrh(
 
 if (!$isDrhOfCourse) {
     GradebookUtils::block_students();
+}
+
+// The teachers have this page in Vue. The human resources managers of the course still need this one.
+if (Container::$container->get(IsAllowedToEditHelper::class)->check(coach: true)) {
+    header('Location: /gradebook/redirect?'.http_build_query(
+        ['view' => 'learner', 'userId' => (int) ($_GET['userid'] ?? 0)] + $_GET
+    ));
+
+    exit;
 }
 $interbreadcrumb[] = [
     'url' => Category::getUrl(),

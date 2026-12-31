@@ -85,6 +85,7 @@ final readonly class GradebookEvaluationStatisticsProvider implements ProviderIn
             'categoryId' => (int) $category->getId(),
             'title' => (string) $evaluation->getTitle(),
             'maxScore' => (float) $evaluation->getMax(),
+            'averageScore' => $this->getAverageScore($evaluation),
         ];
 
         $resource->customEnabled = $this->contextResolver->isSettingEnabled('gradebook.gradebook_score_display_custom');
@@ -156,6 +157,21 @@ final readonly class GradebookEvaluationStatisticsProvider implements ProviderIn
         }
 
         return $resource;
+    }
+
+    private function getAverageScore(GradebookEvaluation $evaluation): ?float
+    {
+        $average = $this->entityManager->createQueryBuilder()
+            ->select('AVG(result.score)')
+            ->from(GradebookResult::class, 'result')
+            ->where('result.evaluation = :evaluation')
+            ->andWhere('result.score IS NOT NULL')
+            ->setParameter('evaluation', $evaluation->getId())
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+
+        return null === $average ? null : round((float) $average, 2);
     }
 
     /**

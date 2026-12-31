@@ -188,6 +188,8 @@ final class GradebookReportingApiTest extends AbstractApiTest
         $this->assertEquals(15, $asTeacher['rows'][0]['score']);
         $this->assertEquals(75, $asTeacher['rows'][0]['percentage']);
         $this->assertEquals(75, $asTeacher['total']['percentage']);
+        $this->assertSame('Assessment', $asTeacher['rows'][0]['typeLabel']);
+        $this->assertNotEmpty($asTeacher['learner']['avatar']);
 
         $asLearner = $this->gbGet($this->gbClient($ctx['s1']), '/api/gradebook/learner-report', $ctx['course']);
         $this->assertResponseIsSuccessful();
@@ -201,6 +203,19 @@ final class GradebookReportingApiTest extends AbstractApiTest
 
         $this->gbGet($this->gbClient($ctx['s1']), '/api/gradebook/learner-report', $ctx['course'], ['userId' => (int) $ctx['s2']->getId()]);
 
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testTheLearnerReportRefusesACategoryOfAnotherCourse(): void
+    {
+        $ctx = $this->bootstrap('learner_category');
+        $otherId = $this->gbInitialize($this->gbClient($ctx['otherTeacher']), $ctx['otherCourse']);
+
+        $this->gbGet($this->gbClient($ctx['s1']), '/api/gradebook/learner-report', $ctx['course'], ['categoryId' => $otherId]);
+        $this->assertResponseStatusCodeSame(403);
+
+        // Nor does someone who is not in the course.
+        $this->gbGet($this->gbClient($ctx['outsider']), '/api/gradebook/learner-report', $ctx['course']);
         $this->assertResponseStatusCodeSame(403);
     }
 

@@ -651,6 +651,7 @@ final class GradebookEvaluationApiTest extends AbstractApiTest
         $this->assertSame(['Fail' => 1, 'Pass' => 1], $counts);
         $this->assertSame($id, $data['evaluation']['id']);
         $this->assertEquals(20, $data['evaluation']['maxScore']);
+        $this->assertEquals(9, $data['evaluation']['averageScore']);
     }
 
     public function testStatisticsStayEmptyWhenCustomScoreDisplayIsOff(): void

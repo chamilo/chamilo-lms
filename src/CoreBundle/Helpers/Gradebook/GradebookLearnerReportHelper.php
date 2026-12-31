@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Entity\GradebookLink;
 use Chamilo\CoreBundle\Entity\GradebookScoreDisplay;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\State\Gradebook\GradebookCommentActionProcessor;
 use Chamilo\CoreBundle\State\Gradebook\GradebookContextResolver;
@@ -42,6 +43,7 @@ final readonly class GradebookLearnerReportHelper
         private EntityManagerInterface $entityManager,
         private SettingsManager $settingsManager,
         private CsrfTokenManagerInterface $csrfTokenManager,
+        private IllustrationRepository $illustrationRepository,
     ) {}
 
     public function buildReport(GradebookContext $resolved, GradebookLearnerReportCriteria $criteria): GradebookLearnerReport
@@ -99,6 +101,8 @@ final readonly class GradebookLearnerReportHelper
             $title = '';
             $url = null;
             $kind = 'evaluation';
+            $typeLabel = 'Assessment';
+            $icon = 'gradebook';
 
             if ($item instanceof GradebookEvaluation) {
                 $title = (string) $item->getTitle();
@@ -113,6 +117,8 @@ final readonly class GradebookLearnerReportHelper
                 );
                 $title = (string) ($normalizedLink['title'] ?? '');
                 $url = \is_string($normalizedLink['url'] ?? null) ? $normalizedLink['url'] : null;
+                $typeLabel = (string) $normalizedLink['linkTypeLabel'];
+                $icon = (string) $normalizedLink['icon'];
             }
 
             if (!$resolved->canManage && $resource->settings['hideLinkToItemForStudent']) {
@@ -123,6 +129,8 @@ final readonly class GradebookLearnerReportHelper
                 'id' => (int) $item->getId(),
                 'kind' => $kind,
                 'title' => $title,
+                'typeLabel' => $typeLabel,
+                'icon' => $icon,
                 'courseTitle' => $resolved->course->getTitle(),
                 'categoryId' => (int) $itemCategory->getId(),
                 'categoryTitle' => $itemCategory->getTitle(),
@@ -351,6 +359,7 @@ final readonly class GradebookLearnerReportHelper
             'id' => (int) $learner->getId(),
             'fullName' => $learner->getFullName(),
             'username' => $learner->getUsername(),
+            'avatar' => $this->illustrationRepository->getIllustrationUrl($learner),
             'firstName' => (string) $learner->getFirstname(),
             'lastName' => (string) $learner->getLastname(),
             'officialCode' => (string) ($learner->getOfficialCode() ?? ''),

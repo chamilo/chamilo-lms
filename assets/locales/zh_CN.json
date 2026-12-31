@@ -6775,5 +6775,7 @@
     "Group added": "\u5c0f\u7ec4\u5df2\u6dfb\u52a0",
     "User is subscribed to this group": "\u7528\u6237\u5df2\u8ba2\u9605\u6b64\u7fa4\u7ec4",
     "Member": "\u6210\u5458",
-    "Invitation sent": "\u5df2\u53d1\u9001\u9080\u8bf7"
+    "Invitation sent": "\u5df2\u53d1\u9001\u9080\u8bf7",
+    "Please enable Skills ranking": "\u8bf7\u5f00\u542f\u6280\u80fd\u6392\u884c\u529f\u80fd",
+    "Me": "\u6211"
 }

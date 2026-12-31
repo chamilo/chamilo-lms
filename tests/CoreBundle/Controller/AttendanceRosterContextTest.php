@@ -41,6 +41,21 @@ class AttendanceRosterContextTest extends WebTestCase
         $this->assertSame([$ownStudent->getUsername()], $this->listedUsernames($client));
     }
 
+    public function testTeacherWhoDidNotCreateTheAttendanceListsTheRoster(): void
+    {
+        [$client, , $own, , $attendance, $ownStudent] = $this->setUpCourses();
+
+        $colleague = $this->createUser('roster_co_teacher');
+        $own->addUserAsTeacher($colleague);
+        self::getContainer()->get(CourseRepository::class)->update($own);
+
+        $client->loginUser($colleague);
+        $client->request('GET', '/attendance/'.$attendance->getIid().'/users/context?cid='.$own->getId().'&courseId='.$own->getId());
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame([$ownStudent->getUsername()], $this->listedUsernames($client));
+    }
+
     public function testRosterOfAnotherCourseIsNotListedThroughOwnAttendance(): void
     {
         [$client, $teacher, $own, $foreign, $attendance] = $this->setUpCourses();

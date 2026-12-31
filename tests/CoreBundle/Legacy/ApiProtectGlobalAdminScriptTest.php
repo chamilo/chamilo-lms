@@ -28,7 +28,7 @@ final class ApiProtectGlobalAdminScriptTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
 
-    protected function setUp(): void
+    public function setUp(): void
     {
         parent::setUp();
 

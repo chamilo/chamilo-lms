@@ -35,7 +35,7 @@ final class TrackingIsAllowToTrackTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
 
-    protected function setUp(): void
+    public function setUp(): void
     {
         parent::setUp();
 

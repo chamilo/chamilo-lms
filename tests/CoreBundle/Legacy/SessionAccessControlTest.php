@@ -32,7 +32,7 @@ final class SessionAccessControlTest extends AbstractApiTest
 
     private int $seq = 0;
 
-    protected function setUp(): void
+    public function setUp(): void
     {
         parent::setUp();
 

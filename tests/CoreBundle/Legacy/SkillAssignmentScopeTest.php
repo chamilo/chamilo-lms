@@ -27,7 +27,7 @@ final class SkillAssignmentScopeTest extends AbstractApiTest
 
     private ?string $originalSetting = null;
 
-    protected function setUp(): void
+    public function setUp(): void
     {
         parent::setUp();
         $container = self::getContainer();

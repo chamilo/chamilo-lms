@@ -107,7 +107,7 @@ final class MyStudentsTrackingAccessTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
 
-    protected function setUp(): void
+    public function setUp(): void
     {
         parent::setUp();
 

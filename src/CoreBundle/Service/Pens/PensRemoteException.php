@@ -13,11 +13,11 @@ use Throwable;
 #[Exclude]
 final class PensRemoteException extends RuntimeException
 {
-    public const int INVALID_URL = 1301;
-    public const int RETRIEVAL_FAILED = 1310;
-    public const int ACCESS_DENIED = 1312;
-    public const int STORAGE_FAILURE = 1440;
-    public const int CALLBACK_FAILED = 1500;
+    public const INVALID_URL = 1301;
+    public const RETRIEVAL_FAILED = 1310;
+    public const ACCESS_DENIED = 1312;
+    public const STORAGE_FAILURE = 1440;
+    public const CALLBACK_FAILED = 1500;
 
     public function __construct(
         private readonly int $pensErrorCode,

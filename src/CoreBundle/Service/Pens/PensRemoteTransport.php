@@ -25,11 +25,11 @@ use Throwable;
  */
 final class PensRemoteTransport
 {
-    public const int DEFAULT_MAX_DOWNLOAD_BYTES = 104857600; // 100 MB
+    public const DEFAULT_MAX_DOWNLOAD_BYTES = 104857600; // 100 MB
 
-    private const int CONNECTION_TIMEOUT_SECONDS = 15;
-    private const int DOWNLOAD_TIMEOUT_SECONDS = 300;
-    private const int CALLBACK_TIMEOUT_SECONDS = 60;
+    private const CONNECTION_TIMEOUT_SECONDS = 15;
+    private const DOWNLOAD_TIMEOUT_SECONDS = 300;
+    private const CALLBACK_TIMEOUT_SECONDS = 60;
 
     private HttpClientInterface $httpClient;
 

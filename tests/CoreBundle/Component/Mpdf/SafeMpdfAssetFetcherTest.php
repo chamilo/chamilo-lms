@@ -22,7 +22,7 @@ use Psr\Http\Message\RequestInterface;
  */
 final class SafeMpdfAssetFetcherTest extends TestCase
 {
-    private const string PROJECT = __DIR__.'/../../../..';
+    private const PROJECT = __DIR__.'/../../../..';
 
     /**
      * @var list<string>

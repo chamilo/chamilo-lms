@@ -23,10 +23,10 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  */
 final class CBlogRatingVoter extends Voter
 {
-    public const string VIEW = 'VIEW';
-    public const string CREATE = 'CREATE';
-    public const string EDIT = 'EDIT';
-    public const string DELETE = 'DELETE';
+    public const VIEW = 'VIEW';
+    public const CREATE = 'CREATE';
+    public const EDIT = 'EDIT';
+    public const DELETE = 'DELETE';
 
     public function __construct(
         private readonly AccessDecisionManagerInterface $accessDecisionManager,

@@ -18,9 +18,9 @@ require_once __DIR__.'/PENSPlugin.php';
  */
 class PensProcessor
 {
-    private const string TABLE_PENS = 'plugin_pens';
-    private const array SUPPORTED_PACKAGE_TYPES = ['scorm-pif'];
-    private const array SUPPORTED_PACKAGE_FORMATS = ['zip'];
+    private const TABLE_PENS = 'plugin_pens';
+    private const SUPPORTED_PACKAGE_TYPES = ['scorm-pif'];
+    private const SUPPORTED_PACKAGE_FORMATS = ['zip'];
 
     private PensRemoteTransport $remoteTransport;
 

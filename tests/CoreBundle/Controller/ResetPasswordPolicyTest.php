@@ -25,7 +25,7 @@ final class ResetPasswordPolicyTest extends WebTestCase
 {
     use ChamiloTestTrait;
 
-    private const string REQUIREMENTS = '{"min":{"length":8,"lowercase":2,"uppercase":2,"numeric":3,"specials":2}}';
+    private const REQUIREMENTS = '{"min":{"length":8,"lowercase":2,"uppercase":2,"numeric":3,"specials":2}}';
 
     #[DataProvider('passwords')]
     public function testTheNewPasswordFollowsThePolicy(string $password, bool $check, bool $accepted): void

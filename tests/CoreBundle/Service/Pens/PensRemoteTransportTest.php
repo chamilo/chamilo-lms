@@ -22,7 +22,7 @@ use const SEEK_SET;
 
 final class PensRemoteTransportTest extends TestCase
 {
-    private const string PUBLIC_IPV4_URL = 'https://93.184.216.34/package.zip';
+    private const PUBLIC_IPV4_URL = 'https://93.184.216.34/package.zip';
 
     public function testDownloadsPublicPackageWithoutBufferingOrRedirects(): void
     {

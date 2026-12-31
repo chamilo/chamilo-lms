@@ -21,8 +21,8 @@ final class AdminFilesInfoScopeTest extends WebTestCase
 {
     use ChamiloTestTrait;
 
-    private const array PAGES = ['/admin/files_info', '/admin/resources_info'];
-    private const array ACTIONS = ['/admin/files_info/attach', '/admin/files_info/detach', '/admin/files_info/delete'];
+    private const PAGES = ['/admin/files_info', '/admin/resources_info'];
+    private const ACTIONS = ['/admin/files_info/attach', '/admin/files_info/detach', '/admin/files_info/delete'];
 
     public function testWithSeveralUrlsAnAdministratorOfOneUrlIsRefused(): void
     {

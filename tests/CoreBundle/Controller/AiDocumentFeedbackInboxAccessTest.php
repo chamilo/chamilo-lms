@@ -25,7 +25,7 @@ final class AiDocumentFeedbackInboxAccessTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
 
-    private const string URI = '/ai/document_feedback/save_to_inbox';
+    private const URI = '/ai/document_feedback/save_to_inbox';
 
     protected function setUp(): void
     {

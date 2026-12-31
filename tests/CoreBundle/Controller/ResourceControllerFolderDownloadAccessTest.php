@@ -26,9 +26,9 @@ class ResourceControllerFolderDownloadAccessTest extends WebTestCase
 {
     use ChamiloTestTrait;
 
-    private const string VISIBLE_FILE = 'published-notes.txt';
-    private const string HIDDEN_FILE = 'hidden-exam-answers.txt';
-    private const string FILE_IN_HIDDEN_FOLDER = 'published-in-hidden-folder.txt';
+    private const VISIBLE_FILE = 'published-notes.txt';
+    private const HIDDEN_FILE = 'hidden-exam-answers.txt';
+    private const FILE_IN_HIDDEN_FOLDER = 'published-in-hidden-folder.txt';
 
     public function testLearnerZipOfTheCourseLeavesOutHiddenDocuments(): void
     {

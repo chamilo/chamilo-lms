@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\Tests\ChamiloTestTrait;
 use Doctrine\DBAL\Connection;
@@ -181,5 +182,34 @@ final class SurveyAccessControlTest extends KernelTestCase
         $this->assertFalse(\SurveyManager::surveyQuestionBelongsToSurvey($q, $b));
         $this->assertFalse(\SurveyManager::surveyQuestionBelongsToSurvey(0, $a));
         $this->assertFalse(\SurveyManager::surveyQuestionBelongsToSurvey($q, 0));
+    }
+
+    public function testAutoInvitationNeedsCourseMembershipUnlessTheSurveyIsAnonymous(): void
+    {
+        $course = $this->getEntityManager()->find(Course::class, $this->courseId);
+        $course->setVisibility(Course::REGISTERED);
+        $this->getEntityManager()->flush();
+
+        $member = $this->createUser('sa_member');
+        $outsider = $this->createUser('sa_outsider');
+        $course->addUserAsStudent($member);
+        $this->getEntityManager()->flush();
+
+        $id = $this->survey();
+        $this->publish($id, $this->courseId);
+        $foreign = $this->survey();
+        $this->publish($foreign, $this->otherCourseId);
+        $repo = Container::getSurveyRepository();
+        $survey = $repo->find($id);
+
+        $this->assertTrue(\SurveyManager::canUseAutoInvitation($survey, $this->courseId, 0, (int) $member->getId()));
+        $this->assertFalse(\SurveyManager::canUseAutoInvitation($survey, $this->courseId, 0, (int) $outsider->getId()));
+        $this->assertFalse(
+            \SurveyManager::canUseAutoInvitation($repo->find($foreign), $this->courseId, 0, (int) $member->getId()),
+            'the survey is published in another course'
+        );
+
+        $survey->setAnonymous('1');
+        $this->assertTrue(\SurveyManager::canUseAutoInvitation($survey, $this->courseId, 0, (int) $outsider->getId()));
     }
 }

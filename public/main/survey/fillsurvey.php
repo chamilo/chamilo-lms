@@ -115,6 +115,10 @@ if ('auto' === $invitationCode) {
     $userid = api_get_user_id();
     $surveyCode = $survey->getCode();
 
+    if (!SurveyManager::canUseAutoInvitation($survey, (int) $courseId, (int) $sessionId, (int) $userid)) {
+        api_not_allowed(true);
+    }
+
     if ($isAnonymous) {
         $autoInvitationCode = 'auto-ANONY_'.api_generate_secure_token(16)."-$surveyCode";
     } else {

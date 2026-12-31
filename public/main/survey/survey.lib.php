@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Security\CourseAccessResolver;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CSurveyInvitation;
 use Chamilo\CourseBundle\Entity\CSurveyQuestion;
@@ -2265,6 +2266,37 @@ class SurveyManager
     public static function surveyBelongsToCurrentCourse(int $surveyId): bool
     {
         return self::surveyBelongsToCourse($surveyId, (int) api_get_course_int_id(), (int) api_get_session_id());
+    }
+
+    /**
+     * Tells whether a user may get an "auto" invitation, which is minted on the spot. The survey has to be
+     * published in the course. Outside the anonymous link, which exists to be shared, only platform
+     * administrators and members of the course or of the course in the session may obtain one.
+     */
+    public static function canUseAutoInvitation(CSurvey $survey, int $courseId, int $sessionId, int $userId): bool
+    {
+        if (!self::surveyBelongsToCourse((int) $survey->getIid(), $courseId, $sessionId)) {
+            return false;
+        }
+
+        if ('1' === (string) $survey->getAnonymous()) {
+            return true;
+        }
+
+        $user = api_get_user_entity($userId);
+        $course = api_get_course_entity($courseId);
+        if (null === $user || null === $course) {
+            return false;
+        }
+
+        if (api_is_platform_admin_by_id($userId) || $course->hasUserAsTeacher($user)) {
+            return true;
+        }
+
+        $session = $sessionId > 0 ? api_get_session_entity($sessionId) : null;
+        $resolver = new CourseAccessResolver(Container::getSettingsManager());
+
+        return [] !== $resolver->resolveCourseRoles($user, $course, $session);
     }
 
     /**

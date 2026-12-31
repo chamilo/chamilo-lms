@@ -47,6 +47,11 @@ final class MySpaceRedirectsTest extends TestCase
 
         yield ['lp_tracking.php', ['student_id' => '5', 'lp_id' => '8', 'course' => 'ABC'], '/reporting/learners/5'];
 
+        // The assessments of the current user, never the ones of another.
+        yield ['../gradebook/personal_stats.php', ['cid' => '3', 'selectcat' => '4', 'user' => '9'], '/gradebook/redirect?view=personal&cid=3&selectcat=4'];
+
+        yield ['../gradebook/skill_rel_user.php', ['cid' => '3', 'user_id' => '9', 'selectcat' => '4'], '/gradebook/redirect?view=skills&cid=3&user_id=9&selectcat=4'];
+
         yield ['../social/groups.php', [], '/resources/usergroups'];
 
         yield ['../social/groups.php', ['view' => 'mygroups'], '/resources/usergroups?tab=mine'];

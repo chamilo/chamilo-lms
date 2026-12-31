@@ -23,13 +23,19 @@
     </div>
 
     <template v-else-if="data">
-      <p class="text-sm text-gray-90">{{ data.evaluation?.title || t("Assessment") }}</p>
+      <p class="text-sm text-gray-90">
+        <strong>{{ data.evaluation?.title || t("Assessment") }}</strong>
+        - {{ t("Maximum score") }}: {{ data.evaluation?.maxScore }}
+        <template v-if="null !== data.evaluation?.averageScore">
+          - {{ t("Average") }}: {{ data.evaluation.averageScore }}
+        </template>
+      </p>
 
       <BaseMessage
         v-if="!data.customEnabled || data.rows.length === 0"
         type="danger"
       >
-        {{ t("Skills ranking") }}: {{ t("Disabled") }}
+        {{ t("Please enable Skills ranking") }}
       </BaseMessage>
 
       <BaseTable
@@ -44,7 +50,7 @@
           :header="t('Skills ranking')"
           field="label"
         />
-        <Column :header="t('Progress')">
+        <Column :header="t('Percentage')">
           <template #body="{ data: row }">
             <progress
               class="h-3 w-full min-w-48"
@@ -54,7 +60,7 @@
           </template>
         </Column>
         <Column
-          :header="t('Users')"
+          :header="t('Number of users')"
           field="count"
         />
       </BaseTable>

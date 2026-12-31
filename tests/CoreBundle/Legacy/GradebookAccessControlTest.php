@@ -460,8 +460,6 @@ final class GradebookAccessControlTest extends KernelTestCase
 
         yield 'summary' => ['gradebook_display_summary.php', [$cat]];
 
-        yield 'personal stats' => ['personal_stats.php', [$cat, 'api_protect_course_script(true)', 'api_block_anonymous_users']];
-
         yield 'certificates' => ['gradebook_display_certificate.php', [$cat, 'certificateBelongsToCourse', '$isBossOnly']];
     }
 

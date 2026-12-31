@@ -84,7 +84,7 @@ final class CStudioSvgSanitizationTest extends PluginCharacterizationTestCase
         ;
         self::getContainer()->get(CLpRepository::class)->createLp($lp);
 
-        return (int) $this->vdb->insertRow('plugin_oel_tools_teachdoc', [
+        return (int) $this->vdb->insert('plugin_oel_tools_teachdoc', [
             'title' => 'Project '.$suffix, 'id_parent' => 0, 'order_lst' => 0, 'type_node' => 2,
             'colors' => '', 'quizztheme' => '', 'lp_id' => $lp->getIid(), 'behavior' => 0, 'leveldoc' => 0,
             'local_folder' => $localFolder, 'date_create' => '', 'base_html' => '', 'base_css' => '',

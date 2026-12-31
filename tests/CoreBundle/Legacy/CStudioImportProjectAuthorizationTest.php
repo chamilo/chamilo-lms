@@ -80,7 +80,7 @@ final class CStudioImportProjectAuthorizationTest extends PluginCharacterization
         ;
         self::getContainer()->get(CLpRepository::class)->createLp($lp);
 
-        return (int) $this->vdb->insertRow('plugin_oel_tools_teachdoc', [
+        return (int) $this->vdb->insert('plugin_oel_tools_teachdoc', [
             'title' => 'Project '.$suffix, 'id_parent' => 0, 'order_lst' => 0, 'type_node' => 2,
             'colors' => '', 'quizztheme' => '', 'lp_id' => $lp->getIid(), 'behavior' => 0, 'leveldoc' => 0,
             'local_folder' => 'folder_'.$suffix, 'date_create' => '', 'base_html' => '', 'base_css' => '',
@@ -142,7 +142,7 @@ final class CStudioImportProjectAuthorizationTest extends PluginCharacterization
         self::getContainer()->get(CourseRepository::class)->update($courseB);
 
         $projectId = $this->projectPage('e', $courseA);
-        $subPageId = (int) $this->vdb->insertRow('plugin_oel_tools_teachdoc', [
+        $subPageId = (int) $this->vdb->insert('plugin_oel_tools_teachdoc', [
             'title' => 'Sub page', 'id_parent' => $projectId, 'order_lst' => 1, 'type_node' => 1,
             'colors' => '', 'quizztheme' => '', 'lp_id' => 0, 'behavior' => 0, 'leveldoc' => 0,
             'local_folder' => '', 'date_create' => '', 'base_html' => '', 'base_css' => '',

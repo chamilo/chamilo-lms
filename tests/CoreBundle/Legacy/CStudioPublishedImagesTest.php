@@ -149,7 +149,7 @@ final class CStudioPublishedImagesTest extends PluginCharacterizationTestCase
 
     private function project(string $folder, int $lpId): int
     {
-        return (int) (new VirtualDatabase())->insertRow('plugin_oel_tools_teachdoc', [
+        return (int) (new VirtualDatabase())->insert('plugin_oel_tools_teachdoc', [
             'title' => $folder, 'id_parent' => 0, 'order_lst' => 0, 'type_node' => 2, 'colors' => '',
             'quizztheme' => '', 'lp_id' => $lpId, 'behavior' => 0, 'leveldoc' => 0, 'local_folder' => $folder,
             'date_create' => '', 'base_html' => '', 'base_css' => '', 'gpscomps' => '', 'gpsstyle' => '',

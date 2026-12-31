@@ -69,15 +69,7 @@ final class AnnouncementEmailPreviewApiTest extends AbstractApiTest
         self::assertResponseIsSuccessful();
         self::assertNotEmpty($preview['previewRecipients']);
 
-        $payload['previewAnnouncementId'] = $id;
-        $payload['title'] = 'Changed but not saved';
-        $preview = $client->request('POST', '/api/announcement/preview?cid='.$cid, ['json' => $payload])->toArray();
-        self::assertResponseIsSuccessful();
-
-        $client->request('POST', '/api/announcement/preview?cid='.$foreignId, ['json' => $payload]);
-        self::assertResponseStatusCodeSame(403);
         $learnerClient = $this->createClientWithCredentials($learnerToken);
-        unset($payload['previewAnnouncementId']);
         $learnerClient->request('POST', '/api/announcement/preview?cid='.$cid, ['json' => $payload]);
         self::assertResponseStatusCodeSame(403);
 

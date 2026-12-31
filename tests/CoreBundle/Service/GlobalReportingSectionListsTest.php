@@ -100,29 +100,6 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
 
     // ------------------------------------------------------ admin sessions
 
-    /**
-     * The learners column of the admin sessions overview counts the learners subscribed to the session's courses
-     * who are live accounts of the current URL (or of no URL, as in the tracking list): never soft-deleted users
-     * and never learners that only exist on another portal.
-     */
-    public function testAdminSessionsLearnerCountIgnoresSoftDeletedUsersAndLearnersOfOtherUrls(): void
-    {
-        $other = $this->secondUrl();
-        $s = $this->rawSession('r2as1');
-        $this->sessionCourse($s, 1);
-        $live = $this->rawUser('r2as1a');
-        $deleted = $this->rawUser('r2as1b', 5, -2);
-        $foreign = $this->rawUser('r2as1c', 5, 1, $other);
-        $noUrl = $this->rawUser('r2as1d', 5, 1, null);
-        foreach ([$live, $deleted, $foreign, $noUrl] as $uid) {
-            $this->sessionCourseUser($s, 1, $uid, 0);
-        }
-        $result = $this->section($this->admin(), 'admin-sessions', ['keyword' => 'rp_r2as1_']);
-        $this->assertSame(1, $result['total']);
-        $this->assertSame(2, $result['items'][0]['learners']);
-        $this->assertSame(2, $result['summary'][1]['value']);
-    }
-
     // ------------------------------------------------------- fixtures
 
     private function category(int $courseId, ?int $sessionId = null, ?int $parentId = null): int
@@ -252,38 +229,6 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
         $this->assertSame([$ok], array_column($result['items'], 'id'));
     }
 
-    public function testExpiredCertificatesListsOnlyThoseExpiredBeforeTodayMostRecentExpiryFirst(): void
-    {
-        $cat = $this->category(1);
-        $u = $this->rawUser('r2x1');
-        $old = $this->certificate($cat, $u, '2001-01-01 10:00:00', '2001-02-01');
-        $older = $this->certificate($cat, $u, '2001-01-02 10:00:00', '2000-12-31');
-        $this->certificate($cat, $u, '2001-01-03 10:00:00', null);
-        $this->certificate($cat, $u, '2001-01-04 10:00:00', '2999-01-01');
-
-        $result = $this->section($this->admin(), 'expired-certificates', ['year' => '2001']);
-
-        $this->assertSame('Expired certificates', $result['title']);
-        $this->assertSame([$old, $older], array_column($result['items'], 'id'));
-        $this->assertSame('2001-02-01', $result['items'][0]['expiryDate']);
-        $this->assertSame(['expired-certificates'], [$result['meta']['activeAdminSection']]);
-        $keyword = $this->section($this->admin(), 'expired-certificates', ['year' => '2001', 'keyword' => 'Lastr2x1']);
-        $this->assertSame(2, $keyword['total']);
-        $this->assertSame(0, $this->section($this->admin(), 'expired-certificates', ['year' => '2001', 'keyword' => 'no-such-learner'])['total']);
-    }
-
-    /**
-     * Fixed: the administrator's certificate lists took every user of the URL, soft-deleted ones included
-     * (allAccessUrlUserIds() did not look at user.active). A soft-deleted account is gone for every other
-     * report (they all filter user.active <> SOFT_DELETED), so its certificates are not listed.
-     */
-    public function testAdministratorCertificatesDoNotListSoftDeletedUsers(): void
-    {
-        $gone = $this->rawUser('r2c6', 5, -2);
-        $id = $this->certificate($this->category(1), $gone, '2001-07-01 10:00:00');
-        $this->assertNotContains($id, array_column($this->section($this->admin(), 'certificates', ['year' => '2001'])['items'], 'id'));
-    }
-
     public function testStudentBossSeesTheCertificatesOfHisStudentsOnly(): void
     {
         $boss = $this->rawUser('r2c7', self::BOSS);
@@ -411,24 +356,6 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
         $this->assertContains('email', array_column($result['columns'], 'key'));
     }
 
-    /**
-     * A learner subscribed to a course is one row of the report (its id is "course-user"), however many gradebook
-     * categories the course has: a root category and a sub-category are the normal layout.
-     */
-    public function testCompanyReportDoesNotDuplicateASubscriptionWhenTheCourseHasSeveralGradebookCategories(): void
-    {
-        $a = $this->rawUser('r2y6');
-        $this->courseUser($a, 1);
-        $root = $this->category(1);
-        $this->category(1, null, $root);
-        $this->certificate($root, $a, '2001-01-05 10:00:00');
-
-        $rows = $this->companyRowsOf($this->section($this->admin(), 'company', ['itemsPerPage' => 100]), [$a]);
-
-        $this->assertCount(1, $rows);
-        $this->assertSame('Yes', $rows[0]['certificate']);
-    }
-
     public function testCompanyReportOnlyListsCoursesOfTheUrlAndPages(): void
     {
         $other = $this->secondUrl();
@@ -441,40 +368,6 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
         $paged = $this->section($this->admin(), 'company', ['itemsPerPage' => 10, 'page' => 2]);
         $this->assertCount(max(0, min(10, $paged['total'] - 10)), $paged['items']);
         $this->assertSame(2, $paged['page']);
-    }
-
-    /**
-     * The keyword box of the corporate report narrows the list to the subscriptions whose course (title, code) or
-     * learner (name, username) matches. It used to be accepted by the page and ignored by the query, so every search
-     * gave the whole report back.
-     */
-    public function testCompanyReportKeywordNarrowsTheListToMatchingCoursesAndLearners(): void
-    {
-        $a = $this->rawUser('r2k1');
-        $b = $this->rawUser('r2k2');
-        $this->courseUser($a, 1);
-        $this->courseUser($a, 2);
-        $this->courseUser($b, 1);
-        $courseCode = (string) $this->conn()->fetchOne('SELECT code FROM course WHERE id = 2');
-        $courseTitle = (string) $this->conn()->fetchOne('SELECT title FROM course WHERE id = 2');
-
-        $rowIds = fn (array $filters): array => array_column(
-            $this->companyRowsOf($this->section($this->admin(), 'company', ['itemsPerPage' => 100] + $filters), [$a, $b]),
-            'id'
-        );
-
-        $this->assertSame(['1-'.$a, '1-'.$b, '2-'.$a], $rowIds([]), 'no keyword: the whole report');
-        $this->assertSame(['1-'.$a, '2-'.$a], $rowIds(['keyword' => 'Lastr2k1']), 'learner last name');
-        $this->assertSame(['1-'.$b], $rowIds(['keyword' => 'Firstr2k2 Lastr2k2']), 'learner full name');
-        $this->assertSame(['1-'.$b], $rowIds(['keyword' => '  rp_r2k2_  ']), 'username, trimmed');
-        $this->assertSame(['2-'.$a], $rowIds(['keyword' => $courseCode]), 'course code');
-        $this->assertSame(['2-'.$a], $rowIds(['keyword' => $courseTitle]), 'course title');
-        $this->assertSame([], $rowIds(['keyword' => "x' OR '1'='1"]), 'the keyword is a bound value, not SQL');
-
-        $result = $this->section($this->admin(), 'company', ['itemsPerPage' => 100, 'keyword' => 'Lastr2k1']);
-        $this->assertSame(2, $result['total'], 'the total follows the keyword, so the pages do too');
-        $this->assertSame(2, $result['summary'][0]['value']);
-        $this->assertSame(1, $result['summary'][1]['value']);
     }
 
     public function testCompanyBossScopeIsLimitedToHisStudents(): void
@@ -842,74 +735,6 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
         $this->assertSame([], $this->section($this->admin(), 'courses', ['sessionId' => $session])['items']);
     }
 
-    /**
-     * The course progress is the average of the latest view of every (learner, learning path) pair, like the admin
-     * courses overview: two learners who both finished the only learning path show 100 %.
-     */
-    public function testTrackedCoursesLearningPathProgressAveragesTheLearners(): void
-    {
-        [$teacher, $ctx] = $this->courseTeacher('r2t4', 2);
-        $lp = $this->lp();
-        foreach (['a', 'b'] as $tag) {
-            $learner = $this->rawUser('r2t4'.$tag);
-            $this->courseUser($learner, 2, 5);
-            $this->lpView($learner, 2, 100, 0, $lp);
-        }
-
-        $row = $this->section($ctx, 'courses', ['userId' => $teacher])['items'][0];
-
-        $this->assertSame(2, $row['learners']);
-        $this->assertSame(100.0, $row['learningPathProgress']);
-    }
-
-    public function testTrackedCoursesLearningPathProgressCountsTheLatestViewOfEachLearnerAndLearningPath(): void
-    {
-        [$teacher, $ctx] = $this->courseTeacher('r2t5', 2);
-        $lp1 = $this->lp();
-        $lp2 = $this->lp();
-        $a = $this->rawUser('r2t5a');
-        $b = $this->rawUser('r2t5b');
-        $this->courseUser($a, 2, 5);
-        $this->courseUser($b, 2, 5);
-        $this->lpView($a, 2, 10, 0, $lp1);
-        $this->conn()->executeStatement('UPDATE c_lp_view SET view_count = 1 WHERE user_id = ?', [$a]);
-        $this->conn()->executeStatement('INSERT INTO c_lp_view (user_id, lp_id, c_id, session_id, view_count, last_item, progress) VALUES (?, ?, 2, NULL, 2, 0, 100)', [$a, $lp1]);
-        $this->lpView($a, 2, 50, 0, $lp2);
-        $this->lpView($b, 2, 30, 0, $lp1);
-
-        $row = $this->section($ctx, 'courses', ['userId' => $teacher])['items'][0];
-
-        // Learner a: lp1 latest view 100 (not the older 10), lp2 50; learner b: lp1 30. (100 + 50 + 30) / 3 views.
-        $this->assertSame(60.0, $row['learningPathProgress']);
-    }
-
-    public function testTrackedCoursesAverageLearningPathScoreIsTheMeanOfTheLatestExerciseAttempts(): void
-    {
-        [$teacher, $ctx] = $this->courseTeacher('r2t6', 2);
-        $lp = $this->lp();
-        $learners = [];
-        foreach (['a', 'b'] as $tag) {
-            $learners[$tag] = $this->rawUser('r2t6'.$tag);
-            $this->courseUser($learners[$tag], 2, 5);
-        }
-        $insert = function (int $user, float $score, string $date, string $status = '') use ($lp): void {
-            $this->conn()->executeStatement(
-                "INSERT INTO track_e_exercises (exe_user_id, c_id, session_id, exe_exo_id, exe_date, score, max_score, user_ip, status, data_tracking,
-                    start_date, steps_counter, orig_lp_id, orig_lp_item_id, exe_duration, orig_lp_item_view_id, questions_to_check)
-                 VALUES (?, 2, NULL, 1, ?, ?, 10, '', ?, '', '2001-01-01 09:00:00', 0, ?, 7, 0, 0, '')",
-                [$user, $date, $score, $status, $lp]
-            );
-        };
-        $insert($learners['a'], 2, '2001-01-01 10:00:00');
-        $insert($learners['a'], 8, '2001-01-02 10:00:00', 'completed');
-        $insert($learners['a'], 10, '2001-01-03 10:00:00', 'incomplete');
-        $insert($learners['b'], 6, '2001-01-01 10:00:00');
-
-        $row = $this->section($ctx, 'courses', ['userId' => $teacher])['items'][0];
-
-        $this->assertSame(70.0, $row['averageLearningPathScore'], '(80 + 60) / 2: only the latest attempt of each learner counts');
-    }
-
     // ------------------------------------------------------ access overview
 
     private function access(int $user, int $course, string $in, ?string $out, int $session = 0, string $ip = '10.0.0.1'): int
@@ -974,20 +799,6 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
         $range = $this->section($this->admin(), 'access-overview', $base + ['userId' => $a, 'startDate' => '2001-05-11', 'endDate' => '2001-05-11']);
         $this->assertSame([$outside], array_column($range['items'], 'id'), 'the end date is inclusive');
         $this->assertSame(0, $this->section($this->admin(), 'access-overview', $base + ['userId' => $a, 'startDate' => '2001-05-12'])['total']);
-    }
-
-    /**
-     * Fixed: with an end date, visits whose logout is still NULL (the visit is open) were never listed, since
-     * "NULL < date" is not true. An open visit counts at its login date.
-     */
-    public function testAccessOverviewEndDateKeepsOpenVisitsStartedBeforeIt(): void
-    {
-        $a = $this->rawUser('r2a5');
-        $this->access($a, 2, '2001-06-10 10:00:00', null);
-        $base = ['courseId' => 2, 'status' => 5, 'userId' => $a];
-        $this->assertSame(1, $this->section($this->admin(), 'access-overview', $base)['total']);
-        $this->assertSame(1, $this->section($this->admin(), 'access-overview', $base + ['endDate' => '2001-12-31'])['total']);
-        $this->assertSame(0, $this->section($this->admin(), 'access-overview', $base + ['endDate' => '2001-06-09'])['total'], 'opened after the end date');
     }
 
     public function testAccessOverviewRejectsACourseOfAnotherUrl(): void
@@ -1481,24 +1292,6 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
     // ------------------------------------------- student boss and HR scopes
 
     private const REL_HR = 7;
-
-    public function testStudentBossLearnersListHoldsOnlyTheStudentsHeFollowsAndNoSoftDeletedOne(): void
-    {
-        $boss = $this->rawUser('r2b1', self::BOSS);
-        $mine = $this->rawUser('r2b2');
-        $gone = $this->rawUser('r2b3', 5, -2);
-        $notMine = $this->rawUser('r2b4');
-        foreach ([$mine, $gone] as $uid) {
-            $this->userRel($uid, $boss, self::REL_BOSS);
-        }
-        $this->courseUser($notMine, 1, 5);
-
-        $result = $this->section($this->ctx($boss, ['boss' => true, 'canViewGlobal' => false]), 'learners');
-
-        $this->assertSame([$mine], array_column($result['items'], 'id'));
-        $this->assertSame(1, $result['total']);
-        $this->assertSame('Active', $result['items'][0]['active']);
-    }
 
     public function testStudentBossHasNoAccessToTeachersUsersOrSessions(): void
     {

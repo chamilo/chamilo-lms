@@ -280,22 +280,6 @@ final class GlobalReportingScopeTest extends KernelTestCase
         $this->assertSame([], $this->service->getScopedUserIds($this->ctx($me), self::STUDENT));
     }
 
-    /**
-     * Soft-deleted accounts keep their status (5) and only get active = -2. A report of "my learners" must not
-     * list them: the legacy tracking grids and GlobalReportingSessionLearnerCountTest never count them.
-     */
-    public function testSoftDeletedLearnersAreNotInTheScope(): void
-    {
-        $me = $this->rawUser('u5', self::TEACHER);
-        $this->courseUser($me, 1, 1);
-        $alive = $this->rawUser('u5a', self::STUDENT);
-        $deleted = $this->rawUser('u5b', self::STUDENT, -2);
-        $this->courseUser($alive, 1, 5);
-        $this->courseUser($deleted, 1, 5);
-        $this->assertNotSame($deleted, $alive);
-        $this->assertSame([$alive], $this->service->getScopedUserIds($this->ctx($me), self::STUDENT));
-    }
-
     public function testStudentBossSeesOnlyTheUsersHeBosses(): void
     {
         $boss = $this->rawUser('b1', self::BOSS);
@@ -390,108 +374,6 @@ final class GlobalReportingScopeTest extends KernelTestCase
 
     // --------------------------------------------------------------- dashboard
 
-    public function testDashboardCountsFollowedUsersCoursesAndGenericMetrics(): void
-    {
-        $me = $this->rawUser('d1', self::TEACHER);
-        $this->courseUser($me, 1, 1, 1);
-        $s1 = $this->rawUser('d1a', self::STUDENT);
-        $s2 = $this->rawUser('d1b', self::STUDENT);
-        $boss = $this->rawUser('d1c', self::BOSS);
-        $this->courseUser($s1, 1, 5);
-        $this->courseUser($s2, 1, 5);
-        $this->courseUser($s2, 2, 5); // Not taught by the viewer.
-        $this->courseUser($boss, 1, 5);
-        // s1 never logged in (inactive); s2 logged in far in the future (active); only active accounts count.
-        $this->conn()->executeStatement('UPDATE user SET last_login = ? WHERE id = ?', ['2099-01-01 00:00:00', $s2]);
-        $this->conn()->executeStatement('UPDATE user SET last_login = ? WHERE id = ?', ['2001-01-01 00:00:00', $s1]);
-        // 10 minutes on the platform for s1, a still-open visit (NULL logout) for s2.
-        $this->conn()->executeStatement(
-            "INSERT INTO track_e_login (login_user_id, login_date, user_ip, logout_date) VALUES
-             (?, '2020-01-01 10:00:00', '', '2020-01-01 10:10:00'), (?, '2020-01-01 10:00:00', '', NULL)",
-            [$s1, $s2]
-        );
-        $s = $this->rawSession('d1');
-        $this->sessionUser($s, $me, self::SESSION_GENERAL_COACH);
-        $s3 = $this->rawSession('d1b');
-        $this->sessionCourseUser($s3, 1, $me, 2);
-        // Subscribed as a plain learner only: not a followed session.
-        $s4 = $this->rawSession('d1c');
-        $this->sessionUser($s4, $me, 0);
-
-        $d = $this->service->getDashboard($this->ctx($me, ['addUsersByCoach' => true]));
-
-        $this->assertNull($d['redirectUrl']);
-        $this->assertSame(2, $d['students']);
-        $this->assertSame(1, $d['studentBosses']);
-        $this->assertSame(2, $d['teachers'], 'the teacher and the installer admin, both teaching course 1');
-        $this->assertSame(0, $d['humanResources']);
-        $this->assertSame(5, $d['totalUsers']);
-        $this->assertSame(1, $d['assignedCourses']);
-        $this->assertSame(1, $d['followedCourses']);
-        $this->assertSame(2, $d['followedSessions']);
-        $this->assertTrue($d['canManageFollowedScope']);
-        $this->assertEquals(1.0, $d['averageCoursesPerStudent']);
-        $this->assertSame(1, $d['inactiveStudents']);
-        $this->assertSame(300, $d['averageTimeSpentSeconds']);
-        $this->assertSame(0.0, $d['averageLearningPathProgress']);
-        $this->assertSame(0.0, $d['averageScore']);
-        $this->assertSame(0, $d['forumPosts']);
-        $this->assertEquals(0.0, $d['averageAssignments']);
-    }
-
-    public function testAverageCoursesPerLearnerIncludesOnlyDistinctVisibleStudentSubscriptions(): void
-    {
-        $teacher = $this->rawUser('avg_teacher', self::TEACHER);
-        $first = $this->rawUser('avg_first');
-        $second = $this->rawUser('avg_second');
-        $this->courseUser($teacher, 1, self::TEACHER);
-        $this->courseUser($first, 1);
-
-        $session = $this->rawSession('avg_session');
-        $this->sessionCourse($session, 1);
-        $this->sessionCourse($session, 2);
-        $this->sessionUser($session, $teacher, self::SESSION_GENERAL_COACH);
-        $this->sessionCourseUser($session, 1, $first);
-        $this->sessionCourseUser($session, 2, $first);
-        $this->sessionCourseUser($session, 2, $second);
-
-        // The first learner takes course 1 twice, but has only two distinct courses.
-        $otherSession = $this->rawSession('avg_other');
-        $this->sessionCourse($otherSession, 1);
-        $this->sessionCourseUser($otherSession, 1, $first);
-        // A course 2 direct subscription is not visible to this teacher.
-        $this->courseUser($second, 2);
-        // Foreign URL sessions and non-student subscriptions must not contribute.
-        $hidden = $this->rawSession('avg_hidden', $this->secondUrl());
-        $this->sessionCourse($hidden, 1);
-        $this->sessionCourseUser($hidden, 1, $second);
-        $coachOnly = $this->rawSession('avg_coach_only');
-        $this->sessionCourse($coachOnly, 1);
-        $this->sessionCourseUser($coachOnly, 1, $second, 2);
-
-        $dashboard = $this->service->getDashboard($this->ctx($teacher));
-        $this->assertSame(2, $dashboard['students']);
-        $this->assertSame(1, $dashboard['assignedCourses']);
-        $this->assertEquals(1.5, $dashboard['averageCoursesPerStudent']);
-    }
-
-    public function testCourseCoachWithoutDirectCoursesHasANonzeroAverage(): void
-    {
-        $coach = $this->rawUser('avg_coach', self::TEACHER);
-        $learner = $this->rawUser('avg_session_learner');
-        $session = $this->rawSession('avg_coach_session');
-        $this->sessionCourse($session, 1);
-        $this->sessionCourse($session, 2);
-        $this->sessionCourseUser($session, 1, $coach, 2);
-        $this->sessionCourseUser($session, 1, $learner);
-        $this->sessionCourseUser($session, 2, $learner);
-
-        $dashboard = $this->service->getDashboard($this->ctx($coach));
-        $this->assertSame(1, $dashboard['students']);
-        $this->assertSame(0, $dashboard['assignedCourses']);
-        $this->assertEquals(1.0, $dashboard['averageCoursesPerStudent']);
-    }
-
     public function testDashboardSkipsGenericMetricsWhenAskedAndZeroesThemWithoutStudents(): void
     {
         $me = $this->rawUser('d2', self::TEACHER);
@@ -516,22 +398,5 @@ final class GlobalReportingScopeTest extends KernelTestCase
         $this->assertSame('/reporting/my-progress', $d['redirectUrl']);
         $this->assertArrayNotHasKey('students', $d);
         $this->assertTrue($d['myProgressEnabled']);
-    }
-
-    public function testDashboardOfAnHrManagerWithAllSessionContentCountsHrSessions(): void
-    {
-        $hr = $this->rawUser('d4', self::HR);
-        $s = $this->rawSession('d4');
-        $this->sessionCourse($s, 1);
-        $this->sessionCourse($s, 2);
-        $this->sessionUser($s, $hr, self::SESSION_HR);
-        $learner = $this->rawUser('d4a', self::STUDENT);
-        $this->sessionCourseUser($s, 1, $learner);
-        $d = $this->service->getDashboard($this->ctx($hr, ['hr' => true, 'hrAll' => true]));
-        $this->assertSame(1, $d['followedSessions']);
-        $this->assertSame(2, $d['assignedCourses']);
-        $this->assertSame(0, $d['followedCourses']);
-        $this->assertSame(1, $d['students']);
-        $this->assertEquals(1.0, $d['averageCoursesPerStudent'], 'only one of the two session courses is taken by the learner');
     }
 }

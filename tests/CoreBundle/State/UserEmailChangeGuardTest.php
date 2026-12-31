@@ -22,7 +22,8 @@ final class UserEmailChangeGuardTest extends AbstractApiTest
         $user = $this->createUser('email_guard');
         self::getContainer()->get(SettingsManager::class)->updateSetting('profile.changeable_options', ['name']);
 
-        $this->createClientWithCredentials($this->getUserTokenFromUser($user))->request('PUT', '/api/users/'.$user->getId(), [
+        $this->createClientWithCredentials($this->getUserTokenFromUser($user))->request('PATCH', '/api/users/'.$user->getId(), [
+            'headers' => ['Content-Type' => 'application/merge-patch+json'],
             'json' => ['email' => 'other@example.org'],
         ]);
 

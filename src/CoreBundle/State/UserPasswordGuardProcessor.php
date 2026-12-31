@@ -11,8 +11,11 @@ use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 /**
@@ -30,15 +33,42 @@ final readonly class UserPasswordGuardProcessor implements ProcessorInterface
         private EntityManagerInterface $em,
         private UserHelper $userHelper,
         private UserRepository $userRepository,
+        private SettingsManager $settingsManager,
+        private Security $security,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
     {
         if ($data instanceof User) {
+            $this->guardEmailChange($data);
             $this->guardPasswordChange($data);
         }
 
         return $this->persistProcessor->process($data, $operation, $uriVariables, $context);
+    }
+
+    /**
+     * Applies profile.changeable_options to the e-mail address of a user who is not an administrator.
+     */
+    private function guardEmailChange(User $data): void
+    {
+        if (null === $data->getId() || $this->security->isGranted('ROLE_ADMIN')) {
+            return;
+        }
+
+        $emailBefore = (string) ($this->em->getUnitOfWork()->getOriginalEntityData($data)['email'] ?? '');
+        if ($data->getEmail() === $emailBefore) {
+            return;
+        }
+
+        $options = $this->settingsManager->getSetting('profile.changeable_options', true);
+        if (!\is_array($options)) {
+            $options = explode(',', (string) $options);
+        }
+
+        if (!\in_array('email', array_map('trim', $options), true)) {
+            throw new AccessDeniedHttpException('You are not allowed to change your e-mail address.');
+        }
     }
 
     private function guardPasswordChange(User $data): void

@@ -83,10 +83,15 @@ if (Database::num_rows($result_admins) > 0) {
 
         $i++;
 
+        // The values are stored as typed: escape them for the table, the CSV export below gets them raw.
+        $firstnameCell = api_htmlentities((string) $firstname, ENT_QUOTES);
+        $lastnameCell = api_htmlentities((string) $lastname, ENT_QUOTES);
+        $emailCell = api_htmlentities((string) $email, ENT_QUOTES);
+
         if (api_is_western_name_order()) {
-            echo "<tr class=".$css_class."><td>$firstname</td><td>$lastname</td><td><a href='mailto:".$email."'>$email</a></td></tr>";
+            echo "<tr class=".$css_class."><td>$firstnameCell</td><td>$lastnameCell</td><td><a href='mailto:".$emailCell."'>$emailCell</a></td></tr>";
         } else {
-            echo "<tr class=".$css_class."><td>$lastname</td><td>$firstname</td><td><a href='mailto:".$email."'>$email</a></td></tr>";
+            echo "<tr class=".$css_class."><td>$lastnameCell</td><td>$firstnameCell</td><td><a href='mailto:".$emailCell."'>$emailCell</a></td></tr>";
         }
 
         if (api_is_western_name_order(PERSON_NAME_DATA_EXPORT)) {

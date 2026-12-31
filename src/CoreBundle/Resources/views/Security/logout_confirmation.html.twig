@@ -1,0 +1,22 @@
+{# Shown by LogoutConfirmationListener. It must not start the Vue application, which would keep the session alive. #}
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ 'Sign out'|trans }}</title>
+    {{ encore_entry_link_tags('vue') }}
+    {{ encore_entry_link_tags('app') }}
+    {{ theme_asset_link_tag('colors.css') }}
+</head>
+<body class="font-sans antialiased">
+<main class="mx-auto max-w-xl p-6">
+    <h1 class="mb-4 text-2xl font-semibold">{{ 'Sign out'|trans }}</h1>
+    <p class="mb-6">{{ 'Please confirm your choice'|trans }}</p>
+    <div class="flex gap-4">
+        <a class="btn btn--plain" href="{{ path('index') }}">{{ 'Cancel'|trans }}</a>
+        <a class="btn btn--primary" href="{{ path('logout') }}">{{ 'Sign out'|trans }}</a>
+    </div>
+</main>
+</body>
+</html>

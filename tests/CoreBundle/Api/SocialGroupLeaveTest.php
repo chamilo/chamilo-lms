@@ -63,10 +63,14 @@ final class SocialGroupLeaveTest extends AbstractApiTest
 
     private function deny(User $user, int $group): void
     {
-        $this->createClientWithCredentials($this->getUserTokenFromUser($user))->request(
+        // The social controller sits behind the session firewall of the web pages.
+        self::ensureKernelShutdown();
+        $client = static::createClient();
+        $client->loginUser($user);
+        $client->request(
             'POST',
             '/social-network/group-action',
-            ['json' => ['groupId' => $group, 'action' => 'deny']],
+            ['headers' => ['Sec-Fetch-Site' => 'same-origin'], 'json' => ['groupId' => $group, 'action' => 'deny']],
         );
         $this->assertResponseIsSuccessful();
     }

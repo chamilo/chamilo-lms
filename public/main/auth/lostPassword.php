@@ -97,53 +97,37 @@ $form->addButtonSend(get_lang('Send message'));
 
 if ($form->validate()) {
     $values = $form->exportValues();
+    $startedAt = hrtime(true);
     $user = Login::get_user_accounts_by_username($values['user']);
 
-    if (!$user) {
-        $messageText = get_lang('There is no account with this user and/or e-mail address');
-
-        Display::addFlash(
-            Display::return_message($messageText, 'error', false)
-        );
-        header('Location: '.api_get_self());
-        exit;
+    // Account existence and authentication source are private: every request gets the same answer, after the same
+    // minimum time.
+    $isMessageSent = false;
+    if ($user) {
+        if ('none' === api_get_configuration_value('password_encryption')) {
+            Login::send_password_to_user($user, true);
+        } elseif (!in_array(UserAuthSource::CAS, $user['auth_sources'])) {
+            if ('true' === api_get_setting('user_reset_password')) {
+                // Adds the answer to the flash messages itself
+                Login::sendResetEmail(api_get_user_entity($user['id']));
+                $isMessageSent = true;
+            } else {
+                Login::handle_encrypted_password($user, true);
+            }
+        }
     }
 
-    $passwordEncryption = api_get_configuration_value('password_encryption');
-
-    if ('none' === $passwordEncryption) {
-        $messageText = Login::send_password_to_user($user, true);
-
-        Display::addFlash(
-            Display::return_message($messageText, 'info', false)
-        );
-        header('Location: '.api_get_path(WEB_PATH));
-        exit;
+    if (!$isMessageSent) {
+        Display::addFlash(Display::return_message(get_lang('Check your e-mail and follow the instructions.')));
     }
 
-    if (in_array(UserAuthSource::CAS, $user['auth_sources'])) {
-        Display::addFlash(
-            Display::return_message(get_lang('Could not reset password, contact your helpdesk.'), 'info', false)
-        );
-        header('Location: '.api_get_path(WEB_PATH));
-        exit;
+    $remainingMicroseconds = intdiv($startedAt + 1500000000 - hrtime(true), 1000);
+    if ($remainingMicroseconds > 0) {
+        // Do not keep the session locked while waiting.
+        session_write_close();
+        usleep($remainingMicroseconds);
     }
 
-    $userResetPasswordSetting = api_get_setting('user_reset_password');
-
-    if ('true' === $userResetPasswordSetting) {
-        $userObj = api_get_user_entity($user['id']);
-        Login::sendResetEmail($userObj);
-
-        header('Location: '.api_get_path(WEB_PATH));
-        exit;
-    }
-
-    $messageText = Login::handle_encrypted_password($user, true);
-
-    Display::addFlash(
-        Display::return_message($messageText, 'info', false)
-    );
     header('Location: '.api_get_path(WEB_PATH));
     exit;
 }

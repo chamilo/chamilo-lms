@@ -841,15 +841,14 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
       <a id="windows-install-wamp-dev-nodejs" class="anchor"></a>
         To install Node.js, you can use the official installer from
         <a href="https://nodejs.org/en/download/">https://nodejs.org/en/download/</a>
-        using the .msi package.<br>
+        using the .msi package of Node.js 24 (24.15 or later).<br>
         Follow the default installation options (Next, Next, Install).<br>
         Once the installation is complete, you can run "node -v" in a
         command prompt (PowerShell or CMD) and see the version of Node.js
-        appear (probably 16.x).<br>
+        appear (24.x).<br>
         Then we need to install Yarn. In a command prompt *as administrator*,
         run "corepack enable".<br>
-        Check the installation with "yarn --version", then
-        run "corepack prepare yarn@stable --activate".<br><br>
+        Chamilo comes with its own version of Yarn, there is nothing else to install.<br><br>
 
       <h4>6.3.4. Database</h4>
       <a id="windows-install-wamp-dev-db" class="anchor"></a>
@@ -863,7 +862,6 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
     git clone -b master --depth 1 https://github.com/chamilo/chamilo-lms.git chamilo
     cd chamilo
     composer install
-    yarn up
     yarn install
     yarn dev
 </pre>

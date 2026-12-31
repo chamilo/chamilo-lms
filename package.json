@@ -170,5 +170,8 @@
     "websocket-driver": ">=0.8.0"
   },
   "license": "GPL-3.0",
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
+  },
   "packageManager": "yarn@4.19.0"
 }

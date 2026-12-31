@@ -187,9 +187,56 @@ if ('get_exercise_grade' === $action
     api_not_allowed(true);
 }
 
+// Whatever the role, the course of a session report must be one of the session, and the survey of the survey
+// overview a resource of that course: an admin may see every session, not the data of another course.
+if (!reportScopeIsConsistent($action, $_GET['session_id'] ?? 0, $_GET['course_id'] ?? 0, $_GET['survey_id'] ?? 0)) {
+    api_not_allowed(true);
+}
+
+
 $toRemove = ['extra_access_start_date', 'extra_access_end_date'];
 
 // Search features
+
+/**
+ * Whether the session, course and survey ids of a session report request belong together: the course is one of the
+ * session ("T", all the sessions, has no session to check) and, for the survey overview, the survey is a resource of
+ * the course or of the session. An action that is not a session report is not concerned.
+ *
+ * @param mixed $sessionId
+ * @param mixed $courseId
+ * @param mixed $surveyId
+ */
+function reportScopeIsConsistent(string $action, $sessionId, $courseId, $surveyId): bool
+{
+    $reportActions = [
+        'get_session_lp_progress',
+        'get_session_progress',
+        'get_exercise_progress',
+        'get_session_access_overview',
+        'get_survey_overview',
+    ];
+    if (!in_array($action, $reportActions, true)) {
+        return true;
+    }
+
+    $isSurvey = 'get_survey_overview' === $action;
+    $allSessions = 'T' === $sessionId && !$isSurvey;
+    $sessionId = (int) $sessionId;
+    $courseId = (int) $courseId;
+    $surveyId = (int) $surveyId;
+
+    if ($allSessions || (empty($courseId) && !$isSurvey)) {
+        return true;
+    }
+    if ($sessionId > 0 || $isSurvey) {
+        if (!SessionManager::relation_session_course_exist($sessionId, $courseId)) {
+            return false;
+        }
+    }
+
+    return !$isSurvey || SessionManager::surveyBelongsToCourseSession($surveyId, $courseId, $sessionId);
+}
 
 //@todo move this in the display_class or somewhere else
 /**

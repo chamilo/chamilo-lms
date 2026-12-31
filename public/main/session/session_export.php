@@ -163,7 +163,7 @@ if (isset($_POST['formSent'])) {
                 if ($cvs) {
                     $users .= str_replace(';', ',', $rowUsers['username']).'|';
                 } else {
-                    $users .= "\t\t<User>$rowUsers[username]</User>\n";
+                    $users .= "\t\t<User>".htmlspecialchars((string) $rowUsers['username'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</User>\n";
                 }
             }
 
@@ -204,8 +204,8 @@ if (isset($_POST['formSent'])) {
                     $courses .= '['.str_replace(';', ',', $coachs).'][';
                 } else {
                     $courses .= "\t\t<Course>\n";
-                    $courses .= "\t\t\t<CourseCode>$rowCourses[code]</CourseCode>\n";
-                    $courses .= "\t\t\t<Coach>$coachs</Coach>\n";
+                    $courses .= "\t\t\t<CourseCode>".htmlspecialchars((string) $rowCourses['code'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</CourseCode>\n";
+                    $courses .= "\t\t\t<Coach>".htmlspecialchars((string) $coachs, ENT_XML1 | ENT_QUOTES, 'UTF-8')."</Coach>\n";
                 }
 
                 // rel user courses
@@ -228,7 +228,7 @@ if (isset($_POST['formSent'])) {
                     if ($cvs) {
                         $userscourse .= str_replace(';', ',', $rowUsersCourse['username']).',';
                     } else {
-                        $courses .= "\t\t\t<User>$rowUsersCourse[username]</User>\n";
+                        $courses .= "\t\t\t<User>".htmlspecialchars((string) $rowUsersCourse['username'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</User>\n";
                     }
                 }
 
@@ -265,12 +265,12 @@ if (isset($_POST['formSent'])) {
                 ];
             } else {
                 $add = "\t<Session>\n"
-                         ."\t\t<SessionName>$row[title]</SessionName>\n"
-                         ."\t\t<Coach>$row[username]</Coach>\n"
-                         ."\t\t<DateStart>$row[access_start_date]</DateStart>\n"
-                         ."\t\t<DateEnd>$row[access_end_date]</DateEnd>\n"
-                         ."\t\t<Visibility>$row[visibility]</Visibility>\n"
-                         ."\t\t<SessionCategory>$row[session_category]</SessionCategory>\n";
+                         ."\t\t<SessionName>".htmlspecialchars((string) $row['title'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</SessionName>\n"
+                         ."\t\t<Coach>".htmlspecialchars((string) $row['username'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</Coach>\n"
+                         ."\t\t<DateStart>".htmlspecialchars((string) $row['access_start_date'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</DateStart>\n"
+                         ."\t\t<DateEnd>".htmlspecialchars((string) $row['access_end_date'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</DateEnd>\n"
+                         ."\t\t<Visibility>".htmlspecialchars((string) $row['visibility'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</Visibility>\n"
+                         ."\t\t<SessionCategory>".htmlspecialchars((string) $row['session_category'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</SessionCategory>\n";
             }
 
             if (!$cvs) {

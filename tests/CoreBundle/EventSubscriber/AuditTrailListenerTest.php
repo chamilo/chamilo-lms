@@ -50,6 +50,11 @@ class AuditTrailListenerTest extends WebTestCase
     public function testSettingChangeIsRecordedOnlyWhenTheValueChanges(): void
     {
         self::createClient();
+        // Start from an empty trail: rows committed earlier in the test database are not from this test.
+        $this->getEntityManager()->getConnection()->executeStatement(
+            'DELETE FROM track_e_default WHERE default_event_type = ?',
+            ['settings_changed']
+        );
         $this->signIn($this->getUser('admin'));
         $settings = static::getContainer()->get(SettingsManager::class);
         $current = $settings->getSetting('platform.institution', true);

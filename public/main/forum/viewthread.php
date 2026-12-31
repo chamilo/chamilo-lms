@@ -279,11 +279,8 @@ if (!empty($groupId)) {
 }
 
 // Visibility constraints
-if (!api_is_allowed_to_create_course()
-    && (
-        !$forumEntity->isVisible($courseEntity)
-        || !$threadEntity->isVisible($courseEntity)
-    )
+if (!api_is_allowed_to_edit(false, true)
+    && !forumIsOpenToLearners($threadEntity->getForum(), $threadEntity)
 ) {
     api_not_allowed();
 }

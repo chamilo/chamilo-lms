@@ -122,10 +122,7 @@ $current_forum_category = $forum->getForumCategory();
 // 3. if anonymous posts are not allowed
 // The only exception is the course manager
 // I have split this is several pieces for clarity.
-if (!api_is_allowed_to_create_course()
-    && (($current_forum_category && !$current_forum_category->isVisible($courseEntity))
-        || !$forum->isVisible($courseEntity)) && !api_get_session_id()
-) {
+if (!api_is_allowed_to_edit(false, true) && !forumIsOpenToLearners($forum, $threadEntity)) {
     api_not_allowed(true);
 }
 if (!api_is_allowed_to_edit(false, true)

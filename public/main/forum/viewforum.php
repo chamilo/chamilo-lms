@@ -76,7 +76,6 @@ $sessionId = api_get_session_id();
 $groupId = api_get_group_id();
 $courseId = api_get_course_int_id();
 
-$isAllowedToEdit = api_is_allowed_to_edit(false, true) && api_is_allowed_to_session_edit(false, true);
 $repo = Container::getForumRepository();
 
 /** @var CForum $forumEntity */
@@ -91,15 +90,10 @@ if (null === $forumEntity
 
 $courseEntity = api_get_course_entity(api_get_course_int_id());
 $sessionEntity = api_get_session_entity(api_get_session_id());
-$isForumOpenByDateAccess = api_is_date_in_date_range($forumEntity->getStartTime(), $forumEntity->getEndTime());
 $url = api_get_path(WEB_CODE_PATH).'forum/index.php?'.api_get_cidreq();
 
-if (!$isForumOpenByDateAccess && !$isAllowedToEdit) {
-    if ($origin) {
-        api_not_allowed(true);
-    } else {
-        api_not_allowed(true);
-    }
+if (!api_is_allowed_to_edit(false, true) && !forumIsOpenToLearners($forumEntity)) {
+    api_not_allowed(true);
 }
 
 $category = $forumEntity->getForumCategory();
@@ -111,28 +105,6 @@ if (!empty($groupId)) {
         api_get_user_id(),
         $groupEntity
     );
-
-    // Course
-    if (!api_is_allowed_to_create_course() // is a student
-        && (
-            ($category && false == $category->isVisible($courseEntity))
-            || !$category->isVisible($courseEntity)
-        )
-        && !$sessionId
-    ) {
-        //  api_not_allowed(true);
-    }
-} else {
-    // Course
-    if (!api_is_allowed_to_create_course() // is a student
-        && (
-            ($category && false == $category->isVisible($courseEntity))
-            || !$category->isVisible($courseEntity)
-        )
-        && !$sessionId
-    ) {
-        api_not_allowed(true);
-    }
 }
 
 /* Header and Breadcrumbs */

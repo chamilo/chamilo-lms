@@ -116,8 +116,7 @@ if ($allowed_to_edit) {
     $allowToQualify = true;
 } else {
     $allowToQualify = $threadEntity->isThreadPeerQualify()
-        && $forumEntity->isVisible($course)
-        && ($threadEntity->isVisible($course) || (null !== $session && $threadEntity->isVisible($course, $session)))
+        && forumIsOpenToLearners($forumEntity, $threadEntity)
         && null !== $userIdToQualify
         && $userIdToQualify !== $currentUserId;
 }

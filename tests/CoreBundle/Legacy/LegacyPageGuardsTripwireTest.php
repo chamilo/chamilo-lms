@@ -36,7 +36,6 @@ final class LegacyPageGuardsTripwireTest extends TestCase
     {
         $qualify = $this->page('forum/forumqualify.php');
         $this->assertStringContainsString('!userCanAccessForumGroup($forumEntity)', $qualify);
-        $this->assertStringContainsString('$threadEntity->isVisible($course)', $qualify);
     }
 
     public function testGroupForumPagesCheckTheGroupOfTheForumAndNotOnlyTheRequestGroup(): void
@@ -54,6 +53,13 @@ final class LegacyPageGuardsTripwireTest extends TestCase
             '!in_array($selectLinkId, array_map(',
             $this->page('gradebook/gradebook_add_link.php')
         );
+    }
+
+    public function testForumPagesApplyTheSameLearnerRules(): void
+    {
+        foreach (['viewforum', 'viewthread', 'reply', 'forumqualify'] as $name) {
+            $this->assertStringContainsString('forumIsOpenToLearners(', $this->page('forum/'.$name.'.php'), $name);
+        }
     }
 
     private function page(string $path): string

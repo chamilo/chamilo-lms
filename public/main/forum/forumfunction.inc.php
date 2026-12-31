@@ -5612,6 +5612,61 @@ function userCanAccessForumGroup(CForum $forum): bool
 }
 
 /**
+ * Whether the resource is published in this context. The link of the session applies when there is one,
+ * otherwise the link of the base course.
+ */
+function isResourcePublishedInContext(AbstractResource $resource, Course $course, ?SessionEntity $session): bool
+{
+    $effective = null;
+
+    foreach ($resource->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+        if (!$link instanceof ResourceLink || $course->getId() !== $link->getCourse()?->getId()) {
+            continue;
+        }
+
+        $linkSession = $link->getSession();
+        if (null !== $session && $session->getId() === $linkSession?->getId()) {
+            $effective = $link;
+
+            break;
+        }
+
+        if (null === $linkSession) {
+            $effective = $link;
+        }
+    }
+
+    return ResourceLink::VISIBILITY_PUBLISHED === $effective?->getVisibility();
+}
+
+/**
+ * Whether a learner may open the forum, and the thread when given: category, forum and thread are published
+ * and the current date is within the dates of the forum.
+ */
+function forumIsOpenToLearners(CForum $forum, ?CForumThread $thread = null): bool
+{
+    $course = api_get_course_entity();
+    if (null === $course) {
+        return false;
+    }
+    $session = api_get_session_entity();
+
+    // As in viewforum.php, the category is not considered for a forum opened from its own group.
+    $groupId = (int) $forum->getForumOfGroup();
+    $category = $groupId > 0 && $groupId === (int) api_get_group_id() ? null : $forum->getForumCategory();
+
+    foreach ([$category, $forum, $thread] as $resource) {
+        if (null !== $resource && !isResourcePublishedInContext($resource, $course, $session)) {
+            return false;
+        }
+    }
+
+    $now = api_get_utc_datetime();
+
+    return api_is_date_in_date_range($forum->getStartTime() ?? $now, $forum->getEndTime() ?? $now, $now);
+}
+
+/**
  * Whether the forum category, forum or thread is linked to the current course, either in the
  * current session or in the base course.
  */

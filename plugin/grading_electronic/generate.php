@@ -10,7 +10,7 @@ use Doctrine\Common\Collections\Criteria;
 
 require_once '../../main/inc/global.inc.php';
 
-$allowed = api_is_teacher() || api_is_platform_admin() || api_is_course_tutor();
+$allowed = api_is_platform_admin() || (function_exists('api_is_allowed_to_edit') && api_is_allowed_to_edit(null, true));
 
 $gradingElectronic = GradingElectronicPlugin::create();
 

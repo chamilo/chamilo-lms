@@ -23,6 +23,7 @@ use Chamilo\CoreBundle\Helpers\PageHelper;
 use Chamilo\CoreBundle\Helpers\ResourceAclHelper;
 use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CoreBundle\Security\CourseGroupToolAccess;
+use Chamilo\CoreBundle\Service\Forum\ForumGroupAccess;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
@@ -76,6 +77,7 @@ class ResourceNodeVoter extends Voter
         private readonly ResourceAclHelper $resourceAclHelper,
         private readonly CourseGroupToolAccess $groupToolAccess,
         private readonly SessionVisibilityHelper $sessionVisibility,
+        private readonly ForumGroupAccess $forumGroupAccess,
     ) {}
 
     public static function getReaderMask(): int
@@ -169,6 +171,10 @@ class ResourceNodeVoter extends Voter
         }
 
         if ('files' === $resourceTypeName && $this->isDeletedFile($resourceNode)) {
+            return false;
+        }
+
+        if (!$this->forumGroupAccess->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {
             return false;
         }
 

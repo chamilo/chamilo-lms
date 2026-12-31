@@ -49,7 +49,7 @@ We recommend developing Chamilo on a machine with at least
 - Some Linux distribution (tests on Windows server have been limited for development)
 - Composer 2.x - https://getcomposer.org/download/
 - Yarn 4.x+ - https://yarnpkg.com/getting-started/install
-- NodeJS >= v20+ (lts) - https://github.com/nodesource/distributions/blob/master/README.md
+- NodeJS 24 (LTS), 24.15 or later - https://github.com/nodesource/distributions/blob/master/README.md
 - A web server with a virtualhost in a domain or subdomain (not in a subfolder inside a domain with another application).
 - A working PHP configuration with PHP 8.2 or 8.3
 
@@ -57,7 +57,7 @@ We recommend developing Chamilo on a machine with at least
 
 ## Quick step-by-step
 
-You will need PHP8.3, 8.4 or 8.5 and NodeJS v20+ to run this version of Chamilo.
+You will need PHP8.3, 8.4 or 8.5 and NodeJS 24 to build this version of Chamilo.
 
 On Ubuntu 24.04+, the following should take care of all dependencies (certbot is optional).
 
@@ -70,7 +70,7 @@ mysql> CREATE USER chamilo@localhost IDENTIFIED BY '{password}';
 mysql> GRANT ALL PRIVILEGES ON chamilo.* TO chamilo@localhost;
 mysql> exit
 cd ~
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo bash -
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo bash -
 sudo apt-get install -y nodejs
 sudo corepack enable
 cd ~
@@ -138,21 +138,22 @@ mysql> exit
 ## NodeJS, Yarn, Composer
 
 If you already have nodejs installed, check the version with `node -v`
-Otherwise, install Node.js 20 or above.
+Otherwise, install Node.js 24 (24.15 or later). Older versions are not supported by some of our dependencies.
+Node.js 26 also works, but no longer includes `corepack`, used below: install it with `npm install -g corepack`.
 
-Use the following lines to get a static version of Node.js 20 from https://deb.nodesource.com/ (recommended)
+Use the following lines to get a static version of Node.js 24 from https://deb.nodesource.com/ (recommended)
 ~~~~
 cd ~
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo bash -
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo bash -
 sudo apt-get install -y nodejs
 ~~~~
 
 Alternative (not recommended): install Node.js by using NVM (Node Version Manager). You can install it following the
 instructions [here](https://github.com/nvm-sh/nvm#installing-and-updating).
-You can install the desired node version (preferably, the LTS version):
+You can install the desired node version:
 ~~~~
-sudo nvm install --lts
-sudo nvm use --lts
+sudo nvm install 24
+sudo nvm use 24
 ~~~~
 
 Once NodeJS is installed, you must enable `corepack` and then continue with the requirements

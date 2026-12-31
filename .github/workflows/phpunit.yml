@@ -57,7 +57,15 @@ on:
       - '.github/workflows/label_*.yml'
       - '.github/workflows/php_analysis.yml'
       - '.github/workflows/playwright.yml'
+  # Every night, on all the databases of the matrix
+  schedule:
+    - cron: '41 0 * * *'
   workflow_dispatch:
+    inputs:
+      all_databases:
+        description: 'Also test on MariaDB 11.8 and MySQL 8.4'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -69,12 +77,12 @@ permissions:
 # The jobs of that run are skipped, so it needs no runner. The group uses the number of the pull request because two
 # forks can use the same branch name, and the event name because the ref of a merged pull request can be master.
 concurrency:
-    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    group: ${{ github.workflow }}-${{ github.event_name == 'schedule' && 'nightly' || github.event.pull_request.number || github.ref }}
     cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/master' }}
 
 jobs:
     build:
-        name: PHPUnit (${{ matrix.shard }}/${{ matrix.shards }}), PHP ${{ matrix.php-versions }}
+        name: PHPUnit (${{ matrix.shard }}/${{ matrix.shards }}), PHP ${{ matrix.php-versions }}, ${{ matrix.database.name }}
         if: github.event.action != 'closed'
         runs-on: ${{ matrix.operating-system }}
 
@@ -83,6 +91,15 @@ jobs:
             matrix:
                 operating-system: [ubuntu-latest]
                 php-versions: ['8.3']
+                # MariaDB 10.11 is the oldest version of the install requirements. The other
+                # databases are tested by the nightly run, and when the workflow is started
+                # by hand with 'all_databases' checked.
+                database: >-
+                    ${{ fromJSON((inputs.all_databases || github.event_name == 'schedule')
+                    && '[{"name":"MariaDB 10.11","image":"mariadb:10.11","version":"10.11.0-MariaDB"},
+                    {"name":"MariaDB 11.8","image":"mariadb:11.8","version":"11.8.0-MariaDB"},
+                    {"name":"MySQL 8.4","image":"mysql:8.4","version":"8.4.0"}]'
+                    || '[{"name":"MariaDB 10.11","image":"mariadb:10.11","version":"10.11.0-MariaDB"}]') }}
                 # One process takes more than 90 minutes to run all the tests, so each job runs a part of the
                 # test files, with its own database. To change the number of parts, change both lines.
                 shards: [4]
@@ -98,7 +115,7 @@ jobs:
             DATABASE_PASSWORD: 'root'
             # Must match the image of the service container below: without it, Doctrine
             # assumes the default version of config/packages/doctrine.yaml.
-            DATABASE_SERVER_VERSION: '8.4.0'
+            DATABASE_SERVER_VERSION: ${{ matrix.database.version }}
 
         # The runner image stopped shipping MySQL with ubuntu-26.04, so the old
         # `sudo /etc/init.d/mysql start` step now fails with "command not found".
@@ -108,7 +125,7 @@ jobs:
         # the container only publishes a TCP port.
         services:
             mysql:
-                image: mysql:8.4
+                image: ${{ matrix.database.image }}
                 env:
                     MYSQL_ROOT_PASSWORD: root
                 ports:
@@ -207,7 +224,7 @@ jobs:
                   php bin/phpunit --testdox ${{ github.event_name != 'pull_request' && '--coverage-clover clover.xml' || '' }} "${files[@]}"
 
             - name: Keep the coverage of this part
-              if: github.event_name != 'pull_request'
+              if: github.event_name != 'pull_request' && matrix.database.name == 'MariaDB 10.11'
               uses: actions/upload-artifact@v7
               with:
                   name: coverage-${{ matrix.php-versions }}-${{ matrix.shard }}

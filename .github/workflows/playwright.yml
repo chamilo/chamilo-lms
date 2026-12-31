@@ -163,7 +163,8 @@ jobs:
         # socket, which no longer exists.
         services:
             mysql:
-                image: mysql:8.4
+                # The oldest MariaDB version of the install requirements
+                image: mariadb:10.11
                 env:
                     MYSQL_ROOT_PASSWORD: root
                 ports:
@@ -260,7 +261,8 @@ jobs:
         # one needs its own database server.
         services:
             mysql:
-                image: mysql:8.4
+                # The oldest MariaDB version of the install requirements
+                image: mariadb:10.11
                 env:
                     MYSQL_ROOT_PASSWORD: root
                 ports:

@@ -421,7 +421,12 @@ class ResourceFile implements Stringable
         // dirty, so the next flush of the request rewrote its updated_at.
         if ($file instanceof UploadedFile || $file instanceof ReplacingFile) {
             // Not a DateTimeImmutable: this column type would save it without converting it to UTC.
-            $this->updatedAt = new DateTime();
+            $updatedAt = new DateTime();
+            // Doctrine ignores a date that is the same to the second, and the file would be lost.
+            if ($this->updatedAt?->getTimestamp() === $updatedAt->getTimestamp()) {
+                $updatedAt->modify('+1 second');
+            }
+            $this->updatedAt = $updatedAt;
         }
 
         return $this;

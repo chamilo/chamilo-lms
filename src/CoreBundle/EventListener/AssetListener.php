@@ -23,7 +23,8 @@ class AssetListener
     {
         /** @var Asset $asset */
         $asset = $event->getObject();
-        if ($asset instanceof Asset) {
+        // Without a file name, the path would be the folder of the whole category.
+        if ($asset instanceof Asset && null !== $asset->getFile()) {
             $mapping = $event->getMapping();
             $filePath = $asset->getCategory().'/'.$asset->getFile()->getFilename();
             $this->assetRepository->getFileSystem()->deleteDirectory($filePath);

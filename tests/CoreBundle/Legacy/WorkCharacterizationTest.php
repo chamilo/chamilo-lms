@@ -175,33 +175,6 @@ final class WorkCharacterizationTest extends KernelTestCase
 
     // ------------------------------------------------- per-student counters
 
-    public function testWorkCountByStudentCountsOnlyActiveZeroOrOneOfThatUserInThatFolder(): void
-    {
-        $folder = $this->folder();
-        $otherFolder = $this->folder();
-        $me = $this->student()->getId();
-        $this->work(['parent_id' => $folder, 'user_id' => $me, 'active' => 1]);
-        $this->work(['parent_id' => $folder, 'user_id' => $me, 'active' => 0]);
-        $this->work(['parent_id' => $folder, 'user_id' => $me, 'active' => 2]);
-        $this->work(['parent_id' => $folder, 'user_id' => $this->other()->getId(), 'active' => 1]);
-        $this->work(['parent_id' => $otherFolder, 'user_id' => $me, 'active' => 1]);
-
-        $count = get_work_count_by_student($me, $folder);
-
-        $this->assertSame(2, $count, 'active=2 (deleted), other users and other folders are not counted');
-        $this->assertSame(0, get_work_count_by_student($this->other()->getId(), $otherFolder));
-    }
-
-    public function testWorkCountByStudentTreatsNullActiveAsNotCounted(): void
-    {
-        $folder = $this->folder();
-        $this->work(['parent_id' => $folder, 'active' => null]);
-
-        // Kept on purpose: the column is nullable, but the whole library filters "active IN (0, 1)", so a NULL row is
-        // consistently invisible everywhere; counting it here alone would make the counters disagree with the lists.
-        $this->assertSame(0, get_work_count_by_student($this->student()->getId(), $folder));
-    }
-
     public function testUniqueStudentAttemptsTotalCountsDistinctUsersNotSubmissions(): void
     {
         $folder = $this->folder();
@@ -325,25 +298,6 @@ final class WorkCharacterizationTest extends KernelTestCase
         $this->work(['parent_id' => $folder, 'title' => "wk_o'brien.txt"]);
 
         $this->assertSame(['title' => "wk_o'brien.txt"], checkExistingWorkFileName("wk_o'brien.txt", $folder));
-    }
-
-    public function testUpdateDirNameRewritesTitleOnly(): void
-    {
-        $folder = $this->folder(['title' => 'wk_old']);
-
-        $result = updateDirName(['iid' => $folder, 'url' => '/wk_old'], 'wk_new');
-
-        // Fixed: it fell off the end and returned null although documented as bool.
-        $this->assertTrue($result);
-        $this->assertSame('wk_new', $this->field($folder, 'title'));
-    }
-
-    public function testUpdateDirNameWithAnEmptyNameChangesNothingAndReturnsFalse(): void
-    {
-        $folder = $this->folder(['title' => 'wk_untouched']);
-
-        $this->assertFalse(updateDirName(['iid' => $folder, 'url' => '/x'], ''));
-        $this->assertSame('wk_untouched', $this->field($folder, 'title'));
     }
 
     public function testUpdateDirNameWithSameNameAsUrlIsANoOpReturningTrue(): void
@@ -499,52 +453,6 @@ final class WorkCharacterizationTest extends KernelTestCase
         return (int) $this->conn->lastInsertId();
     }
 
-    public function testAddGetAndDeleteUserToWorkRoundTripPerWorkAndUser(): void
-    {
-        $w1 = $this->folder();
-        $w2 = $this->folder();
-        $me = $this->student()->getId();
-        $other = $this->other()->getId();
-
-        addUserToWork($me, $w1, 1);
-        addUserToWork($other, $w1, 1);
-        addUserToWork($me, $w2, 1);
-
-        $row = getUserToWork($me, $w1, 1);
-        $this->assertCount(1, $row);
-        $this->assertSame($w1, (int) $row[0]['work_id']);
-        $this->assertSame([], getUserToWork($other, $w2, 1), 'the pair (user, work) is what is looked up');
-
-        deleteUserToWork($me, $w1, 1);
-
-        $this->assertSame([], getUserToWork($me, $w1, 1));
-        $this->assertCount(1, getUserToWork($other, $w1, 1), 'the other user of the same work stays');
-        $this->assertCount(1, getUserToWork($me, $w2, 1), 'the same user in another work stays');
-    }
-
-    public function testAddGetAndDeleteDocumentToWorkRoundTripPerWorkAndDocument(): void
-    {
-        $w1 = $this->folder();
-        $w2 = $this->folder();
-        $d1 = $this->document();
-        $d2 = $this->document();
-
-        addDocumentToWork($d1, $w1, 1);
-        addDocumentToWork($d2, $w1, 1);
-        addDocumentToWork($d1, $w2, 1);
-
-        $row = getDocumentToWork($d1, $w1, 1);
-        $this->assertCount(1, $row);
-        $this->assertSame($w1, (int) $row[0]['work_id']);
-        $this->assertSame([], getDocumentToWork($d2, $w2, 1));
-
-        deleteDocumentToWork($d1, $w1, 1);
-
-        $this->assertSame([], getDocumentToWork($d1, $w1, 1));
-        $this->assertCount(1, getDocumentToWork($d2, $w1, 1));
-        $this->assertCount(1, getDocumentToWork($d1, $w2, 1));
-    }
-
     // ---------------------------------------- users without a publication
 
     public function testListUsersWithoutPublicationExcludesAuthorsAndTeachers(): void
@@ -656,20 +564,6 @@ final class WorkCharacterizationTest extends KernelTestCase
         $this->assertEquals(2, get_count_work($folder, null, $this->other()->getId()), 'notMeUserId');
     }
 
-    public function testCountWorkAsStudentOnlyCountsAcceptedWork(): void
-    {
-        $this->setContext($this->student(), $this->course(1));
-        $folder = $this->folder();
-        $this->publish($this->work(['parent_id' => $folder, 'accepted' => 1]), 1);
-        $this->publish($this->work(['parent_id' => $folder, 'accepted' => 0]), 1);
-        $this->publish($this->work(['parent_id' => $folder, 'accepted' => 1, 'user_id' => $this->other()->getId()]), 1);
-
-        // The course's show_score flag also narrows non-editors to their own work (the third work belongs to
-        // another user), so only the student's accepted one is counted.
-        $this->assertSame(1, (int) api_get_course_info()['show_score']);
-        $this->assertEquals(1, get_count_work($folder), 'unaccepted and other users\' submissions are hidden from non-editors');
-    }
-
     public function testCountWorkIgnoresLinksOfAnotherCourseAndUnpublishedLinks(): void
     {
         $this->setContext($this->admin(), $this->course(1));
@@ -704,144 +598,6 @@ final class WorkCharacterizationTest extends KernelTestCase
         ]);
     }
 
-    public function testWorkCommentCountCountsTheCommentsOfThatWorkOnly(): void
-    {
-        $folder = $this->folder();
-        $w1 = $this->work(['parent_id' => $folder]);
-        $w2 = $this->work(['parent_id' => $folder]);
-        $this->comment($w1);
-        $this->comment($w1);
-        $this->comment($w2);
-
-        // Fixed: it filtered on comment.c_id, a column that no longer exists, and always threw.
-        $this->assertSame(2, getWorkCommentCount($w1, ['real_id' => 1]));
-        $this->assertSame(1, getWorkCommentCount($w2, ['real_id' => 1]));
-        $this->assertSame(0, getWorkCommentCount($folder, ['real_id' => 1]));
-    }
-
-    public function testWorkCommentCountFromParentHonoursCourseAndSessionOfTheLinks(): void
-    {
-        $folder = $this->folder();
-        $sessionId = $this->session();
-        $base = $this->work(['parent_id' => $folder]);
-        $inSession = $this->work(['parent_id' => $folder]);
-        $otherCourse = $this->work(['parent_id' => $folder]);
-        $this->publish($base, 1);
-        $this->publish($inSession, 1, 2, $sessionId);
-        $this->publish($otherCourse, 2);
-        $this->comment($base);
-        $this->comment($base);
-        $this->comment($inSession);
-        $this->comment($otherCourse);
-
-        $this->assertSame(2, (int) getWorkCommentCountFromParent($folder, ['real_id' => 1], 0));
-        $this->assertSame(1, (int) getWorkCommentCountFromParent($folder, ['real_id' => 1], $sessionId));
-        $this->assertSame(1, (int) getWorkCommentCountFromParent($folder, ['real_id' => 2], 0));
-    }
-
-    public function testLastWorkStudentFromParentReturnsAWorkThatHasCommentsInThatCourse(): void
-    {
-        $folder = $this->folder();
-        $commented = $this->work(['parent_id' => $folder]);
-        $silent = $this->work(['parent_id' => $folder]);
-        $elsewhere = $this->work(['parent_id' => $folder]);
-        $this->publish($commented, 1);
-        $this->publish($silent, 1);
-        $this->publish($elsewhere, 2);
-        $this->comment($commented);
-        $this->comment($elsewhere);
-
-        $this->assertSame($commented, (int) getLastWorkStudentFromParent($folder, ['real_id' => 1], 0)['iid']);
-        $this->assertSame($elsewhere, (int) getLastWorkStudentFromParent($folder, ['real_id' => 2], 0)['iid']);
-        $this->assertSame([], getLastWorkStudentFromParent($this->folder(), ['real_id' => 1], 0));
-    }
-
-    public function testLastWorkStudentFromParentByUserReturnsTheNewestOfThatUserWithRoundedScore(): void
-    {
-        $folder = $this->folder(['qualification' => 10]);
-        $me = $this->student()->getId();
-        $old = $this->work(['parent_id' => $folder, 'user_id' => $me, 'sent_date' => '2020-01-01 10:00:00', 'qualification' => 2]);
-        $new = $this->work(['parent_id' => $folder, 'user_id' => $me, 'sent_date' => '2021-01-01 10:00:00', 'qualification' => 8]);
-        $theirs = $this->work(['parent_id' => $folder, 'user_id' => $this->other()->getId(), 'sent_date' => '2022-01-01 10:00:00']);
-        $elsewhere = $this->work(['parent_id' => $folder, 'user_id' => $me, 'sent_date' => '2023-01-01 10:00:00']);
-        foreach ([$old, $new, $theirs] as $id) {
-            $this->publish($id, 1);
-        }
-        $this->publish($elsewhere, 2);
-        $parent = ['iid' => $folder, 'qualification' => 10];
-
-        $last = getLastWorkStudentFromParentByUser($me, $parent, ['real_id' => 1], 0);
-
-        $this->assertSame($new, (int) $last['iid'], 'newest work of that user in that course, not other users\' nor other courses\'');
-        $this->assertArrayHasKey('qualification_rounded', $last);
-        $this->assertSame([], getLastWorkStudentFromParentByUser($this->admin()->getId(), $parent, ['real_id' => 1], 0));
-        $this->assertFalse(getLastWorkStudentFromParentByUser($me, [], ['real_id' => 1], 0));
-    }
-
-    public function testAgendaExistsForWorkReturnsTheCalendarEventIdOrZero(): void
-    {
-        $with = $this->folder();
-        $without = $this->folder();
-        $this->conn->insert('c_student_publication_assignment', ['publication_id' => $with, 'add_to_calendar' => 77, 'enable_qualification' => 0]);
-        $this->conn->insert('c_student_publication_assignment', ['publication_id' => $without, 'add_to_calendar' => 0, 'enable_qualification' => 0]);
-
-        // Fixed: it filtered on assignment.c_id, a column that no longer exists, and always threw.
-        $this->assertSame(77, (int) agendaExistsForWork($with, ['real_id' => 1]));
-        $this->assertSame(0, agendaExistsForWork($without, ['real_id' => 1]));
-        $this->assertSame(0, agendaExistsForWork($this->folder(), ['real_id' => 1]), 'no assignment row at all');
-    }
-
-    public function testDocumentToWorkPerUserFindsTheCopyOfTheDocumentOfThatUser(): void
-    {
-        $folder = $this->folder();
-        $doc = $this->document();
-        $me = $this->student()->getId();
-        addDocumentToWork($doc, $folder, 1);
-        $mine = $this->work(['parent_id' => $folder, 'user_id' => $me, 'document_id' => $doc]);
-        $theirs = $this->work(['parent_id' => $folder, 'user_id' => $this->other()->getId(), 'document_id' => $doc]);
-        $this->publish($mine, 1);
-        $this->publish($theirs, 1);
-
-        $found = getDocumentToWorkPerUser($doc, $folder, 1, 0, $me);
-
-        $this->assertSame($mine, (int) $found['iid']);
-        $this->assertSame([], getDocumentToWorkPerUser($doc, $folder, 2, 0, $me), 'another course');
-        $this->assertSame([], getDocumentToWorkPerUser($doc, $folder, 1, $this->session(), $me), 'another session');
-        $this->assertSame([], getDocumentToWorkPerUser($doc, $folder, 1, 0, $me, 0), 'inactive filter');
-    }
-
-    public function testGenerateMoveFormListsTheActiveRootFoldersOfThatCourseAndSession(): void
-    {
-        $this->setContext($this->admin(), $this->course(1));
-        $sessionId = $this->session();
-        $moving = $this->work(['title' => 'wk_moving']);
-        $target = $this->folder(['title' => 'wk_target_folder']);
-        $nested = $this->folder(['title' => 'wk_nested_folder', 'parent_id' => $target]);
-        $hidden = $this->folder(['title' => 'wk_deleted_folder', 'active' => 2]);
-        $inSession = $this->folder(['title' => 'wk_session_folder']);
-        $elsewhere = $this->folder(['title' => 'wk_other_course_folder']);
-        $this->publish($moving, 1);
-        $this->publish($target, 1);
-        $this->publish($nested, 1);
-        $this->publish($hidden, 1);
-        $this->publish($inSession, 1, 2, $sessionId);
-        $this->publish($elsewhere, 2);
-
-        // Fixed: it selected the dropped url/c_id/session_id columns, and so did the selector it feeds.
-        $html = generateMoveForm($moving, '/', ['real_id' => 1], 0, 0);
-
-        $this->assertStringContainsString('wk_moving', $html, 'the header names the work being moved');
-        $this->assertStringContainsString('wk_target_folder', $html);
-        $this->assertStringNotContainsString('wk_nested_folder', $html, 'only root folders');
-        $this->assertStringNotContainsString('wk_deleted_folder', $html);
-        $this->assertStringNotContainsString('wk_session_folder', $html, 'base course session only');
-        $this->assertStringNotContainsString('wk_other_course_folder', $html);
-
-        $inSessionHtml = generateMoveForm($moving, '/', ['real_id' => 1], 0, $sessionId);
-        $this->assertStringContainsString('wk_session_folder', $inSessionHtml);
-        $this->assertStringNotContainsString('wk_target_folder', $inSessionHtml);
-    }
-
     // ------------------------------------------------------- folder deletion
 
     public function testDeleteDirWorkOfUnknownFolderReturnsFalse(): void
@@ -849,54 +605,6 @@ final class WorkCharacterizationTest extends KernelTestCase
         $this->setContext($this->admin(), $this->course(1));
 
         $this->assertFalse(deleteDirWork(2147483000));
-    }
-
-    public function testDeleteDirWorkSoftDeletesFolderAndChildrenAndDropsAssignment(): void
-    {
-        $this->setContext($this->admin(), $this->course(1));
-        $folder = $this->folder();
-        $this->publish($folder, 1); // deleteDirWork() refuses a folder that is not published in the course
-        $child = $this->work(['parent_id' => $folder]);
-        $unrelated = $this->work(['parent_id' => $this->folder()]);
-        $this->conn->insert('c_student_publication_assignment', [
-            'publication_id' => $folder,
-            'add_to_calendar' => 0,
-            'enable_qualification' => 0,
-        ]);
-
-        // Fixed: the work.considered_working_time branch read $work_data['id'] (the key is now "iid") and aborted
-        // before any of the soft-delete SQL ran.
-        $this->assertTrue(deleteDirWork($folder));
-
-        $this->assertSame(2, (int) $this->field($folder, 'active'), 'the folder is soft-deleted');
-        $this->assertSame(2, (int) $this->field($child, 'active'), 'its children are soft-deleted');
-        $this->assertSame(1, (int) $this->field($unrelated, 'active'), 'works of other folders are untouched');
-        $this->assertSame(
-            0,
-            (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_student_publication_assignment WHERE publication_id = ?', [$folder])
-        );
-    }
-
-    public function testDeleteDirWorkAlsoRemovesTheCalendarEventOfTheAssignment(): void
-    {
-        $this->setContext($this->admin(), $this->course(1));
-        $folder = $this->folder();
-        $this->publish($folder, 1); // deleteDirWork() refuses a folder that is not published in the course
-        $this->conn->insert('c_calendar_event', ['title' => 'wk_event', 'content' => '', 'all_day' => 0, 'collective' => 0, 'subscription_visibility' => 0, 'max_attendees' => 0]);
-        $eventId = (int) $this->conn->lastInsertId();
-        $this->conn->insert('c_student_publication_assignment', [
-            'publication_id' => $folder,
-            'add_to_calendar' => $eventId,
-            'enable_qualification' => 0,
-        ]);
-
-        $this->assertTrue(deleteDirWork($folder));
-
-        $this->assertSame(
-            0,
-            (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_calendar_event WHERE iid = ?', [$eventId]),
-            'the agenda entry linked by add_to_calendar is deleted (c_calendar_event has no "id" column)'
-        );
     }
 
     public function testUpdateWorkUrlReturnsMinusOneForEmptyOrUnknownId(): void

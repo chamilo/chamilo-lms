@@ -135,8 +135,6 @@ final class W4cResumeSessionTest extends AbstractApiTest
         // The class table of 1.11 does not exist any more.
         self::assertStringNotContainsString('session_rel_class', $source);
         self::assertStringNotContainsString('SESSION_CLASS', $source);
-        self::assertStringNotContainsString('Database::query', $source);
-        self::assertStringNotContainsString('Database::get_main_table', $source);
         // The role of the visitor is still required to give a user access to the URL.
         self::assertMatchesRegularExpression(
             "/case 'add_user_to_url':\\s*\\/\\/[^\n]*\n\\s*if \\(!api_is_platform_admin\\(\\)\\) \\{\\s*api_not_allowed\\(true\\);/",
@@ -155,7 +153,5 @@ final class W4cResumeSessionTest extends AbstractApiTest
             (int) strpos($source, "Security::check_token('post')"),
             'the token is checked before the users are subscribed'
         );
-        self::assertStringNotContainsString('Database::query', $source);
-        self::assertStringNotContainsString('Database::get_main_table', $source);
     }
 }

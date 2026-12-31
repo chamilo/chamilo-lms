@@ -115,6 +115,10 @@ final class WorkLateSubmissionTest extends KernelTestCase
      */
     public function testProcessWorkFormRefusesALateSubmissionOfALearner(): void
     {
+        // Defined by global.inc.php in a web request.
+        if (!\defined('DEFAULT_DOCUMENT_QUOTA')) {
+            \define('DEFAULT_DOCUMENT_QUOTA', 100000000);
+        }
         $learner = $this->createUser('wp_late_learner', '', '', 'ROLE_STUDENT');
         $past = gmdate('Y-m-d H:i:s', time() - 86400);
         $future = gmdate('Y-m-d H:i:s', time() + 86400);
@@ -163,7 +167,7 @@ final class WorkLateSubmissionTest extends KernelTestCase
         $result = processWorkForm(
             ['iid' => $folder],
             ['title' => 'wp_upload', 'description' => 'wp', 'contains_file' => 1],
-            ['real_id' => 1],
+            ['real_id' => 1, 'code' => (string) $this->getCourse(1)?->getCode()],
             0,
             0,
             $userId,

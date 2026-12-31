@@ -732,6 +732,8 @@ class CourseController extends ToolBaseController
         $urlCourse = api_get_path(WEB_PATH).\sprintf('course/%s/about', $courseId);
         $courseTeachers = $course->getTeachersSubscriptions();
         $teachersData = [];
+        // The template does not escape: filter the profile HTML with the reader's profile.
+        $readerHtmlProfile = $this->isGranted('IS_AUTHENTICATED') ? STUDENT : ANONYMOUS;
 
         foreach ($courseTeachers as $teacherSubscription) {
             $teacher = $teacherSubscription->getUser();
@@ -739,7 +741,7 @@ class CourseController extends ToolBaseController
                 'complete_name' => UserManager::formatUserFullName($teacher),
                 'image' => $illustrationRepository->getIllustrationUrl($teacher),
                 'diploma' => $teacher->getDiplomas(),
-                'openarea' => $teacher->getOpenarea(),
+                'openarea' => \Security::remove_XSS((string) $teacher->getOpenarea(), $readerHtmlProfile),
             ];
 
             $teachersData[] = $userData;

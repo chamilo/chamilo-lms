@@ -313,6 +313,31 @@ class CourseControllerTest extends WebTestCase
         $this->assertStringContainsString('new course', $client->getResponse()->getContent());
     }
 
+    public function testAboutFiltersTheTeacherProfileFields(): void
+    {
+        $client = static::createClient();
+        $course = $this->createCourse('course teacher profile');
+        $teacher = $this->createUser('course_about_teacher', '', '', 'ROLE_TEACHER');
+        $teacher
+            ->setOpenarea('<p>ca-openarea</p><img src="x.png" alt="o" onerror="alert(1)">')
+            ->setDiplomas('ca-diploma <img src="x.png" alt="d" onerror="alert(2)">')
+        ;
+        $course->addUserAsTeacher($teacher);
+        $em = $this->getEntityManager();
+        $em->persist($teacher);
+        $em->persist($course);
+        $em->flush();
+
+        $client->loginUser($this->getUser('admin'));
+        $client->request('GET', '/course/'.$course->getId().'/about');
+
+        $this->assertResponseIsSuccessful();
+        $content = $client->getResponse()->getContent();
+        $this->assertStringContainsString('ca-openarea', $content);
+        $this->assertStringContainsString('ca-diploma &lt;img', $content);
+        $this->assertStringNotContainsString('onerror="', $content);
+    }
+
     private function getFirstToolId(Course $course): int
     {
         $tool = $course->getTools()->first();

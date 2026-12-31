@@ -135,7 +135,7 @@
                                             </div>
                                             <div>
                                                 <h6 class="text-md font-bold">{{ teacher.complete_name }}</h6>
-                                                <p class="text-sm">{{ teacher.diploma }}</p>
+                                                <p class="text-sm">{{ teacher.diploma|e }}</p>
                                             </div>
                                         </div>
                                         <div class="open-area {{ teachers | length >= 2 ? 'open-more' : '' }}">

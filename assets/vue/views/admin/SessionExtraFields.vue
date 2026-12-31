@@ -16,18 +16,22 @@ import LayoutFormButtons from "../../components/layout/LayoutFormButtons.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import baseService from "../../services/baseService"
+import { useSecurityStore } from "../../store/securityStore"
 
 const props = defineProps({
   mode: { type: String, required: true },
-  handler: { type: String, default: "session", validator: (value) => ["session", "user", "course"].includes(value) },
+  // The type of the items that have the fields: "session", "work", "lp"...
+  handler: { type: String, default: "session" },
 })
 const { t } = useI18n()
 const { requireConfirmation } = useConfirmation()
+const securityStore = useSecurityStore()
 const route = useRoute()
 const router = useRouter()
 const endpoint = computed(() => `/admin/${props.handler}-extra-field-data`)
 const routes = computed(() => {
-  const prefix = { session: "AdminSession", user: "AdminUser", course: "AdminCourse" }[props.handler]
+  // Users, courses and sessions have their own routes, under their section of the administration.
+  const prefix = { session: "AdminSession", user: "AdminUser", course: "AdminCourse" }[props.handler] || "AdminItem"
   return {
     list: `${prefix}ExtraFields`,
     add: `${prefix}ExtraFieldAdd`,
@@ -35,6 +39,7 @@ const routes = computed(() => {
     options: `${prefix}ExtraFieldOptions`,
   }
 })
+const ownSection = computed(() => ["session", "user", "course"].includes(props.handler))
 const context = { cid: 0, sid: 0, gid: 0 }
 const config = { skipCourseContext: true }
 const listRoute = computed(() => ({ name: routes.value.list }))
@@ -84,7 +89,7 @@ const title = computed(() =>
         : listing.value
           ? { session: "Manage session fields", user: "Profiling", course: "Manage extra fields for courses" }[
               props.handler
-            ]
+            ] || "Extra fields"
           : id.value
             ? "Edit"
             : "Add",
@@ -422,6 +427,13 @@ function goBack() {
     )
     return
   }
+  if (listing.value) {
+    // The list of the types of items is only for global administrators.
+    router.push({
+      name: securityStore.isGranted("ROLE_GLOBAL_ADMIN") ? "AdminExtraFieldDirectory" : "AdminPlatformSection",
+    })
+    return
+  }
   router.push(managingOptions.value ? { name: routes.value.edit, params: { id: id.value } } : listRoute.value)
 }
 function allowLeave(to) {
@@ -457,11 +469,11 @@ watch(
 <template>
   <div class="flex flex-col gap-4">
     <SectionHeader
-      :title="t(title)"
+      :title="ownSection ? t(title) : `${t(title)}: ${handler}`"
       :show-student-view-button="false"
     >
       <BaseButton
-        v-if="!listing"
+        v-if="!listing || !ownSection"
         :label="t('Back')"
         icon="back"
         type="tertiary-alternative-text"
@@ -471,7 +483,7 @@ watch(
         size="small"
       />
       <BaseButton
-        v-else
+        v-if="listing"
         :label="t('Add')"
         icon="plus"
         type="success"

@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\Language;
 use Chamilo\Tests\ChamiloTestTrait;
+use ExtraField;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 use const JSON_THROW_ON_ERROR;
@@ -156,5 +157,70 @@ final class ExtraFieldAdministrationControllerTest extends WebTestCase
                 $db->rollBack();
             }
         }
+    }
+
+    public function testTheFieldsOfEveryItemCanBeManaged(): void
+    {
+        $client = self::createClient();
+        $portal = $this->getAccessUrl();
+        $server = ['HTTP_ACCEPT' => 'application/json', 'HTTP_SEC_FETCH_SITE' => 'same-origin', 'CONTENT_TYPE' => 'application/json'];
+        if (parse_url($portal->getUrl(), PHP_URL_HOST)) {
+            $server['HTTP_HOST'] = parse_url($portal->getUrl(), PHP_URL_HOST);
+            if ('https' === parse_url($portal->getUrl(), PHP_URL_SCHEME)) {
+                $server['HTTPS'] = 'on';
+            }
+        }
+        $request = static function (string $method, string $path, ?array $payload = null) use ($client, $server): array {
+            $client->request($method, $path.'?cid=0&sid=0&gid=0', [], [], $server, null === $payload ? null : json_encode($payload, JSON_THROW_ON_ERROR));
+
+            return json_decode((string) $client->getResponse()->getContent(), true) ?? [];
+        };
+        $variable = 'every_'.bin2hex(random_bytes(4));
+        $payload = [
+            'displayText' => 'Every item', 'variable' => $variable, 'valueType' => 4, 'description' => '', 'helperText' => '',
+            'defaultValue' => '', 'fieldOrder' => 1, 'visibleToSelf' => false, 'visibleToOthers' => false, 'changeable' => false,
+            'filter' => false, 'possibleValues' => 'One;Two',
+        ];
+        $db = $this->getEntityManager()->getConnection();
+        $admin = $this->getAdmin();
+        $client->loginUser($admin);
+
+        // The same name can be used once per type of item.
+        $types = ExtraField::getTypeList();
+        $handlers = array_diff($request('GET', '/admin/extra-field-directory-data')['types'], ['user']);
+        self::assertGreaterThan(20, \count($handlers));
+        foreach ($handlers as $handler) {
+            $id = (int) ($request('POST', '/admin/'.$handler.'-extra-field-data/0', $payload)['id'] ?? 0);
+            self::assertResponseStatusCodeSame(201, $handler);
+            self::assertSame((int) $types[$handler], (int) $db->fetchOne('SELECT item_type FROM extra_field WHERE id = ?', [$id]), $handler);
+            self::assertContains($id, array_column($request('GET', '/admin/'.$handler.'-extra-field-data')['items'], 'id'), $handler);
+        }
+
+        $path = '/admin/work-extra-field-data';
+        $id = (int) $db->fetchOne('SELECT id FROM extra_field WHERE variable = ? AND item_type = ?', [$variable, $types['work']]);
+        $request('GET', '/admin/lp-extra-field-data/'.$id);
+        self::assertResponseStatusCodeSame(404);
+
+        $detail = $request('GET', $path.'/'.$id);
+        self::assertSame(['One', 'Two'], array_column($detail['options'], 'displayText'));
+        self::assertArrayNotHasKey('autoRemove', $detail['field']);
+        $request('POST', $path.'/'.$id, array_replace($payload, ['revision' => $detail['revision'], 'visibleToSelf' => true, 'changeable' => true]));
+        self::assertResponseIsSuccessful();
+        self::assertSame([1, 1, 0], array_map('intval', (array) $db->fetchNumeric('SELECT visible_to_self, changeable, visible_to_others FROM extra_field WHERE id = ?', [$id])));
+
+        $request('GET', '/admin/unknown-extra-field-data');
+        self::assertResponseStatusCodeSame(404);
+
+        $client->loginUser($this->createUser('every_'.$variable, '', '', 'ROLE_TEACHER'));
+        $request('GET', $path.'/'.$id);
+        self::assertResponseStatusCodeSame(403);
+        $request('POST', $path.'/'.$id.'/delete', ['revision' => $detail['revision'], 'confirmed' => true]);
+        self::assertResponseStatusCodeSame(403);
+
+        $client->loginUser($admin);
+        $detail = $request('GET', $path.'/'.$id);
+        $request('POST', $path.'/'.$id.'/delete', ['revision' => $detail['revision'], 'confirmed' => true]);
+        self::assertResponseIsSuccessful();
+        self::assertFalse($db->fetchOne('SELECT id FROM extra_field WHERE id = ?', [$id]));
     }
 }

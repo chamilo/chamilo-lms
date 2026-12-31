@@ -24,6 +24,7 @@ use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\LegalRepository;
 use Chamilo\CoreBundle\Repository\MessageRepository;
+use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\MessageAttachmentRepository;
@@ -715,11 +716,21 @@ class SocialController extends AbstractController
         RequestStack $requestStack,
         TrackEOnlineRepository $trackOnlineRepository,
         ExtraFieldRepository $extraFieldRepository,
-        ExtraFieldOptionsRepository $extraFieldOptionsRepository
+        ExtraFieldOptionsRepository $extraFieldOptionsRepository,
+        AccessUrlHelper $accessUrlHelper,
+        AccessUrlRepository $accessUrlRepository
     ): JsonResponse {
         $user = $userRepository->find($userId);
         if (!$user) {
             throw $this->createNotFoundException('User not found');
+        }
+
+        // With several access URLs, a profile of another one must not be disclosed.
+        if ($accessUrlHelper->isMultiple()) {
+            $currentUrl = $accessUrlHelper->getCurrent();
+            if (!$currentUrl || !$accessUrlRepository->isUrlActiveForUser($currentUrl, $user)) {
+                throw $this->createNotFoundException('User not found');
+            }
         }
 
         $baseUrl = $requestStack->getCurrentRequest()->getBaseUrl();
@@ -933,7 +944,8 @@ class SocialController extends AbstractController
         $query = $request->query->get('query', '');
         $type = $request->query->get('type', 'user');
         $from = $request->query->getInt('from', 0);
-        $numberOfItems = $request->query->getInt('number_of_items', 1000);
+        // Capped, so that a single request cannot dump the whole user or group list.
+        $numberOfItems = min($request->query->getInt('number_of_items', 1000), 100);
 
         $formattedResults = [];
         if ('user' === $type) {

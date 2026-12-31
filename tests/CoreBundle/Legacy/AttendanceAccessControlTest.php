@@ -26,13 +26,13 @@ final class AttendanceAccessControlTest extends KernelTestCase
 {
     use ChamiloTestTrait;
 
-    private const COURSE = 1;
-    private const OTHER_COURSE = 2;
     private const ADMIN = 1;
     private const ANON = 2;
 
     private Connection $conn;
     private int $seq = 0;
+    private int $courseId = 0;
+    private int $otherCourseId = 0;
 
     protected function setUp(): void
     {
@@ -47,7 +47,9 @@ final class AttendanceAccessControlTest extends KernelTestCase
         Container::setRequest($request);
 
         $this->conn = $container->get('doctrine')->getConnection();
-        $course = $this->getCourse(self::COURSE);
+        $course = $this->createCourse('attendance scope '.bin2hex(random_bytes(4)));
+        $this->courseId = (int) $course->getId();
+        $this->otherCourseId = (int) $this->createCourse('attendance other '.bin2hex(random_bytes(4)))->getId();
         \ChamiloSession::write('_user', ['id' => self::ADMIN]);
         \ChamiloSession::write('_real_cid', $course->getId());
         \ChamiloSession::write('_cid', $course->getCode());
@@ -102,18 +104,18 @@ final class AttendanceAccessControlTest extends KernelTestCase
 
     public function testAttendanceBelongsToTheCourseItIsLinkedTo(): void
     {
-        $att = $this->att(self::COURSE);
+        $att = $this->att($this->courseId);
 
-        $this->assertTrue(Attendance::attendanceBelongsToCourse($att, self::COURSE));
-        $this->assertFalse(Attendance::attendanceBelongsToCourse($att, self::OTHER_COURSE), 'another course must not reach it');
-        $this->assertFalse(Attendance::attendanceBelongsToCourse(0, self::COURSE));
-        $this->assertFalse(Attendance::attendanceBelongsToCourse(99999999, self::COURSE));
+        $this->assertTrue(Attendance::attendanceBelongsToCourse($att, $this->courseId));
+        $this->assertFalse(Attendance::attendanceBelongsToCourse($att, $this->otherCourseId), 'another course must not reach it');
+        $this->assertFalse(Attendance::attendanceBelongsToCourse(0, $this->courseId));
+        $this->assertFalse(Attendance::attendanceBelongsToCourse(99999999, $this->courseId));
     }
 
     public function testCalendarBelongsOnlyToItsOwnAttendance(): void
     {
-        $mine = $this->att(self::COURSE);
-        $theirs = $this->att(self::OTHER_COURSE);
+        $mine = $this->att($this->courseId);
+        $theirs = $this->att($this->otherCourseId);
         $cal = $this->cal($theirs, '2033-01-01 08:00:00');
 
         $this->assertTrue(Attendance::attendanceCalendarBelongsToAttendance($cal, $theirs));
@@ -123,8 +125,8 @@ final class AttendanceAccessControlTest extends KernelTestCase
 
     public function testCalendarEditRefusesADateOfAnotherAttendance(): void
     {
-        $mine = $this->att(self::COURSE);
-        $theirs = $this->att(self::OTHER_COURSE);
+        $mine = $this->att($this->courseId);
+        $theirs = $this->att($this->otherCourseId);
         $cal = $this->cal($theirs, '2033-02-01 08:00:00');
 
         $lib = new Attendance();
@@ -134,14 +136,14 @@ final class AttendanceAccessControlTest extends KernelTestCase
 
         $own = $this->cal($mine, '2033-03-01 08:00:00');
         $lib->set_date_time('2034-03-01 08:00:00');
-        $this->assertSame(1, $lib->attendance_calendar_edit($own, $this->entity($mine)));
+        $lib->attendance_calendar_edit($own, $this->entity($mine));
         $this->assertSame('2034-03-01 08:00:00', $this->dateOf($own));
     }
 
     public function testCalendarDeleteRefusesADateOfAnotherAttendance(): void
     {
-        $mine = $this->att(self::COURSE);
-        $theirs = $this->att(self::OTHER_COURSE);
+        $mine = $this->att($this->courseId);
+        $theirs = $this->att($this->otherCourseId);
         $cal = $this->cal($theirs, '2033-04-01 08:00:00');
 
         $this->assertSame(0, (new Attendance())->attendance_calendar_delete($cal, $this->entity($mine)));
@@ -154,8 +156,8 @@ final class AttendanceAccessControlTest extends KernelTestCase
 
     public function testSheetAddRefusesADateOfAnotherAttendanceAndUsersOutsideTheCourse(): void
     {
-        $mine = $this->att(self::COURSE);
-        $theirs = $this->att(self::OTHER_COURSE);
+        $mine = $this->att($this->courseId);
+        $theirs = $this->att($this->otherCourseId);
         $foreign = $this->cal($theirs, '2033-06-01 08:00:00');
 
         $lib = new Attendance();

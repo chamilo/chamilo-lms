@@ -20,7 +20,7 @@ final class CStudioCleanCacheAccessTest extends TestCase
         $this->assertStringContainsString('!$VDB->w_is_platform_admin()', $source);
         $this->assertStringNotContainsString('w_api_is_allowed_to_edit', $source, 'editing rights in one course are not enough');
         $this->assertLessThan(
-            strpos($source, 'deleteRows('),
+            strpos($source, 'deleteDirectory('),
             strpos($source, 'w_is_platform_admin()'),
             'the access check comes before any deletion'
         );

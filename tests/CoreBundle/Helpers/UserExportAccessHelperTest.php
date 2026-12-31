@@ -68,7 +68,7 @@ final class UserExportAccessHelperTest extends TestCase
     {
         $source = (string) file_get_contents(__DIR__.'/../../../public/main/user/user_export.php');
         $check = strpos($source, 'UserExportAccessHelper::isAllowed(');
-        $read = strpos($source, 'AdminPageQueryHelper::getUsersForExport(');
+        $read = strpos($source, 'Database::query($sql)');
 
         $this->assertNotFalse($check);
         $this->assertNotFalse($read);

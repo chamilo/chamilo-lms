@@ -99,6 +99,7 @@ if (empty($threadEntity)) {
 }
 
 if (!forumBelongsToCurrentContext($threadEntity->getForum())
+    || !userCanAccessForumGroup($threadEntity->getForum())
     || (null !== $forumEntity && $threadEntity->getForum()->getIid() !== $forumEntity->getIid())
 ) {
     api_not_allowed(true);

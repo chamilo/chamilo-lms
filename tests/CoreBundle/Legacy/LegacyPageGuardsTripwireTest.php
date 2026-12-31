@@ -39,6 +39,15 @@ final class LegacyPageGuardsTripwireTest extends TestCase
         $this->assertStringContainsString('$threadEntity->isVisible($course)', $qualify);
     }
 
+    public function testGroupForumPagesCheckTheGroupOfTheForumAndNotOnlyTheRequestGroup(): void
+    {
+        $this->assertStringContainsString('!userCanAccessForumGroup($forumEntity)', $this->page('forum/viewforum.php'));
+        $this->assertStringContainsString(
+            '!userCanAccessForumGroup($threadEntity->getForum())',
+            $this->page('forum/viewthread.php')
+        );
+    }
+
     private function page(string $path): string
     {
         return (string) file_get_contents(__DIR__.'/../../../public/main/'.$path);

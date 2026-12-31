@@ -81,7 +81,11 @@ $repo = Container::getForumRepository();
 
 /** @var CForum $forumEntity */
 $forumEntity = $repo->find($forumId);
-if (null === $forumEntity) {
+// The group comes from the forum itself: a request without gid must not open a private group forum.
+if (null === $forumEntity
+    || !forumBelongsToCurrentContext($forumEntity)
+    || !userCanAccessForumGroup($forumEntity)
+) {
     api_not_allowed(true);
 }
 
@@ -183,7 +187,8 @@ $qualificationBlock = '';
 // Student list
 if ('liststd' === $my_action
     && isset($_GET['content'], $_GET['id'])
-    && (api_is_allowed_to_edit(null, true) || $is_group_tutor)
+    && (api_is_allowed_to_edit(null, true)
+        || ($is_group_tutor && (int) $forumEntity->getForumOfGroup() === (int) $groupId))
 ) {
     $listThread = $threadIdParam > 0 ? Container::getForumThreadRepository()->find($threadIdParam) : null;
     if (null === $listThread

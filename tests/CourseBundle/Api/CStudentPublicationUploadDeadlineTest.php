@@ -43,6 +43,23 @@ final class CStudentPublicationUploadDeadlineTest extends AbstractApiTest
         $this->assertSame(1, $this->countSubmissions($assignment));
     }
 
+    public function testTheBodyCannotLinkTheSubmissionToAnotherCourse(): void
+    {
+        [$course, $learner, $assignment] = $this->bootstrapScenario('foreign', new DateTime('+1 day'));
+        $otherCourse = $this->createCourse('Upload Deadline Other Course');
+
+        $this->upload($course, $learner, $assignment, [['cid' => $otherCourse->getId(), 'visibility' => 2]]);
+
+        $this->assertResponseStatusCodeSame(201);
+        $submission = $this->getEntityManager()
+            ->getRepository(CStudentPublication::class)
+            ->findOneBy(['publicationParent' => $assignment->getIid()])
+        ;
+        foreach ($submission->getResourceNode()->getResourceLinks() as $link) {
+            $this->assertSame($course->getId(), $link->getCourse()?->getId());
+        }
+    }
+
     /**
      * @return array{Course, User, CStudentPublication}
      */
@@ -84,7 +101,12 @@ final class CStudentPublicationUploadDeadlineTest extends AbstractApiTest
         return [$course, $learner, $assignment];
     }
 
-    private function upload(Course $course, User $learner, CStudentPublication $assignment): void
+    private function upload(
+        Course $course,
+        User $learner,
+        CStudentPublication $assignment,
+        array $resourceLinkList = [['visibility' => 2]]
+    ): void
     {
         $this->createClientWithCredentials($this->getUserTokenFromUser($learner))->request(
             'POST',
@@ -97,7 +119,7 @@ final class CStudentPublicationUploadDeadlineTest extends AbstractApiTest
                         'filetype' => 'file',
                         'parentResourceNodeId' => (string) $assignment->getResourceNode()->getId(),
                         'parentId' => (string) $assignment->getIid(),
-                        'resourceLinkList' => json_encode([['visibility' => 2]]),
+                        'resourceLinkList' => json_encode($resourceLinkList),
                     ],
                     'files' => ['uploadFile' => $this->getUploadedFile()],
                 ],

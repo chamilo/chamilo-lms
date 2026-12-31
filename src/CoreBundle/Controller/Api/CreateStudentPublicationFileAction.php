@@ -46,6 +46,9 @@ class CreateStudentPublicationFileAction extends BaseResourceFileAction
 
         $fileExistsOption = $request->get('fileExistsOption', 'rename');
 
+        // The link context is taken from the request's course, session and group, never from the body.
+        $resourceLinkList = $this->buildResourceLinkListFromContext($cidReqHelper, []);
+
         $studentPublication = new CStudentPublication();
 
         $result = $this->handleCreateFileRequest(
@@ -55,7 +58,10 @@ class CreateStudentPublicationFileAction extends BaseResourceFileAction
             $em,
             $cidReqHelper,
             $fileExistsOption,
-            $translator
+            $translator,
+            null,
+            null,
+            $resourceLinkList,
         );
 
         $studentPublication->setTitle($result['title']);

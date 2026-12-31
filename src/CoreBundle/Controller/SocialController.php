@@ -15,7 +15,6 @@ use Chamilo\CoreBundle\Entity\MessageAttachment;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UserRelUser;
-use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Helpers\SocialContactLimitHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -30,6 +29,7 @@ use Chamilo\CoreBundle\Repository\Node\MessageAttachmentRepository;
 use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\TrackEOnlineRepository;
+use Chamilo\CoreBundle\Security\Authorization\Voter\GdprAdministrationVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\UsergroupVoter;
 use Chamilo\CoreBundle\Serializer\UserToJsonNormalizer;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -90,18 +90,12 @@ class SocialController extends AbstractController
         User $currentUser,
         SettingsManager $settingsManager,
         UserToJsonNormalizer $userToJsonNormalizer,
-        UserRepository $userRepo,
-        AccessUrlScopeHelper $accessUrlScope
+        UserRepository $userRepo
     ): JsonResponse {
         if ($userId !== $currentUser->getId()) {
-            // A plain ROLE_ADMIN is not enough: an admin of one access URL must not dump the
-            // personal data of a user of another one. Same scope as UserVoter::EDIT.
-            if (!$this->isGranted('ROLE_ADMIN')) {
-                throw $this->createAccessDeniedException();
-            }
-
+            // A plain ROLE_ADMIN is not enough, see GdprAdministrationVoter.
             $targetUser = $userRepo->find($userId);
-            if (!$targetUser || !$accessUrlScope->canEditUser($currentUser, $targetUser)) {
+            if (!$targetUser || !$this->isGranted(GdprAdministrationVoter::MANAGE_USER, $targetUser)) {
                 throw $this->createAccessDeniedException();
             }
         }
@@ -295,8 +289,7 @@ class SocialController extends AbstractController
         TranslatorInterface $translator,
         LegalRepository $legalTermsRepo,
         UserRepository $userRepo,
-        LanguageRepository $languageRepo,
-        AccessUrlScopeHelper $accessUrlScope
+        LanguageRepository $languageRepo
     ): JsonResponse {
         if (!$this->isTermsConditionsEnabled($settingsManager)) {
             return $this->json([
@@ -328,7 +321,9 @@ class SocialController extends AbstractController
             }
 
             // An admin must not accept legal terms for a user they may not edit.
-            if ($targetUserId !== $currentUser->getId() && !$accessUrlScope->canEditUser($currentUser, $user)) {
+            if ($targetUserId !== $currentUser->getId()
+                && !$this->isGranted(GdprAdministrationVoter::MANAGE_USER, $user)
+            ) {
                 return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
             }
         }
@@ -385,8 +380,7 @@ class SocialController extends AbstractController
         User $currentUser,
         Request $request,
         TranslatorInterface $translator,
-        UserRepository $userRepo,
-        AccessUrlScopeHelper $accessUrlScope
+        UserRepository $userRepo
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
         if (!\is_array($data)) {
@@ -409,7 +403,7 @@ class SocialController extends AbstractController
             // An admin must not revoke the consent of a user they may not edit.
             $targetUser = $userRepo->find($targetUserId);
             if ($targetUserId !== $currentUser->getId()
-                && (!$targetUser || !$accessUrlScope->canEditUser($currentUser, $targetUser))
+                && (!$targetUser || !$this->isGranted(GdprAdministrationVoter::MANAGE_USER, $targetUser))
             ) {
                 return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
             }
@@ -441,8 +435,7 @@ class SocialController extends AbstractController
         SettingsManager $settingsManager,
         UserRepository $userRepo,
         TranslatorInterface $translator,
-        MailerInterface $mailer,
-        AccessUrlScopeHelper $accessUrlScope
+        MailerInterface $mailer
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
         if (!\is_array($data)) {
@@ -467,7 +460,9 @@ class SocialController extends AbstractController
             if (!$user) {
                 return $this->json(['success' => false, 'message' => 'User not found'], Response::HTTP_NOT_FOUND);
             }
-            if ($targetUserId !== $currentUser->getId() && !$accessUrlScope->canEditUser($currentUser, $user)) {
+            if ($targetUserId !== $currentUser->getId()
+                && !$this->isGranted(GdprAdministrationVoter::MANAGE_USER, $user)
+            ) {
                 return $this->json(['success' => false, 'message' => 'Access denied.'], Response::HTTP_FORBIDDEN);
             }
         }

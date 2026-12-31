@@ -108,6 +108,42 @@ final class SocialAccessUrlScopeTest extends WebTestCase
         $this->assertResponseIsSuccessful();
     }
 
+    public function testPersonalDataReturns403ForAnAdminWhenTheUserIsAlsoAnAdmin(): void
+    {
+        $client = self::createClient();
+        $root = $this->getAccessUrl();
+        $target = $this->createUserOnUrl('sapd_peer_'.uniqid(), $root, 'ROLE_ADMIN');
+        $admin = $this->createUserOnUrl('sapd_admin3_'.uniqid(), $root, 'ROLE_ADMIN');
+
+        $client->loginUser($admin);
+        $client->request('GET', '/social-network/personal-data/'.$target->getId());
+
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testDeleteLegalReturns403ForAnAdminWhenTheUserIsAlsoOnAnotherAccessUrl(): void
+    {
+        $client = self::createClient([], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
+        $root = $this->getAccessUrl();
+        $child = $this->createChildUrl();
+        $shared = $this->createUserOnUrl('sadl_shared_'.uniqid(), $root);
+        $child->addUser($shared);
+        self::getContainer()->get(AccessUrlRepository::class)->update($child);
+        $admin = $this->createUserOnUrl('sadl_admin3_'.uniqid(), $root, 'ROLE_ADMIN');
+
+        $client->loginUser($admin);
+        $client->request(
+            'POST',
+            '/social-network/delete-legal',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json'],
+            json_encode(['userId' => $shared->getId()], JSON_THROW_ON_ERROR)
+        );
+
+        $this->assertResponseStatusCodeSame(403);
+    }
+
     public function testSendLegalTermReturns403ForAnAdminWhenTheUserIsOnAnotherAccessUrl(): void
     {
         // Without this header the CSRF check would answer the 403 of this test.

@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CAttendanceCalendar;
@@ -377,7 +378,7 @@ class AttendanceController extends AbstractController
             $percentage = $totalCalendars > 0 ? round(($absences * 100) / $totalCalendars) : 0;
             array_splice($row, 3, 0, "$absences/$totalCalendars ($percentage%)");
 
-            $sheet->fromArray($row, null, 'A'.$rowNumber++);
+            $sheet->fromArray(SpreadsheetFormulaEscaper::escapeRow($row), null, 'A'.$rowNumber++);
         }
 
         // Output

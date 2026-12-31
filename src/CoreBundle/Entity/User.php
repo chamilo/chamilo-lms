@@ -66,7 +66,7 @@ use UserManager;
             security: "is_granted('ROLE_USER')",
             provider: UserCollectionStateProvider::class,
         ),
-        new Post(security: "is_granted('ROLE_ADMIN')"),
+        new Post(security: "is_granted('ROLE_ADMIN')", processor: UserPasswordGuardProcessor::class),
         new GetCollection(
             uriTemplate: '/users/{id}/skills',
             controller: UserSkillsController::class,

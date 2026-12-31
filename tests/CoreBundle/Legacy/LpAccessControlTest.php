@@ -128,6 +128,28 @@ final class LpAccessControlTest extends KernelTestCase
         $this->assertSame(1, (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM c_lp_category WHERE iid = ?', [$foreign]));
     }
 
+    public function testCategoryOfAnotherCourseCannotBeRenamed(): void
+    {
+        $foreign = $this->category($this->otherCourse());
+
+        learnpath::updateCategory(['id' => $foreign, 'name' => 'renamed']);
+
+        $this->assertSame('lc2_cat', $this->conn()->fetchOne('SELECT title FROM c_lp_category WHERE iid = ?', [$foreign]));
+    }
+
+    public function testStateChangingActionsNeedTheTeacherRoleAndTheSiteAsOrigin(): void
+    {
+        $code = $this->source('public/main/lp/lp_controller.php');
+        preg_match('/\$stateChangingActions = \[(.*?)\];/s', $code, $list);
+        foreach (['delete', 'toggle_publish', 'copy', 'clear_prerequisites', 'dissociate_forum', 'switch_attempt_mode'] as $action) {
+            $this->assertStringContainsString("'".$action."'", $list[1]);
+        }
+        $guard = strpos($code, 'if (in_array($action, $stateChangingActions, true)) {');
+        $this->assertNotFalse($guard);
+        $this->assertLessThan(strpos($code, 'switch ($action) {'."\n    case 'recalculate':"), $guard);
+        $this->assertStringContainsString('CsrfProtectionListener::isSameOrigin($request)', $code);
+    }
+
     /**
      * @return array<string, array{string, string}>
      */

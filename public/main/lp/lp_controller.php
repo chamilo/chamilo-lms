@@ -2,6 +2,7 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\EventListener\CsrfProtectionListener;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CLp;
@@ -271,6 +272,24 @@ if (isset($_POST['title'])) {
 }
 
 $redirectTo = '';
+
+// Teacher actions that change data through a plain GET link. CsrfProtectionListener does not cover legacy pages,
+// so the origin of the request is verified here.
+$stateChangingActions = [
+    'add_audio', 'auto_launch', 'clear_prerequisites', 'copy', 'delete', 'delete_lp_category', 'dissociate_forum',
+    'move_down_category', 'move_lp_down', 'move_lp_up', 'move_up_category', 'set_previous_step_as_prerequisite',
+    'switch_attempt_mode', 'switch_force_commit', 'switch_scorm_debug', 'switch_view_mode',
+    'toggle_category_publish', 'toggle_category_visibility', 'toggle_publish', 'toggle_seriousgame', 'toggle_visible',
+];
+if (in_array($action, $stateChangingActions, true)) {
+    if (!$is_allowed_to_edit) {
+        api_not_allowed(true);
+    }
+    $request = Container::getRequest();
+    if (null === $request || !CsrfProtectionListener::isSameOrigin($request)) {
+        api_not_allowed(true);
+    }
+}
 
 switch ($action) {
     case 'recalculate':
@@ -559,6 +578,9 @@ switch ($action) {
             Session::write('refresh', 1);
 
             if (isset($_REQUEST['id'])) {
+                if (!learnpath::lpItemBelongsToLp((int) $_REQUEST['id'], (int) $oLP->get_id())) {
+                    api_not_allowed(true);
+                }
                 $lp_item_obj = new learnpathItem($_REQUEST['id']);
 
                 $url = api_get_self().

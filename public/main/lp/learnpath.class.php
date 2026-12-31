@@ -8024,8 +8024,7 @@ document.addEventListener("DOMContentLoaded", function () {
     public static function updateCategory($params)
     {
         $em = Database::getManager();
-        /** @var CLpCategory $item */
-        $item = $em->find(CLpCategory::class, $params['id']);
+        $item = self::getCategoryOfCurrentCourse((int) $params['id']);
         if ($item) {
             $item->setTitle($params['name']);
             $em->persist($item);
@@ -8131,6 +8130,20 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         $em  = Database::getManager();
+        $course  = api_get_course_entity();
+        $session = api_get_session_entity();
+        $contextLink = self::getCategoryLinkInCurrentContext($category);
+
+        // Another course or session may still use the category: only remove the link of the current context.
+        foreach ($category->getResourceNode()->getResourceLinks() as $link) {
+            if ($link !== $contextLink && null === $link->getDeletedAt()) {
+                $em->getRepository(ResourceLink::class)->removeByResourceInContext($category, $course, $session);
+                $em->flush();
+
+                return true;
+            }
+        }
+
         $lps = $category->getLps();
 
         // Detach all learning paths from this category
@@ -8140,9 +8153,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         // Remove the resource link of this category in the current context
-        $course  = api_get_course_entity();
-        $session = api_get_session_entity();
-
         $em->getRepository(ResourceLink::class)->removeByResourceInContext(
             $category,
             $course,

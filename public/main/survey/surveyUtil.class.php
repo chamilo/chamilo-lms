@@ -994,8 +994,7 @@ class SurveyUtil
 
         $sessionCondition = '';
         if (true === api_get_configuration_value('show_surveys_base_in_sessions')) {
-            $sessionId = api_get_session_id();
-            $sessionCondition = api_get_session_condition($sessionId);
+            $sessionCondition = api_get_session_condition(api_get_session_id());
         }
         $lpItemCondition = '';
         if (!empty($lpItemId)) {

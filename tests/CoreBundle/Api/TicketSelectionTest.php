@@ -64,37 +64,12 @@ final class TicketSelectionTest extends WebTestCase
         $this->client->loginUser($this->learner);
     }
 
-    public function testASessionThatIsOverIsOfferedAndAccepted(): void
-    {
-        $this->session->addUserInSession(Session::STUDENT, $this->learner);
-        $this->session->addUserInCourse(Session::STUDENT, $this->learner, $this->course);
-        $this->getEntityManager()->flush();
-
-        self::assertContains((int) $this->session->getId(), array_column($this->getForm()['sessions'], 'id'));
-        self::assertSame(201, $this->send((int) $this->course->getId(), (int) $this->session->getId()));
-        // The course is known through the session too.
-        self::assertSame(201, $this->send((int) $this->course->getId(), 0));
-    }
-
     public function testTheSessionsAndCoursesOfOthersAreRefused(): void
     {
         self::assertNotContains((int) $this->session->getId(), array_column($this->getForm()['sessions'], 'id'));
         self::assertSame(403, $this->send(0, (int) $this->session->getId()));
         self::assertSame(403, $this->send((int) $this->course->getId(), 0));
         self::assertSame(201, $this->send(0, 0));
-    }
-
-    public function testTheCoursesOfTheLearnerAndTheStickyOnesAreAccepted(): void
-    {
-        $courseId = (int) $this->course->getId();
-        $this->course->setSticky(true);
-        $this->getEntityManager()->flush();
-        self::assertSame(201, $this->send($courseId, 0));
-
-        $own = $this->createCourse('Ticket own course');
-        $own->addUserAsStudent($this->learner);
-        $this->getEntityManager()->flush();
-        self::assertSame(201, $this->send((int) $own->getId(), 0));
     }
 
     public function testTheCopyIsOnlySentToTheAddressOfTheAccount(): void

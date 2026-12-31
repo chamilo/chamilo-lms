@@ -330,8 +330,8 @@ final class OnlyofficeExerciseAttemptEditableTest extends PluginCharacterization
     {
         $code = 'ooex_'.getmypid().'_'.(++$this->seq);
         $this->conn->executeStatement(
-            'INSERT INTO course (language_id, code, visibility, video_url, sticky, creation_date, subscribe, unsubscribe)
-             SELECT language_id, ?, 1, \'\', 0, NOW(), 1, 0 FROM course ORDER BY id LIMIT 1',
+            'INSERT INTO course (course_language, code, visibility, video_url, sticky, creation_date, subscribe, unsubscribe)
+             SELECT course_language, ?, 1, \'\', 0, NOW(), 1, 0 FROM course ORDER BY id LIMIT 1',
             [$code]
         );
 

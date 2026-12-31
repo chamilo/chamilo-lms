@@ -49,7 +49,7 @@ class AssignmentSubmissionRulesTest extends WebTestCase
     }
 
     /**
-     * CAssignmentDeleteProcessor (the API Platform route's own Delete operation, a sibling to
+     * CStudentPublicationDeleteProcessor (the API Platform route's own Delete operation, a sibling to
      * the legacy deleteSubmission() route covered above) only checked DELETE on the resource
      * node, the same gap: a student is the submission's creator, so ResourceNodeVoter grants it
      * regardless of MobileAssignmentSubmissionAccess::capabilities().
@@ -63,7 +63,7 @@ class AssignmentSubmissionRulesTest extends WebTestCase
         $client->loginUser($ctx['student']);
         $client->request(
             'DELETE',
-            '/api/c_assignments/'.$submission->getIid().'?cid='.$ctx['course']->getId(),
+            '/api/c_student_publications/'.$submission->getIid().'?cid='.$ctx['course']->getId(),
             [],
             [],
             ['HTTP_SEC_FETCH_SITE' => 'same-origin']
@@ -75,7 +75,7 @@ class AssignmentSubmissionRulesTest extends WebTestCase
 
     /**
      * A third sibling path to the same gap: DELETE /api/resource_nodes/{id}, the generic
-     * ResourceNode operation, never went through CAssignmentDeleteProcessor at all --
+     * ResourceNode operation, never went through CStudentPublicationDeleteProcessor at all --
      * ResourceNodeVoter's own creator shortcut granted the submission's student creator DELETE
      * on the node directly, with none of the submission rules applied.
      */

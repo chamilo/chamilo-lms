@@ -48,7 +48,7 @@ final class UserManagerGetUserLikeHrmScopeTest extends WebTestCase
         $this->assertNotFalse($case);
 
         $adminCheck = strpos($source, 'if (!api_is_platform_admin()) {', $case);
-        $followedCall = strpos($source, 'UserManager::get_users_followed_by_drh(api_get_user_id(), 0, false, true)', $case);
+        $followedCall = strpos($source, 'UserManager::get_users_followed_by_drh(api_get_user_id(), 0, true)', $case);
         $emptyGuard = strpos($source, 'if (empty($onlyThisUserList)) {', $case);
         $search = strpos($source, "UserManager::getUserListLike(\$conditions, [], false, 'OR', \$onlyThisUserList)", $case);
 
@@ -68,7 +68,7 @@ final class UserManagerGetUserLikeHrmScopeTest extends WebTestCase
 
         $this->relateAsHrm($hrm, $followed);
 
-        $onlyFollowed = UserManager::get_users_followed_by_drh((int) $hrm->getId(), 0, false, true);
+        $onlyFollowed = array_map('intval', array_keys(UserManager::get_users_followed_by_drh((int) $hrm->getId(), 0, true)));
 
         $this->assertContains((int) $followed->getId(), $onlyFollowed);
         $this->assertNotContains((int) $stranger->getId(), $onlyFollowed);

@@ -146,7 +146,7 @@ class SecurityController extends AbstractController
                 return $this->json(['error' => 'Too many authentication attempts. Try again later.'], Response::HTTP_TOO_MANY_REQUESTS);
             }
 
-            if (!$this->isTOTPValid($user, (string) $totpCode)) {
+            if (!$this->isTOTPValid($user, \is_scalar($totpCode) ? (string) $totpCode : '')) {
                 $tokenStorage->setToken(null);
                 $request->getSession()->invalidate();
 
@@ -492,7 +492,7 @@ class SecurityController extends AbstractController
             return false;
         }
 
-        $decryptedSecret = $this->decryptTOTPSecret($user->getMfaSecret(), $_ENV['APP_SECRET']);
+        $decryptedSecret = $this->decryptTOTPSecret((string) $user->getMfaSecret(), $_ENV['APP_SECRET']);
 
         // Safety guard: if secret cannot be decrypted, never accept the code.
         if ('' === $decryptedSecret) {

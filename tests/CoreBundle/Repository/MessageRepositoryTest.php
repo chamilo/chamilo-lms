@@ -637,6 +637,10 @@ class MessageRepositoryTest extends AbstractApiTest
      */
     public function testReceiversAreOnlyWritableOnCreation(): void
     {
+        // An edit is refused when a receiver of the message is no longer reachable by the sender.
+        self::getContainer()->get(SettingsManager::class)
+            ->updateSetting('message.allow_send_message_to_all_platform_users', 'true')
+        ;
         $sender = $this->createUser('rowsender');
         $receiver = $this->createUser('rowreceiver');
         $other = $this->createUser('rowother');

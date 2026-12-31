@@ -43,6 +43,8 @@ final class CourseHomeNotifyDeleteTokenTest extends KernelTestCase
 
     public function testDeletingNeedsTheTokenOfTheDeleteLink(): void
     {
+        // Loading the plugin strings raises a warning on 3.0, unrelated to the token.
+        $level = error_reporting(E_ALL & ~E_WARNING);
         $plugin = CourseHomeNotifyPlugin::create();
 
         parse_str($plugin->getDeleteQueryString(), $query);
@@ -57,5 +59,6 @@ final class CourseHomeNotifyDeleteTokenTest extends KernelTestCase
         $_GET = $query;
         $this->assertTrue($plugin->isDeleteRequestValid());
         $this->assertFalse($plugin->isDeleteRequestValid(), 'the token only works once');
+        error_reporting($level);
     }
 }

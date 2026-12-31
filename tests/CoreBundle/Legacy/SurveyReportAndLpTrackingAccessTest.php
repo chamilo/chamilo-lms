@@ -646,6 +646,12 @@ final class SurveyReportAndLpTrackingAccessTest extends AbstractApiTest
         /** @var CSurvey $survey */
         $survey = $this->getEntityManager()->find(CSurvey::class, $surveyId);
 
+        // The report reads the course of the request.
+        $_REQUEST['cid'] = (int) $conn->fetchOne('SELECT MIN(id) FROM course');
+        if (0 === $_REQUEST['cid']) {
+            $_REQUEST['cid'] = (int) $this->createCourse('ms05 report course')->getId();
+        }
+
         $scopedToManaged = SurveyUtil::displayCompleteReport($survey, 0, false, false, false, 0, $managedSessionId);
         self::assertStringContainsString(
             'ms05-managed-session-answer',

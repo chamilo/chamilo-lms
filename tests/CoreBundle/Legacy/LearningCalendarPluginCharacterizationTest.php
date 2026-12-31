@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use Chamilo\CoreBundle\Framework\Container;
 use Security;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -17,6 +18,7 @@ final class LearningCalendarPluginCharacterizationTest extends KernelTestCase
     protected function setUp(): void
     {
         self::bootKernel();
+        Container::setContainer(self::getContainer());
     }
 
     // ---------------------------------------------------------------- plugins-j-z-06: stored XSS

@@ -111,6 +111,7 @@ class BranchSync
     #[ORM\Column(name: 'latitude', type: 'decimal', precision: 10, scale: 8, nullable: true, unique: false)]
     protected ?string $latitude = null;
 
+    #[ApiProperty(security: self::ADMIN_ONLY)]
     #[Groups(['branch:read', 'branch:write'])]
     #[Assert\Range(min: -180, max: 180)]
     #[ORM\Column(name: 'longitude', type: 'decimal', precision: 11, scale: 8, nullable: true, unique: false)]

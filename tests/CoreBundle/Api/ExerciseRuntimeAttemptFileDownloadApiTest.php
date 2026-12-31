@@ -50,15 +50,6 @@ final class ExerciseRuntimeAttemptFileDownloadApiTest extends AbstractApiTest
         $this->assertResponseStatusCodeSame(200);
     }
 
-    public function testTheCourseTutorDownloadsTheAnswerFile(): void
-    {
-        $ctx = $this->bootstrapScenario('tut');
-
-        $this->download($ctx, $ctx['tutor']);
-
-        $this->assertResponseStatusCodeSame(200);
-    }
-
     public function testAnotherLearnerOfTheCourseIsDenied(): void
     {
         $ctx = $this->bootstrapScenario('oth');

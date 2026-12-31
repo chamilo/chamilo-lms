@@ -21,7 +21,8 @@ final class BranchReadFieldsApiTest extends AbstractApiTest
     private const ADMIN_FIELDS = [
         'description',
         'branchIp',
-        'coordinates',
+        'latitude',
+        'longitude',
         'adminMail',
         'adminName',
         'adminPhone',
@@ -36,7 +37,8 @@ final class BranchReadFieldsApiTest extends AbstractApiTest
             ->setUrl($this->getAccessUrl())
             ->setDescription('Office')
             ->setBranchIp('10.9.8.7')
-            ->setCoordinates('1.5,2.5')
+            ->setLatitude('1.50000000')
+            ->setLongitude('2.50000000')
             ->setAdminMail('contact@example.com')
             ->setAdminName('Contact')
             ->setAdminPhone('+100')

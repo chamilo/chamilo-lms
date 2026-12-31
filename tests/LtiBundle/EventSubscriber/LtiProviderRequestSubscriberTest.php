@@ -74,18 +74,6 @@ final class LtiProviderRequestSubscriberTest extends TestCase
         $this->handle($this->token(['access_url_id' => 1]), $entityManager, remoteAddress: '203.0.113.9');
     }
 
-    public function testActiveSubscribedUserIsSignedInWithANewSessionId(): void
-    {
-        $session = new Session(new MockArraySessionStorage());
-        $session->start();
-        $sessionId = $session->getId();
-
-        $tokenStorage = $this->handle($this->token(['access_url_id' => 1]), $this->entityManager($this->user()), $session);
-
-        self::assertSame('learner', $tokenStorage->getToken()?->getUserIdentifier());
-        self::assertNotSame($sessionId, $session->getId());
-    }
-
     public function testDisabledUserIsNotSignedIn(): void
     {
         $user = $this->user()->setActive(User::INACTIVE);

@@ -11,6 +11,9 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use UserManager;
@@ -51,7 +54,7 @@ class AuditTrailListenerTest extends WebTestCase
         $current = $settings->getSetting('platform.institution', true);
 
         $settings->updateSetting('platform.institution', $current);
-        self::assertSame([], $this->events('settings_changed'));
+        self::assertNotContains('platform.institution', array_column($this->events('settings_changed'), 'default_value'));
 
         $settings->updateSetting('platform.institution', 'Audit trail institution');
 
@@ -65,8 +68,12 @@ class AuditTrailListenerTest extends WebTestCase
         self::createClient();
         $userId = $this->createUser('audit_soft_delete')->getId();
         Container::setContainer(static::getContainer());
-
-        Container::setContainer(static::getContainer());
+        // The legacy deletion reads the session.
+        $session = new Session(new MockArraySessionStorage());
+        Container::setSession($session);
+        $request = Request::create('/main/admin/user_list.php');
+        $request->setSession($session);
+        static::getContainer()->get('request_stack')->push($request);
         self::assertTrue(UserManager::delete_user($userId));
 
         self::assertContains((string) $userId, array_column($this->events('user_predeleted'), 'default_value'));

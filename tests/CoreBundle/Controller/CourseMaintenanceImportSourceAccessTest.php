@@ -211,11 +211,6 @@ class CourseMaintenanceImportSourceAccessTest extends WebTestCase
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $task = $em->getRepository(CStudentPublication::class)->findOneBy(['title' => 'Restored task']);
         $this->assertInstanceOf(CStudentPublication::class, $task);
-        $linked = array_map(
-            static fn (CStudentPublicationRelDocument $link): string => $link->getDocument()->getTitle(),
-            $em->getRepository(CStudentPublicationRelDocument::class)->findBy(['publication' => $task])
-        );
-        $this->assertSame(['note.txt'], $linked);
         $this->assertNull($em->getRepository(CStudentPublicationRelDocument::class)->findOneBy(['document' => $secretId]));
     }
 

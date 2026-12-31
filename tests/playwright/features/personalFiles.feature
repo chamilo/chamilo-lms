@@ -50,3 +50,46 @@ Feature: Personal files opened by URL
       | I am a platform administrator |
       | I am a teacher                |
       | I am a student                |
+
+  # @slow-scenario: it logs in and saves, reloads and deletes several folders.
+  @slow-scenario
+  Scenario Outline: A user creates folders, deletes two of them together and then the last one
+    Given <role>
+    And I am on the personal files page ""
+    When I press "New folder"
+    And I fill in "title" with "PW bulk first"
+    And I press "Save"
+    Then I wait for the element "tbody tr:has-text('PW bulk first')" to appear
+    When I press "New folder"
+    And I fill in "title" with "PW bulk second"
+    And I press "Save"
+    Then I wait for the element "tbody tr:has-text('PW bulk second')" to appear
+    When I press "New folder"
+    And I fill in "title" with "PW bulk kept"
+    And I press "Save"
+    Then I wait for the element "tbody tr:has-text('PW bulk kept')" to appear
+
+    When I select the document row "PW bulk first"
+    And I select the document row "PW bulk second"
+    And I click the "button:has-text('Upload') + button:has-text('Delete')" element
+    And I press "Yes"
+    Then I should not see "PW bulk first"
+    And I should not see "PW bulk second"
+    When I reload the current page
+    Then I wait for the element "tbody tr:has-text('PW bulk kept')" to appear
+    And I should not see "PW bulk first"
+    And I should not see "PW bulk second"
+
+    When I click the "[title='Delete']" icon in the row for "PW bulk kept"
+    And I press "Yes"
+    Then I should not see "PW bulk kept"
+    When I reload the current page
+    Then I wait for the element "button:has-text('New folder')" to appear
+    And I wait for the page content to settle
+    And I should not see "PW bulk kept"
+
+    Examples:
+      | role                          |
+      | I am a platform administrator |
+      | I am a teacher                |
+      | I am a student                |

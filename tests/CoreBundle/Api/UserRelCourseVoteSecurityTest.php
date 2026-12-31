@@ -53,6 +53,19 @@ class UserRelCourseVoteSecurityTest extends AbstractApiTest
         $this->assertResponseStatusCodeSame(403);
     }
 
+    public function testOwnerCanRemoveTheirVote(): void
+    {
+        $course = $this->createCourse('Vote removal');
+        $owner = $this->createUser('vote_remover');
+        $vote = $this->createVote($course, $owner);
+
+        $this->createClientWithCredentials($this->getUserTokenFromUser($owner))
+            ->request('DELETE', '/api/user_rel_course_votes/'.$vote->getId())
+        ;
+
+        $this->assertResponseStatusCodeSame(204);
+    }
+
     private function createVote(Course $course, User $user): UserRelCourseVote
     {
         $vote = (new UserRelCourseVote())

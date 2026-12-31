@@ -38,7 +38,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
             security: "is_granted('ROLE_ADMIN') or object.getUser().getId() == user.getId()",
             securityPostDenormalize: "is_granted('ROLE_ADMIN') or object.getUser().getId() == user.getId()"
         ),
-        new Delete(security: "is_granted('ROLE_ADMIN')"),
+        // Removing a course from the favourites deletes the vote behind it.
+        new Delete(
+            security: "is_granted('ROLE_ADMIN') or object.getUser().getId() == user.getId()"
+        ),
     ],
     normalizationContext: ['groups' => ['userRelCourseVote:read']],
     denormalizationContext: ['groups' => ['userRelCourseVote:write']]

@@ -48,6 +48,14 @@ final class LegacyPageGuardsTripwireTest extends TestCase
         );
     }
 
+    public function testANewGradebookLinkOnlyTakesAnItemOfferedInTheCourse(): void
+    {
+        $this->assertStringContainsString(
+            '!in_array($selectLinkId, array_map(',
+            $this->page('gradebook/gradebook_add_link.php')
+        );
+    }
+
     private function page(string $path): string
     {
         return (string) file_get_contents(__DIR__.'/../../../public/main/'.$path);

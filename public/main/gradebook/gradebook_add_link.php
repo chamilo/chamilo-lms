@@ -89,7 +89,15 @@ if (isset($typeSelected) && '0' != $typeSelected) {
         $link->set_user_id(api_get_user_id());
         // Set course code *and* id
         $link->setCourseId(api_get_course_int_id());
+        $link->set_session_id(api_get_session_id());
         $link->set_category_id((int) $addvalues['select_gradebook']);
+
+        // The select element does not reject other values: the item must be one of those offered here.
+        if (!$link->needs_name_and_description()
+            && !in_array($selectLinkId, array_map(static fn (array $item): int => (int) $item[0], $link->get_all_links()), true)
+        ) {
+            api_not_allowed(true);
+        }
 
         if ($link->needs_name_and_description()) {
             $link->set_name($addvalues['name']);

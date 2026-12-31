@@ -139,7 +139,7 @@ $(function() {
 
 if (api_is_platform_admin()) {
     echo '<div class="actions">';
-    echo '<a href="'.api_get_path(WEB_CODE_PATH).'session/session_add.php">'.
+    echo '<a href="/admin/session-add">'.
         Display::getMdiIcon(ActionIcon::ADD, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Add a training session')).'</a>';
     echo '<a href="/admin/session-category-assign">'.
         Display::getMdiIcon(ActionIcon::CREATE_CATEGORY, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Add training sessions to categories')).'</a>';

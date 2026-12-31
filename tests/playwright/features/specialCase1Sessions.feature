@@ -611,24 +611,26 @@ Feature: Special case 1 — course/session creation
     # Session "Present session" — straddles today (2026-08-05 in this
     # environment), see header comment on why the source's own 2026-01-20
     # dates were shifted forward
-    When I am on "/main/session/session_add.php"
+    When I am on "/admin/session-add"
     And I wait for the page to be loaded
-    And I click the "#advanced_params" element
+    And I wait for the element "#title" to appear
+    And I click the ".advanced-settings__toggle:has(.mdi-chevron-right)" element if it is present
     And I fill in the following:
       | title | Present session |
-    And I set hidden field "access_start_date" to "2026-07-27 00:00"
-    And I set hidden field "display_start_date" to "2026-07-27 00:00"
-    And I set hidden field "coach_access_start_date" to "2026-07-27 00:00"
-    And I set hidden field "access_end_date" to "2026-08-10 00:00"
-    And I set hidden field "display_end_date" to "2026-08-10 00:00"
-    And I set hidden field "coach_access_end_date" to "2026-08-10 00:00"
-    And I press "submit"
+    And I set the session date "access_start_date" to "2026-07-27"
+    And I set the session date "display_start_date" to "2026-07-27"
+    And I set the session date "coach_access_start_date" to "2026-07-27"
+    And I set the session date "access_end_date" to "2026-08-10"
+    And I set the session date "display_end_date" to "2026-08-10"
+    And I set the session date "coach_access_end_date" to "2026-08-10"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
-    And I select "Testing course fr" from the ajax select "courses"
-    And I click the "input[name='copy_evaluation']" element
-    And I press "submit"
+    And I choose "Testing course fr" in the session enrollment list
+    And I check "copy_evaluation"
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
-    And I press "submit"
+    Then I should see "Subscribe users to this session"
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
     Then I should not see an error
 
@@ -655,24 +657,26 @@ Feature: Special case 1 — course/session creation
   Scenario: Create future session "Session in the future" and include course
     Given I am a platform administrator
 
-    When I am on "/main/session/session_add.php"
+    When I am on "/admin/session-add"
     And I wait for the page to be loaded
-    And I click the "#advanced_params" element
+    And I wait for the element "#title" to appear
+    And I click the ".advanced-settings__toggle:has(.mdi-chevron-right)" element if it is present
     And I fill in the following:
       | title | Session in the future |
-    And I set hidden field "access_start_date" to "2026-08-20 00:00"
-    And I set hidden field "display_start_date" to "2026-08-20 00:00"
-    And I set hidden field "coach_access_start_date" to "2026-08-20 00:00"
-    And I set hidden field "access_end_date" to "2026-09-03 00:00"
-    And I set hidden field "display_end_date" to "2026-09-03 00:00"
-    And I set hidden field "coach_access_end_date" to "2026-09-03 00:00"
-    And I press "submit"
+    And I set the session date "access_start_date" to "2026-08-20"
+    And I set the session date "display_start_date" to "2026-08-20"
+    And I set the session date "coach_access_start_date" to "2026-08-20"
+    And I set the session date "access_end_date" to "2026-09-03"
+    And I set the session date "display_end_date" to "2026-09-03"
+    And I set the session date "coach_access_end_date" to "2026-09-03"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
-    And I select "Testing course fr" from the ajax select "courses"
-    And I click the "input[name='copy_evaluation']" element
-    And I press "submit"
+    And I choose "Testing course fr" in the session enrollment list
+    And I check "copy_evaluation"
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
-    And I press "submit"
+    Then I should see "Subscribe users to this session"
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
     Then I should not see an error
 
@@ -699,24 +703,26 @@ Feature: Special case 1 — course/session creation
   Scenario: Create past session "Past session" and include course
     Given I am a platform administrator
 
-    When I am on "/main/session/session_add.php"
+    When I am on "/admin/session-add"
     And I wait for the page to be loaded
-    And I click the "#advanced_params" element
+    And I wait for the element "#title" to appear
+    And I click the ".advanced-settings__toggle:has(.mdi-chevron-right)" element if it is present
     And I fill in the following:
       | title | Past session |
-    And I set hidden field "access_start_date" to "2026-06-01 00:00"
-    And I set hidden field "display_start_date" to "2026-06-01 00:00"
-    And I set hidden field "coach_access_start_date" to "2026-06-01 00:00"
-    And I set hidden field "access_end_date" to "2026-06-15 00:00"
-    And I set hidden field "display_end_date" to "2026-06-15 00:00"
-    And I set hidden field "coach_access_end_date" to "2026-06-15 00:00"
-    And I press "submit"
+    And I set the session date "access_start_date" to "2026-06-01"
+    And I set the session date "display_start_date" to "2026-06-01"
+    And I set the session date "coach_access_start_date" to "2026-06-01"
+    And I set the session date "access_end_date" to "2026-06-15"
+    And I set the session date "display_end_date" to "2026-06-15"
+    And I set the session date "coach_access_end_date" to "2026-06-15"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
-    And I select "Testing course fr" from the ajax select "courses"
-    And I click the "input[name='copy_evaluation']" element
-    And I press "submit"
+    And I choose "Testing course fr" in the session enrollment list
+    And I check "copy_evaluation"
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
-    And I press "submit"
+    Then I should see "Subscribe users to this session"
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
     Then I should not see an error
 
@@ -743,24 +749,26 @@ Feature: Special case 1 — course/session creation
   Scenario: Create future English session "Session in the future en" and include course
     Given I am a platform administrator
 
-    When I am on "/main/session/session_add.php"
+    When I am on "/admin/session-add"
     And I wait for the page to be loaded
-    And I click the "#advanced_params" element
+    And I wait for the element "#title" to appear
+    And I click the ".advanced-settings__toggle:has(.mdi-chevron-right)" element if it is present
     And I fill in the following:
       | title | Session in the future en |
-    And I set hidden field "access_start_date" to "2026-09-10 00:00"
-    And I set hidden field "display_start_date" to "2026-09-10 00:00"
-    And I set hidden field "coach_access_start_date" to "2026-09-10 00:00"
-    And I set hidden field "access_end_date" to "2026-09-24 00:00"
-    And I set hidden field "display_end_date" to "2026-09-24 00:00"
-    And I set hidden field "coach_access_end_date" to "2026-09-24 00:00"
-    And I press "submit"
+    And I set the session date "access_start_date" to "2026-09-10"
+    And I set the session date "display_start_date" to "2026-09-10"
+    And I set the session date "coach_access_start_date" to "2026-09-10"
+    And I set the session date "access_end_date" to "2026-09-24"
+    And I set the session date "display_end_date" to "2026-09-24"
+    And I set the session date "coach_access_end_date" to "2026-09-24"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
-    And I select "Testing course en" from the ajax select "courses"
-    And I click the "input[name='copy_evaluation']" element
-    And I press "submit"
+    And I choose "Testing course en" in the session enrollment list
+    And I check "copy_evaluation"
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
-    And I press "submit"
+    Then I should see "Subscribe users to this session"
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
     Then I should not see an error
 

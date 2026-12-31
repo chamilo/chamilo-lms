@@ -169,7 +169,7 @@ class Promotion extends Model
             .'</a>';
         $actions .= '<a href="'.api_get_self().'?action=add">'.
             Display::getMdiIcon(ActionIcon::ADD, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Add')).'</a>';
-        $actions .= '<a href="'.api_get_path(WEB_CODE_PATH).'session/session_add.php">'.
+        $actions .= '<a href="/admin/session-add">'.
             Display::getMdiIcon(ObjectIcon::SESSION, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Add a training session')).'</a>';
 
         echo Display::toolbarAction('promotion_actions', [$actions]);

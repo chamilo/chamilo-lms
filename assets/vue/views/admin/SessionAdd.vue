@@ -625,7 +625,7 @@ const statusOptions = computed(() => {
 const legacyUrl = computed(() =>
   props.editId
     ? `/main/session/session_edit.php?id=${props.editId}&legacy=1`
-    : `/main/session/session_add.php${templateId.value ? `?fromSessionId=${templateId.value}` : ""}`,
+    : `/main/session/session_add.php?legacy=1${templateId.value ? `&fromSessionId=${templateId.value}` : ""}`,
 )
 
 function initializeExtraFields(configuration) {

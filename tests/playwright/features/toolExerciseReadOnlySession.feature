@@ -69,27 +69,28 @@ Feature: Tests of a session that is over and read only
 
   Scenario: Create a session that is over and read only, with the course and the learner
     Given I am a platform administrator
-    And I am on "/main/session/session_add.php"
+    And I am on "/admin/session-add"
     And I wait for the page to be loaded
-    And I click the "#advanced_params" element
+    And I wait for the element "#title" to appear
+    And I click the ".advanced-settings__toggle:has(.mdi-chevron-right)" element if it is present
     And I fill in the following:
       | title | Read only exercise session |
-    And I set hidden field "access_start_date" to "2020-01-01 00:00"
-    And I set hidden field "display_start_date" to "2020-01-01 00:00"
-    And I set hidden field "coach_access_start_date" to "2020-01-01 00:00"
-    And I set hidden field "access_end_date" to "2020-01-31 00:00"
-    And I set hidden field "display_end_date" to "2020-01-31 00:00"
-    And I set hidden field "coach_access_end_date" to "2020-01-31 00:00"
-    And I select "Read only" from "session_visibility"
-    And I press "submit"
+    And I set the session date "access_start_date" to "2020-01-01"
+    And I set the session date "display_start_date" to "2020-01-01"
+    And I set the session date "coach_access_start_date" to "2020-01-01"
+    And I set the session date "access_end_date" to "2020-01-31"
+    And I set the session date "display_end_date" to "2020-01-31"
+    And I set the session date "coach_access_end_date" to "2020-01-31"
+    And I select the dropdown option "Read only" in "session_visibility"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
-    And I select "EXROSESSION" from the ajax select "courses"
-    And I press "submit"
+    And I choose "EXROSESSION" in the session enrollment list
+    And I press "session_enrollment_submit"
     And wait very long for the page to be loaded
     Then I should see "Subscribe users to this session"
-    And I select "acostea" from the ajax select "users"
-    And I press "submit"
+    And I choose "acostea" in the session enrollment list
+    And I press "session_enrollment_submit"
     And wait very long for the page to be loaded
     Then I should see "Read only exercise session"
     And I should see "acostea"

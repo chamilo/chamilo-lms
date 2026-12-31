@@ -52,6 +52,8 @@
 #   pair (registerSettingsGuard() in common.steps.ts) that snapshots this
 #   setting's real current value before this file's scenarios run and
 #   restores it after the last one finishes.
+# - The administrator creates the sessions in Vue now (SessionAdd.vue, then SessionEnrollmentStep.vue), with the
+#   steps of sessionEditVue.steps.ts: the notes above about the ajax selects are about the former legacy form.
 @settings-sessionManagement
 Feature: Session management tool
   In order to use the session tool
@@ -72,36 +74,38 @@ Feature: Session management tool
     And I should not see an error
 
   Scenario: Create a session
-    Given I am on "/main/session/session_add.php"
+    Given I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     When I fill in the following:
       | title | Session 1 |
-    And I select "jmontoya" from the ajax select "coach_username"
-    And I press "submit"
+    And I replace the session tutors with "jmontoya"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
     And I should see "Session 1"
-    When I select "TEMP" from the ajax select "courses"
-    And I press "submit"
+    When I choose "TEMP" in the session enrollment list
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
     Then I should see "Session 1"
     And I should not see an error
 
   Scenario: Create a session with description
-    Given I am on "/main/session/session_add.php"
+    Given I am on "/admin/session-add"
     And I wait for the page to be loaded
+    And I wait for the element "#title" to appear
     When I fill in the following:
       | title | Temp Session |
-    And I press "advanced_params"
-    And I select "jmontoya" from the ajax select "coach_username"
+    And I click the ".advanced-settings__toggle:has(.mdi-chevron-right)" element if it is present
+    And I replace the session tutors with "jmontoya"
     And I wait for the page to be loaded
-    And I fill in editor field "description" with "Description for Temp Session"
-    And I press "submit"
+    And I fill in tinymce field "description" with "Description for Temp Session"
+    And I press "session_add_submit"
     And I wait for the page to be loaded
     Then I should see "Add courses to this session"
     And I should see "Temp Session"
-    When I select "TEMP" from the ajax select "courses"
-    And I press "submit"
+    When I choose "TEMP" in the session enrollment list
+    And I press "session_enrollment_submit"
     And I wait for the page to be loaded
     Then I should not see an error
 

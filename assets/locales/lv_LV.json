@@ -6752,5 +6752,7 @@
     "Delete all papers": "Dz\u0113st visus iesniegtos darbus",
     "Download documents first": "Vispirms lejupiel\u0101d\u0113jiet dokumentus",
     "Others": "P\u0101r\u0113jie",
-    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "J\u016bs jau nos\u016bt\u012bj\u0101t \u0161o failu vai citu failu ar t\u0101du pa\u0161u nosaukumu. L\u016bdzu, p\u0101rliecinieties, ka aug\u0161upiel\u0101d\u0113jat katru failu tikai vienreiz."
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "J\u016bs jau nos\u016bt\u012bj\u0101t \u0161o failu vai citu failu ar t\u0101du pa\u0161u nosaukumu. L\u016bdzu, p\u0101rliecinieties, ka aug\u0161upiel\u0101d\u0113jat katru failu tikai vienreiz.",
+    "Upload from template": "Aug\u0161upiel\u0101d\u0113t no veidnes",
+    "Expiry date already passed": "Termi\u0146a beigu datums jau ir pag\u0101jis"
 }

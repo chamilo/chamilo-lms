@@ -6752,5 +6752,7 @@
     "Delete all papers": "Pa gbogbo \u00ecw\u00e9 run",
     "Download documents first": "Igbe aw\u1ecdn iwejade ak\u1ecdk\u1ecd",
     "Others": "Aw\u1ecdn miiran",
-    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "O ti fi faili yii ran\u1e63\u1eb9 t\u1eb9l\u1eb9 tabi faili miiran p\u1eb9lu oruk\u1ecd kanna. J\u1ecdw\u1ecd rii daju pe o gbe soke faili k\u1ecd\u1ecdkan l\u1eb9\u1eb9kan nikan."
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "O ti fi faili yii ran\u1e63\u1eb9 t\u1eb9l\u1eb9 tabi faili miiran p\u1eb9lu oruk\u1ecd kanna. J\u1ecdw\u1ecd rii daju pe o gbe soke faili k\u1ecd\u1ecdkan l\u1eb9\u1eb9kan nikan.",
+    "Upload from template": "Gbe w\u1ecdl\u00e9 l\u00e1t\u00e0r\u00ed \u00e0w\u00f2r\u00e1n",
+    "Expiry date already passed": "\u1eccj\u1ecd\u0301 \u00ecd\u00e1s\u00edl\u1eb9\u0300 \u00ecpar\u00ed ti k\u1ecdj\u00e1"
 }

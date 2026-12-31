@@ -6752,5 +6752,7 @@
     "Delete all papers": "Cima zonke iiphepha",
     "Download documents first": "Khanisa amaxwebhu kuqala",
     "Others": "Abanye",
-    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Uye wathumela le fayile okanye enye ifayile enegama elifanayo. Nceda uqinise ukuba ulayisha ifayile ngokukodwa kube kanye."
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Uye wathumela le fayile okanye enye ifayile enegama elifanayo. Nceda uqinise ukuba ulayisha ifayile ngokukodwa kube kanye.",
+    "Upload from template": "Layisha ukusuka kwitemplethi",
+    "Expiry date already passed": "Umhla wokuphela uphelile"
 }

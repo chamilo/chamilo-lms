@@ -7024,5 +7024,7 @@
     "Delete all papers": "Delete all papers",
     "Download documents first": "Download documents first",
     "Others": "Others",
-    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "You have already sent this file or another file with the same name. Please make sure you only upload each file once."
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "You have already sent this file or another file with the same name. Please make sure you only upload each file once.",
+    "Upload from template": "Upload from template",
+    "Expiry date already passed": "Expiry date already passed"
 }

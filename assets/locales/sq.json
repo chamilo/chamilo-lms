@@ -6752,5 +6752,7 @@
     "Delete all papers": "Fshij t\u00eb gjitha punimet",
     "Download documents first": "Shkarkoni dokumentet s\u00eb pari",
     "Others": "T\u00eb tjer\u00ebt",
-    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Ju keni d\u00ebrguar tashm\u00eb k\u00ebt\u00eb skedar ose nj\u00eb skedar tjet\u00ebr me t\u00eb nj\u00ebjtin em\u00ebr. Ju lutemi sigurohuni q\u00eb t\u00eb ngarkoni \u00e7do skedar vet\u00ebm nj\u00eb her\u00eb."
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Ju keni d\u00ebrguar tashm\u00eb k\u00ebt\u00eb skedar ose nj\u00eb skedar tjet\u00ebr me t\u00eb nj\u00ebjtin em\u00ebr. Ju lutemi sigurohuni q\u00eb t\u00eb ngarkoni \u00e7do skedar vet\u00ebm nj\u00eb her\u00eb.",
+    "Upload from template": "Ngarko nga shablloni",
+    "Expiry date already passed": "Data e skadimit ka kaluar"
 }

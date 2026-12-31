@@ -6752,5 +6752,7 @@
     "Delete all papers": "Tanggalin ang lahat ng papel",
     "Download documents first": "I-download muna ang mga dokumento",
     "Others": "Iba pa",
-    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Naipadala na ninyo ang file na ito o ibang file na may parehong pangalan. Siguraduhing isa lang ang iu-upload sa bawat file."
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Naipadala na ninyo ang file na ito o ibang file na may parehong pangalan. Siguraduhing isa lang ang iu-upload sa bawat file.",
+    "Upload from template": "I-upload mula sa template",
+    "Expiry date already passed": "Nag-expire na ang petsa"
 }

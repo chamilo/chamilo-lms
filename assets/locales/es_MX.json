@@ -6955,5 +6955,7 @@
     "Delete all papers": "Eliminar todos los trabajos",
     "Download documents first": "Descargar documentos primero",
     "Others": "Otros",
-    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Ya ha enviado este archivo o otro archivo con el mismo nombre. Aseg\u00farese de cargar cada archivo solo una vez."
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "Ya ha enviado este archivo o otro archivo con el mismo nombre. Aseg\u00farese de cargar cada archivo solo una vez.",
+    "Upload from template": "Cargar desde plantilla",
+    "Expiry date already passed": "Fecha de vencimiento ya pas\u00f3"
 }

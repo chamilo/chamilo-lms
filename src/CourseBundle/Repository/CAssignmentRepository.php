@@ -19,9 +19,12 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAssignmentComment;
+use Chamilo\CourseBundle\Entity\CAssignmentRelDocument;
 use Chamilo\CourseBundle\Entity\CAssignmentRelUser;
+use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupCategory;
+use DateTimeInterface;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\Query\Expr\Join;
@@ -611,6 +614,75 @@ final class CAssignmentRepository extends ResourceRepository
         $paginator = new Paginator($qb);
 
         return [array_values(iterator_to_array($paginator)), \count($paginator)];
+    }
+
+    /**
+     * The latest submission of a learner for each assignment, and how many comments all of them have.
+     *
+     * @param list<int> $assignmentIds
+     *
+     * @return array<int, array{id: int, sentDate: DateTimeInterface|null, score: float, comments: int}>
+     */
+    public function findLatestSubmissions(User $learner, array $assignmentIds): array
+    {
+        $rows = $this->createQueryBuilder('submission')
+            ->select(
+                'submission.iid AS id',
+                'IDENTITY(submission.publicationParent) AS assignmentId',
+                'submission.sentDate AS sentDate',
+                'submission.qualification AS score',
+                '(SELECT COUNT(comment.iid) FROM '.CAssignmentComment::class.' comment WHERE comment.publication = submission AND comment.teacherOnly = false) AS comments',
+            )
+            ->where('submission.user = :learner')
+            ->andWhere('IDENTITY(submission.publicationParent) IN (:assignments)')
+            ->andWhere("submission.filetype = 'file'")
+            ->andWhere('submission.active IN (0, 1)')
+            ->setParameter('learner', (int) $learner->getId())
+            ->setParameter('assignments', $assignmentIds)
+            ->orderBy('submission.sentDate', 'DESC')
+            ->addOrderBy('submission.iid', 'DESC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        $latest = [];
+        foreach ($rows as $row) {
+            $id = (int) $row['assignmentId'];
+            $latest[$id] ??= ['id' => (int) $row['id'], 'sentDate' => $row['sentDate'], 'score' => (float) $row['score'], 'comments' => 0];
+            $latest[$id]['comments'] += (int) $row['comments'];
+        }
+
+        return $latest;
+    }
+
+    /**
+     * The documents of an assignment that a learner already answered.
+     *
+     * @return list<int>
+     */
+    public function findAnsweredDocumentIds(CAssignment $assignment, User $learner): array
+    {
+        return array_map(intval(...), $this->createQueryBuilder('submission')
+            ->select('DISTINCT submission.documentId')
+            ->where('submission.publicationParent = :assignment')
+            ->andWhere('submission.user = :learner')
+            ->andWhere("submission.filetype = 'file'")
+            ->andWhere('submission.active IN (0, 1)')
+            ->andWhere('submission.documentId > 0')
+            ->setParameter('assignment', (int) $assignment->getIid())
+            ->setParameter('learner', (int) $learner->getId())
+            ->getQuery()
+            ->getSingleColumnResult());
+    }
+
+    /**
+     * A document that a teacher added to the assignment, for the learners to answer from it.
+     */
+    public function findDocumentOfAssignment(CAssignment $assignment, int $documentId): ?CDocument
+    {
+        return $this->getEntityManager()->getRepository(CAssignmentRelDocument::class)->findOneBy([
+            'publication' => (int) $assignment->getIid(),
+            'document' => $documentId,
+        ])?->getDocument();
     }
 
     /**

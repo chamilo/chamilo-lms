@@ -69,6 +69,17 @@
     </Column>
 
     <Column
+      :header="t('Sent date')"
+      :sortable="true"
+      field="sentDate"
+    >
+      <template #body="slotProps">
+        <span v-if="slotProps.data.isBaseCourseAssignment">—</span>
+        <span v-else>{{ abbreviatedDatetime(slotProps.data.sentDate) }}</span>
+      </template>
+    </Column>
+
+    <Column
       :header="t('Deadline')"
       :sortable="true"
       field="assignment.expiresOn"

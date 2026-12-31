@@ -170,7 +170,7 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(["update:submissionCount"])
+const emit = defineEmits(["update:submissionCount", "update:answeredDocuments"])
 
 const { t } = useI18n()
 const { abbreviatedDatetime } = useFormatDate()
@@ -284,6 +284,7 @@ async function loadData() {
     submissions.value = response["hydra:member"]
     totalRecords.value = response["hydra:totalItems"]
     emit("update:submissionCount", response.submissionCount ?? totalRecords.value)
+    emit("update:answeredDocuments", response.answeredDocuments ?? [])
   } catch (error) {
     notification.showErrorNotification(error)
   } finally {

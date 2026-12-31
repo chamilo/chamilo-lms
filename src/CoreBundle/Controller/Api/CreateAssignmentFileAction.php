@@ -126,6 +126,12 @@ class CreateAssignmentFileAction extends BaseResourceFileAction
             }
         }
 
+        // The document of the assignment that this submission answers.
+        $documentId = $request->request->getInt('documentId');
+        if ($documentId > 0 && null === $repo->findDocumentOfAssignment($assignment, $documentId)) {
+            throw new UnprocessableEntityHttpException('This document does not belong to the assignment.');
+        }
+
         $resourceLinkList = $this->buildResourceLinkListFromContext($cidReqHelper, []);
 
         $submission = new CAssignment();
@@ -160,6 +166,7 @@ class CreateAssignmentFileAction extends BaseResourceFileAction
 
         $submission->setUser($managedUser);
         $submission->setPublicationParent($assignment);
+        $submission->setDocumentId($documentId);
 
         return $submission;
     }

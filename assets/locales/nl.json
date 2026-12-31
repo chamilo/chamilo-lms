@@ -6752,5 +6752,7 @@
     "Delete all papers": "Alle bestanden verwijderen",
     "Download documents first": "Download eerst documenten",
     "Others": "Andere",
-    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "U heeft dit bestand al verzonden of een ander bestand met dezelfde naam. Zorg ervoor dat u elk bestand slechts \u00e9\u00e9n keer uploadt."
+    "You have already sent this file or another file with the same name. Please make sure you only upload each file once.": "U heeft dit bestand al verzonden of een ander bestand met dezelfde naam. Zorg ervoor dat u elk bestand slechts \u00e9\u00e9n keer uploadt.",
+    "Upload from template": "Upload vanaf het sjabloon",
+    "Expiry date already passed": "De uiterste inleverdatumdatum is reeds voorbij"
 }

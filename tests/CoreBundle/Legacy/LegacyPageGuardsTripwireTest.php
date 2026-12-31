@@ -19,4 +19,21 @@ final class LegacyPageGuardsTripwireTest extends TestCase
         // With an argument, api_protect_admin_script() also admits session admins or HR managers.
         $this->assertMatchesRegularExpression('/^api_protect_admin_script\(\);/m', $source);
     }
+
+    public function testForumGradingRequiresTheThreadToBelongToTheForumOfTheCourse(): void
+    {
+        $qualify = $this->page('forum/forumqualify.php');
+        $this->assertStringContainsString('!forumBelongsToCurrentContext($forumEntity)', $qualify);
+        $this->assertStringContainsString('$threadEntity->getForum()?->getIid() !== $forumEntity->getIid()', $qualify);
+
+        $this->assertStringContainsString(
+            '$listThread->getForum()?->getIid() !== $forumEntity->getIid()',
+            $this->page('forum/viewforum.php')
+        );
+    }
+
+    private function page(string $path): string
+    {
+        return (string) file_get_contents(__DIR__.'/../../../public/main/'.$path);
+    }
 }

@@ -185,7 +185,11 @@ if ('liststd' === $my_action
     && isset($_GET['content'], $_GET['id'])
     && (api_is_allowed_to_edit(null, true) || $is_group_tutor)
 ) {
-    if ($threadIdParam <= 0) {
+    $listThread = $threadIdParam > 0 ? Container::getForumThreadRepository()->find($threadIdParam) : null;
+    if (null === $listThread
+        || !resourceBelongsToCurrentContext($listThread)
+        || $listThread->getForum()?->getIid() !== $forumEntity->getIid()
+    ) {
         $qualificationBlock = Display::return_message(get_lang('Invalid thread'), 'warning');
     } else {
         $active   = null;

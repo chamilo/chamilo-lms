@@ -89,7 +89,7 @@ onMounted(async () => {
     delete item.value.firstReceiver
     delete item.value.sendDate
 
-    item.value.parentResourceNodeId = currentUser.resourceNode.id
+    item.value.parentResourceNode = currentUser.resourceNode.id
     item.value.resourceLinkListFromEntity = []
 
     const receivers = [...item.value.receiversTo, ...item.value.receiversCc]

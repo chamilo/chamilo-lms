@@ -125,6 +125,12 @@ if (($isDrhOfCourse || $allowEdition || $isDrhOfSession || user_is_author($id)) 
                 if (!workActionTokenIsValid('post')) {
                     api_not_allowed(true);
                 }
+                // Only the course editors may attach files to a comment.
+                if (!$isCourseManager
+                    && (!empty($_FILES['attachment']['name']) || !empty($_FILES['file']['name']))
+                ) {
+                    api_not_allowed(true);
+                }
                 if (isset($_FILES['attachment'])) {
                     $_POST['attachment'] = $_FILES['attachment'];
                 }

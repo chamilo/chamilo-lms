@@ -48,23 +48,6 @@ class CreateStudentPublicationCommentAction extends BaseResourceFileAction
         $hasFile = (bool) $request->files->get('uploadFile');
         $hasComment = '' !== trim((string) $request->get('comment'));
 
-        if ($hasFile || $hasComment) {
-            $result = $this->handleCreateCommentRequest(
-                $commentEntity,
-                $commentRepo,
-                $request,
-                $em,
-                $cidReqHelper,
-                $fileExistsOption,
-                $translator
-            );
-
-            $filename = $result['filename'] ?? null;
-            if (!empty($filename)) {
-                $commentEntity->setFile($filename);
-            }
-        }
-
         $commentText = $request->get('comment');
         $submissionId = (int) $request->get('submissionId');
         $sendMail = $request->get('sendMail', false);
@@ -104,6 +87,28 @@ class CreateStudentPublicationCommentAction extends BaseResourceFileAction
         // passes it, and students must never overwrite their own qualification.
         if ($hasQualification && !$this->isAllowedToGrade($submission, $securityUser, $security)) {
             throw new AccessDeniedHttpException('You are not allowed to grade this submission.');
+        }
+
+        // A learner may reply with text but cannot attach a file as feedback: refuse it before anything is created.
+        if ($request->files->count() > 0 && !$this->isAllowedToGrade($submission, $securityUser, $security)) {
+            throw new AccessDeniedHttpException('You are not allowed to attach files to comments.');
+        }
+
+        if ($hasFile || $hasComment) {
+            $result = $this->handleCreateCommentRequest(
+                $commentEntity,
+                $commentRepo,
+                $request,
+                $em,
+                $cidReqHelper,
+                $fileExistsOption,
+                $translator
+            );
+
+            $filename = $result['filename'] ?? null;
+            if (!empty($filename)) {
+                $commentEntity->setFile($filename);
+            }
         }
 
         // Learner comments are text-only; only the users who can grade may post HTML.

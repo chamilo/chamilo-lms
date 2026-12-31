@@ -82,6 +82,9 @@ readonly class PublicCatalogueCourseStateProvider implements ProviderInterface
             $context
         );
 
+        // The catalogue renders the descriptions as HTML: filter them with the reader's profile.
+        $readerHtmlProfile = $isAuthenticated ? STUDENT : ANONYMOUS;
+
         /** @var Course $course */
         foreach ($paginator as $course) {
             $course->subscribed = $isAuthenticated ? $course->hasSubscriptionByUser($user) : false;
@@ -92,7 +95,10 @@ readonly class PublicCatalogueCourseStateProvider implements ProviderInterface
             /** @var CCourseDescription $description */
             foreach ($descriptions as $description) {
                 $title = trim((string) $description->getTitle());
-                $content = $this->normalizeHtmlContent((string) $description->getContent());
+                $content = trim((string) \Security::remove_XSS(
+                    $this->normalizeHtmlContent((string) $description->getContent()),
+                    $readerHtmlProfile
+                ));
 
                 if ('' === $title && '' === $content) {
                     continue;

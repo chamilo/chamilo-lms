@@ -338,6 +338,37 @@ class CourseControllerTest extends WebTestCase
         $this->assertStringNotContainsString('onerror="', $content);
     }
 
+    public function testTheDescriptionIsFilteredOnTheAboutPageAndForSessionAdmins(): void
+    {
+        $client = static::createClient();
+        $course = $this->createCourse('course description filter');
+        $admin = $this->getUser('admin');
+        $em = $this->getEntityManager();
+
+        $item = (new CCourseDescription())
+            ->setTitle('title')
+            ->setContent('<p>cd-content</p><img src="x.png" alt="c" onerror="alert(1)">')
+            ->setDescriptionType(CCourseDescription::TYPE_DESCRIPTION)
+            ->setProgress(100)
+            ->setParent($course)
+            ->setCreator($admin)
+            ->addCourseLink($course)
+        ;
+        $em->persist($item);
+        $em->flush();
+
+        $client->loginUser($this->getUser('admin'));
+
+        foreach (['/course/'.$course->getId().'/about', '/admin/sessionadmin/courses/'.$course->getId()] as $url) {
+            $client->request('GET', $url);
+
+            $this->assertResponseIsSuccessful();
+            $content = $client->getResponse()->getContent();
+            $this->assertStringContainsString('cd-content', $content, $url);
+            $this->assertStringNotContainsString('onerror', $content, $url);
+        }
+    }
+
     private function getFirstToolId(Course $course): int
     {
         $tool = $course->getTools()->first();

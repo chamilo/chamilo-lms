@@ -764,7 +764,7 @@ class CourseController extends ToolBaseController
         foreach ($courseDescriptions as $descriptionTool) {
             switch ($descriptionTool->getDescriptionType()) {
                 case CCourseDescription::TYPE_DESCRIPTION:
-                    $courseDescription = $descriptionTool->getContent();
+                    $courseDescription = \Security::remove_XSS((string) $descriptionTool->getContent(), $readerHtmlProfile);
 
                     break;
 

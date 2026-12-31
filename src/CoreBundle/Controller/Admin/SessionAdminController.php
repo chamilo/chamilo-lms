@@ -314,8 +314,8 @@ class SessionAdminController extends BaseController
 
         $descriptions = array_map(static function ($d) {
             return [
-                'title' => $d->getTitle(),
-                'content' => $d->getContent(),
+                'title' => \Security::remove_XSS((string) $d->getTitle(), COURSEMANAGER),
+                'content' => \Security::remove_XSS((string) $d->getContent(), COURSEMANAGER),
             ];
         }, $items);
 

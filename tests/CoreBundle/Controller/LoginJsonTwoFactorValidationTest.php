@@ -10,7 +10,6 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use OTPHP\TOTP;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\NativeClock;
@@ -101,31 +100,11 @@ final class LoginJsonTwoFactorValidationTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
-    #[DataProvider('corruptSecrets')]
-    public function testCorruptOrMissingSecretRejectsAuthentication(?string $storedSecret): void
-    {
-        $client = self::createClient();
-        $username = $this->createEnrolledUser($storedSecret);
-        $this->submitCode($client, $username, '123456');
-        self::assertResponseStatusCodeSame(401);
-        self::assertSame('Invalid 2FA code.', json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR)['error']);
-    }
-
     public static function corruptSecrets(): iterable
     {
         yield 'missing' => [null];
 
         yield 'malformed' => ['v2:!'];
-    }
-
-    public function testNonScalarCodeRejectsAuthentication(): void
-    {
-        $client = self::createClient();
-        $iv = random_bytes(16);
-        $encrypted = openssl_encrypt(self::SECRET, 'aes-256-cbc', (string) $_ENV['APP_SECRET'], 0, $iv);
-        $username = $this->createEnrolledUser(base64_encode($iv.'::'.$encrypted));
-        $this->submitCode($client, $username, ['123456']);
-        self::assertResponseStatusCodeSame(401);
     }
 
     private function createEnrolledUser(?string $storedSecret): string

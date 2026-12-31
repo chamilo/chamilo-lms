@@ -8,7 +8,6 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
 use ImsLtiPlugin;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
@@ -45,7 +44,9 @@ final class ImsLtiUrlSchemeTest extends KernelTestCase
         require_once api_get_path(SYS_PLUGIN_PATH).'ImsLti/ImsLtiPlugin.php';
     }
 
-    #[DataProvider('provideSafeUrls')]
+    /**
+     * @dataProvider provideSafeUrls
+     */
     public function testHttpAndHttpsUrlsAreAccepted(string $url): void
     {
         $this->assertTrue(ImsLtiPlugin::isHttpUrl($url));
@@ -58,7 +59,9 @@ final class ImsLtiUrlSchemeTest extends KernelTestCase
         yield 'http' => ['http://issuer.example.com/jwks.json'];
     }
 
-    #[DataProvider('provideUnsafeUrls')]
+    /**
+     * @dataProvider provideUnsafeUrls
+     */
     public function testOtherSchemesAreRejected(string $url): void
     {
         $this->assertFalse(ImsLtiPlugin::isHttpUrl($url));
@@ -79,7 +82,9 @@ final class ImsLtiUrlSchemeTest extends KernelTestCase
         yield 'protocol-relative' => ['//internal.example.com/jwks.json'];
     }
 
-    #[DataProvider('provideHtmlBreakoutUrls')]
+    /**
+     * @dataProvider provideHtmlBreakoutUrls
+     */
     public function testAnHttpUrlCarryingHtmlBreakoutCharactersIsRejected(string $url): void
     {
         $this->assertFalse(ImsLtiPlugin::isHttpUrl($url));

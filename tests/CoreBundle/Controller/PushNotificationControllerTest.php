@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller;
 
 use Chamilo\Tests\AbstractApiTest;
+use Chamilo\Tests\SessionLoginTrait;
 use Chamilo\Tests\ChamiloTestTrait;
 
 /**
@@ -16,6 +17,7 @@ use Chamilo\Tests\ChamiloTestTrait;
  */
 final class PushNotificationControllerTest extends AbstractApiTest
 {
+    use SessionLoginTrait;
     use ChamiloTestTrait;
 
     public function testSendGotifyRequiresAdmin(): void

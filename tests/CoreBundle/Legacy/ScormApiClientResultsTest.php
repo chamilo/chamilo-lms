@@ -30,8 +30,9 @@ final class ScormApiClientResultsTest extends KernelTestCase
 {
     use ChamiloTestTrait;
 
-    private const COURSE_ID = 1;
     private const USER_ID = 1;
+
+    private int $courseId = 0;
 
     protected function setUp(): void
     {
@@ -52,8 +53,9 @@ final class ScormApiClientResultsTest extends KernelTestCase
             new UsernamePasswordToken($admin, 'main', $admin->getRoles())
         );
         ChamiloSession::write('_user', ['id' => self::USER_ID]);
-        ChamiloSession::write('_real_cid', self::COURSE_ID);
-        $course = api_get_course_info_by_id(self::COURSE_ID);
+        $this->courseId = (int) $this->createCourse('scorm-results-'.uniqid())->getId();
+        ChamiloSession::write('_real_cid', $this->courseId);
+        $course = api_get_course_info_by_id($this->courseId);
         ChamiloSession::write('_cid', $course['code']);
         ChamiloSession::write('_course', $course);
     }
@@ -123,12 +125,12 @@ final class ScormApiClientResultsTest extends KernelTestCase
         $rootId = (int) $root->getIid();
         $em->clear();
 
-        $lp = new learnpath($em->find(CLp::class, $lpId), api_get_course_info_by_id(self::COURSE_ID), self::USER_ID);
+        $lp = new learnpath($em->find(CLp::class, $lpId), api_get_course_info_by_id($this->courseId), self::USER_ID);
         $itemId = (int) $lp->add_item($em->find(CLpItem::class, $rootId), 0, 'document', 0, 'sa_item');
         $conn->executeStatement('UPDATE c_lp_item SET item_type = ? WHERE iid = ?', [$itemType, $itemId]);
         $em->clear();
 
-        ScormApi::saveItem($lpId, self::USER_ID, 0, $itemId, '100', '100', '0', $status, 10, '', '', [], 'none', null, self::COURSE_ID, 1, 0, 1);
+        ScormApi::saveItem($lpId, self::USER_ID, 0, $itemId, '100', '100', '0', $status, 10, '', '', [], 'none', null, $this->courseId, 1, 0, 1);
 
         $row = $conn->fetchAssociative(
             'SELECT iv.status, iv.score, v.progress FROM c_lp_item_view iv

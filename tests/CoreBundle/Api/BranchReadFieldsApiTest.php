@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Api;
 
-use Chamilo\CoreBundle\Entity\Branch;
+use Chamilo\CoreBundle\Entity\BranchSync;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 
@@ -21,7 +21,8 @@ final class BranchReadFieldsApiTest extends AbstractApiTest
     private const ADMIN_FIELDS = [
         'description',
         'branchIp',
-        'coordinates',
+        'latitude',
+        'longitude',
         'adminMail',
         'adminName',
         'adminPhone',
@@ -31,15 +32,17 @@ final class BranchReadFieldsApiTest extends AbstractApiTest
     public function testOnlyAdministratorsReadTheContactAndNetworkData(): void
     {
         $em = $this->getEntityManager();
-        $branch = (new Branch())
+        $branch = (new BranchSync())
             ->setTitle('Branch '.uniqid())
             ->setUrl($this->getAccessUrl())
             ->setDescription('Office')
             ->setBranchIp('10.9.8.7')
-            ->setCoordinates('1.5,2.5')
+            ->setLatitude('1.5')
+            ->setLongitude('2.5')
             ->setAdminMail('contact@example.com')
             ->setAdminName('Contact')
             ->setAdminPhone('+100')
+            ->setSslPubKey('key')
         ;
         $em->persist($branch);
         $em->flush();

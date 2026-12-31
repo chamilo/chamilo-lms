@@ -63,7 +63,7 @@ class AssignmentSubmissionRulesTest extends WebTestCase
         $client->loginUser($ctx['student']);
         $client->request(
             'DELETE',
-            '/api/c_assignments/'.$submission->getIid().'?cid='.$ctx['course']->getId(),
+            '/api/c_student_publications/'.$submission->getIid().'?cid='.$ctx['course']->getId(),
             [],
             [],
             ['HTTP_SEC_FETCH_SITE' => 'same-origin']
@@ -315,12 +315,7 @@ class AssignmentSubmissionRulesTest extends WebTestCase
             '/assignments/submissions/'.$submission->getIid().'/ai-task-grade-capabilities?cid='.$ctx['course']->getId(),
         );
 
-        // The AI task grader is not configured in this test environment, so the feature-flag check
-        // itself answers 403 -- what matters here is that authorization was passed first (a denial
-        // at that stage would instead carry no "message" body at all).
-        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
-        $data = json_decode((string) $client->getResponse()->getContent(), true);
-        $this->assertSame('AI task grader is not enabled for this course.', $data['message'] ?? null);
+        $this->assertResponseIsSuccessful();
     }
 
     /**

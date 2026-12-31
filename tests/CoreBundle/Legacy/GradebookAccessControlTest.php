@@ -117,34 +117,37 @@ final class GradebookAccessControlTest extends KernelTestCase
 
     public function testCanManageGradebookItemRequiresBeingATeacherOfTheSpecificCourse(): void
     {
+        $courseId = (int) $this->createCourse('gb-course-'.uniqid())->getId();
+        $otherCourseId = (int) $this->createCourse('gb-other-'.uniqid())->getId();
         $teacher = $this->createUser('gb_teacher');
-        $this->subscribe((int) $teacher->getId(), 1, 1);
+        $this->subscribe((int) $teacher->getId(), $courseId, 1);
         $this->actAs($teacher);
 
-        $this->assertTrue(GradebookUtils::canManageGradebookItem(1, 0, null));
-        $this->assertFalse(GradebookUtils::canManageGradebookItem(2, 0, null), 'not a teacher of course 2');
+        $this->assertTrue(GradebookUtils::canManageGradebookItem($courseId, 0, null));
+        $this->assertFalse(GradebookUtils::canManageGradebookItem($otherCourseId, 0, null), 'not a teacher of course 2');
 
         $student = $this->createUser('gb_student');
-        $this->subscribe((int) $student->getId(), 1, 5);
+        $this->subscribe((int) $student->getId(), $courseId, 5);
         $this->actAs($student);
 
-        $this->assertFalse(GradebookUtils::canManageGradebookItem(1, 0, null), 'subscribed as a student, not a teacher');
+        $this->assertFalse(GradebookUtils::canManageGradebookItem($courseId, 0, null), 'subscribed as a student, not a teacher');
     }
 
     public function testCanManageGradebookItemAllowsTheCourseCoachOfTheSpecificSessionOnly(): void
     {
+        $courseId = (int) $this->createCourse('gb-course-'.uniqid())->getId();
         $coach = $this->createUser('gb_coach');
         $sessionA = $this->session();
         $sessionB = $this->session();
         $this->conn->executeStatement(
             'INSERT INTO session_rel_course_rel_user (session_id, c_id, user_id, status, visibility, legal_agreement, progress)
-             VALUES (?, 1, ?, 2, 1, 0, 0)',
-            [$sessionA, $coach->getId()]
+             VALUES (?, ?, ?, 2, 1, 0, 0)',
+            [$sessionA, $courseId, $coach->getId()]
         );
         $this->actAs($coach);
 
-        $this->assertTrue(GradebookUtils::canManageGradebookItem(1, $sessionA, null));
-        $this->assertFalse(GradebookUtils::canManageGradebookItem(1, $sessionB, null), 'not a coach of session B');
+        $this->assertTrue(GradebookUtils::canManageGradebookItem($courseId, $sessionA, null));
+        $this->assertFalse(GradebookUtils::canManageGradebookItem($courseId, $sessionB, null), 'not a coach of session B');
     }
 
     public function testCanManageGradebookItemScopesASessionAdminToTheSessionsTheyManage(): void

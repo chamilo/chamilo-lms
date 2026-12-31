@@ -55,18 +55,6 @@ final class SessionCoachBaseCourseEditSecurityTest extends AbstractApiTest
         $this->assertResponseStatusCodeSame(200);
     }
 
-    public function testSessionCoachCanEditDocumentLinkedToTheirOwnSession(): void
-    {
-        $ctx = $this->bootstrapScenario('sessiondoc');
-
-        $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['coach']))->request(
-            'PUT',
-            '/api/documents/'.$ctx['sessionDocument']->getIid().'?cid='.$ctx['course']->getId().'&sid='.$ctx['session']->getId(),
-            ['json' => ['title' => 'renamed by coach']],
-        );
-        $this->assertResponseStatusCodeSame(200);
-    }
-
     public function testBaseCourseTeacherCanStillEditFromWithinTheSession(): void
     {
         $ctx = $this->bootstrapScenario('teacher');

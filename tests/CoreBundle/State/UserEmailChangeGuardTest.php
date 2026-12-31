@@ -20,7 +20,7 @@ final class UserEmailChangeGuardTest extends AbstractApiTest
     public function testAUserCannotChangeTheirEmailWhenThePlatformForbidsIt(): void
     {
         $user = $this->createUser('email_guard');
-        self::getContainer()->get(SettingsManager::class)->updateSetting('profile.changeable_options', 'name');
+        self::getContainer()->get(SettingsManager::class)->updateSetting('profile.changeable_options', ['name']);
 
         $this->createClientWithCredentials($this->getUserTokenFromUser($user))->request('PUT', '/api/users/'.$user->getId(), [
             'json' => ['email' => 'other@example.org'],

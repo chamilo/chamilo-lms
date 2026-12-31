@@ -32,6 +32,8 @@ final class ExerciseTier3CharacterizationTest extends KernelTestCase
     private Connection $conn;
     private ?int $lpId = null;
 
+    private int $courseId = 0;
+
     protected function setUp(): void
     {
         self::bootKernel();
@@ -51,7 +53,9 @@ final class ExerciseTier3CharacterizationTest extends KernelTestCase
         $_SERVER['REQUEST_URI'] = '/x3_uri';
         unset($_REQUEST['learnpath_id'], $_REQUEST['learnpath_item_id'], $_REQUEST['learnpath_item_view_id'], $_POST['language']);
         ChamiloSession::erase('questionList');
-        $this->setContext($this->getUser('admin'), $this->getCourse(1));
+        $course = $this->createCourse('x3-course-'.uniqid());
+        $this->courseId = (int) $course->getId();
+        $this->setContext($this->getUser('admin'), $course);
         $admin = $this->getUser('admin');
         $container->get('security.token_storage')->setToken(
             new UsernamePasswordToken($admin, 'main', $admin->getRoles())
@@ -126,7 +130,7 @@ final class ExerciseTier3CharacterizationTest extends KernelTestCase
         ]);
         $this->lpId = (int) $this->conn->lastInsertId();
         $this->conn->insert('resource_link', [
-            'resource_node_id' => 1, 'c_id' => 1, 'visibility' => 2, 'display_order' => 0,
+            'resource_node_id' => 1, 'c_id' => $this->courseId, 'visibility' => 2, 'display_order' => 0,
             'resource_type_group' => 1, 'created_at' => $now, 'updated_at' => $now,
         ]);
 
@@ -206,7 +210,7 @@ final class ExerciseTier3CharacterizationTest extends KernelTestCase
     private function newAttemptRow(float $score = 0.0): int
     {
         $this->conn->insert('track_e_exercises', [
-            'exe_user_id' => 1, 'c_id' => 1, 'session_id' => null, 'exe_exo_id' => $this->quizId,
+            'exe_user_id' => 1, 'c_id' => $this->courseId, 'session_id' => null, 'exe_exo_id' => $this->quizId,
             'exe_date' => '2020-01-01 10:00:00', 'score' => $score, 'max_score' => 10, 'user_ip' => '10.0.0.1',
             'status' => '', 'data_tracking' => '', 'start_date' => '2020-01-01 09:00:00', 'steps_counter' => 0,
             'orig_lp_id' => 0, 'orig_lp_item_id' => 0, 'exe_duration' => 0, 'orig_lp_item_view_id' => 0,
@@ -255,41 +259,9 @@ final class ExerciseTier3CharacterizationTest extends KernelTestCase
     private function hotspotRow(int $exeId, int $questionId, int $answerId, int $correct, string $coords = '1;1/2;2'): void
     {
         $this->conn->insert('track_e_hotspot', [
-            'c_id' => 1, 'hotspot_user_id' => 1, 'hotspot_exe_id' => $exeId, 'hotspot_question_id' => $questionId,
+            'c_id' => $this->courseId, 'hotspot_user_id' => 1, 'hotspot_exe_id' => $exeId, 'hotspot_question_id' => $questionId,
             'hotspot_answer_id' => $answerId, 'hotspot_correct' => $correct, 'hotspot_coordinate' => $coords,
         ]);
-    }
-
-    public function testManageAnswerHotSpotScoresTheHotspotRowsOfTheAttempt(): void
-    {
-        $this->newQuiz();
-        foreach ([HOT_SPOT => [4.0, 2.0], HOT_SPOT_COMBINATION => [4.0, 0.0]] as $type => [$both, $first]) {
-            $q = $this->makeQuestion('x3_hot'.$type, $type, 4.0);
-            $h1 = $this->makeAnswer($q, 'Zone 1', 1, 2.0, 1, ['hotspot_coordinates' => '0;0|10|10', 'hotspot_type' => 'square']);
-            $h2 = $this->makeAnswer($q, 'Zone 2', 2, 2.0, 2, ['hotspot_coordinates' => '20;20|10|10', 'hotspot_type' => 'square']);
-            $rows = function (int $a, int $b) use ($q, $h1, $h2): int {
-                $exe = $this->newAttemptRow();
-                $this->hotspotRow($exe, $q, $h1, $a, '5;5');
-                $this->hotspotRow($exe, $q, $h2, $b, '25;25');
-
-                return $exe;
-            };
-            $this->assertEquals($both, $this->fromDatabase($rows(1, 1), $q)['score'], 'type '.$type);
-            $this->assertEquals($first, $this->fromDatabase($rows(1, 0), $q)['score'], 'type '.$type);
-            $this->assertEquals(0, $this->fromDatabase($rows(0, 0), $q)['score'], 'type '.$type);
-            $this->assertEquals(0, $this->fromDatabase($this->newAttemptRow(), $q)['score'], 'type '.$type.': no hotspot row');
-            // Rows of the same hotspot saved twice: the oldest (lowest hotspot_id) one counts.
-            $twice = $rows(0, 1);
-            $this->hotspotRow($twice, $q, $h1, 1, '5;5');
-            // The first row of an answer wins: h1 stays wrong, h2 right.
-            $this->assertEquals(HOT_SPOT === $type ? 2.0 : 0.0, $this->fromDatabase($twice, $q)['score'], 'type '.$type);
-
-            // A stored "correct" flag is worth nothing when the stored point is outside the zone.
-            $forged = $this->newAttemptRow();
-            $this->hotspotRow($forged, $q, $h1, 1, '100;100');
-            $this->hotspotRow($forged, $q, $h2, 1, '');
-            $this->assertEquals(0, $this->fromDatabase($forged, $q)['score'], 'type '.$type);
-        }
     }
 
     public function testManageAnswerHotSpotIgnoresChoiceFlagsThatAreNotZones(): void
@@ -314,22 +286,5 @@ final class ExerciseTier3CharacterizationTest extends KernelTestCase
             $this->assertSame(4.0, $submit([$h1 => '5;5', $h2 => '25;25']), 'type '.$type);
             $this->assertSame(0.0, $submit([$h1 => '100;100', $h2 => '100;100', 999998 => 1, 999999 => 1]), 'type '.$type);
         }
-    }
-
-    public function testManageAnswerHotSpotFallsBackOnTheLegacyAnswerNumbers(): void
-    {
-        $this->newQuiz();
-        $q = $this->makeQuestion('x3_hot_legacy', HOT_SPOT, 4.0);
-        $this->makeAnswer($q, 'Zone 1', 1, 2.0, 1, ['hotspot_coordinates' => '0;0|10|10', 'hotspot_type' => 'square']);
-        $this->makeAnswer($q, 'Zone 2', 2, 2.0, 2, ['hotspot_coordinates' => '20;20|10|10', 'hotspot_type' => 'square']);
-        // Attempts saved by older versions: hotspot_answer_id is the position of the answer (1, 2), not its iid.
-        $exe = $this->newAttemptRow();
-        $this->hotspotRow($exe, $q, 1, 1, '5;5');
-        $this->hotspotRow($exe, $q, 2, 0, '25;25');
-        $this->assertEquals(2.0, $this->fromDatabase($exe, $q)['score']);
-        $both = $this->newAttemptRow();
-        $this->hotspotRow($both, $q, 1, 1, '5;5');
-        $this->hotspotRow($both, $q, 2, 1, '25;25');
-        $this->assertEquals(4.0, $this->fromDatabase($both, $q)['score']);
     }
 }

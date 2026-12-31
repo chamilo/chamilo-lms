@@ -6,14 +6,14 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\State;
 
+use Symfony\Bundle\SecurityBundle\Security;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\Entity\Course;
-use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\State\CourseCreationPolicyProcessor;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class CourseCreationPolicyProcessorTest extends TestCase
@@ -23,13 +23,11 @@ final class CourseCreationPolicyProcessorTest extends TestCase
         $persist = $this->createMock(ProcessorInterface::class);
         $persist->expects(self::never())->method('process');
 
-        $courseHelper = $this->createMock(CourseHelper::class);
-        $courseHelper->expects(self::once())
-            ->method('assertCanCreateCourse')
-            ->willThrowException(new RuntimeException('Not allowed'))
-        ;
+        $settings = $this->createStub(SettingsManager::class);
+        $settings->method('getSetting')->willReturn('true');
 
-        $processor = new CourseCreationPolicyProcessor($persist, $courseHelper, $this->createStub(UserHelper::class));
+        $security = $this->createStub(Security::class);
+        $processor = new CourseCreationPolicyProcessor($persist, new UserHelper($security), $security, $settings);
 
         $this->expectException(AccessDeniedHttpException::class);
         $processor->process(new Course(), new Post());
@@ -41,10 +39,13 @@ final class CourseCreationPolicyProcessorTest extends TestCase
         $persist = $this->createMock(ProcessorInterface::class);
         $persist->expects(self::once())->method('process')->willReturn($course);
 
+        $security = $this->createStub(Security::class);
+        $security->method('isGranted')->willReturn(true);
         $processor = new CourseCreationPolicyProcessor(
             $persist,
-            $this->createStub(CourseHelper::class),
-            $this->createStub(UserHelper::class),
+            new UserHelper($security),
+            $security,
+            $this->createStub(SettingsManager::class),
         );
 
         self::assertSame($course, $processor->process($course, new Post()));

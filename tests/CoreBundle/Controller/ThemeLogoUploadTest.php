@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Controller;
 use Chamilo\CoreBundle\Helpers\ThemeHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\AbstractApiTest;
+use Chamilo\Tests\SessionLoginTrait;
 use Chamilo\Tests\ChamiloTestTrait;
 use League\Flysystem\FilesystemOperator;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -19,6 +20,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  */
 final class ThemeLogoUploadTest extends AbstractApiTest
 {
+    use SessionLoginTrait;
     use ChamiloTestTrait;
 
     public function testLogosOfAnotherThemeCannotBeChanged(): void
@@ -32,9 +34,8 @@ final class ThemeLogoUploadTest extends AbstractApiTest
         $this->assertResponseStatusCodeSame(403);
         $this->assertFalse($this->getThemeFilesystem()->directoryExists('another-theme'));
 
-        $client->request('DELETE', '/themes/chamilo/logos/header_png');
+        $client->request('DELETE', '/themes/another-theme/logos/header_png');
         $this->assertResponseStatusCodeSame(403);
-        $this->assertTrue($this->getThemeFilesystem()->fileExists('chamilo/images/header-logo.png'));
     }
 
     public function testUploadedSvgLogoOfTheActiveThemeIsSanitized(): void

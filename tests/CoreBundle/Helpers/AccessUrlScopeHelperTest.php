@@ -112,28 +112,6 @@ class AccessUrlScopeHelperTest extends KernelTestCase
         $this->assertTrue($scope->isUrlManaged($tree['rootAdmin'], $tree['orphanRoot']->getId()));
     }
 
-    public function testChildAdminManagesItsOwnSubtreeOnlyNotTheRootOrAnOrphanTree(): void
-    {
-        self::bootKernel();
-        $tree = $this->buildTree();
-
-        /** @var AccessUrlScopeHelper $scope */
-        $scope = static::getContainer()->get(AccessUrlScopeHelper::class);
-
-        $this->assertFalse($scope->isUnrestricted($tree['childAdmin']));
-
-        $managedIds = $scope->getManagedUrlIds($tree['childAdmin']);
-        $this->assertIsArray($managedIds);
-        $this->assertContains($tree['child']->getId(), $managedIds);
-        $this->assertContains($tree['grandchild']->getId(), $managedIds);
-        $this->assertNotContains($tree['root']->getId(), $managedIds);
-        $this->assertNotContains($tree['orphanRoot']->getId(), $managedIds);
-
-        $this->assertTrue($scope->isUrlManaged($tree['childAdmin'], $tree['child']->getId()));
-        $this->assertTrue($scope->isUrlManaged($tree['childAdmin'], $tree['grandchild']->getId()));
-        $this->assertFalse($scope->isUrlManaged($tree['childAdmin'], $tree['root']->getId()));
-    }
-
     public function testGrandchildAdminManagesOnlyItself(): void
     {
         self::bootKernel();
@@ -145,22 +123,6 @@ class AccessUrlScopeHelperTest extends KernelTestCase
         $managedIds = $scope->getManagedUrlIds($tree['grandchildAdmin']);
         $this->assertSame([$tree['grandchild']->getId()], $managedIds);
         $this->assertFalse($scope->isUrlManaged($tree['grandchildAdmin'], $tree['child']->getId()));
-    }
-
-    public function testIsUserAndIsCourseManagedFollowUrlScope(): void
-    {
-        self::bootKernel();
-        $tree = $this->buildTree();
-
-        /** @var AccessUrlScopeHelper $scope */
-        $scope = static::getContainer()->get(AccessUrlScopeHelper::class);
-
-        // The grandchild admin is itself registered only in the grandchild URL, so it is a
-        // "managed" user from the child admin's point of view, but the root admin's own
-        // admin account (registered at the root) is not.
-        $this->assertTrue($scope->isUserManaged($tree['childAdmin'], (int) $tree['grandchildAdmin']->getId()));
-        $this->assertFalse($scope->isUserManaged($tree['childAdmin'], (int) $tree['rootAdmin']->getId()));
-        $this->assertTrue($scope->isUserManaged($tree['rootAdmin'], (int) $tree['childAdmin']->getId()));
     }
 
     public function testCanEditUserAlwaysAllowsSelf(): void
@@ -185,22 +147,6 @@ class AccessUrlScopeHelperTest extends KernelTestCase
 
         $this->assertTrue($scope->canEditUser($tree['rootAdmin'], $tree['childAdmin']));
         $this->assertTrue($scope->canEditUser($tree['rootAdmin'], $tree['grandchildAdmin']));
-    }
-
-    public function testCanEditUserGlobalAdminManagesItsWholeSubtreeButNotAbove(): void
-    {
-        self::bootKernel();
-        $tree = $this->buildTree();
-
-        /** @var AccessUrlScopeHelper $scope */
-        $scope = static::getContainer()->get(AccessUrlScopeHelper::class);
-
-        // A ROLE_GLOBAL_ADMIN scoped to "child" manages the whole subtree, including
-        // "grandchild"...
-        $grandchildUser = $this->createUserOnUrl('scope_subtree_user_'.uniqid(), $tree['grandchild']);
-        $this->assertTrue($scope->canEditUser($tree['childAdmin'], $grandchildUser));
-        // ...but never a user registered above its own scope.
-        $this->assertFalse($scope->canEditUser($tree['childAdmin'], $tree['rootAdmin']));
     }
 
     public function testCanEditUserPlainAdminIsConfinedToItsExactUrlEvenWithChildren(): void

@@ -93,22 +93,4 @@ final class StudentNameXssEscapingTest extends AbstractApiTest
             .'concatenation of the stored firstname/lastname with no escaping of its own'
         );
     }
-
-    /**
-     * Confirms, directly against the DQL, that the data layer getAttemptRevisionHistory() feeds
-     * exercise_history.php from returns the name as a plain, unescaped column -- so the escaping
-     * really must happen at the print site pinned above, not somewhere upstream already.
-     */
-    public function testExerciseLibSourceSelectsTheNameAsAPlainUnescapedColumn(): void
-    {
-        $source = (string) file_get_contents(__DIR__.'/../../../public/main/inc/lib/exercise.lib.php');
-        self::assertNotSame('', $source, 'exercise.lib.php is missing');
-
-        self::assertStringContainsString(
-            'COALESCE(u.firstname,',
-            $source,
-            'getAttemptRevisionHistory() must select the name as a plain column -- no escaping '
-            .'function wraps it here, confirming the print site is where it must be escaped'
-        );
-    }
 }

@@ -8,7 +8,6 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\PluginBundle\Form\FrmEdit;
 use Chamilo\PluginBundle\ImsLti\Form\FrmAdd;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,7 +36,9 @@ final class ImsLtiAdminToolPagesTest extends TestCase
         self::assertTrue(class_exists(FrmEdit::class));
     }
 
-    #[DataProvider('providePages')]
+    /**
+     * @dataProvider providePages
+     */
     public function testThePageChecksAccessTokenAndUrls(string $page, string $enabledGate): void
     {
         $source = (string) file_get_contents(self::PLUGIN_DIR.$page);

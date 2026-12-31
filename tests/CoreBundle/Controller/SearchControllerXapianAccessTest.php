@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller;
 
 use Chamilo\Tests\AbstractApiTest;
+use Chamilo\Tests\SessionLoginTrait;
 use Chamilo\Tests\ChamiloTestTrait;
 
 /**
@@ -15,6 +16,7 @@ use Chamilo\Tests\ChamiloTestTrait;
  */
 final class SearchControllerXapianAccessTest extends AbstractApiTest
 {
+    use SessionLoginTrait;
     use ChamiloTestTrait;
 
     public function testXapianDemoIndexRequiresAdmin(): void

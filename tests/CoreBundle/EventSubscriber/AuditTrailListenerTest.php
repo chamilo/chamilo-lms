@@ -6,6 +6,10 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\EventSubscriber;
 
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Request;
+use Database;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -65,8 +69,11 @@ class AuditTrailListenerTest extends WebTestCase
         self::createClient();
         $userId = $this->createUser('audit_soft_delete')->getId();
         Container::setContainer(static::getContainer());
-
-        Container::setContainer(static::getContainer());
+        Database::setManager($this->getEntityManager());
+        // The legacy deletion reads the PHP session.
+        $request = new Request();
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        static::getContainer()->get('request_stack')->push($request);
         self::assertTrue(UserManager::delete_user($userId));
 
         self::assertContains((string) $userId, array_column($this->events('user_predeleted'), 'default_value'));

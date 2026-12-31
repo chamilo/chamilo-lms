@@ -17,7 +17,7 @@ use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Regression test for the IDOR fix on /api/usergroups/{usergroupId}/messages.
+ * Regression test for the IDOR fix on /api/messages/by-group/list.
  *
  * Before the fix, any authenticated user could dump messages of any
  * Usergroup. The endpoint must reject non-members with 403, members and
@@ -33,13 +33,11 @@ class UsergroupApiTest extends AbstractApiTest
 
         static::createClient()->request(
             'GET',
-            '/api/usergroups/'.$group->getId().'/messages'
+            '/api/messages/by-group/list?groupId='.$group->getId()
         );
 
-        // Anonymous requests carry no JWT, so the security layer returns 401
-        // (Unauthorized), not 403 (Forbidden) — the latter is for authenticated
-        // non-members (see testNonMemberIsForbidden).
-        $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
+        // The 2.0 operation requires ROLE_USER and answers an anonymous request with 403.
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
     }
 
     public function testNonMemberIsForbidden(): void
@@ -55,7 +53,7 @@ class UsergroupApiTest extends AbstractApiTest
 
         $this
             ->createClientWithCredentials($attackerToken)
-            ->request('GET', '/api/usergroups/'.$group->getId().'/messages')
+            ->request('GET', '/api/messages/by-group/list?groupId='.$group->getId())
         ;
 
         $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
@@ -75,7 +73,7 @@ class UsergroupApiTest extends AbstractApiTest
 
         $response = $this
             ->createClientWithCredentials($readerToken)
-            ->request('GET', '/api/usergroups/'.$group->getId().'/messages')
+            ->request('GET', '/api/messages/by-group/list?groupId='.$group->getId())
         ;
 
         $this->assertResponseStatusCodeSame(Response::HTTP_OK);
@@ -109,29 +107,30 @@ class UsergroupApiTest extends AbstractApiTest
 
         $response = $this
             ->createClientWithCredentials($adminToken)
-            ->request('GET', '/api/usergroups/'.$group->getId().'/messages')
+            ->request('GET', '/api/messages/by-group/list?groupId='.$group->getId())
         ;
 
         $this->assertResponseStatusCodeSame(Response::HTTP_OK);
         $this->assertCount(1, $response->toArray()['hydra:member']);
     }
 
-    public function testUnknownGroupReturnsNotFound(): void
+    public function testUnknownGroupReturnsNoMessage(): void
     {
         $user = $this->createUser('idor_unknown_group_user');
         $token = $this->getUserTokenFromUser($user);
 
-        $this
+        $response = $this
             ->createClientWithCredentials($token)
-            ->request('GET', '/api/usergroups/999999999/messages')
+            ->request('GET', '/api/messages/by-group/list?groupId=999999999')
         ;
 
-        $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+        $this->assertResponseStatusCodeSame(Response::HTTP_OK);
+        $this->assertSame(0, $response->toArray()['hydra:totalItems']);
     }
 
     /**
      * UsergroupVoter now rejects a group that does not belong to the current access URL before
-     * its own ROLE_ADMIN shortcut, so MessageByGroupQueryExtension's isGranted(VIEW, ...) call
+     * its own ROLE_ADMIN shortcut, so MessageByGroupStateProvider's isGranted(VIEW, ...) call
      * (the only authorization gate this collection goes through) denies a genuine member once
      * the group has been moved to another portal.
      */
@@ -148,7 +147,7 @@ class UsergroupApiTest extends AbstractApiTest
 
         $this
             ->createClientWithCredentials($memberToken)
-            ->request('GET', '/api/usergroups/'.$group->getId().'/messages')
+            ->request('GET', '/api/messages/by-group/list?groupId='.$group->getId())
         ;
 
         $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
@@ -171,7 +170,7 @@ class UsergroupApiTest extends AbstractApiTest
 
         $this
             ->createClientWithCredentials($adminToken)
-            ->request('GET', '/api/usergroups/'.$group->getId().'/messages')
+            ->request('GET', '/api/messages/by-group/list?groupId='.$group->getId())
         ;
 
         $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);

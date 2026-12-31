@@ -116,7 +116,7 @@ final class OnlyofficeExerciseAttemptEditableTest extends PluginCharacterization
         $source = (string) file_get_contents(self::EDITOR_FILE);
 
         $this->assertStringContainsString(
-            "\$canEdit = \$isOwnStudentAttemptFile\n        ? OnlyofficeTools::exerciseAttemptIsStillEditable((int) \$exeId, (int) \$questionId)",
+            "\$canEdit = !empty(\$exeId)\n        ? OnlyofficeTools::exerciseAttemptIsStillEditable((int) \$exeId, (int) \$questionId)",
             $source,
             'editor.php must derive canEdit for the attempt owner from the attempt\'s own state, never from the caller-supplied readOnly parameter.'
         );
@@ -229,11 +229,7 @@ final class OnlyofficeExerciseAttemptEditableTest extends PluginCharacterization
                  start_time, end_time, feedback_type, expired_time, propagate_neg, review_answers,
                  random_by_category, display_category_name, hide_question_title, page_result_configuration,
                  prevent_backwards)
-             SELECT ?, ?, type, random, random_answers, results_disabled, max_attempt,
-                 ?, ?, feedback_type, expired_time, propagate_neg, review_answers,
-                 random_by_category, display_category_name, hide_question_title, page_result_configuration,
-                 prevent_backwards
-             FROM c_quiz ORDER BY iid LIMIT 1',
+             VALUES (?, ?, 2, 0, 0, 0, 0, ?, ?, 0, 0, 0, 1, 0, 0, 0, \'a:0:{}\', 0)',
             [$nodeId, $title, $startTime?->format('Y-m-d H:i:s'), $endTime?->format('Y-m-d H:i:s')]
         );
         $quizId = (int) $this->conn->lastInsertId();
@@ -251,9 +247,9 @@ final class OnlyofficeExerciseAttemptEditableTest extends PluginCharacterization
     {
         $code = 'ooex_'.getmypid().'_'.(++$this->seq);
         $this->conn->executeStatement(
-            'INSERT INTO course (language_id, code, visibility, video_url, sticky, creation_date, subscribe, unsubscribe)
-             SELECT language_id, ?, 1, \'\', 0, NOW(), 1, 0 FROM course ORDER BY id LIMIT 1',
-            [$code]
+            'INSERT INTO course (title, course_language, code, visibility, video_url, sticky, creation_date, subscribe, unsubscribe)
+             VALUES (?, \'en_US\', ?, 1, \'\', 0, NOW(), 1, 0)',
+            [$code, $code]
         );
 
         return (int) $this->conn->lastInsertId();

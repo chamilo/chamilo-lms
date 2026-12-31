@@ -89,12 +89,11 @@ final class GlossaryAndLinkCollectionCidReqScopingTest extends AbstractApiTest
         $this->assertResponseStatusCodeSame(200);
         $this->assertSame([], $response->toArray());
 
-        // The vulnerable path: addressing the own course by the legacy cidReq must stay scoped
-        // to that course too, never fall back to every course's terms.
-        $response = $client->request('GET', '/api/glossaries?cidReq='.$ctx['courseA']->getCode());
-        $this->assertResponseStatusCodeSame(200);
-        $titles = array_column($response->toArray(), 'title');
-        $this->assertSame([], $titles, 'A cidReq-only request must not leak another course\'s glossary terms.');
+        // 2.0 does not resolve a course from the legacy cidReq parameter: such a request must be refused, never fall
+        // back to every course's terms.
+        $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['studentA']));
+        $client->request('GET', '/api/glossaries?cidReq='.$ctx['courseA']->getCode());
+        $this->assertResponseStatusCodeSame(403);
     }
 
     public function testLinksCollectionViaCidReqIsScopedToTheOwnCourse(): void
@@ -102,10 +101,8 @@ final class GlossaryAndLinkCollectionCidReqScopingTest extends AbstractApiTest
         $ctx = $this->bootstrapScenario('links');
         $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['studentA']));
 
-        $response = $client->request('GET', '/api/links?cidReq='.$ctx['courseA']->getCode());
-        $this->assertResponseStatusCodeSame(200);
-        $data = $response->toArray();
-        $this->assertArrayNotHasKey('linksWithoutCategory', $data, 'A cidReq-only request must not leak another course\'s links.');
+        $client->request('GET', '/api/links?cidReq='.$ctx['courseA']->getCode());
+        $this->assertResponseStatusCodeSame(403);
     }
 
     public function testCollectionsRefuseAMissingCourseContext(): void

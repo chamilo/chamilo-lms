@@ -361,7 +361,6 @@ final class SurveyReportAndLpTrackingAccessTest extends AbstractApiTest
             ->setCreator($teacher)
             ->setLpType(CLp::LP_TYPE)
             ->setPreventReinit(false)
-            ->setMaxAttempts(0)
         ;
         $container->get(CLpRepository::class)->createLp($lp);
 
@@ -434,7 +433,6 @@ final class SurveyReportAndLpTrackingAccessTest extends AbstractApiTest
             ->setCreator($creator)
             ->setLpType(CLp::LP_TYPE)
             ->setPreventReinit(false)
-            ->setMaxAttempts(0)
         ;
         $container->get(CLpRepository::class)->createLp($lp);
         $lpId = (int) $lp->getIid();
@@ -488,7 +486,6 @@ final class SurveyReportAndLpTrackingAccessTest extends AbstractApiTest
             ->setCreator($creator)
             ->setLpType(CLp::LP_TYPE)
             ->setPreventReinit(false)
-            ->setMaxAttempts(0)
         ;
         $container->get(CLpRepository::class)->createLp($lp);
         $lpId = (int) $lp->getIid();
@@ -646,6 +643,7 @@ final class SurveyReportAndLpTrackingAccessTest extends AbstractApiTest
         /** @var CSurvey $survey */
         $survey = $this->getEntityManager()->find(CSurvey::class, $surveyId);
 
+        ChamiloSession::write('_real_cid', (int) $this->createCourse('ms05-survey-course')->getId());
         $scopedToManaged = SurveyUtil::displayCompleteReport($survey, 0, false, false, false, 0, $managedSessionId);
         self::assertStringContainsString(
             'ms05-managed-session-answer',

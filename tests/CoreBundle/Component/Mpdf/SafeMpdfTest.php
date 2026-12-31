@@ -42,7 +42,7 @@ final class SafeMpdfTest extends TestCase
         $text = "\u{BB}\u{A4}\u{AC}type=image,objattr=".serialize(['type' => 'image']);
 
         foreach (['<p>%s</p>', '<table><tr><td>%s</td></tr></table>', '<ul><li>%s</li></ul>'] as $format) {
-            $pdf = new class(['mode' => 'c', 'tempDir' => sys_get_temp_dir().'/mpdf-test']) extends SafeMpdf {
+            $pdf = new class(['mode' => 'c', 'tempDir' => \dirname(__DIR__, 4).'/var/cache/mpdf-test']) extends SafeMpdf {
                 public array $objects = [];
 
                 public function _getObjAttr($t)
@@ -108,7 +108,7 @@ final class SafeMpdfTest extends TestCase
      */
     private function createPdf(string $class): Mpdf
     {
-        return new $class(['mode' => 'utf-8', 'tempDir' => sys_get_temp_dir().'/mpdf-test']);
+        return new $class(['mode' => 'utf-8', 'tempDir' => \dirname(__DIR__, 4).'/var/cache/mpdf-test']);
     }
 
     /**

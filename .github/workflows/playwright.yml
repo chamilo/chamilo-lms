@@ -67,6 +67,19 @@ on:
             - 'public/documentation/**'
             - '.claude/**'
             - '.agents/**'
+            # The PHPUnit tests, but not their images: some features upload them
+            - 'tests/CoreBundle/**/*.php'
+            - 'tests/CourseBundle/**/*.php'
+            # The other workflows
+            - '.github/dependabot.yml'
+            - '.github/actionlint.yaml'
+            - '.github/workflows/actionlint.yml'
+            - '.github/workflows/clean_caches.yml'
+            - '.github/workflows/database_beta.yml'
+            - '.github/workflows/format_code.yml'
+            - '.github/workflows/label_*.yml'
+            - '.github/workflows/php_analysis.yml'
+            - '.github/workflows/phpunit.yml'
     pull_request:
         # 'closed' only cancels the runs of the pull request, see 'concurrency' below
         types: [ opened, synchronize, reopened, closed ]
@@ -75,6 +88,19 @@ on:
             - 'public/documentation/**'
             - '.claude/**'
             - '.agents/**'
+            # The PHPUnit tests, but not their images: some features upload them
+            - 'tests/CoreBundle/**/*.php'
+            - 'tests/CourseBundle/**/*.php'
+            # The other workflows
+            - '.github/dependabot.yml'
+            - '.github/actionlint.yaml'
+            - '.github/workflows/actionlint.yml'
+            - '.github/workflows/clean_caches.yml'
+            - '.github/workflows/database_beta.yml'
+            - '.github/workflows/format_code.yml'
+            - '.github/workflows/label_*.yml'
+            - '.github/workflows/php_analysis.yml'
+            - '.github/workflows/phpunit.yml'
     workflow_dispatch:
 
 permissions:

@@ -15,6 +15,23 @@ on:
       - 'public/documentation/**'
       - '.claude/**'
       - '.agents/**'
+      # The Playwright tests, but not their fixtures: a PHPUnit test uses one of them
+      - 'tests/playwright/ci-partitions.json'
+      - 'tests/playwright/playwright.config.ts'
+      - 'tests/playwright/features/**'
+      - 'tests/playwright/scripts/**'
+      - 'tests/playwright/steps/**'
+      - '.github/actions/setup-chamilo-playwright/**'
+      # The other workflows
+      - '.github/dependabot.yml'
+      - '.github/actionlint.yaml'
+      - '.github/workflows/actionlint.yml'
+      - '.github/workflows/clean_caches.yml'
+      - '.github/workflows/database_beta.yml'
+      - '.github/workflows/format_code.yml'
+      - '.github/workflows/label_*.yml'
+      - '.github/workflows/php_analysis.yml'
+      - '.github/workflows/playwright.yml'
   pull_request:
     # 'closed' only cancels the runs of the pull request, see 'concurrency' below
     types: [ opened, synchronize, reopened, closed ]
@@ -23,6 +40,23 @@ on:
       - 'public/documentation/**'
       - '.claude/**'
       - '.agents/**'
+      # The Playwright tests, but not their fixtures: a PHPUnit test uses one of them
+      - 'tests/playwright/ci-partitions.json'
+      - 'tests/playwright/playwright.config.ts'
+      - 'tests/playwright/features/**'
+      - 'tests/playwright/scripts/**'
+      - 'tests/playwright/steps/**'
+      - '.github/actions/setup-chamilo-playwright/**'
+      # The other workflows
+      - '.github/dependabot.yml'
+      - '.github/actionlint.yaml'
+      - '.github/workflows/actionlint.yml'
+      - '.github/workflows/clean_caches.yml'
+      - '.github/workflows/database_beta.yml'
+      - '.github/workflows/format_code.yml'
+      - '.github/workflows/label_*.yml'
+      - '.github/workflows/php_analysis.yml'
+      - '.github/workflows/playwright.yml'
   # Every night, on all the databases of the matrix
   schedule:
     - cron: '41 0 * * *'
@@ -48,7 +82,7 @@ concurrency:
 
 jobs:
     build:
-        name: PHP ${{ matrix.php-versions }} Test on ${{ matrix.operating-system }} (${{ matrix.database.name }}, ${{ matrix.shard }}/${{ matrix.shards }})
+        name: PHPUnit (${{ matrix.shard }}/${{ matrix.shards }}), PHP ${{ matrix.php-versions }}, ${{ matrix.database.name }}
         if: github.event.action != 'closed'
         runs-on: ${{ matrix.operating-system }}
 

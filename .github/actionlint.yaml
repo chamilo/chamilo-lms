@@ -1,0 +1,5 @@
+# Settings of actionlint, see .github/workflows/actionlint.yml
+self-hosted-runner:
+    # Runners of GitHub that the current version of actionlint does not know yet
+    labels:
+        - ubuntu-26.04

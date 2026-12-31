@@ -37,7 +37,7 @@ concurrency:
 
 jobs:
     build:
-        name: PHP ${{ matrix.php-versions }} Test on ${{ matrix.operating-system }}
+        name: Psalm, PHP ${{ matrix.php-versions }}
         if: github.event.action != 'closed'
         runs-on: ${{ matrix.operating-system }}
 

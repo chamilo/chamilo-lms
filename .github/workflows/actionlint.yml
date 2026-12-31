@@ -1,0 +1,38 @@
+name: GitHub workflows check 🧰
+
+# Check the workflows with actionlint: YAML syntax, keys, events, expressions, inputs of the actions and shell scripts.
+# Without it, a workflow with an error is only noticed when it does not run. It does not check the steps of the actions
+# in .github/actions/, only that these files can be read.
+on:
+    push:
+        branches: [ master, '[0-9]+.*' ]
+        paths:
+            - '.github/workflows/**'
+            - '.github/actions/**'
+            - '.github/actionlint.yaml'
+    pull_request:
+        paths:
+            - '.github/workflows/**'
+            - '.github/actions/**'
+            - '.github/actionlint.yaml'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    actionlint:
+        name: actionlint
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            -   name: Checkout
+                uses: actions/checkout@v7
+
+            -   name: Check the workflows
+                env:
+                    # Only the errors of the shell scripts, not the advice about their style
+                    SHELLCHECK_OPTS: --severity=error
+                    # The digest makes sure that the image never changes. Dependabot does not update it.
+                    IMAGE: rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+                run: docker run --rm --network none -e SHELLCHECK_OPTS -v "$PWD:/repo:ro" -w /repo "$IMAGE" -color

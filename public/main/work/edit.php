@@ -84,7 +84,11 @@ if (!$is_author) {
 
 // Student's can't edit work only if he can delete his docs.
 if (!api_is_allowed_to_edit()) {
-    if (1 != api_get_course_setting('student_delete_own_publication')) {
+    if (1 != api_get_course_setting('student_delete_own_publication')
+        || $studentPublication->getQualificatorId() > 0
+        || null !== $studentPublication->getDateOfQualification()
+        || null !== $studentPublication->getCorrection()
+    ) {
         api_not_allowed(true);
     }
 }

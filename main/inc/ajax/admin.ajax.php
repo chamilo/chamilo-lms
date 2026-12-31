@@ -142,7 +142,6 @@ function check_system_version()
 
     $url = 'https://version.chamilo.org';
     $options = [
-        'verify' => false,
     ];
 
     $urlValidated = false;

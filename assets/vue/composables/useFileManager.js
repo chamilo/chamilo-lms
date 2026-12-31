@@ -7,6 +7,7 @@ import { RESOURCE_LINK_PUBLISHED } from "../constants/entity/resourcelink"
 import { useCidReqStore } from "../store/cidReq"
 import documentsService from "../services/documents"
 import baseService from "../services/baseService"
+import { useNotification } from "./notification"
 
 export function useFileManager(entity, apiEndpoint, uploadRoute, isCourseDocument = false) {
   const route = useRoute()
@@ -17,6 +18,7 @@ export function useFileManager(entity, apiEndpoint, uploadRoute, isCourseDocumen
   // Always resolve course context so personal mode can reject a course root parent.
   const cidReqStore = useCidReqStore()
   const { course } = storeToRefs(cidReqStore)
+  const { showErrorNotification } = useNotification()
 
   const files = ref([])
   const totalFiles = ref(0)
@@ -201,6 +203,9 @@ export function useFileManager(entity, apiEndpoint, uploadRoute, isCourseDocumen
 
   const onUpdateOptions = async () => {
     const requestId = ++latestListRequest
+
+    // Only the rows on the screen can be selected, so a bulk deletion never includes a hidden file.
+    selectedFiles.value = []
 
     if (!filters.value) {
       filters.value = { shared: 0, loadNode: 1 }
@@ -441,16 +446,22 @@ export function useFileManager(entity, apiEndpoint, uploadRoute, isCourseDocumen
     deleteMultipleDialog.value = true
   }
 
+  /**
+   * Deletes the selected files. The list is loaded again also when the deletion of some of them fails.
+   * @returns {Promise<void>}
+   */
   const deleteMultipleItems = async () => {
-    const ids = selectedFiles.value.map((file) => file.id)
-    try {
-      await store.dispatch(`${entity}/delMultiple`, ids)
-      deleteMultipleDialog.value = false
-      selectedFiles.value = []
-      onUpdateOptions()
-    } catch (error) {
-      console.error("[FILEMANAGER] Error deleting multiple items:", error)
+    const results = await Promise.allSettled(selectedFiles.value.map((file) => store.dispatch(`${entity}/del`, file)))
+    const failure = results.find(({ status }) => "rejected" === status)
+
+    deleteMultipleDialog.value = false
+
+    if (failure) {
+      console.error("[FILEMANAGER] Error deleting multiple items:", failure.reason)
+      showErrorNotification(failure.reason)
     }
+
+    await onUpdateOptions()
   }
 
   const deleteItemButton = async () => {
@@ -463,6 +474,7 @@ export function useFileManager(entity, apiEndpoint, uploadRoute, isCourseDocumen
           await onUpdateOptions()
         } catch (error) {
           console.error("[FILEMANAGER] Error deleting document:", error)
+          showErrorNotification(error)
         }
       } else {
         console.error("[FILEMANAGER] Document to delete is missing or invalid", itemToDelete.value)
@@ -476,6 +488,7 @@ export function useFileManager(entity, apiEndpoint, uploadRoute, isCourseDocumen
           onUpdateOptions()
         } catch (error) {
           console.error("[FILEMANAGER] Error deleting item", error)
+          showErrorNotification(error)
         }
       }
     }

@@ -77,11 +77,17 @@
         :is-loading="isLoading"
         :total-items="displayTotalItems"
         :values="visibleFiles"
-        data-key="iid"
+        data-key="@id"
         lazy
         @page="onFilesPage"
         @sort="sortingFilesChanged"
       >
+        <Column
+          v-if="!isTinyPicker"
+          :exportable="false"
+          selection-mode="multiple"
+        />
+
         <Column
           :header="$t('Title')"
           :sortable="true"

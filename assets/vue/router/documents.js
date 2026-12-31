@@ -27,7 +27,7 @@ export default {
       name: "DocumentsCreate",
       path: "new",
       component: () => import("../views/documents/Create.vue"),
-      meta: { breadcrumb: "Create file" },
+      meta: { breadcrumb: "Create folder" },
     },
     {
       name: "DocumentsCreateFile",

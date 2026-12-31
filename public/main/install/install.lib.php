@@ -1433,6 +1433,22 @@ function migrate(EntityManager $manager)
 }
 
 /**
+ * Makes a value safe inside the single quotes of .env.dist.
+ */
+function escapeInstallerEnvValue(mixed $value): string
+{
+    $value = (string) $value;
+
+    if (str_contains($value, "\n") || str_contains($value, "\r")) {
+        throw new InvalidArgumentException('Installer .env values cannot contain line breaks.');
+    }
+
+    // .env.dist wraps values in single quotes, and Dotenv has no backslash
+    // escape inside them. Emit the POSIX '\'' idiom so a quote cannot end the value.
+    return str_replace("'", "'\\''", $value);
+}
+
+/**
  * @param string $distFile
  * @param string $envFile
  * @param array  $params
@@ -1465,8 +1481,10 @@ function updateEnvFile($distFile, $envFile, $params)
         }
     }
 
+    $escapedParams = array_map('escapeInstallerEnvValue', $params);
+
     $contents = file_get_contents($distFile);
-    $contents = str_replace(array_keys($params), array_values($params), $contents);
+    $contents = str_replace(array_keys($escapedParams), array_values($escapedParams), $contents);
     file_put_contents($envFile, $contents);
     error_log("File env saved here: $envFile");
 }

@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Entity\Tool;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\CourseStudentInfoHelper;
@@ -651,14 +652,23 @@ class CourseController extends ToolBaseController
         Course $course,
         string $namespace,
         SettingsCourseManager $manager,
-        SettingsFormFactory $formFactory
+        SettingsFormFactory $formFactory,
+        AccessUrlScopeHelper $accessUrlScopeHelper
     ): Response {
-        // Course settings are teacher material: VIEW would let any enrolled student in. The role is read
-        // on the course of the route, which may not be the course of the request (cid).
+        // Authorize on the course of the route: the contextual roles describe the course of the request
+        // cid, which can be another one.
+        $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course, 'You are not allowed to manage the course settings.');
+
+        // The voter lets every administrator in: confine the ones who are not teachers to their access URLs.
         $user = $this->userHelper->getCurrent();
-        if (!$this->isGranted('ROLE_ADMIN') && !($user instanceof User && $course->hasUserAsTeacher($user))) {
+        if ($user instanceof User
+            && !$course->hasUserAsTeacher($user)
+            && !$accessUrlScopeHelper->isCourseManaged($user, (int) $course->getId())
+        ) {
             throw $this->createAccessDeniedException('You are not allowed to manage the course settings.');
         }
+
+        $manager->setCourse($course);
 
         $schemaAlias = $manager->convertNameSpaceToService($namespace);
         $settings = $manager->load($namespace);
@@ -672,7 +682,6 @@ class CourseController extends ToolBaseController
             $messageType = 'success';
 
             try {
-                $manager->setCourse($course);
                 $manager->save($form->getData());
                 $message = $this->trans('Update');
             } catch (ValidatorException $validatorException) {

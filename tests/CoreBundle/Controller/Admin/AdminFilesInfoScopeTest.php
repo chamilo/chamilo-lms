@@ -95,7 +95,6 @@ final class AdminFilesInfoScopeTest extends WebTestCase
      */
     private function getLinks(KernelBrowser $client): array
     {
-        self::getContainer()->get('chamilo.admin_index_blocks')->clear();
         $client->request('GET', '/admin/index', [], [], ['HTTP_ACCEPT' => 'application/json']);
         $this->assertResponseIsSuccessful();
         $data = json_decode((string) $client->getResponse()->getContent(), true);

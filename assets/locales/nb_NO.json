@@ -6772,5 +6772,8 @@
     "Progress of own exercises results over time, against learners average": "Fremdrift av egne \u00f8velsesresultater over tid, mot elevenes gjennomsnitt",
     "New": "Ny",
     "Attempted": "Fors\u00f8kt",
-    "Group added": "Gruppe lagt til"
+    "Group added": "Gruppe lagt til",
+    "User is subscribed to this group": "Brukeren er p\u00e5meldt denne gruppen",
+    "Member": "Medlem",
+    "Invitation sent": "Invitasjon sendt"
 }

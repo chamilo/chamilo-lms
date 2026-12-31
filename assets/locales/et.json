@@ -6772,5 +6772,8 @@
     "Progress of own exercises results over time, against learners average": "Oma harjutuste tulemuste edenemine ajas v\u00f5rreldes \u00f5ppijate keskmisega",
     "New": "Uus",
     "Attempted": "Katsetatud",
-    "Group added": "Grupp lisatud"
+    "Group added": "Grupp lisatud",
+    "User is subscribed to this group": "Kasutaja on sellesse gruppi registreeritud",
+    "Member": "Liige",
+    "Invitation sent": "Kutse saadetud"
 }

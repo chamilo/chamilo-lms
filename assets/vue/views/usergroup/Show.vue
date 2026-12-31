@@ -19,7 +19,11 @@
   <div class="social-group-show group-info text-center">
     <div class="group-header">
       <h1 class="group-title">{{ groupInfo?.title || "..." }}</h1>
-      <p class="group-description">{{ groupInfo?.description }}</p>
+      <!-- eslint-disable-next-line vue/no-v-html -->
+      <div
+        class="group-description"
+        v-html="sanitizeHtml(groupInfo?.description)"
+      />
     </div>
   </div>
 
@@ -125,11 +129,12 @@ import { useI18n } from "vue-i18n"
 import { useSocialInfo } from "../../composables/useSocialInfo"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import socialService from "../../services/socialService"
+import { sanitizeHtml } from "../../utils/sanitizeHtml"
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const activeTab = ref("discussions")
+const activeTab = ref("members" === route.query.tab ? "members" : "discussions")
 const { user, groupInfo, isGroup, loadGroup, isLoading } = useSocialInfo()
 
 const joinGroup = async (delta) => {

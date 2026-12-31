@@ -55,6 +55,14 @@ export default {
   },
 
   /**
+   * @param {number} groupId
+   * @returns {Promise<Object>}
+   */
+  async removePicture(groupId) {
+    return await baseService.postForm(`/social-network/upload-group-picture/${groupId}`, { removePicture: 1 })
+  },
+
+  /**
    * @returns {Promise<Array>}
    */
   async listNewest() {

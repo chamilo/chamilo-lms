@@ -58,7 +58,7 @@ final class UsergroupStateProvider implements ProviderInterface
                 throw new AccessDeniedException('You are not allowed to view this group.');
             }
 
-            $this->setGroupDetails($group);
+            $this->setDetails([$group]);
 
             return $group;
         }
@@ -66,9 +66,7 @@ final class UsergroupStateProvider implements ProviderInterface
         if ('search_usergroups' === $operationName) {
             $searchTerm = $context['filters']['search'] ?? '';
             $groups = $this->usergroupRepository->searchGroups($searchTerm);
-            foreach ($groups as $group) {
-                $this->setGroupDetails($group);
-            }
+            $this->setDetails($groups);
 
             return $groups;
         }
@@ -105,10 +103,7 @@ final class UsergroupStateProvider implements ProviderInterface
         }
 
         if (\in_array($operationName, ['get_my_usergroups', 'get_newest_usergroups', 'get_popular_usergroups'])) {
-            /** @var Usergroup $group */
-            foreach ($groups as $group) {
-                $this->setGroupDetails($group);
-            }
+            $this->setDetails($groups);
         }
 
         return $groups;
@@ -119,10 +114,24 @@ final class UsergroupStateProvider implements ProviderInterface
         return Usergroup::class === $operation->getClass();
     }
 
+    /**
+     * @param Usergroup[] $groups
+     */
+    private function setDetails(array $groups): void
+    {
+        $user = $this->security->getUser();
+        $roles = $user instanceof User ? $this->usergroupRepository->getUserRoles((int) $user->getId()) : [];
+
+        foreach ($groups as $group) {
+            $group->setCurrentUserRole($roles[(int) $group->getId()] ?? null);
+            $this->setGroupDetails($group);
+        }
+    }
+
     private function setGroupDetails(Usergroup $group): void
     {
-        $memberCount = $this->usergroupRepository->countMembers($group->getId());
-        $group->setMemberCount($memberCount);
+        // The pending invitations and requests are not members yet.
+        $group->setMemberCount($this->usergroupRepository->countUsersByGroup((int) $group->getId()));
 
         if ($this->illustrationRepository->hasIllustration($group)) {
             $picture = $this->illustrationRepository->getIllustrationUrl($group);

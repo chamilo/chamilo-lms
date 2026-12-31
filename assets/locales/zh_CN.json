@@ -6772,5 +6772,8 @@
     "Progress of own exercises results over time, against learners average": "\u81ea\u8eab\u7ec3\u4e60\u7ed3\u679c\u968f\u65f6\u95f4\u8fdb\u5ea6\uff0c\u4e0e\u5b66\u4e60\u8005\u5e73\u5747\u503c\u5bf9\u6bd4",
     "New": "\u65b0\u5efa",
     "Attempted": "\u5df2\u5c1d\u8bd5",
-    "Group added": "\u5c0f\u7ec4\u5df2\u6dfb\u52a0"
+    "Group added": "\u5c0f\u7ec4\u5df2\u6dfb\u52a0",
+    "User is subscribed to this group": "\u7528\u6237\u5df2\u8ba2\u9605\u6b64\u7fa4\u7ec4",
+    "Member": "\u6210\u5458",
+    "Invitation sent": "\u5df2\u53d1\u9001\u9080\u8bf7"
 }

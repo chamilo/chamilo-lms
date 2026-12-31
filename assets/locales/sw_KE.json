@@ -6772,5 +6772,8 @@
     "Progress of own exercises results over time, against learners average": "Maendeleo ya matokeo ya mazoezi yako mwenyewe kwa muda, dhidi ya wastani wa wajifunzaji",
     "New": "Mpya",
     "Attempted": "Imejaribiwa",
-    "Group added": "Kikundi kimeongezwa"
+    "Group added": "Kikundi kimeongezwa",
+    "User is subscribed to this group": "Mtumiaji amejisajili kwenye kikundi hiki",
+    "Member": "Mwanachama",
+    "Invitation sent": "Mwaliko ulitumwa"
 }

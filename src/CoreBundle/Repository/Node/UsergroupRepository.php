@@ -590,6 +590,26 @@ class UsergroupRepository extends ResourceRepository
     }
 
     /**
+     * The roles of a user in all the groups where he has one, by group id.
+     *
+     * @return array<int, int>
+     */
+    public function getUserRoles(int $userId): array
+    {
+        $rows = $this->getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(ru.usergroup) AS groupId', 'ru.relationType')
+            ->from(UsergroupRelUser::class, 'ru')
+            ->where('ru.user = :userId')
+            ->orderBy('ru.id', 'ASC')
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        return array_map('intval', array_column($rows, 'relationType', 'groupId'));
+    }
+
+    /**
      * Same roles as isGroupMember(), but without its super-admin bypass: this checks whether
      * ANOTHER user (e.g. a message receiver) genuinely belongs to the group, where that bypass
      * would wrongly treat a non-member super-admin as a member.

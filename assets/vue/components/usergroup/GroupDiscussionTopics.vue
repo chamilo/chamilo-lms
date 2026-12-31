@@ -2,7 +2,11 @@
   <div class="social-group-show group-info text-center">
     <div class="group-header">
       <h1 class="group-title">{{ groupInfo?.title || "..." }}</h1>
-      <p class="group-description">{{ groupInfo?.description }}</p>
+      <!-- eslint-disable-next-line vue/no-v-html -->
+      <div
+        class="group-description"
+        v-html="sanitizeHtml(groupInfo?.description)"
+      />
     </div>
   </div>
   <div
@@ -24,7 +28,7 @@
         :current-user="user"
         :indentation="0"
         :is-main-message="message.parentId === null || message.parentId === 0"
-        :is-moderator="groupInfo.isModerator"
+        :is-moderator="groupInfo.isModerator || securityStore.isAdmin"
         :message="message"
         @delete-message="deleteMessage"
         @edit-message="openDialogForEdit"
@@ -55,7 +59,6 @@
       <BaseFileUploadMultiple
         v-model="files"
         :label="t('Add files')"
-        accept="image/png, image/jpeg"
       />
       <BaseButton
         :is-loading="isSending"
@@ -74,7 +77,9 @@ import { computed, onMounted, reactive, ref, toRefs } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useSocialInfo } from "../../composables/useSocialInfo"
 import { useNotification } from "../../composables/notification"
+import { useSecurityStore } from "../../store/securityStore"
 import socialService from "../../services/socialService"
+import { sanitizeHtml } from "../../utils/sanitizeHtml"
 import MessageItem from "./MessageItem.vue"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import { useI18n } from "vue-i18n"
@@ -86,6 +91,7 @@ const router = useRouter()
 const route = useRoute()
 const { user, groupInfo, isLoading } = useSocialInfo()
 const { showErrorNotification } = useNotification()
+const securityStore = useSecurityStore()
 
 const messages = ref([])
 const { t } = useI18n()

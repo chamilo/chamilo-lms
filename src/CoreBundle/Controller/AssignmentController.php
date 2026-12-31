@@ -699,6 +699,7 @@ class AssignmentController extends AbstractController
         MobileAssignmentSubmissionAccess $submissionAccess,
         UserHelper $userHelper,
         SettingsManager $settingsManager,
+        AssignmentHtmlSubmission $htmlSubmission,
     ): JsonResponse {
         $submission = $repo->find($id);
 
@@ -722,7 +723,7 @@ class AssignmentController extends AbstractController
             $submission->setTitle($title);
         }
         if (null !== $description) {
-            $submission->setDescription($description);
+            $this->updateSubmissionText($submission, (string) $description, $repo, $htmlSubmission);
         }
 
         $em->flush();
@@ -1931,6 +1932,30 @@ class AssignmentController extends AbstractController
             throw $this->createNotFoundException('Assignment submission not found.');
         }
         $this->denyAccessUnlessGranted('EDIT', $parent->getResourceNode());
+    }
+
+    /**
+     * A text written online is kept twice, as the description and as an HTML file: both are changed. A file that was
+     * uploaded is never touched.
+     */
+    private function updateSubmissionText(CAssignment $submission, string $text, CAssignmentRepository $repo, AssignmentHtmlSubmission $htmlSubmission): void
+    {
+        $current = (string) $submission->getDescription();
+        $file = $submission->getResourceNode()?->getFirstResourceFile();
+        $isWrittenOnline = '' !== $current
+            && null !== $file
+            && 'text/html' === $file->getMimeType()
+            && $repo->getResourceFileContent($submission) === $htmlSubmission->createDocument($current);
+
+        if ($isWrittenOnline) {
+            $prepared = $htmlSubmission->prepare('text', $text);
+            $repo->updateResourceFileContent($submission, $prepared['document']);
+            $text = $prepared['description'];
+        } elseif (str_contains($text, '<')) {
+            $text = $htmlSubmission->sanitizeFragment($text);
+        }
+
+        $submission->setDescription($text);
     }
 
     private function assertSubmissionContext(CAssignment $submission): void

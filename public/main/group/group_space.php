@@ -276,7 +276,9 @@ if ($hasBrowseAccess) {
 
     if (GroupManager::TOOL_PUBLIC == $groupEntity->getWorkState()) {
         $actions_array[] = [
-            'url' => api_get_path(WEB_CODE_PATH).'work/work.php?'.api_get_cidreq(),
+            'url' => workNeedsLegacyLists()
+                ? api_get_path(WEB_CODE_PATH).'work/work.php?'.api_get_cidreq()
+                : getWorkVueUrl(),
             'content' => Display::getMdiIcon(ToolIcon::ASSIGNMENT, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Assignments')),
         ];
     }

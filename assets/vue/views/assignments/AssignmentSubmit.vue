@@ -145,7 +145,8 @@ async function loadPublicationTitle() {
       ...(gid && { gid }),
     })
     publicationTitle.value = data.title
-    submissionTitle.value = data.title
+    // What was written while the page was loading is kept.
+    submissionTitle.value ||= data.title
     if (documentId) {
       const template = await assignmentService.getTemplate(publicationId, documentId)
       submissionTitle.value = template.title

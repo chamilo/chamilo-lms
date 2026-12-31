@@ -7207,7 +7207,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 $workId = $work['iid'];
                 $link = Display::url(
                     Display::getMdiIcon('magnify-plus-outline', 'ch-tool-icon', null, 22, get_lang('Preview')),
-                    api_get_path(WEB_CODE_PATH).'work/work_list_all.php?'.api_get_cidreq().'&id='.$workId,
+                    getWorkVueUrl('submission/'.$workId),
                     ['target' => '_blank']
                 );
 
@@ -9197,7 +9197,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 return api_get_path(WEB_CODE_PATH).'lp/lp_final_item.php?&id='.$id.'&lp_id='.$learningPathId.'&'
                     .$extraParams;
             case 'assignments':
-                return $main_dir_path.'work/work.php?'.$extraParams;
+                return getWorkVueUrl('', ['origin' => 'learnpath'], (int) $course_id, (int) $session_id);
             case TOOL_DROPBOX:
                 return $main_dir_path.'dropbox/index.php?'.$extraParams;
             case 'introduction_text': //DEPRECATED

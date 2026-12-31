@@ -913,7 +913,7 @@ final class LearnpathRemainderCharacterizationTest extends KernelTestCase
         $unknown = $this->addItem($lpId, 'l2_unknown', 'something_else', 5);
         $rl = static fn (int $item): mixed => learnpath::rl_get_resource_link_for_learnpath(self::COURSE_ID, $lpId, $item, 0);
 
-        $this->assertStringContainsString('work/work.php?', $rl($assign));
+        $this->assertMatchesRegularExpression('#/resources/assignment/\d+\?cid='.self::COURSE_ID.'&sid=0&gid=0&origin=learnpath$#', $rl($assign));
         $this->assertSame('', $rl($hot));
         $this->assertStringContainsString("lp/lp_final_item.php?&id=0&lp_id=$lpId&", $rl($final));
         $this->assertStringEndsWith('lp/blank.php', $rl($dir));

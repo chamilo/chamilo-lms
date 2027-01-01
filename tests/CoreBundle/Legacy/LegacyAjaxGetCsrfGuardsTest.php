@@ -9,8 +9,8 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 use PHPUnit\Framework\TestCase;
 
 /**
- * legacy-ajax-06: six legacy AJAX actions used to mutate data on a plain GET request, with no CSRF
- * token of their own and (for five of them) no HTTP-method restriction either -- a top-level
+ * legacy-ajax-06: five legacy AJAX actions used to mutate data on a plain GET request, with no CSRF
+ * token of their own and (for four of them) no HTTP-method restriction either -- a top-level
  * navigation to a crafted link was enough to trigger the write. Each now either requires POST (so
  * CsrfProtectionListener's own Sec-Fetch-Site/Origin/Referer check actually applies, the same fix
  * already used for message.ajax.php's send_message/send_invitation) or, for skill.ajax.php, reuses
@@ -87,26 +87,10 @@ final class LegacyAjaxGetCsrfGuardsTest extends TestCase
         $this->assertLessThan($write, $methodCheck, 'the POST guard must run before the setting is written');
     }
 
-    public function testGenerateApiKeyRequiresPost(): void
-    {
-        $source = $this->source('user_manager.ajax.php');
-
-        $guard = strpos($source, "case 'generate_api_key':");
-        $this->assertNotFalse($guard);
-
-        $methodCheck = strpos($source, "if ('POST' !== (\$_SERVER['REQUEST_METHOD'] ?? '')) {", $guard);
-        $write = strpos($source, 'UserManager::update_api_key(', $guard);
-
-        $this->assertNotFalse($methodCheck, 'generate_api_key must require POST, matching how profile.php already calls it');
-        $this->assertNotFalse($write, 'generate_api_key must still rotate the current user\'s own API key on POST');
-        $this->assertGreaterThan($guard, $methodCheck);
-        $this->assertLessThan($write, $methodCheck, 'the POST guard must run before the key is regenerated');
-    }
-
     /**
      * Not a new fix: send_invitation's own POST guard already landed as part of the upstream
      * GHSA-wwf5-6rr6-f2mm commit (1d7a9929fe6). Pinned here only so a future change to this file
-     * cannot silently drop it alongside the five guards added above.
+     * cannot silently drop it alongside the four guards added above.
      */
     public function testSendInvitationAlreadyRequiresPost(): void
     {

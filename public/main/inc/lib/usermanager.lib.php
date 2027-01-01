@@ -310,36 +310,6 @@ class UserManager
     }
 
     /**
-     * Columns of the user table that the profile page lets a user write on his own row.
-     */
-    public const SELF_EDITABLE_PROFILE_COLUMNS = [
-        'firstname', 'lastname', 'username', 'email', 'phone', 'address', 'official_code', 'picture_uri',
-        'locale', 'openid', 'competences', 'diplomas', 'openarea', 'teach', 'website', 'biography',
-        'timezone', 'theme', 'gender', 'date_of_birth',
-    ];
-
-    /**
-     * Writes the given columns on the row of the user (the profile page). Anything that is not a column a user may
-     * edit by himself (password, status, active, ...) is dropped, whatever the caller passed.
-     *
-     * @param array<string, mixed> $values column => value
-     */
-    public static function updateOwnProfileFields(int $userId, array $values): void
-    {
-        $data = [];
-        foreach ($values as $column => $value) {
-            if (in_array($column, self::SELF_EDITABLE_PROFILE_COLUMNS, true) && is_scalar($value)) {
-                $data[$column] = (string) $value;
-            }
-        }
-        if ([] === $data) {
-            return;
-        }
-
-        Database::getManager()->getConnection()->update('user', $data, ['id' => $userId]);
-    }
-
-    /**
      * @param int    $userId
      * @param string $password
      */
@@ -1462,26 +1432,6 @@ class UserManager
             $illustrationRepo = Container::getIllustrationRepository();
             $illustrationRepo->deleteIllustration($user);
         }
-    }
-
-    /**
-     * Remove a user production.
-     *
-     * @param int    $user_id    User id
-     * @param string $production The production to remove
-     *
-     * @return bool
-     */
-    public static function remove_user_production($user_id, $production)
-    {
-        throw new Exception('remove_user_production');
-        /*$production_path = self::get_user_picture_path_by_id($user_id, 'system');
-        $production_file = $production_path['dir'].$production;
-        if (is_file($production_file)) {
-            unlink($production_file);
-            return true;
-        }
-        return false;*/
     }
 
     /**
@@ -3109,7 +3059,7 @@ class UserManager
      *
      * 1. Create a new extra field in main/admin/user_fields.php with the "TAG" field type make it available and visible.
      *    Called it "books" for example.
-     * 2. Go to profile main/auth/profile.php There you will see a special input (facebook style) that will show suggestions of tags.
+     * 2. Go to /account/edit There you will see a special input (facebook style) that will show suggestions of tags.
      * 3. All the tags are registered in the user_tag table and the relationship between user and tags is in the user_rel_tag table
      * 4. Tags are independent this means that tags can't be shared between tags + book + hobbies.
      * 5. Test and enjoy.

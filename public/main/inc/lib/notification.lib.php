@@ -443,7 +443,7 @@ class Notification extends Model
                 $linkToNewMessage = Display::url(get_lang('See message', $recipientLanguage), $groupUrl);
                 break;
         }
-        $preferenceUrl = $baseUrl . '/main/auth/profile.php';
+        $preferenceUrl = $baseUrl . '/account/edit';
 
         // You have received a new message text
         if (!empty($newMessageText)) {

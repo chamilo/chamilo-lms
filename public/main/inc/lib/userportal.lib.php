@@ -333,7 +333,7 @@ class IndexManager
                 $content .= '<a style="text-align:center" href="'.api_get_path(WEB_CODE_PATH).'social/home.php">
                 <img class="img-circle" src="'.$userPicture.'"></a>';
             } else {
-                $content .= '<a style="text-align:center" href="'.api_get_path(WEB_CODE_PATH).'auth/profile.php">
+                $content .= '<a style="text-align:center" href="'.api_get_path(WEB_PATH).'account/edit">
                 <img class="img-circle" title="'.get_lang('Edit profile').'" src="'.$userPicture.'"></a>';
             }
 

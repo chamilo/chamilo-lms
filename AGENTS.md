@@ -463,8 +463,9 @@ Data/API endpoints **must use a different URL** from the SPA route they serve. C
 see, or run a translation tool. Even without it:
 
 - `assets/locales/*.json` are generated from `translations/*.po`. A new key must be added by hand to `en_US.json`,
-  `messages.pot` and `messages.en_US.po`: no command creates it.
-- Placeholders are `{0}`, `{1}` in the JSON files and `%s`, `%d` in the `.po` files.
+  `messages.pot` and `messages.en_US.po`.
+- Placeholders are `{0}`, `{1}` in the JSON files and `%s`, `%d` in the `.po` files. In a JSON value, quote a literal
+  `{`, `}`, `@`, `$` or `|`: `info{'@'}chamilo.org`.
 - Keep only the lines of your change in the diff of `assets/locales/*.json`.
 
 ### Doctrine / DQL gotchas

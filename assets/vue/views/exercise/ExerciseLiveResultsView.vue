@@ -183,6 +183,16 @@
         </template>
       </Column>
       <Column
+        v-if="attempts.some((attempt) => attempt.remainingSeconds != null)"
+        :header="t('Time left')"
+        field="remainingSeconds"
+        sortable
+      >
+        <template #body="{ data }">
+          {{ data.remainingSeconds == null ? "—" : formatSeconds(data.remainingSeconds) }}
+        </template>
+      </Column>
+      <Column
         :header="t('Questions already answered')"
         field="answeredQuestions"
         sortable

@@ -214,7 +214,7 @@ final readonly class ExerciseLiveResultsProvider implements ProviderInterface
                 continue;
             }
 
-            $attempts[] = $this->normalizeAttempt($attempt);
+            $attempts[] = $this->normalizeAttempt($attempt, $quiz);
         }
 
         return $attempts;
@@ -223,7 +223,7 @@ final readonly class ExerciseLiveResultsProvider implements ProviderInterface
     /**
      * @return array<string, mixed>
      */
-    private function normalizeAttempt(TrackEExercise $attempt): array
+    private function normalizeAttempt(TrackEExercise $attempt, CQuiz $quiz): array
     {
         $user = $attempt->getUser();
         $answeredQuestions = $this->countAnsweredQuestions($attempt);
@@ -248,6 +248,7 @@ final readonly class ExerciseLiveResultsProvider implements ProviderInterface
             'completedAt' => self::STATUS_INCOMPLETE === $status ? null : $this->formatDate($attempt->getExeDate()),
             'lastActivityAt' => $this->formatDate($lastActivity),
             'duration' => $attempt->getExeDuration(),
+            'remainingSeconds' => self::STATUS_INCOMPLETE === $status ? $this->getRemainingSeconds($attempt, $quiz) : null,
             'answeredQuestions' => $answeredQuestions,
             'score' => $score,
             'maxScore' => $maxScore,
@@ -256,6 +257,21 @@ final readonly class ExerciseLiveResultsProvider implements ProviderInterface
             'status' => $status,
             'statusLabel' => $statusLabel,
         ];
+    }
+
+    /**
+     * @return int|null null when the test has no time limit
+     */
+    private function getRemainingSeconds(TrackEExercise $attempt, CQuiz $quiz): ?int
+    {
+        if ($quiz->getExpiredTime() <= 0) {
+            return null;
+        }
+
+        $end = $attempt->getExpiredTimeControl()?->getTimestamp()
+            ?? $attempt->getStartDate()->getTimestamp() + $quiz->getExpiredTime() * 60;
+
+        return max(0, $end - time());
     }
 
     private function countAnsweredQuestions(TrackEExercise $attempt): int

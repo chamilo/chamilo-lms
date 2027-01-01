@@ -3,6 +3,8 @@
 /* See license terms in /license.txt */
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 
 require_once __DIR__.'/../inc/global.inc.php';
 
@@ -24,6 +26,13 @@ if (!$showPage) {
 $exerciseId = isset($_GET['exerciseId']) && !empty($_GET['exerciseId']) ? (int) $_GET['exerciseId'] : 0;
 if (!ExerciseLib::exerciseBelongsToCourse($exerciseId, api_get_course_int_id(), api_get_session_id())) {
     api_not_allowed(true);
+}
+
+// Whoever edits the course has this page in Vue. The tutors, and the coaches who cannot edit the course, still need this one.
+if (empty($_GET['export_pdf']) && Container::$container->get(IsAllowedToEditHelper::class)->check(coach: true)) {
+    header('Location: '.ExerciseLib::buildVueToolUrl($exerciseId.'/report-by-question'));
+
+    exit;
 }
 
 $objExercise = new Exercise();

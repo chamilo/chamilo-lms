@@ -40,6 +40,14 @@ use Symfony\Component\Serializer\Attribute\Groups;
                     schema: ['type' => 'integer'],
                     description: 'Session identifier',
                 ),
+                'users' => new QueryParameter(
+                    schema: ['type' => 'string'],
+                    description: 'Only the attempts of these users: identifiers separated by commas',
+                ),
+                'groups' => new QueryParameter(
+                    schema: ['type' => 'string'],
+                    description: 'Only the attempts of the members of these groups: identifiers separated by commas',
+                ),
             ],
         ),
     ],
@@ -74,6 +82,18 @@ final class ExerciseQuestionStats
      */
     #[Groups(['exercise_question_stats:read'])]
     public array $actionUrls = [];
+
+    /**
+     * @var list<array{value: int, label: string}>
+     */
+    #[Groups(['exercise_question_stats:read'])]
+    public array $userOptions = [];
+
+    /**
+     * @var list<array{value: int, label: string}>
+     */
+    #[Groups(['exercise_question_stats:read'])]
+    public array $groupOptions = [];
 
     public function getExerciseId(): ?int
     {

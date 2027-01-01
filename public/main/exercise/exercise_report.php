@@ -511,7 +511,7 @@ if ($is_allowedToEdit && 'learnpath' != $origin) {
     ) {
         $actions .= '<a href="exercise.php?'.api_get_cidreq().'">'.
             Display::getMdiIcon(ActionIcon::BACK, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Go back to the questions list')).'</a>';
-        $actions .= '<a href="live_stats.php?'.api_get_cidreq().'&exerciseId='.$exercise_id.'">'.
+        $actions .= '<a href="'.ExerciseLib::buildVueToolUrl($exercise_id.'/live-results').'">'.
             Display::getMdiIcon('monitor-screenshot', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Live results')).'</a>';
         $actions .= '<a href="stats.php?'.api_get_cidreq().'&exerciseId='.$exercise_id.'">'.
             Display::getMdiIcon('chart-box', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Report by question')).'</a>';
@@ -559,7 +559,7 @@ if ($is_allowedToEdit && 'learnpath' != $origin) {
                 ['style' => 'display:none', 'id' => 'datepicker_span']
             );
         }
-        $actions .= '<a class="btn btn--plain" href="question_stats.php?'.api_get_cidreq().'&id='.$exercise_id.'">'.
+        $actions .= '<a class="btn btn--plain" href="'.ExerciseLib::buildVueToolUrl($exercise_id.'/question-stats').'">'.
             get_lang('Question stats').'</a>';
 
         $exerciseReportActionEvent = new ExerciseReportActionEvent();

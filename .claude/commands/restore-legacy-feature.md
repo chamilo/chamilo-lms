@@ -101,8 +101,8 @@ Use this decision tree before writing the `#[ApiResource]` block:
 | Unauthenticated (truly public)                | No restriction — confirm with user first |
 | Any logged-in user (all roles)                | `"is_granted('IS_AUTHENTICATED_FULLY')"` |
 | Admins only                                   | `"is_granted('ROLE_ADMIN')"` |
-| The owner/creator of the resource only        | Voter + collection Extension + Processor, not an `object.getCreator() == user` expression (see CLAUDE.md "Securing a per-user owned `#[ApiResource]`") |
-| Course members (teachers + students)          | `"is_granted('ROLE_CURRENT_COURSE_STUDENT') or is_granted('ROLE_CURRENT_COURSE_SESSION_STUDENT')"` (see CLAUDE.md "Contextual roles") |
+| The owner/creator of the resource only        | Voter + collection Extension + Processor, not an `object.getCreator() == user` expression (see "Securing a per-user owned `#[ApiResource]`" in the `api-access-rights` skill) |
+| Course members (teachers + students)          | `"is_granted('ROLE_CURRENT_COURSE_STUDENT') or is_granted('ROLE_CURRENT_COURSE_SESSION_STUDENT')"` (see "Contextual roles" in the `api-access-rights` skill) |
 | Session coaches or course teachers            | use appropriate voter |
 
 **When in doubt, default to `ROLE_ADMIN` and ask the user to confirm the correct access level

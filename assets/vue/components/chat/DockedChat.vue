@@ -1734,7 +1734,7 @@ async function handleVideoSignal(signal) {
     const candidateType = videoCandidateType(candidate)
     console.info("[VideoChat] ICE signal received", { callId, peerId: from, type: candidateType })
 
-    if (!isCurrentCall) {
+    if (!isCurrentCall || !peerConnection) {
       bufferEarlyIce(signal)
       return
     }

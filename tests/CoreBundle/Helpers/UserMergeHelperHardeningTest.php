@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Helpers;
 
+use Chamilo\CoreBundle\Entity\SessionSubscriptionRequest;
 use Chamilo\CoreBundle\Helpers\UserMergeHelper;
 use Chamilo\CoreBundle\Helpers\UserMergeRefusedException;
 use Chamilo\CoreBundle\Service\AdminStatistics\AdminStatisticsMaintenanceActionService;
@@ -299,7 +300,12 @@ final class UserMergeHelperHardeningTest extends KernelTestCase
         $this->assertTrue($this->helper->mergeUsers($keep, $merge));
 
         $userOf = fn (int $id, string $column = 'user_id'): int => (int) $this->conn()->fetchOne("SELECT $column FROM session_subscription_request WHERE id = ?", [$id]);
-        $this->assertSame([$keep, $merge, $keep], [$userOf($own), $userOf($same), $userOf($moved)]);
+        $this->assertSame([$keep, $keep, $keep], [$userOf($own), $userOf($same), $userOf($moved)]);
+        $this->assertSame(
+            [SessionSubscriptionRequest::PENDING_BOSS, SessionSubscriptionRequest::CANCELLED, SessionSubscriptionRequest::PENDING_BOSS],
+            [$userOf($own, 'status'), $userOf($same, 'status'), $userOf($moved, 'status')],
+            'one pending request per session'
+        );
         $this->assertSame([$keep, $keep], [$userOf($decided, 'boss_decided_by_id'), $userOf($decided, 'admin_decided_by_id')]);
     }
 
@@ -389,6 +395,42 @@ final class UserMergeHelperHardeningTest extends KernelTestCase
         $this->assertSame([701, 702], array_map('intval', $this->conn()->fetchFirstColumn('SELECT survey_id FROM c_survey_answer a WHERE a.user = ? ORDER BY survey_id', [(string) $keep])), 'answers of the surveys the target did not answer follow the learner');
         $this->assertSame([701], array_map('intval', $this->conn()->fetchFirstColumn('SELECT survey_id FROM c_survey_answer a WHERE a.user = ?', [(string) $merge])), 'a survey both answered keeps the target answers only');
         $this->assertSame(1, $this->rows('c_survey_answer', 'user', $anonymous), 'anonymous respondents (a hash, not an id) are never touched');
+        $this->conn()->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
+    }
+
+    /**
+     * A learner may have one pending request per session: with two, the administrator would decide twice on one person.
+     */
+    public function testSubscriptionRequestsFollowTheLearnerWithOnePendingRequestPerSession(): void
+    {
+        $this->conn()->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
+        $keep = $this->rawUser('keep');
+        $merge = $this->rawUser('merge');
+        $request = function (int $user, int $session, int $status, int $url = 1): int {
+            $this->insert('session_subscription_request', ['user_id' => $user, 'session_id' => $session, 'access_url_id' => $url, 'status' => $status, 'link_expires_at' => '2030-01-01 00:00:00', 'boss_decided_by_id' => null, 'admin_decided_by_id' => null]);
+
+            return (int) $this->conn()->lastInsertId();
+        };
+        $kept = $request($keep, 801, SessionSubscriptionRequest::PENDING_BOSS);
+        $duplicate = $request($merge, 801, SessionSubscriptionRequest::PENDING_ADMIN);
+        $rejected = $request($merge, 801, SessionSubscriptionRequest::REJECTED_ADMIN);
+        $otherUrl = $request($merge, 801, SessionSubscriptionRequest::PENDING_ADMIN, 2);
+        $otherSession = $request($merge, 802, SessionSubscriptionRequest::PENDING_BOSS);
+        $request($keep, 803, SessionSubscriptionRequest::REJECTED_BOSS);
+        $askedAgain = $request($merge, 803, SessionSubscriptionRequest::PENDING_ADMIN);
+
+        $this->assertTrue($this->helper->mergeUsers($keep, $merge));
+
+        $this->assertSame(0, $this->rows('session_subscription_request', 'user_id', $merge));
+        $this->assertSame(7, $this->rows('session_subscription_request', 'user_id', $keep), 'no request is lost');
+        $status = fn (int $id): int => (int) $this->conn()->fetchOne('SELECT status FROM session_subscription_request WHERE id = ?', [$id]);
+        $this->assertSame(SessionSubscriptionRequest::PENDING_BOSS, $status($kept), 'the request of the target stays pending');
+        $this->assertSame(SessionSubscriptionRequest::CANCELLED, $status($duplicate));
+        $this->assertNull($this->conn()->fetchOne('SELECT link_expires_at FROM session_subscription_request WHERE id = ?', [$duplicate]), 'its e-mail link no longer works');
+        $this->assertSame(SessionSubscriptionRequest::REJECTED_ADMIN, $status($rejected), 'a decision is never rewritten');
+        $this->assertSame(SessionSubscriptionRequest::PENDING_ADMIN, $status($otherUrl));
+        $this->assertSame(SessionSubscriptionRequest::PENDING_BOSS, $status($otherSession));
+        $this->assertSame(SessionSubscriptionRequest::PENDING_ADMIN, $status($askedAgain), 'a rejected request of the target does not block a new one');
         $this->conn()->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
     }
 

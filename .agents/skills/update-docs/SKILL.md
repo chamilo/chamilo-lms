@@ -7,7 +7,8 @@ description: >
   where the sources are, and what to do without access to them.
   Auto-invoke when: a new or substantially modified feature is finished, a change affects
   something that the guides may describe (a requirement, a default value, a setting, an
-  installation or upgrade step, a screen or its wording), or the user mentions the docs, the
+  installation or upgrade step, a screen or its wording), a screenshot of the documentation is
+  created or replaced, or the user mentions the docs, the
   documentation, a guide or docs.chamilo.org.
   Do NOT invoke for: code comments, `AGENTS.md`, `README.md`, `CONTRIBUTING.md`, the changelog
   (see `update-changelog`), or a change without any visible effect for users, administrators or
@@ -49,8 +50,8 @@ history: never check them out to edit.
 
 Its own `AGENTS.md` defines its structure and conventions (`SUMMARY.md`, assets, version marks, commit
 messages, translations) and takes precedence over this skill. For a new page, follow its
-`.claude/commands/document-feature.md`. For screenshots, see also "Documentation screenshots" in the
-`AGENTS.md` of this repository.
+`.claude/commands/document-feature.md`. For screenshots, see also "Documentation screenshots"
+below.
 
 ## 4. Search before writing
 
@@ -66,6 +67,24 @@ information and does not find it.
 
 A change to the installation guide goes in the same pull request as the code. A change to the four guides
 needs its own pull request in chamilo/docs: mention each one in the other.
+
+## Documentation screenshots
+
+All of this happens **on the `all` branch** of the `docs` repository, like every other
+documentation change (see step 2); `3.x/en/` below is a **directory** on that branch.
+
+When you create or replace a screenshot for the English documentation
+(`3.x/en/.gitbook/assets/*.png`), also record how to reproduce it, in that space's screenshot
+catalogue: `3.x/en/.gitbook/assets/screenshot-catalogue.yaml`. Per screenshot, record the filename,
+the doc page it appears on, the URL, the account role needed, and any steps beyond plain navigation
+(opening a dialog, specific demo data, etc.).
+
+Why it matters: assets are **not** shared between GitBook spaces, so every translated space keeps
+its own copy of the same screenshot. Without the catalogue, whoever localises `3.x/fr/` has to
+re-derive the page, the role and the steps from the image alone.
+
+The header of the catalogue describes its fields, and `.claude/commands/document-feature.md`, in the docs
+repository, explains how to take the screenshots.
 
 ## Without access to the docs repository
 

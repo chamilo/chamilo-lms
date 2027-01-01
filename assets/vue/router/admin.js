@@ -2068,6 +2068,24 @@ export default {
       component: () => import("../views/admin/HrmAssignments.vue"),
     },
     {
+      name: "AdminUserHrm",
+      path: "user-hrm/:userId(\\d+)",
+      meta: {
+        breadcrumbParents: (route) => [
+          ...sectionCrumbs("users"),
+          { label: "User list", route: { name: "AdminUserList" } },
+          {
+            label: "User information",
+            route: { name: "AdminUserInformation", params: { userId: route.params.userId }, query: route.query },
+          },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Assign Human Resources Manager to user",
+      },
+      component: () => import("../views/admin/HrmAssignments.vue"),
+    },
+    {
       name: "AdminHrmCourses",
       path: "hrm-courses/:userId(\\d+)",
       meta: {

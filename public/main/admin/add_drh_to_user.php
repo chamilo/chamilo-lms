@@ -1,100 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 /* For licensing terms, see /license.txt */
 
-use Chamilo\CoreBundle\Entity\UserRelUser;
-use Chamilo\CoreBundle\Framework\Container;
+// Deprecated file left here to redirect old links to the human resources managers of a user in Vue. Should be removed before the next major version.
+$userId = (int) ($_GET['u'] ?? 0);
 
-$cidReset = true;
+header('Location: /admin/'.($userId > 0 ? 'user-hrm/'.$userId : 'user-list'));
 
-require_once __DIR__.'/../inc/global.inc.php';
-
-api_protect_admin_script();
-
-if (!isset($_REQUEST['u'])) {
-    api_not_allowed(true);
-}
-
-$em = Database::getManager();
-$userRepository = Container::getUserRepository();
-$user = api_get_user_entity($_REQUEST['u']);
-
-if (null === $user) {
-    api_not_allowed(true);
-}
-
-$subscribedUsers = $userRepository->getAssignedHrmUserList(
-    $user->getId(),
-    api_get_current_access_url_id()
-);
-
-$hrmOptions = [];
-/** @var UserRelUser $subscribedUser */
-foreach ($subscribedUsers as $subscribedUser) {
-    $hrm = api_get_user_entity($subscribedUser->getFriend()->getId());
-
-    if (null === $hrm) {
-        continue;
-    }
-
-    $hrmOptions[$hrm->getId()] = UserManager::formatUserFullName($hrm, true);
-}
-
-$form = new FormValidator('assign_hrm');
-$form->addUserAvatar('u', get_lang('User'), 'medium');
-$form->addSelectAjax(
-    'hrm',
-    get_lang('Human Resource Managers list'),
-    $hrmOptions,
-    ['multiple' => 'multiple', 'url' => api_get_path(WEB_AJAX_PATH).'user_manager.ajax.php?a=user_by_role']
-);
-$form->addButtonSave(get_lang('Send message'));
-$form->setDefaults([
-    'u' => $user,
-    'hrm' => array_keys($hrmOptions),
-]);
-
-if ($form->validate()) {
-    /** @var UserRelUser $subscribedUser */
-    foreach ($subscribedUsers as $subscribedUser) {
-        $em->remove($subscribedUser);
-    }
-    $em->flush();
-
-    $values = $form->exportValues();
-
-    foreach ($values['hrm'] as $hrmId) {
-        $hrm = api_get_user_entity($hrmId);
-
-        if (null === $hrm) {
-            continue;
-        }
-
-        if (DRH !== $hrm->getStatus()) {
-            continue;
-        }
-
-        UserManager::subscribeUsersToHRManager($hrm->getId(), [$user->getId()], false);
-    }
-
-    Display::addFlash(
-        Display::return_message(get_lang('The assigned users have been updated'), 'success')
-    );
-
-    header('Location: '.api_get_path(WEB_CODE_PATH).'admin/user_information.php?user_id='.$user->getId());
-    exit;
-}
-
-$interbreadcrumb[] = ['name' => get_lang('Administration'), 'url' => 'index.php'];
-$interbreadcrumb[] = ['name' => get_lang('User list'), 'url' => '/admin/user-list'];
-$interbreadcrumb[] = [
-    'name' => UserManager::formatUserFullName($user),
-    'url' => 'user_information.php?user_id='.$user->getId(),
-];
-
-$toolName = get_lang('Assign Human Resources Manager to user');
-
-$view = new Template($toolName);
-$view->assign('header', $toolName);
-$view->assign('content', $form->returnForm());
-$view->display_one_col_template();
+exit;

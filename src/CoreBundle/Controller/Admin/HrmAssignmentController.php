@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
@@ -29,6 +30,10 @@ use const COURSE_RELATION_TYPE_RRHH;
 use const DRH;
 use const SESSIONADMIN;
 
+/**
+ * The users or the courses that a human resources manager follows and, in the other direction, the human resources
+ * managers of a user.
+ */
 #[IsGranted('ROLE_ADMIN')]
 final class HrmAssignmentController extends AbstractController
 {
@@ -38,9 +43,10 @@ final class HrmAssignmentController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly AccessUrlHelper $accessUrls,
         private readonly AccessUrlRepository $urls,
+        private readonly AccessUrlScopeHelper $accessUrlScope,
     ) {}
 
-    #[Route('/admin/hrm-{kind}-data/{id}', name: 'admin_hrm_assignment_data', requirements: ['kind' => 'users|courses', 'id' => '\d+'], methods: ['GET', 'POST'], priority: 10)]
+    #[Route('/admin/hrm-{kind}-data/{id}', name: 'admin_hrm_assignment_data', requirements: ['kind' => 'users|courses|managers', 'id' => '\d+'], methods: ['GET', 'POST'], priority: 10)]
     public function assignments(string $kind, int $id, Request $request): JsonResponse
     {
         $actor = $this->getUser();
@@ -52,47 +58,60 @@ final class HrmAssignmentController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        $courses = 'courses' === $kind;
         if ($request->isMethod('POST')) {
-            return $this->em->wrapInTransaction(fn (): JsonResponse => $this->process($request, $actor, $url, $id, $courses, $multiple, true));
+            return $this->em->wrapInTransaction(fn (): JsonResponse => $this->process($request, $actor, $url, $id, $kind, $multiple, true));
         }
 
-        return $this->process($request, $actor, $url, $id, $courses, $multiple, false);
+        return $this->process($request, $actor, $url, $id, $kind, $multiple, false);
     }
 
-    private function process(Request $request, User $actor, AccessUrl $url, int $id, bool $courses, bool $multiple, bool $write): JsonResponse
+    private function process(Request $request, User $actor, AccessUrl $url, int $id, string $kind, bool $multiple, bool $write): JsonResponse
     {
+        $courses = 'courses' === $kind;
+        $managers = 'managers' === $kind;
         $target = $this->em->find(User::class, $id, $write ? LockMode::PESSIMISTIC_WRITE : LockMode::NONE);
         if (!$target instanceof User || !$target->isActive() || !$this->urls->isUrlActiveForUser($url, $target)) {
             throw $this->createAccessDeniedException();
         }
-        $manager = $target->isHRM() || $target->isAdmin() || $target->hasRole('ROLE_PLATFORM_ADMIN') || $target->isSuperAdmin() || $target->isSessionAdmin();
+        if ($managers && !$this->accessUrlScope->canManageAccount($actor, $target)) {
+            throw $this->createAccessDeniedException();
+        }
+        $manager = $managers || $target->isHRM() || $target->isAdmin() || $target->hasRole('ROLE_PLATFORM_ADMIN') || $target->isSuperAdmin() || $target->isSessionAdmin();
         if (!$manager && ($courses || !$target->isStudentBoss())) {
             throw $this->createAccessDeniedException();
         }
 
         $type = $courses ? COURSE_RELATION_TYPE_RRHH : ($manager ? UserRelUser::USER_RELATION_TYPE_HRM : UserRelUser::USER_RELATION_TYPE_BOSS);
-        $field = $courses ? 'course' : 'user';
-        $owner = $courses ? 'user' : 'friend';
+        $field = match ($kind) {
+            'courses' => 'course',
+            'managers' => 'friend',
+            default => 'user',
+        };
+        $owner = 'users' === $kind ? 'friend' : 'user';
+        $portalField = $courses ? 'course' : 'user';
         $relation = $courses ? CourseRelUser::class : UserRelUser::class;
         $membership = $courses ? AccessUrlRelCourse::class : AccessUrlRelUser::class;
         // These links have no portal column. Protect pairs that also share a different portal.
-        $shared = 'EXISTS (SELECT peer.id FROM '.$membership.' peer INNER JOIN '.AccessUrlRelUser::class.' managerPortal WITH managerPortal.url = peer.url WHERE peer.'.$field.' = item AND peer.url <> :url AND managerPortal.user = :target)';
+        $shared = 'EXISTS (SELECT peer.id FROM '.$membership.' peer INNER JOIN '.AccessUrlRelUser::class.' managerPortal WITH managerPortal.url = peer.url WHERE peer.'.$portalField.' = item AND peer.url <> :url AND managerPortal.user = :target)';
         $links = $this->em->createQueryBuilder()->select('r', 'item')->from($relation, 'r')
             ->innerJoin('r.'.$field, 'item')
             ->andWhere('r.'.$owner.' = :target AND r.relationType = :type')
             ->setParameter('target', (int) $target->getId())->setParameter('type', $type)
         ;
-        $this->scope($links, $membership, $field, $url, $courses);
+        $this->scope($links, $membership, $portalField, $url, $courses);
         $editable = [];
         $assigned = [];
-        $state = [$actor->getId(), $url->getId(), $id, $courses, $type];
+        $state = [$actor->getId(), $url->getId(), $id, $kind, $type];
         $protected = [];
         if ($multiple) {
             $protected = array_flip((clone $links)->select('item.id')->andWhere($shared)->getQuery()->getSingleColumnResult());
         }
         foreach ($links->orderBy('r.id', 'ASC')->getQuery()->getResult() as $link) {
-            $item = $courses ? $link->getCourse() : $link->getUser();
+            $item = match ($kind) {
+                'courses' => $link->getCourse(),
+                'managers' => $link->getFriend(),
+                default => $link->getUser(),
+            };
             $key = $item->getId();
             $locked = isset($protected[$key]);
             $state[] = [$link->getId(), $key, $locked];
@@ -106,11 +125,16 @@ final class HrmAssignmentController extends AbstractController
             ->andWhere('NOT EXISTS (SELECT existing.id FROM '.$relation.' existing WHERE existing.'.$field.' = item AND existing.'.$owner.' = :target AND existing.relationType = :type)')
             ->setParameter('target', (int) $target->getId())->setParameter('type', $type)
         ;
-        $this->scope($available, $membership, $field, $url, $courses);
+        $this->scope($available, $membership, $portalField, $url, $courses);
         if ($multiple) {
             $available->andWhere('NOT '.$shared);
         }
-        if (!$courses) {
+        if ($managers) {
+            $available->andWhere('item.id <> :target AND item.status = :status AND item.active = :active')
+                ->setParameter('status', DRH)
+                ->setParameter('active', User::ACTIVE)
+            ;
+        } elseif (!$courses) {
             $available->andWhere('item.id NOT IN (:excluded) AND item.status NOT IN (:statuses)')
                 ->setParameter('excluded', [$actor->getId(), $id])
                 ->setParameter('statuses', [User::ANONYMOUS, DRH, SESSIONADMIN])
@@ -121,7 +145,7 @@ final class HrmAssignmentController extends AbstractController
         }
 
         if ($write) {
-            return $this->save($request, $target, $type, $revision, $editable, $available);
+            return $this->save($request, $target, $owner, $type, $revision, $editable, $available);
         }
 
         $page = $request->query->getInt('page', 1);
@@ -135,7 +159,7 @@ final class HrmAssignmentController extends AbstractController
 
         return $this->response([
             'userLabel' => $target->getFullNameWithUsername(),
-            'manager' => $manager,
+            'manager' => $manager && !$managers,
             'revision' => $revision,
             'assigned' => array_values($assigned),
             'items' => array_map($this->label(...), \array_slice($items, 0, self::PAGE_SIZE)),
@@ -177,7 +201,7 @@ final class HrmAssignmentController extends AbstractController
         }
     }
 
-    private function save(Request $request, User $target, int $type, string $revision, array $editable, QueryBuilder $available): JsonResponse
+    private function save(Request $request, User $target, string $owner, int $type, string $revision, array $editable, QueryBuilder $available): JsonResponse
     {
         $payload = $request->toArray();
         $add = $payload['added'] ?? null;
@@ -206,7 +230,7 @@ final class HrmAssignmentController extends AbstractController
                 // UserRelUserListener would also delete the independent reverse assignment.
                 if ($link instanceof UserRelUser) {
                     $this->em->createQueryBuilder()->delete(UserRelUser::class, 'r')
-                        ->where('r.id = :id AND r.friend = :target AND r.relationType = :type')
+                        ->where('r.id = :id AND r.'.$owner.' = :target AND r.relationType = :type')
                         ->setParameter('id', $link->getId())->setParameter('target', (int) $target->getId())->setParameter('type', $type)
                         ->getQuery()->execute()
                     ;
@@ -216,9 +240,11 @@ final class HrmAssignmentController extends AbstractController
             }
         }
         foreach ($items as $item) {
-            $link = $item instanceof Course
-                ? (new CourseRelUser())->setCourse($item)->setUser($target)->setStatus(DRH)->setProgress(0)
-                : (new UserRelUser())->setUser($item)->setFriend($target);
+            $link = match (true) {
+                $item instanceof Course => (new CourseRelUser())->setCourse($item)->setUser($target)->setStatus(DRH)->setProgress(0),
+                'user' === $owner => (new UserRelUser())->setUser($target)->setFriend($item),
+                default => (new UserRelUser())->setUser($item)->setFriend($target),
+            };
             $this->em->persist($link->setRelationType($type));
         }
 

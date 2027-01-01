@@ -1523,7 +1523,7 @@ Feature: Special admin settings flows (platform searches, extra fields, teardown
     # Test Session" is created BY scenario 3 itself, not by the separate
     # course/session-creation scenarios this port is explicitly told not to
     # touch, so it's this file's own responsibility to leave the platform as
-    # it found it (CLAUDE.md's self-containment rule). Session titles must
+    # it found it (self-containment rule of the add-feature-test skill). Session titles must
     # be unique (confirmed live: re-running "Add minimal session extra
     # fields" against a leftover same-named session re-renders the create
     # form with "Session title already exists" instead of proceeding, which

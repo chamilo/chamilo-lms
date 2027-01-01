@@ -1,6 +1,6 @@
 # Ported from tests/behat/features/SpecialCase/newPlatform/SpecialCase2.feature
 # (git show 98c77757ea6:tests/behat/features/SpecialCase/newPlatform/SpecialCase2.feature —
-# the commit right before Behat was removed, per CLAUDE.md's own pointer).
+# the commit right before Behat was removed, per the add-feature-test skill).
 # Covers only that file's first scenario ("New user self-registration and
 # first navigation"). The other 5 scenarios (tutor creation/assignment,
 # diagnosis/legal-agreement workflow, learning-path exercises, teacher

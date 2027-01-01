@@ -337,7 +337,7 @@ Feature: Special case 2 — tutor workflow
 
     # ---- "LOG IN AS" TUTEUR_EN ----
     # span.mdi-account-key — confirmed live as the current "log in as this
-    # user" admin action (same feature CLAUDE.md's own CSRF notes reference
+    # user" admin action (same feature AGENTS.md's own CSRF notes reference
     # as "login_as"), still icon-only with no title text, hence the raw
     # class selector rather than a `[title=...]` one.
     When I am on "/admin/user-list?keyword=tuteur_en"

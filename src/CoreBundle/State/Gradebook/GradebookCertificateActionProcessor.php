@@ -404,7 +404,7 @@ final readonly class GradebookCertificateActionProcessor implements ProcessorInt
         $affected = 0;
         foreach ($userIds as $userId) {
             // Throws AccessDeniedHttpException for a user outside the current course/session
-            // context — a manipulated payload must fail loudly, not silently skip (see CLAUDE.md
+            // context — a manipulated payload must fail loudly, not silently skip (see AGENTS.md
             // OWASP checklist: mass parameter manipulation).
             $learner = $this->contextResolver->getStudentInContext($userId, $resolved->course, $resolved->session);
 

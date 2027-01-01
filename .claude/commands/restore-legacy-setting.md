@@ -66,7 +66,7 @@ Read the setting in the relevant Symfony controller. Follow these conventions:
 
 - Use `SettingsManager::getSetting('category.variable')` or inject the setting via the service container.
 - Pass the resolved boolean/value in the JSON response of the data endpoint.
-- Follow all PHP code style rules (see CLAUDE.md): `declare(strict_types=1)`, Yoda conditions, no-space concatenation, trailing commas, ordered imports, scalar IDs in `setParameter()`, etc.
+- Follow all PHP code style rules (see AGENTS.md): `declare(strict_types=1)`, Yoda conditions, no-space concatenation, trailing commas, ordered imports, scalar IDs in `setParameter()`, etc.
 
 ### Frontend (if applicable)
 
@@ -103,7 +103,7 @@ Review every new or modified file for:
 - **SQL injection**: no raw interpolation in DQL/SQL. Always use bound parameters.
 - **XSS**: no `v-html` with user data. Dynamic `:href` bindings only interpolate safe values (integer IDs, known constants).
 - **Broken access control**: if the setting enables/disables an action, ensure the backend enforces it too — do not rely solely on hiding a frontend button.
-- **CSRF**: if the setting adds or modifies a state-changing action, make it a POST, not a GET: `CsrfProtectionListener` then guards it (see CLAUDE.md Rule 13). On a legacy page under `public/main/`, use `FormValidator` with `protect()` instead.
+- **CSRF**: if the setting adds or modifies a state-changing action, make it a POST, not a GET: `CsrfProtectionListener` then guards it (see AGENTS.md Rule 13). On a legacy page under `public/main/`, use `FormValidator` with `protect()` instead.
 
 ## Step 9 — Summary
 

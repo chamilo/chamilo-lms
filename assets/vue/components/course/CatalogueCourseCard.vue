@@ -575,6 +575,17 @@ onMounted(() => {
       </span>
 
       <BaseButton
+        v-else-if="
+          localCourse.subscribe && props.currentUserId && allowSelfSignup && localCourse.registrationCodeRequired
+        "
+        :label="t('Subscribe')"
+        :to-url="`/course/${localCourse.id}/about`"
+        class="w-full"
+        icon="user-add"
+        type="success"
+      />
+
+      <BaseButton
         v-else-if="localCourse.subscribe && props.currentUserId && allowSelfSignup"
         :label="t('Subscribe')"
         class="w-full"

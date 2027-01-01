@@ -590,7 +590,7 @@ class RegistrationService
             }
         } elseif ('true' === $this->settingsManager->getSetting('catalog.allow_students_to_browse_courses', true)) {
             $after['message'] = $t('You can now select, in the list, the course you want access to');
-            $after['primary'] = ['label' => $t('Next'), 'url' => '/main/auth/courses.php?action=subscribe'];
+            $after['primary'] = ['label' => $t('Next'), 'url' => $this->catalogueUrl()];
         } else {
             $after['primary'] = ['label' => $t('Next'), 'url' => '/home'];
         }
@@ -601,6 +601,13 @@ class RegistrationService
         }
 
         return $after;
+    }
+
+    private function catalogueUrl(): string
+    {
+        $onlySessions = '1' === (string) $this->settingsManager->getSetting('catalog.show_courses_sessions', true);
+
+        return $onlySessions ? '/catalogue/sessions' : '/catalogue/courses';
     }
 
     /**

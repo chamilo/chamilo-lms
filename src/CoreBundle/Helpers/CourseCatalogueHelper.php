@@ -279,4 +279,22 @@ readonly class CourseCatalogueHelper
             ;
         }
     }
+
+    /**
+     * The options of the setting "catalog.course_catalog_settings", empty when it has none.
+     *
+     * @return array<string, mixed>
+     */
+    public function getCatalogueSettings(): array
+    {
+        $settings = $this->settingsManager->getSetting('catalog.course_catalog_settings');
+        if (\is_string($settings)) {
+            $settings = json_decode($settings, true);
+        }
+        if (!\is_array($settings)) {
+            return [];
+        }
+
+        return isset($settings['courses']) && \is_array($settings['courses']) ? $settings['courses'] : $settings;
+    }
 }

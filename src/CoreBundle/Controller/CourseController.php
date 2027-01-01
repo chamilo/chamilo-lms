@@ -82,6 +82,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
@@ -1151,7 +1152,6 @@ class CourseController extends ToolBaseController
             'subscription' => $subscriptionUser,
             'url' => $urlCourse,
             'is_premium' => '',
-            'token' => \Security::get_token(),
             'base_url' => $request->getSchemeAndHttpHost(),
             'allow_subscribe' => $allowSubscribe,
             'room_location' => $this->buildCourseRoomLocation($course),
@@ -1169,6 +1169,56 @@ class CourseController extends ToolBaseController
         $htmlHeadXtra[] = $metaInfo;
 
         return $this->render('@ChamiloCore/Course/about.html.twig', $params);
+    }
+
+    /**
+     * The current user subscribes himself to the course, from its "About" page.
+     */
+    #[IsGranted('ROLE_USER')]
+    #[Route('/{id}/subscribe', name: 'chamilo_core_course_subscribe', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function subscribe(
+        Course $course,
+        Request $request,
+        CourseCatalogueHelper $courseCatalogueHelper,
+        SettingsManager $settingsManager,
+        TranslatorInterface $translator,
+    ): Response {
+        if (!$this->isGranted(CourseVoter::VIEW, $course)
+            || !$this->isCsrfTokenValid('course_subscribe', (string) $request->request->get('_token'))
+        ) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $aboutPage = $this->redirectToRoute('chamilo_core_course_about', ['id' => $course->getId()]);
+        if ($course->isRegistrationCodeRequired()
+            && !$course->isRegistrationCodeValid((string) $request->request->get('course_registration_code'))
+        ) {
+            $this->addFlash('warning', $translator->trans('The course password is incorrect'));
+
+            return $aboutPage;
+        }
+
+        $result = $this->courseSubscriptions->subscribeCurrentUser((int) $course->getId());
+        $flashBag = $request->getSession()->getBag('flashes');
+        if ($flashBag instanceof FlashBagInterface) {
+            $result->addFlash($flashBag);
+        }
+        if (!$result->done) {
+            return $aboutPage;
+        }
+
+        $redirectTo = $courseCatalogueHelper->getCatalogueSettings()['redirect_after_subscription'] ?? 'course_home';
+        if ('course_home' !== $redirectTo) {
+            return $this->redirect('/catalogue/courses');
+        }
+
+        $sessionId = 0;
+        if ('true' === $settingsManager->getSetting('catalog.course_subscription_in_user_s_session', true)) {
+            $session = $this->userHelper->getCurrent()?->getCurrentlyAccessibleSessions()[0] ?? null;
+            $sessionId = (int) $session?->getId();
+        }
+
+        return $this->redirect(\sprintf('/course/%d/home?sid=%d', $course->getId(), $sessionId));
     }
 
     /**

@@ -73,7 +73,7 @@ final class RegistrationControllerTest extends WebTestCase
         $this->assertNotNull($user);
         $this->assertSame(User::ACTIVE, $user->getActive());
         $this->assertSame(5, $user->getStatus(), 'A self-registered account is a learner by default.');
-        $this->assertContains($response['after']['primary']['url'], ['/home', '/main/auth/courses.php?action=subscribe']);
+        $this->assertContains($response['after']['primary']['url'], ['/home', '/catalogue/courses']);
         $this->assertNull($response['redirectUrl']);
 
         $this->assertContains(

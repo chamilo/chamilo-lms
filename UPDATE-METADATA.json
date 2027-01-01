@@ -382,6 +382,7 @@
         "public/main/admin/usergroup_users.php",
         "public/main/admin/usergroups.php",
         "public/main/announcements/announcements.php",
+        "public/main/auth/courses.php",
         "public/main/auth/justification.php",
         "public/main/auth/registration.php",
         "public/main/auth/unsubscribe_account.php",

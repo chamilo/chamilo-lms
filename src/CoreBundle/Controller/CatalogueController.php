@@ -218,29 +218,11 @@ class CatalogueController extends AbstractController
         return $this->json($data);
     }
 
-    private function readCatalogueSettings(SettingsManager $settingsManager): array
-    {
-        $raw = $settingsManager->getSetting('catalog.course_catalog_settings');
-        if (empty($raw)) {
-            return [];
-        }
-
-        if (\is_string($raw)) {
-            $raw = json_decode($raw, true) ?? [];
-        }
-
-        if (isset($raw['courses']) && \is_array($raw['courses'])) {
-            return $raw['courses'];
-        }
-
-        return \is_array($raw) ? $raw : [];
-    }
-
     #[IsGranted('ROLE_USER')]
     #[Route('/course-extra-fields', name: 'chamilo_core_catalogue_course_extra_fields', methods: ['GET'])]
-    public function getCourseExtraFields(SettingsManager $settingsManager): JsonResponse
+    public function getCourseExtraFields(): JsonResponse
     {
-        $settings = $this->readCatalogueSettings($settingsManager);
+        $settings = $this->courseCatalogueHelper->getCatalogueSettings();
         if (empty($settings)) {
             return $this->json([]);
         }
@@ -318,14 +300,14 @@ class CatalogueController extends AbstractController
 
     #[IsGranted('ROLE_USER')]
     #[Route('/course-extra-field-values', name: 'chamilo_core_catalogue_course_extra_field_values', methods: ['GET'])]
-    public function getCourseExtraFieldValues(Request $request, SettingsManager $settingsManager): JsonResponse
+    public function getCourseExtraFieldValues(Request $request): JsonResponse
     {
         $ids = array_filter(array_map('intval', explode(',', (string) $request->query->get('ids', ''))));
         if (!$ids) {
             return $this->json(new stdClass());
         }
 
-        $settings = $this->readCatalogueSettings($settingsManager);
+        $settings = $this->courseCatalogueHelper->getCatalogueSettings();
 
         $allowedSearch = array_map('strval', $settings['extra_fields_in_search_form'] ?? []);
         $allowedCard = array_map('strval', $settings['extra_fields_in_course_block'] ?? []);

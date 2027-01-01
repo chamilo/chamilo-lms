@@ -263,7 +263,7 @@ Create `assets/vue/views/<domain>/YourFeatureView.vue` (one file per logical pag
 - Cancel/dismiss → `type="tertiary-alternative"`
 - Buttons are for actions only — never style a non-action link as a button.
 
-**Icons — `<BaseIcon icon="{key}" />`** (see CLAUDE.md "Icons"). `icon` takes a key of
+**Icons — `<BaseIcon icon="{key}" />`** (see "Icons" in the `use-base-components` skill). `icon` takes a key of
 `assets/vue/components/basecomponents/ChamiloIcons.js`, not an MDI class; pick the key that maps
 to the canonical MDI icon below:
 - Edit: `mdi-pencil`, Delete: `mdi-delete`, Add: `mdi-plus-box`, Search: `mdi-magnify`
@@ -273,9 +273,9 @@ to the canonical MDI icon below:
 - Visible/invisible: `mdi-eye` / `mdi-eye-off`
 - Active/inactive: `mdi-toggle-switch` / `mdi-toggle-switch-off`
 
-**Status badges and notices:** use `BaseTag` for a status in a list and `BaseMessage` for a notice inside a page (see AGENTS.md
-"Notices and statuses"). Never build them with colour utilities: Tailwind's default colours (`bg-blue-100`, `text-gray-600`) do not
-exist in this theme and produce no CSS (see AGENTS.md "Colours"). A helper that picks the colour returns a `type`:
+**Status badges and notices:** use `BaseTag` for a status in a list and `BaseMessage` for a notice inside a page (see
+"Notices and statuses" in the `use-base-components` skill). Never build them with colour utilities: Tailwind's default colours (`bg-blue-100`, `text-gray-600`) do not
+exist in this theme and produce no CSS (see "Colours" in the same skill). A helper that picks the colour returns a `type`:
 - Planned/info: `info`
 - Active/success: `success`
 - Finished/neutral: `neutral`

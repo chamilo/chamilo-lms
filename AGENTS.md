@@ -471,119 +471,17 @@ Legacy admin tools that assign many-to-many relations (users↔URLs, courses↔U
 - Consolidate N legacy page-pairs into fewer Vue pages with tabs where it reduces file count without losing functionality (e.g. 9 legacy files → 5 Vue pages for the access-URL admin tools), but confirm the consolidation plan with the user first when it's a non-trivial restructuring — see `AccessUrlManage.vue` / `AccessUrlUsers.vue` / `AccessUrlCourses.vue` / `AccessUrlUserGroups.vue` / `AccessUrlCourseCategories.vue` as the reference set.
 - When a shared entity's `#[ApiResource]` uses one `security:` string for all operations but the legacy pages you're migrating enforced a **stricter** role for the mutating ones (e.g. legacy required `ROLE_GLOBAL_ADMIN` to delete, but the resource only required `ROLE_ADMIN`), split into an explicit `operations:` array so `Get`/`GetCollection` keep the looser resource-level default (other read consumers may depend on it) while `Post`/`Put`/`Patch`/`Delete` get an operation-level `security:` override matching the legacy check. Flag this to the user before changing it — it's a shared entity, not a file scoped to the page being migrated.
 
-### Base components (forms, tables, buttons, dialogs)
+### Interface (components, icons, colours, notices, forms)
 
-**Authoritative reference: the `use-base-components` skill** (`.agents/skills/use-base-components/SKILL.md`).
-It auto-invokes whenever you create or edit a Vue interface and documents every `Base*`
-component's API, the native-element → `Base*` mapping, the label-translation rule, and which
-components are globally registered (so you don't import them). When building UI, follow it.
+**Load the `use-base-components` skill** (`.agents/skills/use-base-components/SKILL.md`) before you create or change
+an interface: a Vue file, its styles, or the markup of a Twig template, a legacy page or a plugin. Even without it:
 
-Quick essentials that apply everywhere:
-- Tables → `BaseTable` (wraps PrimeVue `DataTable`; `Column` is global, no import needed).
-- Buttons → `<BaseButton>` instead of plain `<button>`. Props: `type`, `icon` (a key of
-  `ChamiloIcons.js`, see "Icons" below), `only-icon` + `size="small"` for icon-only row actions.
-- Every non-global component used in the template **must** be imported in `<script setup>` —
-  a missing import does NOT fail the build, only warns at runtime.
-
-CRUD color convention (`type` prop):
-- Create/add/save/import → green → `type="success"`
-- Read/view/export/list → blue → `type="primary"`
-- Update/edit/configure/move → orange → `type="secondary"`
-- Delete/disable/remove → red → `type="danger"`
-- Cancel/dismiss/back → outline in the theme's tertiary colour → `type="tertiary-alternative"` (also the inactive buttons of a button-tab group; `tertiary-alternative-text` for an icon-only back button in a page header). There is no `black` type (an administrator can change the tertiary colour) and no `plain` type: `BaseButton` rejects both.
-- Buttons are for actions only — never style a non-action link as a button.
-
-Table row action convention:
-- Edit: `type="secondary-text"`, `icon="pencil"`, `only-icon`, `size="small"`
-- Delete: `type="danger-text"`, `icon="delete"`, `only-icon`, `size="small"`
-- Never put `ch-tool-icon` on icons inside a button — the icon inherits the button's text colour automatically.
-
-### Spacing
-
-8-point grid (multiples of 8px). Fine adjustments of 4/6/12px are acceptable.
-
-### Icons (MDI)
-
-Always use `<BaseIcon>` instead of a plain `<icon>` element unless there is a clear reason not to. For standalone decorative icons outside of buttons, prefer `<BaseIcon icon="{key}" />` over the raw `<span class="mdi mdi-{name} ch-tool-icon" />` pattern. The `icon` prop of `BaseIcon` and `BaseButton` takes a key of `assets/vue/components/basecomponents/ChamiloIcons.js` (e.g. `edit` → `mdi mdi-pencil`), not an MDI class name; `BaseIcon` rejects any other value. The `ch-tool-icon` class applies blue colouring — use it **only outside of buttons**. Never add it to icons inside `<button>` or `BaseButton` — the icon inherits the button's own text colour.
-
-Canonical MDI icons per action (pick the `ChamiloIcons.js` key that maps to each):
-- Edit: `mdi-pencil`, Delete: `mdi-delete`, Add: `mdi-plus-box`, Search: `mdi-magnify`
-- Copy: `mdi-text-box-plus`, Configure: `mdi-hammer-wrench`, Info: `mdi-information`
-- Subscribe users: `mdi-account-multiple-plus`, Add courses: `mdi-book-open-page-variant`
-- Export CSV: `mdi-file-delimited-outline`, Export PDF: `mdi-file-pdf-box`
-- Visible/invisible: `mdi-eye` / `mdi-eye-off`
-- Active/inactive: `mdi-toggle-switch` / `mdi-toggle-switch-off`
-
-### Colours
-
-`tailwind.config.js` replaces Tailwind's default palette with the theme palette
-(`var/themes/chamilo3/colors.css`), which an administrator can change. A class of the default
-palette (`bg-red-50`, `text-gray-600`, `border-amber-200`) produces **no CSS at all**, without any
-error. Use only the theme colours:
-
-- Theme colours: `primary`, `secondary`, `tertiary`, `success`, `info`, `warning`, `danger`
-  (`error` is the same colour), and the grays of the config: `gray-5`, `10`, `15`, `20`, `25`, `30`,
-  `50` and `90` (there is no `gray-40`, `60`, `70` or `80`).
-- Neutral tint (selected item, hover, circle behind an icon, counter, own answer, content block):
-  `bg-support-1`, with `border-primary` when it is selected or `border-primary-border` when it is not.
-  The answer of the learner uses `border-info`. An informative block with a button or a field
-  is a `BaseMessage` card (see "Notices and statuses").
-  Alternate rows: `bg-support-2`. Hover of an action in the secondary colour: `bg-support-6`.
-- There is no `X-light` background. Its cases use a solid colour on white instead:
-  - A field with an error: border and text in `danger`. Only the large filled fields of the public
-    pages (`.filled-fields`: login, contact) also have a pale background, `bg-danger-field`. Do not
-    use that colour for anything else.
-  - A correct, partial or wrong answer: `bg-white` with `border-success`, `border-warning` or
-    `border-danger`, plus an icon or a text that says it.
-  - A comparison of texts: `underline decoration-success` (added), `line-through decoration-danger`
-    (deleted). The matched word in a search result: `bg-warning text-gray-90`.
-  - The hover of a delete action: `hover:bg-support-1`, like any other action.
-- The hover of a solid button is `X-hover` (`hover:bg-primary-hover`), a darker shade that the
-  palette calculates from the base colour; for `primary` and `secondary` it is `support-4` and
-  `support-5`. `primary-gradient` is only the end of a gradient that starts in `primary`; no other
-  colour has a `gradient`.
-- `X-border` (every theme colour except `tertiary`, `warning` and `info`) is the soft border. Text on
-  `support-1` or `support-2` is `text-gray-90` or the colour of its action.
-- No opacity modifiers (`bg-danger/10`): a variant must have a name in the palette.
-- A veil behind a dialog or a panel is `bg-overlay`.
-- Secondary text (help, metadata, counters) is `text-gray-90` in a smaller size (`text-caption`):
-  the size makes the hierarchy, not a lighter gray. Disabled text is `text-gray-50`.
-- A style that repeats (labels, required marker, field spacing) goes in the central SCSS
-  (`assets/css/scss/atoms/`), not in utilities repeated in each component.
-
-`yarn check:tailwind-classes` lists the colour classes outside the palette and the opacity
-modifiers. It is a manual command on purpose; do not wire it into CI.
-
-### Notices and statuses
-
-- A notice inside a page (error, result, help box) → `BaseMessage` with the default `filled` variant
-  (solid theme colour). A notice that also holds a question, buttons or a field → `variant="card"` (Figma "Alerts": white card with a
-  shadow and a border of the colour of its `type`, gray without one; its buttons are `tertiary-alternative` then `tertiary`).
-- A status or a short label in a list → `BaseTag`, always in the solid theme colour (PrimeVue `Tag`;
-  `Badge` is a counter on another element). On `warning` the text is `gray-90` (Figma "Alerts").
-- In Twig, legacy PHP and plugins → `alert alert-{info|success|warning|danger}` for a notice and
-  `badge badge--{info|success|warning|error|primary|secondary}` for a status: same solid colours.
-- Never build them as a `<div>`/`<span>` with colour classes. A helper that picks the colour returns
-  a `type` (`success`, `info`, `warning`, `danger`, `neutral`…), never a class name. See the
-  `use-base-components` skill for their props.
-
-### Delete confirmations
-
-Always use the `useConfirmation` composable (`assets/vue/composables/useConfirmation.js`) instead of the native `confirm()` dialog. It wraps PrimeVue's confirm service and is already i18n-aware.
-
-```js
-import { useConfirmation } from "../../composables/useConfirmation"
-const { requireConfirmation } = useConfirmation()
-
-function confirmDelete(item) {
-  requireConfirmation({
-    message: t("Are you sure you want to delete this item?"),
-    accept: () => performDelete(item),
-  })
-}
-```
-
-The `title` defaults to `t("Confirmation")` and `message` defaults to `t("Please confirm your choice")` if omitted. The `reject` callback is optional.
+- In Vue, use the `Base*` components, not native elements, and import in `<script setup>` every one that is not global:
+  a missing import does not fail the build.
+- Use only the colours of the theme (`tailwind.config.js`), without opacity modifiers. A class of Tailwind's default
+  palette (`bg-red-50`, `text-gray-600`) produces no CSS, without any error.
+- A notice is a `BaseMessage` and a status is a `BaseTag`, never a `<div>` or `<span>` with colour classes.
+- Confirm a deletion with the `useConfirmation` composable, never with the native `confirm()`.
 
 ### Breadcrumbs
 
@@ -613,24 +511,6 @@ without declaring its label. It is a manual command on purpose; do not wire it i
 
 The one trail a route cannot declare is `/admin/settings/<namespace>`: its last crumb is read from
 the DOM, because the server already translated it.
-
-### Forms
-
-Use `Base*` form components, not native `<input>`/`<select>`/`<textarea>` — see the
-`use-base-components` skill for the mapping and each component's API. Only fall back to a native
-element when a third-party slot requires one.
-
-Each field has its own bottom margin (`.field` `mb-5`, `.field-checkbox` `mb-4`, none on the last
-child). A column of fields only is a plain `<div>`, and a row of fields uses `gap-x-4`; an element
-without its own margin between them (a `BaseMessage`, a `Fieldset`) gets `mb-4`/`mb-5`. A container
-that also holds text, links or buttons keeps its vertical gap (`gap-4`, `gap-y-*`, `space-y-*`):
-`_form.scss` then removes the margin of the fields that are its direct children, so do not add
-`mb-0` by hand.
-
-Do not put a border around a form or a group of fields only to group them: the page header or a
-section heading already does it. Keep a border only where it carries meaning (a selected option, a
-table cell, a status card). A `Fieldset` titles a group of several fields; never wrap a single field
-in a `Fieldset` whose legend repeats the field's own label.
 
 ### SPA navigation — prefer router-links over plain links
 

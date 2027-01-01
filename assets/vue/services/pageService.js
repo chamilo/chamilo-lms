@@ -27,6 +27,26 @@ async function getPublicPageBySlug(slug) {
 }
 
 /**
+ * Get a page by its IRI.
+ *
+ * @param {string} iri
+ * @returns {Promise<Object>}
+ */
+async function findPage(iri) {
+  return await baseService.get(iri)
+}
+
+/**
+ * Get one page of the collection of CMS pages.
+ *
+ * @param {Object} [params]
+ * @returns {Promise<{totalItems: number, items: Object[]}>}
+ */
+async function findAll(params = {}) {
+  return await baseService.getCollection("/api/pages", params)
+}
+
+/**
  * Create a new page.
  *
  * @param {Object} params
@@ -211,6 +231,8 @@ export default {
   getTopbarVisibility,
   // Pages
   getPublicPageBySlug,
+  findPage,
+  findAll,
   getPagesForLanguageDeletion,
   deleteLanguagePages,
   deleteBulkPages,

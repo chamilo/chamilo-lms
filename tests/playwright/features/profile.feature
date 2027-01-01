@@ -45,3 +45,33 @@ Feature: Profile page
     Then I should see "Andrea"
     And I should see "Costea"
     And I should not see an error
+
+  Scenario: Change the e-mail address only with the current password, then restore it
+    Given I am on "/account/edit"
+    And I wait for the page to be loaded
+    And I remember the value of the field "profile_email"
+    When I fill in the following:
+      | profile_email            | acostea.changed@example.com |
+      | profile_current_password | not-the-password            |
+    And I press "update_profile"
+    And I wait for the page to be loaded
+    Then I should see "The current password is incorrect"
+    When I am on "/account/edit"
+    And I wait for the page to be loaded
+    Then the field "profile_email" should have the remembered value
+    When I fill in the following:
+      | profile_email            | acostea.changed@example.com |
+      | profile_current_password | acostea                     |
+    And I press "update_profile"
+    And I wait for the page to be loaded
+    And I am on "/account/edit"
+    And I wait for the page to be loaded
+    Then the field "profile_email" should have value "acostea.changed@example.com"
+    When I restore the remembered value of the field "profile_email"
+    And I fill in the following:
+      | profile_current_password | acostea |
+    And I press "update_profile"
+    And I wait for the page to be loaded
+    And I am on "/account/edit"
+    And I wait for the page to be loaded
+    Then the field "profile_email" should have the remembered value

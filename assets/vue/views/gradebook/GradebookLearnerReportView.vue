@@ -50,7 +50,12 @@
     <template v-else-if="report">
       <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
         <div class="flex flex-wrap items-start justify-between gap-4">
-          <div>
+          <BaseUserAvatar
+            :alt="report.learner?.fullName || t('Learner')"
+            :image-url="report.learner?.avatar"
+            size="xlarge"
+          />
+          <div class="flex-1">
             <p
               v-if="categorySubtitle"
               class="text-sm text-gray-90"
@@ -80,9 +85,9 @@
           >
             <div class="text-lg">
               <template v-if="report.total.score !== null && report.total.score !== undefined">
-                {{ formatNumber(report.total.score) }}
+                {{ formatWeightedScore(report.total.score, report.settings?.numberDecimals) }}
                 <template v-if="report.total.maxScore !== null && report.total.maxScore !== undefined">
-                  / {{ formatNumber(report.total.maxScore) }}
+                  / {{ formatWeightedScore(report.total.maxScore, report.settings?.numberDecimals) }}
                 </template>
                 <template v-if="report.total.percentage !== null && report.total.percentage !== undefined">
                   ({{ formatNumber(report.total.percentage) }}%)
@@ -109,11 +114,40 @@
         :values="rows"
         data-key="rowKey"
       >
-        <Column :header="t('Assessment')">
+        <Column
+          :header="t('Type')"
+          field="typeLabel"
+          header-style="width: 3rem"
+          sortable
+        >
           <template #body="{ data }">
-            <div class="flex min-w-0 items-center gap-2">
+            <BaseIcon
+              :icon="data.icon"
+              :title="t(data.typeLabel)"
+              size="small"
+            />
+          </template>
+        </Column>
+        <Column
+          :header="t('Assessment')"
+          field="title"
+          sortable
+        >
+          <template #body="{ data }">
+            <div class="flex min-w-0 flex-wrap items-center gap-2">
               <RouterLink
-                v-if="data.url"
+                v-if="report.canManage && 'evaluation' === data.kind"
+                :to="{
+                  name: 'GradebookEvaluationResults',
+                  params: { node: route.params.node, evaluationId: data.id },
+                  query: { ...route.query },
+                }"
+                class="break-words font-semibold text-primary hover:underline"
+              >
+                {{ data.title }}
+              </RouterLink>
+              <RouterLink
+                v-else-if="data.url"
                 :to="data.url"
                 class="break-words font-semibold text-primary hover:underline"
               >
@@ -125,18 +159,29 @@
               >
                 {{ data.title }}
               </span>
+              <BaseTag
+                v-if="'link' === data.kind"
+                :label="t(data.typeLabel)"
+                type="info"
+              />
             </div>
           </template>
         </Column>
         <Column
           :header="t('Course')"
           field="courseTitle"
+          sortable
         />
         <Column
           :header="t('Category')"
           field="categoryTitle"
+          sortable
         />
-        <Column :header="t('Score average')">
+        <Column
+          :header="t('Score average')"
+          field="averagePercentage"
+          sortable
+        >
           <template #body="{ data }">
             <span v-if="data.averageScore !== null && data.averageScore !== undefined">
               {{ formatNumber(data.averageScore) }}
@@ -147,7 +192,11 @@
             <span v-else>-</span>
           </template>
         </Column>
-        <Column :header="t('Result')">
+        <Column
+          :header="t('Result')"
+          field="percentage"
+          sortable
+        >
           <template #body="{ data }">
             <span v-if="data.score !== null && data.score !== undefined">
               {{ formatNumber(data.score) }}
@@ -164,12 +213,21 @@
         <Column
           v-if="report.settings?.customScoreDisplay"
           :header="t('Ranking')"
+          field="percentage"
+          sortable
         >
           <template #body="{ data }">
             {{ data.ranking || "-" }}
           </template>
         </Column>
       </BaseTable>
+
+      <GradebookLearnerChart
+        v-if="!report.canManage && rows.length"
+        :average="rows.map(({ averagePercentage }) => Number(averagePercentage || 0))"
+        :labels="rows.map(({ title }) => title)"
+        :mine="rows.map(({ percentage }) => Number(percentage || 0))"
+      />
     </template>
 
     <BaseDialog
@@ -205,11 +263,16 @@ import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import GradebookLearnerChart from "../../components/gradebook/GradebookLearnerChart.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
+import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import gradebookService from "../../services/gradebookService"
+import { formatWeightedScore } from "../../utils/gradebookScore"
 
 const { t } = useI18n()
 const { showErrorNotification, showSuccessNotification } = useNotification()
@@ -225,8 +288,10 @@ const rows = computed(() =>
   (report.value?.rows || []).map((row) => ({
     ...row,
     rowKey: `${row.kind}-${row.id}`,
+    averagePercentage: row.averageMaxScore ? (100 * row.averageScore) / row.averageMaxScore : null,
   })),
 )
+// The results of the learner next to the average of the course, as the percentages of the maximum.
 const categorySubtitle = computed(() => {
   const categoryId = Number(getQueryValue(route.query.categoryId) || 0)
   if (categoryId <= 0) {
@@ -353,7 +418,14 @@ async function saveComment() {
 
 onMounted(loadReport)
 watch(
-  () => [route.query.cid, route.query.sid, route.query.gid, route.query.categoryId, route.params.node, route.params.userId],
+  () => [
+    route.query.cid,
+    route.query.sid,
+    route.query.gid,
+    route.query.categoryId,
+    route.params.node,
+    route.params.userId,
+  ],
   loadReport,
 )
 </script>

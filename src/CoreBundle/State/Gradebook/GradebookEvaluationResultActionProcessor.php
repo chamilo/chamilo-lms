@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\GradebookResultsSavedEvent;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookStatisticsHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -46,6 +47,7 @@ final readonly class GradebookEvaluationResultActionProcessor implements Process
     private const ACTION_SAVE_SCORES = 'save_scores';
     private const ACTION_SET_SCORE = 'set_score';
     private const ACTION_DELETE_SCORE = 'delete_score';
+    private const ACTION_DELETE_SCORES = 'delete_scores';
     private const ACTION_DELETE_ALL = 'delete_all';
     private const ACTION_ADD_ATTEMPT = 'add_attempt';
     private const ACTION_DELETE_ATTEMPT = 'delete_attempt';
@@ -60,6 +62,7 @@ final readonly class GradebookEvaluationResultActionProcessor implements Process
         private UserRepository $userRepository,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private EventDispatcherInterface $eventDispatcher,
+        private GradebookStatisticsHelper $statisticsHelper,
     ) {}
 
     /**
@@ -113,14 +116,15 @@ final readonly class GradebookEvaluationResultActionProcessor implements Process
             self::ACTION_SAVE_SCORES => $this->saveScores($data, $evaluation, $studentsById),
             self::ACTION_SET_SCORE => $this->setSingleScore($data, $evaluation, $studentsById),
             self::ACTION_DELETE_SCORE => $this->deleteScore($data, $evaluation, $studentsById),
-            self::ACTION_DELETE_ALL => $this->deleteAllScores($evaluation),
+            self::ACTION_DELETE_SCORES => $this->deleteSelectedScores($data, $evaluation, $studentsById),
+            self::ACTION_DELETE_ALL => $this->deleteResults($this->entityManager->getRepository(GradebookResult::class)->findBy(['evaluation' => $evaluation])),
             self::ACTION_ADD_ATTEMPT => $this->addAttempt($data, $evaluation, $studentsById),
             self::ACTION_DELETE_ATTEMPT => $this->deleteAttempt($data, $evaluation, $studentsById),
             default => throw new BadRequestHttpException('Unsupported Gradebook result action.'),
         };
 
         $this->entityManager->flush();
-        $this->updateEvaluationStats($evaluation);
+        $this->statisticsHelper->updateEvaluation($evaluation);
         $this->entityManager->flush();
 
         $savedResults = $this->findSavedResults($action, $data, $evaluation);
@@ -197,7 +201,12 @@ final readonly class GradebookEvaluationResultActionProcessor implements Process
             }
 
             $result = $resultsByUser[$userId] ?? null;
+            $isBlank = null === $scoreValue || '' === $scoreValue;
             if (!$result instanceof GradebookResult) {
+                // A learner without a score stays without one; only a stored score that is cleared becomes 0.
+                if ($isBlank) {
+                    continue;
+                }
                 $result = new GradebookResult();
                 $result
                     ->setEvaluation($evaluation)
@@ -208,11 +217,7 @@ final readonly class GradebookEvaluationResultActionProcessor implements Process
                 $resultsByUser[$userId] = $result;
             }
 
-            if (!$editMode && (null === $scoreValue || '' === $scoreValue)) {
-                continue;
-            }
-
-            if ($editMode && (null === $scoreValue || '' === $scoreValue)) {
+            if ($isBlank) {
                 $scoreValue = 0;
             }
             if (!is_numeric($scoreValue)) {
@@ -220,6 +225,9 @@ final readonly class GradebookEvaluationResultActionProcessor implements Process
             }
 
             $score = $this->normalizeScore((float) $scoreValue, (float) $evaluation->getMax());
+            if (null !== $result->getId() && null !== $result->getScore() && $score !== (float) $result->getScore()) {
+                $this->logResult($result, $evaluation, $studentsById[$userId]);
+            }
             $result->setScore($score);
 
             if ($editMode && $this->isSettingEnabled('gradebook.gradebook_multiple_evaluation_attempts')) {
@@ -296,23 +304,34 @@ final readonly class GradebookEvaluationResultActionProcessor implements Process
             return;
         }
 
-        $attempts = $this->entityManager->getRepository(GradebookResultAttempt::class)->findBy(['result' => $result]);
-        foreach ($attempts as $attempt) {
-            if ($attempt instanceof GradebookResultAttempt) {
-                $this->entityManager->remove($attempt);
-            }
-        }
-        $this->entityManager->remove($result);
+        $this->deleteResults([$result]);
     }
 
-    private function deleteAllScores(GradebookEvaluation $evaluation): void
-    {
-        $results = $this->entityManager->getRepository(GradebookResult::class)->findBy(['evaluation' => $evaluation]);
-        foreach ($results as $result) {
-            if (!$result instanceof GradebookResult) {
-                continue;
-            }
+    /**
+     * @param array<int, User> $studentsById
+     */
+    private function deleteSelectedScores(
+        GradebookEvaluationResultAction $data,
+        GradebookEvaluation $evaluation,
+        array $studentsById,
+    ): void {
+        if ([] === $data->userIds) {
+            throw new BadRequestHttpException('Select at least one learner.');
+        }
 
+        $students = array_map(fn (int $userId): User => $this->requireStudent($userId, $studentsById), $data->userIds);
+        $this->deleteResults($this->entityManager->getRepository(GradebookResult::class)->findBy([
+            'evaluation' => $evaluation,
+            'user' => $students,
+        ]));
+    }
+
+    /**
+     * @param GradebookResult[] $results
+     */
+    private function deleteResults(array $results): void
+    {
+        foreach ($results as $result) {
             $attempts = $this->entityManager->getRepository(GradebookResultAttempt::class)->findBy(['result' => $result]);
             foreach ($attempts as $attempt) {
                 if ($attempt instanceof GradebookResultAttempt) {
@@ -447,38 +466,6 @@ final readonly class GradebookEvaluationResultActionProcessor implements Process
             $log->setScore((float) $result->getScore());
         }
         $this->entityManager->persist($log);
-    }
-
-    private function updateEvaluationStats(GradebookEvaluation $evaluation): void
-    {
-        if (!$this->isSettingEnabled('gradebook.allow_gradebook_stats')) {
-            return;
-        }
-
-        $results = $this->entityManager->getRepository(GradebookResult::class)->findBy(['evaluation' => $evaluation]);
-        $scoreList = [];
-        $sum = 0.0;
-        $best = 0.0;
-        $count = 0;
-
-        foreach ($results as $result) {
-            if (!$result instanceof GradebookResult || !$result->getUser() instanceof User) {
-                continue;
-            }
-
-            $score = $result->getScore();
-            $scoreList[(string) $result->getUser()->getId()] = $score;
-            $numericScore = null !== $score ? (float) $score : 0.0;
-            $sum += $numericScore;
-            $best = max($best, $numericScore);
-            ++$count;
-        }
-
-        $evaluation
-            ->setBestScore($best)
-            ->setAverageScore($count > 0 ? $sum / $count : 0.0)
-            ->setUserScoreList($scoreList)
-        ;
     }
 
     private function normalizeScore(float $score, float $maxScore): float

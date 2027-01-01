@@ -8,6 +8,8 @@ namespace Chamilo\Tests\CoreBundle\Api;
 
 use ApiPlatform\Symfony\Bundle\Test\Client;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\GradebookEvaluation;
+use Chamilo\CoreBundle\Entity\GradebookLink;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
@@ -195,6 +197,203 @@ final class GradebookScoreCalculationApiTest extends AbstractApiTest
         // (100% of 50 + 80% of 50) / 100: the newest completed attempt, not the best and not the unfinished one.
         $this->assertEquals(90.0, $this->totals($ctx)[$ctx['s1']->getUsername()]);
         $this->assertEquals(0.0, $this->totals($ctx)[$ctx['s2']->getUsername()], 'A learner without results or attempts is not affected.');
+    }
+
+    public function testTheStoredFiguresOfATestFollowItsAttemptsOnceTheTeacherGeneratesThem(): void
+    {
+        $this->gbSetSetting('gradebook.allow_gradebook_stats', 'true');
+        $ctx = $this->bootstrap('stats');
+        $s1 = (int) $ctx['s1']->getId();
+        $quiz = $this->createQuiz($ctx);
+        $linkId = $this->link($ctx, $quiz, $ctx['rootId']);
+        $unitId = $this->category($ctx, ['action' => 'create', 'title' => 'Unit', 'weight' => 0])['categoryId'];
+        $sameTestId = $this->link($ctx, $quiz, $unitId);
+        $this->attempt($ctx['s1'], $quiz, 4, 10, 'completed', '2026-01-01 10:00:00');
+        $this->attempt($ctx['s1'], $quiz, 8, 10, 'completed', '2026-01-02 10:00:00');
+        $this->attempt($ctx['s2'], $quiz, 4, 10, 'completed', '2026-01-02 10:00:00');
+        $this->attempt($ctx['s2'], $quiz, 10, 10, 'incomplete', '2026-01-03 10:00:00');
+        $this->attempt($ctx['teacher'], $quiz, 10, 10, 'completed', '2026-01-03 10:00:00');
+
+        $this->generateStatistics($ctx['client'], $ctx, 'links', ['linkId' => $linkId]);
+        $this->assertResponseIsSuccessful();
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        foreach ([$linkId, $sameTestId] as $id) {
+            $link = $em->getRepository(GradebookLink::class)->find($id);
+            $this->assertEquals([$s1 => 8, (int) $ctx['s2']->getId() => 4], $link->getUserScoreList(), 'Only learners of the course, with their newest finished attempt.');
+            $this->assertEquals(8, $link->getBestScore());
+            $this->assertEquals(4, $link->getAverageScore(), 'The three learners of the course count.');
+            $this->assertEquals(10, $link->getScoreWeight());
+        }
+        $this->assertEquals(80.0, $this->totals($ctx)[$ctx['s1']->getUsername()], 'The Gradebook reads the stored figures.');
+    }
+
+    public function testTheStoredFiguresOfAnEvaluationCanBeGeneratedAgain(): void
+    {
+        $this->gbSetSetting('gradebook.allow_gradebook_stats', 'false');
+        $ctx = $this->bootstrap('evalstats');
+        $s1 = (int) $ctx['s1']->getId();
+        $id = $this->evaluation($ctx, $ctx['rootId'], 'Midterm', 50, 20, [$s1 => 15, (int) $ctx['s2']->getId() => 5]);
+        $this->generateStatistics($ctx['client'], $ctx, 'evaluations', ['evaluationId' => $id]);
+        $this->assertResponseStatusCodeSame(400, 'There is nothing to generate while the platform does not store the figures.');
+
+        $this->gbSetSetting('gradebook.allow_gradebook_stats', 'true');
+        $this->generateStatistics($ctx['client'], $ctx, 'evaluations', ['evaluationId' => $id]);
+        $this->assertResponseIsSuccessful();
+        $em = $this->getEntityManager();
+        $em->clear();
+        $evaluation = $em->getRepository(GradebookEvaluation::class)->find($id);
+        $this->assertEquals(15, $evaluation->getBestScore());
+        $this->assertEquals(10, $evaluation->getAverageScore());
+        $this->assertEquals(15, $evaluation->getUserScoreList()[$s1]);
+
+        $this->generateStatistics($this->gbClient($ctx['s1']), $ctx, 'evaluations', ['evaluationId' => $id]);
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testTheScoreModelOfTheCourseSetsTheMaximumOfItsEvaluations(): void
+    {
+        $this->gbSetSetting('gradebook.allow_gradebook_stats', 'false');
+        $this->gbSetSetting('exercise.score_grade_model', (string) json_encode(['models' => [[
+            'id' => 1,
+            'name' => 'Model',
+            'score_list' => [
+                ['name' => 'Low', 'css_class' => 'btn-danger', 'min' => 0, 'max' => 50, 'score_to_qualify' => 0],
+                ['name' => 'High', 'css_class' => 'btn-success', 'min' => 51, 'max' => 60, 'score_to_qualify' => 60],
+            ],
+        ]]]));
+        $ctx = $this->bootstrap('model');
+        $id = $this->evaluation($ctx, $ctx['rootId'], 'Midterm', 50, 20, []);
+
+        $this->assertEquals(60, $this->getEntityManager()->getRepository(GradebookEvaluation::class)->find($id)->getMax());
+        $settings = $this->gbGet($ctx['client'], '/api/gradebook/overview', $ctx['course'])['settings'];
+        $this->assertEquals(60, $settings['scoreModelMax']);
+        $this->assertSame(['Low', 'High'], array_column($settings['scoreModelLevels'], 'label'));
+        $this->assertEquals([0, 60], array_column($settings['scoreModelLevels'], 'percentage'));
+        $this->gbSetSetting('exercise.score_grade_model', '');
+    }
+
+    public function testALearnerIsComparedWithTheGroupUnlessThePlatformHidesIt(): void
+    {
+        $this->defaultSettings();
+        $this->gbSetSetting('gradebook.gradebook_detailed_admin_view', 'true');
+        $ctx = $this->bootstrap('summary');
+        $this->evaluation($ctx, $ctx['rootId'], 'Midterm', 100, 20, [
+            (int) $ctx['s1']->getId() => 20,
+            (int) $ctx['s2']->getId() => 10,
+        ]);
+        $learner = $this->gbClient($ctx['s2']);
+
+        $summary = $this->gbGet($learner, '/api/gradebook/learner-summary', $ctx['course']);
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(['Midterm'], $summary['chart']['labels']);
+        $this->assertEquals([50], $summary['chart']['mine']);
+        $this->assertEquals([75], $summary['chart']['average']);
+        $this->assertSame(2, $summary['totalStats']['ranking']['position']);
+
+        $this->gbSetSetting('gradebook.gradebook_hide_graph', 'true');
+        $summary = $this->gbGet($learner, '/api/gradebook/learner-summary', $ctx['course']);
+        $this->assertNull($summary['chart'] ?? null);
+        $this->assertNotNull($summary['totalStats']);
+
+        $this->gbSetSetting('gradebook.gradebook_hide_table', 'true');
+        $summary = $this->gbGet($learner, '/api/gradebook/learner-summary', $ctx['course']);
+        $this->assertNull($summary['totalStats'] ?? null);
+
+        $this->defaultSettings();
+        $summary = $this->gbGet($ctx['client'], '/api/gradebook/learner-summary', $ctx['course']);
+        $this->assertNull($summary['chart'] ?? null, 'The comparison is about the current learner.');
+    }
+
+    public function testALearnerSeesTheLevelAndTheRangeOfTheirScores(): void
+    {
+        $this->defaultSettings();
+        $ctx = $this->bootstrap('levels');
+        $token = fn (): string => $this->gbGet($ctx['client'], '/api/gradebook/overview', $ctx['course'])['evaluationCsrfToken'];
+        $s1 = (int) $ctx['s1']->getId();
+        $id = $this->evaluation($ctx, $ctx['rootId'], 'Midterm', 100, 100, [$s1 => 30]);
+        $this->gbPost($ctx['client'], '/api/gradebook/evaluations/action', $ctx['course'], [
+            'action' => 'update',
+            'evaluationId' => $id,
+            'categoryId' => $ctx['rootId'],
+            'title' => 'Midterm',
+            'weight' => 100,
+            'maxScore' => 100,
+            'minScore' => 50,
+            'submittedCsrfToken' => $token(),
+        ]);
+        $this->assertResponseIsSuccessful();
+        $this->gbSetSetting('exercise.score_grade_model', (string) json_encode(['models' => [[
+            'id' => 1,
+            'name' => 'Model',
+            'score_list' => [
+                ['name' => 'Low', 'css_class' => 'btn-danger', 'min' => 0, 'max' => 50, 'score_to_qualify' => 0],
+                ['name' => 'High', 'css_class' => 'btn-success', 'min' => 51, 'max' => 100, 'score_to_qualify' => 60],
+            ],
+        ]]]));
+        $learner = $this->gbClient($ctx['s1']);
+
+        $overview = $this->gbGet($learner, '/api/gradebook/overview', $ctx['course']);
+        $this->assertTrue($overview['items'][0]['belowMinimum']);
+        $this->assertSame('Low', $overview['items'][0]['scoreLevel']['label']);
+        $this->assertSame('Low', $overview['scoreSummary']['scoreLevel']['label']);
+
+        $this->gbSetSetting('exercise.exercise_score_format', '1');
+        $overview = $this->gbGet($learner, '/api/gradebook/overview', $ctx['course']);
+        $this->assertNull($overview['items'][0]['scoreLevel'], 'The score format of the platform wins over the model.');
+        $this->defaultSettings();
+    }
+
+    /**
+     * Another test class may have left its own values in the cache of the settings.
+     */
+    private function defaultSettings(): void
+    {
+        foreach ([
+            'gradebook.allow_gradebook_stats' => 'false',
+            'gradebook.gradebook_detailed_admin_view' => 'false',
+            'gradebook.gradebook_hide_graph' => 'false',
+            'gradebook.gradebook_hide_table' => 'false',
+            'gradebook.gradebook_use_exercise_score_settings_in_categories' => 'false',
+            'gradebook.gradebook_use_exercise_score_settings_in_total' => 'false',
+            'exercise.score_grade_model' => '',
+            'exercise.exercise_score_format' => '0',
+        ] as $name => $value) {
+            $this->gbSetSetting($name, $value);
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $ctx
+     * @param array<string, int>   $payload
+     */
+    private function generateStatistics(Client $client, array $ctx, string $kind, array $payload): void
+    {
+        $overview = $this->gbGet($ctx['client'], '/api/gradebook/overview', $ctx['course']);
+        $this->gbPost($client, '/api/gradebook/'.$kind.'/action', $ctx['course'], $payload + [
+            'action' => 'generate_stats',
+            'submittedCsrfToken' => $overview['links' === $kind ? 'linkCsrfToken' : 'evaluationCsrfToken'],
+        ]);
+    }
+
+    /**
+     * @param array<string, mixed> $ctx
+     */
+    private function link(array $ctx, CQuiz $quiz, int $categoryId): int
+    {
+        $linkId = $this->gbPost($ctx['client'], '/api/gradebook/links/action', $ctx['course'], [
+            'action' => 'create',
+            'categoryId' => $categoryId,
+            'type' => self::TYPE_EXERCISE,
+            'refId' => $quiz->getIid(),
+            'weight' => 50,
+            'minScore' => 0,
+            'submittedCsrfToken' => $this->gbGet($ctx['client'], '/api/gradebook/overview', $ctx['course'])['linkCsrfToken'],
+        ])['linkId'];
+        $this->assertResponseIsSuccessful();
+
+        return $linkId;
     }
 
     /**

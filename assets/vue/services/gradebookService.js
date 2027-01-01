@@ -5,7 +5,7 @@ const API_BASE = "/gradebook"
 export default {
   /**
    * Builds a secure Gradebook download URL for a server-generated export.
-   * @param {string} scope Export scope: flat, evaluation, learner or students.
+   * @param {string} scope Export scope: flat, evaluation, learner, grades or students.
    * @param {string} format Export format.
    * @param {Object} params Course context and scope-specific identifiers.
    * @returns {string} Export URL.
@@ -39,6 +39,15 @@ export default {
    */
   async getHistory(params) {
     return await baseService.get("/api/gradebook/history", params)
+  },
+
+  /**
+   * Fetches what compares the current learner with the group: the chart and the statistics of the total.
+   * @param {Object} params Course context and optional categoryId.
+   * @returns {Promise<Object>} Chart and statistics of the total.
+   */
+  async getLearnerSummary(params) {
+    return await baseService.get("/api/gradebook/learner-summary", params)
   },
 
   /**
@@ -324,11 +333,12 @@ export default {
   },
 
   /**
-   * Builds the PDF export URL for generated Gradebook certificates.
+   * Builds the export URL for generated Gradebook certificates.
    * @param {Object} params Course context and optional category/official-code filters.
-   * @returns {string} Certificate PDF export URL.
+   * @param {string} file export.pdf (the certificates) or report.csv (the list of their learners).
+   * @returns {string} Certificate export URL.
    */
-  buildCertificateExportUrl(params = {}) {
+  buildCertificateExportUrl(params = {}, file = "export.pdf") {
     const query = new URLSearchParams()
     Object.entries(params).forEach(([key, value]) => {
       if (value === null || value === undefined || value === "") {
@@ -338,7 +348,7 @@ export default {
     })
 
     const queryString = query.toString()
-    return `/api/gradebook/certificates/export.pdf${queryString ? `?${queryString}` : ""}`
+    return `/api/gradebook/certificates/${file}${queryString ? `?${queryString}` : ""}`
   },
 
   /**

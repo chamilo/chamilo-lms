@@ -310,7 +310,7 @@ final class AiControllerGenerationTest extends AbstractApiTest
     {
         [$course, $teacher] = $this->aiCourse('grade');
         [$exeId, $questionId] = $this->openAnswer($course, 'ai_grade_learner', 'Venus, because of its clouds.');
-        $body = ['exeId' => $exeId, 'questionId' => $questionId, 'courseId' => $course->getId()];
+        $body = ['exeId' => $exeId, 'questionId' => $questionId, 'courseId' => (int) $course->getId()];
         $this->replies = ["7.5\nGood, but explain the greenhouse effect."];
 
         $result = $this->grade($teacher, $body);

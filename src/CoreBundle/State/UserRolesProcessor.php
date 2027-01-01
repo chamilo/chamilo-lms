@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
+use Chamilo\CoreBundle\Helpers\User\OwnEmailChangePolicy;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -32,7 +33,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
  * never their own, and only to ACTIVE or INACTIVE.
  *
  * Also enforces profile.changeable_options for the e-mail address: a user who is not an admin may not change their
- * own when the platform does not allow it.
+ * own when the platform does not allow it, or when it asks for a password confirmation, which only the profile page has.
  *
  * Also guards a password change made through this generic endpoint (plainPassword, writable
  * here only by an admin, via user:admin:write): when the admin is changing their OWN password,
@@ -58,6 +59,7 @@ final readonly class UserRolesProcessor implements ProcessorInterface
         private RateLimiterFactory $userPasswordChangeLimiter,
         private LoggerInterface $logger,
         private SettingsManager $settingsManager,
+        private OwnEmailChangePolicy $ownEmailChangePolicy,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
@@ -154,6 +156,10 @@ final readonly class UserRolesProcessor implements ProcessorInterface
 
         if (!\in_array('email', array_map('trim', $options), true)) {
             throw new AccessDeniedHttpException('You are not allowed to change your e-mail address.');
+        }
+
+        if ($this->ownEmailChangePolicy->requiresPassword($data)) {
+            throw new AccessDeniedHttpException('Change your e-mail address on your profile page, which asks for your password.');
         }
     }
 

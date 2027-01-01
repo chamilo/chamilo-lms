@@ -40,9 +40,6 @@
 </template>
 
 <script>
-import { mapActions } from "vuex"
-import { createHelpers } from "vuex-map-fields"
-import UploadMixin from "../../mixins/UploadMixin"
 import { computed, markRaw, onBeforeUnmount, ref, shallowRef } from "vue"
 import "@uppy/core/dist/style.css"
 import "@uppy/dashboard/dist/style.css"
@@ -64,11 +61,6 @@ import { useUppyLocale } from "../../composables/uppyLocale"
 
 const servicePrefix = "PersonalFile"
 const PICKER_CONTEXT_STORAGE_KEY = "chamilo_filemanager_tinymce_picker_context"
-
-const { mapFields } = createHelpers({
-  getterType: "personalfile/getField",
-  mutationType: "personalfile/updateField",
-})
 
 export default {
   name: "PersonalFileUploadFile",
@@ -462,13 +454,6 @@ export default {
       goBack,
       t,
     }
-  },
-  mixins: [UploadMixin],
-  computed: {
-    ...mapFields(["error", "isLoading", "created", "violations"]),
-  },
-  methods: {
-    ...mapActions("personalfile", ["uploadMany", "createFile"]),
   },
 }
 </script>

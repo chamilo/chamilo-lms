@@ -10,7 +10,9 @@ use Chamilo\CoreBundle\ApiResource\Gradebook\GradebookEvaluationResults;
 use Chamilo\CoreBundle\ApiResource\Gradebook\GradebookLearnerReport;
 use Chamilo\CoreBundle\ApiResource\Gradebook\GradebookReport;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
+use Chamilo\CoreBundle\Dto\Gradebook\GradebookLearnerGrades;
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
+use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DOMDocument;
 use Mpdf\Output\Destination;
@@ -35,8 +37,22 @@ final readonly class GradebookExportService
         private SettingsManager $settingsManager,
     ) {}
 
-    public function createFlatResponse(GradebookReport $report, string $format, string $courseTitle): Response
-    {
+    /**
+     * @param array<string, string> $summary    the table above the PDF one, label => value
+     * @param bool                  $portrait   orientation of the PDF
+     * @param bool                  $onlyTotals leaves out the columns of the assessments
+     */
+    public function createFlatResponse(
+        GradebookReport $report,
+        string $format,
+        string $courseTitle,
+        array $summary = [],
+        bool $portrait = false,
+        bool $onlyTotals = false,
+    ): Response {
+        if ($onlyTotals) {
+            $report->columns = [];
+        }
         [$headers, $rows] = $this->buildFlatTable($report);
         $baseName = $this->safeFileName('gradebook-results-'.$courseTitle);
 
@@ -49,7 +65,10 @@ final readonly class GradebookExportService
                 $rows,
                 $baseName.'.pdf',
                 $this->translator->trans('List view').' - '.$courseTitle,
-                'L',
+                $portrait ? 'P' : 'L',
+                array_filter($summary, static fn (string $value): bool => '' !== $value),
+                false,
+                true,
             ),
             default => throw new RuntimeException('Unsupported Gradebook flat export format.'),
         };
@@ -59,6 +78,8 @@ final readonly class GradebookExportService
         GradebookEvaluationResults $results,
         string $format,
         string $courseTitle,
+        string $trainerName = '',
+        string $sessionTitle = '',
     ): Response {
         [$headers, $rows] = $this->buildEvaluationTable($results);
         $title = (string) ($results->evaluation['title'] ?? $this->translator->trans('Assessment details'));
@@ -74,10 +95,12 @@ final readonly class GradebookExportService
                 $baseName.'.pdf',
                 $title.' - '.$courseTitle,
                 'P',
-                [
+                array_filter([
+                    $this->translator->trans('Trainer') => $trainerName,
+                    $this->translator->trans('Session') => $sessionTitle,
                     $this->translator->trans('Score') => $this->formatNumber($results->evaluation['maxScore'] ?? null, $results),
                     $this->translator->trans('Weight') => $this->formatNumber($results->evaluation['weight'] ?? null, $results),
-                ],
+                ], static fn (string $value): bool => '' !== $value),
             ),
             default => throw new RuntimeException('Unsupported Gradebook evaluation export format.'),
         };
@@ -137,51 +160,53 @@ final readonly class GradebookExportService
     }
 
     /**
-     * @param list<GradebookLearnerReport> $reports
+     * The "Grades from course" PDF of one or more learners, one after the other.
+     *
+     * @param list<GradebookLearnerGrades> $grades
+     * @param string                       $logo        a data: URI, empty for none
+     * @param string                       $trainerName shown in the header, empty when the learner downloads the PDF
+     * @param string                       $fileSuffix  the end of the name of the file
      */
-    public function createStudentsPdfResponse(array $reports, string $courseTitle, string $categoryTitle): Response
-    {
+    public function createGradesPdfResponse(
+        array $grades,
+        string $courseTitle,
+        string $categoryTitle,
+        string $logo,
+        string $trainerName,
+        string $fileSuffix,
+    ): Response {
+        $title = $this->translator->trans('Grades from course: %s', ['%s' => $courseTitle]);
         $html = '<html><head><meta charset="UTF-8"><style>'.$this->pdfCss().'</style></head><body>';
-        foreach ($reports as $index => $report) {
-            if (!$report instanceof GradebookLearnerReport) {
-                continue;
-            }
+        foreach ($grades as $index => $learnerGrades) {
             if ($index > 0) {
                 $html .= '<pagebreak />';
             }
-            $html .= '<h1>'.$this->escape($this->translator->trans('Grades from course: %s', ['%s' => $courseTitle])).'</h1>';
-            $html .= '<h2>'.$this->escape((string) ($report->learner['fullName'] ?? '')).'</h2>';
-            $html .= '<p>'.$this->escape($categoryTitle).'</p>';
-            $html .= '<table class="summary"><tbody>';
-            $html .= $this->htmlSummaryRow($this->translator->trans('Username'), (string) ($report->learner['username'] ?? ''));
-            $html .= $this->htmlSummaryRow($this->translator->trans('Official code'), (string) ($report->learner['officialCode'] ?? ''));
-            $html .= $this->htmlSummaryRow($this->translator->trans('Result'), $this->formatTotal($report->total, $report->settings));
-            if ('' !== trim($report->comment)) {
-                $html .= $this->htmlSummaryRow($this->translator->trans('Comment'), $report->comment);
+            $html .= '<h1 align="center">'.$this->escape($title).'</h1>';
+            if ('' !== $categoryTitle) {
+                $html .= '<p>'.$this->escape($categoryTitle).'</p>';
             }
-            $html .= '</tbody></table>';
-            $html .= '<table class="data"><thead><tr>';
-            foreach ([
-                $this->translator->trans('Assessment'),
-                $this->translator->trans('Category'),
-                $this->translator->trans('Result'),
-            ] as $header) {
-                $html .= '<th>'.$this->escape($header).'</th>';
+            $learner = $learnerGrades->learner;
+            $html .= '<table class="summary"><tbody>'
+                .$this->htmlSummaryRow($this->translator->trans('Learner'), $learner->getFullName())
+                .$this->htmlSummaryRow($this->translator->trans('Username'), $learner->getUsername());
+            if ('' !== (string) $learner->getOfficialCode()) {
+                $html .= $this->htmlSummaryRow($this->translator->trans('Official code'), (string) $learner->getOfficialCode());
             }
-            $html .= '</tr></thead><tbody>';
-            foreach ($report->rows as $row) {
-                $html .= '<tr>';
-                $html .= '<td>'.$this->escape((string) ($row['title'] ?? '')).'</td>';
-                $html .= '<td>'.$this->escape((string) ($row['categoryTitle'] ?? '')).'</td>';
-                $html .= '<td>'.$this->escape($this->formatScorePair(
-                    $row['score'] ?? null,
-                    $row['maxScore'] ?? null,
-                    $row['percentage'] ?? null,
-                    $report->settings,
-                )).'</td>';
-                $html .= '</tr>';
+            if ('' !== $learnerGrades->comment) {
+                $html .= $this->htmlSummaryRow($this->translator->trans('Comment'), $learnerGrades->comment);
             }
-            $html .= '</tbody></table>';
+            $html .= '</tbody></table><p align="right"><strong>'.$this->escape($this->translator->trans(
+                'Grade generated on %s',
+                ['%s' => DateTimeHelper::nowLocalDateTime()->format('d/m/Y')],
+            )).'</strong></p>'.$this->gradesTableHtml($learnerGrades);
+            if (null !== $learnerGrades->chart) {
+                $html .= '<div align="center"><img src="'.GradebookGradesChart::render(
+                    $learnerGrades->chart,
+                    $this->translator->trans('Results and feedback'),
+                    $this->translator->trans('Me'),
+                    $this->translator->trans('Average'),
+                ).'" width="640" /></div>';
+            }
             if ($this->showPdfFeedbackArea()) {
                 $html .= $this->feedbackAreaHtml();
             }
@@ -190,10 +215,92 @@ final readonly class GradebookExportService
 
         return $this->createPdfResponse(
             $html,
-            $this->safeFileName('gradebook-all-'.$courseTitle).'.pdf',
-            $this->translator->trans('Grades from course: %s', ['%s' => $courseTitle]),
+            $this->safeFileName('gradebook-'.$fileSuffix).'.pdf',
+            $title,
             'P',
+            '<table width="100%"><tr><td width="40%">'.('' !== $logo ? '<img src="'.$logo.'" height="34" />' : '')
+                .'</td><td align="right"><strong>'.$this->escape($trainerName).'</strong></td></tr></table>',
+            '<table width="100%"><tr><td><strong>'
+                .$this->escape((string) $this->settingsManager->getSetting('platform.institution', true))
+                .'</strong></td><td align="right"><strong>{PAGENO} / {nb}</strong></td></tr></table>',
         );
+    }
+
+    private function gradesTableHtml(GradebookLearnerGrades $grades): string
+    {
+        $pdfSettings = $this->getPdfSettings();
+        $showWeight = !filter_var($pdfSettings['hide_score_weight'] ?? false, FILTER_VALIDATE_BOOL);
+        $settings = ['numberDecimals' => (int) ($this->settingsManager->getSetting('gradebook.gradebook_number_decimals', true) ?: 0)];
+        $hidePercentage = 'true' === (string) $this->settingsManager->getSetting('gradebook.hide_gradebook_percentage_user_result', true);
+        $withStatistics = [] !== array_filter($grades->rows, static fn (array $row): bool => null !== $row['stats']);
+        $statisticCells = function (?array $statistics) use ($hidePercentage, $settings): array {
+            $ranking = $statistics['ranking'] ?? null;
+            $cells = [null === $ranking ? '' : $ranking['position'].' / '.$ranking['total']];
+            foreach (['best', 'average'] as $key) {
+                $result = $statistics[$key] ?? null;
+                $cells[] = null === $result ? '' : $this->escape($this->formatScorePair(
+                    $result['score'] ?? null,
+                    $result['maxScore'] ?? null,
+                    $hidePercentage ? null : $result['percentage'] ?? null,
+                    $settings,
+                ));
+            }
+
+            return $cells;
+        };
+
+        $headers = [$this->translator->trans('Type'), $this->translator->trans('Name')];
+        if ($showWeight) {
+            $headers[] = $this->translator->trans('Weight');
+        }
+        $headers[] = $this->translator->trans('Result');
+        if ($withStatistics) {
+            $headers[] = $this->translator->trans('Ranking');
+            $headers[] = $this->translator->trans('Best score');
+            $headers[] = $this->translator->trans('Average');
+        }
+
+        $html = '<table class="data"><thead><tr>';
+        foreach ($headers as $header) {
+            $html .= '<th>'.$this->escape($header).'</th>';
+        }
+        $html .= '</tr></thead><tbody>';
+        foreach ($grades->rows as $row) {
+            $result = $row['level'] ?? $this->formatResult($row['result'], $settings);
+            if (null === $row['level'] && null !== $row['ranking'] && '' !== $row['ranking']) {
+                $result .= ' - '.$row['ranking'];
+            }
+            $title = str_repeat('&nbsp;', 6 * $row['depth']).$this->escape($row['title']);
+            $cells = [
+                $this->escape($row['typeLabel']),
+                'category' === $row['kind'] ? '<strong>'.$title.'</strong>' : $title,
+            ];
+            if ($showWeight) {
+                $cells[] = $this->escape($this->number($row['weight'], fmod($row['weight'], 1.0) > 0.0 ? 2 : 0));
+            }
+            $cells[] = $this->escape($result);
+            if ($withStatistics) {
+                $cells = [...$cells, ...$statisticCells($row['stats'])];
+            }
+            $html .= '<tr'.($row['visible'] ? '' : ' style="color:#888"').'><td>'.implode('</td><td>', $cells).'</td></tr>';
+        }
+
+        $html .= '<tr><td colspan="'.($showWeight ? 3 : 2).'"><strong>'.$this->escape($this->translator->trans('Total')).'</strong></td>'
+            .'<td><strong>'.$this->escape($grades->total['level'] ?? $this->formatTotal($grades->total, $settings)).'</strong></td>'
+            .($withStatistics ? '<td>'.implode('</td><td>', $statisticCells($grades->total['stats'] ?? null)).'</td>' : '').'</tr>';
+
+        return $html.'</tbody></table>';
+    }
+
+    /**
+     * @param array<string, mixed> $result
+     * @param array<string, mixed> $settings
+     */
+    private function formatResult(array $result, array $settings): string
+    {
+        return true === ($result['hasResult'] ?? false)
+            ? $this->formatScorePair($result['score'] ?? null, $result['maxScore'] ?? null, $result['percentage'] ?? null, $settings)
+            : '';
     }
 
     /**
@@ -211,7 +318,7 @@ final readonly class GradebookExportService
             $headers[] = (string) ($field['label'] ?? $field['variable'] ?? '');
         }
         foreach ($report->columns as $column) {
-            $headers[] = (string) ($column['title'] ?? '');
+            $headers[] = $this->columnTitle($column);
         }
         $headers[] = $this->translator->trans('Total');
         if (true === ($report->settings['customScoreStandalone'] ?? false)) {
@@ -236,9 +343,7 @@ final readonly class GradebookExportService
                 $score = $scores[(string) ($column['key'] ?? '')] ?? null;
                 $values[] = \is_array($score) ? $this->formatScoreResult($score, $report->settings) : '';
             }
-            $values[] = \is_array($row['total'] ?? null)
-                ? $this->formatTotal($row['total'], $report->settings)
-                : '';
+            $values[] = $this->formatFlatTotal($row['total'] ?? null, $report->settings);
             if (true === ($report->settings['customScoreStandalone'] ?? false)) {
                 $values[] = (string) ($row['customScore'] ?? '');
             }
@@ -379,12 +484,16 @@ final readonly class GradebookExportService
             $this->translator->trans('Score'),
             $this->translator->trans('Date'),
         ];
+        $withRanking = true === ($results->settings['customScoreDisplay'] ?? false);
+        if ($withRanking) {
+            $headers[] = $this->translator->trans('Ranking');
+        }
         $rows = [];
         foreach ($results->results as $result) {
             $score = null !== ($result['resultId'] ?? null)
                 ? $this->formatNumber($result['score'] ?? null, $results)
                 : $this->translator->trans('The user did not take the exam.');
-            $rows[] = [
+            $row = [
                 (string) ($result['officialCode'] ?? ''),
                 (string) ($result['username'] ?? ''),
                 (string) ($result['firstname'] ?? ''),
@@ -394,6 +503,10 @@ final readonly class GradebookExportService
                     ? $this->formatDate((string) ($result['createdAt'] ?? ''))
                     : '',
             ];
+            if ($withRanking) {
+                $row[] = (string) ($result['ranking'] ?? '');
+            }
+            $rows[] = $row;
         }
 
         return [$headers, $rows];
@@ -483,6 +596,7 @@ final readonly class GradebookExportService
         string $orientation,
         array $summary = [],
         bool $showFeedbackArea = false,
+        bool $showSignatures = false,
     ): Response {
         $html = '<html><head><meta charset="UTF-8"><style>'.$this->pdfCss().'</style></head><body>';
         $html .= '<h1>'.$this->escape($title).'</h1>';
@@ -509,20 +623,36 @@ final readonly class GradebookExportService
         if ($showFeedbackArea) {
             $html .= $this->feedbackAreaHtml();
         }
+        if ($showSignatures) {
+            $html .= $this->signaturesHtml();
+        }
         $html .= '</body></html>';
 
         return $this->createPdfResponse($html, $fileName, $title, $orientation);
     }
 
-    private function createPdfResponse(string $html, string $fileName, string $title, string $orientation): Response
-    {
+    private function createPdfResponse(
+        string $html,
+        string $fileName,
+        string $title,
+        string $orientation,
+        string $header = '',
+        string $footer = '',
+    ): Response {
         $pdf = new SafeMpdf([
             'format' => 'A4',
             'mode' => 'utf-8',
             'orientation' => $orientation,
             'tempDir' => sys_get_temp_dir(),
+            ...('' !== $header ? ['margin_top' => 28, 'margin_header' => 8] : []),
         ]);
         $pdf->SetTitle($title);
+        if ('' !== $header) {
+            $pdf->SetHTMLHeader($header);
+        }
+        if ('' !== $footer) {
+            $pdf->SetHTMLFooter($footer);
+        }
         $pdf->WriteHTML($html);
 
         return $this->downloadResponse(
@@ -569,17 +699,71 @@ final readonly class GradebookExportService
 
     private function showPdfFeedbackArea(): bool
     {
-        $settings = $this->settingsManager->getSetting('gradebook.gradebook_pdf_export_settings', true);
-        if (!\is_array($settings)) {
-            return true;
-        }
+        return !filter_var($this->getPdfSettings()['hide_feedback_textarea'] ?? false, FILTER_VALIDATE_BOOL);
+    }
 
-        return !filter_var($settings['hide_feedback_textarea'] ?? false, FILTER_VALIDATE_BOOL);
+    /**
+     * @return array<string, mixed>
+     */
+    private function getPdfSettings(): array
+    {
+        $settings = $this->settingsManager->getDecodedSetting('gradebook.gradebook_pdf_export_settings');
+
+        return \is_array($settings) ? $settings : [];
     }
 
     private function feedbackAreaHtml(): string
     {
         return '<div class="feedback"><h2>'.$this->escape($this->translator->trans('Feedback')).'</h2><div class="feedback-box">&nbsp;</div></div>';
+    }
+
+    private function signaturesHtml(): string
+    {
+        $html = '<br /><br /><table width="100%"><tr>';
+        foreach (['Drh', 'Teacher', 'Date'] as $signature) {
+            $html .= '<td align="center">_____________________________<br />'
+                .$this->escape($this->translator->trans($signature)).'</td>';
+        }
+
+        return $html.'</tr></table>';
+    }
+
+    /**
+     * @param array<string, mixed> $column
+     */
+    private function columnTitle(array $column): string
+    {
+        $title = (string) ($column['title'] ?? '');
+        $weight = $column['relativeWeight'] ?? null;
+
+        return is_numeric($weight) ? $title.' '.round((float) $weight, 1).' %' : $title;
+    }
+
+    /**
+     * The total of the list view, as the page shows it: "90 % (18 / 20)", or its level in the score model.
+     *
+     * @param array<string, mixed> $settings
+     */
+    private function formatFlatTotal(mixed $total, array $settings): string
+    {
+        if (!\is_array($total) || true !== ($total['hasResult'] ?? false)) {
+            return '';
+        }
+        if (\is_array($total['scoreLevel'] ?? null) || !is_numeric($total['percentage'] ?? null)) {
+            return $this->formatScoreResult($total, $settings);
+        }
+
+        $decimals = max(0, min(6, (int) ($settings['numberDecimals'] ?? 2)));
+        $percentage = $this->number($total['percentage'], $decimals).' %';
+        if (true === ($settings['onlyNumbers'] ?? false)
+            || !is_numeric($total['score'] ?? null)
+            || !is_numeric($total['maxScore'] ?? null)
+        ) {
+            return $percentage;
+        }
+
+        return $percentage.' ('.$this->formatWeightedScore($total['score'], $decimals)
+            .' / '.$this->formatWeightedScore($total['maxScore'], $decimals).')';
     }
 
     private function downloadResponse(string $content, string $contentType, string $fileName): Response
@@ -628,12 +812,34 @@ final readonly class GradebookExportService
             return $result['display'];
         }
 
-        return $this->formatScorePair(
-            $result['score'] ?? null,
-            $result['maxScore'] ?? null,
-            $result['percentage'] ?? null,
-            $settings,
-        );
+        $decimals = max(0, min(6, (int) ($settings['numberDecimals'] ?? 2)));
+        $score = $result['score'] ?? null;
+        $maxScore = $result['maxScore'] ?? null;
+        $percentage = $result['percentage'] ?? null;
+        if (null === $score) {
+            return $this->formatScorePair(null, $maxScore, $percentage, $settings);
+        }
+
+        $total = $this->formatWeightedScore($score, $decimals);
+        if (null !== $maxScore) {
+            $total .= ' / '.$this->formatWeightedScore($maxScore, $decimals);
+        }
+
+        return null !== $percentage ? $total.' ('.$this->number($percentage, $decimals).'%)' : $total;
+    }
+
+    /**
+     * The points of a total depend on the weights, often small: with no decimals, 0.9 of 1 would read "1 / 1 (90%)". It
+     * shows two decimals when the ones of the platform hide a part of the number.
+     */
+    private function formatWeightedScore(mixed $value, int $decimals): string
+    {
+        $number = $this->number($value, $decimals);
+        if (!is_numeric($value) || (float) $number === round((float) $value, max(2, $decimals))) {
+            return $number;
+        }
+
+        return (string) round((float) $value, 2);
     }
 
     /**

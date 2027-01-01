@@ -1,4 +1,5 @@
 <script setup>
+import { watch } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import Fieldset from "primevue/fieldset"
@@ -14,7 +15,16 @@ const model = defineModel({
   type: Object,
 })
 
-model.value.reminders = model.value.reminders || []
+// The parent can replace the whole object after the mount, when it finishes loading the data.
+watch(
+  model,
+  (value) => {
+    if (value && !Array.isArray(value.reminders)) {
+      value.reminders = []
+    }
+  },
+  { immediate: true },
+)
 
 function addEmptyReminder() {
   model.value.reminders.push({

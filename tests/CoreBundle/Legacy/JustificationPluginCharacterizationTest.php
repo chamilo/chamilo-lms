@@ -6,6 +6,10 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use Chamilo\CoreBundle\Entity\PersonalFile;
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Repository\Node\PersonalFileRepository;
 use Justification;
 use Plugin;
 use ReflectionMethod;
@@ -233,7 +237,7 @@ final class JustificationPluginCharacterizationTest extends PluginCharacterizati
         $this->assertSame(date('Y-m-d'), $this->validity([], null));
     }
 
-    // ---------------------------------------------------------------- date and row of a user (auth/justification.php)
+    // ---------------------------------------------------------------- what the users do with their own (upload.php)
 
     public function testTheValidityDateOfARowIsChangedForAnyOwnerWhenNoUserIsGiven(): void
     {
@@ -296,12 +300,55 @@ final class JustificationPluginCharacterizationTest extends PluginCharacterizati
         $mine = $this->justification($user, $doc, 'user_'.$user.'/a.pdf');
         $same = $this->justification($user, $doc2, 'user_'.$user.'/b.pdf');
 
-        $this->plugin->deleteUserJustificationRowOfUser($mine, $other);
+        $this->assertFalse($this->plugin->deleteJustificationOfUser($mine, $other));
         $this->assertNotFalse($this->plugin->getUserJustification($mine));
 
-        $this->plugin->deleteUserJustificationRowOfUser($mine, $user);
+        $this->assertTrue($this->plugin->deleteJustificationOfUser($mine, $user));
         $this->assertFalse($this->plugin->getUserJustification($mine));
         $this->assertNotFalse($this->plugin->getUserJustification($same));
+    }
+
+    public function testAFileSentFromTheOldProfilePageIsFoundAndDeletedInThePersonalFiles(): void
+    {
+        $em = Container::getEntityManager();
+        $user = $em->find(User::class, 1);
+        $repository = self::getContainer()->get(PersonalFileRepository::class);
+        $file = (new PersonalFile())->setTitle('old.pdf')->setCreator($user)->setParent($user);
+        $em->persist($file);
+        $em->flush();
+        $repository->addFileFromString($file, 'old.pdf', 'application/pdf', 'old content');
+        $em->flush();
+
+        $id = $this->justification((int) $user->getId(), $this->document('old', 'JU_OLD'), 'old.pdf');
+        $row = $this->plugin->getUserJustification($id);
+        $found = $this->plugin->getUserJustificationPersonalFile($row);
+        $this->assertNotNull($found);
+        $this->assertSame('old content', $repository->getResourceFileContent($found));
+        $this->assertNull($this->plugin->getUserJustificationPersonalFile(['file_path' => 'user_1/old.pdf'] + $row));
+
+        $this->assertTrue($this->plugin->deleteJustificationOfUser($id, (int) $user->getId()));
+        $this->assertNull($this->plugin->getUserJustificationPersonalFile($row));
+    }
+
+    public function testTheAdministratorsAreToldOnceEveryDocumentIsSent(): void
+    {
+        $this->conn->executeStatement('DELETE FROM justification_document');
+        $user = $this->rawUser('ju_done');
+        $first = $this->document('n1', 'JU_N1');
+        $second = $this->document('n2', 'JU_N2');
+        $messages = fn (): int => (int) $this->conn->fetchOne(
+            "SELECT COUNT(*) FROM message WHERE user_sender_id = ? AND title LIKE 'Justifications completed%'",
+            [$user]
+        );
+
+        $this->assertFalse($this->plugin->hasCompletedJustifications($user), 'Nothing was sent.');
+        $this->justification($user, $first, 'user_'.$user.'/a.pdf');
+        $this->assertFalse($this->plugin->notifyCompletedJustifications($user), 'One document is missing.');
+        $this->assertSame(0, $messages());
+
+        $this->justification($user, $second, 'user_'.$user.'/b.pdf');
+        $this->assertTrue($this->plugin->notifyCompletedJustifications($user));
+        $this->assertGreaterThan(0, $messages());
     }
 
     // ---------------------------------------------------------------- settings

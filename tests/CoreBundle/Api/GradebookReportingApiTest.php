@@ -8,6 +8,8 @@ namespace Chamilo\Tests\CoreBundle\Api;
 
 use ApiPlatform\Symfony\Bundle\Test\Client;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ExtraField;
+use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\GradebookComment;
 use Chamilo\CoreBundle\Entity\Skill;
 use Chamilo\CoreBundle\Entity\SkillRelItem;
@@ -153,6 +155,149 @@ final class GradebookReportingApiTest extends AbstractApiTest
         $this->assertSame([$s1], array_column(array_column($found['rows'], 'user'), 'username'));
     }
 
+    /**
+     * The gradebook of bootstrap() with a category "Unit 1" (weight 40) where s1 scored 5 of 10 in "Oral".
+     *
+     * @param array<string, mixed> $ctx
+     *
+     * @return array{categoryId: int, oralId: int}
+     */
+    private function addUnit(array $ctx): array
+    {
+        $overview = $this->gbGet($ctx['client'], '/api/gradebook/overview', $ctx['course']);
+        $categoryId = $this->gbPost($ctx['client'], '/api/gradebook/categories/action', $ctx['course'], [
+            'action' => 'create',
+            'title' => 'Unit 1',
+            'weight' => 40,
+            'visible' => true,
+            'submittedCsrfToken' => $overview['csrfToken'],
+        ])['categoryId'];
+        $this->assertResponseIsSuccessful();
+        $oralId = $this->gbPost($ctx['client'], '/api/gradebook/evaluations/action', $ctx['course'], [
+            'action' => 'create',
+            'categoryId' => $categoryId,
+            'title' => 'Oral',
+            'weight' => 100,
+            'maxScore' => 10,
+            'submittedCsrfToken' => $overview['evaluationCsrfToken'],
+        ])['evaluationId'];
+        $this->assertResponseIsSuccessful();
+        $this->gbPost($ctx['client'], '/api/gradebook/evaluation-results/action', $ctx['course'], [
+            'action' => 'save_scores',
+            'evaluationId' => $oralId,
+            'scores' => [(int) $ctx['s1']->getId() => 5],
+            'submittedCsrfToken' => $this->gbGet($ctx['client'], '/api/gradebook/evaluation-results', $ctx['course'], ['evaluationId' => $oralId])['csrfToken'],
+        ]);
+        $this->assertResponseIsSuccessful();
+
+        return ['categoryId' => $categoryId, 'oralId' => $oralId];
+    }
+
+    public function testTheReportShowsTheAssessmentsOfEachCategoryOnlyWhenThePlatformAsksForThem(): void
+    {
+        $ctx = $this->bootstrap('details');
+        $unit = $this->addUnit($ctx);
+        $keys = fn (array $extra = []): array => array_column(
+            $this->gbGet($ctx['client'], '/api/gradebook/report', $ctx['course'], $extra)['columns'],
+            'key',
+        );
+        $category = 'category:'.$unit['categoryId'];
+        $midterm = 'evaluation:'.$ctx['evaluationId'];
+        $oral = 'evaluation:'.$unit['oralId'];
+        $before = $this->gbGet($ctx['client'], '/api/gradebook/report', $ctx['course']);
+        $this->assertSame([$category, $midterm], array_column($before['columns'], 'key'));
+
+        $this->gbSetSetting('gradebook.gradebook_detailed_admin_view', 'true');
+        $data = $this->gbGet($ctx['client'], '/api/gradebook/report', $ctx['course'], ['sortBy' => 'username']);
+
+        $this->assertSame([$oral, $category, $midterm], array_column($data['columns'], 'key'));
+        $this->assertSame('Unit 1', $data['columns'][0]['categoryTitle']);
+        $this->assertTrue($data['columns'][1]['hasDetails']);
+        $this->assertEquals(50, $data['rows'][0]['scores'][$oral]['percentage']);
+        // The details change neither the weights nor the total.
+        $this->assertSame(
+            array_column($before['columns'], 'relativeWeight'),
+            array_column(\array_slice($data['columns'], 1), 'relativeWeight'),
+        );
+        $totals = static fn (array $report): array => array_column(array_map(
+            static fn (array $row): array => ['user' => $row['user']['username'], 'total' => $row['total']['percentage']],
+            $report['rows'],
+        ), 'total', 'user');
+        $this->assertEqualsCanonicalizing($totals($before), $totals($data));
+        $this->assertSame([$category, $midterm], $keys(['all' => 'true']), 'The printed list keeps one column per category.');
+        $this->assertSame([$oral], $keys(['categoryId' => $unit['categoryId']]));
+    }
+
+    public function testACategoryWithoutScoreRangesUsesThoseOfTheGradebook(): void
+    {
+        $ctx = $this->bootstrap('ranges_sub');
+        $unit = $this->addUnit($ctx);
+        $this->gbSetSetting('gradebook.gradebook_score_display_custom', 'true');
+        $this->gbSetSetting('gradebook.gradebook_score_display_custom_standalone', 'true');
+        $this->scoringAction($ctx, ['ranges' => [['score' => 60, 'display' => 'Fail'], ['score' => 100, 'display' => 'Pass']]]);
+
+        $data = $this->gbGet($ctx['client'], '/api/gradebook/report', $ctx['course'], ['categoryId' => $unit['categoryId'], 'search' => $ctx['s1']->getUsername()]);
+        $this->assertTrue($data['settings']['hasScoreRanges']);
+        $this->assertSame('Fail', $data['rows'][0]['customScore']);
+        $this->assertTrue($this->gbGet($ctx['client'], '/api/gradebook/graph', $ctx['course'], ['categoryId' => $unit['categoryId']])['enabled']);
+    }
+
+    public function testLowScoresAreMarkedOnlyWhenThePlatformColoursThem(): void
+    {
+        $ctx = $this->bootstrap('colour');
+        $this->gbSetSetting('gradebook.gradebook_score_display_colorsplit', '60');
+        $marks = fn (): array => array_map(
+            static fn (array $row): bool => $row['total']['belowColorSplit'],
+            $this->gbGet($ctx['client'], '/api/gradebook/report', $ctx['course'], ['sortBy' => 'username'])['rows'],
+        );
+        $this->assertSame([false, false], $marks());
+
+        $this->gbSetSetting('gradebook.my_display_coloring', 'true');
+        $this->assertSame([false, true], $marks(), '75% is over the limit and 50% is under it.');
+    }
+
+    public function testTheScoreModelOfTheCourseReplacesTheScores(): void
+    {
+        $ctx = $this->bootstrap('model');
+        $this->gbSetSetting('exercise.score_grade_model', (string) json_encode(['models' => [[
+            'id' => 1,
+            'variable' => 'Model',
+            'display_score_name' => 1,
+            'score_list' => [
+                ['variable' => 'Low level', 'css_class' => 'btn-danger', 'min' => 0, 'max' => 60],
+                ['variable' => 'High level', 'css_class' => 'btn-success', 'min' => 61, 'max' => 100],
+            ],
+        ]]]));
+
+        $data = $this->gbGet($ctx['client'], '/api/gradebook/report', $ctx['course'], ['sortBy' => 'username']);
+
+        $key = 'evaluation:'.$ctx['evaluationId'];
+        $this->assertNull($data['columns'][0]['relativeWeight'], 'The title goes without its weight.');
+        $this->assertSame(['High level', 'Low level'], array_map(static fn (array $row): string => $row['scores'][$key]['display'], $data['rows']));
+        $this->assertSame(['btn-success', 'btn-danger'], array_map(static fn (array $row): string => $row['total']['scoreLevel']['cssClass'], $data['rows']));
+    }
+
+    public function testTheReportHasTheProfileFieldsChosenByThePlatform(): void
+    {
+        $ctx = $this->bootstrap('fields');
+        $em = $this->getEntityManager();
+        $field = (new ExtraField())
+            ->setItemType(ExtraField::USER_FIELD_TYPE)
+            ->setValueType(ExtraField::FIELD_TYPE_TEXT)
+            ->setVariable('gb_department')
+            ->setDisplayText('Department')
+        ;
+        $em->persist($field);
+        $em->persist((new ExtraFieldValues())->setField($field)->setItemId((int) $ctx['s1']->getId())->setFieldValue('Sales'));
+        $em->flush();
+        $this->gbSetSetting('gradebook.gradebook_flatview_extrafields_columns', '{"variables":["gb_department"]}');
+
+        $data = $this->gbGet($ctx['client'], '/api/gradebook/report', $ctx['course'], ['search' => $ctx['s1']->getUsername()]);
+
+        $this->assertSame(['Department'], array_column($data['extraFieldColumns'], 'label'));
+        $this->assertSame('Sales', $data['rows'][0]['extraFields']['gb_department']);
+    }
+
     public function testReportOfACourseWithoutGradebookIsEmpty(): void
     {
         $ctx = $this->bootstrap('report_empty', false);
@@ -188,6 +333,9 @@ final class GradebookReportingApiTest extends AbstractApiTest
         $this->assertEquals(15, $asTeacher['rows'][0]['score']);
         $this->assertEquals(75, $asTeacher['rows'][0]['percentage']);
         $this->assertEquals(75, $asTeacher['total']['percentage']);
+        $this->assertSame('Assessment', $asTeacher['rows'][0]['typeLabel']);
+        $this->assertSame('', $asTeacher['rows'][0]['categoryTitle'], 'The main category has no title of its own.');
+        $this->assertNotEmpty($asTeacher['learner']['avatar']);
 
         $asLearner = $this->gbGet($this->gbClient($ctx['s1']), '/api/gradebook/learner-report', $ctx['course']);
         $this->assertResponseIsSuccessful();
@@ -201,6 +349,19 @@ final class GradebookReportingApiTest extends AbstractApiTest
 
         $this->gbGet($this->gbClient($ctx['s1']), '/api/gradebook/learner-report', $ctx['course'], ['userId' => (int) $ctx['s2']->getId()]);
 
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testTheLearnerReportRefusesACategoryOfAnotherCourse(): void
+    {
+        $ctx = $this->bootstrap('learner_category');
+        $otherId = $this->gbInitialize($this->gbClient($ctx['otherTeacher']), $ctx['otherCourse']);
+
+        $this->gbGet($this->gbClient($ctx['s1']), '/api/gradebook/learner-report', $ctx['course'], ['categoryId' => $otherId]);
+        $this->assertResponseStatusCodeSame(403);
+
+        // Nor does someone who is not in the course.
+        $this->gbGet($this->gbClient($ctx['outsider']), '/api/gradebook/learner-report', $ctx['course']);
         $this->assertResponseStatusCodeSame(403);
     }
 

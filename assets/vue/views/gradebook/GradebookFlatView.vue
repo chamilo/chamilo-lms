@@ -6,7 +6,7 @@
     >
       <BaseButton
         :label="t('Back')"
-        :route="gradebookRoute"
+        :route="backRoute"
         icon="back"
         only-icon
         size="normal"
@@ -15,7 +15,7 @@
       <BaseButton
         v-if="report?.totalItems > 0"
         :label="t('Export CSV')"
-        :to-url="gradebookService.buildExportUrl('flat', 'csv', exportContextParams)"
+        v-bind="exportButtonProps('csv')"
         icon="file-delimited-outline"
         only-icon
         size="normal"
@@ -33,7 +33,7 @@
       <BaseButton
         v-if="report?.totalItems > 0"
         :label="t('Export')"
-        :to-url="gradebookService.buildExportUrl('flat', 'docx', exportContextParams)"
+        v-bind="exportButtonProps('docx')"
         icon="file-text"
         only-icon
         size="normal"
@@ -51,11 +51,11 @@
       <BaseButton
         v-if="report?.totalItems > 0 && report?.settings?.hidePdfReportButton !== true"
         :label="t('Export to PDF')"
-        :to-url="gradebookService.buildExportUrl('flat', 'pdf', exportContextParams)"
         icon="file-pdf"
         only-icon
         size="normal"
         type="primary-text"
+        @click="openExportDialog('pdf')"
       />
       <BaseButton
         v-if="report?.settings?.hideGraph !== true"
@@ -67,6 +67,13 @@
         type="primary-text"
       />
     </SectionHeader>
+
+    <p
+      v-if="isSubCategory"
+      class="text-lg font-semibold text-gray-90"
+    >
+      {{ report.category.title }}
+    </p>
 
     <form
       class="flex w-full flex-col gap-2 sm:flex-row sm:items-end [&_.field]:mb-0"
@@ -198,22 +205,47 @@
       >
         <template #header>
           <div class="min-w-32 text-center font-semibold text-gray-90">
-            {{ column.title }}
-            <span class="font-normal">{{ formatRelativeWeight(column.relativeWeight) }}</span>
+            <div
+              v-if="column.categoryTitle"
+              class="text-xs font-normal text-gray-50"
+            >
+              {{ column.categoryTitle }}
+            </div>
+            <RouterLink
+              v-if="'category' === column.kind"
+              :to="buildCategoryRoute(column.id)"
+              class="text-primary hover:underline"
+            >
+              {{ column.title }}
+            </RouterLink>
+            <template v-else>{{ column.title }}</template>
+            <span class="ms-1 font-normal">{{ formatRelativeWeight(column.relativeWeight) }}</span>
+            <div
+              v-if="column.hasDetails"
+              class="text-xs font-normal"
+            >
+              {{ t("Average") }}
+            </div>
           </div>
         </template>
         <template #body="{ data }">
           <div class="min-w-28 text-center text-sm">
-            {{ formatScore(data.scores?.[column.key]) }}
+            <GradebookFlatScore
+              :result="data.scores?.[column.key]"
+              :text="formatScore(data.scores?.[column.key])"
+              :title="weightedScore(column, data.scores?.[column.key])"
+            />
           </div>
         </template>
       </Column>
 
       <Column :header="t('Total')">
         <template #body="{ data }">
-          <span class="font-semibold text-gray-90">
-            {{ formatFlatTotal(data.total) }}
-          </span>
+          <GradebookFlatScore
+            :result="data.total"
+            :text="formatFlatTotal(data.total)"
+            class="font-semibold"
+          />
         </template>
       </Column>
 
@@ -266,6 +298,36 @@
         />
       </div>
     </div>
+
+    <BaseDialog
+      v-model:is-visible="isExportDialogVisible"
+      :title="'pdf' === exportFormat ? t('Export to PDF') : t('Export')"
+      header-icon="download"
+    >
+      <BaseRadioButtons
+        v-if="'pdf' === exportFormat"
+        v-model="exportOrientation"
+        :options="orientationOptions"
+        :title="t('Choose orientation')"
+        name="gradebook-flat-orientation"
+      />
+      <BaseCheckbox
+        v-else
+        id="gradebook-flat-only-numbers"
+        v-model="onlyNumbers"
+        :label="t('Only numbers')"
+        name="gradebook_flat_only_numbers"
+      />
+
+      <template #footer>
+        <BaseButton
+          :label="t('Download')"
+          icon="download"
+          type="primary"
+          @click="downloadFromDialog"
+        />
+      </template>
+    </BaseDialog>
   </section>
 </template>
 
@@ -275,11 +337,16 @@ import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseRadioButtons from "../../components/basecomponents/BaseRadioButtons.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import GradebookDistributionChart from "../../components/gradebook/GradebookDistributionChart.vue"
+import GradebookFlatScore from "../../components/gradebook/GradebookFlatScore.vue"
 import gradebookService from "../../services/gradebookService"
+import { formatWeightedScore } from "../../utils/gradebookScore"
 
 const { t } = useI18n()
 const { showErrorNotification } = useNotification()
@@ -294,8 +361,16 @@ const page = ref(1)
 const itemsPerPage = ref(20)
 const search = ref("")
 const searchForm = ref("")
-const sortBy = ref("fullName")
+const sortBy = ref("lastName")
 const sortDirection = ref("asc")
+const isExportDialogVisible = ref(false)
+const exportFormat = ref("pdf")
+const exportOrientation = ref("portrait")
+const onlyNumbers = ref(false)
+const orientationOptions = [
+  { label: t("Portrait"), value: "portrait" },
+  { label: t("Landscape"), value: "landscape" },
+]
 
 const tableRows = computed(() =>
   (report.value?.rows || []).map((row) => ({
@@ -327,11 +402,18 @@ const reportQuery = computed(() => {
   return query
 })
 
-const gradebookRoute = computed(() => ({
-  name: "GradebookList",
-  params: { node: route.params.node },
-  query: reportQuery.value,
-}))
+const isSubCategory = computed(() => Number(report.value?.category?.parentId || 0) > 0)
+
+// From a category, back to the list view of the one it is in
+const backRoute = computed(() =>
+  isSubCategory.value
+    ? buildCategoryRoute(report.value.category.parentId)
+    : {
+        name: "GradebookList",
+        params: { node: route.params.node },
+        query: reportQuery.value,
+      },
+)
 
 const exportContextParams = computed(() => {
   const params = {
@@ -403,6 +485,35 @@ function getGraphParams() {
   return params
 }
 
+function buildCategoryRoute(categoryId) {
+  return {
+    name: "GradebookFlatView",
+    params: { node: route.params.node },
+    query: { ...reportQuery.value, categoryId },
+  }
+}
+
+function openExportDialog(format) {
+  exportFormat.value = format
+  isExportDialogVisible.value = true
+}
+
+function downloadFromDialog() {
+  const format = exportFormat.value
+  isExportDialogVisible.value = false
+  window.location.href = gradebookService.buildExportUrl("flat", format, {
+    ...exportContextParams.value,
+    ...("pdf" === format ? { orientation: exportOrientation.value } : { onlyNumbers: onlyNumbers.value ? 1 : 0 }),
+  })
+}
+
+// With a skills ranking, asks first whether the scores go without it
+function exportButtonProps(format) {
+  return report.value?.settings?.hasScoreRanges
+    ? { onClick: () => openExportDialog(format) }
+    : { toUrl: gradebookService.buildExportUrl("flat", format, exportContextParams.value) }
+}
+
 function buildLearnerRoute(userId) {
   return {
     name: "GradebookLearnerReport",
@@ -467,7 +578,7 @@ function handlePage(event) {
 
 function handleSort(event) {
   const allowed = ["firstName", "lastName", "username"]
-  sortBy.value = allowed.includes(event.sortField) ? event.sortField : "fullName"
+  sortBy.value = allowed.includes(event.sortField) ? event.sortField : "lastName"
   sortDirection.value = Number(event.sortOrder) < 0 ? "desc" : "asc"
   page.value = 1
   loadReport()
@@ -500,7 +611,23 @@ function formatScore(result) {
   return formatNumber(result.score)
 }
 
+// What the score of an evaluation or a link adds to the total
+function weightedScore(column, result) {
+  if ("category" === column.kind || true !== result?.hasResult || !Number.isFinite(result.percentage)) {
+    return undefined
+  }
+
+  return formatWeightedScore(
+    (result.percentage * Number(column.weight || 0)) / 100,
+    Math.max(0, Number(report.value?.settings?.numberDecimals ?? 2)),
+  )
+}
+
 function formatRelativeWeight(value) {
+  if (null === value || undefined === value) {
+    return ""
+  }
+
   const number = Number(value)
   if (!Number.isFinite(number)) {
     return ""
@@ -527,7 +654,9 @@ function formatFlatTotal(result) {
     return percentage
   }
 
-  return `${percentage} (${formatNumber(score)} / ${formatNumber(maximum)})`
+  const decimals = Math.max(0, Number(report.value?.settings?.numberDecimals ?? 2))
+
+  return `${percentage} (${formatWeightedScore(score, decimals)} / ${formatWeightedScore(maximum, decimals)})`
 }
 
 onMounted(loadReport)

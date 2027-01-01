@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookStatisticsHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptRecycleBin;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptScoringService;
@@ -55,6 +56,7 @@ final readonly class ExerciseRuntimeReportBulkActionProcessor implements Process
         private ExerciseAttemptScoringService $scoringService,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private ExerciseAttemptRecycleBin $recycleBin,
+        private GradebookStatisticsHelper $gradebookStatisticsHelper,
     ) {}
 
     /**
@@ -91,12 +93,15 @@ final readonly class ExerciseRuntimeReportBulkActionProcessor implements Process
 
         $action = strtolower(trim($data->action));
 
-        return match ($action) {
+        $response = match ($action) {
             self::ACTION_DELETE_SELECTED => $this->deleteSelected($data, $quiz, $course, $session),
             self::ACTION_CLEAN_BEFORE_DATE => $this->cleanBeforeDate($data, $quiz, $course, $session),
             self::ACTION_RECALCULATE_ALL => $this->recalculateAll($data, $quiz, $course, $session),
             default => throw new BadRequestHttpException('Unsupported report bulk action.'),
         };
+        $this->gradebookStatisticsHelper->refreshExercise($quiz, $course, $session);
+
+        return $response;
     }
 
     private function getExerciseFromCurrentContext(int $exerciseId, Course $course, ?Session $session): CQuiz

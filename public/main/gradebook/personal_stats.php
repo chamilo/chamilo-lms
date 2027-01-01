@@ -1,38 +1,11 @@
 <?php
 
-/* See license terms in /license.txt */
+declare(strict_types=1);
 
-require_once __DIR__.'/../inc/global.inc.php';
+/* For licensing terms, see /license.txt */
 
-api_protect_course_script(true);
-api_block_anonymous_users();
+// Deprecated file left here to redirect old links to the assessments of the current user in Vue. Should be removed before the next major version.
+// GradebookRedirectController reads the course and the ids of the old address.
+header('Location: /gradebook/redirect?'.http_build_query(['view' => 'personal'] + array_diff_key($_GET, ['userId' => 1, 'user_id' => 1, 'user' => 1])));
 
-$categoryId = isset($_GET['selectcat']) ? (int) $_GET['selectcat'] : false;
-
-if (empty($categoryId)) {
-    api_not_allowed(false);
-}
-GradebookUtils::protectElementInCurrentCourse('CATE', $categoryId);
-$userId = api_get_user_id();
-
-$cats = Category::load($categoryId);
-if (isset($cats[0])) {
-    $cat = $cats[0];
-}
-
-$allcat = $cats[0]->get_subcategories($userId, api_get_course_id(), api_get_session_id());
-$alleval = $cats[0]->get_evaluations($userId);
-$alllink = $cats[0]->get_links($userId);
-
-$gradebooktable = new GradebookTable(
-    $cat,
-    $allcat,
-    $alleval,
-    $alllink,
-    [],
-    false
-);
-$gradebooktable->userId = $userId;
-$table = $gradebooktable->return_table();
-
-echo $gradebooktable->getGraph();
+exit;

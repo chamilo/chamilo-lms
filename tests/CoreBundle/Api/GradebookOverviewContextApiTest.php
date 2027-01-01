@@ -8,6 +8,8 @@ namespace Chamilo\Tests\CoreBundle\Api;
 
 use ApiPlatform\Symfony\Bundle\Test\Client;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\Skill;
+use Chamilo\CoreBundle\Entity\SkillRelItem;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CQuiz;
@@ -119,6 +121,36 @@ final class GradebookOverviewContextApiTest extends AbstractApiTest
         $this->assertSame(['Ctx quiz'], array_column(array_filter($data['items'], static fn (array $i): bool => 'link' === $i['kind']), 'title'));
         $this->assertNotEmpty($data['categoryTrail'], 'The way back up to the root is shown.');
         $this->assertContains('Unit', array_column($data['categoryOptions'], 'title') ?: array_column($data['categoryOptions'], 'label'), 'The category picker lists the sub-category.');
+    }
+
+    public function testATeacherGetsTheActivitiesOfEachSubCategoryWithTheListItIsIn(): void
+    {
+        $this->gbSetSetting('skill.allow_skill_rel_items', 'true');
+        $ctx = $this->bootstrap('children');
+        $em = $this->getEntityManager();
+        $skill = (new Skill())->setTitle('Reading')->setShortCode('READ')->setDescription('')->setIcon('')->setCriteria('')->setAccessUrlId((int) $this->getAccessUrl()->getId());
+        $em->persist($skill);
+        $em->persist((new SkillRelItem())
+            ->setSkill($skill)
+            ->setItemType(1)
+            ->setItemId($ctx['quizId'])
+            ->setObtainConditions('')
+            ->setRequiresValidation(false)
+            ->setIsReal(false)
+            ->setCourseId((int) $ctx['course']->getId())
+            ->setCreatedBy((int) $ctx['teacher']->getId())
+            ->setUpdatedBy((int) $ctx['teacher']->getId()));
+        $em->flush();
+
+        $unit = $this->open($ctx, $ctx['client'], $ctx['rootId'])['items'][0];
+
+        $this->assertSame('Unit', $unit['title']);
+        $this->assertSame(['Ctx quiz'], array_column($unit['children'], 'title'));
+        $this->assertSame(['Reading'], $unit['children'][0]['skills']);
+
+        $learnerUnit = $this->open($ctx, $this->gbClient($ctx['student']), $ctx['rootId'])['items'][0];
+        $this->assertSame(['Ctx quiz'], array_column($learnerUnit['children'], 'title'));
+        $this->assertSame([], $learnerUnit['children'][0]['children'] ?? [], 'Only one level, like the list.');
     }
 
     public function testAnUnknownCategoryIsNotFound(): void

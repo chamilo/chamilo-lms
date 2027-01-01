@@ -3873,11 +3873,11 @@ class AiController extends AbstractController
             $connection = $this->em->getConnection();
             $params = [
                 'user_id' => $userId,
-                'start_date' => $start->format('Y-m-d H:i:s'),
+                'start_date' => $start,
             ];
             $types = [
                 'user_id' => Types::INTEGER,
-                'start_date' => Types::STRING,
+                'start_date' => Types::DATETIME_IMMUTABLE,
             ];
             $sql = 'SELECT COALESCE(SUM(total_tokens), 0) FROM ai_requests WHERE user_id = :user_id AND requested_at >= :start_date';
 
@@ -3948,7 +3948,7 @@ class AiController extends AbstractController
             $this->em->getConnection()->insert('ai_requests', [
                 'user_id' => $userId,
                 'tool_name' => $toolName.'_estimated_cost',
-                'requested_at' => (new DateTimeImmutable())->format('Y-m-d H:i:s'),
+                'requested_at' => new DateTimeImmutable(),
                 'request_text' => mb_substr($prompt, 0, 900),
                 'prompt_tokens' => 0,
                 'completion_tokens' => 0,
@@ -3957,7 +3957,7 @@ class AiController extends AbstractController
             ], [
                 'user_id' => Types::INTEGER,
                 'tool_name' => Types::STRING,
-                'requested_at' => Types::STRING,
+                'requested_at' => Types::DATETIME_IMMUTABLE,
                 'request_text' => Types::TEXT,
                 'prompt_tokens' => Types::INTEGER,
                 'completion_tokens' => Types::INTEGER,

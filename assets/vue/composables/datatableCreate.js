@@ -1,39 +1,55 @@
+import { ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
-import { useStore } from "vuex"
 import { useNotification } from "./notification"
+import pageService from "../services/pageService"
+
+const services = {
+  Page: { create: (item) => pageService.postPage(item) },
+}
 
 export function useDatatableCreate(servicePrefix) {
-  const moduleName = servicePrefix.toLowerCase()
+  const service = services[servicePrefix]
 
-  const store = useStore()
   const router = useRouter()
   const route = useRoute()
   const { t } = useI18n()
 
   const { showSuccessNotification } = useNotification()
 
-  function onCreated(item) {
-    showSuccessNotification(
-      t("{0} created", {
-        resource: item.resourceNode ? item.resourceNode.title : item.title,
-      }),
-    )
+  const isLoading = ref(false)
 
-    let folderParams = route.query
+  /**
+   * Shows the notice of the creation and goes back to the list.
+   * @param {Object} item The created item.
+   * @returns {void}
+   */
+  function onCreated(item) {
+    showSuccessNotification(t("{0} created", [item.resourceNode?.title ?? item.title]))
 
     router.push({
       name: `${servicePrefix}List`,
-      params: { id: item["@id"] },
-      query: folderParams,
+      query: route.query,
     })
   }
 
+  /**
+   * Creates an item. It rejects when the request fails.
+   * @param {Object} item
+   * @returns {Promise<Object>} The created item.
+   */
   async function createItem(item) {
-    await store.dispatch(`${moduleName}/create`, item)
+    isLoading.value = true
+
+    try {
+      return await service.create(item)
+    } finally {
+      isLoading.value = false
+    }
   }
 
   return {
+    isLoading,
     createItem,
     onCreated,
   }

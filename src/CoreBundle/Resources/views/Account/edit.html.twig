@@ -22,28 +22,12 @@
                   noResults: function() { return '{{ 'No results found'|trans }}'; }
                 }
               });
-
-              $(this).on('select2:select', function (e) {
-                const data = e.params.data;
-                $(this).children('[value="' + data['id'] + '"]').attr({
-                  'data-id': data['id'],
-                  'value': data['text']
-                });
-              });
-
-              $(this).on('select2:unselect', function (e) {
-                let tagId = '&tag_id=' + e.params.data.element.dataset.id;
-                $.ajax({
-                  url: '/main/inc/ajax/extra_field.ajax.php?{{ { 'a': 'delete_tag', 'type': 'user'}|url_encode }}' + tagId + legacyToken,
-                  success: function() {}
-                });
-              });
             });
           });
         </script>
 
         <div class="section-header section-header--h2">
-            <h2 class="section-header__title">{{ user.fullName }}</h2>
+            <h2 class="section-header__title">{{ user.fullName|e }}</h2>
         </div>
 
         <div class="mt-6">
@@ -73,7 +57,7 @@
                         {% endif %}
                     {% endfor %}
 
-                    {% if form.extra_fields is defined %}
+                    {% if form.extra_fields is defined and form.extra_fields|length %}
                         {% set pause_training_fields = ['pause_formation', 'start_pause_date', 'end_pause_date', 'disable_emails'] %}
                         {% set has_pause_training =
                             form.extra_fields.pause_formation is defined
@@ -312,6 +296,12 @@
                     </button>
                 </div>
                 {{ form_end(form) }}
+
+                {% if 'true' == chamilo_settings_get('registration.platform_unsubscribe_allowed') %}
+                    <p class="mt-4 text-right">
+                        <a href="/main/auth/unsubscribe_account.php" class="text-danger">{{ 'Unsubscribe'|trans }}</a>
+                    </p>
+                {% endif %}
             </div>
         </div>
 

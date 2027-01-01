@@ -1,25 +1,26 @@
 <script setup>
 import { ref } from "vue"
-import { useStore } from "vuex"
 import { useI18n } from "vue-i18n"
 import SystemAnnouncementCardList from "../../../assets/vue/components/systemannouncement/SystemAnnouncementCardList.vue"
 import PageCardList from "../../../assets/vue/components/page/PageCardList.vue"
+import pageService from "../../../assets/vue/services/pageService"
 
-const store = useStore()
 const { locale } = useI18n()
 
 const pages = ref([])
 
-const findAllPages = () => {
-  pages.value = []
+/**
+ * Loads the enabled pages of the category "index" for the current language.
+ * @returns {Promise<void>}
+ */
+async function findAllPages() {
+  const { items } = await pageService.findAll({
+    "category.title": "index",
+    enabled: "1",
+    locale: locale.value,
+  })
 
-  store
-    .dispatch("page/findAll", {
-      "category.title": "index",
-      enabled: "1",
-      locale: locale.value,
-    })
-    .then((response) => (pages.value = response))
+  pages.value = items
 }
 
 findAllPages()

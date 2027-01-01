@@ -142,6 +142,16 @@ async function getInviteFriends(userId, groupId) {
 }
 
 /**
+ * Finds users by their name to invite them to a group (when the platform does not limit it to friends).
+ * @param {number|string} groupId
+ * @param {string} q
+ * @returns {Promise<{users: Object[]}>}
+ */
+async function findInvitableUsers(groupId, q) {
+  return baseService.get(`${API_URL}/group/${groupId}/invitable-users`, { q })
+}
+
+/**
  * Adds users to a group.
  * @param {number|string} groupId
  * @param {number[]} userIds
@@ -455,6 +465,7 @@ export default {
   getUserProfile,
   groupAction,
   getInviteFriends,
+  findInvitableUsers,
   addUsersToGroup,
   getInvitedUsers,
   getGroupWaitingList,

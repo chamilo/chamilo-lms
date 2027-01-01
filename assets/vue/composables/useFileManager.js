@@ -1,22 +1,35 @@
 import { computed, onMounted, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
-import { useStore } from "vuex"
 import { storeToRefs } from "pinia"
 import { useSecurityStore } from "../store/securityStore"
 import { RESOURCE_LINK_PUBLISHED } from "../constants/entity/resourcelink"
 import { useCidReqStore } from "../store/cidReq"
 import documentsService from "../services/documents"
+import personalFileService from "../services/personalfile"
 import baseService from "../services/baseService"
+import { useNotification } from "./notification"
+
+const services = {
+  personalfile: {
+    createFolder: (folder) => personalFileService.createFolder(folder),
+    deleteFile: (file) => personalFileService.deleteFile(file["@id"]),
+  },
+  documents: {
+    createFolder: (folder) => documentsService.createWithFormData(folder),
+    deleteFile: (file) => documentsService.deleteDocument(file.iid),
+  },
+}
 
 export function useFileManager(entity, apiEndpoint, uploadRoute, isCourseDocument = false) {
   const route = useRoute()
   const router = useRouter()
-  const store = useStore()
+  const service = services[entity]
   const securityStore = useSecurityStore()
   const { isAuthenticated, user } = storeToRefs(securityStore)
   // Always resolve course context so personal mode can reject a course root parent.
   const cidReqStore = useCidReqStore()
   const { course } = storeToRefs(cidReqStore)
+  const { showErrorNotification } = useNotification()
 
   const files = ref([])
   const totalFiles = ref(0)
@@ -201,6 +214,9 @@ export function useFileManager(entity, apiEndpoint, uploadRoute, isCourseDocumen
 
   const onUpdateOptions = async () => {
     const requestId = ++latestListRequest
+
+    // Only the rows on the screen can be selected, so a bulk deletion never includes a hidden file.
+    selectedFiles.value = []
 
     if (!filters.value) {
       filters.value = { shared: 0, loadNode: 1 }
@@ -420,10 +436,11 @@ export function useFileManager(entity, apiEndpoint, uploadRoute, isCourseDocumen
         item.value.resourceLinkList = JSON.stringify([{ visibility: RESOURCE_LINK_PUBLISHED }])
 
         try {
-          await store.dispatch(`${entity}/createWithFormData`, item.value)
+          await service.createFolder(item.value)
           await onUpdateOptions()
         } catch (error) {
           console.error("[FILEMANAGER] Error creating folder:", error)
+          showErrorNotification(error)
         }
       }
       dialog.value = false
@@ -441,28 +458,35 @@ export function useFileManager(entity, apiEndpoint, uploadRoute, isCourseDocumen
     deleteMultipleDialog.value = true
   }
 
+  /**
+   * Deletes the selected files. The list is loaded again also when the deletion of some of them fails.
+   * @returns {Promise<void>}
+   */
   const deleteMultipleItems = async () => {
-    const ids = selectedFiles.value.map((file) => file.id)
-    try {
-      await store.dispatch(`${entity}/delMultiple`, ids)
-      deleteMultipleDialog.value = false
-      selectedFiles.value = []
-      onUpdateOptions()
-    } catch (error) {
-      console.error("[FILEMANAGER] Error deleting multiple items:", error)
+    const results = await Promise.allSettled(selectedFiles.value.map(service.deleteFile))
+    const failure = results.find(({ status }) => "rejected" === status)
+
+    deleteMultipleDialog.value = false
+
+    if (failure) {
+      console.error("[FILEMANAGER] Error deleting multiple items:", failure.reason)
+      showErrorNotification(failure.reason)
     }
+
+    await onUpdateOptions()
   }
 
   const deleteItemButton = async () => {
     if (isCourseDocument) {
       if (itemToDelete.value && itemToDelete.value.iid) {
         try {
-          await documentsService.deleteDocument(itemToDelete.value.iid)
+          await service.deleteFile(itemToDelete.value)
           deleteDialog.value = false
           itemToDelete.value = { resourceNode: {} }
           await onUpdateOptions()
         } catch (error) {
           console.error("[FILEMANAGER] Error deleting document:", error)
+          showErrorNotification(error)
         }
       } else {
         console.error("[FILEMANAGER] Document to delete is missing or invalid", itemToDelete.value)
@@ -470,12 +494,13 @@ export function useFileManager(entity, apiEndpoint, uploadRoute, isCourseDocumen
     } else {
       if (itemToDelete.value && itemToDelete.value.id) {
         try {
-          await store.dispatch(`${entity}/del`, itemToDelete.value)
+          await service.deleteFile(itemToDelete.value)
           deleteDialog.value = false
           itemToDelete.value = null
           onUpdateOptions()
         } catch (error) {
           console.error("[FILEMANAGER] Error deleting item", error)
+          showErrorNotification(error)
         }
       }
     }

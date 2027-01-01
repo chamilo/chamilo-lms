@@ -17,11 +17,11 @@ use Chamilo\CoreBundle\Entity\GradebookResult;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookScoreModelHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookStatisticsHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLtiToolResolver;
-use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Chamilo\CourseBundle\Entity\CGroup;
 use DateTime;
 use Doctrine\DBAL\Types\Types;
@@ -49,6 +49,7 @@ final readonly class GradebookEvaluationActionProcessor implements ProcessorInte
     private const ACTION_SET_VISIBILITY = 'set_visibility';
     private const ACTION_LOCK = 'lock';
     private const ACTION_UNLOCK = 'unlock';
+    private const ACTION_GENERATE_STATS = 'generate_stats';
 
     public function __construct(
         private CidReqHelper $cidReqHelper,
@@ -56,7 +57,8 @@ final readonly class GradebookEvaluationActionProcessor implements ProcessorInte
         private EntityManagerInterface $entityManager,
         private Security $security,
         private SettingsManager $settingsManager,
-        private CourseSettingPolicyManager $courseSettingPolicyManager,
+        private GradebookScoreModelHelper $scoreModelHelper,
+        private GradebookStatisticsHelper $statisticsHelper,
         private CsrfTokenManagerInterface $csrfTokenManager,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private GradebookLtiToolResolver $ltiToolResolver,
@@ -120,6 +122,7 @@ final readonly class GradebookEvaluationActionProcessor implements ProcessorInte
             self::ACTION_SET_VISIBILITY => $this->setEvaluationVisibility($data, $rootCategory, $course, $session, $user),
             self::ACTION_LOCK => $this->setEvaluationLock($data, $rootCategory, $course, $session, true),
             self::ACTION_UNLOCK => $this->setEvaluationLock($data, $rootCategory, $course, $session, false),
+            self::ACTION_GENERATE_STATS => $this->generateStatistics($data, $rootCategory, $course, $session),
             default => throw new BadRequestHttpException('Unsupported Gradebook evaluation action.'),
         };
 
@@ -252,6 +255,22 @@ final readonly class GradebookEvaluationActionProcessor implements ProcessorInte
         return $evaluation;
     }
 
+    private function generateStatistics(
+        GradebookEvaluationAction $data,
+        GradebookCategory $rootCategory,
+        Course $course,
+        ?Session $session,
+    ): GradebookEvaluation {
+        if (!$this->statisticsHelper->isEnabled()) {
+            throw new BadRequestHttpException('The Gradebook statistics are disabled.');
+        }
+
+        $evaluation = $this->requireEvaluation($data, $rootCategory, $course, $session);
+        $this->statisticsHelper->updateEvaluation($evaluation);
+
+        return $evaluation;
+    }
+
     private function setEvaluationLock(
         GradebookEvaluationAction $data,
         GradebookCategory $rootCategory,
@@ -293,7 +312,7 @@ final readonly class GradebookEvaluationActionProcessor implements ProcessorInte
             throw new BadRequestHttpException('The evaluation weight must be zero or greater.');
         }
 
-        $scoreModelMax = $this->getCourseScoreModelMax($course);
+        $scoreModelMax = $this->scoreModelHelper->getMaxScore($course);
         $maxScore = $data->maxScore;
         if (null !== $scoreModelMax) {
             $maxScore = $scoreModelMax;
@@ -326,61 +345,6 @@ final readonly class GradebookEvaluationActionProcessor implements ProcessorInte
         ;
 
         return $count > 0;
-    }
-
-    private function getCourseScoreModelMax(Course $course): ?float
-    {
-        $setting = $this->settingsManager->getSetting('exercise.score_grade_model', true);
-        if (!\is_array($setting) || !isset($setting['models']) || !\is_array($setting['models']) || [] === $setting['models']) {
-            return null;
-        }
-
-        $modelId = -1;
-        $courseSettings = $this->entityManager->getRepository(CCourseSetting::class)->findBy(
-            ['cId' => (int) $course->getId(), 'variable' => 'score_model_id'],
-            ['iid' => 'ASC'],
-        );
-        foreach ($courseSettings as $courseSetting) {
-            if (!$courseSetting instanceof CCourseSetting || null === $courseSetting->getValue()) {
-                continue;
-            }
-            $modelId = (int) $courseSetting->getValue();
-
-            break;
-        }
-
-        $modelId = (int) $this->courseSettingPolicyManager->effectiveValue(
-            'score_model_id',
-            -1 === $modelId ? null : (string) $modelId,
-            '-1',
-        );
-
-        $selectedModel = $setting['models'][0];
-        if (-1 !== $modelId) {
-            foreach ($setting['models'] as $model) {
-                if (\is_array($model) && (int) ($model['id'] ?? 0) === $modelId) {
-                    $selectedModel = $model;
-
-                    break;
-                }
-            }
-        }
-
-        if (!\is_array($selectedModel) || !isset($selectedModel['score_list']) || !\is_array($selectedModel['score_list'])) {
-            return null;
-        }
-
-        $max = null;
-        foreach ($selectedModel['score_list'] as $item) {
-            if (!\is_array($item) || !isset($item['max']) || !is_numeric($item['max'])) {
-                continue;
-            }
-
-            // Legacy EvalForm uses the last score model item as the evaluation maximum.
-            $max = (float) $item['max'];
-        }
-
-        return $max;
     }
 
     private function logEvaluation(GradebookEvaluation $evaluation, User $user): void

@@ -17,11 +17,13 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\EventLoggerHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookStatisticsHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CGroup;
+use Chamilo\CourseBundle\Entity\CQuiz;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -45,6 +47,7 @@ final readonly class GradebookLinkActionProcessor implements ProcessorInterface
     private const ACTION_DELETE = 'delete';
     private const ACTION_MOVE = 'move';
     private const ACTION_SET_VISIBILITY = 'set_visibility';
+    private const ACTION_GENERATE_STATS = 'generate_stats';
 
     private const SYNC_CREATE = 'create';
     private const SYNC_EDIT = 'edit';
@@ -59,6 +62,7 @@ final readonly class GradebookLinkActionProcessor implements ProcessorInterface
         private GradebookLinkResourceResolver $resourceResolver,
         private EventLoggerHelper $eventLoggerHelper,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
+        private GradebookStatisticsHelper $statisticsHelper,
     ) {}
 
     /**
@@ -103,6 +107,7 @@ final readonly class GradebookLinkActionProcessor implements ProcessorInterface
             self::ACTION_DELETE => $this->deleteLink($data, $rootCategory, $course, $session),
             self::ACTION_MOVE => $this->moveLink($data, $rootCategory, $course, $session, $user),
             self::ACTION_SET_VISIBILITY => $this->setLinkVisibility($data, $rootCategory, $course, $session, $user),
+            self::ACTION_GENERATE_STATS => $this->generateStatistics($data, $rootCategory, $course, $session),
             default => throw new BadRequestHttpException('Unsupported Gradebook online activity action.'),
         };
 
@@ -118,6 +123,7 @@ final readonly class GradebookLinkActionProcessor implements ProcessorInterface
             self::ACTION_DELETE => 'Online activity deleted.',
             self::ACTION_MOVE => 'Online activity moved.',
             self::ACTION_SET_VISIBILITY => 'Online activity visibility changed.',
+            self::ACTION_GENERATE_STATS => 'Online activity statistics generated.',
             default => '',
         };
 
@@ -263,6 +269,31 @@ final readonly class GradebookLinkActionProcessor implements ProcessorInterface
         $this->logLink($link, $course, $session, $user);
         $link->setCategory($target);
         $this->synchronizeExistingLinkedResource($link, $course, $session);
+
+        return $link;
+    }
+
+    private function generateStatistics(
+        GradebookLinkAction $data,
+        GradebookCategory $rootCategory,
+        Course $course,
+        ?Session $session,
+    ): GradebookLink {
+        if (!$this->statisticsHelper->isEnabled()) {
+            throw new BadRequestHttpException('The Gradebook statistics are disabled.');
+        }
+
+        $link = $this->requireLink($data, $rootCategory, $course, $session);
+        $quiz = $this->resourceResolver->requireResourceByNodeId(
+            (int) $link->getType(),
+            (int) $link->getRefId(),
+            $course,
+            $session,
+        );
+        if (GradebookLinkResourceResolver::LINK_EXERCISE !== (int) $link->getType() || !$quiz instanceof CQuiz) {
+            throw new BadRequestHttpException('Only the statistics of tests can be generated.');
+        }
+        $this->statisticsHelper->refreshExercise($quiz, $course, $session);
 
         return $link;
     }

@@ -8,11 +8,13 @@ namespace Chamilo\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookStatisticsHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptRecycleBin;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\State\Gradebook\GradebookLinkResourceResolver;
+use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Repository\CQuizRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -35,6 +37,7 @@ final class ExerciseAttemptRecycleBinController extends AbstractController
         private readonly ExerciseAttemptRecycleBin $recycleBin,
         private readonly SettingsManager $settingsManager,
         private readonly Security $security,
+        private readonly GradebookStatisticsHelper $gradebookStatisticsHelper,
     ) {}
 
     #[Route('/api/exercise/runtime/{exerciseId}/recycle-bin', name: 'exercise_attempt_recycle_list', requirements: ['exerciseId' => '\d+'], methods: ['GET'])]
@@ -59,6 +62,10 @@ final class ExerciseAttemptRecycleBinController extends AbstractController
             throw new AccessDeniedHttpException('An authenticated teacher is required.');
         }
         $this->recycleBin->restore($archiveId, $courseId, $sessionId, $exerciseId, (int) $user->getId());
+        $quiz = $this->quizRepository->find($exerciseId);
+        if ($quiz instanceof CQuiz) {
+            $this->gradebookStatisticsHelper->refreshExercise($quiz, $course, $session);
+        }
 
         return $this->json(['success' => true, 'message' => 'Attempt restored']);
     }

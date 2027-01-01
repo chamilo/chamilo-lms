@@ -29,27 +29,27 @@
       <div>
         <dl class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <div>
-            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Tutor") }}</dt>
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("General tutor") }}</dt>
             <dd class="mt-1 text-gray-90">{{ session.generalCoaches?.join(", ") || "-" }}</dd>
           </div>
           <div>
             <dt class="text-body-2 font-semibold text-gray-90">{{ t("Category name") }}</dt>
             <dd class="mt-1 text-gray-90">{{ session.category || "-" }}</dd>
           </div>
-          <div>
+          <div v-if="session.duration">
             <dt class="text-body-2 font-semibold text-gray-90">{{ t("Duration") }}</dt>
-            <dd class="mt-1 text-gray-90">{{ session.duration || "-" }}</dd>
+            <dd class="mt-1 text-gray-90">{{ session.duration }} {{ t("Days") }}</dd>
           </div>
-          <div>
-            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Access dates") }}</dt>
+          <div v-if="!session.duration">
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Access dates for students") }}</dt>
             <dd class="mt-1 text-gray-90">{{ session.accessDates || "-" }}</dd>
           </div>
-          <div>
-            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Coach access dates") }}</dt>
+          <div v-if="!session.duration">
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Access dates for tutors") }}</dt>
             <dd class="mt-1 text-gray-90">{{ session.coachDates || "-" }}</dd>
           </div>
           <div>
-            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Visibility") }}</dt>
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Visibility after end date") }}</dt>
             <dd class="mt-1 text-gray-90">{{ session.visibility || "-" }}</dd>
           </div>
           <div

@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Api;
 
 use ApiPlatform\Symfony\Bundle\Test\Client;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\GradebookEvaluation;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\Tests\AbstractApiTest;
@@ -145,6 +146,29 @@ final class GradebookExportApiTest extends AbstractApiTest
         $this->assertStringContainsString("'=HYPERLINK", $file['body'], 'It is escaped with a leading quote instead.');
     }
 
+    public function testTheCsvHasTheWeightsAndTheTotalOfThePage(): void
+    {
+        $ctx = $this->bootstrap('csvtotal');
+        $this->gbSetSetting('gradebook.gradebook_score_display_custom', 'true');
+        $this->gbPost($ctx['client'], '/api/gradebook/scoring-settings/action', $ctx['course'], [
+            'ranges' => [['score' => 60, 'display' => 'Fail'], ['score' => 100, 'display' => 'Pass']],
+            'submittedCsrfToken' => $this->gbGet($ctx['client'], '/api/gradebook/scoring-settings', $ctx['course'])['csrfToken'],
+        ]);
+        $this->assertResponseIsSuccessful();
+        $this->gbSetSetting('gradebook.gradebook_report_score_style', '9');
+        $row = fn (array $extra = []): string => implode("\n", array_filter(
+            explode("\n", $this->download($ctx['client'], $ctx['course'], 'flat', 'csv', $extra)['body']),
+            static fn (string $line): bool => str_contains($line, $ctx['s1']->getUsername()) || str_contains($line, 'Midterm'),
+        ));
+
+        $this->assertStringContainsString('"Midterm 100 %"', $row());
+        $this->assertStringContainsString('"75% (15 / 20) - Pass";"75 % (75 / 100)"', $row());
+        $this->assertStringContainsString(';75%;"75 %"', $row(['onlyNumbers' => 1]), 'Without the ranking.');
+        $this->assertStringNotContainsString('Midterm', $row(['onlyTotals' => 1]));
+        $this->assertStringContainsString('"75 % (75 / 100)"', $row(['onlyTotals' => 1]));
+        $this->assertSame(200, $this->download($ctx['client'], $ctx['course'], 'flat', 'pdf', ['orientation' => 'portrait', 'onlyTotals' => 1])['status']);
+    }
+
     public function testEvaluationResultsExportAsCsvAndXmlButNotAsWord(): void
     {
         $ctx = $this->bootstrap('eval');
@@ -208,6 +232,87 @@ final class GradebookExportApiTest extends AbstractApiTest
 
         $this->assertSame(403, $this->download($student, $ctx['course'], 'flat', 'csv')['status'], 'The list of every learner is for teachers.');
         $this->assertSame(403, $this->download($student, $ctx['course'], 'students', 'pdf')['status']);
+    }
+
+    private function pdfText(array $file): string
+    {
+        $this->assertSame(200, $file['status']);
+        if (null === shell_exec('command -v pdftotext')) {
+            self::markTestSkipped('pdftotext is not installed.');
+        }
+        $path = (string) tempnam(sys_get_temp_dir(), 'gb_pdf_');
+        file_put_contents($path, $file['body']);
+        $text = (string) shell_exec('pdftotext -layout '.escapeshellarg($path).' -');
+        unlink($path);
+
+        return (string) preg_replace(['/ +/', '~ ?/ ?~'], [' ', '/'], $text);
+    }
+
+    public function testTheGradesOfALearnerAreForTheTeacherAndForThatLearner(): void
+    {
+        $ctx = $this->bootstrap('grades');
+        $student = $this->gbClient($ctx['s2']);
+        $own = ['userId' => (int) $ctx['s2']->getId()];
+
+        $this->assertSame(200, $this->download($ctx['client'], $ctx['course'], 'grades', 'pdf', $own)['status']);
+        $this->assertSame(200, $this->download($student, $ctx['course'], 'grades', 'pdf')['status']);
+        $this->assertSame(403, $this->download($student, $ctx['course'], 'grades', 'pdf', ['userId' => (int) $ctx['s1']->getId()])['status']);
+        $this->assertSame(403, $this->download($this->gbClient($ctx['outsider']), $ctx['course'], 'grades', 'pdf', $own)['status']);
+        $this->assertSame(403, $this->download($ctx['client'], $ctx['course'], 'grades', 'pdf', ['userId' => (int) $ctx['outsider']->getId()])['status']);
+        $this->assertSame(400, $this->download($ctx['client'], $ctx['course'], 'grades', 'csv', $own)['status']);
+
+        $this->gbSetSetting('gradebook.gradebook_hide_pdf_report_button', 'true');
+        $this->assertSame(403, $this->download($student, $ctx['course'], 'grades', 'pdf')['status']);
+        $this->assertSame(200, $this->download($ctx['client'], $ctx['course'], 'grades', 'pdf', $own)['status']);
+    }
+
+    public function testTheGradesHaveTheWeightsTheStatisticsAndTheComment(): void
+    {
+        $ctx = $this->bootstrap('gradestext');
+        $own = ['userId' => (int) $ctx['s2']->getId()];
+        $this->gbSetSetting('gradebook.gradebook_number_decimals', '0');
+        $this->gbSetSetting('gradebook.gradebook_detailed_admin_view', 'false');
+        $this->gbSetSetting('gradebook.gradebook_pdf_export_settings', '');
+        $this->gbSetSetting('gradebook.hide_gradebook_percentage_user_result', 'true');
+
+        $text = $this->pdfText($this->download($ctx['client'], $ctx['course'], 'grades', 'pdf', $own));
+        $this->assertStringContainsString('Midterm 100 10/20 (50%)', $text);
+        $this->assertStringContainsString('50/100 (50%)', $text);
+        $this->assertStringContainsString('Feedback', $text);
+        $this->assertStringNotContainsString('Best score', $text);
+
+        $this->gbSetSetting('gradebook.gradebook_detailed_admin_view', 'true');
+        $this->gbSetSetting('gradebook.allow_gradebook_comments', 'true');
+        $this->gbSetSetting('gradebook.gradebook_pdf_export_settings', '{"hide_score_weight":true,"hide_feedback_textarea":true}');
+        $report = $this->gbGet($ctx['client'], '/api/gradebook/report', $ctx['course']);
+        $this->gbPost($ctx['client'], '/api/gradebook/comments/action', $ctx['course'], $own + [
+            'comment' => 'Keep going',
+            'categoryId' => $report['category']['id'],
+            'submittedCsrfToken' => $report['commentCsrfToken'],
+        ]);
+        $this->assertResponseIsSuccessful();
+
+        $text = $this->pdfText($this->download($this->gbClient($ctx['s2']), $ctx['course'], 'grades', 'pdf'));
+        $this->assertStringContainsString('Midterm 10/20 (50%) 2/2 15/20 13/20', $text);
+        $this->assertStringContainsString('Keep going', $text, 'The learner reads the comment in the PDF.');
+        $this->assertStringNotContainsString('Feedback', $text);
+        $this->assertStringNotContainsString($ctx['s1']->getUsername(), $text);
+
+        $all = $this->pdfText($this->download($this->gbClient($ctx['teacher']), $ctx['course'], 'students', 'pdf'));
+        $this->assertStringContainsString('Midterm 10/20 (50%) 2/2 15/20 13/20', $all);
+        $this->assertStringContainsString('Midterm 15/20 (75%) 1/2 15/20 13/20', $all);
+    }
+
+    public function testAHiddenAssessmentIsOnlyInTheGradesOfTheTeacher(): void
+    {
+        $ctx = $this->bootstrap('gradeshidden');
+        $evaluation = $this->getEntityManager()->find(GradebookEvaluation::class, $ctx['evaluationId']);
+        $evaluation->setVisible(0);
+        $this->getEntityManager()->flush();
+        $own = ['userId' => (int) $ctx['s2']->getId()];
+
+        $this->assertStringContainsString('Midterm', $this->pdfText($this->download($ctx['client'], $ctx['course'], 'grades', 'pdf', $own)));
+        $this->assertStringNotContainsString('Midterm', $this->pdfText($this->download($this->gbClient($ctx['s2']), $ctx['course'], 'grades', 'pdf')));
     }
 
     public function testNobodyOutsideTheCourseCanDownloadAnything(): void

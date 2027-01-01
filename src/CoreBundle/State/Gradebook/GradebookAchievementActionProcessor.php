@@ -80,7 +80,8 @@ final readonly class GradebookAchievementActionProcessor implements ProcessorInt
             )
             : $rootCategory;
 
-        if (!$category->getVisible()) {
+        // The Gradebook itself has no visibility of its own: only its subcategories can be hidden.
+        if ($category !== $rootCategory && !$category->getVisible()) {
             throw new NotFoundHttpException('The requested Gradebook category was not found.');
         }
 
@@ -117,12 +118,14 @@ final readonly class GradebookAchievementActionProcessor implements ProcessorInt
             return $response;
         }
 
+        $hideDownload = $this->contextResolver->isSettingEnabled('certificate.hide_certificate_export_link')
+            || $this->contextResolver->isSettingEnabled('certificate.hide_certificate_export_link_students');
         $existing = $this->certificateRepository->getCertificateByUserId(
             (int) $category->getId(),
             (int) $learner->getId(),
         );
         if ($existing instanceof GradebookCertificate) {
-            $response->certificate = $this->certificateGenerator->getCertificateSummary($category, $learner, false);
+            $response->certificate = $this->certificateGenerator->getCertificateSummary($category, $learner, $hideDownload);
             $response->message = 'Gradebook achievements synchronized.';
 
             return $response;
@@ -143,7 +146,7 @@ final readonly class GradebookAchievementActionProcessor implements ProcessorInt
             $resolved->session,
         );
         $response->certificateGenerated = true;
-        $response->certificate = $this->certificateGenerator->normalizeCertificate($certificate, false);
+        $response->certificate = $this->certificateGenerator->normalizeCertificate($certificate, $hideDownload);
         $response->message = 'Gradebook achievements synchronized.';
 
         return $response;

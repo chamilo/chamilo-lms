@@ -258,7 +258,7 @@ export default {
 
     // PHP/Symfony does not parse multipart/form-data on PUT, so POST with a
     // method override. baseService sends FormData as multipart automatically.
-    // Returns a Response-like shim because the CRUD store calls response.json().
+    // Returns a Response-like shim because the callers use response.json().
     try {
       const response = await baseService.postRaw(iri, fd, { headers: { "X-HTTP-Method-Override": "PUT" } })
 
@@ -320,9 +320,12 @@ export default {
 
   /**
    * Fetches a single document by its IRI.
+   * @param {string} iri
+   * @param {Object} [params={}] Use { getFile: true } to receive the content of a text file.
+   * @returns {Promise<Object>}
    */
-  async getDocumentByIri(iri) {
-    return baseService.get(iri)
+  async getDocumentByIri(iri, params = {}) {
+    return baseService.get(iri, params)
   },
 
   /**

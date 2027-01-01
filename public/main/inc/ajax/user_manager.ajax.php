@@ -216,32 +216,6 @@ switch ($action) {
         $result['items'] = UserManager::get_tags($_GET['q'], $_GET['field_id'], null, '10');
         echo json_encode($result);
         break;
-    case 'generate_api_key':
-        // Mutates the current user's own API key: the real caller (profile.php) already
-        // sends this as POST, so requiring it here closes the GET-CSRF path without a token.
-        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
-            http_response_code(405);
-            exit;
-        }
-        if (api_is_anonymous()) {
-            echo '';
-        } else {
-            // Close the session as we don't need it any further
-            session_write_close();
-            $array_list_key = [];
-            $user_id = api_get_user_id();
-            $api_service = 'dokeos';
-            $num = UserManager::update_api_key($user_id, $api_service);
-            $array_list_key = UserManager::get_api_keys($user_id, $api_service); ?>
-            <div class="form-group">
-                <label class="col-sm-2 control-label"><?php echo get_lang('My API key'); ?></label>
-                <div class="col-sm-8">
-                    <input type="text" name="api_key_generate" id="id_api_key_generate" class="form-control" value="<?php echo $array_list_key[$num]; ?>"/>
-                </div>
-            </div>
-            <?php
-        }
-        break;
     case 'active_user':
         // State-changing GET request (no page in the code base calls it any more): it needs the session token.
         if (!Security::check_token('get')) {

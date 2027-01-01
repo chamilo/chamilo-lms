@@ -204,7 +204,7 @@ class NotificationEvent extends Model
 
                             $url = $event['link'];
                             if (empty($url)) {
-                                $url = api_get_path(WEB_CODE_PATH).'auth/justification.php#'.$fieldData['code'];
+                                $url = api_get_path(WEB_PLUGIN_PATH).'Justification/upload.php#'.$fieldData['code'];
                             }
 
                             if ($showNotification && false === $read) {

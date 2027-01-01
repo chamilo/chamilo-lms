@@ -16,15 +16,16 @@ use Chamilo\CoreBundle\Entity\GradebookLink;
 use Chamilo\CoreBundle\Entity\GradebookResult;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SkillRelGradebook;
+use Chamilo\CoreBundle\Entity\SkillRelItem;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookRankingHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookScoreModelHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookCertificateGenerator;
-use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
@@ -35,6 +36,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Read-only course Gradebook overview.
@@ -43,13 +45,28 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
  */
 final readonly class GradebookOverviewProvider implements ProviderInterface
 {
+    /**
+     * Type of the activity in the Gradebook => type of the same tool in the skills of the course tools.
+     */
+    private const SKILL_ITEM_TYPES = [
+        GradebookLinkResourceResolver::LINK_EXERCISE => 1,
+        GradebookLinkResourceResolver::LINK_HOTPOTATOES => 2,
+        GradebookLinkResourceResolver::LINK_LEARNING_PATH => 4,
+        GradebookLinkResourceResolver::LINK_ASSIGNMENT => 6,
+        GradebookLinkResourceResolver::LINK_ATTENDANCE => 8,
+        GradebookLinkResourceResolver::LINK_SURVEY => 9,
+        GradebookLinkResourceResolver::LINK_FORUM_THREAD => 10,
+    ];
+
     public function __construct(
         private CidReqHelper $cidReqHelper,
         private RequestStack $requestStack,
         private EntityManagerInterface $entityManager,
         private Security $security,
         private SettingsManager $settingsManager,
-        private CourseSettingPolicyManager $courseSettingPolicyManager,
+        private GradebookScoreModelHelper $scoreModelHelper,
+        private GradebookRankingHelper $rankingHelper,
+        private TranslatorInterface $translator,
         private CsrfTokenManagerInterface $csrfTokenManager,
         private GradebookLinkResourceResolver $linkResourceResolver,
         private GradebookScoreCalculator $scoreCalculator,
@@ -99,11 +116,12 @@ final readonly class GradebookOverviewProvider implements ProviderInterface
             && !$this->security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER')
             && ($this->security->isGranted('ROLE_CURRENT_COURSE_STUDENT')
                 || $this->security->isGranted('ROLE_CURRENT_COURSE_SESSION_STUDENT'));
-        $scoreModelMax = $this->getCourseScoreModelMax($course);
+        $scoreModelMax = $this->scoreModelHelper->getMaxScore($course);
         $overview->settings = [
             ...$this->getSettings(),
             'studentView' => $isStudentView,
             'scoreModelMax' => $scoreModelMax,
+            'scoreModelLevels' => $this->scoreModelHelper->getLevels($course),
         ];
         $overview->context = [
             'cid' => (int) $course->getId(),
@@ -156,6 +174,7 @@ final readonly class GradebookOverviewProvider implements ProviderInterface
                     $overview->settings,
                 );
             }
+            $overview->scoreSummary['scoreLevel'] = $this->getScoreLevel($overview->scoreSummary, $course);
         }
         $overview->categoryTrail = $this->buildCategoryTrail($currentCategory, $rootCategory);
         $overview->categoryOptions = $this->buildCategoryOptions($rootCategory, $canViewAll);
@@ -346,6 +365,7 @@ final readonly class GradebookOverviewProvider implements ProviderInterface
         int $groupId,
         bool $detailedStatsEnabled,
         array $students,
+        bool $withChildren = true,
     ): array {
         $items = [];
 
@@ -373,6 +393,20 @@ final readonly class GradebookOverviewProvider implements ProviderInterface
                 'linkType' => null,
                 'linkTypeLabel' => null,
             ];
+            if ($withChildren) {
+                $categoryItem['children'] = $this->getItems(
+                    $subCategory,
+                    $course,
+                    $session,
+                    $user,
+                    $canViewAll,
+                    $canManage,
+                    $groupId,
+                    $detailedStatsEnabled,
+                    $students,
+                    false,
+                );
+            }
             if (!$canViewAll) {
                 $categoryResult = $this->scoreCalculator->calculateCategory(
                     $subCategory,
@@ -390,6 +424,7 @@ final readonly class GradebookOverviewProvider implements ProviderInterface
                     ...$categoryItem,
                     ...$categoryResult,
                 ];
+                $categoryItem['scoreLevel'] = $this->getScoreLevel($categoryItem, $course);
                 if ($detailedStatsEnabled) {
                     $categoryItem['stats'] = $this->convertStatisticsToExercisePlatformScale(
                         $this->statisticsCalculator->calculate(
@@ -434,6 +469,12 @@ final readonly class GradebookOverviewProvider implements ProviderInterface
                         ...$configuredResult,
                     ];
                 }
+                $evaluationItem = [
+                    ...$evaluationItem,
+                    'scoreLevel' => $this->getScoreLevel($evaluationItem, $course),
+                    'customScore' => $this->getCustomScore($evaluationItem, $category),
+                    'belowMinimum' => $this->isBelowMinimum($evaluationItem, $evaluation->getMinScore()),
+                ];
                 if ($detailedStatsEnabled) {
                     $evaluationItem['stats'] = $this->statisticsCalculator->calculate(
                         $evaluation,
@@ -467,11 +508,13 @@ final readonly class GradebookOverviewProvider implements ProviderInterface
                 $groupId,
                 $canManage,
             );
+            $normalizedLink['skills'] = $this->getLinkSkills((int) $link->getType(), (int) $normalizedLink['refId']);
             if (!$canViewAll && $this->isSettingEnabled('gradebook.gradebook_hide_link_to_item_for_student')) {
                 $normalizedLink['url'] = null;
             }
             if (!$canViewAll) {
                 $linkResult = $this->scoreCalculator->calculateLink($link, $user, $course, $session);
+                $normalizedLink['belowMinimum'] = $this->isBelowMinimum($linkResult, $link->getMinScore());
                 if (GradebookLinkResourceResolver::LINK_EXERCISE === (int) $link->getType()) {
                     $linkResult = $this->convertScoreToExercisePlatformScale(
                         $linkResult,
@@ -490,6 +533,7 @@ final readonly class GradebookOverviewProvider implements ProviderInterface
                     $session,
                 );
                 if (null !== $configuredResult) {
+                    $normalizedLink['belowMinimum'] = $this->isBelowMinimum($configuredResult, $link->getMinScore());
                     if (GradebookLinkResourceResolver::LINK_EXERCISE === (int) $link->getType()) {
                         $configuredResult = $this->convertScoreToExercisePlatformScale(
                             $configuredResult,
@@ -501,6 +545,11 @@ final readonly class GradebookOverviewProvider implements ProviderInterface
                         ...$configuredResult,
                     ];
                 }
+                $normalizedLink['scoreLevel'] = $this->getScoreLevel($normalizedLink, $course);
+                // The tests have always been shown without the name of the score range.
+                $normalizedLink['customScore'] = GradebookLinkResourceResolver::LINK_EXERCISE !== (int) $link->getType()
+                    ? $this->getCustomScore($normalizedLink, $category)
+                    : null;
                 if ($detailedStatsEnabled) {
                     $normalizedLink['stats'] = $this->convertStatisticsToExercisePlatformScale(
                         $this->statisticsCalculator->calculate(
@@ -526,6 +575,74 @@ final readonly class GradebookOverviewProvider implements ProviderInterface
         );
 
         return array_values($items);
+    }
+
+    /**
+     * The level of the score model that replaces a score, unless the platform forces a score format.
+     *
+     * @param array<string, mixed> $result
+     *
+     * @return array{label: string, cssClass: string, showLabel: bool}|null
+     */
+    private function getScoreLevel(array $result, Course $course): ?array
+    {
+        if (true !== ($result['hasResult'] ?? false)
+            || !is_numeric($result['percentage'] ?? null)
+            || ($this->getNumericSetting('exercise.exercise_score_format') ?? 0.0) > 0.0
+        ) {
+            return null;
+        }
+
+        $model = $this->scoreModelHelper->getModel($course);
+        $level = null !== $model ? $this->scoreModelHelper->resolveLevel($model, (float) $result['percentage']) : null;
+        if (null !== $level && '' !== $level['label']) {
+            $level['label'] = $this->translator->trans($level['label']);
+        }
+
+        return $level;
+    }
+
+    /**
+     * The name that the teacher or the platform gives to the range of a score (gradebook_score_display_custom).
+     *
+     * @param array<string, mixed> $result
+     */
+    private function getCustomScore(array $result, GradebookCategory $category): ?string
+    {
+        return true === ($result['hasResult'] ?? false) && is_numeric($result['percentage'] ?? null)
+            ? $this->rankingHelper->resolve((float) $result['percentage'], $this->rankingHelper->getRanges($category))
+            : null;
+    }
+
+    /**
+     * @param array<string, mixed> $result
+     */
+    private function isBelowMinimum(array $result, float|int|string|null $minScore): bool
+    {
+        return null !== $minScore && is_numeric($result['score'] ?? null) && (float) $result['score'] < (float) $minScore;
+    }
+
+    /**
+     * The skills that the linked tool gives (skill.allow_skill_rel_items).
+     *
+     * @return list<string>
+     */
+    private function getLinkSkills(int $linkType, int $refId): array
+    {
+        $itemType = self::SKILL_ITEM_TYPES[$linkType] ?? null;
+        if (null === $itemType || $refId <= 0 || !$this->isSettingEnabled('skill.allow_skill_rel_items')) {
+            return [];
+        }
+
+        $relations = $this->entityManager->getRepository(SkillRelItem::class)->findBy(
+            ['itemId' => $refId, 'itemType' => $itemType],
+            ['id' => 'ASC'],
+        );
+
+        return array_map(
+            static fn (SkillRelItem $relation): string => (string) $relation->getSkill()->getTitle(),
+            array_values($relations),
+        );
     }
 
     /**
@@ -691,61 +808,6 @@ final readonly class GradebookOverviewProvider implements ProviderInterface
         ;
 
         return $count > 0;
-    }
-
-    private function getCourseScoreModelMax(Course $course): ?float
-    {
-        $setting = $this->settingsManager->getSetting('exercise.score_grade_model', true);
-        if (!\is_array($setting) || !isset($setting['models']) || !\is_array($setting['models']) || [] === $setting['models']) {
-            return null;
-        }
-
-        $modelId = -1;
-        $courseSettings = $this->entityManager->getRepository(CCourseSetting::class)->findBy(
-            ['cId' => (int) $course->getId(), 'variable' => 'score_model_id'],
-            ['iid' => 'ASC'],
-        );
-        foreach ($courseSettings as $courseSetting) {
-            if (!$courseSetting instanceof CCourseSetting || null === $courseSetting->getValue()) {
-                continue;
-            }
-            $modelId = (int) $courseSetting->getValue();
-
-            break;
-        }
-
-        $modelId = (int) $this->courseSettingPolicyManager->effectiveValue(
-            'score_model_id',
-            -1 === $modelId ? null : (string) $modelId,
-            '-1',
-        );
-
-        $selectedModel = $setting['models'][0];
-        if (-1 !== $modelId) {
-            foreach ($setting['models'] as $model) {
-                if (\is_array($model) && (int) ($model['id'] ?? 0) === $modelId) {
-                    $selectedModel = $model;
-
-                    break;
-                }
-            }
-        }
-
-        if (!\is_array($selectedModel) || !isset($selectedModel['score_list']) || !\is_array($selectedModel['score_list'])) {
-            return null;
-        }
-
-        $max = null;
-        foreach ($selectedModel['score_list'] as $item) {
-            if (!\is_array($item) || !isset($item['max']) || !is_numeric($item['max'])) {
-                continue;
-            }
-
-            // Legacy EvalForm uses the last score model item as the evaluation maximum.
-            $max = (float) $item['max'];
-        }
-
-        return $max;
     }
 
     /**

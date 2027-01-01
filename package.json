@@ -116,9 +116,7 @@
     "vue-perfect-scrollbar": "^0.2.1",
     "vue-router": "5.4.0",
     "vue-toastification": "^2.0.0-rc.5",
-    "vuedraggable": "^4.1.0",
-    "vuex": "^4.1.0",
-    "vuex-map-fields": "^1.4.1"
+    "vuedraggable": "^4.1.0"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",

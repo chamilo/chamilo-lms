@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookStatisticsHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\SessionContentWriteHelper;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
@@ -70,6 +71,7 @@ final readonly class ExerciseListActionProcessor implements ProcessorInterface
         private GradebookLinkManager $gradebookLinkManager,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private SessionContentWriteHelper $sessionContentWriteHelper,
+        private GradebookStatisticsHelper $gradebookStatisticsHelper,
     ) {}
 
     /**
@@ -98,6 +100,11 @@ final readonly class ExerciseListActionProcessor implements ProcessorInterface
         if (self::ACTION_CLEAN_ALL_RESULTS === $action) {
             $message = $this->cleanAllResults($course, $session);
             $this->entityManager->flush();
+            foreach ($this->getExercisesFromCurrentContext($course, $session) as $cleanedQuiz) {
+                if (!$this->gradebookLinkManager->isResourceLocked($course, $session, GradebookLinkResourceResolver::LINK_EXERCISE, (int) $cleanedQuiz->getIid())) {
+                    $this->gradebookStatisticsHelper->refreshExercise($cleanedQuiz, $course, $session);
+                }
+            }
 
             $response = new ExerciseList();
             $response->exerciseId = 0;
@@ -134,6 +141,9 @@ final readonly class ExerciseListActionProcessor implements ProcessorInterface
         };
 
         $this->entityManager->flush();
+        if (self::ACTION_CLEAN_RESULTS === $action) {
+            $this->gradebookStatisticsHelper->refreshExercise($quiz, $course, $session);
+        }
 
         $response = new ExerciseList();
         $response->exerciseId = $exerciseId;

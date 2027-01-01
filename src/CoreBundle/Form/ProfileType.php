@@ -7,8 +7,14 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Form;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Form\Type\HtmlEditorType;
 use Chamilo\CoreBundle\Form\Type\IllustrationType;
+use Chamilo\CoreBundle\Helpers\ThemeHelper;
+use Chamilo\CoreBundle\Helpers\User\OwnEmailChangePolicy;
+use Chamilo\CoreBundle\Helpers\User\UserConditionFields;
+use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
+use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\User\ProfileNotificationPreferences;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeZone;
@@ -26,8 +32,10 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Constraints\Email as EmailConstraint;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Throwable;
 
 use const JSON_THROW_ON_ERROR;
@@ -37,10 +45,22 @@ use const JSON_THROW_ON_ERROR;
  */
 class ProfileType extends AbstractType
 {
+    private const array PORTFOLIO_FIELDS = [
+        'competences' => 'My competences',
+        'diplomas' => 'My diplomas',
+        'teach' => 'What I can teach',
+        'openarea' => 'My personal open area',
+    ];
+
     public function __construct(
         private readonly LanguageRepository $languageRepository,
         private readonly SettingsManager $settingsManager,
         private readonly ProfileNotificationPreferences $notificationPreferences,
+        private readonly ThemeHelper $themeHelper,
+        private readonly OwnEmailChangePolicy $ownEmailChangePolicy,
+        private readonly UserConditionFields $userConditionFields,
+        private readonly UsernameHelper $usernameHelper,
+        private readonly UserRepository $userRepository,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
     ) {}
@@ -106,7 +126,9 @@ class ProfileType extends AbstractType
         $requiredHigh = $expand($requiredOptions);
 
         $languages = array_flip($this->languageRepository->getAllAvailableToArray(true, true));
-        $ignoredKeys = ['theme'];
+        $loginIsEmail = 'true' === (string) $this->settingsManager->getSetting('profile.login_is_email', true);
+        $user = $builder->getData();
+        $userThemeEnabled = 'true' === (string) $this->settingsManager->getSetting('profile.user_selected_theme', true);
 
         $pauseTrainingFields = [
             'pause_formation',
@@ -135,6 +157,9 @@ class ProfileType extends AbstractType
                 'field' => 'email',
                 'type' => EmailType::class,
                 'label' => 'E-mail',
+                'form_options' => [
+                    'constraints' => $loginIsEmail ? [$this->emailAsUsernameConstraint($user)] : [],
+                ],
             ],
             'picture' => [
                 'field' => 'illustration',
@@ -146,6 +171,10 @@ class ProfileType extends AbstractType
                 'field' => 'login',
                 'type' => TextType::class,
                 'label' => 'Username',
+                'form_options' => [
+                    'property_path' => 'username',
+                    'constraints' => [$this->usernameConstraint($user)],
+                ],
             ],
             'password' => [
                 'field' => 'password',
@@ -176,8 +205,18 @@ class ProfileType extends AbstractType
             ],
             'theme' => [
                 'field' => 'theme',
-                'type' => TextType::class,
-                'label' => 'Theme (stylesheet)',
+                'type' => ChoiceType::class,
+                'label' => 'Graphical theme',
+                'form_options' => function (): array {
+                    $themes = $this->themeHelper->getSelectableThemes();
+
+                    return [
+                        'choices' => array_map('strval', array_keys($themes)),
+                        'choice_label' => static fn (string $slug): string => $themes[$slug],
+                        'choice_translation_domain' => false,
+                        'placeholder' => 'Platform default',
+                    ];
+                },
             ],
             'date_of_birth' => [
                 'field' => 'date_of_birth',
@@ -222,11 +261,11 @@ class ProfileType extends AbstractType
             $fieldsVisibility,
             $visibleHigh,
             $hasFine,
-            $ignoredKeys,
+            $userThemeEnabled,
             $usersTimezonesEnabled,
             $addressGeolocalizationEnabled
         ): bool {
-            if (\in_array($key, $ignoredKeys, true)) {
+            if ('theme' === $key && !$userThemeEnabled) {
                 return false;
             }
 
@@ -258,11 +297,11 @@ class ProfileType extends AbstractType
         ) use (
             $fieldsVisibility,
             $editableHigh,
-            $ignoredKeys,
+            $loginIsEmail,
             $usersTimezonesEnabled,
             $addressGeolocalizationEnabled
         ): bool {
-            if (\in_array($key, $ignoredKeys, true)) {
+            if ('login' === $key && $loginIsEmail) {
                 return false;
             }
 
@@ -379,6 +418,16 @@ class ProfileType extends AbstractType
 
             $builder->add($fieldConfig['field'], $fieldConfig['type'], $opts);
 
+            if ('email' === $key && $isEditable && $user instanceof User && $this->ownEmailChangePolicy->requiresPassword($user)) {
+                $builder->add('current_password', PasswordType::class, [
+                    'label' => 'Current password',
+                    'help' => 'In order to change your e-mail address, you are required to confirm your password',
+                    'mapped' => false,
+                    'required' => false,
+                    'attr' => ['autocomplete' => 'current-password'],
+                ]);
+            }
+
             if ('picture' === $key && $isEditable) {
                 $builder->add('illustration_crop', HiddenType::class, [
                     'mapped' => false,
@@ -427,6 +476,12 @@ class ProfileType extends AbstractType
             $builder->add($tzCfg['field'], $tzCfg['type'], $opts);
         }
 
+        if ('true' === (string) $this->settingsManager->getSetting('profile.extended_profile', true)) {
+            foreach (self::PORTFOLIO_FIELDS as $field => $label) {
+                $builder->add($field, HtmlEditorType::class, ['label' => $label, 'required' => false]);
+            }
+        }
+
         $builder->addEventListener(FormEvents::PRE_SUBMIT, static function (FormEvent $event): void {
             $data = $event->getData();
             if (!\is_array($data)) {
@@ -444,7 +499,6 @@ class ProfileType extends AbstractType
             $event->setData($data);
         });
 
-        $user = $builder->getData();
         if ($user instanceof User) {
             $this->notificationPreferences->addFields($builder, $user, $fieldsVisibility);
         }
@@ -455,9 +509,6 @@ class ProfileType extends AbstractType
 
         if ($hasFine) {
             foreach ($fieldsVisibility as $key => $bool) {
-                if (\in_array($key, $ignoredKeys, true)) {
-                    continue;
-                }
                 if (!\in_array($key, $coreKeys, true)) {
                     $extraAllowlist[] = $key;
                     $extraEditableMap[$key] = (bool) $bool;
@@ -465,9 +516,13 @@ class ProfileType extends AbstractType
             }
         }
 
+        foreach ($this->userConditionFields->getVariables() as $variable) {
+            $extraEditableMap[$variable] = false;
+        }
+
         $showPauseTrainingFields = $this->shouldShowPauseTrainingFields();
 
-        if ($extraAllowlist || $showPauseTrainingFields) {
+        if (!$hasFine || $extraAllowlist || $showPauseTrainingFields) {
             $builder->add('extra_fields', ExtraFieldType::class, [
                 'mapped' => false,
                 'label' => false,
@@ -478,6 +533,8 @@ class ProfileType extends AbstractType
                 'forced_editable_map' => $showPauseTrainingFields ? array_fill_keys($pauseTrainingFields, true) : [],
                 'excluded_variables' => array_merge(
                     ProfileNotificationPreferences::VARIABLES,
+                    // The time zone of the user has its own field.
+                    ['timezone'],
                     $showPauseTrainingFields ? [] : $pauseTrainingFields,
                 ),
                 'item' => $builder->getData(),
@@ -495,6 +552,57 @@ class ProfileType extends AbstractType
 
         $resolver->setAllowedTypes('include_password_field', 'bool');
         $resolver->setAllowedTypes('has_illustration', 'bool');
+    }
+
+    /**
+     * Only a new username is checked: one that another tool created earlier must not block the profile.
+     */
+    private function usernameConstraint(mixed $user): Callback
+    {
+        $stored = $user instanceof User ? $user->getUsername() : '';
+
+        return new Callback(function (?string $username, ExecutionContextInterface $context) use ($stored): void {
+            $username = (string) $username;
+            if ($username === $stored) {
+                return;
+            }
+
+            if (\strlen($username) > User::USERNAME_MAX_LENGTH) {
+                $context->buildViolation('The login needs to be maximum %s characters long')
+                    ->setParameter('%s', (string) User::USERNAME_MAX_LENGTH)
+                    ->setTranslationDomain('messages')
+                    ->addViolation()
+                ;
+            } elseif (!$this->usernameHelper->isValid($username)) {
+                $context->buildViolation('Your login can only contain letters, numbers and _.-')
+                    ->setTranslationDomain('messages')
+                    ->addViolation()
+                ;
+            }
+        });
+    }
+
+    /**
+     * With profile.login_is_email a new address is a new username too, so nobody else may have it.
+     */
+    private function emailAsUsernameConstraint(mixed $user): Callback
+    {
+        $stored = $user instanceof User ? $user->getEmail() : '';
+        $userId = $user instanceof User ? $user->getId() : null;
+
+        return new Callback(function (?string $email, ExecutionContextInterface $context) use ($stored, $userId): void {
+            if ((string) $email === $stored) {
+                return;
+            }
+
+            $owner = $this->userRepository->loadUserByIdentifier((string) $email);
+            if (null !== $owner && $owner->getId() !== $userId) {
+                $context->buildViolation('This login is already in use')
+                    ->setTranslationDomain('messages')
+                    ->addViolation()
+                ;
+            }
+        });
     }
 
     private function addConstraintIfMissing(array $constraints, string $constraintClass, object $constraint): array

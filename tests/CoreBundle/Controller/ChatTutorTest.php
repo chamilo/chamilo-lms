@@ -65,7 +65,7 @@ final class ChatTutorTest extends AbstractApiTest
 
         $this->assertSame(0, $this->call('POST', 'send', ['to' => self::AI, 'message' => '  '])['data']['id']);
         $this->assertSame(422, $this->call('POST', 'send', ['to' => self::AI, 'message' => str_repeat('a', 20000)])['status']);
-        $this->assertSame([], $this->sent);
+        $this->assertCount(0, $this->sent);
 
         $sent = $this->call('POST', 'send', [
             'to' => self::AI,

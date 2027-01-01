@@ -3,7 +3,6 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex"
 import Loading from "../../components/Loading.vue"
 import Toolbar from "../../components/Toolbar.vue"
 import { useRoute, useRouter } from "vue-router"
@@ -26,19 +25,16 @@ export default {
 
     const { isAuthenticated, isAdmin, user } = storeToRefs(securityStore)
 
-    router.push({ name: `PersonalFileList`, params: { node: user.value.resourceNode["id"] } }).catch(() => {})
+    // The other child pages open at their own URL.
+    if (["personal_files", "PersonalFileList"].includes(route.name)) {
+      router.push({ name: `PersonalFileList`, params: { node: user.value.resourceNode["id"] } }).catch(() => {})
+    }
 
     return {
       currentUser: user,
       isAdmin,
       isAuthenticated,
     }
-  },
-  computed: {
-    // From crud.js list function
-    ...mapGetters("resourcenode", {
-      resourceNode: "getResourceNode",
-    }),
   },
 }
 </script>

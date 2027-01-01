@@ -30,6 +30,8 @@ use const JSON_PRETTY_PRINT;
 use const JSON_THROW_ON_ERROR;
 use const JSON_UNESCAPED_SLASHES;
 use const PATHINFO_EXTENSION;
+use const SORT_FLAG_CASE;
+use const SORT_NATURAL;
 
 final class ThemeHelper
 {
@@ -157,6 +159,32 @@ final class ThemeHelper
         }
 
         return $visualTheme;
+    }
+
+    /**
+     * The color themes a user may choose: those of the current access URL or, when it has none, those of the first
+     * one, as on the colors page.
+     *
+     * @return array<string, string> slug => title
+     */
+    public function getSelectableThemes(): array
+    {
+        $colorThemes = $this->accessUrlHelper->getCurrent()?->getColorThemes();
+        if (null === $colorThemes || $colorThemes->isEmpty()) {
+            $colorThemes = $this->accessUrlHelper->getFirstAccessUrl()?->getColorThemes();
+        }
+
+        $themes = [];
+        foreach ($colorThemes ?? [] as $relation) {
+            $colorTheme = $relation->getColorTheme();
+            $slug = (string) $colorTheme?->getSlug();
+            if ('' !== $slug) {
+                $themes[$slug] = (string) $colorTheme->getTitle();
+            }
+        }
+        asort($themes, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return $themes;
     }
 
     /**

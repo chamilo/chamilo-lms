@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseHotspotGeometryHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseLearnpathVisibilityHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookStatisticsHelper;
 use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\TrackEExerciseRepository;
@@ -113,6 +114,7 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
         private ExerciseReachedQuestionResolver $reachedQuestionResolver,
         private TrackEExerciseRepository $trackEExerciseRepository,
         private CLpItemRepository $lpItemRepository,
+        private GradebookStatisticsHelper $gradebookStatisticsHelper,
     ) {}
 
     /**
@@ -233,6 +235,8 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
         $learnpathTracking = $this->synchronizeLearnpathTracking($request, $attempt, $quiz, $course, $session, $user);
 
         $this->entityManager->flush();
+        // Before the certificate, which is given on the score of the Gradebook.
+        $this->gradebookStatisticsHelper->refreshExercise($quiz, $course, $session);
 
         // Side effect only: the result page (ExerciseRuntimeResultProvider) reads the certificate
         // back separately, so its own eligibility check runs on the score just persisted above.

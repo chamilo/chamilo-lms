@@ -1,182 +1,165 @@
 <template>
-  <div>
-    <Button
-      :label="$t('Back')"
-      icon="mdi mdi-chevron-left rtl:rotate-180"
-      @click="goBack"
+  <SectionHeader
+    :show-student-view-button="false"
+    :title="item?.title ?? t('File')"
+    size="3"
+  >
+    <BaseButton
+      :label="t('Back')"
+      :route="listRoute"
+      icon="back"
+      only-icon
+      type="tertiary-alternative-text"
     />
-    <Toolbar
-      v-if="item && isCurrentTeacher"
-      :handle-delete="del"
-      :handle-edit="editHandler"
-    >
-    </Toolbar>
+    <template v-if="canEdit">
+      <BaseButton
+        :label="t('Edit')"
+        :route="{ name: 'PersonalFileUpdate', params: { node: route.params.node }, query: { id: item['@id'] } }"
+        icon="edit"
+        only-icon
+        type="secondary-text"
+      />
+      <BaseButton
+        :label="t('Delete')"
+        icon="delete"
+        only-icon
+        type="danger-text"
+        @click="confirmDelete"
+      />
+    </template>
+  </SectionHeader>
 
-    <p
-      v-if="item"
-      class="text-lg"
-    >
-      {{ item["title"] }}
-    </p>
-
-    <div
-      v-if="item"
-      class="flex flex-row"
-    >
-      <div class="w-1/2">
-        <div
-          v-if="item.resourceNode.firstResourceFile"
-          class="flex justify-center"
-        >
-          <div class="w-64">
-            <q-img
-              v-if="item.resourceNode.firstResourceFile.image"
-              :src="item['contentUrl'] + '&w=300'"
-              spinner-color="primary"
-            />
-            <span v-else-if="item.resourceNode.firstResourceFile.video">
-              <video controls>
-                <source :src="item['contentUrl']" />
-              </video>
-            </span>
-            <span v-else>
-              <q-btn
-                :to="item['downloadUrl']"
-                class="btn btn--primary"
-              >
-                <v-icon icon="mdi-file-download" />
-                {{ $t("Download file") }}
-              </q-btn>
-            </span>
-          </div>
-        </div>
-        <div
-          v-else
-          class="flex justify-center"
-        >
-          <v-icon icon="mdi-folder" />
-        </div>
-      </div>
-
-      <span class="w-1/2">
-        <q-markup-table>
-          <tbody>
-            <tr>
-              <td>
-                <strong>{{ $t("Author") }}</strong>
-              </td>
-              <td>
-                {{ item["resourceNode"].creator.username }}
-              </td>
-              <td></td>
-              <td />
-            </tr>
-            <tr>
-              <td>
-                <strong>{{ $t("Comment") }}</strong>
-              </td>
-              <td>
-                {{ item["comment"] }}
-              </td>
-            </tr>
-            <tr>
-              <td>
-                <strong>{{ $t("Created at") }}</strong>
-              </td>
-              <td>
-                {{ item["resourceNode"] ? relativeDatetime(item["resourceNode"].createdAt) : "" }}
-              </td>
-              <td />
-            </tr>
-            <tr>
-              <td>
-                <strong>{{ $t("Updated at") }}</strong>
-              </td>
-              <td>
-                {{ item["resourceNode"] ? relativeDatetime(item["resourceNode"].updatedAt) : "" }}
-              </td>
-              <td />
-            </tr>
-            <tr v-if="item.resourceNode.firstResourceFile">
-              <td>
-                <strong>{{ $t("File") }}</strong>
-              </td>
-              <td>
-                <div>
-                  <a
-                    :href="item['downloadUrl']"
-                    class="btn btn--primary"
-                  >
-                    <v-icon icon="mdi-file-download" />
-                    {{ $t("Download file") }}
-                  </a>
-                </div>
-              </td>
-              <td />
-            </tr>
-          </tbody>
-        </q-markup-table>
-
-        <hr />
-        <ShowLinks :item="item" />
-      </span>
+  <div
+    v-if="item"
+    class="flex flex-col gap-4 md:flex-row"
+  >
+    <div class="flex justify-center md:w-1/2">
+      <img
+        v-if="file?.image"
+        :alt="item.title"
+        :src="item.contentUrl"
+        class="max-w-full"
+      />
+      <video
+        v-else-if="file?.video"
+        class="max-w-full"
+        controls
+      >
+        <source :src="item.contentUrl" />
+      </video>
+      <BaseIcon
+        v-else
+        :icon="file ? 'file-generic' : 'folder-generic'"
+        size="big"
+      />
     </div>
 
-    <Loading :visible="isLoading" />
+    <div class="flex flex-col gap-4 md:w-1/2">
+      <dl class="flex flex-col gap-4">
+        <div
+          v-for="{ label, value } in details"
+          :key="label"
+        >
+          <dt class="text-caption text-gray-90">{{ label }}</dt>
+          <dd>{{ value || "-" }}</dd>
+        </div>
+      </dl>
+
+      <div v-if="file">
+        <BaseButton
+          :label="t('Download file')"
+          :to-url="item.downloadUrl"
+          icon="download"
+          type="primary"
+        />
+      </div>
+
+      <ShowLinks :item="item" />
+    </div>
   </div>
+
+  <Loading :visible="isLoading" />
 </template>
 
-<script>
-import { mapActions, mapGetters } from "vuex"
-import { mapFields } from "vuex-map-fields"
+<script setup>
+import { computed, onMounted, ref } from "vue"
+import { useI18n } from "vue-i18n"
+import { useRoute, useRouter } from "vue-router"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import Loading from "../../components/Loading.vue"
-import ShowMixin from "../../mixins/ShowMixin"
-import Toolbar from "../../components/Toolbar.vue"
-
 import ShowLinks from "../../components/resource_links/ShowLinks.vue"
 import { useFormatDate } from "../../composables/formatDate"
+import { useNotification } from "../../composables/notification"
+import { useConfirmation } from "../../composables/useConfirmation"
+import personalFileService from "../../services/personalfile"
 import { useSecurityStore } from "../../store/securityStore"
-import { storeToRefs } from "pinia"
+import { getResourceIri } from "../../utils/resourceIri"
 
-const servicePrefix = "PersonalFile"
+defineOptions({ name: "PersonalFileShow" })
 
-export default {
-  name: "PersonalFileShow",
-  components: {
-    Loading,
-    Toolbar,
-    ShowLinks,
-  },
-  mixins: [ShowMixin],
-  data() {
-    const { relativeDatetime } = useFormatDate()
-    const securityStore = useSecurityStore()
+const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
+const { relativeDatetime } = useFormatDate()
+const { showErrorNotification, showSuccessNotification } = useNotification()
+const { requireConfirmation } = useConfirmation()
+const securityStore = useSecurityStore()
 
-    const { isAuthenticated, isAdmin, isCurrentTeacher } = storeToRefs(securityStore)
+const item = ref(null)
+const isLoading = ref(true)
 
-    return {
-      relativeDatetime,
-      isAuthenticated,
-      isAdmin,
-      isCurrentTeacher,
-    }
-  },
-  computed: {
-    ...mapFields("personalfile", {
-      isLoading: "isLoading",
-    }),
-    ...mapGetters("personalfile", ["find"]),
-  },
-  methods: {
-    goBack() {
-      this.$router.go(-1)
+const listRoute = computed(() => ({ name: "PersonalFileList", params: { node: route.params.node } }))
+const file = computed(() => item.value?.resourceNode.firstResourceFile)
+
+// The API checks the same rule: a user with whom the file is shared can only read it.
+const canEdit = computed(
+  () =>
+    null !== item.value &&
+    (securityStore.isAdmin || item.value.resourceNode.creator?.["@id"] === securityStore.user?.["@id"]),
+)
+
+const details = computed(() => [
+  { label: t("Author"), value: item.value.resourceNode.creator?.username },
+  { label: t("Comment"), value: item.value.comment },
+  { label: t("Created at"), value: relativeDatetime(item.value.resourceNode.createdAt) },
+  { label: t("Updated at"), value: relativeDatetime(item.value.resourceNode.updatedAt) },
+])
+
+/**
+ * Asks for confirmation, deletes the file and goes back to the list.
+ */
+function confirmDelete() {
+  requireConfirmation({
+    message: t("Are you sure you want to delete {0}?", [item.value.title]),
+    accept: async () => {
+      try {
+        await personalFileService.deleteFile(item.value["@id"])
+        showSuccessNotification(t("Deleted"))
+        await router.push(listRoute.value)
+      } catch (error) {
+        showErrorNotification(error)
+      }
     },
-    ...mapActions("personalfile", {
-      deleteItem: "del",
-      reset: "resetShow",
-      retrieve: "loadWithQuery",
-    }),
-  },
-  servicePrefix,
+  })
 }
+
+onMounted(async () => {
+  const iri = getResourceIri(route.query.id, "personal_files")
+
+  if (!iri) {
+    await router.replace(listRoute.value)
+
+    return
+  }
+
+  try {
+    item.value = await personalFileService.findByIri(iri)
+  } catch (error) {
+    showErrorNotification(error)
+  } finally {
+    isLoading.value = false
+  }
+})
 </script>

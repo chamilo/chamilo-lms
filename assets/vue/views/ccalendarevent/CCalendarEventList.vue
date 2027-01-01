@@ -80,14 +80,14 @@
         />
 
         <BaseButton
-          v-if="allowToEdit && showDeleteButton"
+          v-if="canDeleteEvent || userLink"
           :label="t('Delete')"
           icon="delete"
           type="danger"
           @click="confirmDelete"
         />
         <BaseButton
-          v-if="allowToEdit && showDeleteButton && item.seriesId"
+          v-if="canDeleteEvent && item.seriesId"
           :label="t('Delete all items')"
           icon="delete"
           type="danger"
@@ -136,7 +136,6 @@
 
 <script setup>
 import { computed, reactive, ref, watch } from "vue"
-import { useStore } from "vuex"
 import { useI18n } from "vue-i18n"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useFormatDate } from "../../composables/formatDate"
@@ -161,6 +160,7 @@ import CalendarSectionHeader from "../../components/ccalendarevent/CalendarSecti
 import CalendarRecipientFilter from "../../components/ccalendarevent/CalendarRecipientFilter.vue"
 import { useCalendarActionButtons } from "../../composables/calendar/calendarActionButtons"
 import { useCalendarEvent } from "../../composables/calendar/calendarEvent"
+import cCalendarEventService from "../../services/ccalendarevent"
 import resourceLinkService from "../../services/resourceLinkService"
 import { useSecurityStore } from "../../store/securityStore"
 import { useCourseSettings } from "../../store/courseSettingStore"
@@ -168,7 +168,6 @@ import { usePlatformConfig } from "../../store/platformConfig"
 import baseService from "../../services/baseService"
 import announcementService from "../../services/announcementService"
 
-const store = useStore()
 const securityStore = useSecurityStore()
 const platformConfigStore = usePlatformConfig()
 const { requireConfirmation } = useConfirmation()
@@ -178,7 +177,8 @@ const { course, session, group } = storeToRefs(cidReqStore)
 const { abbreviatedDatetime, getCurrentTimezone } = useFormatDate()
 const { showAddButton } = useCalendarActionButtons()
 
-const { isEditableByUser, allowSubscribeToEvent, allowUnsubscribeToEvent, getCalendarEvents } = useCalendarEvent()
+const { findUserLink, isEditableByUser, allowSubscribeToEvent, allowUnsubscribeToEvent, getCalendarEvents } =
+  useCalendarEvent()
 
 const item = ref({})
 const dialog = ref(false)
@@ -811,11 +811,11 @@ const showEditButton = computed(() => {
   return allowToEdit.value && allowAction(item.value.type)
 })
 
-const showDeleteButton = computed(() => {
-  return (
-    (isEditableByUser(item.value, securityStore.user.id) || allowUserEditAgenda.value) && allowAction(item.value.type)
-  )
-})
+// The creator and the course administrators delete the event itself.
+const canDeleteEvent = computed(() => allowToEdit.value && allowAction(item.value.type))
+
+// Any other user it was sent to only removes it from their own agenda, as an invitation.
+const userLink = computed(() => (allowToEdit.value ? undefined : findUserLink(item.value, securityStore.user.id)))
 
 const cal = ref(null)
 
@@ -823,39 +823,31 @@ function reFetch() {
   cal.value.getApi().refetchEvents()
 }
 
+/**
+ * Deletes the event, or only the link of the current user when they cannot delete the event.
+ */
 function confirmDelete() {
   requireConfirmation({
     title: t("Delete"),
     message: t("Are you sure you want to delete"),
-    accept() {
-      const isOwner = item.value.parentResourceNodeId === securityStore.user.id
-      const isAdmin = securityStore.isCourseAdmin || securityStore.isSessionAdmin
+    async accept() {
+      isLoading.value = true
 
-      if (isOwner || isAdmin) {
-        store.dispatch("ccalendarevent/del", item.value).then(() => {
-          dialogShow.value = false
-          dialog.value = false
-          reFetch()
-        })
-      } else {
-        const resourceLinks = Array.isArray(item.value.resourceLinkListFromEntity)
-          ? item.value.resourceLinkListFromEntity
-          : []
-
-        const userLink = resourceLinks.find((link) => link?.user?.id === securityStore.user.id)
-
-        if (userLink) {
-          store
-            .dispatch("resourcelink/del", {
-              "@id": `/api/resource_links/${userLink.id}`,
-            })
-            .then(() => {
-              currentEvent.remove()
-              dialogShow.value = false
-              dialog.value = false
-              reFetch()
-            })
+      try {
+        if (canDeleteEvent.value) {
+          await cCalendarEventService.deleteEvent(item.value["@id"])
+        } else {
+          await resourceLinkService.deleteLink(`/api/resource_links/${userLink.value.id}`)
+          currentEvent.remove()
         }
+
+        dialogShow.value = false
+        dialog.value = false
+        reFetch()
+      } catch (error) {
+        showErrorNotification(error)
+      } finally {
+        isLoading.value = false
       }
     },
   })
@@ -894,7 +886,7 @@ async function subscribeToEvent() {
 
 async function unsubscribeToEvent() {}
 
-const isLoading = computed(() => store.getters["ccalendarevent/isLoading"])
+const isLoading = ref(false)
 
 const createForm = ref(null)
 
@@ -1008,8 +1000,11 @@ async function onCreateEventForm() {
     delete itemModel.fileComment
     delete itemModel.attachments
 
+    isLoading.value = true
+
     if (itemModel["@id"]) {
-      await store.dispatch("ccalendarevent/update", itemModel)
+      const updated = await cCalendarEventService.updateEvent(itemModel["@id"], itemModel)
+      showSuccessNotification(t("{0} updated", [updated.title]))
       await uploadAttachments(itemModel["@id"], attachmentFiles, fileComment)
     } else {
       // Course event: bind only the visibility; the course context
@@ -1032,13 +1027,12 @@ async function onCreateEventForm() {
         itemModel.repeatEndDate = DateTime.fromJSDate(repeatEndDate).toISODate()
       }
 
-      await store.dispatch("ccalendarevent/create", itemModel)
+      const created = await cCalendarEventService.createEvent(itemModel)
+      showSuccessNotification(t("{0} created", [created.title]))
 
-      if (!store.state.ccalendarevent.error) {
-        await uploadAttachments(store.state.ccalendarevent.created?.["@id"], attachmentFiles, fileComment)
-      }
+      await uploadAttachments(created["@id"], attachmentFiles, fileComment)
 
-      if (addAnnouncement && course.value && !store.state.ccalendarevent.error) {
+      if (addAnnouncement && course.value) {
         await publishEventAsAnnouncement(itemModel, courseRecipients)
       }
     }
@@ -1047,7 +1041,9 @@ async function onCreateEventForm() {
     dialogShow.value = false
     reFetch()
   } catch (error) {
-    console.error("An error occurred:", error)
+    showErrorNotification(error)
+  } finally {
+    isLoading.value = false
   }
 }
 
@@ -1062,32 +1058,6 @@ watch(
   () => route.query.type,
   (newType) => {
     isGlobal.value = newType === "global"
-    reFetch()
-  },
-)
-
-watch(
-  () => store.state.ccalendarevent.created,
-  (created) => {
-    if (!created?.resourceNode?.title) {
-      return
-    }
-
-    showSuccessNotification(t("{0} created", [created.resourceNode.title]))
-
-    reFetch()
-  },
-)
-
-watch(
-  () => store.state.ccalendarevent.updated,
-  (updated) => {
-    if (!updated?.resourceNode?.title) {
-      return
-    }
-
-    showSuccessNotification(t("{0} updated", [updated.resourceNode.title]))
-
     reFetch()
   },
 )

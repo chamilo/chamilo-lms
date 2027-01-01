@@ -19,153 +19,34 @@
     </div>
   </BaseCard>
 
-  <Dialog
+  <GroupFormDialog
+    v-if="groupInfo.isModerator"
     v-model:visible="showEditGroupDialog"
-    :closable="true"
-    :modal="true"
-    :header="t('Edit group')"
-  >
-    <form @submit.prevent="submitGroupEdit">
-      <div class="p-fluid">
-        <BaseInputTextWithVuelidate
-          v-model="editGroupForm.name"
-          :vuelidate-property="v$.editGroupForm.name"
-          :label="t('Name')"
-        />
-
-        <BaseInputTextWithVuelidate
-          v-model="editGroupForm.description"
-          :vuelidate-property="v$.editGroupForm.description"
-          as="textarea"
-          :label="t('Description')"
-          rows="3"
-        />
-
-        <BaseInputTextWithVuelidate
-          v-model="editGroupForm.url"
-          :vuelidate-property="v$.editGroupForm.url"
-          :label="t('URL')"
-        />
-
-        <BaseFileUpload
-          :label="t('Add a picture')"
-          accept="image/*"
-          size="small"
-          @file-selected="selectedFile = $event"
-        />
-
-        <div class="p-field mt-2">
-          <label for="groupPermissions">{{ t("Group permissions") }}</label>
-          <Dropdown
-            id="groupPermissions"
-            v-model="editGroupForm.permissions"
-            :options="permissionsOptions"
-            option-label="label"
-            :placeholder="t('Select permission')"
-          />
-        </div>
-
-        <div class="p-field-checkbox mt-2">
-          <BaseCheckbox
-            id="leaveGroup"
-            v-model="editGroupForm.allowLeave"
-            :label="$t('Allow members to leave group')"
-            name="leaveGroup"
-          />
-        </div>
-      </div>
-      <Button
-        class="p-button-rounded p-button-text"
-        icon="mdi mdi-check"
-        :label="t('Save')"
-        @click="submitGroupEdit"
-      />
-      <Button
-        class="p-button-text"
-        :label="t('Close')"
-        @click="closeEditDialog"
-      />
-    </form>
-  </Dialog>
+    :group="groupInfo"
+    @saved="reload"
+  />
 </template>
 
 <script setup>
 import { inject, ref } from "vue"
+import { useI18n } from "vue-i18n"
+import { useRoute, useRouter } from "vue-router"
 import BaseCard from "../basecomponents/BaseCard.vue"
 import BaseButton from "../basecomponents/BaseButton.vue"
-import { useI18n } from "vue-i18n"
-import { useRouter } from "vue-router"
-import BaseInputTextWithVuelidate from "../basecomponents/BaseInputTextWithVuelidate.vue"
-import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
-import BaseFileUpload from "../basecomponents/BaseFileUpload.vue"
-import useVuelidate from "@vuelidate/core"
-import { required } from "@vuelidate/validators"
-import usergroupService from "../../services/usergroupService"
+import GroupFormDialog from "../usergroup/GroupFormDialog.vue"
 
 const { t } = useI18n()
+const route = useRoute()
 const router = useRouter()
 const groupInfo = inject("group-info")
 
-const showEditGroupDialog = ref(false)
-const selectedFile = ref(null)
+const showEditGroupDialog = ref("1" === route.query.edit)
 const defaultGroupImage = "/img/icons/64/group_na.png"
 
-const permissionsOptions = [
-  { label: t("Open"), value: 1 },
-  { label: t("Closed"), value: 2 },
-]
-
-const editGroupForm = ref({
-  name: groupInfo.value.title,
-  description: groupInfo.value.description,
-  url: groupInfo.value.url,
-  permissions: permissionsOptions.find((option) => option.value === groupInfo.value.visibility),
-  allowLeave: Boolean(groupInfo.value.allowMembersToLeaveGroup),
-})
-
-const v$ = useVuelidate(
-  {
-    editGroupForm: {
-      name: { required },
-      description: {},
-      url: {},
-      permissions: { required },
-    },
-  },
-  { editGroupForm },
-)
-
-const submitGroupEdit = async () => {
-  v$.value.$touch()
-  if (v$.value.$invalid) {
-    return
-  }
-
-  const updatedGroupData = {
-    title: editGroupForm.value.name,
-    description: editGroupForm.value.description,
-    url: editGroupForm.value.url,
-    visibility: String(editGroupForm.value.permissions.value),
-    allowMembersToLeaveGroup: editGroupForm.value.allowLeave ? 1 : 0,
-  }
-
-  try {
-    const response = await usergroupService.updateGroup(groupInfo.value.id, updatedGroupData)
-
-    if (selectedFile.value && response && response.id) {
-      await usergroupService.uploadPicture(response.id, { picture: selectedFile.value })
-    }
-
-    showEditGroupDialog.value = false
-    router.push("/dummy").then(() => {
-      router.go(-1)
-    })
-  } catch (error) {
-    console.error("Error updating group:", error)
-  }
-}
-
-const closeEditDialog = () => {
-  showEditGroupDialog.value = false
+/**
+ * The page of the group and this card read the group on their own: load both again.
+ */
+function reload(id) {
+  window.location.assign(router.resolve({ name: "UserGroupShow", params: { group_id: id } }).href)
 }
 </script>

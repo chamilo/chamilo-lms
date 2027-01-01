@@ -129,8 +129,8 @@ class SessionControllerTest extends AbstractApiTest
 
     /**
      * The coach's profile fields can hold HTML stored by an older version, and the about page is
-     * public and unescaped: the open area must be filtered with the reader's profile and the diploma,
-     * plain text, escaped, otherwise the coach's script runs for every visitor.
+     * public and unescaped: the open area and the diplomas must be filtered with the reader's profile,
+     * otherwise the coach's script runs for every visitor.
      */
     public function testAboutFiltersTheCourseCoachProfileFields(): void
     {
@@ -139,7 +139,7 @@ class SessionControllerTest extends AbstractApiTest
         $coach = $this->createUser('session_about_coach', '', '', 'ROLE_TEACHER');
         $coach
             ->setOpenarea('<p>sacoach-openarea</p><img src="x.png" alt="o" onerror="alert(1)">')
-            ->setDiplomas('sacoach-diploma <img src="x.png" alt="d" onerror="alert(2)">')
+            ->setDiplomas('<p>sacoach-diploma</p><img src="x.png" alt="d" onerror="alert(2)">')
         ;
 
         $sessionRepo = self::getContainer()->get(SessionRepository::class);
@@ -153,7 +153,7 @@ class SessionControllerTest extends AbstractApiTest
         $this->assertResponseStatusCodeSame(200);
         $content = $response->getContent();
         $this->assertStringContainsString('sacoach-openarea', $content);
-        $this->assertStringContainsString('sacoach-diploma &lt;img', $content);
+        $this->assertStringContainsString('<p>sacoach-diploma</p>', $content);
         $this->assertStringNotContainsString('onerror="', $content);
     }
 

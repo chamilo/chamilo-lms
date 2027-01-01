@@ -38,10 +38,7 @@
   </div>
 </template>
 
-<script>
-import { mapActions } from "vuex"
-import { createHelpers } from "vuex-map-fields"
-import UploadMixin from "../../mixins/UploadMixin"
+<script setup>
 import { computed, onBeforeUnmount, ref } from "vue"
 
 import "@uppy/core/dist/style.css"
@@ -63,184 +60,147 @@ import SectionHeader from "../../components/layout/SectionHeader.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import { useUppyLocale } from "../../composables/uppyLocale"
 
-const servicePrefix = "PersonalFile"
+defineOptions({ name: "PersonalFileUploadFile" })
 
-const { mapFields } = createHelpers({
-  getterType: "personalfile/getField",
-  mutationType: "personalfile/updateField",
+const parentResourceNodeId = ref(null)
+const route = useRoute()
+const router = useRouter()
+const securityStore = useSecurityStore()
+const { t } = useI18n()
+const { uppyLocale } = useUppyLocale()
+
+const { user } = storeToRefs(securityStore)
+
+function normalizePickerType(raw) {
+  const value = String(raw || "")
+    .trim()
+    .toLowerCase()
+
+  if (value === "images" || value === "image") return "images"
+  if (value === "media" || value === "video" || value === "audio") return "media"
+  return "files"
+}
+
+function getAllowedFileTypes(type) {
+  if (type === "images") {
+    return ["image/*"]
+  }
+
+  if (type === "media") {
+    return ["video/*", "audio/*"]
+  }
+
+  return null
+}
+
+const pickerType = computed(() => normalizePickerType(route.query.type))
+const pickerTypeLabel = computed(() => {
+  if (pickerType.value === "images") return t("Images")
+  if (pickerType.value === "media") return t("Media")
+  return t("Files")
 })
 
-export default {
-  name: "PersonalFileUploadFile",
-  servicePrefix,
-  components: {
-    Dashboard,
-    BaseTag,
-    SectionHeader,
-    BaseButton,
-  },
-  setup() {
-    const parentResourceNodeId = ref(null)
-    const route = useRoute()
-    const router = useRouter()
-    const securityStore = useSecurityStore()
-    const { t } = useI18n()
-    const { uppyLocale } = useUppyLocale()
+const uploadTitle = computed(() => {
+  if (pickerType.value === "images") return t("Upload image")
+  if (pickerType.value === "media") return t("Upload media")
+  return t("Upload file")
+})
 
-    const { user, isAuthenticated, isAdmin } = storeToRefs(securityStore)
+const uploadHelpText = computed(() => {
+  if (pickerType.value === "images") {
+    return t("Only image files are allowed in this upload screen.")
+  }
 
-    function normalizePickerType(raw) {
-      const value = String(raw || "")
-        .trim()
-        .toLowerCase()
+  if (pickerType.value === "media") {
+    return t("Only audio and video files are allowed in this upload screen.")
+  }
 
-      if (value === "images" || value === "image") return "images"
-      if (value === "media" || value === "video" || value === "audio") return "media"
-      return "files"
-    }
+  return t("Upload files to your personal storage.")
+})
 
-    function getAllowedFileTypes(type) {
-      if (type === "images") {
-        return ["image/*"]
-      }
+parentResourceNodeId.value = user.value.resourceNode["id"]
 
-      if (type === "media") {
-        return ["video/*", "audio/*"]
-      }
-
-      return null
-    }
-
-    const pickerType = computed(() => normalizePickerType(route.query.type))
-    const pickerTypeLabel = computed(() => {
-      if (pickerType.value === "images") return t("Images")
-      if (pickerType.value === "media") return t("Media")
-      return t("Files")
-    })
-
-    const uploadTitle = computed(() => {
-      if (pickerType.value === "images") return t("Upload image")
-      if (pickerType.value === "media") return t("Upload media")
-      return t("Upload file")
-    })
-
-    const uploadHelpText = computed(() => {
-      if (pickerType.value === "images") {
-        return t("Only image files are allowed in this upload screen.")
-      }
-
-      if (pickerType.value === "media") {
-        return t("Only audio and video files are allowed in this upload screen.")
-      }
-
-      return t("Upload files to your personal storage.")
-    })
-
-    parentResourceNodeId.value = user.value.resourceNode["id"]
-
-    if (route.params.node) {
-      parentResourceNodeId.value = Number(route.params.node)
-    }
-
-    const uppy = ref()
-    uppy.value = new Uppy({
-      autoProceed: false,
-      locale: uppyLocale.value,
-    })
-      .use(Webcam)
-      .use(ImageEditor, {
-        cropperOptions: {
-          viewMode: 1,
-          background: false,
-          autoCropArea: 1,
-          responsive: true,
-        },
-        actions: {
-          revert: true,
-          rotate: true,
-          granularRotate: true,
-          flip: true,
-          zoomIn: true,
-          zoomOut: true,
-          cropSquare: true,
-          cropWidescreen: true,
-          cropWidescreenVertical: true,
-        },
-      })
-      .use(XHRUpload, {
-        endpoint: "/api/personal_files",
-        formData: true,
-        fieldName: "uploadFile",
-      })
-
-    uppy.value.setMeta({
-      filetype: "file",
-      parentResourceNodeId: parentResourceNodeId.value,
-    })
-
-    uppy.value.setOptions({
-      restrictions: {
-        allowedFileTypes: getAllowedFileTypes(pickerType.value),
-      },
-    })
-
-    function goBack() {
-      const returnTo = String(route.query.returnTo || "")
-
-      if (returnTo && router.hasRoute(returnTo)) {
-        router.push({
-          name: returnTo,
-          params: { node: parentResourceNodeId.value },
-          query: { ...route.query },
-        })
-        return
-      }
-
-      router.push({
-        name: "PersonalFileList",
-        params: { node: parentResourceNodeId.value },
-        query: { ...route.query },
-      })
-    }
-
-    uppy.value.on("complete", (result) => {
-      if (result?.failed?.length) return
-      goBack()
-    })
-
-    uppy.value.on("restriction-failed", (_file, error) => {
-      console.warn("[PERSONAL FILE UPLOAD] Restriction failed", error?.message || error)
-    })
-
-    onBeforeUnmount(() => {
-      try {
-        uppy.value?.close()
-      } catch {
-        // Ignore Uppy close errors.
-      }
-    })
-
-    return {
-      uppy,
-      currentUser: user,
-      isAdmin,
-      isAuthenticated,
-      pickerType,
-      pickerTypeLabel,
-      uploadTitle,
-      uploadHelpText,
-      goBack,
-      t,
-    }
-  },
-  mixins: [UploadMixin],
-  computed: {
-    ...mapFields(["error", "isLoading", "created", "violations"]),
-  },
-  methods: {
-    ...mapActions("personalfile", ["uploadMany", "createFile"]),
-  },
+if (route.params.node) {
+  parentResourceNodeId.value = Number(route.params.node)
 }
+
+// Not a ref: the reactive proxy breaks the private fields of Uppy.
+const uppy = new Uppy({
+  autoProceed: false,
+  locale: uppyLocale.value,
+})
+  .use(Webcam)
+  .use(ImageEditor, {
+    cropperOptions: {
+      viewMode: 1,
+      background: false,
+      autoCropArea: 1,
+      responsive: true,
+    },
+    actions: {
+      revert: true,
+      rotate: true,
+      granularRotate: true,
+      flip: true,
+      zoomIn: true,
+      zoomOut: true,
+      cropSquare: true,
+      cropWidescreen: true,
+      cropWidescreenVertical: true,
+    },
+  })
+  .use(XHRUpload, {
+    endpoint: "/api/personal_files",
+    formData: true,
+    fieldName: "uploadFile",
+  })
+
+uppy.setMeta({
+  filetype: "file",
+  parentResourceNodeId: parentResourceNodeId.value,
+})
+
+uppy.setOptions({
+  restrictions: {
+    allowedFileTypes: getAllowedFileTypes(pickerType.value),
+  },
+})
+
+function goBack() {
+  const returnTo = String(route.query.returnTo || "")
+
+  if (returnTo && router.hasRoute(returnTo)) {
+    router.push({
+      name: returnTo,
+      params: { node: parentResourceNodeId.value },
+      query: { ...route.query },
+    })
+    return
+  }
+
+  router.push({
+    name: "PersonalFileList",
+    params: { node: parentResourceNodeId.value },
+    query: { ...route.query },
+  })
+}
+
+uppy.on("complete", (result) => {
+  if (result?.failed?.length) return
+  goBack()
+})
+
+uppy.on("restriction-failed", (_file, error) => {
+  console.warn("[PERSONAL FILE UPLOAD] Restriction failed", error?.message || error)
+})
+
+onBeforeUnmount(() => {
+  try {
+    uppy.close()
+  } catch {
+    // Ignore Uppy close errors.
+  }
+})
 </script>
 
 <style scoped>

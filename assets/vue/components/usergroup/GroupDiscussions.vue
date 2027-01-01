@@ -64,7 +64,6 @@
       />
       <BaseFileUploadMultiple
         v-model="files"
-        accept="image/png, image/jpeg"
         :label="t('Add files')"
       />
       <BaseButton

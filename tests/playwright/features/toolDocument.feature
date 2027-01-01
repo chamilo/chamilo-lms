@@ -197,6 +197,38 @@ Feature: Document tool
     And wait for the page to be loaded
     Then I should not see "My first document"
 
+  Scenario: Open the page of a document from its own address
+    Given I follow "Documents"
+    And I click the "[title='Information']" icon in the row for "favicon.ico"
+    Then I should see "Updated at"
+    When I reload the current page
+    Then I should see "Updated at"
+    And I should not see "New folder"
+
+  Scenario: Delete several documents at the same time
+    Given I follow "Documents"
+    And I press "New folder"
+    And I fill in the following:
+      | title | Bulk delete first |
+    And I press "Save"
+    Then I should see "Bulk delete first"
+    When I press "New folder"
+    And I fill in the following:
+      | title | Bulk delete second |
+    And I press "Save"
+    Then I should see "Bulk delete second"
+    When I select the document row "Bulk delete first"
+    And I select the document row "Bulk delete second"
+    And I press "Delete selected"
+    And I press "Yes"
+    Then I should see "Documents deleted"
+    And I should not see "Bulk delete first"
+    And I should not see "Bulk delete second"
+    When I reload the current page
+    Then I should see "favicon.ico"
+    And I should not see "Bulk delete first"
+    And I should not see "Bulk delete second"
+
   Scenario: Delete the remaining test documents
     Given I follow "Documents"
     And I wait for the page to be loaded

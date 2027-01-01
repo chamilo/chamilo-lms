@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookCertificate;
 use Chamilo\CoreBundle\Entity\GradebookCertificateCredential;
+use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookCertificateGenerator;
@@ -359,6 +360,73 @@ final class GradebookCertificateApiTest extends AbstractApiTest
         $this->certificateAction($ctx, ['action' => 'notify_all', 'notificationMessage' => '   ']);
 
         $this->assertResponseStatusCodeSame(400);
+    }
+
+    public function testAnEmptyEditorIsNotAMessage(): void
+    {
+        $ctx = $this->bootstrap('notify_empty');
+
+        $this->certificateAction($ctx, ['action' => 'notify_all', 'notificationMessage' => '<p>&nbsp;</p>']);
+
+        $this->assertResponseStatusCodeSame(400);
+    }
+
+    public function testTheNotificationKeepsItsFormatAndHasACompleteLink(): void
+    {
+        $ctx = $this->bootstrap('notify_send');
+        $id = $this->seedCertificate($ctx, $ctx['s1']);
+        $this->freshCertificate($id)->setPathCertificate('/abc123.html');
+        $this->getEntityManager()->flush();
+
+        $data = $this->certificateAction($ctx, [
+            'action' => 'notify_all',
+            'notificationMessage' => '<p><strong>((user_first_name))</strong></p><p>((certificate_link))</p>',
+        ]);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(1, $data['affected']);
+        $message = $this->getEntityManager()->getRepository(Message::class)->findOneBy([], ['id' => 'DESC']);
+        $this->assertStringContainsString('<strong>'.$ctx['s1']->getFirstname().'</strong>', $message->getContent());
+        $this->assertMatchesRegularExpression('~href="https?://[^"/]+/certificates/abc123\.html"~', $message->getContent());
+    }
+
+    public function testTheReportListsTheCertificatesForTeachersOnly(): void
+    {
+        $ctx = $this->bootstrap('report');
+        $url = '/api/gradebook/certificates/report.csv'.$this->query($ctx['course']);
+        $download = function (Client $client, string $extra = '') use ($url): array {
+            $this->gbSelectClient($client);
+            $response = $client->request('GET', $url.$extra);
+
+            return [$response->getStatusCode(), $response->getContent(false)];
+        };
+        $this->assertSame(404, $download($ctx['client'])[0], 'Nobody has a certificate yet.');
+
+        $this->seedCertificate($ctx, $ctx['s1']);
+        $this->seedCertificate($ctx, $ctx['s2']);
+        $em = $this->getEntityManager();
+        $em->find(User::class, $ctx['s2']->getId())->setOfficialCode('B2');
+        $em->flush();
+        $this->setSetting('display.show_email_addresses', 'false');
+
+        [$status, $csv] = $download($ctx['client']);
+        $this->assertSame(200, $status);
+        $this->assertCount(3, explode("\n", trim($csv)));
+        $this->assertStringContainsString($ctx['s1']->getUsername(), $csv);
+        $this->assertStringNotContainsString((string) $ctx['s1']->getEmail(), $csv);
+
+        $this->setSetting('display.show_email_addresses', 'true');
+        $this->assertStringContainsString((string) $ctx['s1']->getEmail(), $download($ctx['client'])[1]);
+
+        $csv = $download($ctx['client'], '&officialCode=B2')[1];
+        $this->assertStringContainsString($ctx['s2']->getUsername(), $csv);
+        $this->assertStringNotContainsString($ctx['s1']->getUsername(), $csv);
+
+        $this->assertSame(403, $download($this->client($ctx['s1']))[0]);
+        $this->assertSame(403, $download($this->client($ctx['outsider']))[0]);
+
+        $this->setSetting('certificate.hide_certificate_export_link', 'true');
+        $this->assertSame(403, $download($this->client($ctx['teacher']))[0]);
     }
 
     public function testExpiryReminderNeedsLearnersFromTheCourseAndABoundedBatch(): void

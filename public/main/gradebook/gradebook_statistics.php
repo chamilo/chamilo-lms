@@ -2,6 +2,9 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+
 require_once __DIR__.'/../inc/global.inc.php';
 
 api_protect_course_script(true);
@@ -9,6 +12,13 @@ api_block_anonymous_users();
 
 $categoryId = (int) ($_GET['selecteval'] ?? 0);
 GradebookUtils::protectElementInCurrentCourse('EVAL', $categoryId);
+
+// The teachers have this page in Vue. The learners, who only see it from the old list of assessments, still need this one.
+if (Container::$container->get(IsAllowedToEditHelper::class)->check(coach: true)) {
+    header('Location: /gradebook/redirect?'.http_build_query(['view' => 'evaluation-statistics'] + $_GET));
+
+    exit;
+}
 $eval = Evaluation::load($categoryId);
 if (!isset($eval[0])) {
     api_not_allowed(true);

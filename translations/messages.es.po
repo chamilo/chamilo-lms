@@ -49356,3 +49356,18 @@ msgstr "Ver la cola de esta sesión"
 
 msgid "The assessments were not copied because the destination already has marks or certificates of its learners."
 msgstr "Las evaluaciones no se copiaron porque el destino ya tiene notas o certificados de sus alumnos."
+
+msgid "Contains"
+msgstr "Contiene"
+
+msgid "Does not contain"
+msgstr "No contiene"
+
+msgid "All the conditions"
+msgstr "Todas las condiciones"
+
+msgid "Any of the conditions"
+msgstr "Alguna de las condiciones"
+
+msgid "Add a condition"
+msgstr "Añadir una condición"

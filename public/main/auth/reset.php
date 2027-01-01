@@ -66,6 +66,7 @@ if ($form->validate()) {
         }
 
         $user->setPlainPassword($password);
+        $user->setPasswordUpdatedAt(new DateTime());
         $user->clearTemporaryPassword();
         Container::getUserRepository()->updateUser($user, true);
 

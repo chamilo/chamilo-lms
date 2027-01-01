@@ -100,7 +100,7 @@ Create `assets/vue/views/<domain>/YourComponent.vue`.
 - **Cancel/dismiss** → `type="tertiary-alternative"`
 - Buttons are for **actions only** — never style a non-action link as a button.
 
-**Icons:** Use `<BaseIcon icon="{key}" />` (see CLAUDE.md "Icons"). `icon` takes a key of `assets/vue/components/basecomponents/ChamiloIcons.js` (e.g. `edit`, `delete`, `search`), not an MDI class; inside a button, use the button's `icon` prop instead.
+**Icons:** Use `<BaseIcon icon="{key}" />` (see "Icons" in the `use-base-components` skill). `icon` takes a key of `assets/vue/components/basecomponents/ChamiloIcons.js` (e.g. `edit`, `delete`, `search`), not an MDI class; inside a button, use the button's `icon` prop instead.
 - Pick the key that maps to the canonical MDI icon from the design guide:
   - Edit: `mdi-pencil`, Delete: `mdi-delete`, Add: `mdi-plus-box`, Search: `mdi-magnify`
   - Copy: `mdi-text-box-plus`, Configure: `mdi-hammer-wrench`, Info: `mdi-information`
@@ -110,9 +110,9 @@ Create `assets/vue/views/<domain>/YourComponent.vue`.
   - Active/inactive: `mdi-toggle-switch` / `mdi-toggle-switch-off`
   - Success/error: `mdi-check-circle` / `mdi-alert-circle`
 
-**Status badges and notices:** use `BaseTag` for a status in a list and `BaseMessage` for a notice inside a page (see AGENTS.md
-"Notices and statuses"). Never build them with colour utilities: Tailwind's default colours (`bg-blue-100`, `text-gray-600`) do not
-exist in this theme and produce no CSS (see AGENTS.md "Colours"). A helper that picks the colour returns a `type`:
+**Status badges and notices:** use `BaseTag` for a status in a list and `BaseMessage` for a notice inside a page (see
+"Notices and statuses" in the `use-base-components` skill). Never build them with colour utilities: Tailwind's default colours (`bg-blue-100`, `text-gray-600`) do not
+exist in this theme and produce no CSS (see "Colours" in the same skill). A helper that picks the colour returns a `type`:
 - Planned/info: `info`
 - Active/success: `success`
 - Finished/neutral: `neutral`

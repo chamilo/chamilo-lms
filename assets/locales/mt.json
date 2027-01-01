@@ -6785,5 +6785,16 @@
     "Delete all certificates": "\u0126assar i\u010b-\u010bertifikati kollha",
     "Send certificate notification to all users": "Ibg\u0127at notifika ta\u010b-\u010bertifikat lill-utenti kollha",
     "Certificates report": "Rapport ta\u010b-\u010bertifikati",
-    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Is-somma tal-pi\u017cijiet kollha tal-attivitajiet trid tkun ugwali g\u0127all-pi\u017c totali indikat fis-settings tal-valutazzjoni tieg\u0127ek, inkella l-istudenti ma jkunux jistg\u0127u jil\u0127qu l-punte\u0121\u0121 suffi\u010bjenti biex jiksbu \u010b-\u010bertifikazzjoni tag\u0127hom."
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Is-somma tal-pi\u017cijiet kollha tal-attivitajiet trid tkun ugwali g\u0127all-pi\u017c totali indikat fis-settings tal-valutazzjoni tieg\u0127ek, inkella l-istudenti ma jkunux jistg\u0127u jil\u0127qu l-punte\u0121\u0121 suffi\u010bjenti biex jiksbu \u010b-\u010bertifikazzjoni tag\u0127hom.",
+    "Are you sure you want to lock this item? After locking this item you can't edit the user results. To unlock it, you need to contact the platform administrator.": "\u017bgur li trid tissakkar dan l-element? Wara li tissakkar dan l-element ma tistax teditja r-ri\u017cultati tal-utent. Biex tissakkarha, trid tikkuntattja l-amministratur tal-pjattaforma.",
+    "Are you sure you want to unlock this element?": "\u017bgur li trid tissakkar dan l-element?",
+    "Evaluation has been locked": "Il-valutazzjoni \u0121iet issakkret",
+    "Evaluation has been unlocked": "Il-valutazzjoni \u0121iet sblukkata",
+    "Lock evaluation": "Issakkar l-evalwazzjoni",
+    "Unlock evaluation.": "I\u0127oll l-evalwazzjoni.",
+    "Generate statistics": "I\u0121\u0121enera statistika",
+    "Subtotal": "Subtotal",
+    "The gradebook table is hidden.": "It-tabella tal-gradebook hija mo\u0127bija.",
+    "The sum of all weights of activities must be {0}": "Is-somma tal-pi\u017cijiet kollha tal-attivitajiet trid tkun {0}",
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Dan l-assessment \u0121ie msakkar. Ma tistax tissakkarha. Jekk tassew g\u0127andek b\u017conn tissakkarha, jekk jog\u0127\u0121bok ikkuntattja l-amministratur tal-pjattaforma, u spjega r-ra\u0121uni g\u0127alfejn trid tag\u0127mel dan (inkella jista' jitqies b\u0127ala tentattiv ta' frodi)."
 }

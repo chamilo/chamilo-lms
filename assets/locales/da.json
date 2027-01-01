@@ -6785,5 +6785,16 @@
     "Delete all certificates": "Slet alle certifikater",
     "Send certificate notification to all users": "Send certifikatmeddelelse til alle brugere",
     "Certificates report": "Certifikat rapport",
-    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Summen af alle aktivitetsv\u00e6gte skal v\u00e6re lig med den totale v\u00e6gt angivet i dine vurderingsindstillinger, ellers vil eleverne ikke kunne opn\u00e5 det tilstr\u00e6kkelige point til at opn\u00e5 deres certificering."
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Summen af alle aktivitetsv\u00e6gte skal v\u00e6re lig med den totale v\u00e6gt angivet i dine vurderingsindstillinger, ellers vil eleverne ikke kunne opn\u00e5 det tilstr\u00e6kkelige point til at opn\u00e5 deres certificering.",
+    "Are you sure you want to lock this item? After locking this item you can't edit the user results. To unlock it, you need to contact the platform administrator.": "Er du sikker p\u00e5, at du vil l\u00e5se dette element? Efter l\u00e5sning kan du ikke redigere brugerresultaterne. For at l\u00e5se op skal du kontakte platformadministratoren.",
+    "Are you sure you want to unlock this element?": "Er du sikker p\u00e5, at du vil l\u00e5se dette element op?",
+    "Evaluation has been locked": "Vurdering er l\u00e5st",
+    "Evaluation has been unlocked": "Vurdering er l\u00e5st op",
+    "Lock evaluation": "L\u00e5s evaluering",
+    "Unlock evaluation.": "L\u00e5s evaluering op.",
+    "Generate statistics": "Generer statistik",
+    "Subtotal": "Subtotal",
+    "The gradebook table is hidden.": "Karakterbogen er skjult.",
+    "The sum of all weights of activities must be {0}": "Summen af alle aktiviteterers v\u00e6gte skal v\u00e6re {0}",
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Denne vurdering er blevet l\u00e5st. Du kan ikke l\u00e5se den op. Hvis du virkelig har brug for at l\u00e5se den op, skal du kontakte platformadministratoren og forklare grundene til, at du har brug for det (det kan ellers betragtes som et fors\u00f8g p\u00e5 snyd)."
 }

@@ -6785,5 +6785,16 @@
     "Delete all certificates": "Obri\u0161i sve certifikate",
     "Send certificate notification to all users": "Po\u0161alji obavje\u0161tenje o sertifikatu svim korisnicima",
     "Certificates report": "Izvje\u0161taj o certifikatima",
-    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Zbroj svih te\u017eina aktivnosti mora biti jednak ukupnoj te\u017eini navedenoj u va\u0161im postavkama procjene, ina\u010de studenti ne\u0107e mo\u0107i posti\u0107i dovoljan rezultat za certificiranje."
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Zbroj svih te\u017eina aktivnosti mora biti jednak ukupnoj te\u017eini navedenoj u va\u0161im postavkama procjene, ina\u010de studenti ne\u0107e mo\u0107i posti\u0107i dovoljan rezultat za certificiranje.",
+    "Are you sure you want to lock this item? After locking this item you can't edit the user results. To unlock it, you need to contact the platform administrator.": "Jeste li sigurni da \u017eelite zaklju\u010dati ovu stavku? Nakon zaklju\u010davanja ove stavke ne\u0107ete mo\u0107i ure\u0111ivati rezultate korisnika. Da biste je otklju\u010dali, morate kontaktirati administratora platforme.",
+    "Are you sure you want to unlock this element?": "Jeste li sigurni da \u017eelite otklju\u010dati ovaj element?",
+    "Evaluation has been locked": "Procjena je zaklju\u010dana",
+    "Evaluation has been unlocked": "Procjena je otklju\u010dana",
+    "Lock evaluation": "Zaklju\u010daj evaluaciju",
+    "Unlock evaluation.": "Otklju\u010daj evaluaciju.",
+    "Generate statistics": "Generi\u0161i statistiku",
+    "Subtotal": "Podukupno",
+    "The gradebook table is hidden.": "Tabela dnevnika ocjena je skrivena.",
+    "The sum of all weights of activities must be {0}": "Zbroj svih te\u017eina aktivnosti mora biti {0}",
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Ova procjena je zaklju\u010dana. Ne mo\u017eete je otklju\u010dati. Ako zaista trebate otklju\u010dati, kontaktirajte administratora platforme, obja\u0161njavaju\u0107i razlog (ina\u010de bi to moglo biti smatrano poku\u0161ajem prijevare)."
 }

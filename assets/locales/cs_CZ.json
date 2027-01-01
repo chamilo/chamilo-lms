@@ -6785,5 +6785,16 @@
     "Delete all certificates": "Smazat v\u0161echny certifik\u00e1ty",
     "Send certificate notification to all users": "Odeslat ozn\u00e1men\u00ed o certifik\u00e1tu v\u0161em u\u017eivatel\u016fm",
     "Certificates report": "Zpr\u00e1va o certifik\u00e1tech",
-    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Sou\u010det vah v\u0161ech aktivit mus\u00ed b\u00fdt roven celkov\u00e9 v\u00e1ze uveden\u00e9 ve va\u0161ich nastaven\u00edch hodnocen\u00ed, jinak studenti nebudou moci dos\u00e1hnout dostate\u010dn\u00e9ho sk\u00f3re pro z\u00edsk\u00e1n\u00ed certifikace."
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Sou\u010det vah v\u0161ech aktivit mus\u00ed b\u00fdt roven celkov\u00e9 v\u00e1ze uveden\u00e9 ve va\u0161ich nastaven\u00edch hodnocen\u00ed, jinak studenti nebudou moci dos\u00e1hnout dostate\u010dn\u00e9ho sk\u00f3re pro z\u00edsk\u00e1n\u00ed certifikace.",
+    "Are you sure you want to lock this item? After locking this item you can't edit the user results. To unlock it, you need to contact the platform administrator.": "Jste si jisti, \u017ee chcete tuto polo\u017eku uzamknout? Po uzamknut\u00ed t\u00e9to polo\u017eky nem\u016f\u017eete upravovat v\u00fdsledky u\u017eivatele. Pro odemknut\u00ed kontaktujte spr\u00e1vce platformy.",
+    "Are you sure you want to unlock this element?": "Jste si jisti, \u017ee chcete tento prvek odemknout?",
+    "Evaluation has been locked": "Hodnocen\u00ed bylo zamknuto",
+    "Evaluation has been unlocked": "Hodnocen\u00ed bylo odemknuto",
+    "Lock evaluation": "Uzamknout hodnocen\u00ed",
+    "Unlock evaluation.": "Odemknout hodnocen\u00ed.",
+    "Generate statistics": "Generovat statistiky",
+    "Subtotal": "Mezisou\u010det",
+    "The gradebook table is hidden.": "Tabulka klasifikace je skryta.",
+    "The sum of all weights of activities must be {0}": "Sou\u010det vah v\u0161ech aktivit mus\u00ed b\u00fdt {0}",
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Toto hodnocen\u00ed bylo uzam\u010deno. Nem\u016f\u017eete ho odemknout. Pokud ho opravdu pot\u0159ebujete odemknout, kontaktujte spr\u00e1vce platformy a vysv\u011btlete d\u016fvod (m\u016f\u017ee b\u00fdt jinak pova\u017eov\u00e1no za pokus o podvod)."
 }

@@ -6785,5 +6785,16 @@
     "Delete all certificates": "Cancella tutti i certificati",
     "Send certificate notification to all users": "Invia notifica certificato a tutti gli utenti",
     "Certificates report": "Report certificati",
-    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "La somma del carico di lavoro deve essere uguale al totale che hai indicato nelle impostationi di valutazione, altrimenti gli studenti non saranno in grado di raggiungere una votazione sufficiente per ottenere una certificazione."
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "La somma del carico di lavoro deve essere uguale al totale che hai indicato nelle impostationi di valutazione, altrimenti gli studenti non saranno in grado di raggiungere una votazione sufficiente per ottenere una certificazione.",
+    "Are you sure you want to lock this item? After locking this item you can't edit the user results. To unlock it, you need to contact the platform administrator.": "Si vuole veramente bloccare questo elemento? Dopo il blocco non potrai pi\u00f9 modificare i risultati. Per sbloccarlo, contatta l'Amministratore della piattaforma.",
+    "Are you sure you want to unlock this element?": "Vuoi sbloccare questo elemento?",
+    "Evaluation has been locked": "Valutazione bloccata",
+    "Evaluation has been unlocked": "Valutazione sbloccata",
+    "Lock evaluation": "Blocca la valutazione",
+    "Unlock evaluation.": "Sblocca la valutazione",
+    "Generate statistics": "Genera statistiche",
+    "Subtotal": "Subtotale",
+    "The gradebook table is hidden.": "La tabella del registro \u00e8 nascosta.",
+    "The sum of all weights of activities must be {0}": "La somma di tutto il carico delle attivit\u00e0 deve essere {0}",
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Questa valutazione \u00e8 stata bloccata. Non puoi sbloccarla. Se hai veramente bisogno di sbloccarla, contatta l'amministratore spiegando le vere ragioni della richiesta (altrimenti potrebbe essere considerata un tentativo di frode)."
 }

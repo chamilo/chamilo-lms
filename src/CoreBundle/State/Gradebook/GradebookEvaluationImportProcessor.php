@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\GradebookResult;
 use Chamilo\CoreBundle\Entity\GradebookResultLog;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookStatisticsHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use DateTimeImmutable;
@@ -49,6 +50,7 @@ final readonly class GradebookEvaluationImportProcessor implements ProcessorInte
         private Security $security,
         private SettingsManager $settingsManager,
         private CsrfTokenManagerInterface $csrfTokenManager,
+        private GradebookStatisticsHelper $statisticsHelper,
     ) {}
 
     /**
@@ -198,7 +200,7 @@ final readonly class GradebookEvaluationImportProcessor implements ProcessorInte
             }
 
             $this->entityManager->flush();
-            $this->updateEvaluationStats($evaluation);
+            $this->statisticsHelper->updateEvaluation($evaluation);
             $this->entityManager->flush();
             $connection->commit();
         } catch (Throwable $exception) {
@@ -384,36 +386,6 @@ final readonly class GradebookEvaluationImportProcessor implements ProcessorInte
             $log->setScore((float) $result->getScore());
         }
         $this->entityManager->persist($log);
-    }
-
-    private function updateEvaluationStats(GradebookEvaluation $evaluation): void
-    {
-        if (!$this->contextResolver->isSettingEnabled('gradebook.allow_gradebook_stats')) {
-            return;
-        }
-
-        $results = $this->entityManager->getRepository(GradebookResult::class)->findBy(['evaluation' => $evaluation]);
-        $scoreList = [];
-        $sum = 0.0;
-        $best = 0.0;
-        $count = 0;
-        foreach ($results as $result) {
-            if (!$result instanceof GradebookResult || null === $result->getUser()->getId()) {
-                continue;
-            }
-            $score = $result->getScore();
-            $scoreList[(string) $result->getUser()->getId()] = $score;
-            $numericScore = null !== $score ? (float) $score : 0.0;
-            $sum += $numericScore;
-            $best = max($best, $numericScore);
-            ++$count;
-        }
-
-        $evaluation
-            ->setBestScore($best)
-            ->setAverageScore($count > 0 ? $sum / $count : 0.0)
-            ->setUserScoreList($scoreList)
-        ;
     }
 
     private function getNumberDecimals(): int

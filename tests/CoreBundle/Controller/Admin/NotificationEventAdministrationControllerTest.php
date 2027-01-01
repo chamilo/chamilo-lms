@@ -31,7 +31,7 @@ final class NotificationEventAdministrationControllerTest extends WebTestCase
         $client->loginUser($this->getAdmin());
         $payload = [
             'title' => 'QA08B-'.bin2hex(random_bytes(5)), 'content' => 'Account reminder',
-            'link' => '/main/auth/profile.php', 'persistent' => false, 'dayDiff' => 7,
+            'link' => '/account/edit', 'persistent' => false, 'dayDiff' => 7,
             'eventType' => '1', 'eventId' => null,
         ];
         $id = null;

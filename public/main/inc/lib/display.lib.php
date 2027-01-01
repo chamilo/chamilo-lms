@@ -2283,7 +2283,7 @@ HTML;
      */
     public static function getProfileEditionLink($userId, $asAdmin = false)
     {
-        $editProfileUrl = api_get_path(WEB_CODE_PATH).'auth/profile.php';
+        $editProfileUrl = api_get_path(WEB_PATH).'account/edit';
         if ($asAdmin) {
             $editProfileUrl = api_get_path(WEB_PATH).'admin/user-edit/'.(int) $userId;
         }

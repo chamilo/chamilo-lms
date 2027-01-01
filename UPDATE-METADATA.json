@@ -34,6 +34,7 @@
         "public/main/admin/user_list.php",
         "public/main/admin/user_move_stats.php",
         "public/main/auth/my_progress.php",
+        "public/main/auth/profile.php",
         "public/main/calendar/ical_export.php",
         "public/main/course_copy/copy_course.php",
         "public/main/course_copy/copy_course_session_selected.php",

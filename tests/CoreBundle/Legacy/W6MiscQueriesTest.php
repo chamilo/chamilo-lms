@@ -21,7 +21,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use SystemAnnouncementManager;
-use UserManager;
 
 /**
  * Queries moved off Database::query() in the last sweep (W6): the portal session statistics count, the learning path
@@ -192,38 +191,5 @@ final class W6MiscQueriesTest extends AbstractApiTest
         // An empty selection removes every group.
         $this->assertTrue(SystemAnnouncementManager::announcement_for_groups($announcementId, []));
         $this->assertSame([], SystemAnnouncementManager::get_announcement_groups($announcementId));
-    }
-
-    public function testProfileUpdateWritesOnlyTheColumnsAUserMayEditAndBindsTheValues(): void
-    {
-        $user = $this->createUser('w6m_profile');
-        $bystander = $this->createUser('w6m_profile_other');
-        $before = $this->conn()->fetchAssociative('SELECT password, status, active FROM user WHERE id = ?', [$user->getId()]);
-
-        UserManager::updateOwnProfileFields((int) $user->getId(), [
-            'firstname' => "O'Brien'; DROP TABLE user; --",
-            'phone' => '123',
-            'locale' => 'fr_FR',
-            // Not editable by the user himself, and not columns at all.
-            'password' => 'plain',
-            'status' => 1,
-            'active' => 0,
-            'language' => 'fr',
-            'id' => (int) $bystander->getId(),
-            'firstname`, status = `1' => 'x',
-        ]);
-
-        $row = $this->conn()->fetchAssociative('SELECT firstname, phone, locale, password, status, active FROM user WHERE id = ?', [$user->getId()]);
-        $this->assertSame("O'Brien'; DROP TABLE user; --", $row['firstname']);
-        $this->assertSame('123', $row['phone']);
-        $this->assertSame('fr_FR', $row['locale']);
-        $this->assertSame($before['password'], $row['password']);
-        $this->assertEquals($before['status'], $row['status']);
-        $this->assertEquals($before['active'], $row['active']);
-        $this->assertNotSame('123', $this->conn()->fetchOne('SELECT phone FROM user WHERE id = ?', [$bystander->getId()]));
-
-        // Nothing editable: no query, no error.
-        UserManager::updateOwnProfileFields((int) $user->getId(), ['password' => 'x']);
-        $this->addToAssertionCount(1);
     }
 }

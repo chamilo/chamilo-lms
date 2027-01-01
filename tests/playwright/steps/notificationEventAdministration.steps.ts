@@ -22,7 +22,7 @@ When("I create a notification event for this scenario", async ({ page }) => {
   const title = `QA08B-${Date.now()}`
   await form.locator("[name='title']").fill(title)
   await form.locator("[name='content']").fill("Account reminder")
-  await form.locator("[name='link']").fill("/main/auth/profile.php")
+  await form.locator("[name='link']").fill("/account/edit")
   await form.locator("#notification-event-days").fill("7")
   const responsePromise = page.waitForResponse(
     (response) => new URL(response.url()).pathname === `${endpoint}/0` && response.request().method() === "POST",

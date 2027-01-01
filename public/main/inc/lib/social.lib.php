@@ -1327,7 +1327,7 @@ class SocialManager extends UserManager
     {
         $headers = [
             [
-                'url' => api_get_path(WEB_CODE_PATH).'auth/profile.php',
+                'url' => api_get_path(WEB_PATH).'account/edit',
                 'content' => get_lang('Profile'),
             ],
         ];

@@ -61,7 +61,7 @@ final class NotificationEventInputTest extends TestCase
 
     public function testSafeLinks(): void
     {
-        foreach (['', '/main/auth/profile.php', 'profile.php?x=1&y=2', '#profile', 'https://example.org/path'] as $link) {
+        foreach (['', '/account/edit', 'profile.php?x=1&y=2', '#profile', 'https://example.org/path'] as $link) {
             self::assertTrue(NotificationEventInput::isSafeLink($link), $link);
         }
     }

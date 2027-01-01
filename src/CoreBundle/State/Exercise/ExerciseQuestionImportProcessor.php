@@ -25,12 +25,14 @@ use Chamilo\CourseBundle\Repository\CQuizQuestionCategoryRepository;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 use ZipArchive;
 
@@ -54,6 +56,7 @@ final readonly class ExerciseQuestionImportProcessor implements ProcessorInterfa
         private CQuizQuestionCategoryRepository $questionCategoryRepository,
         private ExerciseQti2ImportService $qti2ImportService,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
+        private TranslatorInterface $translator,
     ) {}
 
     /**
@@ -688,7 +691,7 @@ final readonly class ExerciseQuestionImportProcessor implements ProcessorInterfa
 
         for ($row = 1; $row <= $highestRow; ++$row) {
             $label = $this->getWorksheetCellValue($worksheet, 'A'.$row);
-            $data = $this->getWorksheetCellValue($worksheet, 'B'.$row);
+            $data = $this->getWorksheetCellText($worksheet, 'B'.$row);
             $extra = $this->getWorksheetCellValue($worksheet, 'C'.$row);
 
             if ('Quiz' === $label) {
@@ -709,7 +712,11 @@ final readonly class ExerciseQuestionImportProcessor implements ProcessorInterfa
             }
 
             if (str_starts_with($label, 'Answer')) {
-                $questions[$currentIndex]['answers'][] = ['data' => $data, 'extra' => $extra];
+                $questions[$currentIndex]['answers'][] = [
+                    'data' => $data,
+                    'extra' => $extra,
+                    'extraText' => $this->getWorksheetCellText($worksheet, 'C'.$row),
+                ];
 
                 continue;
             }
@@ -763,6 +770,27 @@ final readonly class ExerciseQuestionImportProcessor implements ProcessorInterfa
         $value = $worksheet->getCell($coordinate)->getValue();
         if (null === $value) {
             return '';
+        }
+
+        return trim((string) $value);
+    }
+
+    /**
+     * Returns the text that the teacher sees in the sheet. Excel turns what is typed into a value: "True" into
+     * a boolean, "25%" into 0.25 and a date into the number of days since 1900.
+     */
+    private function getWorksheetCellText(Worksheet $worksheet, string $coordinate): string
+    {
+        $cell = $worksheet->getCell($coordinate);
+        $value = $cell->getValue();
+        if (\is_bool($value)) {
+            return $this->translator->trans($value ? 'True' : 'False');
+        }
+
+        // LibreOffice stores a date before 1900 as a negative number, which PhpSpreadsheet shows as a date of another year.
+        $isNumber = \is_int($value) || \is_float($value);
+        if ($isNumber && !($value < 0 && Date::isDateTime($cell))) {
+            return trim($cell->getFormattedValue());
         }
 
         return trim((string) $value);
@@ -1086,7 +1114,7 @@ final readonly class ExerciseQuestionImportProcessor implements ProcessorInterfa
             $answer = new CQuizAnswer();
             $answer
                 ->setQuestion($question)
-                ->setAnswer((string) ($answerData['extra'] ?? ''))
+                ->setAnswer((string) ($answerData['extraText'] ?? ''))
                 ->setCorrect(0)
                 ->setComment('')
                 ->setPonderation(0.0)

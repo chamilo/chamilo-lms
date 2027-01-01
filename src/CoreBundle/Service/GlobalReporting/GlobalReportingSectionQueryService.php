@@ -3911,7 +3911,7 @@ final readonly class GlobalReportingSectionQueryService
         $session = $this->sessionRepository->find($sessionId);
 
         return $session instanceof Session && $session->hasUserAsGeneralCoach($context->currentUser)
-            ? '/main/my_space/user_import.php?'.http_build_query(['id_session' => $sessionId, 'action' => 'export', 'type' => 'xml'])
+            ? '/reporting/sessions/'.$sessionId.'/import-users'
             : null;
     }
 

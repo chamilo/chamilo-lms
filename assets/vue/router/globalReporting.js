@@ -141,6 +141,21 @@ export default {
       ...sectionView("sessions", "Your sessions"),
     },
     {
+      path: "sessions/:sessionId(\\d+)/import-users",
+      name: "GlobalReportingSessionUserImport",
+      meta: {
+        breadcrumb: "Import users list",
+        breadcrumbParents: (route) => [
+          { label: "Course sessions", route: { name: "GlobalReportingSessions" } },
+          {
+            label: "Courses",
+            route: { name: "GlobalReportingCourses", query: { sessionId: route.params.sessionId } },
+          },
+        ],
+      },
+      component: () => import("../views/globalReporting/SessionUserImport.vue"),
+    },
+    {
       path: "admin",
       name: "GlobalReportingAdmin",
       meta: { breadcrumb: "Admin view" },

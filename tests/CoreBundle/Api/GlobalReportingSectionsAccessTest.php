@@ -159,7 +159,7 @@ final class GlobalReportingSectionsAccessTest extends WebTestCase
 
         $this->setSetting('add_users_by_coach', 'true');
         self::assertSame(
-            '/main/my_space/user_import.php?id_session='.$sessionId.'&action=export&type=xml',
+            '/reporting/sessions/'.$sessionId.'/import-users',
             $this->getReport($client, $coach, $query)['meta']['importUsersUrl']
         );
         self::assertNull($this->getReport($client, $other, $query)['meta']['importUsersUrl']);

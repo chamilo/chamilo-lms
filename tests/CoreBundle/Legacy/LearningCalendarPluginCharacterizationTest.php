@@ -724,9 +724,13 @@ final class LearningCalendarPluginCharacterizationTest extends PluginCharacteriz
         // Next year: never counted.
         $this->event($cal, ($year + 1).'-01-03', ($year + 1).'-01-03', 1);
 
+        // On January 1 the second day is still in the future. The plugin compares the dates in UTC.
+        $now = api_get_utc_datetime();
+        $taken = array_filter([$year.'-01-01', $year.'-01-02'], static fn (string $day): bool => $day.' 00:00:00' <= $now);
+
         $stats = $this->plugin->getUserStats($user, []);
 
-        $this->assertEquals(2, $stats['user_event_count']);
+        $this->assertEquals(\count($taken), $stats['user_event_count']);
         $this->assertSame(0, $stats['completed']);
         $this->assertSame(0, $stats['diff']);
     }

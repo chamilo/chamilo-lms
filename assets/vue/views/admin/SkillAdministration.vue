@@ -16,6 +16,7 @@ import SectionHeader from "../../components/layout/SectionHeader.vue"
 import LayoutFormButtons from "../../components/layout/LayoutFormButtons.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import baseService from "../../services/baseService"
+import { getInitialExtraValues, serializeExtraValues } from "../../utils/extraFieldValues"
 
 const props = defineProps({ mode: { type: String, required: true } })
 const { t } = useI18n()
@@ -48,7 +49,6 @@ const extra = ref({})
 const translations = ref([])
 const original = ref("")
 const originalTranslations = ref({})
-const legacy = ref(false)
 const canCreate = ref(false)
 const search = ref("")
 const tag = ref(0)
@@ -77,17 +77,6 @@ const backRoute = computed(() =>
     : { name: "AdminSkillDefinitions" },
 )
 
-function legacyUrl(editId, parentId = 0) {
-  const query = new URLSearchParams({ legacy: "1" })
-  if (editId) query.set("id", String(editId))
-  if (parentId) query.set("parent", String(parentId))
-  if (fromWheel.value) {
-    query.set("origin", "skill-wheel")
-    if (returnSkill.value > 0) query.set("return_skill", String(returnSkill.value))
-  }
-  return `/main/skills/${editId ? "skill_edit" : "skill_create"}.php?${query}`
-}
-
 function formRoute(editId = 0, parentId = 0) {
   return editId
     ? { name: "AdminSkillDefinitionEdit", params: { id: editId } }
@@ -107,7 +96,6 @@ async function load() {
   error.value = ""
   success.value = ""
   form.value = null
-  legacy.value = false
   rows.value = []
   canCreate.value = false
   translations.value = []
@@ -131,15 +119,12 @@ async function load() {
         config,
       )
       if (token !== generation) return
-      legacy.value = data.legacy
-      if (!data.legacy) {
-        form.value = data.item
-        fields.value = data.fields
-        parentOptions.value = data.parents
-        gradebooks.value = data.gradebooks
-        originalGradebookIds.value = id.value ? [...data.item.gradebookIds] : []
-        extra.value = Object.fromEntries(data.fields.map((field) => [field.variable, field.initialValue]))
-      }
+      form.value = data.item
+      fields.value = data.fields
+      parentOptions.value = data.parents
+      gradebooks.value = data.gradebooks
+      originalGradebookIds.value = id.value ? [...data.item.gradebookIds] : []
+      extra.value = getInitialExtraValues(data.fields)
     }
   } catch (exception) {
     if (token === generation) report(exception)
@@ -155,24 +140,27 @@ async function save() {
   saving.value = true
   error.value = ""
   try {
-    const data = await baseService.post(
-      `${endpoint}/${id.value}`,
-      {
-        title,
-        shortCode,
-        description,
-        criteria,
-        acquirable,
-        parentIds,
-        gradebookIds: acquirable
-          ? gradebookIds
-          : gradebookIds.filter((value) => originalGradebookIds.value.includes(value)),
-        revision,
-        extra: extra.value,
-      },
-      {},
-      { ...config, params: context },
-    )
+    const { values, files } = serializeExtraValues(fields.value, extra.value)
+    let payload = {
+      title,
+      shortCode,
+      description,
+      criteria,
+      acquirable,
+      parentIds,
+      gradebookIds: acquirable
+        ? gradebookIds
+        : gradebookIds.filter((value) => originalGradebookIds.value.includes(value)),
+      revision,
+      extra: values,
+    }
+    if (Object.keys(files).length) {
+      const formData = new FormData()
+      formData.append("data", JSON.stringify(payload))
+      for (const [key, file] of Object.entries(files)) formData.append(key, file)
+      payload = formData
+    }
+    const data = await baseService.post(`${endpoint}/${id.value}`, payload, {}, { ...config, params: context })
     if (token !== generation) return
     await router.push(fromWheel.value ? { name: "SkillWheel", query: { skillId: data.id } } : backRoute.value)
     success.value = t("Update successful")
@@ -420,28 +408,6 @@ watch(
         </BaseTable>
       </div>
     </template>
-    <template v-else-if="mode === 'form' && !loading && legacy">
-      <Message
-        severity="info"
-        :closable="false"
-        >{{ t("This skill form contains additional field types that still use the legacy editor.") }}</Message
-      >
-      <div class="flex gap-2">
-        <BaseButton
-          :label="t('Back')"
-          icon="back"
-          type="tertiary-alternative"
-          :route="backRoute"
-        />
-        <BaseButton
-          :label="t(id ? 'Edit skill' : 'Create skill')"
-          icon="pencil"
-          type="primary"
-          :to-url="legacyUrl(id, Number(route.query.parent || 0))"
-          data-testid="skill-definition-legacy-form"
-        />
-      </div>
-    </template>
     <form
       v-else-if="mode === 'form' && form && !loading"
       class="flex flex-col gap-2 max-w-4xl"
@@ -536,7 +502,7 @@ watch(
         :key="field.variable"
         v-model="extra[field.variable]"
         :field="field"
-        :disabled="saving"
+        :disabled="saving || field.readOnly"
       />
       <LayoutFormButtons>
         <BaseButton

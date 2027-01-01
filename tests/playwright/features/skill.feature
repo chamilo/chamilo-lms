@@ -133,8 +133,8 @@ Feature: Skills
     When I activate the skills wheel node of the skill "skill11"
     Then I should see the "[data-testid='skill-wheel-canvas'][data-selected-skill-id]" element
     And I should see the "[data-testid='skill-wheel-inspector']" element
-    And I should see the "a[href*='skill_edit.php'][href*='origin=skill-wheel']" element
-    And I should see the "a[href*='skill_create.php'][href*='origin=skill-wheel']" element
+    And I should see the "a[href*='/admin/skill-definitions/'][href*='/edit'][href*='origin=skill-wheel']" element
+    And I should see the "a[href*='/admin/skill-definitions/create'][href*='origin=skill-wheel']" element
     And I should see "skill11"
     And I should see "description 11"
     And I should not see an error

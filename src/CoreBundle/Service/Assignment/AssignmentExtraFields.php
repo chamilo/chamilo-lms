@@ -7,18 +7,9 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Service\Assignment;
 
 use Chamilo\CoreBundle\Entity\ExtraField;
-use Chamilo\CoreBundle\Entity\ExtraFieldRelTag;
-use Chamilo\CoreBundle\Entity\ExtraFieldValues;
-use Chamilo\CoreBundle\Repository\AssetRepository;
-use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
-use Chamilo\CoreBundle\Service\Admin\CourseCreationExtraFieldFormService;
-use Chamilo\CoreBundle\Service\Admin\SessionCreationExtraFields;
-use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
+use Chamilo\CoreBundle\Service\ExtraField\ItemExtraFields;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use Doctrine\ORM\EntityManagerInterface;
-use ExtraFieldValue;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -35,12 +26,7 @@ final readonly class AssignmentExtraFields
     ];
 
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private ExtraFieldRepository $extraFieldRepository,
-        private AssetRepository $assetRepository,
-        private UserExtraFieldFormService $formService,
-        private CourseCreationExtraFieldFormService $valueService,
-        private SessionCreationExtraFields $fileService,
+        private ItemExtraFields $itemExtraFields,
         private SettingsManager $settingsManager,
         private TranslatorInterface $translator,
     ) {}
@@ -52,41 +38,7 @@ final readonly class AssignmentExtraFields
      */
     public function getDefinitions(?int $assignmentId): array
     {
-        $fields = [];
-        foreach ($this->extraFieldRepository->getExtraFields(ExtraField::WORK_FIELD_TYPE) as $field) {
-            $fields[$field->getVariable()] = $field;
-        }
-        if ([] === $fields) {
-            return [];
-        }
-
-        $stored = null === $assignmentId ? [] : $this->getStoredValues($assignmentId, $fields);
-        $definitions = [];
-        foreach ($this->formService->buildDefinitions(array_keys($fields), 'work') as $definition) {
-            $field = $fields[$definition['variable']];
-            $id = (int) $field->getId();
-            $value = $stored[$id] ?? null;
-            $asset = $value instanceof ExtraFieldValues ? $value->getAsset() : null;
-            if ($value instanceof ExtraFieldValues) {
-                $value = $value->getFieldValue();
-            }
-
-            $definition = $this->valueService->normalizeForEdit($definition, $value ?? $definition['defaultValue']);
-            $definition['id'] = $id;
-            $definition['readOnly'] = !$field->isChangeable();
-            $definition['hasValue'] = null !== $value;
-            if ('' !== $definition['helperText']) {
-                $definition['helperText'] = $this->translator->trans($definition['helperText']);
-            }
-            if (\in_array($definition['valueType'], self::FILE_TYPES, true)) {
-                $definition['hasValue'] = null !== $asset;
-                $definition['initialValue'] = null === $asset ? '' : $this->assetRepository->getAssetUrl($asset);
-                $definition['fileName'] = (string) ($asset?->getOriginalName() ?: $asset?->getTitle());
-            }
-            $definitions[] = $definition;
-        }
-
-        return $definitions;
+        return $this->itemExtraFields->getDefinitions('work', $assignmentId);
     }
 
     /**
@@ -130,34 +82,7 @@ final readonly class AssignmentExtraFields
      */
     public function saveValues(int $assignmentId, array $submitted): void
     {
-        $definitions = array_values(array_filter(
-            $this->getDefinitions($assignmentId),
-            static fn (array $definition): bool => ExtraField::FIELD_TYPE_DIVIDER !== $definition['valueType']
-                && !\in_array($definition['valueType'], self::FILE_TYPES, true),
-        ));
-        if ([] === $definitions) {
-            return;
-        }
-
-        ['values' => $values, 'errors' => $errors] = $this->valueService->collect(new Request([], $submitted), $definitions);
-        $this->assertNoErrors($errors, $definitions);
-
-        // The writer keeps the stored date when it is left empty.
-        foreach ($definitions as $definition) {
-            if (\in_array($definition['valueType'], [ExtraField::FIELD_TYPE_DATE, ExtraField::FIELD_TYPE_DATETIME], true)
-                && !isset($values['extra_'.$definition['variable']])
-            ) {
-                $this->removeStoredValue($assignmentId, $definition['id']);
-                $values['extra_'.$definition['variable']] = '';
-            }
-        }
-
-        (new ExtraFieldValue('work'))->saveFieldValues(
-            ['item_id' => $assignmentId] + $values,
-            false,
-            false,
-            array_column($definitions, 'variable'),
-        );
+        $this->itemExtraFields->saveValues('work', $assignmentId, $submitted);
     }
 
     /**
@@ -165,22 +90,7 @@ final readonly class AssignmentExtraFields
      */
     public function saveFiles(int $assignmentId, Request $request): void
     {
-        $definitions = array_values(array_filter(
-            $this->getDefinitions($assignmentId),
-            static fn (array $definition): bool => \in_array($definition['valueType'], self::FILE_TYPES, true)
-                && !$definition['readOnly']
-                && (
-                    $request->files->has('extra_'.$definition['variable'])
-                    || $request->request->has('extra_'.$definition['variable'].'_remove')
-                ),
-        ));
-        if ([] === $definitions) {
-            return;
-        }
-
-        ['files' => $files, 'errors' => $errors] = $this->fileService->collect($request, $definitions, null, true);
-        $this->assertNoErrors($errors, $definitions);
-        $this->fileService->persistFiles($assignmentId, $files, ExtraField::WORK_FIELD_TYPE);
+        $this->itemExtraFields->saveFiles('work', $assignmentId, $request);
     }
 
     public function hasFiles(int $assignmentId): bool
@@ -192,50 +102,6 @@ final readonly class AssignmentExtraFields
         }
 
         return false;
-    }
-
-    /**
-     * @param array<string, string>      $errors
-     * @param list<array<string, mixed>> $definitions
-     */
-    private function assertNoErrors(array $errors, array $definitions): void
-    {
-        if ([] === $errors) {
-            return;
-        }
-        $labels = array_column($definitions, 'displayText', 'variable');
-        $variable = (string) array_key_first($errors);
-
-        throw new BadRequestHttpException(($labels[$variable] ?? $variable).': '.$this->translator->trans($errors[$variable]));
-    }
-
-    /**
-     * @param array<string, ExtraField> $fields
-     *
-     * @return array<int, ExtraFieldValues|list<string>>
-     */
-    private function getStoredValues(int $assignmentId, array $fields): array
-    {
-        $ids = array_map(static fn (ExtraField $field): int => (int) $field->getId(), array_values($fields));
-        $stored = [];
-        foreach ($this->entityManager->getRepository(ExtraFieldValues::class)->findBy(['field' => $ids, 'itemId' => $assignmentId], ['id' => 'ASC']) as $value) {
-            $stored[(int) $value->getField()->getId()] ??= $value;
-        }
-        foreach ($this->entityManager->getRepository(ExtraFieldRelTag::class)->findBy(['field' => $ids, 'itemId' => $assignmentId], ['id' => 'ASC']) as $relation) {
-            $id = (int) $relation->getField()->getId();
-            $tags = \is_array($stored[$id] ?? null) ? $stored[$id] : [];
-            $stored[$id] = [...$tags, (string) $relation->getTag()?->getTag()];
-        }
-
-        return $stored;
-    }
-
-    private function removeStoredValue(int $assignmentId, int $fieldId): void
-    {
-        foreach ($this->entityManager->getRepository(ExtraFieldValues::class)->findBy(['field' => $fieldId, 'itemId' => $assignmentId]) as $value) {
-            $this->entityManager->remove($value);
-        }
-        $this->entityManager->flush();
     }
 
     /**

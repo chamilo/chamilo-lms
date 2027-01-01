@@ -380,24 +380,25 @@ onBeforeUnmount(() => {
           v-if="canUseProfiles"
           class="flex flex-wrap gap-2 border-t border-gray-25 pt-4"
         >
-          <a
-            :href="`/main/skills/skill_edit.php?id=${skillDetail.id}&origin=skill-wheel&return_skill=${skillDetail.id}`"
-          >
-            <BaseButton
-              :label="t('Edit')"
-              icon="edit"
-              type="secondary"
-            />
-          </a>
-          <a
-            :href="`/main/skills/skill_create.php?parent=${skillDetail.id}&origin=skill-wheel&return_skill=${skillDetail.id}`"
-          >
-            <BaseButton
-              :label="t('Create child skill')"
-              icon="plus"
-              type="success"
-            />
-          </a>
+          <BaseButton
+            :label="t('Edit')"
+            icon="edit"
+            :route="{
+              name: 'AdminSkillDefinitionEdit',
+              params: { id: skillDetail.id },
+              query: { origin: 'skill-wheel', return_skill: skillDetail.id },
+            }"
+            type="secondary"
+          />
+          <BaseButton
+            :label="t('Create child skill')"
+            icon="plus"
+            :route="{
+              name: 'AdminSkillDefinitionCreate',
+              query: { parent: skillDetail.id, origin: 'skill-wheel', return_skill: skillDetail.id },
+            }"
+            type="success"
+          />
           <BaseButton
             :label="t('Add skill to search profile')"
             icon="search"

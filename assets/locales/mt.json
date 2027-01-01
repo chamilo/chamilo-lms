@@ -6796,5 +6796,7 @@
     "Subtotal": "Subtotal",
     "The gradebook table is hidden.": "It-tabella tal-gradebook hija mo\u0127bija.",
     "The sum of all weights of activities must be {0}": "Is-somma tal-pi\u017cijiet kollha tal-attivitajiet trid tkun {0}",
-    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Dan l-assessment \u0121ie msakkar. Ma tistax tissakkarha. Jekk tassew g\u0127andek b\u017conn tissakkarha, jekk jog\u0127\u0121bok ikkuntattja l-amministratur tal-pjattaforma, u spjega r-ra\u0121uni g\u0127alfejn trid tag\u0127mel dan (inkella jista' jitqies b\u0127ala tentattiv ta' frodi)."
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Dan l-assessment \u0121ie msakkar. Ma tistax tissakkarha. Jekk tassew g\u0127andek b\u017conn tissakkarha, jekk jog\u0127\u0121bok ikkuntattja l-amministratur tal-pjattaforma, u spjega r-ra\u0121uni g\u0127alfejn trid tag\u0127mel dan (inkella jista' jitqies b\u0127ala tentattiv ta' frodi).",
+    "Download certificate in PDF": "Ni\u017c\u017cel i\u010b-\u010bertifikat f\u2019PDF",
+    "View certificate (HTML)": "Ara \u010b-\u010bertifikat (HTML)"
 }

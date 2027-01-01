@@ -6796,5 +6796,7 @@
     "Subtotal": "Subtotalo",
     "The gradebook table is hidden.": "La gradlibra tabelo estas ka\u015dita.",
     "The sum of all weights of activities must be {0}": "La sumo de \u0109iuj pezoj de agadoj devas esti {0}",
-    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "\u0108i takso estas \u015dlosita. Vi ne povas mal\u015dlosi \u011din. Se vi vere bezonas mal\u015dlosi \u011din, bonvolu kontakti la platforman administranton, klarigante la kialon (alimaniere \u011di povus esti konsiderata fra\u016ddo)."
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "\u0108i takso estas \u015dlosita. Vi ne povas mal\u015dlosi \u011din. Se vi vere bezonas mal\u015dlosi \u011din, bonvolu kontakti la platforman administranton, klarigante la kialon (alimaniere \u011di povus esti konsiderata fra\u016ddo).",
+    "Download certificate in PDF": "El\u015dutu atestilon en PDF",
+    "View certificate (HTML)": "Vidi atestilon (HTML)"
 }

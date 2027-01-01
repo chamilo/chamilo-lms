@@ -6796,5 +6796,7 @@
     "Subtotal": "Subtotal",
     "The gradebook table is hidden.": "A tabela do boletim est\u00e1 oculta.",
     "The sum of all weights of activities must be {0}": "A soma de todas as notas de atividades devem ser {0}",
-    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Esta avalia\u00e7\u00e3o foi bloqueada. N\u00e3o pode desbloque\u00e1-la. Se precisar desbloque\u00e1-la, por favor contate com o administrador da plataforma explicando o motivo (caso contr\u00e1rio poderia ser considerado tentativa de fraude)."
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Esta avalia\u00e7\u00e3o foi bloqueada. N\u00e3o pode desbloque\u00e1-la. Se precisar desbloque\u00e1-la, por favor contate com o administrador da plataforma explicando o motivo (caso contr\u00e1rio poderia ser considerado tentativa de fraude).",
+    "Download certificate in PDF": "Fazer download do certificado em PDF",
+    "View certificate (HTML)": "Visualizar certificado (HTML)"
 }

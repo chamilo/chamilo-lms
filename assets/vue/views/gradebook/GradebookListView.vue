@@ -166,6 +166,24 @@
         </template>
         <template v-else>
           <BaseButton
+            v-if="certificate?.downloadUrl"
+            :label="t('Download certificate in PDF')"
+            :to-url="certificate.downloadUrl"
+            icon="file-pdf"
+            only-icon
+            size="normal"
+            type="success"
+          />
+          <BaseButton
+            v-if="certificate?.viewUrl"
+            :label="t('View certificate (HTML)')"
+            :to-url="certificate.viewUrl"
+            icon="gradebook"
+            only-icon
+            size="normal"
+            type="success"
+          />
+          <BaseButton
             v-if="!overview.settings?.hidePdfReportButton"
             :label="t('Report')"
             :to-url="gradebookService.buildExportUrl('grades', 'pdf', getContextParams())"
@@ -386,6 +404,7 @@
           >
             <template #body="{ data }">
               <BaseIcon
+                v-if="data.kind !== 'total'"
                 :icon="itemIcon(data)"
                 size="small"
                 :title="itemTypeLabel(data)"
@@ -481,12 +500,15 @@
             :header="t('Score')"
           >
             <template #body="{ data }">
-              <span v-if="data.score !== null && data.score !== undefined">
-                {{ formatNumber(data.score)
-                }}<template v-if="data.maxScore !== null"> / {{ formatNumber(data.maxScore) }}</template>
-                <template v-if="data.percentage !== null && data.percentage !== undefined">
-                  ({{ formatNumber(data.percentage) }}%)
-                </template>
+              <span
+                v-if="data.score !== null && data.score !== undefined"
+                :class="{ 'font-bold text-danger': data.belowMinimum }"
+              >
+                <GradebookFlatScore
+                  :result="data"
+                  :text="formatLearnerScore(data)"
+                />
+                <template v-if="data.customScore"> - {{ data.customScore }}</template>
               </span>
               <span v-else>-</span>
             </template>
@@ -519,6 +541,23 @@
           >
             <template #body="{ data }">
               {{ formatDetailedStat(data.stats?.average) }}
+            </template>
+          </Column>
+
+          <Column
+            v-if="!canViewAll && hasCategories"
+            :header="t('Detail')"
+          >
+            <template #body="{ data }">
+              <BaseButton
+                v-if="data.kind === 'category'"
+                :label="t('List view')"
+                :route="buildLearnerReportRoute(null, data.id)"
+                icon="view-table"
+                only-icon
+                size="small"
+                type="primary-text"
+              />
             </template>
           </Column>
 
@@ -773,6 +812,14 @@
             </template>
           </Column>
         </BaseTable>
+
+        <GradebookLearnerChart
+          v-if="!canViewAll && learnerSummary?.chart"
+          :average="learnerSummary.chart.average"
+          :labels="learnerSummary.chart.labels"
+          :mine="learnerSummary.chart.mine"
+          :maximum="chartMaximum"
+        />
 
         <div
           v-if="canManage && items.length > 0"
@@ -1266,6 +1313,7 @@ import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import GradebookFlatScore from "../../components/gradebook/GradebookFlatScore.vue"
+import GradebookLearnerChart from "../../components/gradebook/GradebookLearnerChart.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
@@ -1284,6 +1332,9 @@ const { requireConfirmation } = useConfirmation()
 const LINK_TYPE_EXERCISE = 1
 
 const overview = ref(null)
+// The certificate of the learner in each category already opened
+const certificates = ref({})
+const learnerSummary = ref(null)
 const isLoading = ref(false)
 const isGradingElectronicVisible = ref(false)
 const isInitializing = ref(false)
@@ -1369,9 +1420,32 @@ const items = computed(() => {
   }))
 })
 const expandedCategoryIds = ref([])
+const hasCategories = computed(() => items.value.some((item) => "category" === item.kind))
+const certificate = computed(() => certificates.value[Number(overview.value?.currentCategory?.id || 0)] || null)
+// The learner gets the total below the categories of the Gradebook
+const learnerTotal = computed(() =>
+  !canViewAll.value && isCurrentRootCategory.value && hasCategories.value
+    ? {
+        ...overview.value?.scoreSummary,
+        kind: "total",
+        rowKey: "total",
+        title: t("Total"),
+        weight: overview.value?.currentCategory?.weight,
+        visible: true,
+        stats: learnerSummary.value?.totalStats,
+      }
+    : null,
+)
+const chartMaximum = computed(() => {
+  const settings = overview.value?.settings
+
+  return true === settings?.useExerciseScoreSettingsInCategories && settings.exerciseMaxScore
+    ? Number(settings.exerciseMaxScore)
+    : null
+})
 // The activities of an open category go right below it, like any other row
-const rows = computed(() =>
-  items.value.flatMap((item) =>
+const rows = computed(() => [
+  ...items.value.flatMap((item) =>
     expandedCategoryIds.value.includes(item.id) && item.children?.length
       ? [
           item,
@@ -1384,7 +1458,8 @@ const rows = computed(() =>
         ]
       : [item],
   ),
-)
+  ...(learnerTotal.value ? [learnerTotal.value] : []),
+])
 const bulkActionOptions = computed(() => [
   { label: t("Select an action"), value: "" },
   { label: t("Set visible"), value: "setvisible" },
@@ -1678,14 +1753,14 @@ function buildCertificateTemplatesRoute(returnTo = "GradebookList") {
   }
 }
 
-function buildLearnerReportRoute(userId = null) {
+function buildLearnerReportRoute(userId = null, categoryId = overview.value?.currentCategory?.id) {
   const params = { node: route.params.node }
   if (Number(userId || 0) > 0) {
     params.userId = Number(userId)
   }
 
   const query = { ...route.query }
-  const currentCategoryId = Number(overview.value?.currentCategory?.id || 0)
+  const currentCategoryId = Number(categoryId || 0)
   const rootCategoryId = Number(overview.value?.rootCategoryId || 0)
   if (currentCategoryId > 0 && currentCategoryId !== rootCategoryId) {
     query.categoryId = currentCategoryId
@@ -1792,6 +1867,25 @@ function formatNumber(value) {
   const decimals = Math.max(0, Number(overview.value?.settings?.numberDecimals || 0))
 
   return number.toFixed(decimals)
+}
+
+function formatLearnerScore(result) {
+  // The points of a category depend on its weight, often small
+  const decimals = Math.max(0, Number(overview.value?.settings?.numberDecimals || 0))
+  const format = ["category", "total"].includes(result.kind)
+    ? (number) => formatWeightedScore(number, decimals)
+    : formatNumber
+  let value = format(result.score)
+
+  if (result.maxScore !== null && result.maxScore !== undefined) {
+    value += ` / ${format(result.maxScore)}`
+  }
+
+  if (result.percentage !== null && result.percentage !== undefined) {
+    value += ` (${formatNumber(result.percentage)}%)`
+  }
+
+  return value
 }
 
 function formatDetailedStat(result) {
@@ -1941,16 +2035,37 @@ async function syncAchievementsIfNeeded() {
   syncedAchievementCategories.add(categoryId)
 
   try {
-    await gradebookService.syncAchievements(
+    const result = await gradebookService.syncAchievements(
       {
         categoryId,
         submittedCsrfToken: overview.value.achievementCsrfToken,
       },
       getContextParams(false),
     )
+    certificates.value = { ...certificates.value, [categoryId]: result?.certificate || null }
   } catch (error) {
     syncedAchievementCategories.delete(categoryId)
     console.error("Unable to synchronize Gradebook achievements", error)
+  }
+}
+
+async function loadLearnerSummary() {
+  learnerSummary.value = null
+  const settings = overview.value?.settings
+
+  if (
+    !overview.value?.canSyncAchievements ||
+    !overview.value?.hasGradebook ||
+    tableHiddenForLearner.value ||
+    (true === settings?.hideGraph && !showDetailedStats.value)
+  ) {
+    return
+  }
+
+  try {
+    learnerSummary.value = await gradebookService.getLearnerSummary(getContextParams())
+  } catch (error) {
+    console.error("Error loading the comparison with the group", error)
   }
 }
 
@@ -1970,6 +2085,7 @@ async function loadOverview(allowInitialize = true) {
     }
 
     await syncAchievementsIfNeeded()
+    loadLearnerSummary()
     await openLtiEvaluationFromQuery()
   } catch (error) {
     console.error("Error loading Gradebook overview", error)

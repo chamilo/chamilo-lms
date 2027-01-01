@@ -42,6 +42,15 @@ export default {
   },
 
   /**
+   * Fetches what compares the current learner with the group: the chart and the statistics of the total.
+   * @param {Object} params Course context and optional categoryId.
+   * @returns {Promise<Object>} Chart and statistics of the total.
+   */
+  async getLearnerSummary(params) {
+    return await baseService.get("/api/gradebook/learner-summary", params)
+  },
+
+  /**
    * Fetches the graphical score distribution for the selected Gradebook category.
    * @param {Object} params Course context and optional categoryId.
    * @returns {Promise<Object>} Gradebook graph data.

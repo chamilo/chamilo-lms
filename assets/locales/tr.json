@@ -6796,5 +6796,7 @@
     "Subtotal": "Ara toplam",
     "The gradebook table is hidden.": "Not defteri tablosu gizlidir.",
     "The sum of all weights of activities must be {0}": "T\u00fcm etkinlik a\u011f\u0131rl\u0131klar\u0131n\u0131n toplam\u0131 {0} olmal\u0131d\u0131r",
-    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Bu de\u011ferlendirme kilitlenmi\u015ftir. Kilidini a\u00e7amazs\u0131n\u0131z. Ger\u00e7ekten kilidini a\u00e7man\u0131z gerekiyorsa, l\u00fctfen platform y\u00f6neticisine ba\u015fvurun ve neden ihtiyac\u0131n\u0131z oldu\u011funu a\u00e7\u0131klay\u0131n (aksi takdirde sahtekarl\u0131k giri\u015fimi olarak de\u011ferlendirilebilir)."
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Bu de\u011ferlendirme kilitlenmi\u015ftir. Kilidini a\u00e7amazs\u0131n\u0131z. Ger\u00e7ekten kilidini a\u00e7man\u0131z gerekiyorsa, l\u00fctfen platform y\u00f6neticisine ba\u015fvurun ve neden ihtiyac\u0131n\u0131z oldu\u011funu a\u00e7\u0131klay\u0131n (aksi takdirde sahtekarl\u0131k giri\u015fimi olarak de\u011ferlendirilebilir).",
+    "Download certificate in PDF": "Sertifikay\u0131 PDF olarak indir",
+    "View certificate (HTML)": "Sertifikay\u0131 g\u00f6r\u00fcnt\u00fcle (HTML)"
 }

@@ -6796,5 +6796,7 @@
     "Subtotal": "Tarpin\u0117 suma",
     "The gradebook table is hidden.": "\u012evertinim\u0173 lentel\u0117 yra pasl\u0117pta.",
     "The sum of all weights of activities must be {0}": "Vis\u0173 veikl\u0173 svori\u0173 suma turi b\u016bti {0}",
-    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "\u0160is vertinimas u\u017erakintas. J\u016bs negalite jo atrakinti. Jei tikrai reikia j\u012f atrakinti, susisiekite su platformos administratoriumi ir paai\u0161kinkite prie\u017east\u012f (prie\u0161ingu atveju tai gali b\u016bti laikoma suk\u010diavimo bandymu)."
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "\u0160is vertinimas u\u017erakintas. J\u016bs negalite jo atrakinti. Jei tikrai reikia j\u012f atrakinti, susisiekite su platformos administratoriumi ir paai\u0161kinkite prie\u017east\u012f (prie\u0161ingu atveju tai gali b\u016bti laikoma suk\u010diavimo bandymu).",
+    "Download certificate in PDF": "Atsisi\u0173sti pa\u017eym\u0117jim\u0105 PDF formatu",
+    "View certificate (HTML)": "Per\u017ei\u016br\u0117ti pa\u017eym\u0117jim\u0105 (HTML)"
 }

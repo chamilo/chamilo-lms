@@ -6796,5 +6796,7 @@
     "Subtotal": "Vahesumma",
     "The gradebook table is hidden.": "Hinnetelehe tabel on peidetud.",
     "The sum of all weights of activities must be {0}": "K\u00f5igi tegevuste kaalude summa peab olema {0}",
-    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "See hindamine on lukustatud. Te ei saa seda lukust vabastada. Kui teil on t\u00f5esti vaja seda teha, v\u00f5tke \u00fchendust platvormi administraatoriga ja selgitage p\u00f5hjust (vastasel juhul v\u00f5ib seda pidada pettusekatseks)."
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "See hindamine on lukustatud. Te ei saa seda lukust vabastada. Kui teil on t\u00f5esti vaja seda teha, v\u00f5tke \u00fchendust platvormi administraatoriga ja selgitage p\u00f5hjust (vastasel juhul v\u00f5ib seda pidada pettusekatseks).",
+    "Download certificate in PDF": "Laadi sertifikaat alla PDF-ina",
+    "View certificate (HTML)": "Vaata sertifikaati (HTML)"
 }

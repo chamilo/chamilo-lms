@@ -149,7 +149,8 @@ final class GradebookOverviewContextApiTest extends AbstractApiTest
         $this->assertSame(['Reading'], $unit['children'][0]['skills']);
 
         $learnerUnit = $this->open($ctx, $this->gbClient($ctx['student']), $ctx['rootId'])['items'][0];
-        $this->assertArrayNotHasKey('children', $learnerUnit);
+        $this->assertSame(['Ctx quiz'], array_column($learnerUnit['children'], 'title'));
+        $this->assertSame([], $learnerUnit['children'][0]['children'] ?? [], 'Only one level, like the list.');
     }
 
     public function testAnUnknownCategoryIsNotFound(): void

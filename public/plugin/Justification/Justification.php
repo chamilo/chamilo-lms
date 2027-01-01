@@ -4,6 +4,7 @@
 use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
 use Chamilo\CoreBundle\Entity\JustificationDocument;
 use Chamilo\CoreBundle\Entity\JustificationDocumentRelUsers;
+use Chamilo\CoreBundle\Entity\PersonalFile;
 use Chamilo\CoreBundle\Framework\Container;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
@@ -354,21 +355,6 @@ class Justification extends Plugin
         $qb->getQuery()->execute();
     }
 
-    /**
-     * Deletes the row of a user justification when it belongs to the given user (the file is the caller's business).
-     */
-    public function deleteUserJustificationRowOfUser(int $id, int $userId): void
-    {
-        Container::getEntityManager()->createQueryBuilder()
-            ->delete(JustificationDocumentRelUsers::class, 'j')
-            ->where('j.id = :id')
-            ->andWhere('IDENTITY(j.user) = :userId')
-            ->setParameter('id', $id)
-            ->setParameter('userId', $userId)
-            ->getQuery()
-            ->execute();
-    }
-
     public function deleteUserJustification(int $id): bool
     {
         $id = (int) $id;
@@ -395,6 +381,85 @@ class Justification extends Plugin
             ->execute();
 
         return true;
+    }
+
+    /**
+     * The personal file of a justification that was sent from the old page of the profile (auth/justification.php),
+     * which kept the files there and only their name in the row.
+     */
+    public function getUserJustificationPersonalFile(array $userJustification): ?PersonalFile
+    {
+        $fileName = (string) ($userJustification['file_path'] ?? '');
+        $user = api_get_user_entity((int) ($userJustification['user_id'] ?? 0));
+
+        if ('' === $fileName || str_contains($fileName, '/') || null === $user || !$user->hasResourceNode()) {
+            return null;
+        }
+
+        $file = Container::getPersonalFileRepository()->getResourceByCreatorFromTitle(
+            $fileName,
+            $user,
+            $user->getResourceNode()
+        );
+
+        return $file instanceof PersonalFile ? $file : null;
+    }
+
+    /**
+     * Deletes a justification, and its file, when it belongs to the given user.
+     */
+    public function deleteJustificationOfUser(int $id, int $userId): bool
+    {
+        $userJustification = $this->getUserJustification($id);
+        if (!$userJustification || $userId !== $userJustification['user_id']) {
+            return false;
+        }
+
+        $personalFile = $this->getUserJustificationPersonalFile($userJustification);
+        if (null !== $personalFile) {
+            Container::getPersonalFileRepository()->delete($personalFile);
+        }
+
+        return $this->deleteUserJustification($id);
+    }
+
+    /**
+     * Whether the user sent as many documents as the plugin requires.
+     */
+    public function hasCompletedJustifications(int $userId): bool
+    {
+        $sent = count($this->getUserJustificationList($userId));
+
+        return $sent > 0 && $sent >= count($this->getList());
+    }
+
+    /**
+     * Tells the administrators, or only the creator of the user when the plugin is set so, that the user sent
+     * every document.
+     */
+    public function notifyCompletedJustifications(int $userId): bool
+    {
+        $user = api_get_user_entity($userId);
+        if (null === $user || !$this->hasCompletedJustifications($userId)) {
+            return false;
+        }
+
+        $recipients = array_keys(UserManager::get_all_administrators());
+        if ('true' === api_get_plugin_setting('justification', 'notification_to_creator_only')
+            && null !== api_get_user_entity((int) $user->getCreatorId())
+        ) {
+            $recipients = [(int) $user->getCreatorId()];
+        }
+
+        $link = api_get_path(WEB_PLUGIN_PATH).'Justification/justification_by_user.php?user_id='.$userId;
+        $subject = $this->get_lang('JustificationsCompleted').': '.$user->getFullName();
+        $content = htmlspecialchars($subject).' <br /><br /><a href="'.$link.'">'.$link.'</a>';
+
+        foreach ($recipients as $recipientId) {
+            MessageManager::send_message_simple($recipientId, $subject, $content, $userId);
+        }
+
+        return [] !== $recipients;
     }
 
     /**

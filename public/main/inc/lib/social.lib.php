@@ -1336,7 +1336,7 @@ class SocialManager extends UserManager
         if ($allowJustification) {
             $plugin = $justificationPlugin;
             $headers[] = [
-                'url' => api_get_path(WEB_CODE_PATH).'auth/justification.php',
+                'url' => api_get_path(WEB_PLUGIN_PATH).'Justification/upload.php',
                 'content' => $plugin->get_lang('Justification'),
             ];
         }

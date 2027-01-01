@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\GradebookResult;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\State\Gradebook\GradebookContextResolver;
+use Chamilo\CoreBundle\State\Gradebook\GradebookLinkResourceResolver;
 use Chamilo\CoreBundle\State\Gradebook\GradebookScoreCalculator;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Doctrine\ORM\EntityManagerInterface;
@@ -20,7 +21,7 @@ use Doctrine\ORM\EntityManagerInterface;
 /**
  * The scores, best score and average stored on evaluations and tests of the Gradebook (gradebook.allow_gradebook_stats).
  *
- * With that setting on, the Gradebook reads these stored figures instead of the results. Nothing is flushed here.
+ * With that setting on, the Gradebook reads these stored figures instead of the results.
  */
 final readonly class GradebookStatisticsHelper
 {
@@ -35,6 +36,9 @@ final readonly class GradebookStatisticsHelper
         return $this->contextResolver->isSettingEnabled('gradebook.allow_gradebook_stats');
     }
 
+    /**
+     * The caller saves the change.
+     */
     public function updateEvaluation(GradebookEvaluation $evaluation): void
     {
         if (!$this->isEnabled()) {
@@ -71,11 +75,24 @@ final readonly class GradebookStatisticsHelper
     }
 
     /**
-     * The same test can be in several categories of the Gradebook: all its links get the same figures.
+     * Called each time the results of a test change. The same test can be in several categories of the Gradebook: all
+     * its links get the same figures.
      */
-    public function updateExerciseLinks(GradebookLink $link, CQuiz $quiz, Course $course, ?Session $session): void
+    public function refreshExercise(CQuiz $quiz, Course $course, ?Session $session): void
     {
         if (!$this->isEnabled()) {
+            return;
+        }
+
+        $links = array_filter(
+            $this->entityManager->getRepository(GradebookLink::class)->findBy([
+                'type' => GradebookLinkResourceResolver::LINK_EXERCISE,
+                'resourceNode' => $quiz->getResourceNode(),
+                'course' => $course,
+            ]),
+            static fn (GradebookLink $link): bool => $link->getCategory()->getSession()?->getId() === $session?->getId(),
+        );
+        if ([] === $links) {
             return;
         }
 
@@ -95,22 +112,14 @@ final readonly class GradebookStatisticsHelper
         $best = [] !== $scoreList ? max(0.0, ...array_values($scoreList)) : 0.0;
         $average = [] !== $students ? array_sum($scoreList) / \count($students) : 0.0;
 
-        $links = $this->entityManager->getRepository(GradebookLink::class)->findBy([
-            'type' => $link->getType(),
-            'resourceNode' => $link->getResourceNode(),
-            'course' => $course,
-        ]);
-        foreach ($links as $sameTest) {
-            if ($sameTest->getCategory()->getSession() !== $session) {
-                continue;
-            }
-
-            $sameTest
+        foreach ($links as $link) {
+            $link
                 ->setUserScoreList($scoreList)
                 ->setBestScore($best)
                 ->setAverageScore($average)
                 ->setScoreWeight($maxScore)
             ;
         }
+        $this->entityManager->flush();
     }
 }

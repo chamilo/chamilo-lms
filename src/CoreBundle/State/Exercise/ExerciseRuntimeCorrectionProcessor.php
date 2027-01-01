@@ -21,6 +21,7 @@ use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookStatisticsHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
@@ -81,6 +82,7 @@ final readonly class ExerciseRuntimeCorrectionProcessor implements ProcessorInte
         private AiDisclosureHelper $aiDisclosureHelper,
         private TranslatorInterface $translator,
         private readonly MessageHelper $messageHelper,
+        private GradebookStatisticsHelper $gradebookStatisticsHelper,
     ) {}
 
     /**
@@ -150,6 +152,9 @@ final readonly class ExerciseRuntimeCorrectionProcessor implements ProcessorInte
         }
 
         $this->entityManager->flush();
+        if ($final) {
+            $this->gradebookStatisticsHelper->refreshExercise($quiz, $course, $session);
+        }
 
         // The correction (including a draft) has now been persisted. Keep the attempt-level
         // marker sticky: another answer in this attempt may already have used AI.
@@ -189,7 +194,7 @@ final readonly class ExerciseRuntimeCorrectionProcessor implements ProcessorInte
             throw new AccessDeniedHttpException('You are not allowed to grade this exercise.');
         }
 
-        [, $session, $exerciseId, $attemptId, $questionId, $quiz, $attempt, $question] = $this->resolveCorrectionTarget(
+        [$course, $session, $exerciseId, $attemptId, $questionId, $quiz, $attempt, $question] = $this->resolveCorrectionTarget(
             (int) ($uriVariables['exerciseId'] ?? 0),
             (int) ($uriVariables['attemptId'] ?? 0),
             (int) ($data->questionId ?? 0),
@@ -225,6 +230,7 @@ final readonly class ExerciseRuntimeCorrectionProcessor implements ProcessorInte
 
         $this->recalculateAttemptScore($attempt, $quiz);
         $this->entityManager->flush();
+        $this->gradebookStatisticsHelper->refreshExercise($quiz, $course, $session);
 
         $response = new ExerciseRuntimeCorrection();
         $response->exerciseId = $exerciseId;

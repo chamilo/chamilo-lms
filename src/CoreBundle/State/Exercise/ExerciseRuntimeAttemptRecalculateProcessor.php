@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookStatisticsHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptScoringService;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
@@ -41,6 +42,7 @@ final readonly class ExerciseRuntimeAttemptRecalculateProcessor implements Proce
         private GradebookLinkManager $gradebookLinkManager,
         private ExerciseAttemptScoringService $scoringService,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
+        private GradebookStatisticsHelper $gradebookStatisticsHelper,
     ) {}
 
     /**
@@ -78,6 +80,7 @@ final readonly class ExerciseRuntimeAttemptRecalculateProcessor implements Proce
         $attempt = $this->getAttempt($attemptId, $quiz, $course, $session);
         $result = $this->scoringService->recalculateAttempt($attempt, $quiz);
         $this->entityManager->flush();
+        $this->gradebookStatisticsHelper->refreshExercise($quiz, $course, $session);
 
         $response = new ExerciseRuntimeAttemptRecalculate();
         $response->exerciseId = $exerciseId;

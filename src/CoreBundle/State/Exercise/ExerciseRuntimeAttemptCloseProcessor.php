@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookStatisticsHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\State\Gradebook\GradebookLinkResourceResolver;
@@ -41,6 +42,7 @@ final readonly class ExerciseRuntimeAttemptCloseProcessor implements ProcessorIn
         private CQuizRepository $quizRepository,
         private GradebookLinkManager $gradebookLinkManager,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
+        private GradebookStatisticsHelper $gradebookStatisticsHelper,
     ) {}
 
     /**
@@ -79,6 +81,7 @@ final readonly class ExerciseRuntimeAttemptCloseProcessor implements ProcessorIn
         if (self::STATUS_INCOMPLETE === (string) $attempt->getStatus()) {
             $attempt->setStatus('');
             $this->entityManager->flush();
+            $this->gradebookStatisticsHelper->refreshExercise($quiz, $course, $session);
         }
 
         $response = new ExerciseRuntimeAttemptClose();

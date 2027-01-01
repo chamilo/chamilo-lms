@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookStatisticsHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptRecycleBin;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
@@ -46,6 +47,7 @@ final readonly class ExerciseRuntimeAttemptDeleteProcessor implements ProcessorI
         private SettingsManager $settingsManager,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private ExerciseAttemptRecycleBin $recycleBin,
+        private GradebookStatisticsHelper $gradebookStatisticsHelper,
     ) {}
 
     /**
@@ -90,6 +92,7 @@ final readonly class ExerciseRuntimeAttemptDeleteProcessor implements ProcessorI
             throw new AccessDeniedHttpException('An authenticated teacher is required.');
         }
         $this->recycleBin->archiveAndDelete([$attempt], (int) $user->getId());
+        $this->gradebookStatisticsHelper->refreshExercise($quiz, $course, $session);
 
         $response = new ExerciseRuntimeAttemptDelete();
         $response->exerciseId = $exerciseId;

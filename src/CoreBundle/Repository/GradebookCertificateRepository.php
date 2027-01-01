@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\ResourceType;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\DownloadFilenameHelper;
 use DateTime;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
@@ -294,18 +295,9 @@ class GradebookCertificateRepository extends ResourceRepository
         $em->persist($resource);
     }
 
-    /**
-     * Very small local slugger (ASCII-only fallback).
-     */
     private function basicSlug(string $text): string
     {
-        $text = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text);
-        $text = preg_replace('~[^\pL\d]+~u', '-', $text ?? '');
-        $text = trim((string) $text, '-');
-        $text = preg_replace('~[^-a-z0-9]+~i', '', $text);
-        $text = strtolower($text);
-
-        return $text ?: 'resource';
+        return DownloadFilenameHelper::slug($text);
     }
 
     /**

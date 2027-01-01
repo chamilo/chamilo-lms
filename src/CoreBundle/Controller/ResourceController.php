@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CourseToolAccessTracker;
+use Chamilo\CoreBundle\Helpers\DownloadFilenameHelper;
 use Chamilo\CoreBundle\Helpers\ResourceFileHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ResourceFileRepository;
@@ -454,12 +455,10 @@ class ResourceController extends AbstractResourceController implements CourseCon
             }
         );
 
-        // Convert the file name to ASCII using iconv
-        $zipName = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $zipName);
-
         $disposition = $response->headers->makeDisposition(
             ResponseHeaderBag::DISPOSITION_ATTACHMENT,
-            $zipName // Transliterator::transliterate($zipName)
+            $zipName,
+            DownloadFilenameHelper::asciiFallback($zipName, 'download.zip')
         );
         $response->headers->set('Content-Disposition', $disposition);
         $response->headers->set('Content-Type', 'application/octet-stream');
@@ -817,8 +816,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
         [$start, $end, $length, $isPartialContent] = $this->resolveFileRange($request, $fileSize);
         $resourceNodeRepo = $this->getResourceNodeRepository();
 
-        // Convert the file name to ASCII using iconv
-        $fileName = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $fileName);
+        $fallbackFileName = DownloadFilenameHelper::asciiFallback((string) $fileName);
 
         // MIME normalization for HTML
         $looksLikeHtmlByExt = (bool) preg_match('/\.x?html?$/i', (string) $fileName);
@@ -906,7 +904,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
             $dispositionMode = 'download' === $mode
                 ? ResponseHeaderBag::DISPOSITION_ATTACHMENT
                 : ResponseHeaderBag::DISPOSITION_INLINE;
-            $disposition = $response->headers->makeDisposition($dispositionMode, $fileName);
+            $disposition = $response->headers->makeDisposition($dispositionMode, $fileName, $fallbackFileName);
             $response->headers->set('Content-Disposition', $disposition);
             $response->headers->set('Content-Type', 'image/svg+xml');
             $response->headers->set('X-Content-Type-Options', 'nosniff');
@@ -950,7 +948,8 @@ class ResourceController extends AbstractResourceController implements CourseCon
 
                     $disposition = $response->headers->makeDisposition(
                         ResponseHeaderBag::DISPOSITION_INLINE,
-                        $fileName
+                        $fileName,
+                        $fallbackFileName
                     );
                     $response->headers->set('Content-Disposition', $disposition);
 
@@ -976,7 +975,8 @@ class ResourceController extends AbstractResourceController implements CourseCon
                     $response = new Response();
                     $disposition = $response->headers->makeDisposition(
                         ResponseHeaderBag::DISPOSITION_INLINE,
-                        $fileName
+                        $fileName,
+                        $fallbackFileName
                     );
                     $response->headers->set('Content-Disposition', $disposition);
                     $response->headers->set('Content-Type', 'text/html; charset=UTF-8');
@@ -1115,7 +1115,8 @@ class ResourceController extends AbstractResourceController implements CourseCon
 
         $disposition = $response->headers->makeDisposition(
             $forceDownload ? ResponseHeaderBag::DISPOSITION_ATTACHMENT : ResponseHeaderBag::DISPOSITION_INLINE,
-            $fileName
+            $fileName,
+            $fallbackFileName
         );
 
         $response->headers->set('Content-Disposition', $disposition);

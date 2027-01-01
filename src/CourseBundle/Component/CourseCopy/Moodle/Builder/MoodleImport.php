@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Helpers\DownloadFilenameHelper;
 use Chamilo\CourseBundle\Component\CourseCopy\BackupArchive;
 use Chamilo\CourseBundle\Component\CourseCopy\Course;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\CourseMetaExport;
@@ -1392,12 +1393,7 @@ class MoodleImport
 
     private function slugify(string $s): string
     {
-        $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
-        $t = $t ?: $s;
-        $t = strtolower($t);
-        $t = preg_replace('/[^a-z0-9]+/', '-', $t) ?: '';
-
-        return trim($t, '-') ?: 'item';
+        return DownloadFilenameHelper::slug($s, 'item');
     }
 
     private function wrapHtmlIfNeeded(string $content, string $title = 'Page'): string

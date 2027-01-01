@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Helpers\AssignmentCommentVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\DownloadFilenameHelper;
 use Chamilo\CoreBundle\Helpers\Gradebook\GradebookEvaluationResultsHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
@@ -643,13 +644,11 @@ class AssignmentController extends AbstractController
             $filename = $originalName;
         }
 
-        $asciiFilename = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $filename) ?: $filename;
-
         $response = new Response($content);
         $disposition = $response->headers->makeDisposition(
             ResponseHeaderBag::DISPOSITION_ATTACHMENT,
-            $asciiFilename,
-            $asciiFilename
+            $filename,
+            DownloadFilenameHelper::asciiFallback($filename)
         );
         $response->headers->set('Content-Disposition', $disposition);
         $response->headers->set('Content-Type', $resourceFile->getMimeType() ?: 'application/octet-stream');

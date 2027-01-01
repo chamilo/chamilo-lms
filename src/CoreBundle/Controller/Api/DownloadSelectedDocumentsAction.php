@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Enums\CourseGroupTool;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\DownloadFilenameHelper;
 use Chamilo\CoreBundle\Helpers\ResourceFileHelper;
 use Chamilo\CoreBundle\Helpers\RuntimeLimitsHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
@@ -159,15 +160,10 @@ class DownloadSelectedDocumentsAction
             Response::HTTP_CREATED
         );
 
-        $safeZipName = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $zipName);
-
-        if (false === $safeZipName || '' === trim($safeZipName)) {
-            $safeZipName = 'selected_documents.zip';
-        }
-
         $disposition = $response->headers->makeDisposition(
             ResponseHeaderBag::DISPOSITION_ATTACHMENT,
-            $safeZipName
+            $zipName,
+            DownloadFilenameHelper::asciiFallback($zipName, 'selected_documents.zip')
         );
 
         $response->headers->set('Content-Disposition', $disposition);
@@ -205,11 +201,7 @@ class DownloadSelectedDocumentsAction
         }
 
         $fileName = $resourceFile->getOriginalName() ?: $document->getTitle();
-        $fallbackFileName = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $fileName);
-
-        if (false === $fallbackFileName || '' === trim($fallbackFileName)) {
-            $fallbackFileName = 'document';
-        }
+        $fallbackFileName = DownloadFilenameHelper::asciiFallback($fileName, 'document');
 
         $mimeType = $resourceFile->getMimeType() ?: 'application/octet-stream';
 

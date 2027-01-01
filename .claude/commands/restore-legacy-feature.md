@@ -435,7 +435,17 @@ Common issues to watch for:
 
 ---
 
-## Step 15 — Handle the legacy files
+## Step 15 — Browser tests
+
+This is mandatory (see "Playwright" in AGENTS.md). Follow the `add-feature-test` skill: it explains how to find the real selectors, write the scenarios and run them.
+
+- First look for a `.feature` file that already covers the feature, and update it instead of adding another one.
+- Cover all user interactions (create, read, edit and delete at minimum), once per role that has access. If the access is restricted, check that the other roles are refused.
+- Run the scenarios against a running instance. If there is none, tell the user that the tests were not run.
+
+---
+
+## Step 16 — Handle the legacy files
 
 **Always ask the user** whether to delete each legacy PHP file or leave a deprecation stub.
 The usual choice is a stub, to avoid breaking bookmarks or external links.
@@ -453,7 +463,7 @@ grep -rn "legacy_file.php" src/ public/main/ assets/
 
 ---
 
-## Step 16 — Deployment checklist
+## Step 17 — Deployment checklist
 
 List the steps the user must run after reviewing and deploying the changes to the target environment:
 
@@ -465,7 +475,7 @@ List the steps the user must run after reviewing and deploying the changes to th
 
 ---
 
-## Step 17 — Summary
+## Step 18 — Summary
 
 Provide a concise summary of all changes made:
 
@@ -475,6 +485,7 @@ Provide a concise summary of all changes made:
 - **Controllers** — file path, routes, access control applied.
 - **Vue views / router entries** — file paths and route names.
 - **Translation keys added** — list of new keys.
+- **Browser tests** — `.feature` files added or changed, and whether the scenarios were run.
 - **Legacy files stubbed or deleted** — file paths.
 - **Settings implemented or skipped** — with reason for each skipped one.
 - **Known limitations or follow-up items** — anything that could not be fully restored and why.

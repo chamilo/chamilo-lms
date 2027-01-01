@@ -423,26 +423,17 @@ final class SessionAccessControlTest extends AbstractApiTest
     }
 
     /**
-     * Source-level pin: user/resume_session.php (tutors assigning students) changes data only through POST forms
-     * carrying the token of the session, and add_user_to_url stays closed to the general coach.
+     * Source-level pin: the pages of the tutors only redirect to Vue. Their actions, and who may run them, are in the
+     * course-sessions API (CourseSessionApiTest).
      */
-    public function testTutorSessionOverviewActionsNeedTheTokenAndUrlAccessNeedsAPlatformAdmin(): void
+    public function testTheSessionPagesOfTheTutorsOnlyRedirect(): void
     {
-        $source = $this->page('user/resume_session.php');
-
-        $this->assertLessThan(
-            strpos($source, 'switch ($action)'),
-            strpos($source, "!Security::check_token('post')"),
-            'The token is checked before any action runs.'
-        );
-        $this->assertStringContainsString('Security::get_existing_token()', $source);
-        $this->assertStringContainsString("\$_POST['action']", $source);
-        $this->assertStringNotContainsString("&sec_token='.\$token", $source, 'no data-changing link is left.');
-        $this->assertSame(1, substr_count($source, 'name="sec_token"'), 'one form builder for delete user and add_user_to_url.');
-        $this->assertMatchesRegularExpression(
-            "/case 'add_user_to_url':\\s*\\/\\/[^\n]*\n\\s*if \\(!api_is_platform_admin\\(\\)\\) \\{\\s*api_not_allowed\\(true\\);/",
-            $source
-        );
+        foreach (['session_list', 'resume_session', 'add_users_to_session'] as $page) {
+            $source = $this->page('user/'.$page.'.php');
+            $this->assertStringContainsString("header('Location: /course-sessions'", $source);
+            $this->assertStringEndsWith("exit;\n", $source);
+            $this->assertStringNotContainsString('global.inc.php', $source);
+        }
     }
 
     /**

@@ -177,6 +177,11 @@ final class CourseSessionApiTest extends AbstractApiTest
         $em->getConnection()->executeStatement('DELETE FROM access_url_rel_user WHERE user_id = ?', [$student->getId()]);
         $em->clear();
 
+        // Access to a portal is given by its administrators, not by the tutors of the session.
+        $tutor = $this->createUser('cs_portal_tutor');
+        $this->change($session, fn (Session $s) => $s->addGeneralCoach($this->user($tutor)));
+        $this->assertFalse($this->get($this->url($session, 'overview'), $tutor)['data']['users'][0]['canAddToCurrentUrl']);
+        $this->assertSame(403, $this->action('add-user-to-url', $body, $tutor)['status']);
         $this->assertTrue($this->get($this->url($session, 'overview'))['data']['users'][0]['canAddToCurrentUrl']);
         $result = $this->action('add-user-to-url', $body);
         $this->assertSame(201, $result['status'], json_encode($result['data']));

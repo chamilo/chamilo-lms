@@ -224,6 +224,7 @@ final readonly class CourseSessionManager
             ];
         }
 
+        $canAddToCurrentUrl = $this->accessUrlHelper->isMultiple() && $this->security->isGranted('ROLE_ADMIN');
         $users = [];
         foreach ($this->getSessionStudentRelations($session) as $relation) {
             $user = $relation->getUser();
@@ -237,7 +238,7 @@ final readonly class CourseSessionManager
                     'sid' => (int) $session->getId(),
                 ]),
                 'inCurrentUrl' => $inCurrentUrl,
-                'canAddToCurrentUrl' => $this->accessUrlHelper->isMultiple() && !$inCurrentUrl,
+                'canAddToCurrentUrl' => $canAddToCurrentUrl && !$inCurrentUrl,
                 'canManageCourses' => $this->canManageUserCourses($session),
             ];
         }
@@ -255,6 +256,7 @@ final readonly class CourseSessionManager
             $generalCoaches[] = $this->nameConventionHelper->getCompleteName($coach);
         }
 
+        $dates = $this->sessionLabelHelper->getDates($session, true);
         $urls = [];
         if ($this->accessUrlHelper->isMultiple()) {
             foreach ($session->getUrls() as $relation) {
@@ -272,14 +274,8 @@ final readonly class CourseSessionManager
                 'generalCoaches' => $generalCoaches,
                 'category' => $session->getCategory()?->getTitle() ?? '',
                 'duration' => $session->getDuration(),
-                'accessDates' => $this->formatDateRange(
-                    $session->getAccessStartDate(),
-                    $session->getAccessEndDate(),
-                ),
-                'coachDates' => $this->formatDateRange(
-                    $session->getCoachAccessStartDate(),
-                    $session->getCoachAccessEndDate(),
-                ),
+                'accessDates' => $dates['access'],
+                'coachDates' => $dates['coach'],
                 'visibility' => $this->sessionLabelHelper->getVisibility($session),
                 'urls' => $urls,
             ],
@@ -452,6 +448,10 @@ final readonly class CourseSessionManager
     public function addUserToCurrentUrl(int $sessionId, int $userId): bool
     {
         $session = $this->findManagedSession($sessionId);
+        // Giving a user access to this URL is not a session management right, and tutors manage sessions here.
+        if (!$this->security->isGranted('ROLE_ADMIN')) {
+            throw new AccessDeniedHttpException('Only a platform administrator can add a user to this URL.');
+        }
         $user = $this->findSessionStudent($session, $userId);
 
         if (!$this->accessUrlHelper->isMultiple()) {
@@ -978,15 +978,6 @@ final readonly class CourseSessionManager
         }
 
         return DateTimeHelper::localTimeYmdHis($date->format('Y-m-d H:i:s'));
-    }
-
-    private function formatDateRange(?DateTimeInterface $start, ?DateTimeInterface $end): string
-    {
-        if (null === $start && null === $end) {
-            return '';
-        }
-
-        return trim($this->formatDate($start).' - '.$this->formatDate($end), ' -');
     }
 
     /**

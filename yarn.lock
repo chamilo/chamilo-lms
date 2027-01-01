@@ -3732,7 +3732,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vue/devtools-api@npm:^6.0.0-beta.11, @vue/devtools-api@npm:^6.5.0":
+"@vue/devtools-api@npm:^6.5.0":
   version: 6.6.4
   resolution: "@vue/devtools-api@npm:6.6.4"
   checksum: 10c0/0a993ae23618166e1bee5a7c14cebd8312752b93c143cbdd48fb2d0f7ade070d0e6baf757cd920d4681fef8f9acf29515162160f38cc7410f9a684d2df21b6de
@@ -4993,8 +4993,6 @@ __metadata:
     vue-router: "npm:5.4.0"
     vue-toastification: "npm:^2.0.0-rc.5"
     vuedraggable: "npm:^4.1.0"
-    vuex: "npm:^4.1.0"
-    vuex-map-fields: "npm:^1.4.1"
     webpack: "npm:~5.111.1"
     webpack-cli: "npm:^6.0.1"
     webpack-dev-server: "npm:^5.2.7"
@@ -11899,24 +11897,6 @@ __metadata:
   peerDependencies:
     vue: ^3.0.1
   checksum: 10c0/e5121ca53081e63f6a3e1dc4c3c02ae86fd6b896ccf37d9a0f88abb993fd9da3a1b54635541854a2a85b65e30dae00e545a2c208708e7df73424bd64c2e59cbc
-  languageName: node
-  linkType: hard
-
-"vuex-map-fields@npm:^1.4.1":
-  version: 1.4.1
-  resolution: "vuex-map-fields@npm:1.4.1"
-  checksum: 10c0/4007a39ea277612af3a9b6c5bdd1da9025bf5dfe5dfb529d89da82e736fff84f89808b0959ca7500bacf6bd2ca4dd274e22ca71cfdfe39e3b0a61536f4c84a6b
-  languageName: node
-  linkType: hard
-
-"vuex@npm:^4.1.0":
-  version: 4.1.0
-  resolution: "vuex@npm:4.1.0"
-  dependencies:
-    "@vue/devtools-api": "npm:^6.0.0-beta.11"
-  peerDependencies:
-    vue: ^3.2.0
-  checksum: 10c0/33605e6d8731cfa064933727a199039db474cb36e1a9178a2c31f21c3d9c04e7800d70f4b5115986cb5995761c7320faaab512e9ba35d019ae4f657c25bb7fdb
   languageName: node
   linkType: hard
 

@@ -8,8 +8,7 @@ import { normalize } from "../utils/hydra"
 // injection, error handling) as the rest of the app.
 //
 // To stay backward compatible, every method still resolves to a Response-like
-// object exposing `.json()` / `.status` / `.ok`, which is what the CRUD store
-// (store/modules/crud.js) and other callers expect.
+// object exposing `.json()` / `.status` / `.ok`, which is what the callers expect.
 
 /**
  * Resolves a resource name or IRI to an absolute API Platform path.
@@ -40,7 +39,7 @@ export function asResponse(response) {
 
 /**
  * Converts an axios error into the Error/SubmissionError shape the legacy fetch
- * wrapper threw, so form violation handling (handleError) keeps working.
+ * wrapper threw, so form violation handling keeps working.
  * @param {any} error
  * @returns {Error}
  */

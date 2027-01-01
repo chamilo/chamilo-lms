@@ -389,13 +389,13 @@ Database migrations are in `src/CoreBundle/Migrations/Schema/`.
 ### Frontend Structure (`assets/`)
 
 Vue 3 SPA in `assets/vue/`:
-- **Entry point**: `main.js` — bootstraps Vue app with Pinia + Vuex stores, Vue Router, i18n, PrimeVue, and registers CRUD store modules per entity
+- **Entry point**: `main.js` — bootstraps Vue app with Pinia, Vue Router, i18n and PrimeVue
 - **Router**: `router/index.js` — imports route modules per feature domain (documents, messages, courses, etc.)
 - **Views**: `views/` — page components organized by feature (e.g., `views/documents/`, `views/message/`)
 - **Components**: `components/` — reusable components, `components/basecomponents/` for shared UI primitives
 - **Composables**: `composables/` — Vue 3 composition API hooks
 - **Services**: `services/` — API client wrappers using Axios; `services/baseService.js` provides generic CRUD methods returning Hydra-format collections
-- **Store**: `store/` — Pinia stores (`securityStore.js`, `cidReq.js`, etc.) plus Vuex `modules/crud.js` for entity CRUD operations
+- **Store**: `store/` — Pinia stores (`securityStore.js`, `cidReq.js`, etc.) for the state that several components share. For CRUD, call a service and keep the state in the view
 - **GraphQL**: `graphql/queries/` — GraphQL query definitions used via Apollo Client
 
 The API returns JSON-LD/Hydra format (`hydra:member`, `hydra:totalItems`, etc.).

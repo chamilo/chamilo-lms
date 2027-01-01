@@ -2,31 +2,8 @@ import { createApp, watch } from "vue"
 import App from "./App.vue"
 import i18n, { i18nReady } from "./i18n"
 import router from "./router"
-import store from "./store"
 import { createPinia } from "pinia"
 
-// Services.
-import courseCategoryService from "./services/coursecategory"
-import documentsService from "./services/documents"
-import courseService from "./services/course"
-import personalFileService from "./services/personalfile"
-import resourceLinkService from "./services/resourcelink"
-import resourceNodeService from "./services/resourcenode"
-import messageService from "./services/message"
-import messageRelUserService from "./services/messagereluser"
-import messageTagService from "./services/messagetag"
-import userService from "./services/user"
-import userGroupService from "./services/usergroup"
-import userRelUserService from "./services/userreluser"
-import calendarEventService from "./services/ccalendarevent"
-import toolIntroService from "./services/ctoolintro"
-import pageService from "./services/page"
-import sessionService from "./services/session"
-import socialPostService from "./services/socialpost"
-import branchService from "./services/branchService"
-import roomService from "./services/roomService"
-
-import makeCrudModule from "./store/modules/crud"
 import installHttpErrors from "./plugins/httpErrors"
 import installSessionExpiry from "./plugins/sessionExpiry"
 
@@ -53,140 +30,6 @@ import BaseAppLink from "./components/basecomponents/BaseAppLink.vue"
 // import 'primeflex/primeflex.css';
 
 import Alpine from "alpinejs"
-
-// @todo move in a file:
-store.registerModule(
-  "course",
-  makeCrudModule({
-    service: courseService,
-  }),
-)
-
-store.registerModule(
-  "coursecategory",
-  makeCrudModule({
-    service: courseCategoryService,
-  }),
-)
-
-store.registerModule(
-  "documents",
-  makeCrudModule({
-    service: documentsService,
-  }),
-)
-
-store.registerModule(
-  "ccalendarevent",
-  makeCrudModule({
-    service: calendarEventService,
-  }),
-)
-
-store.registerModule(
-  "ctoolintro",
-  makeCrudModule({
-    service: toolIntroService,
-  }),
-)
-
-store.registerModule(
-  "page",
-  makeCrudModule({
-    service: pageService,
-  }),
-)
-
-store.registerModule(
-  "session",
-  makeCrudModule({
-    service: sessionService,
-  }),
-)
-
-store.registerModule(
-  "personalfile",
-  makeCrudModule({
-    service: personalFileService,
-  }),
-)
-
-store.registerModule(
-  "resourcelink",
-  makeCrudModule({
-    service: resourceLinkService,
-  }),
-)
-
-store.registerModule(
-  "resourcenode",
-  makeCrudModule({
-    service: resourceNodeService,
-  }),
-)
-
-store.registerModule(
-  "message",
-  makeCrudModule({
-    service: messageService,
-  }),
-)
-
-store.registerModule(
-  "messagereluser",
-  makeCrudModule({
-    service: messageRelUserService,
-  }),
-)
-
-store.registerModule(
-  "messagetag",
-  makeCrudModule({
-    service: messageTagService,
-  }),
-)
-
-store.registerModule(
-  "userreluser",
-  makeCrudModule({
-    service: userRelUserService,
-  }),
-)
-
-store.registerModule(
-  "user",
-  makeCrudModule({
-    service: userService,
-  }),
-)
-
-store.registerModule(
-  "usergroup",
-  makeCrudModule({
-    service: userGroupService,
-  }),
-)
-
-store.registerModule(
-  "socialpost",
-  makeCrudModule({
-    service: socialPostService,
-  }),
-)
-
-store.registerModule(
-  "branch",
-  makeCrudModule({
-    service: branchService,
-  }),
-)
-
-store.registerModule(
-  "room",
-  makeCrudModule({
-    service: roomService,
-  }),
-)
 
 // Vue setup.
 const app = createApp(App)
@@ -225,7 +68,6 @@ app
   })
   .use(VueFlatPickr)
   .use(router)
-  .use(store)
   .use(pinia)
   .use(i18n)
 

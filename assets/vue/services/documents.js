@@ -258,7 +258,7 @@ export default {
 
     // PHP/Symfony does not parse multipart/form-data on PUT, so POST with a
     // method override. baseService sends FormData as multipart automatically.
-    // Returns a Response-like shim because the CRUD store calls response.json().
+    // Returns a Response-like shim because the callers use response.json().
     try {
       const response = await baseService.postRaw(iri, fd, { headers: { "X-HTTP-Method-Override": "PUT" } })
 

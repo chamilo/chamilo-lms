@@ -263,6 +263,51 @@ final class ExerciseQuestionImportApiTest extends AbstractApiTest
         $this->assertCount(4, $this->answersOf($matching), 'A matching question stores its options, then its pairs.');
     }
 
+    /**
+     * Excel stores what is typed as a value: "True" as a boolean, "25%" as 0.25 and a date as a number of days. Learners
+     * must read the text that the teacher sees in the sheet, and the scores must stay the exact numbers.
+     */
+    public function testExcelAnswersKeepTheTextThatTheSheetShows(): void
+    {
+        [$course, $teacher] = $this->createContext('imp_excel_text');
+        $file = $this->excelFile(
+            [
+                ['Quiz', 'Typed values'],
+                ['Question', 'PHP is a language'],
+                ['Answer', true, 'x'],
+                ['Answer', false],
+                ['Score', '', 2],
+                ['Question', 'A quarter is'],
+                ['Answer', 0.25, 'x'],
+                ['Answer', 0.5, -0.25],
+                ['Answer', 1984],
+                ['Score', '', 1.5],
+                ['Question', 'Match the events'],
+                ['Answer', 'Armistice', 6890],
+                ['Answer', 'Lunch', 0.5],
+                ['Answer', 'The earth is flat', false],
+                ['Score', '', 3],
+                ['QuestionType', '', 4],
+            ],
+            ['B7' => '0%', 'B8' => '0%', 'C8' => '0', 'C10' => '0', 'C12' => 'dd/mm/yyyy', 'C13' => 'hh:mm'],
+        );
+        $data = $this->upload($teacher, $course, 'excel', $file)->toArray();
+
+        [$trueFalse, $percent, $matching] = $this->questionsOf($this->quiz((int) $data['exerciseId']));
+        $texts = static fn (array $answers): array => array_map(static fn (CQuizAnswer $a): string => $a->getAnswer(), $answers);
+        $this->assertSame(['True', 'False'], $texts($this->answersOf($trueFalse)));
+        $this->assertSame(['25%', '50%', '1984'], $texts($this->answersOf($percent)));
+        $this->assertSame(
+            [1.5, -0.25, 0.0],
+            array_map(static fn (CQuizAnswer $a): float => $a->getPonderation(), $this->answersOf($percent)),
+            'A score is not rounded to the decimals that its cell shows.'
+        );
+        $this->assertSame(
+            ['11/11/1918', '12:00', 'False', 'Armistice', 'Lunch', 'The earth is flat'],
+            $texts($this->answersOf($matching))
+        );
+    }
+
     public function testExcelCustomScoresReplaceTheScoresOfTheSheetAndRecordNegativeMarking(): void
     {
         [$course, $teacher] = $this->createContext('imp_excel_custom');
@@ -424,9 +469,10 @@ final class ExerciseQuestionImportApiTest extends AbstractApiTest
     }
 
     /**
-     * @param list<list<int|string>> $rows
+     * @param list<list<bool|float|int|string>> $rows
+     * @param array<string, string>             $formats number formats by cell
      */
-    private function excelFile(array $rows): UploadedFile
+    private function excelFile(array $rows, array $formats = []): UploadedFile
     {
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
@@ -436,6 +482,9 @@ final class ExerciseQuestionImportApiTest extends AbstractApiTest
                     $sheet->setCellValue([$columnIndex + 1, $rowIndex + 1], $value);
                 }
             }
+        }
+        foreach ($formats as $coordinate => $format) {
+            $sheet->getStyle($coordinate)->getNumberFormat()->setFormatCode($format);
         }
         $directory = sys_get_temp_dir().'/'.uniqid('import_', true);
         mkdir($directory);

@@ -45,6 +45,7 @@
     "toolDocumentBulkMove.feature",
     "toolDocumentGeoGebra.feature",
     "toolDocumentImageMap1559.feature",
+    "toolDocumentRecycleBin.feature",
     "toolDropbox.feature",
     "toolExerciseAdmin.feature",
     "toolExerciseBulkActions.feature",

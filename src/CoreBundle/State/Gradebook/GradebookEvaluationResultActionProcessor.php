@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\GradebookResultsSavedEvent;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\Gradebook\GradebookStatisticsHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -61,6 +62,7 @@ final readonly class GradebookEvaluationResultActionProcessor implements Process
         private UserRepository $userRepository,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private EventDispatcherInterface $eventDispatcher,
+        private GradebookStatisticsHelper $statisticsHelper,
     ) {}
 
     /**
@@ -122,7 +124,7 @@ final readonly class GradebookEvaluationResultActionProcessor implements Process
         };
 
         $this->entityManager->flush();
-        $this->updateEvaluationStats($evaluation);
+        $this->statisticsHelper->updateEvaluation($evaluation);
         $this->entityManager->flush();
 
         $savedResults = $this->findSavedResults($action, $data, $evaluation);
@@ -464,38 +466,6 @@ final readonly class GradebookEvaluationResultActionProcessor implements Process
             $log->setScore((float) $result->getScore());
         }
         $this->entityManager->persist($log);
-    }
-
-    private function updateEvaluationStats(GradebookEvaluation $evaluation): void
-    {
-        if (!$this->isSettingEnabled('gradebook.allow_gradebook_stats')) {
-            return;
-        }
-
-        $results = $this->entityManager->getRepository(GradebookResult::class)->findBy(['evaluation' => $evaluation]);
-        $scoreList = [];
-        $sum = 0.0;
-        $best = 0.0;
-        $count = 0;
-
-        foreach ($results as $result) {
-            if (!$result instanceof GradebookResult || !$result->getUser() instanceof User) {
-                continue;
-            }
-
-            $score = $result->getScore();
-            $scoreList[(string) $result->getUser()->getId()] = $score;
-            $numericScore = null !== $score ? (float) $score : 0.0;
-            $sum += $numericScore;
-            $best = max($best, $numericScore);
-            ++$count;
-        }
-
-        $evaluation
-            ->setBestScore($best)
-            ->setAverageScore($count > 0 ? $sum / $count : 0.0)
-            ->setUserScoreList($scoreList)
-        ;
     }
 
     private function normalizeScore(float $score, float $maxScore): float

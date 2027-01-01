@@ -6785,5 +6785,16 @@
     "Delete all certificates": "X\u00f3a t\u1ea5t c\u1ea3 ch\u1ee9ng ch\u1ec9",
     "Send certificate notification to all users": "G\u1eedi th\u00f4ng b\u00e1o ch\u1ee9ng ch\u1ec9 \u0111\u1ebfn t\u1ea5t c\u1ea3 ng\u01b0\u1eddi d\u00f9ng",
     "Certificates report": "B\u00e1o c\u00e1o ch\u1ee9ng ch\u1ec9",
-    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "T\u1ed5ng tr\u1ecdng s\u1ed1 c\u1ee7a t\u1ea5t c\u1ea3 ho\u1ea1t \u0111\u1ed9ng ph\u1ea3i b\u1eb1ng t\u1ed5ng tr\u1ecdng s\u1ed1 \u0111\u01b0\u1ee3c ch\u1ec9 \u0111\u1ecbnh trong c\u00e0i \u0111\u1eb7t \u0111\u00e1nh gi\u00e1 c\u1ee7a b\u1ea1n, n\u1ebfu kh\u00f4ng ng\u01b0\u1eddi h\u1ecdc s\u1ebd kh\u00f4ng \u0111\u1ea1t \u0111\u01b0\u1ee3c \u0111i\u1ec3m \u0111\u1ee7 \u0111\u1ec3 ch\u1ee9ng nh\u1eadn."
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "T\u1ed5ng tr\u1ecdng s\u1ed1 c\u1ee7a t\u1ea5t c\u1ea3 ho\u1ea1t \u0111\u1ed9ng ph\u1ea3i b\u1eb1ng t\u1ed5ng tr\u1ecdng s\u1ed1 \u0111\u01b0\u1ee3c ch\u1ec9 \u0111\u1ecbnh trong c\u00e0i \u0111\u1eb7t \u0111\u00e1nh gi\u00e1 c\u1ee7a b\u1ea1n, n\u1ebfu kh\u00f4ng ng\u01b0\u1eddi h\u1ecdc s\u1ebd kh\u00f4ng \u0111\u1ea1t \u0111\u01b0\u1ee3c \u0111i\u1ec3m \u0111\u1ee7 \u0111\u1ec3 ch\u1ee9ng nh\u1eadn.",
+    "Are you sure you want to lock this item? After locking this item you can't edit the user results. To unlock it, you need to contact the platform administrator.": "B\u1ea1n c\u00f3 ch\u1eafc ch\u1eafn mu\u1ed1n kh\u00f3a m\u1ee5c n\u00e0y? Sau khi kh\u00f3a, b\u1ea1n kh\u00f4ng th\u1ec3 ch\u1ec9nh s\u1eeda k\u1ebft qu\u1ea3 ng\u01b0\u1eddi d\u00f9ng. \u0110\u1ec3 m\u1edf kh\u00f3a, b\u1ea1n c\u1ea7n li\u00ean h\u1ec7 qu\u1ea3n tr\u1ecb vi\u00ean n\u1ec1n t\u1ea3ng.",
+    "Are you sure you want to unlock this element?": "B\u1ea1n c\u00f3 ch\u1eafc ch\u1eafn mu\u1ed1n m\u1edf kh\u00f3a ph\u1ea7n t\u1eed n\u00e0y?",
+    "Evaluation has been locked": "\u0110\u00e1nh gi\u00e1 \u0111\u00e3 \u0111\u01b0\u1ee3c kh\u00f3a",
+    "Evaluation has been unlocked": "\u0110\u00e1nh gi\u00e1 \u0111\u00e3 \u0111\u01b0\u1ee3c m\u1edf kh\u00f3a",
+    "Lock evaluation": "Kh\u00f3a \u0111\u00e1nh gi\u00e1",
+    "Unlock evaluation.": "M\u1edf kh\u00f3a \u0111\u00e1nh gi\u00e1.",
+    "Generate statistics": "T\u1ea1o th\u1ed1ng k\u00ea",
+    "Subtotal": "T\u1ed5ng ph\u1ee5",
+    "The gradebook table is hidden.": "B\u1ea3ng \u0111i\u1ec3m b\u1ecb \u1ea9n.",
+    "The sum of all weights of activities must be {0}": "T\u1ed5ng tr\u1ecdng s\u1ed1 c\u1ee7a t\u1ea5t c\u1ea3 ho\u1ea1t \u0111\u1ed9ng ph\u1ea3i l\u00e0 {0}",
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "\u0110\u00e1nh gi\u00e1 n\u00e0y \u0111\u00e3 b\u1ecb kh\u00f3a. B\u1ea1n kh\u00f4ng th\u1ec3 m\u1edf kh\u00f3a. N\u1ebfu th\u1ef1c s\u1ef1 c\u1ea7n m\u1edf kh\u00f3a, vui l\u00f2ng li\u00ean h\u1ec7 qu\u1ea3n tr\u1ecb vi\u00ean n\u1ec1n t\u1ea3ng, gi\u1ea3i th\u00edch l\u00fd do (n\u1ebfu kh\u00f4ng c\u00f3 th\u1ec3 b\u1ecb coi l\u00e0 gian l\u1eadn)."
 }

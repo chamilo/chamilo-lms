@@ -6785,5 +6785,16 @@
     "Delete all certificates": "\ubaa8\ub4e0 \uc218\ub8cc\uc99d \uc0ad\uc81c",
     "Send certificate notification to all users": "\ubaa8\ub4e0 \uc0ac\uc6a9\uc790\uc5d0\uac8c \uc218\ub8cc\uc99d \uc54c\ub9bc \uc804\uc1a1",
     "Certificates report": "\uc218\ub8cc\uc99d \ubcf4\uace0\uc11c",
-    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "\ubaa8\ub4e0 \ud65c\ub3d9 \uac00\uc911\uce58\uc758 \ud569\uc740 \ud3c9\uac00 \uc124\uc815\uc5d0 \ud45c\uc2dc\ub41c \ucd1d \uac00\uc911\uce58\uc640 \uac19\uc544\uc57c \ud569\ub2c8\ub2e4. \uadf8\ub807\uc9c0 \uc54a\uc73c\uba74 \ud559\uc2b5\uc790\uac00 \uc778\uc99d\uc744 \ubc1b\uae30 \uc704\ud574 \ucda9\ubd84\ud55c \uc810\uc218\ub97c \ub2ec\uc131\ud560 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4."
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "\ubaa8\ub4e0 \ud65c\ub3d9 \uac00\uc911\uce58\uc758 \ud569\uc740 \ud3c9\uac00 \uc124\uc815\uc5d0 \ud45c\uc2dc\ub41c \ucd1d \uac00\uc911\uce58\uc640 \uac19\uc544\uc57c \ud569\ub2c8\ub2e4. \uadf8\ub807\uc9c0 \uc54a\uc73c\uba74 \ud559\uc2b5\uc790\uac00 \uc778\uc99d\uc744 \ubc1b\uae30 \uc704\ud574 \ucda9\ubd84\ud55c \uc810\uc218\ub97c \ub2ec\uc131\ud560 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4.",
+    "Are you sure you want to lock this item? After locking this item you can't edit the user results. To unlock it, you need to contact the platform administrator.": "\uc774 \ud56d\ubaa9\uc744 \uc7a0\uadf8\uc2dc\uaca0\uc2b5\ub2c8\uae4c? \uc7a0\uadfc \ud6c4 \uc0ac\uc6a9\uc790 \uacb0\uacfc\ub97c \ud3b8\uc9d1\ud560 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4. \uc7a0\uae08 \ud574\uc81c\ud558\ub824\uba74 \ud50c\ub7ab\ud3fc \uad00\ub9ac\uc790\uc5d0\uac8c \ubb38\uc758\ud558\uc2ed\uc2dc\uc624.",
+    "Are you sure you want to unlock this element?": "\uc774 \uc694\uc18c\ub97c \uc7a0\uae08 \ud574\uc81c\ud558\uc2dc\uaca0\uc2b5\ub2c8\uae4c?",
+    "Evaluation has been locked": "\ud3c9\uac00\uac00 \uc7a0\uacbc\uc2b5\ub2c8\ub2e4",
+    "Evaluation has been unlocked": "\ud3c9\uac00\uac00 \ud574\uc81c\ub418\uc5c8\uc2b5\ub2c8\ub2e4",
+    "Lock evaluation": "\ud3c9\uac00 \uc7a0\uae08",
+    "Unlock evaluation.": "\ud3c9\uac00 \uc7a0\uae08 \ud574\uc81c.",
+    "Generate statistics": "\ud1b5\uacc4 \uc0dd\uc131",
+    "Subtotal": "\uc18c\uacc4",
+    "The gradebook table is hidden.": "\uc131\uc801\ud45c\uac00 \uc228\uaca8\uc838 \uc788\uc2b5\ub2c8\ub2e4.",
+    "The sum of all weights of activities must be {0}": "\ubaa8\ub4e0 \ud65c\ub3d9 \uac00\uc911\uce58\uc758 \ud569\uc740 {0}\uc774\uc5b4\uc57c \ud569\ub2c8\ub2e4",
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "\uc774 \ud3c9\uac00\ub294 \uc7a0\uacbc\uc2b5\ub2c8\ub2e4. \uc7a0\uae08 \ud574\uc81c\ud560 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4. \uc815\ub9d0 \uc7a0\uae08 \ud574\uc81c\uac00 \ud544\uc694\ud558\ub2e4\uba74 \ud50c\ub7ab\ud3fc \uad00\ub9ac\uc790\uc5d0\uac8c \uc774\uc720\ub97c \uc124\uba85\ud558\uc5ec \ubb38\uc758\ud558\uc2ed\uc2dc\uc624(\uadf8\ub807\uc9c0 \uc54a\uc73c\uba74 \uc0ac\uae30 \uc2dc\ub3c4\ub85c \uac04\uc8fc\ub420 \uc218 \uc788\uc2b5\ub2c8\ub2e4)."
 }

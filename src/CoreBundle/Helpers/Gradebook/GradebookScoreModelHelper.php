@@ -73,6 +73,44 @@ final readonly class GradebookScoreModelHelper
     }
 
     /**
+     * The maximum score of the evaluations of the course: the one of the last level, null without a model.
+     */
+    public function getMaxScore(Course $course): ?float
+    {
+        $max = null;
+        foreach ($this->getModel($course)['score_list'] ?? [] as $level) {
+            if (\is_array($level) && is_numeric($level['max'] ?? null)) {
+                $max = (float) $level['max'];
+            }
+        }
+
+        return $max;
+    }
+
+    /**
+     * The levels a teacher can choose from, with the percentage each one is worth.
+     *
+     * @return list<array{label: string, cssClass: string, showLabel: bool, percentage: float}>
+     */
+    public function getLevels(Course $course): array
+    {
+        $model = $this->getModel($course);
+        $levels = [];
+        foreach ($model['score_list'] ?? [] as $level) {
+            if (\is_array($level)) {
+                $levels[] = [
+                    'label' => (string) ($level['name'] ?? $level['variable'] ?? ''),
+                    'cssClass' => (string) ($level['css_class'] ?? ''),
+                    'showLabel' => 1 === (int) ($model['display_score_name'] ?? 0),
+                    'percentage' => (float) ($level['score_to_qualify'] ?? 0),
+                ];
+            }
+        }
+
+        return $levels;
+    }
+
+    /**
      * The level of a score, null when no level of the model holds it.
      *
      * @param array<string, mixed> $model

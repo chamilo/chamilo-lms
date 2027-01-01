@@ -6785,5 +6785,16 @@
     "Delete all certificates": "Eliminar todos os certificados",
     "Send certificate notification to all users": "Enviar notificaci\u00f3n de certificado a todos os usuarios",
     "Certificates report": "Informe de certificados",
-    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "A suma dos pesos de todas as actividades ten que ser igual ao peso total definido na configuraci\u00f3n desta avaliaci\u00f3n, sen\u00f3n os alumnos non poder\u00e1n acadar a puntuaci\u00f3n m\u00ednima requerida para obter o seu certificado."
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "A suma dos pesos de todas as actividades ten que ser igual ao peso total definido na configuraci\u00f3n desta avaliaci\u00f3n, sen\u00f3n os alumnos non poder\u00e1n acadar a puntuaci\u00f3n m\u00ednima requerida para obter o seu certificado.",
+    "Are you sure you want to lock this item? After locking this item you can't edit the user results. To unlock it, you need to contact the platform administrator.": "Est\u00e1 seguro de querer bloquear este elemento? Despois de bloquear este elemento non poder\u00e1 editar os resultados dos estudantes. Para desbloquealo deber\u00e1 contactar co administrador da plataforma.",
+    "Are you sure you want to unlock this element?": "Est\u00e1 vostede seguro de querer desbloquear este elemento?",
+    "Evaluation has been locked": "Avaliaci\u00f3n bloqueada",
+    "Evaluation has been unlocked": "Avaliaci\u00f3n desbloqueada",
+    "Lock evaluation": "Bloquear avaliaci\u00f3n",
+    "Unlock evaluation.": "Desbloquear avaliaci\u00f3n",
+    "Generate statistics": "Xerar estat\u00edsticas",
+    "Subtotal": "Subtotal",
+    "The gradebook table is hidden.": "A t\u00e1boa do libro de cualificaci\u00f3ns est\u00e1 oculta.",
+    "The sum of all weights of activities must be {0}": "A suma de todos os pesos das actividades debe ser {0}",
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Esta avaliaci\u00f3n foi bloqueada e non pode ser desbloqueada. Se precisa realmente desbloqueala, por favor, p\u00f3\u00f1ase en contacto co administrador da plataforma, explicando a s\u00faa raz\u00f3n (senon poder\u00eda ser considerado coma un intento de fraude)."
 }

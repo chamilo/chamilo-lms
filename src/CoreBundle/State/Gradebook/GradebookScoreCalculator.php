@@ -37,6 +37,7 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -461,39 +462,10 @@ final class GradebookScoreCalculator
             );
         }
 
-        $quizId = (int) ($resource->getIid() ?? 0);
-        $courseId = (int) $course->getId();
-        $userId = (int) $user->getId();
-        $sessionId = null !== $session ? (int) $session->getId() : 0;
-
-        $qb = $this->entityManager->createQueryBuilder()
-            ->select('attempt')
-            ->from(TrackEExercise::class, 'attempt')
-            ->where('IDENTITY(attempt.course) = :courseId')
+        $qb = $this->createExerciseAttemptsQueryBuilder($resource, $course, $session)
             ->andWhere('IDENTITY(attempt.user) = :userId')
-            ->andWhere('IDENTITY(attempt.quiz) = :quizId')
-            ->andWhere('attempt.status <> :incompleteStatus')
-            ->setParameter('courseId', $courseId, Types::INTEGER)
-            ->setParameter('userId', $userId, Types::INTEGER)
-            ->setParameter('quizId', $quizId, Types::INTEGER)
-            ->setParameter('incompleteStatus', 'incomplete', Types::STRING)
+            ->setParameter('userId', (int) $user->getId(), Types::INTEGER)
         ;
-
-        if ($sessionId > 0) {
-            $qb
-                ->andWhere('IDENTITY(attempt.session) = :sessionId')
-                ->setParameter('sessionId', $sessionId, Types::INTEGER)
-            ;
-        } else {
-            $qb->andWhere('attempt.session IS NULL');
-        }
-
-        if (!$this->exerciseExistsInLearningPath($resource, $course, $session)) {
-            $qb
-                ->andWhere('attempt.origLpId = 0')
-                ->andWhere('attempt.origLpItemId = 0')
-            ;
-        }
 
         /** @var list<TrackEExercise> $attempts */
         $attempts = $qb
@@ -516,6 +488,66 @@ final class GradebookScoreCalculator
             $this->getLinkWeight($link),
             true,
         );
+    }
+
+    /**
+     * The last finished attempt of every learner who took a test, with the rules of the Gradebook scores.
+     *
+     * @return array<int, array{score: float, maxScore: float}> the scores by user id, the newest attempt first
+     */
+    public function getLatestExerciseScores(CQuiz $quiz, Course $course, ?Session $session): array
+    {
+        $attempts = $this->createExerciseAttemptsQueryBuilder($quiz, $course, $session)
+            ->select('IDENTITY(attempt.user) AS userId', 'attempt.score AS score', 'attempt.maxScore AS maxScore')
+            ->orderBy('attempt.exeId', 'DESC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        $scores = [];
+        foreach ($attempts as $attempt) {
+            $userId = (int) $attempt['userId'];
+            if (isset($scores[$userId]) || 0.0 === (float) $attempt['maxScore']) {
+                continue;
+            }
+
+            $scores[$userId] = ['score' => (float) $attempt['score'], 'maxScore' => (float) $attempt['maxScore']];
+        }
+
+        return $scores;
+    }
+
+    private function createExerciseAttemptsQueryBuilder(CQuiz $quiz, Course $course, ?Session $session): QueryBuilder
+    {
+        $qb = $this->entityManager->createQueryBuilder()
+            ->select('attempt')
+            ->from(TrackEExercise::class, 'attempt')
+            ->where('IDENTITY(attempt.course) = :courseId')
+            ->andWhere('IDENTITY(attempt.quiz) = :quizId')
+            ->andWhere('attempt.status <> :incompleteStatus')
+            ->setParameter('courseId', (int) $course->getId(), Types::INTEGER)
+            ->setParameter('quizId', (int) ($quiz->getIid() ?? 0), Types::INTEGER)
+            ->setParameter('incompleteStatus', 'incomplete', Types::STRING)
+        ;
+
+        $sessionId = null !== $session ? (int) $session->getId() : 0;
+        if ($sessionId > 0) {
+            $qb
+                ->andWhere('IDENTITY(attempt.session) = :sessionId')
+                ->setParameter('sessionId', $sessionId, Types::INTEGER)
+            ;
+        } else {
+            $qb->andWhere('attempt.session IS NULL');
+        }
+
+        if (!$this->exerciseExistsInLearningPath($quiz, $course, $session)) {
+            $qb
+                ->andWhere('attempt.origLpId = 0')
+                ->andWhere('attempt.origLpItemId = 0')
+            ;
+        }
+
+        return $qb;
     }
 
     /**

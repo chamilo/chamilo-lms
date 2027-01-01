@@ -120,7 +120,7 @@
           />
           <BaseButton
             v-if="overview.settings?.lockingEnabled && !overview.currentCategory?.locked"
-            :label="t('Locked')"
+            :label="t('Lock evaluation')"
             icon="lock"
             only-icon
             size="normal"
@@ -129,7 +129,7 @@
           />
           <BaseButton
             v-else-if="overview.settings?.lockingEnabled && overview.currentCategory?.locked && overview.canUnlock"
-            :label="t('Unlock')"
+            :label="t('Unlock evaluation.')"
             icon="unlock"
             only-icon
             size="normal"
@@ -235,7 +235,10 @@
             <span aria-hidden="true">-</span>
             <span>
               {{ t("Minimum certification score") }} :
-              {{ formatNumber(overview.currentCategory?.certificateMinScore ?? 0) }}
+              <GradebookFlatScore
+                :result="{ scoreLevel: certificateMinimumLevel }"
+                :text="formatNumber(overview.currentCategory?.certificateMinScore ?? 0)"
+              />
             </span>
             <template v-if="isCurrentRootCategory && !overview.controlledFallbacks?.customCertificateAttach">
               <span aria-hidden="true">-</span>
@@ -345,21 +348,30 @@
           </template>
         </div>
 
+        <BaseMessage
+          v-if="canManage && items.length > 0 && !hasBalancedWeights(overview.currentCategory, items)"
+          data-testid="gradebook-weight-warning"
+          type="warning"
+          variant="card"
+        >
+          {{ weightWarning(overview.currentCategory?.weight) }}
+        </BaseMessage>
+
         <div
           v-if="tableHiddenForLearner"
           class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
         >
-          {{ t("No data available") }}
+          {{ t("The gradebook table is hidden.") }}
         </div>
 
         <BaseTable
-          v-else
+          v-if="!tableHiddenForLearner"
           v-model:selected-items="selectedItems"
           class="gradebook-overview-table"
           :is-loading="isLoading"
           :text-for-empty="t('No data available')"
-          :total-items="items.length"
-          :values="items"
+          :total-items="rows.length"
+          :values="rows"
           data-key="rowKey"
         >
           <Column
@@ -383,7 +395,16 @@
 
           <Column :header="t('Name')">
             <template #body="{ data }">
-              <div class="flex min-w-0 flex-wrap items-center gap-2">
+              <div :class="['flex min-w-0 flex-wrap items-center gap-2', { 'ps-8': data.isChild }]">
+                <BaseButton
+                  v-if="data.children?.length"
+                  :label="expandedCategoryIds.includes(data.id) ? t('Hide') : t('Show')"
+                  :icon="expandedCategoryIds.includes(data.id) ? 'fold' : 'unfold'"
+                  only-icon
+                  size="small"
+                  type="primary-text"
+                  @click="toggleCategoryChildren(data)"
+                />
                 <RouterLink
                   v-if="data.kind === 'category'"
                   :to="buildCategoryRoute(data.id)"
@@ -416,6 +437,12 @@
                   :label="itemBadgeLabel(data)"
                   type="info"
                 />
+                <BaseTag
+                  v-for="skill in data.skills"
+                  :key="skill"
+                  :label="skill"
+                  type="success"
+                />
               </div>
             </template>
           </Column>
@@ -438,7 +465,14 @@
             header-style="width: 8rem"
           >
             <template #body="{ data }">
-              {{ formatNumber(data.weight) }}
+              <div>{{ formatNumber(data.weight) }}</div>
+              <div
+                v-if="canManage && data.children?.length"
+                :class="['mt-1 whitespace-nowrap text-xs', hasBalancedWeights(data) ? 'text-success' : 'text-warning']"
+                :title="hasBalancedWeights(data) ? undefined : weightWarning(data.weight)"
+              >
+                {{ t("Subtotal") }}: {{ formatNumber(sumWeights(data.children)) }} / {{ formatNumber(data.weight) }}
+              </div>
             </template>
           </Column>
 
@@ -499,6 +533,7 @@
                 class="flex justify-end gap-1"
               >
                 <BaseButton
+                  v-if="!overview.currentCategory?.hasGradeModel"
                   :disabled="categoryLockedForTeacher(data)"
                   :label="t('Edit')"
                   icon="edit"
@@ -526,6 +561,22 @@
                   @click="startMoveCategory(data)"
                 />
                 <BaseButton
+                  :label="t('Weight in Report')"
+                  :route="buildReportRoute('GradebookWeights', data.id)"
+                  icon="percent-box-outline"
+                  only-icon
+                  size="small"
+                  type="secondary-text"
+                />
+                <BaseButton
+                  :label="t('List view')"
+                  :route="buildReportRoute('GradebookFlatView', data.id)"
+                  icon="view-table"
+                  only-icon
+                  size="small"
+                  type="primary-text"
+                />
+                <BaseButton
                   v-if="canExportTotals(data)"
                   :label="t('Export to PDF')"
                   :to-url="buildTotalsPdfUrl(data)"
@@ -536,7 +587,7 @@
                 />
                 <BaseButton
                   v-if="overview.settings?.lockingEnabled && !data.locked"
-                  :label="t('Locked')"
+                  :label="t('Lock evaluation')"
                   icon="lock"
                   only-icon
                   size="small"
@@ -545,12 +596,25 @@
                 />
                 <BaseButton
                   v-else-if="overview.settings?.lockingEnabled && data.locked && overview.canUnlock"
-                  :label="t('Unlock')"
+                  :label="t('Unlock evaluation.')"
                   icon="unlock"
                   only-icon
                   size="small"
                   type="secondary-text"
                   @click="toggleCategoryLock(data)"
+                />
+                <BaseButton
+                  v-else-if="overview.settings?.lockingEnabled && data.locked"
+                  disabled
+                  :label="
+                    t(
+                      'This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).',
+                    )
+                  "
+                  icon="lock"
+                  only-icon
+                  size="small"
+                  type="danger-text"
                 />
                 <BaseButton
                   :disabled="categoryLockedForTeacher(data)"
@@ -604,7 +668,7 @@
                 />
                 <BaseButton
                   v-if="overview.settings?.lockingEnabled && !data.locked"
-                  :label="t('Locked')"
+                  :label="t('Lock evaluation')"
                   icon="lock"
                   only-icon
                   size="small"
@@ -613,7 +677,7 @@
                 />
                 <BaseButton
                   v-else-if="overview.settings?.lockingEnabled && data.locked && overview.canUnlock"
-                  :label="t('Unlock')"
+                  :label="t('Unlock evaluation.')"
                   icon="unlock"
                   only-icon
                   size="small"
@@ -627,6 +691,15 @@
                   only-icon
                   size="small"
                   type="primary-text"
+                />
+                <BaseButton
+                  v-if="overview.settings?.allowStats"
+                  :label="t('Generate statistics')"
+                  icon="refresh"
+                  only-icon
+                  size="small"
+                  type="secondary-text"
+                  @click="generateStatistics(data)"
                 />
                 <BaseButton
                   :disabled="evaluationLockedForTeacher(data)"
@@ -677,6 +750,15 @@
                   only-icon
                   size="small"
                   type="primary-text"
+                />
+                <BaseButton
+                  v-if="overview.settings?.allowStats && data.linkType === LINK_TYPE_EXERCISE"
+                  :label="t('Generate statistics')"
+                  icon="refresh"
+                  only-icon
+                  size="small"
+                  type="secondary-text"
+                  @click="generateStatistics(data)"
                 />
                 <BaseButton
                   :disabled="linkLockedForTeacher(data)"
@@ -816,8 +898,19 @@
           name="gradebook_category_visible"
         />
 
+        <BaseSelect
+          v-if="isEditingRootCategory && certificateMinimumOptions.length > 0"
+          id="gradebook-category-certificate-min-score"
+          v-model="categoryForm.certificateMinScore"
+          :label="certificateMinimumLabel"
+          name="gradebook_category_certificate_min_score"
+          :options="certificateMinimumOptions"
+          option-label="label"
+          option-value="value"
+        />
+
         <BaseInputNumber
-          v-if="showCertificateMinimumField"
+          v-else-if="showCertificateMinimumField"
           id="gradebook-category-certificate-min-score"
           v-model="categoryForm.certificateMinScore"
           :label="certificateMinimumLabel"
@@ -1172,6 +1265,7 @@ import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import GradebookFlatScore from "../../components/gradebook/GradebookFlatScore.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
@@ -1186,6 +1280,8 @@ const { showErrorNotification, showInfoNotification, showSuccessNotification } =
 const route = useRoute()
 const router = useRouter()
 const { requireConfirmation } = useConfirmation()
+
+const LINK_TYPE_EXERCISE = 1
 
 const overview = ref(null)
 const isLoading = ref(false)
@@ -1272,6 +1368,23 @@ const items = computed(() => {
     rowKey: `${item.kind}-${item.id}`,
   }))
 })
+const expandedCategoryIds = ref([])
+// The activities of an open category go right below it, like any other row
+const rows = computed(() =>
+  items.value.flatMap((item) =>
+    expandedCategoryIds.value.includes(item.id) && item.children?.length
+      ? [
+          item,
+          ...item.children.map((child) => ({
+            ...child,
+            rowKey: `${child.kind}-${child.id}`,
+            isChild: true,
+            parentId: item.id,
+          })),
+        ]
+      : [item],
+  ),
+)
 const bulkActionOptions = computed(() => [
   { label: t("Select an action"), value: "" },
   { label: t("Set visible"), value: "setvisible" },
@@ -1337,6 +1450,21 @@ const currentCategoryLockedForTeacher = computed(() => categoryLockedForTeacher(
 const isCurrentRootCategory = computed(
   () => Number(overview.value?.currentCategory?.id || 0) === Number(overview.value?.rootCategoryId || 0),
 )
+const certificateMinimumOptions = computed(() => {
+  const levels = overview.value?.settings?.scoreModelLevels
+  const weight = Number(overview.value?.currentCategory?.weight || 0)
+
+  // The minimum score is stored without decimals
+  return (Array.isArray(levels) ? levels : []).map((level) => ({
+    ...level,
+    value: Math.trunc((level.percentage / 100) * weight),
+  }))
+})
+const certificateMinimumLevel = computed(() => {
+  const minimum = Number(overview.value?.currentCategory?.certificateMinScore || 0)
+
+  return minimum > 0 ? certificateMinimumOptions.value.find(({ value }) => value === minimum) || null : null
+})
 const showSubcategorySkillMinimumField = computed(
   () =>
     !isEditingRootCategory.value &&
@@ -1509,9 +1637,9 @@ function buildTotalsPdfUrl(category) {
   })
 }
 
-function buildReportRoute(name) {
+function buildReportRoute(name, categoryId = overview.value?.currentCategory?.id) {
   const query = { ...route.query }
-  const currentCategoryId = Number(overview.value?.currentCategory?.id || 0)
+  const currentCategoryId = Number(categoryId || 0)
   const rootCategoryId = Number(overview.value?.rootCategoryId || 0)
 
   if (currentCategoryId > 0 && currentCategoryId !== rootCategoryId) {
@@ -1593,6 +1721,18 @@ function buildHistoryRoute(kind, itemId) {
     },
     query: { ...route.query },
   }
+}
+
+function sumWeights(list) {
+  return list.reduce((sum, item) => sum + Number(item.weight || 0), 0)
+}
+
+function hasBalancedWeights(category, list = category?.children || []) {
+  return Math.round(sumWeights(list)) === Math.trunc(Number(category?.weight || 0))
+}
+
+function weightWarning(weight) {
+  return t("The sum of all weights of activities must be {0}", [formatNumber(weight)])
 }
 
 function itemIcon(item) {
@@ -1841,7 +1981,18 @@ async function loadOverview(allowInitialize = true) {
 }
 
 function selectAllItems() {
-  selectedItems.value = [...items.value]
+  selectedItems.value = [...rows.value]
+}
+
+function toggleCategoryChildren(category) {
+  if (expandedCategoryIds.value.includes(category.id)) {
+    expandedCategoryIds.value = expandedCategoryIds.value.filter((id) => id !== category.id)
+    selectedItems.value = selectedItems.value.filter((item) => !item.isChild || item.parentId !== category.id)
+
+    return
+  }
+
+  expandedCategoryIds.value = [...expandedCategoryIds.value, category.id]
 }
 
 function deselectAllItems() {
@@ -1873,8 +2024,11 @@ async function runBulkAction() {
     return
   }
 
-  const selected = [...selectedItems.value]
   const action = bulkAction.value
+  // Deleting a category already takes its activities away
+  const deletedCategoryIds =
+    "deleted" === action ? selectedItems.value.filter(({ kind }) => "category" === kind).map(({ id }) => id) : []
+  const selected = selectedItems.value.filter((item) => !item.isChild || !deletedCategoryIds.includes(item.parentId))
   isRunningBulkAction.value = true
 
   try {
@@ -2078,11 +2232,22 @@ async function toggleCategoryVisibility(category) {
   }
 }
 
-async function toggleCategoryLock(category) {
+function toggleCategoryLock(category) {
   if (!overview.value?.settings?.lockingEnabled) {
     return
   }
 
+  requireConfirmation({
+    message: category.locked
+      ? t("Are you sure you want to unlock this element?")
+      : t(
+          "Are you sure you want to lock this item? After locking this item you can't edit the user results. To unlock it, you need to contact the platform administrator.",
+        ),
+    accept: () => saveCategoryLock(category),
+  })
+}
+
+async function saveCategoryLock(category) {
   try {
     await gradebookService.runCategoryAction(
       {
@@ -2092,7 +2257,7 @@ async function toggleCategoryLock(category) {
       },
       getContextParams(false),
     )
-    showSuccessNotification(t("Category saved"))
+    showSuccessNotification(category.locked ? t("Evaluation has been unlocked") : t("Evaluation has been locked"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error changing Gradebook category lock", error)
@@ -2276,7 +2441,7 @@ function startEditEvaluation(evaluation) {
   editingEvaluationId.value = Number(evaluation.id || 0)
   evaluationForm.title = evaluation.title || ""
   evaluationForm.description = evaluation.description || ""
-  evaluationForm.categoryId = Number(overview.value?.currentCategory?.id || 0)
+  evaluationForm.categoryId = Number(evaluation.parentId || overview.value?.currentCategory?.id || 0)
   evaluationForm.weight = Number(evaluation.weight || 0)
   evaluationForm.maxScore = Number(evaluation.maxScore || 0)
   evaluationForm.minScore =
@@ -2364,11 +2529,22 @@ async function toggleEvaluationVisibility(evaluation) {
   }
 }
 
-async function toggleEvaluationLock(evaluation) {
+function toggleEvaluationLock(evaluation) {
   if (!overview.value?.settings?.lockingEnabled) {
     return
   }
 
+  requireConfirmation({
+    message: evaluation.locked
+      ? t("Are you sure you want to unlock this element?")
+      : t(
+          "Are you sure you want to lock this item? After locking this item you can't edit the user results. To unlock it, you need to contact the platform administrator.",
+        ),
+    accept: () => saveEvaluationLock(evaluation),
+  })
+}
+
+async function saveEvaluationLock(evaluation) {
   try {
     await gradebookService.runEvaluationAction(
       {
@@ -2378,10 +2554,40 @@ async function toggleEvaluationLock(evaluation) {
       },
       getContextParams(false),
     )
-    showSuccessNotification(t("Saved"))
+    showSuccessNotification(evaluation.locked ? t("Evaluation has been unlocked") : t("Evaluation has been locked"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error changing Gradebook evaluation lock", error)
+    showErrorNotification(extractErrorMessage(error))
+  }
+}
+
+async function generateStatistics(item) {
+  try {
+    if ("link" === item.kind) {
+      await gradebookService.runLinkAction(
+        {
+          action: "generate_stats",
+          linkId: Number(item.id),
+          submittedCsrfToken: overview.value?.linkCsrfToken || "",
+        },
+        getContextParams(false),
+      )
+    } else {
+      await gradebookService.runEvaluationAction(
+        {
+          action: "generate_stats",
+          evaluationId: Number(item.id),
+          submittedCsrfToken: overview.value?.evaluationCsrfToken || "",
+        },
+        getContextParams(false),
+      )
+    }
+
+    showSuccessNotification(t("Update successful"))
+    await loadOverview(false)
+  } catch (error) {
+    console.error("Error generating Gradebook statistics", error)
     showErrorNotification(extractErrorMessage(error))
   }
 }
@@ -2425,7 +2631,7 @@ function startMoveEvaluation(evaluation) {
   }
 
   movingEvaluation.value = evaluation
-  moveEvaluationTargetCategoryId.value = Number(overview.value?.currentCategory?.id || 0)
+  moveEvaluationTargetCategoryId.value = Number(evaluation.parentId || overview.value?.currentCategory?.id || 0)
   isMoveEvaluationDialogVisible.value = true
 }
 
@@ -2646,7 +2852,7 @@ function startMoveLink(link) {
   }
 
   movingLink.value = link
-  moveLinkTargetCategoryId.value = Number(overview.value?.currentCategory?.id || 0)
+  moveLinkTargetCategoryId.value = Number(link.parentId || overview.value?.currentCategory?.id || 0)
   isMoveLinkDialogVisible.value = true
 }
 

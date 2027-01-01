@@ -6785,5 +6785,16 @@
     "Delete all certificates": "Tirtir shahaadooyinka oo dhan",
     "Send certificate notification to all users": "U dir ogeysiiska shahaadada dhammaan isticmaale",
     "Certificates report": "War-bixinta shahaadooyinka",
-    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Isugeynta dhammaan miisaanka hawlaha waa in ay u dhigantaa miisaanka guud ee ku cad goobaha qiimeyntaada, haddii kale ardaydu ma heli doonaan dhibcaha ku filan si ay u gaaraan shahaadadooda."
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Isugeynta dhammaan miisaanka hawlaha waa in ay u dhigantaa miisaanka guud ee ku cad goobaha qiimeyntaada, haddii kale ardaydu ma heli doonaan dhibcaha ku filan si ay u gaaraan shahaadadooda.",
+    "Are you sure you want to lock this item? After locking this item you can't edit the user results. To unlock it, you need to contact the platform administrator.": "Ma hubin inaad rabto inaad qufulayso shaygan? Ka dib markaad qufulayso shaygan ma tafatiri karid natiijooyinka isticmaale. Si aad u furto, waxa aad u baahan tahay inaad la xiriirto maamulaha platform-ka.",
+    "Are you sure you want to unlock this element?": "Ma hubin inaad rabto inaad furto curigan?",
+    "Evaluation has been locked": "Qiimeynta waa la xiray",
+    "Evaluation has been unlocked": "Qiimeynta waa la furay",
+    "Lock evaluation": "Quful qiimeynta",
+    "Unlock evaluation.": "Furo qiimeynta.",
+    "Generate statistics": "Soosaar tirakoobka",
+    "Subtotal": "Wadarta hoose",
+    "The gradebook table is hidden.": "Shaxda buugga darajooyinka waa la qariyey.",
+    "The sum of all weights of activities must be {0}": "Isugeynta dhammaan miisaanka hawlaha waa in ay ahaadaan {0}",
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Qiimeyntan waa la qufulay. Ma furi kartid. Haddii aad runtii u baahan tahay inaad furto, fadlan la xiriir maamulaha platform-ka, sharax sababta aad u baahan tahay inaad taas samayso (haddii kale waxa loo tixgelin karaa isku day khiyaano)."
 }

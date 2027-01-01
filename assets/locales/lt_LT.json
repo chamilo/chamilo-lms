@@ -6785,5 +6785,16 @@
     "Delete all certificates": "I\u0161trinti visus pa\u017eym\u0117jimus",
     "Send certificate notification to all users": "Si\u0173sti sertifikato prane\u0161im\u0105 visiems vartotojams",
     "Certificates report": "Pa\u017eym\u0117jim\u0173 ataskaita",
-    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Vis\u0173 veikl\u0173 svori\u0173 suma turi b\u016bti lygi bendram svoriui, nurodytam j\u016bs\u0173 vertinimo nustatymuose, kitaip besimokantieji negal\u0117s pasiekti pakankamo balo sertifikatui gauti."
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Vis\u0173 veikl\u0173 svori\u0173 suma turi b\u016bti lygi bendram svoriui, nurodytam j\u016bs\u0173 vertinimo nustatymuose, kitaip besimokantieji negal\u0117s pasiekti pakankamo balo sertifikatui gauti.",
+    "Are you sure you want to lock this item? After locking this item you can't edit the user results. To unlock it, you need to contact the platform administrator.": "Ar tikrai norite u\u017erakinti \u0161\u012f element\u0105? U\u017erakinus \u0161\u012f element\u0105 negal\u0117site redaguoti vartotojo rezultat\u0173. Nor\u0117dami atrakinti, turite kreiptis \u012f platformos administratori\u0173.",
+    "Are you sure you want to unlock this element?": "Ar tikrai norite atrakinti \u0161\u012f element\u0105?",
+    "Evaluation has been locked": "Vertinimas u\u017erakintas",
+    "Evaluation has been unlocked": "Vertinimas atrakintas",
+    "Lock evaluation": "U\u017erakinti vertinim\u0105",
+    "Unlock evaluation.": "Atrakinti vertinim\u0105.",
+    "Generate statistics": "Generuoti statistik\u0105",
+    "Subtotal": "Tarpin\u0117 suma",
+    "The gradebook table is hidden.": "\u012evertinim\u0173 lentel\u0117 yra pasl\u0117pta.",
+    "The sum of all weights of activities must be {0}": "Vis\u0173 veikl\u0173 svori\u0173 suma turi b\u016bti {0}",
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "\u0160is vertinimas u\u017erakintas. J\u016bs negalite jo atrakinti. Jei tikrai reikia j\u012f atrakinti, susisiekite su platformos administratoriumi ir paai\u0161kinkite prie\u017east\u012f (prie\u0161ingu atveju tai gali b\u016bti laikoma suk\u010diavimo bandymu)."
 }

@@ -6785,5 +6785,16 @@
     "Delete all certificates": "Dz\u0113st visus sertifik\u0101tus",
     "Send certificate notification to all users": "Nos\u016bt\u012bt sertifik\u0101ta pazi\u0146ojumu visiem lietot\u0101jiem",
     "Certificates report": "Sertifik\u0101tu p\u0101rskats",
-    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Visu darb\u012bbu v\u0113rt\u0113jumu summai, j\u0101b\u016bt vien\u0101dai ar kop\u0113jo v\u0113rt\u012bbu, kura nor\u0101d\u012bta v\u0113rt\u0113juma iestat\u012bjumos, pret\u0113j\u0101 gad\u012bjum\u0101 skol\u0113ni nevar\u0113s sasniegt pietiekamu punktu skaitu, lai sasniegtu sertifik\u0101ciju."
+    "The sum of all activity weights must be equal to the total weight indicated in your assessment settings, otherwise the learners will not be able to reach the sufficient score to achieve their certification.": "Visu darb\u012bbu v\u0113rt\u0113jumu summai, j\u0101b\u016bt vien\u0101dai ar kop\u0113jo v\u0113rt\u012bbu, kura nor\u0101d\u012bta v\u0113rt\u0113juma iestat\u012bjumos, pret\u0113j\u0101 gad\u012bjum\u0101 skol\u0113ni nevar\u0113s sasniegt pietiekamu punktu skaitu, lai sasniegtu sertifik\u0101ciju.",
+    "Are you sure you want to lock this item? After locking this item you can't edit the user results. To unlock it, you need to contact the platform administrator.": "Vai tie\u0161\u0101m v\u0113laties blo\u0137\u0113t \u0161o vienumu? P\u0113c \u0161\u012b vienuma sl\u0113g\u0161anas, nevar\u0113s redi\u0123\u0113t lietot\u0101ja rezult\u0101tus. Lai to atblo\u0137\u0113tu, jums b\u016bs j\u0101sazin\u0101s ar platformu administratoru",
+    "Are you sure you want to unlock this element?": "Vai tie\u0161\u0101m v\u0113laties atsl\u0113gt \u0161o vienumu?",
+    "Evaluation has been locked": "Nov\u0113rt\u0113\u0161ana tika sl\u0113gta",
+    "Evaluation has been unlocked": "Nov\u0113rt\u0113\u0161ana ir atsl\u0113gta",
+    "Lock evaluation": "Sl\u0113gt v\u0113rt\u0113jumu",
+    "Unlock evaluation.": "Atsl\u0113gt v\u0113rt\u0113jumu",
+    "Generate statistics": "\u0122ener\u0113t statistiku",
+    "Subtotal": "Starpsumma",
+    "The gradebook table is hidden.": "V\u0113rt\u0113jumu tabula ir pasl\u0113pta.",
+    "The sum of all weights of activities must be {0}": "Visu darb\u012bbu nov\u0113rt\u0113jumu summai j\u0101b\u016bt {0}",
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "\u0160is nov\u0113rt\u0113jums ir blo\u0137\u0113ts. J\u016bs nevarat to atblo\u0137\u0113t. Ja jums tie\u0161\u0101m ir nepiecie\u0161ams, lai to atblo\u0137\u0113tu, l\u016bdzu, sazinieties ar platformu administratoru, paskaidrojot iemeslu, k\u0101p\u0113c jums tas ir j\u0101dara.(Cit\u0101di tas var tikt uzskat\u012bts par kr\u0101p\u0161anu m\u0113\u0123in\u0101jumu)."
 }

@@ -68,12 +68,37 @@
             @change="onSearch"
           />
         </div>
+        <div
+          v-if="viewer.isPlatformAdmin"
+          class="w-full max-w-xs"
+        >
+          <BaseAutocomplete
+            id="session-list-course"
+            v-model="courseFilter"
+            :label="t('Search courses')"
+            option-label="title"
+            :search="findCourses"
+            @item-select="onSearch"
+          />
+        </div>
         <BaseButton
           :label="t('Search')"
           icon="search"
           is-submit
         />
+        <BaseButton
+          :label="t('Advanced search')"
+          icon="search"
+          type="secondary-text"
+          @click="isAdvancedSearchVisible = !isAdvancedSearchVisible"
+        />
       </form>
+      <SessionListConditions
+        v-if="isAdvancedSearchVisible"
+        v-model="conditions"
+        :fields="searchFields"
+        @search="onSearch"
+      />
     </div>
 
     <!-- Session table -->
@@ -191,6 +216,13 @@
         </template>
       </Column>
       <Column
+        v-for="column in extraFieldColumns"
+        :key="column.field"
+        :header="column.label"
+      >
+        <template #body="{ data }">{{ data.extraFields?.[column.field] }}</template>
+      </Column>
+      <Column
         :header="t('Actions')"
         field="id"
       >
@@ -299,7 +331,7 @@
 <script setup>
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { computed, onMounted, reactive, ref } from "vue"
-import { useRoute, useRouter } from "vue-router"
+import { onBeforeRouteLeave, useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
 import { useConfirmation } from "../../composables/useConfirmation"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
@@ -308,6 +340,9 @@ import SectionHeader from "../../components/layout/SectionHeader.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseAutocomplete from "../../components/basecomponents/BaseAutocomplete.vue"
+import SessionListConditions from "../../components/admin/SessionListConditions.vue"
+import courseService from "../../services/courseService"
 
 const { t } = useI18n()
 const { requireConfirmation } = useConfirmation()
@@ -324,6 +359,11 @@ const sortOrder = ref(1)
 const listType = ref("")
 const keyword = ref("")
 const categoryFilter = ref("")
+const courseFilter = ref("")
+const isAdvancedSearchVisible = ref(false)
+const conditions = ref({ groupOp: "AND", rules: [] })
+const searchFields = ref([])
+const extraFieldColumns = ref([])
 const selectedItems = ref([])
 const categories = ref([])
 const categoryOptions = computed(() => [
@@ -363,7 +403,18 @@ function statusType(status) {
   }
 }
 
+// Updating the query once the user has clicked a link would cancel that navigation
+let isLeaving = false
+
+onBeforeRouteLeave(() => {
+  isLeaving = true
+})
+
 async function syncRouteState() {
+  if (isLeaving) {
+    return
+  }
+
   const nextQuery = {
     ...route.query,
   }
@@ -411,6 +462,13 @@ async function load() {
     if (categoryFilter.value) {
       params.set("category", categoryFilter.value)
     }
+    if (courseFilter.value?.id) {
+      params.set("course", String(courseFilter.value.id))
+    }
+    const rules = conditions.value.rules.filter(({ data }) => data).map(({ field, op, data }) => ({ field, op, data }))
+    if (rules.length) {
+      params.set("filters", JSON.stringify({ groupOp: conditions.value.groupOp, rules }))
+    }
 
     const data = await baseService.get(`/admin/session-list-data?${params.toString()}`)
 
@@ -427,6 +485,8 @@ async function load() {
     total.value = data.total
     showCountUsers.value = data.showCountUsers || false
     hideSearch.value = data.hideSearch || false
+    searchFields.value = data.searchFields || []
+    extraFieldColumns.value = data.extraFieldColumns || []
     allowCopyWithContent.value = data.allowCopyWithContent || false
     allowOrder.value = data.allowOrder || false
     if (allowOrder.value && sortField.value === "title") {
@@ -487,6 +547,12 @@ async function onRowReorder(event) {
   load()
 }
 
+async function findCourses(title) {
+  const { items } = await baseService.getCollection("/api/courses", { title })
+
+  return items
+}
+
 async function onSearch() {
   page.value = 1
   selectedItems.value = []
@@ -507,6 +573,8 @@ async function switchTab(tab) {
   page.value = 1
   keyword.value = ""
   categoryFilter.value = ""
+  courseFilter.value = ""
+  conditions.value = { groupOp: "AND", rules: [] }
   selectedItems.value = []
 
   const defaults = defaultSortForTab(tab)
@@ -677,6 +745,14 @@ onMounted(async () => {
   }
   if (query.keyword) {
     keyword.value = String(query.keyword)
+  }
+
+  if (Number(query.course_id) > 0) {
+    try {
+      courseFilter.value = await courseService.findById(Number(query.course_id))
+    } catch (e) {
+      console.error("Error loading the course:", e)
+    }
   }
 
   // Load session categories for the filter dropdown

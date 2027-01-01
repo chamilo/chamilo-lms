@@ -48263,3 +48263,18 @@ msgstr ""
 
 msgid "These files are public"
 msgstr ""
+
+msgid "Contains"
+msgstr ""
+
+msgid "Does not contain"
+msgstr ""
+
+msgid "All the conditions"
+msgstr ""
+
+msgid "Any of the conditions"
+msgstr ""
+
+msgid "Add a condition"
+msgstr ""

@@ -48335,3 +48335,18 @@ msgstr "Replace the file"
 
 msgid "These files are public"
 msgstr "These files are public"
+
+msgid "Contains"
+msgstr "Contains"
+
+msgid "Does not contain"
+msgstr "Does not contain"
+
+msgid "All the conditions"
+msgstr "All the conditions"
+
+msgid "Any of the conditions"
+msgstr "Any of the conditions"
+
+msgid "Add a condition"
+msgstr "Add a condition"

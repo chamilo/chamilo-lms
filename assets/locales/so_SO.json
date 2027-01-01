@@ -6798,5 +6798,12 @@
     "The sum of all weights of activities must be {0}": "Isugeynta dhammaan miisaanka hawlaha waa in ay ahaadaan {0}",
     "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Qiimeyntan waa la qufulay. Ma furi kartid. Haddii aad runtii u baahan tahay inaad furto, fadlan la xiriir maamulaha platform-ka, sharax sababta aad u baahan tahay inaad taas samayso (haddii kale waxa loo tixgelin karaa isku day khiyaano).",
     "Download certificate in PDF": "Kala soo dejiso shahaadada PDF",
-    "View certificate (HTML)": "Eeg shahaadada (HTML)"
+    "View certificate (HTML)": "Eeg shahaadada (HTML)",
+    "Condition": "Xaalad",
+    "Contains": "Contains",
+    "Does not contain": "Does not contain",
+    "All the conditions": "All the conditions",
+    "Any of the conditions": "Any of the conditions",
+    "Add a condition": "Add a condition",
+    "Search in": "Raadi gudaha"
 }

@@ -6798,5 +6798,12 @@
     "The sum of all weights of activities must be {0}": "\u0645\u062c\u0645\u0648\u0639 \u0627\u0648\u0632\u0627\u0646 \u0643\u0627\u0641\u0629 \u0627\u0644\u0627\u0646\u0634\u0637\u0629 \u064a\u062c\u0628 \u0627\u0646 \u062a\u0643\u0648\u0646 {0}",
     "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "\u062a\u0645 \u0642\u0641\u0644 \u0627\u0644\u062a\u0642\u064a\u064a\u0645\u060c \u0627\u0630\u0627 \u0627\u0631\u062f\u062a \u0627\u0644\u063a\u0627\u0621 \u0627\u0644\u0642\u0641\u0644 \u0641\u0639\u0644\u064a\u0643 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u0645\u062f\u064a\u0631 \u0627\u0644\u0646\u0638\u0627\u0645 \u0645\u0648\u0636\u062d\u0627 \u0633\u0628\u0628 \u0627\u0644\u063a\u0627\u0621 \u0627\u0644\u0642\u0641\u0644",
     "Download certificate in PDF": "PDF \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0634\u0647\u0627\u062f\u0629 \u0643\u0645\u0644\u0641 \u0628\u064a \u062f\u064a \u0627\u0641",
-    "View certificate (HTML)": "\u0639\u0631\u0636 \u0627\u0644\u0634\u0647\u0627\u062f\u0629 (HTML)"
+    "View certificate (HTML)": "\u0639\u0631\u0636 \u0627\u0644\u0634\u0647\u0627\u062f\u0629 (HTML)",
+    "Condition": "\u0634\u0631\u0637",
+    "Contains": "Contains",
+    "Does not contain": "Does not contain",
+    "All the conditions": "All the conditions",
+    "Any of the conditions": "Any of the conditions",
+    "Add a condition": "Add a condition",
+    "Search in": "\u0628\u062d\u062b \u0641\u064a"
 }

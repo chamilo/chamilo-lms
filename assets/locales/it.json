@@ -6798,5 +6798,12 @@
     "The sum of all weights of activities must be {0}": "La somma di tutto il carico delle attivit\u00e0 deve essere {0}",
     "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Questa valutazione \u00e8 stata bloccata. Non puoi sbloccarla. Se hai veramente bisogno di sbloccarla, contatta l'amministratore spiegando le vere ragioni della richiesta (altrimenti potrebbe essere considerata un tentativo di frode).",
     "Download certificate in PDF": "Scarica il certificato in formato PDF",
-    "View certificate (HTML)": "Visualizza certificato (HTML)"
+    "View certificate (HTML)": "Visualizza certificato (HTML)",
+    "Condition": "Condizione",
+    "Contains": "Contains",
+    "Does not contain": "Does not contain",
+    "All the conditions": "All the conditions",
+    "Any of the conditions": "Any of the conditions",
+    "Add a condition": "Add a condition",
+    "Search in": "Cerca in"
 }

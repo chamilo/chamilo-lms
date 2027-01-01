@@ -6798,5 +6798,12 @@
     "The sum of all weights of activities must be {0}": "Caithfidh suim na me\u00e1chan gn\u00edomha\u00edochta\u00ed uile a bheith {0}",
     "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "T\u00e1 an meas\u00fan\u00fa seo faoi ghlas. N\u00ed f\u00e9idir leat \u00e9 a dh\u00edghlas\u00e1il. M\u00e1 theasta\u00edonn uait \u00e9 a dh\u00edghlas\u00e1il i nd\u00e1ir\u00edre, d\u00e9an teagmh\u00e1il le riarth\u00f3ir an ard\u00e1in, ag m\u00edni\u00fa an ch\u00fais a bheadh agat lena dh\u00e9anamh (d\u2019fh\u00e9adfadh s\u00e9 sin a mheas mar iarracht calaoise ar shl\u00ed eile).",
     "Download certificate in PDF": "\u00cdosl\u00f3d\u00e1il deimhni\u00fa i PDF",
-    "View certificate (HTML)": "F\u00e9ach ar an deimhni\u00fa (HTML)"
+    "View certificate (HTML)": "F\u00e9ach ar an deimhni\u00fa (HTML)",
+    "Condition": "Coinn\u00edoll",
+    "Contains": "Contains",
+    "Does not contain": "Does not contain",
+    "All the conditions": "All the conditions",
+    "Any of the conditions": "Any of the conditions",
+    "Add a condition": "Add a condition",
+    "Search in": "Cuardaigh i"
 }

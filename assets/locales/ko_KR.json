@@ -6798,5 +6798,12 @@
     "The sum of all weights of activities must be {0}": "\ubaa8\ub4e0 \ud65c\ub3d9 \uac00\uc911\uce58\uc758 \ud569\uc740 {0}\uc774\uc5b4\uc57c \ud569\ub2c8\ub2e4",
     "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "\uc774 \ud3c9\uac00\ub294 \uc7a0\uacbc\uc2b5\ub2c8\ub2e4. \uc7a0\uae08 \ud574\uc81c\ud560 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4. \uc815\ub9d0 \uc7a0\uae08 \ud574\uc81c\uac00 \ud544\uc694\ud558\ub2e4\uba74 \ud50c\ub7ab\ud3fc \uad00\ub9ac\uc790\uc5d0\uac8c \uc774\uc720\ub97c \uc124\uba85\ud558\uc5ec \ubb38\uc758\ud558\uc2ed\uc2dc\uc624(\uadf8\ub807\uc9c0 \uc54a\uc73c\uba74 \uc0ac\uae30 \uc2dc\ub3c4\ub85c \uac04\uc8fc\ub420 \uc218 \uc788\uc2b5\ub2c8\ub2e4).",
     "Download certificate in PDF": "PDF\ub85c \uc218\ub8cc\uc99d \ub2e4\uc6b4\ub85c\ub4dc",
-    "View certificate (HTML)": "\uc99d\uba85\uc11c \ubcf4\uae30 (HTML)"
+    "View certificate (HTML)": "\uc99d\uba85\uc11c \ubcf4\uae30 (HTML)",
+    "Condition": "\uc870\uac74",
+    "Contains": "Contains",
+    "Does not contain": "Does not contain",
+    "All the conditions": "All the conditions",
+    "Any of the conditions": "Any of the conditions",
+    "Add a condition": "Add a condition",
+    "Search in": "\uac80\uc0c9 \ubc94\uc704"
 }

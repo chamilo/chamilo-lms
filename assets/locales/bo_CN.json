@@ -5113,5 +5113,11 @@
     "Subtotal": "Subtotal",
     "The sum of all weights of activities must be {0}": "\u0f63\u0f66\u0f0b\u0f60\u0f42\u0f74\u0f63\u0f0b\u0f5a\u0f44\u0f0b\u0f58\u0f60\u0f72\u0f0b\u0f63\u0f95\u0f72\u0f0b\u0f5a\u0f51\u0f0b\u0f40\u0fb1\u0f72\u0f0b\u0f56\u0f66\u0fa1\u0f7c\u0f58\u0f66\u0f0b\u0f53\u0f72 {0} \u0f61\u0f72\u0f53\u0f0b\u0f51\u0f42\u0f7c\u0f66",
     "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).",
-    "View certificate (HTML)": "\u0f56\u0f62\u0fa1\u0f0b\u0f62\u0f9f\u0f42\u0f66\u0f0b\u0f58\u0f47\u0f74\u0f42\u0f0b\u0f66\u0fa1\u0f7a\u0f56\u0f66 (HTML)"
+    "View certificate (HTML)": "\u0f56\u0f62\u0fa1\u0f0b\u0f62\u0f9f\u0f42\u0f66\u0f0b\u0f58\u0f47\u0f74\u0f42\u0f0b\u0f66\u0fa1\u0f7a\u0f56\u0f66 (HTML)",
+    "Condition": "\u0f62\u0f92\u0fb1\u0f74\u0f53\u0f0b\u0f60\u0f56\u0fb1\u0f74\u0f44\u0f0b\u0f0d",
+    "Contains": "Contains",
+    "Does not contain": "Does not contain",
+    "All the conditions": "All the conditions",
+    "Any of the conditions": "Any of the conditions",
+    "Add a condition": "Add a condition"
 }

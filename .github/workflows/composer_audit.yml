@@ -1,0 +1,47 @@
+name: Composer security audit 🔒
+
+# Looks up the packages of composer.lock, development ones included, in the security advisories of Packagist.
+# It fails when a package has a known vulnerability. Abandoned packages are only reported.
+#
+# The result depends on the date as much as on the code: an advisory can be published without any commit here. That is
+# why it runs every day, and not with the static analysis.
+
+on:
+    # Only audits the default branch: GitHub starts scheduled workflows on no other one
+    schedule:
+        - cron: '41 5 * * *'
+    push:
+        branches: [ master, '[0-9]+.*' ]
+        paths:
+            - 'composer.json'
+            - 'composer.lock'
+            - '.github/workflows/composer_audit.yml'
+    pull_request:
+        paths:
+            - 'composer.json'
+            - 'composer.lock'
+            - '.github/workflows/composer_audit.yml'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+# Cancel a still-running audit when a newer commit lands on the same pull request
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    audit:
+        name: Known vulnerabilities in composer.lock
+        # No daily run in the forks
+        if: github.event_name != 'schedule' || github.repository == 'chamilo/chamilo-lms'
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            # Uses the PHP and Composer of the runner, and installs no package: composer.lock is enough
+            - name: Audit composer.lock
+              run: composer audit --locked --abandoned=report --no-plugins --no-interaction

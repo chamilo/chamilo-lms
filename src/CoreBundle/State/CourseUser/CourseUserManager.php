@@ -377,7 +377,7 @@ final readonly class CourseUserManager
             'showLegalAgreement' => $canManage && 1 === (int) $course->getActivateLegal(),
             'warning' => $limitState['warning'],
             'showUpgradeCta' => $limitState['showUpgradeCta'],
-            'sessionManagementUrl' => $this->buildLegacyUrl('/main/user/session_list.php', $course, $session),
+            'sessionManagementUrl' => $this->buildLegacyUrl('/course-sessions', $course, $session),
             'showSessionManagement' => $canManage && $this->isEnabled(
                 $this->settingsManager->getSetting('allow_tutors_to_assign_students_to_session', true),
             ),

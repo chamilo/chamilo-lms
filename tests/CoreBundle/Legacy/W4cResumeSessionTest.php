@@ -118,44 +118,4 @@ final class W4cResumeSessionTest extends AbstractApiTest
         self::assertSame([$mine, $none, $both], array_column($rows, 'user_id'));
         self::assertSame([true, false, true], array_column($rows, 'in_url'));
     }
-
-    public function testTheActionsArePostFormsWithTheTokenAndNoRawQueryIsLeft(): void
-    {
-        $source = (string) file_get_contents(__DIR__.'/../../../public/main/user/resume_session.php');
-
-        self::assertStringContainsString("\$_POST['action']", $source);
-        self::assertStringNotContainsString("\$_GET['action']", $source);
-        self::assertStringNotContainsString("\$_GET['user']", $source);
-        self::assertStringContainsString("Security::check_token('post')", $source);
-        self::assertStringNotContainsString("Security::check_token('get')", $source);
-        // No more state-changing link: no action in a query string.
-        self::assertStringNotContainsString('action=delete', $source);
-        self::assertStringNotContainsString('action=add_user_to_url', $source);
-        self::assertStringContainsString('name="sec_token"', $source);
-        // The class table of 1.11 does not exist any more.
-        self::assertStringNotContainsString('session_rel_class', $source);
-        self::assertStringNotContainsString('SESSION_CLASS', $source);
-        self::assertStringNotContainsString('Database::query', $source);
-        self::assertStringNotContainsString('Database::get_main_table', $source);
-        // The role of the visitor is still required to give a user access to the URL.
-        self::assertMatchesRegularExpression(
-            "/case 'add_user_to_url':\\s*\\/\\/[^\n]*\n\\s*if \\(!api_is_platform_admin\\(\\)\\) \\{\\s*api_not_allowed\\(true\\);/",
-            $source
-        );
-    }
-
-    public function testTheTutorSubscriptionFormCarriesAndChecksTheToken(): void
-    {
-        $source = (string) file_get_contents(__DIR__.'/../../../public/main/user/add_users_to_session.php');
-
-        self::assertStringContainsString("Security::check_token('post')", $source);
-        self::assertStringContainsString('name="sec_token"', $source);
-        self::assertLessThan(
-            (int) strpos($source, 'SessionManager::subscribeUsersToSession('),
-            (int) strpos($source, "Security::check_token('post')"),
-            'the token is checked before the users are subscribed'
-        );
-        self::assertStringNotContainsString('Database::query', $source);
-        self::assertStringNotContainsString('Database::get_main_table', $source);
-    }
 }

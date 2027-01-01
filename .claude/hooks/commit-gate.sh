@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # PreToolUse hook (matcher: Bash). Before a `git commit`, makes Claude confirm the
-# AGENTS.md Rule 13 (OWASP) and Rule 14 (docs) checks for the code being committed.
+# AGENTS.md Rule 13 (OWASP) and Rule 14 (docs and instructions for agents) checks for the code being committed.
 #
 # The first attempt for a given set of changes is denied with instructions; the retry
 # of the same changes passes. If the changes differ (more edits after the review), it
@@ -47,10 +47,11 @@ hash=$(git diff "${diff_args[@]}" -- $files | sha1sum | cut -d' ' -f1)
 echo "$hash" > "$state"
 
 cat >&2 <<EOF
-Commit blocked once, per AGENTS.md. Before committing these changes, do both checks, then re-run the same commit:
+Commit blocked once, per AGENTS.md. Before committing these changes, do these checks, then re-run the same commit:
 
 - Rule 13 (OWASP): review every new/modified file in the commit (CSRF/GET, access control, SQLi, XSS, open redirects, mass parameter manipulation). Fix anything found. No per-item report needed; just make sure the review really happened. Before calling a finding a vulnerability, read SECURITY.md; report it only through a private GitHub security advisory, and keep exploit details out of the commit message.
 - Rule 14 (docs): decide whether this is a new or substantially modified feature. If yes, document it in English in the docs repo (all branch, 3.x/en/) before committing. If not, say so in one line.
+- Rule 14 (instructions for agents): search AGENTS.md, .agents/skills/ and .claude/commands/ for the names you change (classes, commands, scripts, settings, components). Correct what is no longer true in the same pull request.
 
 Files in scope:
 $files

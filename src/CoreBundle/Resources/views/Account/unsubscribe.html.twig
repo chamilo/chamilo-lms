@@ -1,0 +1,18 @@
+{% extends '@ChamiloCore/Layout/layout_one_col.html.twig' %}
+
+{% block content %}
+    {% set warning = 'If you want to unsubscribe completely from this campus and have all your information removed from our database, please click the button below and confirm.'|trans %}
+    <div class="section-header section-header--h2">
+        <h2 class="section-header__title">{{ 'Unsubscribe'|trans }}</h2>
+    </div>
+
+    <div class="alert alert-warning my-6">{{ warning }}</div>
+
+    <form method="post" data-confirm="{{ warning }}" onsubmit="return confirm(this.dataset.confirm);">
+        <input type="hidden" name="_token" value="{{ csrf_token('account_unsubscribe') }}">
+        <div class="flex justify-end gap-2">
+            <a class="btn btn--plain" href="{{ path('chamilo_core_account_edit') }}">{{ 'Cancel'|trans }}</a>
+            <button type="submit" name="submit" class="btn btn--danger">{{ 'Unsubscribe'|trans }}</button>
+        </div>
+    </form>
+{% endblock %}

@@ -20,7 +20,7 @@ use const E_WARNING;
 
 /**
  * Characterization of online_logout() (online.inc.php), the part that reads/closes the user's last track_e_login row.
- * Callers: main/auth/unsubscribe_account.php and UserPortal::logout().
+ * Caller: UserPortal::logout().
  *
  * It closes the MOST RECENT login row of the user (login_date DESC) by setting logout_date to the current UTC time,
  * except when the session says the user is being impersonated ($_SESSION['login_as']).
@@ -37,7 +37,7 @@ final class OnlineLogoutTier3CharacterizationTest extends KernelTestCase
         Container::setLegacyServices($container);
         $httpSession = new HttpSession(new MockArraySessionStorage());
         Container::setSession($httpSession);
-        $request = Request::create('/main/auth/unsubscribe_account.php');
+        $request = Request::create('/');
         $request->setSession($httpSession);
         Container::setRequest($request);
         ChamiloSession::erase('_user');

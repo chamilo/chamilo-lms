@@ -189,10 +189,10 @@ final class SurveyAccessControlTest extends KernelTestCase
             'c_lp_item_id' => 0,
         ]);
 
-        $this->assertTrue(\SurveyManager::userIsInvitedToSurvey(self::PLAIN_USER, $id, 1));
-        $this->assertFalse(\SurveyManager::userIsInvitedToSurvey(1, $id, 1), 'another user');
-        $this->assertFalse(\SurveyManager::userIsInvitedToSurvey(self::PLAIN_USER, $id, 2), 'another course');
-        $this->assertFalse(\SurveyManager::userIsInvitedToSurvey(self::PLAIN_USER, $this->survey(), 1), 'another survey');
+        $this->assertTrue(SurveyManager::userIsInvitedToSurvey(self::PLAIN_USER, $id, 1));
+        $this->assertFalse(SurveyManager::userIsInvitedToSurvey(1, $id, 1), 'another user');
+        $this->assertFalse(SurveyManager::userIsInvitedToSurvey(self::PLAIN_USER, $id, 2), 'another course');
+        $this->assertFalse(SurveyManager::userIsInvitedToSurvey(self::PLAIN_USER, $this->survey(), 1), 'another survey');
     }
 
     private const PLAIN_USER = 2;
@@ -211,25 +211,25 @@ final class SurveyAccessControlTest extends KernelTestCase
     public function testCopyTargetNeedsTeacherRightsOnTheTargetCourse(): void
     {
         // Course 2 has no teacher row for user 2: the posted target must be refused.
-        $this->assertFalse(\SurveyManager::canCopySurveyTo(self::PLAIN_USER, 2, 0, false));
+        $this->assertFalse(SurveyManager::canCopySurveyTo(self::PLAIN_USER, 2, 0, false));
         $this->teacherOf(self::PLAIN_USER, 2);
-        $this->assertTrue(\SurveyManager::canCopySurveyTo(self::PLAIN_USER, 2, 0, false));
-        $this->assertFalse(\SurveyManager::canCopySurveyTo(self::PLAIN_USER, 1, 0, false), 'teacher of 2 only');
+        $this->assertTrue(SurveyManager::canCopySurveyTo(self::PLAIN_USER, 2, 0, false));
+        $this->assertFalse(SurveyManager::canCopySurveyTo(self::PLAIN_USER, 1, 0, false), 'teacher of 2 only');
     }
 
     public function testCopyTargetStudentOfTheCourseIsRefused(): void
     {
         $this->teacherOf(self::PLAIN_USER, 2, 5);
 
-        $this->assertFalse(\SurveyManager::canCopySurveyTo(self::PLAIN_USER, 2, 0, false));
+        $this->assertFalse(SurveyManager::canCopySurveyTo(self::PLAIN_USER, 2, 0, false));
     }
 
     public function testCopyTargetAdminMayCopyAnywhereButNotToUnknownTargets(): void
     {
-        $this->assertTrue(\SurveyManager::canCopySurveyTo(1, 2, 0, true));
-        $this->assertFalse(\SurveyManager::canCopySurveyTo(1, 999999, 0, true), 'unknown course');
-        $this->assertFalse(\SurveyManager::canCopySurveyTo(1, 2, 999999, true), 'session without the course');
-        $this->assertFalse(\SurveyManager::canCopySurveyTo(1, 0, 0, true));
+        $this->assertTrue(SurveyManager::canCopySurveyTo(1, 2, 0, true));
+        $this->assertFalse(SurveyManager::canCopySurveyTo(1, 999999, 0, true), 'unknown course');
+        $this->assertFalse(SurveyManager::canCopySurveyTo(1, 2, 999999, true), 'session without the course');
+        $this->assertFalse(SurveyManager::canCopySurveyTo(1, 0, 0, true));
     }
 
     public function testCopyTargetSessionCoachMayCopyIntoHisSessionOnly(): void
@@ -244,8 +244,8 @@ final class SurveyAccessControlTest extends KernelTestCase
             'visibility' => 1, 'legal_agreement' => 0, 'progress' => 0,
         ]);
 
-        $this->assertTrue(\SurveyManager::canCopySurveyTo(self::PLAIN_USER, 2, $sid, false));
-        $this->assertFalse(\SurveyManager::canCopySurveyTo(self::PLAIN_USER, 2, $other, false));
-        $this->assertFalse(\SurveyManager::canCopySurveyTo(self::PLAIN_USER, 2, 0, false), 'coach is not course teacher');
+        $this->assertTrue(SurveyManager::canCopySurveyTo(self::PLAIN_USER, 2, $sid, false));
+        $this->assertFalse(SurveyManager::canCopySurveyTo(self::PLAIN_USER, 2, $other, false));
+        $this->assertFalse(SurveyManager::canCopySurveyTo(self::PLAIN_USER, 2, 0, false), 'coach is not course teacher');
     }
 }

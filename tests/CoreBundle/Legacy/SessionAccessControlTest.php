@@ -455,14 +455,14 @@ final class SessionAccessControlTest extends AbstractApiTest
 
         $this->assertStringContainsString("!Security::check_token('get')", $source);
         $this->assertLessThan(
-            strpos($source, "switch (\$action)"),
+            strpos($source, 'switch ($action)'),
             strpos($source, "!Security::check_token('get')"),
             'The token is checked before any action runs.'
         );
         $this->assertSame(4, substr_count($source, 'sec_token='), 'move up, move down, delete course, delete user.');
         $this->assertStringContainsString('Security::get_existing_token()', $source);
         $this->assertMatchesRegularExpression(
-            "/case 'add_user_to_url':\s*\/\/[^\n]*\n\s*if \(!api_is_platform_admin\(\)\) \{\s*api_not_allowed\(true\);/",
+            "/case 'add_user_to_url':\\s*\\/\\/[^\n]*\n\\s*if \\(!api_is_platform_admin\\(\\)\\) \\{\\s*api_not_allowed\\(true\\);/",
             $source
         );
     }

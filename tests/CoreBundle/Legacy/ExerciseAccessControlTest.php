@@ -331,7 +331,7 @@ final class ExerciseAccessControlTest extends KernelTestCase
             $this->assertStringContainsString('questionBelongsToCourse', (string) file_get_contents($dir.'exercise/'.$hotspot), $hotspot.' returns the hotspot solution');
         }
         $ajax = (string) file_get_contents($dir.'inc/ajax/exercise.ajax.php');
-        $this->assertStringContainsString("\$session_id === (int) api_get_session_id()", $ajax);
+        $this->assertStringContainsString('$session_id === (int) api_get_session_id()', $ajax);
         $this->assertStringContainsString("(int) \$track['exe_user_id'] !== (int) \$currentUserId", $ajax);
 
         $tests = (string) file_get_contents($dir.'exercise/tests_category.php');

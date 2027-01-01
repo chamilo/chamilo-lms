@@ -20,7 +20,7 @@ final class CourseClassOverviewAccessTest extends WebTestCase
 
     public function testTheTeacherRoleOfTheRequestCourseDoesNotCountForAnotherCourse(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         self::getContainer()->get(SettingsManager::class)
             ->updateSetting('workflows.allow_user_course_subscription_by_course_admin', 'true')
         ;

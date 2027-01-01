@@ -86,7 +86,7 @@ Before classifying or reporting a vulnerability, read `SECURITY.md` (threat mode
 
 Any new feature, and any substantially modified feature, must be documented in English in [chamilo/docs](https://github.com/chamilo/docs), the source of the Administration, Teacher, Student and Developer guides (https://docs.chamilo.org). When you change something that these guides or `public/documentation/` describe (a requirement, a default value, a setting, an installation step, a screen), correct it there too, even if the feature is not new.
 
-Follow the `update-docs` skill (`.agents/skills/update-docs/SKILL.md`): where the sources are, which branch to use, and what to do without access to them.
+Follow the `update-docs` skill (`.agents/skills/update-docs/SKILL.md`): where the sources are, which branch to use, how to record a screenshot, and what to do without access to them.
 
 The instructions for coding agents must stay true as well. When you change something that `AGENTS.md`, a skill (`.agents/skills/`) or a command (`.claude/commands/`) describes, correct it in the same pull request: search them for the names that you change. Put a new lesson in the skill of its subject, and in `AGENTS.md` only if it applies to most tasks.
 
@@ -210,27 +210,6 @@ npx prettier --check .      # Check formatting
 ### Browser testing
 
 It is possible to test the application through the web, as admin, by calling locally: http://my.chamilo.net with credentials admin/admin.
-
-### Documentation screenshots
-
-All of this happens **on the `all` branch** of the `docs` repository, like every other
-documentation change (see Rule 14); `3.x/en/` below is a **directory** on that branch.
-
-When you create or replace a screenshot for the English documentation
-(`3.x/en/.gitbook/assets/*.png`), also record how to reproduce it, in that space's screenshot
-catalogue: `3.x/en/.gitbook/assets/screenshot-catalogue.yaml`. Per screenshot, record the filename,
-the doc page it appears on, the URL, the account role needed, and any steps beyond plain navigation
-(opening a dialog, specific demo data, etc.).
-
-Why it matters: assets are **not** shared between GitBook spaces, so every translated space keeps
-its own copy of the same screenshot. Without the catalogue, whoever localises `3.x/fr/` has to
-re-derive the page, the role and the steps from the image alone.
-
-Check `all` first for both of these:
-- **If the catalogue does not exist**, the first screenshot you add creates it, on `all`.
-- **If `document-feature.md` (which produces these screenshots) is missing from `all`**, recover it
-  from the `3.x` branch with `git show 3.x:.claude/commands/document-feature.md` and commit it to
-  `all`; do not check out that branch to work from it.
 
 ### Playwright (browser automation tests)
 

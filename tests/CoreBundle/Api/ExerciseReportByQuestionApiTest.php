@@ -16,6 +16,8 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CGroup;
+use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
@@ -280,6 +282,46 @@ final class ExerciseReportByQuestionApiTest extends AbstractApiTest
             $this->assertStringStartsWith('%PDF', $teacher->getContent(false), $document);
             $this->assertGreaterThanOrEqual(400, $this->request($f['learners'][0], $url)->getStatusCode(), 'A learner must not download '.$document);
         }
+    }
+
+    public function testTheQuestionStatisticsAreFilteredByUsersAndGroups(): void
+    {
+        $f = $this->createContext('rbq_filter');
+        $quiz = $this->createQuiz($f['course'], 'Filtered exercise');
+        $question = $this->createQuestion($f['course'], $quiz, 1, self::UNIQUE, 'Filtered question', 2.0);
+        $answer = $this->createAnswer($question, 'Right', 1, 2.0, 1);
+        $groups = [];
+        foreach (['Full group', 'Empty group'] as $title) {
+            $group = (new CGroup())->setTitle($title)->setParent($f['course'])->setCreator($f['teacher'])->setMaxStudent(100)->addCourseLink($f['course']);
+            $this->getEntityManager()->persist($group);
+            $groups[] = $group;
+        }
+        $this->getEntityManager()->persist((new CGroupRelUser())->setGroup($groups[0])->setUser($f['learners'][1])->setCId((int) $f['course']->getId())->setStatus(1)->setRole(''));
+        $this->getEntityManager()->flush();
+        foreach ($f['learners'] as $learner) {
+            $this->createAttempt($learner, $quiz, $f['course'], '', [[$question, (string) $answer->getIid()]]);
+        }
+
+        $url = '/api/exercise/runtime/'.$quiz->getIid().'/question-stats?cid='.$f['course']->getId().'&sid=0';
+        $answered = fn (string $filter): int => $this->request($f['teacher'], $url.$filter)->toArray()['questions'][0]['answeredAttempts'];
+        [$first, $second] = [(int) $f['learners'][0]->getId(), (int) $f['learners'][1]->getId()];
+        [$full, $empty] = [(int) $groups[0]->getIid(), (int) $groups[1]->getIid()];
+
+        $this->assertSame(3, $answered(''));
+        $this->assertSame(1, $answered('&users='.$first));
+        $this->assertSame(1, $answered('&groups='.$full));
+        $this->assertSame(2, $answered('&users='.$first.'&groups='.$full), 'The chosen users and the members of the groups.');
+        $this->assertSame(1, $answered('&users='.$second.'&groups='.$full), 'Nobody counts twice.');
+        $this->assertSame(0, $answered('&groups='.$empty), 'A group without members has no attempts, instead of those of everybody.');
+
+        $data = $this->request($f['teacher'], $url.'&users='.$first)->toArray();
+        $this->assertContains($second, array_column($data['userOptions'], 'value'));
+        $this->assertSame(['Empty group', 'Full group'], (static function (array $titles): array {
+            sort($titles);
+
+            return $titles;
+        })(array_column($data['groupOptions'], 'label')));
+        $this->assertStringContainsString('users='.$first, $data['actionUrls']['questionStatsPdf']);
     }
 
     /**

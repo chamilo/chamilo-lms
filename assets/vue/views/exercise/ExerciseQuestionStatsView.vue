@@ -79,6 +79,50 @@
       </div>
     </header>
 
+    <form
+      class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
+      @submit.prevent="applyFilters"
+    >
+      <div class="grid gap-3 md:grid-cols-[1fr_1fr_auto] md:items-start">
+        <BaseMultiSelect
+          v-if="groupOptions.length"
+          v-model="filterForm.groups"
+          filter
+          input-id="exercise-question-stats-groups"
+          :label="t('Groups')"
+          name="groups"
+          option-label="label"
+          option-value="value"
+          :options="groupOptions"
+        />
+        <BaseMultiSelect
+          v-model="filterForm.users"
+          filter
+          input-id="exercise-question-stats-users"
+          :label="t('Users')"
+          name="users"
+          option-label="label"
+          option-value="value"
+          :options="userOptions"
+        />
+        <div class="flex items-center justify-start gap-2 md:pt-[0.9rem]">
+          <BaseButton
+            :is-loading="isLoading"
+            :label="t('Search')"
+            :icon="safeIcon('search')"
+            is-submit
+            type="primary"
+          />
+          <BaseButton
+            :label="t('Reset')"
+            :icon="safeIcon('refresh', 'information')"
+            type="secondary"
+            @click="resetFilters"
+          />
+        </div>
+      </div>
+    </form>
+
     <BaseTable
       :is-loading="isLoading"
       :text-for-empty="t('No question statistics found')"
@@ -177,12 +221,13 @@
 </template>
 
 <script setup>
-import { onMounted, ref, watch } from "vue"
+import { onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
-import { useRoute } from "vue-router"
+import { useRoute, useRouter } from "vue-router"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
@@ -191,6 +236,7 @@ import exerciseService from "../../services/exerciseService"
 const { t } = useI18n()
 const { showErrorNotification } = useNotification()
 const route = useRoute()
+const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
 
 const isLoading = ref(false)
@@ -199,6 +245,9 @@ const description = ref("")
 const questions = ref([])
 const summary = ref({})
 const actionUrls = ref({})
+const userOptions = ref([])
+const groupOptions = ref([])
+const filterForm = reactive({ users: getQueryIds("users"), groups: getQueryIds("groups") })
 const availableIcons = Object.keys(chamiloIconToClass)
 
 function safeIcon(icon, fallback = "information") {
@@ -215,6 +264,30 @@ function safeIcon(icon, fallback = "information") {
 
 function getQueryValue(value) {
   return Array.isArray(value) ? value[0] : value
+}
+
+// The chosen ids travel in the address as a list separated by commas.
+function getQueryIds(name) {
+  return String(getQueryValue(route.query[name]) || "")
+    .split(",")
+    .map(Number)
+    .filter((id) => id > 0)
+}
+
+function applyFilters() {
+  const query = { ...route.query }
+  for (const name of ["users", "groups"]) {
+    if (filterForm[name].length) query[name] = filterForm[name].join(",")
+    else delete query[name]
+  }
+
+  router.push({ name: route.name, params: route.params, query })
+}
+
+function resetFilters() {
+  filterForm.users = []
+  filterForm.groups = []
+  applyFilters()
 }
 
 function getContextParams() {
@@ -252,12 +325,17 @@ async function loadQuestionStats() {
   isLoading.value = true
 
   try {
-    const response = await exerciseService.getExerciseQuestionStats(getContextParams(), exerciseId)
+    const response = await exerciseService.getExerciseQuestionStats(
+      { ...getContextParams(), users: getQueryIds("users").join(","), groups: getQueryIds("groups").join(",") },
+      exerciseId,
+    )
     title.value = response.title || ""
     description.value = response.description || ""
     questions.value = Array.isArray(response.questions) ? response.questions : []
     summary.value = response.summary || {}
     actionUrls.value = response.actionUrls || {}
+    userOptions.value = response.userOptions || []
+    groupOptions.value = response.groupOptions || []
   } catch (error) {
     console.error("Error loading exercise question statistics", error)
     showErrorNotification(t("Could not load question statistics"))
@@ -306,8 +384,17 @@ function displayText(value, fallback = "") {
 onMounted(loadQuestionStats)
 
 watch(
-  () => [route.params.exerciseId, route.query.cid, route.query.sid, route.query.gid],
+  () => [
+    route.params.exerciseId,
+    route.query.cid,
+    route.query.sid,
+    route.query.gid,
+    route.query.users,
+    route.query.groups,
+  ],
   () => {
+    filterForm.users = getQueryIds("users")
+    filterForm.groups = getQueryIds("groups")
     loadQuestionStats()
   },
 )

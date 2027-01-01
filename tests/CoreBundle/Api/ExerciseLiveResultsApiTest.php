@@ -73,6 +73,24 @@ final class ExerciseLiveResultsApiTest extends AbstractApiTest
         $this->assertSame(['minutes' => 60, 'status' => 'all'], $data['filters']);
     }
 
+    public function testTheTimeLeftIsShownForTheOngoingAttemptsOfATestWithATimeLimit(): void
+    {
+        $f = $this->createExam('live_left');
+        $limit = function (int $minutes) use ($f): void {
+            $this->getEntityManager()->getConnection()->executeStatement('UPDATE c_quiz SET expired_time = ? WHERE iid = ?', [$minutes, $f['quiz']->getIid()]);
+            $this->getEntityManager()->clear();
+        };
+        $this->assertSame([null, null], array_column($this->live($f['teacher'], $f['quiz'], $f['course'])->toArray()['attempts'], 'remainingSeconds'), 'Without a limit there is nothing to count.');
+
+        $limit(310);
+        [$ongoing, $finished] = array_column($this->live($f['teacher'], $f['quiz'], $f['course'])->toArray()['attempts'], 'remainingSeconds');
+        $this->assertEqualsWithDelta(600, $ongoing, 60, 'It started 300 minutes ago, out of 310.');
+        $this->assertNull($finished);
+
+        $limit(30);
+        $this->assertSame(0, $this->live($f['teacher'], $f['quiz'], $f['course'])->toArray()['attempts'][0]['remainingSeconds'], 'Never below zero.');
+    }
+
     public function testTheTimeWindowAndTheStatusFilterNarrowTheList(): void
     {
         $f = $this->createExam('live_filters');

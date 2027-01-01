@@ -10,12 +10,18 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseQuestionStats;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\TrackEAttempt;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CourseBundle\Entity\CGroup;
+use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
+use Chamilo\CourseBundle\Repository\CGroupRepository;
 use Chamilo\CourseBundle\Repository\CQuizRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
@@ -74,6 +80,7 @@ final readonly class ExerciseQuestionStatsProvider implements ProviderInterface
         private RequestStack $requestStack,
         private EntityManagerInterface $entityManager,
         private CQuizRepository $quizRepository,
+        private CGroupRepository $groupRepository,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
     ) {}
 
@@ -101,7 +108,7 @@ final readonly class ExerciseQuestionStatsProvider implements ProviderInterface
 
         $quiz = $this->getExerciseFromCurrentContext($exerciseId, $course, $session);
         $questions = $this->getExerciseQuestions($quiz);
-        $attemptMarks = $this->getQuestionAttemptMarks($quiz, $course, $session, array_keys($questions));
+        $attemptMarks = $this->getQuestionAttemptMarks($quiz, $course, $session, array_keys($questions), $this->getFilteredUserIds($request, $course));
         $rows = $this->buildRows($questions, $attemptMarks);
 
         $response = new ExerciseQuestionStats();
@@ -110,6 +117,8 @@ final readonly class ExerciseQuestionStatsProvider implements ProviderInterface
         $response->description = (string) $quiz->getDescription();
         $response->questions = $rows;
         $response->summary = $this->buildSummary($rows);
+        $response->userOptions = $this->getUserOptions($course, $session);
+        $response->groupOptions = $this->getGroupOptions($course, $session);
         $response->actionUrls = $this->getActionUrls($operation, $quiz, $request);
 
         return $response;
@@ -178,13 +187,96 @@ final readonly class ExerciseQuestionStatsProvider implements ProviderInterface
     }
 
     /**
+     * The chosen users and the members of the chosen groups.
+     *
+     * @return list<int>|null null without any filter; an empty list when the chosen groups have no members
+     */
+    private function getFilteredUserIds(Request $request, Course $course): ?array
+    {
+        $userIds = $this->getIds($request, 'users');
+        $groupIds = $this->getIds($request, 'groups');
+        if ([] === $userIds && [] === $groupIds) {
+            return null;
+        }
+
+        if ([] !== $groupIds) {
+            $members = $this->entityManager->createQueryBuilder()
+                ->select('IDENTITY(groupUser.user)')
+                ->from(CGroupRelUser::class, 'groupUser')
+                ->andWhere('groupUser.cId = :courseId')
+                ->andWhere('IDENTITY(groupUser.group) IN (:groupIds)')
+                ->setParameter('courseId', (int) $course->getId(), Types::INTEGER)
+                ->setParameter('groupIds', $groupIds)
+                ->getQuery()
+                ->getSingleColumnResult()
+            ;
+            $userIds = [...$userIds, ...array_map('intval', $members)];
+        }
+
+        return array_values(array_unique($userIds));
+    }
+
+    /**
+     * @return list<int> from a list separated by commas
+     */
+    private function getIds(Request $request, string $name): array
+    {
+        return array_values(array_filter(array_map('intval', explode(',', $request->query->getString($name)))));
+    }
+
+    /**
+     * @return list<array{value: int, label: string}>
+     */
+    private function getUserOptions(Course $course, ?Session $session): array
+    {
+        $queryBuilder = $this->entityManager->createQueryBuilder()
+            ->select('DISTINCT user.id AS id, user.firstname AS firstname, user.lastname AS lastname')
+            ->from(null === $session ? CourseRelUser::class : SessionRelCourseRelUser::class, 'subscription')
+            ->innerJoin('subscription.user', 'user')
+            ->andWhere('IDENTITY(subscription.course) = :courseId')
+            ->andWhere('user.active <> :deleted')
+            ->setParameter('courseId', (int) $course->getId(), Types::INTEGER)
+            ->setParameter('deleted', User::SOFT_DELETED, Types::INTEGER)
+            ->orderBy('user.lastname', 'ASC')
+            ->addOrderBy('user.firstname', 'ASC')
+            ->addOrderBy('user.id', 'ASC')
+        ;
+        if (null !== $session) {
+            $queryBuilder
+                ->andWhere('IDENTITY(subscription.session) = :sessionId')
+                ->setParameter('sessionId', (int) $session->getId(), Types::INTEGER)
+            ;
+        }
+
+        return array_map(
+            static fn (array $user): array => [
+                'value' => (int) $user['id'],
+                'label' => trim($user['firstname'].' '.$user['lastname']),
+            ],
+            $queryBuilder->getQuery()->getArrayResult()
+        );
+    }
+
+    /**
+     * @return list<array{value: int, label: string}>
+     */
+    private function getGroupOptions(Course $course, ?Session $session): array
+    {
+        return array_map(
+            static fn (CGroup $group): array => ['value' => (int) $group->getIid(), 'label' => $group->getTitle()],
+            array_values($this->groupRepository->findAllByCourse($course, $session)->addOrderBy('resource.title')->getQuery()->getResult())
+        );
+    }
+
+    /**
      * @param array<int, int> $questionIds
+     * @param list<int>|null  $userIds     null for everybody
      *
      * @return array<int, array<int, float>> question id => attempt id => marks
      */
-    private function getQuestionAttemptMarks(CQuiz $quiz, Course $course, ?Session $session, array $questionIds): array
+    private function getQuestionAttemptMarks(CQuiz $quiz, Course $course, ?Session $session, array $questionIds, ?array $userIds): array
     {
-        if ([] === $questionIds) {
+        if ([] === $questionIds || [] === $userIds) {
             return [];
         }
 
@@ -211,6 +303,10 @@ final readonly class ExerciseQuestionStatsProvider implements ProviderInterface
             ;
         } else {
             $queryBuilder->andWhere('trackedExercise.session IS NULL');
+        }
+
+        if (null !== $userIds) {
+            $queryBuilder->andWhere('IDENTITY(trackedExercise.user) IN (:userIds)')->setParameter('userIds', $userIds);
         }
 
         $marks = [];
@@ -302,6 +398,12 @@ final readonly class ExerciseQuestionStatsProvider implements ProviderInterface
     {
         $exerciseId = (int) $quiz->getIid();
         $params = $this->getBaseParams($operation, $exerciseId, $request);
+        foreach (['users', 'groups'] as $filter) {
+            $ids = $this->getIds($request, $filter);
+            if ([] !== $ids) {
+                $params[$filter] = implode(',', $ids);
+            }
+        }
 
         return [
             'questionStatsPdf' => '/api/exercise/runtime/'.$exerciseId.'/question-stats.pdf?'.http_build_query($params),

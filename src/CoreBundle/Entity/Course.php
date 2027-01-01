@@ -912,6 +912,31 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
         return $this;
     }
 
+    /**
+     * Whether the users have to give the password of the course to subscribe to it.
+     */
+    #[SerializedName('registrationCodeRequired')]
+    #[Groups(['course_catalogue:read'])]
+    public function isRegistrationCodeRequired(): bool
+    {
+        return '' !== (string) $this->registrationCode;
+    }
+
+    /**
+     * Whether it is the password of the course. The ones of old portals are stored as a SHA1 hash.
+     */
+    public function isRegistrationCodeValid(string $submittedCode): bool
+    {
+        $storedCode = (string) $this->registrationCode;
+        if ('' === $submittedCode || '' === $storedCode) {
+            return false;
+        }
+
+        return hash_equals($storedCode, $submittedCode)
+            || (1 === preg_match('/^[a-f0-9]{40}$/i', $storedCode)
+                && hash_equals(strtolower($storedCode), sha1($submittedCode)));
+    }
+
     public function getRegistrationCode(): ?string
     {
         return $this->registrationCode;

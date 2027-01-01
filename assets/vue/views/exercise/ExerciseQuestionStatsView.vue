@@ -105,7 +105,7 @@
           option-value="value"
           :options="userOptions"
         />
-        <div class="flex items-center justify-start gap-2 md:pt-[0.9rem]">
+        <div class="flex items-center justify-start gap-2">
           <BaseButton
             :is-loading="isLoading"
             :label="t('Search')"

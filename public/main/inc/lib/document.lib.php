@@ -664,10 +664,13 @@ class DocumentManager
 
         $repo = Container::getDocumentRepository();
         $document = $repo->find($docInfo['iid']);
-        if ($document) {
-            $repo->hardDelete($document);
+        if ($document instanceof CDocument) {
+            $courseEntity = Database::getManager()->find(Course::class, (int) $course_id);
+            if ($courseEntity instanceof Course) {
+                Container::getDocumentRecycleBin()->archiveInCourse($document, $courseEntity);
 
-            return true;
+                return true;
+            }
         }
 
         return false;

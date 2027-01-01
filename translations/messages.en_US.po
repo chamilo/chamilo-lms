@@ -48336,6 +48336,21 @@ msgstr "Replace the file"
 msgid "These files are public"
 msgstr "These files are public"
 
+msgid "Deleted documents can be restored until they are permanently removed."
+msgstr "Deleted documents can be restored until they are permanently removed."
+
+msgid "No deleted documents"
+msgstr "No deleted documents"
+
+msgid "Restore this document and its contents?"
+msgstr "Restore this document and its contents?"
+
+msgid "Document restored"
+msgstr "Document restored"
+
+msgid "Document permanently removed"
+msgstr "Document permanently removed"
+
 msgid "Contains"
 msgstr "Contains"
 

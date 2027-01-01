@@ -639,18 +639,25 @@ class AdminController extends BaseController
         }
 
         $links = $resourceNode->getResourceLinks();
-        $removed = 0;
+        $removedIds = [];
 
         foreach ($links as $link) {
             $course = $link->getCourse();
             if ($course && $course->getId() === $courseId) {
+                $removedIds[] = (int) $link->getId();
                 $em->remove($link);
-                ++$removed;
             }
         }
 
+        $removed = \count($removedIds);
         if ($removed > 0) {
             $em->flush();
+            // Detaching is not deleting: a soft-deleted link would put a document in the course recycle bin.
+            $em->getConnection()->executeStatement(
+                'DELETE FROM resource_link WHERE id IN (?)',
+                [$removedIds],
+                [ArrayParameterType::INTEGER],
+            );
 
             $this->addFlash(
                 'success',

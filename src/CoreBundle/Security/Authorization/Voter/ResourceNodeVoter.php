@@ -29,6 +29,7 @@ use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Security\ResourceAccessResolver;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
+use Chamilo\CoreBundle\Service\Document\DocumentRecycleAccess;
 use Chamilo\CoreBundle\Service\Forum\ForumGroupAccess;
 use Chamilo\CoreBundle\Service\Forum\ForumPostVisibility;
 use Chamilo\CoreBundle\Service\Forum\ForumReplyVisibility;
@@ -98,6 +99,7 @@ class ResourceNodeVoter extends Voter
         private readonly CourseGroupToolAccessHelper $groupToolAccess,
         private readonly CidReqHelper $cidReqHelper,
         private readonly MobileAssignmentSubmissionAccess $mobileAssignmentSubmissionAccess,
+        private readonly DocumentRecycleAccess $documentRecycleAccess,
     ) {}
 
     public static function getReaderMask(): int
@@ -149,6 +151,10 @@ class ResourceNodeVoter extends Voter
         }
 
         $isAdmin = $this->accessDecisionManager->decide($token, ['ROLE_ADMIN']);
+
+        if (DocumentRecycleAccess::DENY === $this->documentRecycleAccess->decide($resourceNode, $token->getUser())) {
+            return false;
+        }
 
         if (!$isAdmin && !$this->toolAccessPolicy->canAccessNode($resourceNode, $token->getUser() instanceof User ? $token->getUser() : null)) {
             return false;

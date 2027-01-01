@@ -9,6 +9,7 @@ namespace Chamilo\CourseBundle\Component\CourseCopy;
 use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Course as CoreCourse;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
+use Chamilo\CoreBundle\Service\Document\DocumentRecycleBin;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAttendance;
@@ -39,7 +40,8 @@ final class CourseRecycler
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly string $courseCode,
-        private readonly int $courseId
+        private readonly int $courseId,
+        private readonly ?DocumentRecycleBin $documentRecycleBin = null,
     ) {}
 
     /**
@@ -59,7 +61,7 @@ final class CourseRecycler
             $this->recycleGeneric($isFull, CCalendarEvent::class, ($selected['event'] ?? []) + ($selected['calendar_event'] ?? []));
             $this->recycleGeneric($isFull, CAnnouncement::class, $selected['announcement'] ?? []);
 
-            // Documents
+            // Documents stay in the course recycle bin until a teacher or the purge command removes them.
             $this->recycleDocuments($isFull, $selected['document'] ?? []);
 
             // Forums & forum categories
@@ -202,7 +204,20 @@ final class CourseRecycler
         }
         $this->em->flush();
 
-        $this->hardDeleteMany(CDocument::class, $deleted);
+        if (!$this->documentRecycleBin instanceof DocumentRecycleBin) {
+            $this->hardDeleteMany(CDocument::class, $deleted);
+
+            return;
+        }
+
+        // Folders first: their content then goes into the bin with them, not as separate entries.
+        uasort(
+            $deleted,
+            static fn (CDocument $left, CDocument $right): int => \strlen((string) $left->getResourceNode()?->getPath()) <=> \strlen((string) $right->getResourceNode()?->getPath())
+        );
+        foreach ($deleted as $document) {
+            $this->documentRecycleBin->archiveInCourse($document, $this->courseRef());
+        }
     }
 
     /**

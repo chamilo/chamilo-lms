@@ -7077,5 +7077,10 @@
     "All the conditions": "All the conditions",
     "Any of the conditions": "Any of the conditions",
     "Add a condition": "Add a condition",
-    "Search in": "Search in"
+    "Search in": "Search in",
+    "Deleted documents can be restored until they are permanently removed.": "Deleted documents can be restored until they are permanently removed.",
+    "No deleted documents": "No deleted documents",
+    "Restore this document and its contents?": "Restore this document and its contents?",
+    "Document restored": "Document restored",
+    "Document permanently removed": "Document permanently removed"
 }

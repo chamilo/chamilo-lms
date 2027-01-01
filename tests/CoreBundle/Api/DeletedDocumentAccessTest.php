@@ -63,7 +63,11 @@ final class DeletedDocumentAccessTest extends AbstractApiTest
         $this->delete($folder);
 
         self::assertSame(403, $this->read($reader, $document->getResourceNode()));
-        self::assertNull(self::getContainer()->get(CDocumentRepository::class)->find($document->getIid()));
+        $binned = $this->createClientWithCredentials($this->getUserToken([], true))
+            ->request('GET', '/api/documents/recycle-bin?cid='.$course->getId())
+            ->toArray()['items']
+        ;
+        self::assertSame([$folder->getTitle()], array_column($binned, 'title'));
     }
 
     /**

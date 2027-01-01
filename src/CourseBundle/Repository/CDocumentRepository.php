@@ -559,13 +559,34 @@ final class CDocumentRepository extends ResourceRepository
 
     public function findChildNodeByTitle(ResourceNode $parent, string $title): ?ResourceNode
     {
-        return $this->em()
+        $nodes = $this->em()
             ->getRepository(ResourceNode::class)
-            ->findOneBy([
+            ->findBy([
                 'parent' => $parent->getId(),
                 'title' => $title,
             ])
         ;
+
+        return $this->firstOutsideRecycleBin($nodes);
+    }
+
+    /**
+     * @param ResourceNode[] $nodes
+     */
+    private function firstOutsideRecycleBin(array $nodes): ?ResourceNode
+    {
+        foreach ($nodes as $node) {
+            // Plain SQL: the soft-delete filter would hide the deleted links looked for.
+            $links = $this->em()->getConnection()->fetchAssociative(
+                'SELECT COUNT(*) AS total, COUNT(deleted_at) AS deleted FROM resource_link WHERE resource_node_id = ? AND c_id IS NOT NULL',
+                [(int) $node->getId()],
+            );
+            if (0 === (int) $links['deleted'] || (int) $links['deleted'] < (int) $links['total']) {
+                return $node;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -825,11 +846,10 @@ final class CDocumentRepository extends ResourceRepository
             ->setParameter('title', $title)
             ->setParameter('rt', (int) $docRt->getId())
             ->setParameter('ft', 'folder')
-            ->setMaxResults(1)
+            ->orderBy('rn.id', 'ASC')
         ;
 
-        /** @var ResourceNode|null $node */
-        return $qb->getQuery()->getOneOrNullResult();
+        return $this->firstOutsideRecycleBin($qb->getQuery()->getResult());
     }
 
     public function ensureChatSystemFolderUnderCourseRoot(Course $course, ?Session $session = null): ResourceNode

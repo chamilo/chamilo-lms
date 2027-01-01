@@ -246,4 +246,4 @@ Then do a final grep to confirm no remaining references:
 grep -rn "$(basename $ARGUMENTS)" src/ public/main/ assets/
 ```
 
-Also update CLAUDE.md if any new discovered patterns emerged during the migration.
+If new patterns emerged during the migration, add them to the skill of their subject (see Rule 14 of AGENTS.md).

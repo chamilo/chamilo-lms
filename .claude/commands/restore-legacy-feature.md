@@ -479,5 +479,5 @@ Provide a concise summary of all changes made:
 - **Settings implemented or skipped** — with reason for each skipped one.
 - **Known limitations or follow-up items** — anything that could not be fully restored and why.
 
-Also update `CLAUDE.md` (project root) if any new discovered patterns emerged during this migration
-that should be remembered for future work.
+If new patterns that should be remembered for future work emerged during this migration, add them to the
+skill of their subject (see Rule 14 of `AGENTS.md`).

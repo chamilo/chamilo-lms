@@ -88,6 +88,8 @@ Any new feature, and any substantially modified feature, must be documented in E
 
 Follow the `update-docs` skill (`.agents/skills/update-docs/SKILL.md`): where the sources are, which branch to use, and what to do without access to them.
 
+The instructions for coding agents must stay true as well. When you change something that `AGENTS.md`, a skill (`.agents/skills/`) or a command (`.claude/commands/`) describes, correct it in the same pull request: search them for the names that you change. Put a new lesson in the skill of its subject, and in `AGENTS.md` only if it applies to most tasks.
+
 ### Rule 15 - No AI model self-advertisement
 
 Commit messages, pull requests, issues and comments on GitHub *cannot* include a signature promoting a particular AI model. We consider them to be the responsibility of the one *person* submitting them, and AI to be a tool in the hands of that person.

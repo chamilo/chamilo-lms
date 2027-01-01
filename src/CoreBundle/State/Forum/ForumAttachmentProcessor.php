@@ -82,6 +82,8 @@ final class ForumAttachmentProcessor implements ProcessorInterface
             throw new AccessDeniedHttpException('You are not allowed to delete this attachment.');
         }
 
+        $this->assertForumOpenForParticipation($forum);
+
         if (1 !== (int) ($forum->getAllowEdit() ?? 0)) {
             throw new AccessDeniedHttpException('Deleting attachments is not allowed in this forum.');
         }

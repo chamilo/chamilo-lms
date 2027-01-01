@@ -140,7 +140,13 @@ final readonly class MobileAssignmentSubmissionAccess
     ): array {
         $isOwner = $submission->getUser()->getId() === $user->getId();
         $inContext = null !== $submission->getFirstResourceLinkFromCourseSession($course, $session);
-        $reviewed = $submission->getQualificatorId() > 0;
+        // getQualificatorId() alone misses a submission corrected through
+        // AssignmentController::uploadCorrectionsPackage() before it started setting it too --
+        // also treat a recorded qualification date or an uploaded correction file as reviewed, so
+        // an existing row stays locked even without a qualificator id.
+        $reviewed = $submission->getQualificatorId() > 0
+            || null !== $submission->getDateOfQualification()
+            || null !== $submission->getCorrection();
         $courseSettingEnabled = 1 === (int) api_get_course_setting(
             'student_delete_own_publication',
             $course,
@@ -196,6 +202,20 @@ final readonly class MobileAssignmentSubmissionAccess
         if (!$capabilities['canDelete']) {
             throw new AccessDeniedHttpException('This assignment submission cannot be deleted.');
         }
+    }
+
+    public function hasExactCourseSessionLink(CStudentPublication $publication, Course $course, ?Session $session): bool
+    {
+        foreach ($publication->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            if ($link->getCourse()?->getId() === $course->getId()
+                && $link->getSession()?->getId() === $session?->getId()
+                && null === $link->getDeletedAt()
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function findVisibleAssignment(

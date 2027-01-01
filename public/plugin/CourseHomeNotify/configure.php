@@ -34,6 +34,10 @@ $notification = $em
     ->findOneBy(['course' => $course]);
 
 if ('delete' === $action) {
+    if (!$plugin->isDeleteRequestValid()) {
+        api_not_allowed(true);
+    }
+
     if ($notification) {
         $em->remove($notification);
         $em->flush();
@@ -89,7 +93,7 @@ if ($existingNotification) {
     $form->addHtml(
         Display::toolbarButton(
             $plugin->get_lang('DeleteNotification'),
-            api_get_self().'?'.api_get_cidreq().'&action=delete',
+            api_get_self().'?'.api_get_cidreq().'&'.$plugin->getDeleteQueryString(),
             'delete',
             'danger',
             [

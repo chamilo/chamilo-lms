@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseLearnpathVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CQuiz;
@@ -65,6 +66,7 @@ final readonly class ExerciseOverviewProvider implements ProviderInterface
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private UserHelper $userHelper,
         private ExerciseLearnpathVisibilityHelper $exerciseLearnpathVisibilityHelper,
+        private SessionVisibilityHelper $sessionVisibilityHelper,
         private CQuizRepository $quizRepository,
     ) {}
 
@@ -123,10 +125,14 @@ final readonly class ExerciseOverviewProvider implements ProviderInterface
 
         $availabilityStatus = $this->getAvailabilityStatus($quiz->getStartTime(), $quiz->getEndTime());
         $canOpen = $canManage || ($effectiveVisible && 'open' === $availabilityStatus);
+        // A finished session left in read only mode lets learners see their tests, not take them
+        $sessionReadOnly = !$canManage
+            && null !== $session
+            && Session::READ_ONLY === $this->sessionVisibilityHelper->getSessionVisibility($session, $user);
         $startDenialReason = $canManage || $hasIncompleteAttempt
             ? null
             : $this->exerciseLearnpathVisibilityHelper->getStartDenialReason($quiz, $course, $session);
-        $canStart = $canOpen && null === $startDenialReason && !$attemptLimitReached && (!$newAttemptsDisabled || $hasIncompleteAttempt || $canManage);
+        $canStart = $canOpen && !$sessionReadOnly && null === $startDenialReason && !$attemptLimitReached && (!$newAttemptsDisabled || $hasIncompleteAttempt || $canManage);
 
         $overview = new ExerciseOverview();
         $overview->exerciseId = (int) $quiz->getIid();
@@ -162,7 +168,9 @@ final readonly class ExerciseOverviewProvider implements ProviderInterface
         $overview->attemptLimitReached = $attemptLimitReached;
         $overview->startButtonLabel = $currentUserAttemptCount > 0 || $hasIncompleteAttempt ? 'Proceed with the test' : 'Start test';
         $overview->browserCheckEnabled = $this->isSettingEnabled('exercise.quiz_check_button_enable');
-        $overview->notice = $startDenialReason
+        $overview->notice = $sessionReadOnly
+            ? 'The session is read only'
+            : $startDenialReason
             ?? $this->getOverviewNotice($currentUserAttemptCount, $newAttemptsDisabled, $hasIncompleteAttempt, $canManage);
 
         return $overview;

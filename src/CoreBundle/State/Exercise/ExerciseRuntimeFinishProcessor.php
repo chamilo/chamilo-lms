@@ -18,10 +18,12 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseHotspotGeometryHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseLearnpathVisibilityHelper;
+use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\TrackEExerciseRepository;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptScoringService;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseNotificationManager;
+use Chamilo\CoreBundle\Service\Exercise\ExerciseReachedQuestionResolver;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CLpItemView;
@@ -57,8 +59,6 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
     private const LP_ITEM_TYPE_QUIZ = 'quiz';
     private const LP_STATUS_FAILED = 'failed';
     private const LP_STATUS_PASSED = 'passed';
-    private const FEEDBACK_TYPE_DIRECT = 1;
-    private const FEEDBACK_TYPE_POPUP = 3;
     private const FEEDBACK_TYPE_PROGRESSIVE_ADAPTIVE = 4;
     private const UNIQUE_ANSWER = 1;
     private const MULTIPLE_ANSWER = 2;
@@ -103,7 +103,9 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
         private SettingsManager $settingsManager,
         private UserHelper $userHelper,
         private ExerciseLearnpathVisibilityHelper $exerciseLearnpathVisibilityHelper,
+        private SessionVisibilityHelper $sessionVisibilityHelper,
         private ExerciseHotspotGeometryHelper $exerciseHotspotGeometryHelper,
+        private ExerciseReachedQuestionResolver $reachedQuestionResolver,
         private ExerciseAttemptScoringService $exerciseAttemptScoringService,
         private ExerciseNotificationManager $exerciseNotificationManager,
         private TrackEExerciseRepository $trackEExerciseRepository,
@@ -153,7 +155,7 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
             throw new BadRequestHttpException('The attempt does not contain a persisted question list.');
         }
 
-        $questionIds = $this->normalizeCompletedQuestionIds($quiz, $attempt, $questionIds);
+        $questionIds = $this->reachedQuestionResolver->resolvePath($quiz, $attempt, $questionIds);
         if ([] === $questionIds) {
             throw new BadRequestHttpException('The attempt does not contain answered questions.');
         }
@@ -167,6 +169,7 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
         $totalScore = 0.0;
         $totalWeight = 0.0;
         $questionsToCheck = [];
+        $answeredQuestionIds = [];
 
         foreach ($questionIds as $questionId) {
             $question = $questions[$questionId] ?? null;
@@ -175,6 +178,10 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
             }
 
             $rows = $this->exerciseAttemptScoringService->getAttemptRows($attemptId, $questionId);
+            if ([] !== $rows) {
+                $answeredQuestionIds[] = $questionId;
+            }
+
             $answers = $this->exerciseAttemptScoringService->getQuestionAnswers($questionId);
             $options = $this->exerciseAttemptScoringService->getQuestionOptions($questionId);
             $score = $this->exerciseAttemptScoringService->scoreQuestion($quiz, $question, $answers, $options, $rows);
@@ -211,7 +218,8 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
             ->setQuestionsToCheck(implode(',', $questionsToCheck))
         ;
 
-        $this->recordProgressiveAdaptiveResult($quiz, $attempt, $questions, $questionIds, $user);
+        // The level reached comes from the answered questions only, not from those a cut path counts as failed
+        $this->recordProgressiveAdaptiveResult($quiz, $attempt, $questions, $answeredQuestionIds, $user);
         $this->recordSavedAnswersConfirmation($data, $attempt, $quiz, $course, $session, $user, \count($questionIds));
         $learnpathTracking = $this->synchronizeLearnpathTracking($request, $attempt, $quiz, $course, $session, $user);
 
@@ -590,6 +598,14 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
             if (null !== $quiz->getEndTime() && $quiz->getEndTime() < $now) {
                 throw new AccessDeniedHttpException('The requested exercise is closed.');
             }
+
+            // A finished session left in read only mode lets learners see their tests, not take them
+            $user = $this->userHelper->getCurrent();
+            if (null !== $session && null !== $user
+                && Session::READ_ONLY === $this->sessionVisibilityHelper->getSessionVisibility($session, $user)
+            ) {
+                throw new AccessDeniedHttpException('The session is read only');
+            }
         }
 
         return $quiz;
@@ -628,35 +644,6 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
         }
 
         return $attempt;
-    }
-
-    /**
-     * In direct feedback/adaptive exercises, only questions really reached by the learner must be scored.
-     * Branch-only questions that were not visited must not lower the final score.
-     *
-     * @param array<int, int> $questionIds
-     *
-     * @return array<int, int>
-     */
-    private function normalizeCompletedQuestionIds(CQuiz $quiz, TrackEExercise $attempt, array $questionIds): array
-    {
-        if (!\in_array(
-            (int) $quiz->getFeedbackType(),
-            [self::FEEDBACK_TYPE_DIRECT, self::FEEDBACK_TYPE_POPUP, self::FEEDBACK_TYPE_PROGRESSIVE_ADAPTIVE],
-            true,
-        )) {
-            return $questionIds;
-        }
-
-        $answeredQuestionIds = $this->getAnsweredQuestionIds((int) $attempt->getExeId());
-        if ([] === $answeredQuestionIds) {
-            return $questionIds;
-        }
-
-        return array_values(array_filter(
-            $questionIds,
-            static fn (int $questionId): bool => \in_array($questionId, $answeredQuestionIds, true)
-        ));
     }
 
     /**
@@ -720,35 +707,6 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
         }
 
         return null;
-    }
-
-    /**
-     * @return array<int, int>
-     */
-    private function getAnsweredQuestionIds(int $attemptId): array
-    {
-        $rows = $this->entityManager->createQueryBuilder()
-            ->select('DISTINCT saved.questionId AS questionId')
-            ->from(TrackEAttempt::class, 'saved')
-            ->andWhere('IDENTITY(saved.trackExercise) = :attemptId')
-            ->setParameter('attemptId', $attemptId, Types::INTEGER)
-            ->getQuery()
-            ->getArrayResult()
-        ;
-
-        $questionIds = [];
-        foreach ($rows as $row) {
-            if (!\is_array($row)) {
-                continue;
-            }
-
-            $questionId = (int) ($row['questionId'] ?? 0);
-            if ($questionId > 0 && !\in_array($questionId, $questionIds, true)) {
-                $questionIds[] = $questionId;
-            }
-        }
-
-        return $questionIds;
     }
 
     private function getFinishedAt(TrackEExercise $attempt): DateTime

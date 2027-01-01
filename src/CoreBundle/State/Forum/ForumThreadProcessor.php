@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
@@ -69,12 +70,14 @@ final class ForumThreadProcessor implements ProcessorInterface
         private readonly MessageHelper $messageHelper,
         private readonly CidReqHelper $cidReqHelper,
         private readonly ForumGroupAccess $forumGroupAccess,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): JsonResponse
     {
         $request = $this->getCurrentRequest();
         $operationName = (string) $operation->getName();
+        $this->assertGroupForumAccess($this->security, $this->cidReqHelper->getDoctrineGroupEntity());
 
         return match ($operationName) {
             'create_forum_thread' => $this->createThread($request),
@@ -114,7 +117,7 @@ final class ForumThreadProcessor implements ProcessorInterface
         $course = $this->getCourse($this->cidReqHelper);
         $session = $this->cidReqHelper->getDoctrineSessionEntity();
         $this->assertSessionBelongsToCourse($session, $course);
-        $group = $this->getGroup($this->entityManager, $this->cidReqHelper);
+        $group = $this->getGroup($this->entityManager, $this->cidReqHelper, $this->security);
         $this->assertResourceNodeInForumContext(
             $forum->getResourceNode(),
             $course,
@@ -122,6 +125,10 @@ final class ForumThreadProcessor implements ProcessorInterface
             $group,
             'The selected forum does not belong to this context.',
         );
+        $category = $forum->getForumCategory();
+        if (!$isTeacher && null !== $category && !$category->isVisible($course, $session)) {
+            throw new AccessDeniedHttpException('You are not allowed to access this forum category.');
+        }
         $user = $this->security->getUser();
 
         if (!$user instanceof User) {
@@ -137,7 +144,7 @@ final class ForumThreadProcessor implements ProcessorInterface
             ->setForum($forum)
             ->setUser($user)
             ->setThreadDate($now)
-            ->setThreadSticky($this->getBoolean($data, 'threadSticky'))
+            ->setThreadSticky($isTeacher && $this->getBoolean($data, 'threadSticky'))
             ->setThreadTitleQualify('')
             ->setThreadQualifyMax(0)
             ->setThreadWeight(0)
@@ -188,7 +195,7 @@ final class ForumThreadProcessor implements ProcessorInterface
         }
 
         if ($visible) {
-            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->forumGroupAccess);
+            $this->sendForumSubscriptionNotifications($this->entityManager, $this->accessUrlHelper, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->forumGroupAccess);
         }
 
         $this->registerForumEventLog('new-thread', 'thread', (string) $thread->getIid());
@@ -433,7 +440,7 @@ final class ForumThreadProcessor implements ProcessorInterface
 
         $course = $this->getCourse($this->cidReqHelper);
         $session = $this->cidReqHelper->getDoctrineSessionEntity();
-        $group = $this->getGroup($this->entityManager, $this->cidReqHelper);
+        $group = $this->getGroup($this->entityManager, $this->cidReqHelper, $this->security);
         $this->assertForumBelongsToCurrentContext($targetForum, $course, $session, $group);
         $this->assertSessionBelongsToCourse($session, $course);
         $this->assertForumThreadNotLockedByGradebook($this->gradebookLinkManager, $course, $session, $data);

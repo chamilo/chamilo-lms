@@ -4258,5 +4258,7 @@
     "Learner details in course": "Detaljer om brugeren i relation til kursussiden",
     "Start test": "Start test",
     "Proceed with the test": "Forts\u00e6t med testen",
-    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "Redigering er begrænset til registrerede brugere. Sørg venligst for at tilmelde dig dette kursus officielt først fra kursuskataloget. Du bruger det i øjeblikket som gæst."
+    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "Redigering er begrænset til registrerede brugere. Sørg venligst for at tilmelde dig dette kursus officielt først fra kursuskataloget. Du bruger det i øjeblikket som gæst.",
+    "Not attempted": "Ikke fors\u00f8gt",
+    "The session is read only": "Sessionen er kun til l\u00e6sning"
 }

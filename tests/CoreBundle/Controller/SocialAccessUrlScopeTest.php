@@ -7,17 +7,21 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 use const JSON_THROW_ON_ERROR;
 
 /**
- * With several access URLs, the search of the social network must never disclose the users of another one.
+ * ctrl-m-z-04: with several access URLs, the social tool and the public session "about" page
+ * must never disclose the users or sessions of another tenant.
  */
 final class SocialAccessUrlScopeTest extends WebTestCase
 {
@@ -44,7 +48,137 @@ final class SocialAccessUrlScopeTest extends WebTestCase
         $this->assertNotContains($otherUrlUser->getId(), $ids, 'A user of another access URL must never be disclosed.');
     }
 
-    private function createUserOnUrl(string $username, AccessUrl $url): User
+    public function testUserProfileReturns404ForAUserOfAnotherAccessUrl(): void
+    {
+        $client = self::createClient();
+        $child = $this->createChildUrl();
+        $otherUrlUser = $this->createUserOnUrl('saprof_other_'.uniqid(), $child);
+        $viewer = $this->createUserOnUrl('saprof_viewer_'.uniqid(), $this->getAccessUrl());
+
+        $client->loginUser($viewer);
+        $client->request('GET', '/social-network/user-profile/'.$otherUrlUser->getId());
+
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testUserProfileStillWorksForAUserOfTheCurrentAccessUrl(): void
+    {
+        $client = self::createClient();
+        $target = $this->createUserOnUrl('saprof_same_'.uniqid(), $this->getAccessUrl());
+        $viewer = $this->createUserOnUrl('saprof_viewer2_'.uniqid(), $this->getAccessUrl());
+
+        $client->loginUser($viewer);
+        $client->request('GET', '/social-network/user-profile/'.$target->getId());
+
+        $this->assertResponseIsSuccessful();
+    }
+
+    public function testPersonalDataReturns403ForAnAdminWhenTheUserIsOnAnotherAccessUrl(): void
+    {
+        // The access URL scope is read through "current" via AccessUrlHelper::getCurrent(),
+        // which always returns the root URL under the CLI SAPI PHPUnit runs under (see
+        // SocialGroupJoinSecurityTest for the same limitation). An admin registered only on a
+        // non-root URL is therefore never "active for the current URL" under test, which is
+        // enough to exercise the access-URL scoping without simulating a Host switch.
+        $client = self::createClient();
+        self::getContainer()->get(SettingsManager::class)->updateSetting('privacy.disable_gdpr', 'false');
+        $child = $this->createChildUrl();
+        $otherUrlUser = $this->createUserOnUrl('sapd_other_'.uniqid(), $this->getAccessUrl());
+        $admin = $this->createUserOnUrl('sapd_admin_'.uniqid(), $child, 'ROLE_ADMIN');
+
+        $client->loginUser($admin);
+        $client->request('GET', '/social-network/personal-data/'.$otherUrlUser->getId());
+
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testPersonalDataStillWorksForAnAdminOfTheSameAccessUrl(): void
+    {
+        // Both actor and target must be on the root URL here, since "current" always resolves
+        // to it under test (see the comment above).
+        $client = self::createClient();
+        self::getContainer()->get(SettingsManager::class)->updateSetting('privacy.disable_gdpr', 'false');
+        $root = $this->getAccessUrl();
+        $target = $this->createUserOnUrl('sapd_same_'.uniqid(), $root);
+        $admin = $this->createUserOnUrl('sapd_admin2_'.uniqid(), $root, 'ROLE_ADMIN');
+
+        $client->loginUser($admin);
+        $client->request('GET', '/social-network/personal-data/'.$target->getId());
+
+        $this->assertResponseIsSuccessful();
+    }
+
+    public function testSendLegalTermReturns403ForAnAdminWhenTheUserIsOnAnotherAccessUrl(): void
+    {
+        $client = self::createClient();
+        $settings = self::getContainer()->get(SettingsManager::class);
+        $settings->updateSetting('privacy.disable_gdpr', 'false');
+        $settings->updateSetting('registration.allow_terms_conditions', 'true');
+        $child = $this->createChildUrl();
+        $otherUrlUser = $this->createUserOnUrl('saslt_other_'.uniqid(), $this->getAccessUrl());
+        $admin = $this->createUserOnUrl('saslt_admin_'.uniqid(), $child, 'ROLE_ADMIN');
+
+        $client->loginUser($admin);
+        $client->request(
+            'POST',
+            '/social-network/send-legal-term',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json'],
+            json_encode(['userId' => $otherUrlUser->getId()], JSON_THROW_ON_ERROR)
+        );
+
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testDeleteLegalReturns403ForAnAdminWhenTheUserIsOnAnotherAccessUrl(): void
+    {
+        $client = self::createClient();
+        self::getContainer()->get(SettingsManager::class)->updateSetting('privacy.disable_gdpr', 'false');
+        $child = $this->createChildUrl();
+        $otherUrlUser = $this->createUserOnUrl('sadl_other_'.uniqid(), $this->getAccessUrl());
+        $admin = $this->createUserOnUrl('sadl_admin_'.uniqid(), $child, 'ROLE_ADMIN');
+
+        $client->loginUser($admin);
+        $client->request(
+            'POST',
+            '/social-network/delete-legal',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json'],
+            json_encode(['userId' => $otherUrlUser->getId()], JSON_THROW_ON_ERROR)
+        );
+
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testSessionAboutReturns404ForASessionOfAnotherAccessUrl(): void
+    {
+        $client = self::createClient();
+        $child = $this->createChildUrl();
+        $session = (new Session())
+            ->setTitle('sascope session other '.uniqid())
+            ->addGeneralCoach($this->getAdmin())
+            ->addAccessUrl($child)
+        ;
+        self::getContainer()->get(SessionRepository::class)->update($session);
+
+        $client->request('GET', '/sessions/'.$session->getId().'/about');
+
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testSessionAboutStillWorksForASessionOfTheCurrentAccessUrl(): void
+    {
+        $client = self::createClient();
+        $session = $this->createSession('sascope session same '.uniqid());
+
+        $client->request('GET', '/sessions/'.$session->getId().'/about');
+
+        $this->assertResponseIsSuccessful();
+    }
+
+    private function createUserOnUrl(string $username, AccessUrl $url, string $role = ''): User
     {
         /** @var UserRepository $repo */
         $repo = self::getContainer()->get(UserRepository::class);
@@ -61,6 +195,10 @@ final class SocialAccessUrlScopeTest extends WebTestCase
             ->setCurrentUrl($url)
             ->addAuthSourceByAuthentication(UserAuthSource::PLATFORM, $url)
         ;
+
+        if ('' !== $role) {
+            $user->addRole($role);
+        }
 
         $repo->updateUser($user);
 

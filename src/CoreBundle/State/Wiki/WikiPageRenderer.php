@@ -8,10 +8,10 @@ namespace Chamilo\CoreBundle\State\Wiki;
 
 use Security;
 
-use const COURSEMANAGERLOWSECURITY;
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
 use const PREG_SPLIT_NO_EMPTY;
+use const STUDENT;
 
 final class WikiPageRenderer
 {
@@ -47,8 +47,8 @@ final class WikiPageRenderer
     public function sanitizeContent(string $content, bool $strictFiltering): string
     {
         if (class_exists(Security::class)) {
-            if ($strictFiltering && \defined('COURSEMANAGERLOWSECURITY')) {
-                return (string) Security::remove_XSS($content, COURSEMANAGERLOWSECURITY);
+            if ($strictFiltering && \defined('STUDENT')) {
+                return (string) Security::remove_XSS($content, STUDENT);
             }
 
             return (string) Security::remove_XSS($content);

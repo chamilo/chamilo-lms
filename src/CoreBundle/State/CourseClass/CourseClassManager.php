@@ -63,6 +63,15 @@ final readonly class CourseClassManager
         throw new AccessDeniedHttpException('You are not allowed to manage classes in this course context.');
     }
 
+    public function assertCanModify(Course $course, ?Session $session): void
+    {
+        if ($this->canModify($course, $session)) {
+            return;
+        }
+
+        throw new AccessDeniedHttpException('You are not allowed to change the classes in this course context.');
+    }
+
     public function canManage(Course $course, ?Session $session): bool
     {
         if ($this->security->isGranted('ROLE_ADMIN')) {
@@ -86,7 +95,13 @@ final readonly class CourseClassManager
             return false;
         }
 
-        if ($course->hasUserAsTeacher($user) || $this->security->isGranted('ROLE_CURRENT_COURSE_TEACHER')) {
+        // The ROLE_CURRENT_COURSE_* roles describe the course and session of the request (cid, sid). Some callers
+        // choose the target course from other parameters, so the roles only count when both are the same.
+        $isRequestCourse = $this->cidReqHelper->getDoctrineCourseEntity()?->getId() === $course->getId();
+
+        if ($course->hasUserAsTeacher($user)
+            || ($isRequestCourse && $this->security->isGranted('ROLE_CURRENT_COURSE_TEACHER'))
+        ) {
             return true;
         }
 
@@ -96,7 +111,31 @@ final readonly class CourseClassManager
 
         return $session->hasUserAsGeneralCoach($user)
             || $session->hasCourseCoachInCourse($user, $course)
-            || $this->security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER');
+            || (
+                $isRequestCourse
+                && $this->cidReqHelper->getDoctrineSessionEntity()?->getId() === $session->getId()
+                && $this->security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER')
+            );
+    }
+
+    /**
+     * Inside a session, linking or unlinking a class (un)subscribes its members to the whole session, not only to the
+     * current course, so a course teacher or course coach is not enough there.
+     */
+    public function canModify(Course $course, ?Session $session): bool
+    {
+        if (!$this->canManage($course, $session)) {
+            return false;
+        }
+
+        if (!$session instanceof Session || $this->security->isGranted('ROLE_ADMIN')) {
+            return true;
+        }
+
+        $user = $this->security->getUser();
+
+        return $user instanceof User
+            && ($session->hasUserAsGeneralCoach($user) || $session->hasUserAsSessionAdmin($user));
     }
 
     /**
@@ -138,8 +177,9 @@ final readonly class CourseClassManager
             ));
         }
 
+        $canModify = $this->canModify($course, $session);
         $items = array_map(
-            fn (Usergroup $group): array => $this->normalizeGroup($group, $course, $session, $view),
+            fn (Usergroup $group): array => $this->normalizeGroup($group, $course, $session, $view, $canModify),
             $groups,
         );
         $items = $this->sortItems($items, $request);
@@ -152,7 +192,7 @@ final readonly class CourseClassManager
             'sessionId' => $session?->getId(),
             'view' => $view,
             'groupFilter' => $groupFilter,
-            'canManage' => true,
+            'canManage' => $canModify,
             'groupsUrl' => $this->buildLegacyUrl('/main/group/group.php', $course, $session, [
                 'gid' => (int) $this->cidReqHelper->getGroupId(),
             ]),
@@ -223,7 +263,7 @@ final readonly class CourseClassManager
 
     public function add(Usergroup $usergroup, Course $course, ?Session $session): bool
     {
-        $this->assertCanManage($course, $session);
+        $this->assertCanModify($course, $session);
         if ($this->isRegistered($usergroup, $course, $session)) {
             return true;
         }
@@ -242,7 +282,7 @@ final readonly class CourseClassManager
 
     public function remove(Usergroup $usergroup, Course $course, ?Session $session): bool
     {
-        $this->assertCanManage($course, $session);
+        $this->assertCanModify($course, $session);
         if (!$this->isRegistered($usergroup, $course, $session)) {
             return true;
         }
@@ -272,7 +312,7 @@ final readonly class CourseClassManager
 
     public function removeOnly(Usergroup $usergroup, Course $course, ?Session $session): bool
     {
-        $this->assertCanManage($course, $session);
+        $this->assertCanModify($course, $session);
         if (!$this->isRegistered($usergroup, $course, $session)) {
             return true;
         }
@@ -421,8 +461,13 @@ final readonly class CourseClassManager
     /**
      * @return array<string, mixed>
      */
-    private function normalizeGroup(Usergroup $group, Course $course, ?Session $session, string $view): array
-    {
+    private function normalizeGroup(
+        Usergroup $group,
+        Course $course,
+        ?Session $session,
+        string $view,
+        bool $canModify,
+    ): array {
         $currentUser = $this->security->getUser();
         $currentUserId = $currentUser instanceof User ? (int) $currentUser->getId() : 0;
         $role = $currentUserId > 0
@@ -450,9 +495,9 @@ final readonly class CourseClassManager
             'groupType' => $group->getGroupType(),
             'groupTypeLabel' => Usergroup::SOCIAL_CLASS === $group->getGroupType() ? 'Social' : 'Class',
             'isRegistered' => self::VIEW_REGISTERED === $view,
-            'canAdd' => self::VIEW_AVAILABLE === $view,
-            'canRemove' => self::VIEW_REGISTERED === $view,
-            'canRemoveOnly' => self::VIEW_REGISTERED === $view,
+            'canAdd' => $canModify && self::VIEW_AVAILABLE === $view,
+            'canRemove' => $canModify && self::VIEW_REGISTERED === $view,
+            'canRemoveOnly' => $canModify && self::VIEW_REGISTERED === $view,
             'overviewUrl' => '/user/usergroup_overview?'.$overviewQuery,
             'usersUrl' => $isAdmin ? '/admin/usergroup-users/'.(int) $group->getId() : '',
             'statisticsUrl' => $showStatistics ? '/admin/usergroup-users/'.(int) $group->getId() : '',

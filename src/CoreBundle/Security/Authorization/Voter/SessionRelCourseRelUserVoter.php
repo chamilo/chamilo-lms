@@ -61,6 +61,7 @@ class SessionRelCourseRelUserVoter extends Voter
         /** @var SessionRelCourseRelUser $subject */
         return $subject->getUser()->getId() === $currentUser->getId()
             && Session::STUDENT === $subject->getStatus()
+            && $subject->getSession()->hasCourse($subject->getCourse())
             && $this->catalogueSubscriptionHelper->canSelfSubscribe($subject->getSession(), $currentUser);
     }
 

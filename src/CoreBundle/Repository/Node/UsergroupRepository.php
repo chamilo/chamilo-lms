@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UsergroupRelUser;
+use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -200,14 +201,26 @@ class UsergroupRepository extends ResourceRepository
         return $qb->getQuery()->getOneOrNullResult();
     }
 
-    public function searchGroups(string $searchTerm): array
+    public function searchGroups(string $searchTerm, int $limit = 50): array
     {
-        $queryBuilder = $this->createQueryBuilder('g');
-        $queryBuilder->where('g.title LIKE :searchTerm')
+        $qb = $this->createQueryBuilder('g')
+            ->where('g.groupType = :socialClass')
+            ->setParameter('socialClass', Usergroup::SOCIAL_CLASS)
+            ->andWhere('g.title LIKE :searchTerm')
             ->setParameter('searchTerm', '%'.$searchTerm.'%')
+            ->setMaxResults($limit)
         ;
 
-        return $queryBuilder->getQuery()->getResult();
+        if ($this->accessUrlHelper->isMultiple()) {
+            $accessUrl = $this->accessUrlHelper->getCurrent();
+
+            $qb->innerJoin('g.urls', 'u')
+                ->andWhere('u.url = :urlId')
+                ->setParameter('urlId', $accessUrl->getId())
+            ;
+        }
+
+        return $qb->getQuery()->getResult();
     }
 
     public function getUsersByGroup(int $groupID, bool $includeNormalClass = false): array
@@ -375,24 +388,27 @@ class UsergroupRepository extends ResourceRepository
             $qb->select('g.id, g.title, g.description, g.url, g.picture');
         }
 
+        $qb->where('g.groupType = :socialClass')
+            ->setParameter('socialClass', Usergroup::SOCIAL_CLASS)
+            ->andWhere(
+                $qb->expr()->orX(
+                    $qb->expr()->like('g.title', ':tag'),
+                    $qb->expr()->like('g.description', ':tag'),
+                    $qb->expr()->like('g.url', ':tag')
+                )
+            )
+            ->setParameter('tag', '%'.$tag.'%')
+        ;
+
+        // After the where() above, which would otherwise drop the portal condition.
         if ($this->accessUrlHelper->isMultiple()) {
             $accessUrl = $this->accessUrlHelper->getCurrent();
 
-            $qb->innerJoin('g.accessUrls', 'a', 'WITH', 'g.id = a.usergroup')
-                ->andWhere('a.url = :urlId')
+            $qb->innerJoin('g.urls', 'u')
+                ->andWhere('u.url = :urlId')
                 ->setParameter('urlId', $accessUrl->getId())
             ;
         }
-
-        $qb->where(
-            $qb->expr()->orX(
-                $qb->expr()->like('g.title', ':tag'),
-                $qb->expr()->like('g.description', ':tag'),
-                $qb->expr()->like('g.url', ':tag')
-            )
-        )
-            ->setParameter('tag', '%'.$tag.'%')
-        ;
 
         if (!$getCount) {
             $qb->orderBy('g.title', 'ASC')
@@ -483,6 +499,69 @@ class UsergroupRepository extends ResourceRepository
         ;
 
         return array_map('intval', $ids);
+    }
+
+    /**
+     * Ids of the confirmed friends (friends and good friends) of a user: not pending requests,
+     * deleted relations, HR managers or bosses.
+     *
+     * @return int[]
+     */
+    public function getConfirmedFriendIds(int $userId): array
+    {
+        $rows = $this->getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(r.friend) AS friendId')
+            ->from(UserRelUser::class, 'r')
+            ->where('r.user = :userId')
+            ->andWhere('r.relationType IN (:types)')
+            ->setParameter('userId', $userId)
+            ->setParameter('types', [UserRelUser::USER_RELATION_TYPE_FRIEND, UserRelUser::USER_RELATION_TYPE_GOODFRIEND])
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        return array_map(static fn (array $row): int => (int) $row['friendId'], $rows);
+    }
+
+    /**
+     * Same roles as isGroupMember(), but without its super-admin bypass: this checks whether
+     * ANOTHER user (e.g. a message receiver) genuinely belongs to the group, where that bypass
+     * would wrongly treat a non-member super-admin as a member.
+     */
+    public function isActualGroupMember(int $groupId, int $userId): bool
+    {
+        $userRole = $this->getUserGroupRole($groupId, $userId);
+
+        return \in_array($userRole, [
+            Usergroup::GROUP_USER_PERMISSION_ADMIN,
+            Usergroup::GROUP_USER_PERMISSION_MODERATOR,
+            Usergroup::GROUP_USER_PERMISSION_READER,
+            Usergroup::GROUP_USER_PERMISSION_HRM,
+        ], true);
+    }
+
+    /**
+     * Whether the group belongs to the current access URL, same join as findBySession()/
+     * findByCourse() above. On a single-URL platform every group is reachable, matching those
+     * methods' own guard.
+     */
+    public function isGroupInCurrentAccessUrl(int $groupId): bool
+    {
+        if (!$this->accessUrlHelper->isMultiple()) {
+            return true;
+        }
+
+        $accessUrl = $this->accessUrlHelper->getCurrent();
+
+        $qb = $this->createQueryBuilder('g')
+            ->innerJoin('g.urls', 'u')
+            ->where('g.id = :groupId')
+            ->andWhere('u.url = :urlId')
+            ->setParameter('groupId', $groupId)
+            ->setParameter('urlId', $accessUrl?->getId())
+        ;
+
+        return null !== $qb->getQuery()->getOneOrNullResult();
     }
 
     public function isGroupModerator(int $groupId, int $userId): bool

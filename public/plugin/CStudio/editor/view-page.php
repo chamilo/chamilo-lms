@@ -155,7 +155,7 @@ echo $base_html;
     </style>
     <?php
         echo '<link href="'.$VDB->w_get_path(WEB_PLUGIN_PATH);
-echo 'CStudio/editor/templates/colors/'.$colors_data;
+echo 'CStudio/editor/templates/colors/'.htmlspecialchars((string) $colors_data, \ENT_QUOTES, 'UTF-8');
 echo '?v='.$version.'" rel="stylesheet" />';
 ?>
 </div>

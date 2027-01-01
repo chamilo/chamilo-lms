@@ -10,6 +10,7 @@ import CatalogueRequirementModal from "../course/CatalogueRequirementModal.vue"
 import { useSessionRequirementStatus } from "../../composables/session/useSessionRequirementStatus"
 import sessionRelUserService from "../../services/sessionRelUserService"
 import sessionRelCourseRelUserService from "../../services/sessionRelCourseRelUserService"
+import { sanitizeHtmlWithSafeLinks } from "../../utils/sanitizeHtml"
 
 const props = defineProps({
   session: Object,
@@ -25,6 +26,12 @@ const allowDescription = computed(
   () => platformConfigStore.getSetting("catalog.show_courses_descriptions_in_catalog") !== "false",
 )
 const { getOriginalLanguageName } = useLocale()
+
+const safeDescription = computed(() =>
+  sanitizeHtmlWithSafeLinks(props.session.description, {
+    FORBID_TAGS: ["form", "input", "button", "iframe", "object", "embed"],
+  }),
+)
 
 const showGoDialog = ref(false)
 const isLoading = ref(false)
@@ -385,7 +392,7 @@ function openSessionRequirementModal() {
   >
     <p
       class="text-sm text-gray-700 whitespace-pre-line"
-      v-html="session.description || $t('No description')"
+      v-html="session.description ? safeDescription : $t('No description')"
     />
   </Dialog>
   <CatalogueRequirementModal

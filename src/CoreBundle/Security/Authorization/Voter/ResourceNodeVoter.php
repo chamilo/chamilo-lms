@@ -23,6 +23,7 @@ use Chamilo\CoreBundle\Helpers\ResourceAclHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CoreBundle\Security\CourseGroupToolAccess;
 use Chamilo\CoreBundle\Security\ResourceAccessResolver;
+use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
 use Chamilo\CoreBundle\Service\Forum\ForumGroupAccess;
 use Chamilo\CoreBundle\Service\Forum\ForumPostVisibility;
 use Chamilo\CoreBundle\Service\LearningPath\LearningPathAccessChecker;
@@ -85,6 +86,7 @@ class ResourceNodeVoter extends Voter
         private readonly CourseGroupToolAccess $groupToolAccess,
         private readonly ForumGroupAccess $forumGroupAccess,
         private readonly ForumPostVisibility $forumPostVisibility,
+        private readonly MobileAssignmentSubmissionAccess $mobileAssignmentSubmissionAccess,
     ) {}
 
     public static function getReaderMask(): int
@@ -218,6 +220,47 @@ class ResourceNodeVoter extends Voter
         }
 
         $user = $token->getUser();
+
+        // A submission's own creator (the student) is also its ResourceNode's creator, so the
+        // shortcut below would otherwise let them EDIT/DELETE it directly through the generic
+        // ResourceNode operations, bypassing every student-only rule
+        // MobileAssignmentSubmissionAccess::capabilities() enforces (course setting, already
+        // reviewed, locked session) -- the same rule CStudentPublicationDeleteProcessor applies on the
+        // publication's own Delete operation. Must run before the creator shortcut, and
+        // only for an actual submission file: a student is never the creator of the assignment
+        // folder itself.
+        if (\in_array($attribute, [self::EDIT, self::DELETE], true)
+            && 'student_publications' === $resourceNode->getResourceType()?->getTitle()
+            && $user instanceof User
+        ) {
+            $submission = $this->entityManager->getRepository(CStudentPublication::class)->findOneBy(['resourceNode' => $resourceNode]);
+
+            if ($submission instanceof CStudentPublication
+                && 'file' === $submission->getFiletype()
+                && !$this->teachesResourceCourse($resourceNode, $user)
+            ) {
+                $resourceLink = $submission->getFirstResourceLink();
+                $course = $resourceLink?->getCourse();
+                if (null === $course) {
+                    return false;
+                }
+
+                $capabilities = $this->mobileAssignmentSubmissionAccess->capabilities(
+                    $submission,
+                    $user,
+                    $course,
+                    $resourceLink->getSession(),
+                );
+
+                return self::DELETE === $attribute ? $capabilities['canDelete'] : $capabilities['canEdit'];
+            }
+        }
+
+        // The learner creates the files of their attempt, but only the exercise tool may change or remove them.
+        if (\in_array($attribute, [self::EDIT, self::DELETE], true) && 'attempt_file' === $resourceTypeName) {
+            return false;
+        }
+
         // Check if I'm the owner.
         $creator = $resourceNode->getCreator();
 
@@ -345,10 +388,16 @@ class ResourceNodeVoter extends Voter
             if (0 === $groupId && $firstLink->getGroup() instanceof CGroup) {
                 $groupId = (int) $firstLink->getGroup()->getIid();
             }
-            // A course open to the world opens its files for reading only.
+            // A course open to the world opens its published base-course files for
+            // reading only. A draft or pending link, or one scoped to a session,
+            // group or single user, stays private even in a public course.
             if (self::VIEW === $attribute
                 && $firstLink->getCourse() instanceof Course
                 && $firstLink->getCourse()->isPublic()
+                && ResourceLink::VISIBILITY_PUBLISHED === $firstLink->getVisibility()
+                && !$firstLink->getSession() instanceof Session
+                && !$firstLink->getGroup() instanceof CGroup
+                && null === $firstLink->getUser()
             ) {
                 return true;
             }
@@ -511,9 +560,14 @@ class ResourceNodeVoter extends Voter
         }
 
         if (!empty($sessionId)) {
+            // A base-course link (no session) is shared by every session, so matching it here only
+            // means the coach may read it like their own students do; editing it belongs to a
+            // teacher of the base course, not to a coach who merely opened it from a session.
+            $linkBelongsToSession = $link->getSession() instanceof Session && $link->getSession()->getId() === $sessionId;
+
             if ($this->hasContextRole(self::ROLE_CURRENT_COURSE_SESSION_TEACHER)) {
                 $resourceRight = (new ResourceRight())
-                    ->setMask($editorMask)
+                    ->setMask($linkBelongsToSession ? $editorMask : $readerMask)
                     ->setRole(self::ROLE_CURRENT_COURSE_SESSION_TEACHER)
                 ;
                 $rights[] = $resourceRight;

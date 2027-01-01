@@ -873,6 +873,7 @@ class BaseResourceFileAction
         callable $assertLinksAllowed,
         bool $keepParentInTree = true,
         ?callable $assertMoveAllowed = null,
+        ?callable $assertContentFits = null,
     ): AbstractResource {
         $contentData = $request->getContent();
         $resourceLinkList = [];
@@ -933,6 +934,10 @@ class BaseResourceFileAction
 
         if ($hasFile && null !== $content) {
             $content = $this->sanitizeContentFileForUpdate((string) $content, $request, $resourceNode);
+
+            if (null !== $assertContentFits) {
+                $assertContentFits($resourceNode, \strlen($content));
+            }
 
             if ($resource instanceof CDocument && $repo instanceof CDocumentRepository) {
                 $repo->updateStoredFileContent(

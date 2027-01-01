@@ -4258,5 +4258,7 @@
     "Learner details in course": "Elevdetaljer i kurs",
     "Start test": "Starta test",
     "Proceed with the test": "Forts\u00e4tt med testet",
-    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "Redigering är begränsad till registrerade användare. Vänligen se till att du officiellt prenumererar på denna kurs först från kurskatalogen. Du använder den för närvarande som gäst."
+    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "Redigering är begränsad till registrerade användare. Vänligen se till att du officiellt prenumererar på denna kurs först från kurskatalogen. Du använder den för närvarande som gäst.",
+    "Not attempted": "ej f\u00f6rs\u00f6kt",
+    "The session is read only": "Sessionen \u00e4r skrivskyddad"
 }

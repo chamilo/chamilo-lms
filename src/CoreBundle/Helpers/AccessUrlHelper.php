@@ -87,6 +87,11 @@ readonly class AccessUrlHelper
         return $accessUrl;
     }
 
+    public function getCurrentId(): int
+    {
+        return $this->getCurrent()?->getId() ?? 1;
+    }
+
     /**
      * Base URL, with a trailing slash, for absolute links read outside the request (e-mails).
      * It comes from the access URL, because the client chooses the Host header. The request is

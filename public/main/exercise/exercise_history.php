@@ -94,7 +94,7 @@ while ($row = Database::fetch_array($query)) {
     } else {
         echo '<td>'.get_lang('Without comment').'</td>';
     }
-    echo '<td>'.(empty($row['firstname']) && empty($row['lastname']) ? '<i>'.get_lang('Original value').'</i>' : api_get_person_name($row['firstname'], $row['lastname'])).'</td>';
+    echo '<td>'.(empty($row['firstname']) && empty($row['lastname']) ? '<i>'.get_lang('Original value').'</i>' : api_htmlentities(api_get_person_name($row['firstname'], $row['lastname']), ENT_QUOTES)).'</td>';
     echo '<td>'.api_convert_and_format_date($row['insert_date'], DATE_TIME_FORMAT_LONG).'</td>';
     echo '</tr>';
 }

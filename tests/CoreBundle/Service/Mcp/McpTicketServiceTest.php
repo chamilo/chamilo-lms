@@ -77,14 +77,14 @@ final class McpTicketServiceTest extends TestCase
 
     public function testAssertPortalAdminAllowsAnAdminWhoManagesTheCurrentPortal(): void
     {
-        $user = $this->createUser(7);
+        $user = $this->createUser(7, true);
         $accessUrl = $this->createAccessUrl(5);
 
         $security = $this->createMock(Security::class);
         $security->method('getUser')->willReturn($user);
         $security->method('isGranted')->with('ROLE_ADMIN')->willReturn(true);
 
-        // Registered at a root URL: unrestricted, manages every portal.
+        // A global admin registered at a root URL: unrestricted, manages every portal.
         $service = $this->createService(
             $security,
             $this->createAccessUrlHelper($accessUrl),
@@ -120,10 +120,11 @@ final class McpTicketServiceTest extends TestCase
         );
     }
 
-    private function createUser(int $id): User
+    private function createUser(int $id, bool $isGlobalAdmin = false): User
     {
         $user = $this->createMock(User::class);
         $user->method('getId')->willReturn($id);
+        $user->method('isSuperAdmin')->willReturn($isGlobalAdmin);
 
         return $user;
     }

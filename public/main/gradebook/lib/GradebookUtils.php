@@ -147,6 +147,33 @@ class GradebookUtils
     }
 
     /**
+     * Whether the current user may act on one specific gradebook category/evaluation/link, given the
+     * course, session and owner it actually belongs to.
+     *
+     * block_students() only checks the caller's ambient role, not a relationship to the item being acted
+     * on -- and gradebook.php runs with $cidReset set, so there is no ambient course/session at all there.
+     * A teacher anywhere, or (when session.session_admins_edit_courses_content is on) a session admin of
+     * ANY session, passes block_students() unconditionally. Every action that loads its target purely by
+     * id must also call this, scoped to that target, or it can act on a category/evaluation/link that
+     * belongs to a course/session it does not actually manage.
+     */
+    public static function canManageGradebookItem(?int $courseId, ?int $sessionId, ?int $ownerId = null): bool
+    {
+        if (api_is_platform_admin()) {
+            return true;
+        }
+        if (empty($courseId)) {
+            // No course to scope to at all: a personal item, manageable only by whoever created it.
+            return !empty($ownerId) && $ownerId === api_get_user_id();
+        }
+        if (!empty($sessionId)) {
+            return SessionManager::canManageSessionId($sessionId) || api_is_coach($sessionId, $courseId);
+        }
+
+        return CourseManager::isCourseTeacher(api_get_user_id(), $courseId);
+    }
+
+    /**
      * Tells whether a gradebook category (root or sub-category) belongs to the given course and session
      * (0 for the base course), the rule of the API (GradebookContextResolver). Every page that takes a
      * category id from the request must check this before reading or writing through

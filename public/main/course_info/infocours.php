@@ -216,6 +216,9 @@ if (!function_exists('customcertificate_save_course_settings_mode')) {
 $show_delete_watermark_text_message = false;
 if ('true' === api_get_setting('pdf_export_watermark_by_course')) {
     if (isset($_GET['delete_watermark'])) {
+        if (!Security::check_token('get', null, 'course')) {
+            api_not_allowed(true);
+        }
         PDF::delete_watermark($course_code);
         $show_delete_watermark_text_message = true;
     }
@@ -542,7 +545,7 @@ if ('true' === api_get_setting('pdf_export_watermark_by_course')) {
     $form->addText('pdf_export_watermark_text', get_lang('PDF watermark text'), false, ['size' => '60']);
     $form->addElement('file', 'pdf_export_watermark_path', get_lang('Upload a watermark image'));
     if (false != $url) {
-        $delete_url = '<a href="?delete_watermark">'.Display::getMdiIcon(
+        $delete_url = '<a href="?delete_watermark&course_sec_token='.Security::get_existing_token('course').'">'.Display::getMdiIcon(
                 ActionIcon::DELETE,
                 'ch-tool-icon',
                 null,

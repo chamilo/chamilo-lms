@@ -5,6 +5,7 @@
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
+use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\ToolIcon;
@@ -2261,6 +2262,118 @@ class UserGroupModel extends Model
         } else {
             return false;
         }
+    }
+
+    /**
+     * Whether the user may invite other users into the group: platform admins,
+     * group admins and group moderators (a plain member or a stranger may not).
+     *
+     * @param int $group_id
+     * @param int $user_id  0 for the current user
+     *
+     * @return bool
+     */
+    public function canInviteToGroup($group_id, $user_id = 0)
+    {
+        if (api_is_platform_admin()) {
+            return true;
+        }
+
+        return $this->isGroupModerator($group_id, $user_id);
+    }
+
+    /**
+     * Ids of the confirmed friends of a user (friends and good friends: not pending friend requests,
+     * deleted relations, HR managers or bosses).
+     *
+     * @param int $user_id
+     *
+     * @return int[]
+     */
+    public function getFriendIds($user_id)
+    {
+        $user_id = (int) $user_id;
+        if (empty($user_id)) {
+            return [];
+        }
+        $result = Database::query(
+            'SELECT DISTINCT friend_user_id FROM '.Database::get_main_table(TABLE_MAIN_USER_REL_USER).'
+             WHERE user_id = '.$user_id.' AND friend_user_id <> '.$user_id.'
+             AND relation_type IN ('.UserRelUser::USER_RELATION_TYPE_FRIEND.', '.UserRelUser::USER_RELATION_TYPE_GOODFRIEND.')'
+        );
+        $ids = [];
+        while ($row = Database::fetch_assoc($result)) {
+            $ids[] = (int) $row['friend_user_id'];
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Keeps, among the posted user ids, those the user may invite to the group. Nobody but a platform
+     * admin or the group admin/moderator may invite (empty result otherwise), and only the inviter's friends
+     * are kept. Ids are cast to int and de-duplicated, order is kept.
+     *
+     * @param array $user_ids
+     * @param int   $group_id
+     * @param int   $inviter_id 0 for the current user
+     *
+     * @return int[]
+     */
+    public function getInvitableUserIds($user_ids, $group_id, $inviter_id = 0)
+    {
+        if (empty($inviter_id)) {
+            $inviter_id = api_get_user_id();
+        }
+        if (!is_array($user_ids) || !$this->canInviteToGroup($group_id, $inviter_id)) {
+            return [];
+        }
+        $user_ids = array_values(array_unique(array_filter(array_map('intval', $user_ids), static fn ($id) => $id > 0)));
+        if (empty($user_ids)) {
+            return [];
+        }
+
+        $allowed = array_flip($this->getFriendIds($inviter_id));
+
+        return array_values(array_filter($user_ids, static fn ($id) => isset($allowed[$id])));
+    }
+
+    /**
+     * Ranks a group relation type from lowest to highest privilege (the GROUP_USER_PERMISSION_*
+     * constants' own numeric values are not in rank order, e.g. ADMIN is 1 and MODERATOR is 5).
+     * Used to refuse an action on a user whose role outranks the caller's, e.g. a moderator must
+     * never be able to demote or remove a group admin via group_members.php/group_waiting_list.php.
+     *
+     * @param int $relationType one of the GROUP_USER_PERMISSION_* constants
+     */
+    public static function groupRoleRank(int $relationType): int
+    {
+        return match ($relationType) {
+            GROUP_USER_PERMISSION_ADMIN => 2,
+            GROUP_USER_PERMISSION_MODERATOR => 1,
+            default => 0,
+        };
+    }
+
+    /**
+     * Whether $callerId (0 for the current user) may act on a group member whose relation type is $targetRole: a
+     * group admin may act on anyone; anyone else must be a moderator, and the target must rank strictly lower.
+     *
+     * @param int $targetRole one of the GROUP_USER_PERMISSION_* constants, the target's current role
+     * @param int $callerId   0 for the current user
+     */
+    public function isGroupAdminOrOutranksTarget(int $groupId, int $targetRole, int $callerId = 0): bool
+    {
+        if ($this->is_group_admin($groupId, $callerId)) {
+            return true;
+        }
+        if (!$this->isGroupModerator($groupId, $callerId)) {
+            return false;
+        }
+        $callerId = empty($callerId) ? api_get_user_id() : $callerId;
+        $callerRole = $this->get_user_group_role($callerId, $groupId);
+
+        return self::groupRoleRank($targetRole) < self::groupRoleRank((int) $callerRole);
     }
 
     /**

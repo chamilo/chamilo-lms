@@ -4,6 +4,7 @@
 
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Chamilo\CoreBundle\Helpers\XmlEscaper;
 
 $cidReset = true;
 
@@ -138,6 +139,10 @@ if (isset($_POST['formSent'])) {
         }
 
         while ($row = Database::fetch_array($result)) {
+            // api_protect_admin_script(true) lets every session admin in: export only the sessions he manages.
+            if (!SessionManager::canManageSessionId((int) $row['id'])) {
+                continue;
+            }
             $row['title'] = str_replace(';', ',', $row['title']);
             $row['username'] = str_replace(';', ',', $row['username']);
             $row['access_start_date'] = str_replace(';', ',', $row['access_start_date']);
@@ -159,7 +164,7 @@ if (isset($_POST['formSent'])) {
                 if ($cvs) {
                     $users .= str_replace(';', ',', $rowUsers['username']).'|';
                 } else {
-                    $users .= "\t\t<User>$rowUsers[username]</User>\n";
+                    $users .= "\t\t<User>".XmlEscaper::text($rowUsers['username'])."</User>\n";
                 }
             }
 
@@ -200,8 +205,8 @@ if (isset($_POST['formSent'])) {
                     $courses .= '['.str_replace(';', ',', $coachs).'][';
                 } else {
                     $courses .= "\t\t<Course>\n";
-                    $courses .= "\t\t\t<CourseCode>$rowCourses[code]</CourseCode>\n";
-                    $courses .= "\t\t\t<Tutor>$coachs</Tutor>\n";
+                    $courses .= "\t\t\t<CourseCode>".XmlEscaper::text($rowCourses['code'])."</CourseCode>\n";
+                    $courses .= "\t\t\t<Tutor>".XmlEscaper::text($coachs)."</Tutor>\n";
                 }
 
                 // rel user courses
@@ -224,7 +229,7 @@ if (isset($_POST['formSent'])) {
                     if ($cvs) {
                         $userscourse .= str_replace(';', ',', $rowUsersCourse['username']).',';
                     } else {
-                        $courses .= "\t\t\t<User>$rowUsersCourse[username]</User>\n";
+                        $courses .= "\t\t\t<User>".XmlEscaper::text($rowUsersCourse['username'])."</User>\n";
                     }
                 }
 
@@ -261,12 +266,14 @@ if (isset($_POST['formSent'])) {
                 ];
             } else {
                 $add = "\t<Session>\n"
-                         ."\t\t<SessionName>$row[title]</SessionName>\n"
-                         ."\t\t<Tutor>$row[username]</Tutor>\n"
-                         ."\t\t<DateStart>$row[access_start_date]</DateStart>\n"
-                         ."\t\t<DateEnd>$row[access_end_date]</DateEnd>\n"
-                         ."\t\t<Visibility>$row[visibility]</Visibility>\n"
-                         ."\t\t<SessionCategory>$row[session_category]</SessionCategory>\n";
+                         ."\t\t<SessionName>".XmlEscaper::text($row['title'])."</SessionName>\n"
+                         ."\t\t<Tutor>".XmlEscaper::text($row['username'])."</Tutor>\n"
+                         ."\t\t<DateStart>".XmlEscaper::text($row['access_start_date'])."</DateStart>\n"
+                         ."\t\t<DateEnd>".XmlEscaper::text($row['access_end_date'])."</DateEnd>\n"
+                         ."\t\t<Visibility>".XmlEscaper::text($row['visibility'])."</Visibility>\n"
+                         ."\t\t<SessionCategory>".XmlEscaper::text($row['session_category'])."</SessionCategory>\n"
+                         .$users
+                         .$courses;
             }
 
             if (!$cvs) {

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
 use Chamilo\CourseBundle\Settings\SettingsCourseManager;
@@ -296,6 +297,50 @@ class CourseControllerTest extends WebTestCase
         $this->assertStringContainsString('new course', $client->getResponse()->getContent());
     }
 
+    public function testWelcomeIsDeniedToAnonymousVisitors(): void
+    {
+        $client = static::createClient();
+        $course = $this->createCourse('welcome anonymous');
+
+        // No loginUser() call: the request is anonymous.
+        $client->request('GET', '/course/'.$course->getId().'/welcome');
+        $this->assertResponseStatusCodeSame(Response::HTTP_FOUND);
+        $this->assertStringContainsString('/login', (string) $client->getResponse()->headers->get('Location'));
+    }
+
+    public function testWelcomeIsDeniedToAUserWithNoRelationToAClosedCourse(): void
+    {
+        $client = static::createClient();
+
+        $courseRepo = self::getContainer()->get(CourseRepository::class);
+
+        $course = $this->createCourse('welcome closed course');
+        $course->setVisibility(Course::CLOSED);
+        $courseRepo->update($course);
+
+        $outsider = $this->createUser('welcome_outsider');
+        $client->loginUser($outsider);
+
+        $client->request('GET', '/course/'.$course->getId().'/welcome');
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+    }
+
+    public function testWelcomeEscapesTheCourseTitle(): void
+    {
+        $client = static::createClient();
+        $course = $this->createCourse('V3 <img src=x onerror=alert(1)>');
+        $admin = $this->getUser('admin');
+
+        $client->loginUser($admin);
+
+        $client->request('GET', '/course/'.$course->getId().'/welcome');
+        $this->assertResponseIsSuccessful();
+
+        $content = (string) $client->getResponse()->getContent();
+        $this->assertStringNotContainsString('<img src=x onerror=alert(1)>', $content);
+        $this->assertStringContainsString('&lt;img src=x onerror=alert(1)&gt;', $content);
+    }
+
     public function testAboutAction(): void
     {
         $client = static::createClient();
@@ -328,6 +373,42 @@ class CourseControllerTest extends WebTestCase
         $client->request('GET', '/course/'.$course->getId().'/about');
         $this->assertResponseIsSuccessful();
         $this->assertStringContainsString('new course', $client->getResponse()->getContent());
+    }
+
+    /**
+     * The about page is public on an open-world course: a draft description is the teacher's work in
+     * progress and must not be listed to a visitor.
+     */
+    public function testAboutPageDoesNotShowDraftDescriptionsToAnAnonymousVisitor(): void
+    {
+        $client = static::createClient();
+        $course = $this->createCourse('about visibility');
+        $course->setVisibility(Course::OPEN_WORLD);
+        $em = $this->getEntityManager();
+
+        foreach ([
+            'AboutPublishedMarker' => ResourceLink::VISIBILITY_PUBLISHED,
+            'AboutDraftMarker' => ResourceLink::VISIBILITY_DRAFT,
+        ] as $marker => $visibility) {
+            $item = (new CCourseDescription())
+                ->setTitle($marker)
+                ->setContent('<p>body of '.$marker.'</p>')
+                ->setDescriptionType(CCourseDescription::TYPE_DESCRIPTION)
+                ->setProgress(0)
+                ->setParent($course)
+                ->setCreator($this->getUser('admin'))
+                ->addCourseLink($course, null, null, $visibility)
+            ;
+            $em->persist($item);
+        }
+        $em->persist($course);
+        $em->flush();
+
+        $client->request('GET', '/course/'.$course->getId().'/about');
+        $this->assertResponseIsSuccessful();
+        $content = $client->getResponse()->getContent();
+        $this->assertStringContainsString('AboutPublishedMarker', $content);
+        $this->assertStringNotContainsString('AboutDraftMarker', $content);
     }
 
     private function getFirstToolId(Course $course): int

@@ -164,7 +164,7 @@
                         </h4>
 
                         <div class="prose prose-sm max-w-none text-gray-90 bg-white border border-gray-25 rounded-xl p-4">
-                            {{ session.description|raw }}
+                            {{ session.description|remove_xss|raw }}
                         </div>
                     </div>
                 {% endif %}

@@ -31,7 +31,24 @@ function dashboard_table_exists(object $connection, string $table): bool
     }
 }
 
-function dashboard_count_table(object $connection, string $table, string $where = ''): int
+/**
+ * Condition keeping the rows of one access URL only, or null when the table cannot be attached to an access URL.
+ */
+function dashboard_access_url_condition(string $table, int $accessUrlId): ?string
+{
+    $inCourseOfUrl = 'resource_node_id IN (SELECT rl.resource_node_id FROM resource_link rl'
+        .' INNER JOIN access_url_rel_course urc ON urc.c_id = rl.c_id WHERE urc.access_url_id = '.$accessUrlId.')';
+
+    return match ($table) {
+        'user' => 'id IN (SELECT user_id FROM access_url_rel_user WHERE access_url_id = '.$accessUrlId.')',
+        'course' => 'id IN (SELECT c_id FROM access_url_rel_course WHERE access_url_id = '.$accessUrlId.')',
+        'session' => 'id IN (SELECT session_id FROM access_url_rel_session WHERE access_url_id = '.$accessUrlId.')',
+        'c_lp', 'c_quiz', 'resource_file' => $inCourseOfUrl,
+        default => null,
+    };
+}
+
+function dashboard_count_table(object $connection, string $table, string $where = '', ?int $accessUrlId = null): int
 {
     if (!dashboard_table_exists($connection, $table)) {
         return 0;
@@ -39,6 +56,14 @@ function dashboard_count_table(object $connection, string $table, string $where 
 
     try {
         $sql = 'SELECT COUNT(*) FROM `'.$table.'`';
+        if (null !== $accessUrlId) {
+            $urlCondition = dashboard_access_url_condition($table, $accessUrlId);
+            if (null === $urlCondition) {
+                return 0;
+            }
+
+            $where = '' === $where ? $urlCondition : '('.$where.') AND '.$urlCondition;
+        }
         if ('' !== $where) {
             $sql .= ' WHERE '.$where;
         }
@@ -51,14 +76,24 @@ function dashboard_count_table(object $connection, string $table, string $where 
     }
 }
 
-function dashboard_fetch_rows(object $connection, string $table, string $columns, string $orderColumn, int $limit = 5): array
+function dashboard_fetch_rows(object $connection, string $table, string $columns, string $orderColumn, int $limit = 5, ?int $accessUrlId = null): array
 {
     if (!dashboard_table_exists($connection, $table)) {
         return [];
     }
 
     try {
-        $sql = 'SELECT '.$columns.' FROM `'.$table.'` ORDER BY `'.$orderColumn.'` DESC LIMIT '.(int) $limit;
+        $where = '';
+        if (null !== $accessUrlId) {
+            $urlCondition = dashboard_access_url_condition($table, $accessUrlId);
+            if (null === $urlCondition) {
+                return [];
+            }
+
+            $where = ' WHERE '.$urlCondition;
+        }
+
+        $sql = 'SELECT '.$columns.' FROM `'.$table.'`'.$where.' ORDER BY `'.$orderColumn.'` DESC LIMIT '.(int) $limit;
 
         return $connection->fetchAllAssociative($sql);
     } catch (Throwable $exception) {
@@ -260,33 +295,42 @@ function dashboard_rows_table(string $title, array $headers, array $rows, callab
     return $html;
 }
 
-$totalUsers = dashboard_count_table($connection, 'user');
-$activeUsers = dashboard_count_table($connection, 'user', '`active` = 1');
+// On a multi-URL platform, each access URL only sees its own users, courses, sessions and course content.
+$accessUrlId = api_is_multiple_url_enabled() ? api_get_current_access_url_id() : null;
+
+$totalUsers = dashboard_count_table($connection, 'user', '', $accessUrlId);
+$activeUsers = dashboard_count_table($connection, 'user', 'active = 1', $accessUrlId);
 $inactiveUsers = max(0, $totalUsers - $activeUsers);
-$totalCourses = dashboard_count_table($connection, 'course');
-$totalSessions = dashboard_count_table($connection, 'session');
-$totalLearningPaths = dashboard_count_table($connection, 'c_lp');
-$totalExercises = dashboard_count_table($connection, 'c_quiz');
-$totalResourceFiles = dashboard_count_table($connection, 'resource_file');
-$totalAssets = dashboard_count_table($connection, 'asset');
+$totalCourses = dashboard_count_table($connection, 'course', '', $accessUrlId);
+$totalSessions = dashboard_count_table($connection, 'session', '', $accessUrlId);
+$totalLearningPaths = dashboard_count_table($connection, 'c_lp', '', $accessUrlId);
+$totalExercises = dashboard_count_table($connection, 'c_quiz', '', $accessUrlId);
+$totalResourceFiles = dashboard_count_table($connection, 'resource_file', '', $accessUrlId);
+$totalAssets = dashboard_count_table($connection, 'asset', '', $accessUrlId);
 
 $recentUsers = dashboard_fetch_rows(
     $connection,
     'user',
     '`id`, `username`, `firstname`, `lastname`, `email`, `active`, `status`',
-    'id'
+    'id',
+    5,
+    $accessUrlId
 );
 $recentCourses = dashboard_fetch_rows(
     $connection,
     'course',
     '`id`, `title`, `code`',
-    'id'
+    'id',
+    5,
+    $accessUrlId
 );
 $recentSessions = dashboard_fetch_rows(
     $connection,
     'session',
     '`id`, `title`, `status`',
-    'id'
+    'id',
+    5,
+    $accessUrlId
 );
 
 $contentItems = [
@@ -313,12 +357,16 @@ $storageItems = [
         'value' => $totalResourceFiles,
         'description' => $plugin->get_lang('ResourceFilesDescription'),
     ],
-    [
+];
+
+// Assets belong to no access URL: their platform-wide count is only shown on a single-URL platform.
+if (null === $accessUrlId) {
+    $storageItems[] = [
         'label' => $plugin->get_lang('Assets'),
         'value' => $totalAssets,
         'description' => $plugin->get_lang('AssetsDescription'),
-    ],
-];
+    ];
+}
 
 $htmlHeadXtra[] = '<link rel="stylesheet" href="'.api_get_path(WEB_PLUGIN_PATH).'Dashboard/css/default.css">';
 
@@ -358,7 +406,9 @@ echo dashboard_card($plugin->get_lang('Sessions'), $totalSessions, 'mdi-calendar
 echo dashboard_card($plugin->get_lang('LearningPaths'), $totalLearningPaths, 'mdi-routes', '', 'learning-paths');
 echo dashboard_card($plugin->get_lang('Exercises'), $totalExercises, 'mdi-format-list-checks', '', 'exercises');
 echo dashboard_card($plugin->get_lang('ResourceFiles'), $totalResourceFiles, 'mdi-file-document-outline', '', 'resource-files');
-echo dashboard_card($plugin->get_lang('Assets'), $totalAssets, 'mdi-image-outline', '', 'assets');
+if (null === $accessUrlId) {
+    echo dashboard_card($plugin->get_lang('Assets'), $totalAssets, 'mdi-image-outline', '', 'assets');
+}
 echo dashboard_card($plugin->get_lang('InactiveUsers'), $inactiveUsers, 'mdi-account-off-outline', '', 'inactive-users');
 echo '</div>';
 

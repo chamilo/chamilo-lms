@@ -540,35 +540,24 @@ final class DocumentXapianIndexer
      */
     private function resolveCourseSessionAndRootNode(ResourceNode $resourceNode): array
     {
-        $courseId = null;
-        $sessionId = null;
-        $courseRootNodeId = null;
-
         foreach ($resourceNode->getResourceLinks() as $link) {
-            if (!$link instanceof ResourceLink) {
+            if (!$link instanceof ResourceLink || null !== $link->getDeletedAt()
+                || null === $link->getCourse()
+                || null !== $link->getGroup() || null !== $link->getUser() || null !== $link->getUserGroup()
+            ) {
                 continue;
             }
 
-            if (null === $courseId && $link->getCourse()) {
-                $course = $link->getCourse();
-                $courseId = $course->getId();
-
-                $courseRootNode = $course->getResourceNode();
-                if ($courseRootNode instanceof ResourceNode) {
-                    $courseRootNodeId = $courseRootNode->getId();
-                }
+            $course = $link->getCourse();
+            $session = $link->getSession();
+            if (null !== $session && !$session->hasCourse($course)) {
+                continue;
             }
 
-            if (null === $sessionId && $link->getSession()) {
-                $sessionId = $link->getSession()->getId();
-            }
-
-            if (null !== $courseId && null !== $sessionId && null !== $courseRootNodeId) {
-                break;
-            }
+            return [$course->getId(), $session?->getId(), $course->getResourceNode()?->getId()];
         }
 
-        return [$courseId, $sessionId, $courseRootNodeId];
+        return [null, null, null];
     }
 
     /**

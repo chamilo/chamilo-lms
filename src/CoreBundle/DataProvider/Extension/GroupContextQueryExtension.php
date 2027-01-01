@@ -11,6 +11,7 @@ use ApiPlatform\Doctrine\Orm\Extension\QueryItemExtensionInterface;
 use ApiPlatform\Doctrine\Orm\Util\QueryNameGeneratorInterface;
 use ApiPlatform\Metadata\Operation;
 use Chamilo\CoreBundle\Entity\ResourceRestrictToGroupContextInterface;
+use Chamilo\CourseBundle\Entity\CCalendarEvent;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -88,7 +89,13 @@ final readonly class GroupContextQueryExtension implements QueryCollectionExtens
             return;
         }
 
-        // gid = 0 -> exclude any resource that has at least one group link
+        // Outside a group, the agenda shows the events of the user's groups too:
+        // CCalendarEventExtension applies that rule.
+        if (is_a($effectiveClass, CCalendarEvent::class, true)) {
+            return;
+        }
+
+        // gid = 0 -> exclude any resource that has at least one group link.
         $rlGroupAlias = $queryNameGenerator->generateJoinAlias('groupLinks');
         $queryBuilder->leftJoin(
             \sprintf('%s.resourceLinks', $rnAlias),

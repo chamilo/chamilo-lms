@@ -126,7 +126,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
         }
 
         $rowsByQuestion = $this->getAttemptRowsByQuestion((int) $attempt->getExeId());
-        $questionIds = $this->normalizeResultQuestionIds($quiz, $questionIds, $rowsByQuestion);
+        $questionIds = $this->normalizeResultQuestionIds($quiz, $attempt, $questionIds, $rowsByQuestion);
         $pendingQuestionIds = $this->parseQuestionIds((string) $attempt->getQuestionsToCheck());
         $isReviewMode = $this->isReviewMode($attempt, $canManage, $request);
         $isLastAllowedAttempt = $this->isLastAllowedAttempt($quiz, $attempt, $course, $session);
@@ -449,9 +449,16 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
      *
      * @return array<int, int>
      */
-    private function normalizeResultQuestionIds(CQuiz $quiz, array $questionIds, array $rowsByQuestion): array
-    {
-        if (self::FEEDBACK_TYPE_DIRECT !== (int) $quiz->getFeedbackType()) {
+    private function normalizeResultQuestionIds(
+        CQuiz $quiz,
+        TrackEExercise $attempt,
+        array $questionIds,
+        array $rowsByQuestion,
+    ): array {
+        // A finished attempt already holds the list that was scored. The answer filter below is only for the others.
+        if (self::FEEDBACK_TYPE_DIRECT !== (int) $quiz->getFeedbackType()
+            || self::STATUS_COMPLETED === (string) $attempt->getStatus()
+        ) {
             return $questionIds;
         }
 
@@ -535,10 +542,6 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             default => false,
         };
 
-        if (true === $pageResultConfiguration['hideExpectedAnswers']) {
-            $showExpectedAnswers = false;
-        }
-
         $showOnlyCorrectAnswers = self::RESULT_SHOW_ONLY_IN_CORRECT_ANSWER === $resultsDisabled;
         $showFeedback = self::FEEDBACK_TYPE_EXAM !== $feedbackType && match ($resultsDisabled) {
             self::RESULT_SHOW_SCORE_AND_EXPECTED_ANSWERS,
@@ -549,6 +552,18 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             self::RESULT_SHOW_SCORE_ATTEMPT_SHOW_ANSWERS_LAST_ATTEMPT_NO_FEEDBACK => true,
             default => false,
         };
+
+        // Applied after the feedback: in 1.11 this option only hides the expected answers
+        // column, the teacher's comments stay visible.
+        if (true === $pageResultConfiguration['hideExpectedAnswers']) {
+            $showExpectedAnswers = false;
+            // The correct-answers-only mode would disclose the answer key by filtering
+            // the choices even without their correctness flags. Keep the global score,
+            // but omit question details when these two settings conflict.
+            if ($showOnlyCorrectAnswers) {
+                $showQuestionDetails = false;
+            }
+        }
 
         $showQuestionScore = $showScore
             && $showQuestionDetails
@@ -1287,7 +1302,9 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
 
         return [
             'kind' => 'fill_blanks',
-            'text' => (string) ($teacherInfo['text'] ?? ''),
+            // The original template contains the correct words in brackets. The result
+            // UI uses the structured blanks, so do not return that template when hidden.
+            'text' => $showExpectedAnswers ? (string) ($teacherInfo['text'] ?? '') : '',
             'blanks' => $blanks,
             'comment' => $showFeedback && $answer instanceof CQuizAnswer ? (string) $answer->getComment() : '',
             'showStudentAnswers' => $showStudentAnswers,
@@ -1336,6 +1353,8 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
                 'answer' => $answer->getAnswer(),
                 'selectedOptionId' => $showStudentAnswers ? ($selected[$answerId] ?? null) : null,
                 'selectedOptionAnswer' => $showStudentAnswers && $hasStudentAnswer ? (string) ($options[$selected[$answerId]]['answer'] ?? '') : '',
+                // Sent even when the expected answers are hidden, so the match can be marked right or wrong without revealing it
+                'isCorrect' => $showStudentAnswers && $hasStudentAnswer && $selected[$answerId] === $correct,
             ];
 
             if ($showExpectedAnswers) {

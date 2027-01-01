@@ -24,8 +24,10 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseHotspotGeometryHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseLearnpathVisibilityHelper;
+use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Service\Exercise\ExerciseReachedQuestionResolver;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
@@ -68,6 +70,11 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
     private const int FEEDBACK_TYPE_DIRECT = 1;
     private const int FEEDBACK_TYPE_POPUP = 3;
     private const int FEEDBACK_TYPE_PROGRESSIVE_ADAPTIVE = 4;
+    private const array IMMEDIATE_FEEDBACK_TYPES = [
+        self::FEEDBACK_TYPE_DIRECT,
+        self::FEEDBACK_TYPE_POPUP,
+        self::FEEDBACK_TYPE_PROGRESSIVE_ADAPTIVE,
+    ];
     private const array UNIQUE_TYPES = [1, 10, 17, 21];
     private const array MULTIPLE_TYPES = [2, 9, 14];
     private const array TRUE_FALSE_TYPES = [11, 12];
@@ -82,6 +89,11 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
     private const int HOTSPOT_DELINEATION = 8;
     private const array HOTSPOT_TYPES = [6, self::HOTSPOT_DELINEATION, 26];
     private const int ANSWER_IN_OFFICE_DOC = 30;
+    private const array MANUAL_CORRECTION_TYPES = [
+        ...self::FREE_ANSWER_TYPES,
+        ...self::ANNOTATION_TYPES,
+        self::ANSWER_IN_OFFICE_DOC,
+    ];
     private const string ATTEMPT_FILE_RESOURCE_TYPE = 'attempt_file';
     private const array ONLYOFFICE_ALLOWED_EXTENSIONS = ['doc', 'docx', 'xls', 'xlsx'];
 
@@ -95,7 +107,9 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         private ResourceNodeRepository $resourceNodeRepository,
         private UserHelper $userHelper,
         private ExerciseLearnpathVisibilityHelper $exerciseLearnpathVisibilityHelper,
+        private SessionVisibilityHelper $sessionVisibilityHelper,
         private ExerciseHotspotGeometryHelper $exerciseHotspotGeometryHelper,
+        private ExerciseReachedQuestionResolver $reachedQuestionResolver,
     ) {}
 
     /**
@@ -153,6 +167,36 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         $navigationAction = strtolower(trim((string) $data->navigationAction));
         $this->assertAttemptAcceptsAnswer($attempt, $quiz, $questionId, $navigationAction);
 
+        return $this->entityManager->wrapInTransaction(
+            function () use ($data, $operation, $course, $session, $user, $quiz, $attempt, $question, $navigationAction): ExerciseRuntimeAnswer {
+                // One save at a time per attempt: parallel requests must not all pass the answer lock below
+                $this->entityManager->getConnection()->fetchOne(
+                    'SELECT exe_id FROM track_e_exercises WHERE exe_id = ? FOR UPDATE',
+                    [(int) $attempt->getExeId()],
+                );
+
+                return $this->saveAnswer($data, $operation, $course, $session, $user, $quiz, $attempt, $question, $navigationAction);
+            }
+        );
+    }
+
+    private function saveAnswer(
+        ExerciseRuntimeAnswer $data,
+        Operation $operation,
+        Course $course,
+        ?Session $session,
+        User $user,
+        CQuiz $quiz,
+        TrackEExercise $attempt,
+        CQuizQuestion $question,
+        string $navigationAction,
+    ): ExerciseRuntimeAnswer {
+        $exerciseId = (int) $quiz->getIid();
+        $attemptId = (int) $attempt->getExeId();
+        $questionId = (int) $question->getIid();
+        $lockedRows = $this->getLockedAnswerRows($attempt, $quiz, $question);
+        $answerLocked = [] !== $lockedRows;
+
         if (true === $data->reviewLaterOnly) {
             if (null !== $data->reviewLater) {
                 $this->syncReviewQuestion($attempt, $questionId, true === $data->reviewLater);
@@ -207,24 +251,29 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
             return $response;
         }
 
-        $rows = $this->buildDraftRows($question, $data->answer, max(0, (int) $data->secondsSpent));
+        $rows = $answerLocked
+            ? $lockedRows
+            : $this->buildDraftRows($question, $data->answer, max(0, (int) $data->secondsSpent));
         $feedback = $this->buildFeedback($quiz, $attempt, $question, $rows);
-        $marks = [] !== $feedback ? (float) ($feedback['score'] ?? 0.0) : 0.0;
-        $this->deletePreviousDraftRows($attempt, $questionId);
 
-        foreach ($rows as $row) {
-            $attemptRow = (new TrackEAttempt())
-                ->setTrackEExercise($attempt)
-                ->setUser($user)
-                ->setQuestionId($questionId)
-                ->setAnswer($row['answer'])
-                ->setTeacherComment('')
-                ->setMarks($marks)
-                ->setPosition($row['position'])
-                ->setTms(new DateTime())
-                ->setSecondsSpent($row['secondsSpent'])
-            ;
-            $this->entityManager->persist($attemptRow);
+        if (!$answerLocked) {
+            $marks = (float) ($feedback['score'] ?? 0.0);
+            $this->deletePreviousDraftRows($attempt, $questionId);
+
+            foreach ($rows as $row) {
+                $attemptRow = (new TrackEAttempt())
+                    ->setTrackEExercise($attempt)
+                    ->setUser($user)
+                    ->setQuestionId($questionId)
+                    ->setAnswer($row['answer'])
+                    ->setTeacherComment('')
+                    ->setMarks($marks)
+                    ->setPosition($row['position'])
+                    ->setTms(new DateTime())
+                    ->setSecondsSpent($row['secondsSpent'])
+                ;
+                $this->entityManager->persist($attemptRow);
+            }
         }
 
         if (null !== $data->reviewLater) {
@@ -236,6 +285,7 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
             $this->entityManager->flush();
 
             $response = $this->createResponse($exerciseId, $attemptId, $questionId);
+            $response->answerLocked = $answerLocked;
             $response->message = 'Category review required';
             $response->categoryReminder = $categoryReminder;
 
@@ -248,7 +298,12 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         $this->entityManager->flush();
 
         $response = $this->createResponse($exerciseId, $attemptId, $questionId);
-        $response->message = [] === $rows ? 'Draft answer cleared' : 'Draft answer saved';
+        $response->message = match (true) {
+            $answerLocked => 'Answer already evaluated',
+            [] === $rows => 'Draft answer cleared',
+            default => 'Draft answer saved',
+        };
+        $response->answerLocked = $answerLocked;
         $response->feedback = $feedback;
 
         return $response;
@@ -314,6 +369,36 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         if ($questionIndex < $attempt->getStepsCounter()) {
             throw new AccessDeniedHttpException('You cannot update a previous question in this exercise.');
         }
+    }
+
+    /**
+     * The immediate feedback modes show the result as soon as an answer is saved, so that answer is final: otherwise
+     * the learner would read the result and pick the right one. The direct mode only reopens it where the scenario
+     * asks to answer again. The saved rows are returned instead of refusing the request, because the player saves the
+     * visible question again on "Next" and "End test" and a refusal would block the test there.
+     *
+     * Nothing was revealed, so the answer stays open, when the question was left empty or when a teacher has to
+     * correct it.
+     *
+     * @return array<int, array{answer: string, position: int|null, secondsSpent: int}>
+     */
+    private function getLockedAnswerRows(TrackEExercise $attempt, CQuiz $quiz, CQuizQuestion $question): array
+    {
+        if (!\in_array((int) $quiz->getFeedbackType(), self::IMMEDIATE_FEEDBACK_TYPES, true)
+            || \in_array((int) $question->getType(), self::MANUAL_CORRECTION_TYPES, true)
+        ) {
+            return [];
+        }
+
+        $rows = $this->getSavedAnswerRows((int) $attempt->getExeId(), (int) $question->getIid());
+        $questionIds = $this->parseQuestionIds((string) $attempt->getDataTracking());
+        if ([] === $rows
+            || $this->reachedQuestionResolver->isRepeatAllowed($quiz, $attempt, $questionIds, (int) $question->getIid())
+        ) {
+            return [];
+        }
+
+        return $rows;
     }
 
     private function isAttemptExpired(TrackEExercise $attempt): bool
@@ -560,6 +645,14 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
 
             if (null !== $quiz->getEndTime() && $quiz->getEndTime() < $now) {
                 throw new AccessDeniedHttpException('The requested exercise is closed.');
+            }
+
+            // A finished session left in read only mode lets learners see their tests, not take them
+            $user = $this->userHelper->getCurrent();
+            if (null !== $session && null !== $user
+                && Session::READ_ONLY === $this->sessionVisibilityHelper->getSessionVisibility($session, $user)
+            ) {
+                throw new AccessDeniedHttpException('The session is read only');
             }
         }
 
@@ -1515,7 +1608,10 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
             'title' => $this->getFeedbackTitle($status),
             'score' => $score,
             'maxScore' => $maxScore,
-            'entries' => $this->buildFeedbackEntries($question, $answers, $rows),
+            // An empty question can still be answered, so its comments must not be revealed yet
+            'entries' => [] === $rows
+                ? []
+                : $this->buildFeedbackEntries($question, $answers, $rows),
             ...$this->resolveAdaptiveFeedbackAction($quiz, $question, $status),
             ...$this->resolveProgressiveAdaptiveFeedbackAction($quiz, $attempt, $question, $rows),
         ];
@@ -1635,7 +1731,7 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
 
         $categoryQuestionIds = $this->getQuestionIdsInCategory($quiz, $categoryId);
         $scoreInCategory = $this->calculateProgressiveCategoryPercentage($quiz, $attempt, $categoryQuestionIds, (int) $question->getIid(), $currentRows);
-        $destinationCategoryId = $this->resolveProgressiveDestinationCategory((int) ($quiz->getIid() ?? 0), $categoryId, $scoreInCategory);
+        $destinationCategoryId = $this->reachedQuestionResolver->resolveDestinationCategory((int) ($quiz->getIid() ?? 0), $categoryId, $scoreInCategory);
 
         if ($destinationCategoryId <= 0 || $this->hasAnsweredCategory($attempt, $quiz, $destinationCategoryId)) {
             return [
@@ -1781,49 +1877,6 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         }
 
         return $normalized;
-    }
-
-    private function resolveProgressiveDestinationCategory(int $exerciseId, int $categoryId, float $scoreInCategory): int
-    {
-        $destinations = (string) $this->entityManager->getConnection()->fetchOne(
-            'SELECT destinations FROM c_quiz_rel_category WHERE exercise_id = :exerciseId AND category_id = :categoryId',
-            [
-                'exerciseId' => $exerciseId,
-                'categoryId' => $categoryId,
-            ],
-            [
-                'exerciseId' => Types::INTEGER,
-                'categoryId' => Types::INTEGER,
-            ]
-        );
-
-        if ('' === trim($destinations)) {
-            return 0;
-        }
-
-        $rules = [];
-        foreach (explode('@@', $destinations) as $rule) {
-            if (!str_contains($rule, ':')) {
-                continue;
-            }
-
-            [$threshold, $destination] = array_pad(explode(':', $rule, 2), 2, '0');
-            $rules[(int) $threshold] = max(0, (int) $destination);
-        }
-
-        if ([] === $rules) {
-            return 0;
-        }
-
-        ksort($rules);
-        foreach ($rules as $threshold => $destinationCategoryId) {
-            $matches = 100 === (int) $threshold ? $scoreInCategory <= $threshold : $scoreInCategory < $threshold;
-            if ($matches) {
-                return $destinationCategoryId;
-            }
-        }
-
-        return 0;
     }
 
     private function hasAnsweredCategory(TrackEExercise $attempt, CQuiz $quiz, int $categoryId): bool

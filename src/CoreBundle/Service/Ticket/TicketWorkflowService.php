@@ -45,6 +45,7 @@ use const DATE_ATOM;
 use const ENT_QUOTES;
 use const FILTER_VALIDATE_EMAIL;
 use const STR_PAD_LEFT;
+use const STUDENT;
 
 final readonly class TicketWorkflowService
 {
@@ -206,7 +207,7 @@ final readonly class TicketWorkflowService
 
         $validatedFiles = $this->validateFiles($files);
         $phone = trim((string) ($data['phone'] ?? ''));
-        $message = (string) \Security::remove_XSS($content, COURSEMANAGERLOWSECURITY);
+        $message = $this->sanitizeContent($content);
         if ('' !== $phone) {
             $message .= '<p><strong>'.get_lang('Phone').':</strong> '
                 .htmlspecialchars($phone, ENT_QUOTES, 'UTF-8').'</p>';
@@ -272,7 +273,9 @@ final readonly class TicketWorkflowService
             'ticket_event',
             ['user_id' => (int) $user->getId(), 'ticket_id' => $ticketId, 'action' => 'subscribe'],
         );
-        $this->notifyTicketCreated($ticket, $user, $category, $personalEmail);
+        // The platform does not mail what a user wrote to an address that is not theirs, only administrators can.
+        $isOwnEmail = 0 === strcasecmp($personalEmail, $user->getEmail());
+        $this->notifyTicketCreated($ticket, $user, $category, $isAdmin || $isOwnEmail ? $personalEmail : '');
 
         return $ticket;
     }
@@ -346,7 +349,7 @@ final readonly class TicketWorkflowService
         }
 
         $messageHtml = implode('<br />', $auditParts);
-        $safeContent = (string) \Security::remove_XSS($content, COURSEMANAGERLOWSECURITY);
+        $safeContent = $this->sanitizeContent($content);
         if ('' !== $safeContent) {
             $messageHtml .= ('' !== $messageHtml ? '<br />' : '').$safeContent;
         }
@@ -711,6 +714,17 @@ final readonly class TicketWorkflowService
             ->setAssignedDate($date)
         ;
         $this->entityManager->persist($log);
+    }
+
+    /**
+     * The content is also sent by e-mail: only administrators get the permissive filter.
+     */
+    private function sanitizeContent(string $content): string
+    {
+        return (string) \Security::remove_XSS(
+            $content,
+            $this->security->isGranted('ROLE_ADMIN') ? COURSEMANAGERLOWSECURITY : STUDENT,
+        );
     }
 
     private function createMessage(

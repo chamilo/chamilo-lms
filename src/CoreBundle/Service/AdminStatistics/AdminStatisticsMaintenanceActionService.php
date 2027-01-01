@@ -12,7 +12,9 @@ use Chamilo\CoreBundle\Event\AbstractEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\UserDeletedEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\UserMergeHelper;
+use Chamilo\CoreBundle\Helpers\UserMergeRefusedException;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use DateTime;
 use DateTimeImmutable;
@@ -22,6 +24,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
@@ -32,6 +35,7 @@ final readonly class AdminStatisticsMaintenanceActionService
         private EntityManagerInterface $entityManager,
         private UserRepository $userRepository,
         private AccessUrlHelper $accessUrlHelper,
+        private AccessUrlScopeHelper $accessUrlScope,
         private UserMergeHelper $userMergeHelper,
         private EventDispatcherInterface $eventDispatcher,
         private Security $security,
@@ -110,8 +114,29 @@ final readonly class AdminStatisticsMaintenanceActionService
             static fn (int $id): bool => $targetUserId !== $id
         ));
 
+        // Merging is destructive: it needs a real administrator, and only accounts inside that administrator's
+        // access-URL scope may be merged (the helper enforces the same rule again for every account).
+        $actor = $this->security->getUser();
+        if (!$actor instanceof User) {
+            throw new AccessDeniedHttpException('Only an authenticated administrator may unify users.');
+        }
+        $target = $this->userRepository->find($targetUserId);
+        if (!$target instanceof User || !$this->accessUrlScope->canEditUser($actor, $target)) {
+            throw new AccessDeniedHttpException('The account to keep is outside the access URLs you manage.');
+        }
+        $mergeIds = array_values(array_filter(
+            $mergeIds,
+            fn (int $id): bool => ($other = $this->userRepository->find($id)) instanceof User
+                && $this->accessUrlScope->canEditUser($actor, $other)
+        ));
+        if ([] === $mergeIds) {
+            throw new AccessDeniedHttpException('The duplicate accounts are outside the access URLs you manage.');
+        }
+
         try {
-            $mergedCount = $this->userMergeHelper->mergeUsersBatch($targetUserId, $mergeIds, null, true);
+            $mergedCount = $this->userMergeHelper->mergeUsersBatch($targetUserId, $mergeIds, null, true, $actor);
+        } catch (UserMergeRefusedException $exception) {
+            throw new BadRequestHttpException($exception->getMessage(), $exception);
         } catch (Throwable $exception) {
             throw new BadRequestHttpException('An error occurred while unifying users.', $exception);
         }
@@ -132,7 +157,7 @@ final readonly class AdminStatisticsMaintenanceActionService
      */
     private function setActiveStatus(array $ids, int $active, bool $logEvent = false): int
     {
-        $ids = $this->normalizeIds($ids);
+        $ids = $this->filterEditableUserIds($this->normalizeIds($ids));
         if ([] === $ids) {
             return 0;
         }
@@ -156,6 +181,34 @@ final readonly class AdminStatisticsMaintenanceActionService
         }
 
         return $affected;
+    }
+
+    /**
+     * Keep only the accounts the current administrator may edit (same rule as UserVoter), never their own.
+     * Enabling, disabling and deleting are global, so being listed in a report of the current URL is not enough.
+     *
+     * @param int[] $ids
+     *
+     * @return int[]
+     */
+    private function filterEditableUserIds(array $ids): array
+    {
+        $actor = $this->security->getUser();
+        if (!$actor instanceof User) {
+            throw new AccessDeniedHttpException('Only an authenticated administrator may change accounts.');
+        }
+
+        $ids = array_values(array_filter(
+            $ids,
+            fn (int $id): bool => (int) $actor->getId() !== $id
+                && ($target = $this->userRepository->find($id)) instanceof User
+                && $this->accessUrlScope->canEditUser($actor, $target)
+        ));
+        if ([] === $ids) {
+            throw new AccessDeniedHttpException('You are not allowed to change these accounts.');
+        }
+
+        return $ids;
     }
 
     /**
@@ -189,7 +242,7 @@ final readonly class AdminStatisticsMaintenanceActionService
         }
 
         $affected = 0;
-        foreach ($ids as $id) {
+        foreach ($this->filterEditableUserIds($ids) as $id) {
             if (!$this->canDeleteUser($id)) {
                 continue;
             }
@@ -207,9 +260,15 @@ final readonly class AdminStatisticsMaintenanceActionService
                 Events::USER_DELETED
             );
             $this->userRepository->deleteUser($user, false);
+            $actor = $this->security->getUser();
             $this->eventDispatcher->dispatch(
                 new UserDeletedEvent(
-                    ['deleteType' => UserDeletedEvent::DELETE_TYPE_SOFT, 'user' => $user],
+                    [
+                        'deleteType' => UserDeletedEvent::DELETE_TYPE_SOFT,
+                        'user' => $user,
+                        'userId' => $id,
+                        'actorId' => $actor instanceof User ? $actor->getId() : null,
+                    ],
                     AbstractEvent::TYPE_POST
                 ),
                 Events::USER_DELETED
@@ -312,10 +371,12 @@ final readonly class AdminStatisticsMaintenanceActionService
     private function isUserInDuplicateReport(string $dupMode, int $userId, int $extraFieldId): bool
     {
         $connection = $this->entityManager->getConnection();
+        [$joinUrl, $urlCondition, $urlParameters, $urlTypes] = $this->getUserAccessUrlSql('u', 'url');
         $target = $connection->executeQuery(
-            'SELECT id, firstname, lastname, email FROM user WHERE id = :userId AND active <> :softDeleted LIMIT 1',
-            ['userId' => $userId, 'softDeleted' => User::SOFT_DELETED],
-            ['userId' => Types::INTEGER, 'softDeleted' => Types::INTEGER],
+            'SELECT u.id, u.firstname, u.lastname, u.email FROM user u '.$joinUrl
+            .'WHERE u.id = :userId AND u.active <> :softDeleted '.$urlCondition.'LIMIT 1',
+            [...$urlParameters, 'userId' => $userId, 'softDeleted' => User::SOFT_DELETED],
+            [...$urlTypes, 'userId' => Types::INTEGER, 'softDeleted' => Types::INTEGER],
         )->fetchAssociative();
         if (false === $target) {
             return false;

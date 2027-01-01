@@ -40,8 +40,10 @@ if (empty($group_id)) {
 if (isset($_REQUEST['action']) && 'delete' == $_REQUEST['action']) {
     $group_role = $usergroup->get_user_group_role(api_get_user_id(), $group_id);
 
-    if (api_is_platform_admin() ||
-        in_array($group_role, [GROUP_USER_PERMISSION_ADMIN, GROUP_USER_PERMISSION_MODERATOR])
+    // A plain, state-changing GET: require the same CSRF token as the other group management actions.
+    if (Security::check_token('get')
+        && (api_is_platform_admin()
+        || in_array($group_role, [GROUP_USER_PERMISSION_ADMIN, GROUP_USER_PERMISSION_MODERATOR]))
     ) {
         $usergroup->delete_topic($group_id, $topic_id);
         Display::addFlash(Display::return_message(get_lang('Deleted')));
@@ -56,12 +58,14 @@ $content = null;
 $social_right_content = '';
 
 if (isset($_POST['action'])) {
-    $title = isset($_POST['title']) ? $_POST['title'] : null;
-    $content = $_POST['content'];
-    // The access above was checked against the requested group: refuse any other group id.
-    if ((int) ($_POST['group_id'] ?? 0) !== $group_id) {
+    // Authorization is always about the group validated above ($group_id, from the GET id, already
+    // checked for a closed group's membership): a posted group_id is never trusted for this, and
+    // posting (reply, add or edit) always requires membership, not only the add_message_group action.
+    if (!$is_member) {
         api_not_allowed(true);
     }
+    $title = isset($_POST['title']) ? $_POST['title'] : null;
+    $content = $_POST['content'];
     $parent_id = intval($_POST['parent_id']);
 
     if ('reply_message_group' === $_POST['action']) {
@@ -82,9 +86,6 @@ if (isset($_POST['action'])) {
             $topic_id
         );
     } else {
-        if ('add_message_group' === $_POST['action'] && !$is_member) {
-            api_not_allowed(true);
-        }
         $res = MessageManager::send_message(
             api_get_user_id(),
             $title,

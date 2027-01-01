@@ -2145,7 +2145,7 @@ HOTSPOT;
         $is_allowedToEdit =
             api_is_allowed_to_edit(null, true) ||
             api_is_allowed_to_edit(true) ||
-            api_is_drh() ||
+            api_is_hrm_of_course() ||
             api_is_student_boss() ||
             api_is_session_admin();
         $TBL_USER = Database::get_main_table(TABLE_MAIN_USER);
@@ -2330,7 +2330,7 @@ HOTSPOT;
             INNER JOIN resource_node rn
                 ON rn.id = ce.resource_node_id
             INNER JOIN resource_link rl
-                ON rl.resource_node_id = rn.id
+                ON rl.resource_node_id = rn.id AND rl.c_id = $courseId
             WHERE
                 te.c_id = $courseId $session_id_and AND
                 rl.deleted_at IS NULL
@@ -6745,15 +6745,29 @@ EOT;
      *
      * Log the exe_id deleted with the exe_user_id related.
      *
-     * @param int $exeId
+     * The attempt must belong to the given course (the current course by default): callers take the id from the
+     * request, so without this check a teacher of one course could delete the results of another.
+     *
+     * @param int      $exeId
+     * @param int|null $courseId Course the attempt must belong to, current course when null
      */
-    public static function deleteExerciseAttempt($exeId)
+    public static function deleteExerciseAttempt($exeId, $courseId = null)
     {
         $exeId = (int) $exeId;
+        $courseId = null === $courseId ? (int) api_get_course_int_id() : (int) $courseId;
 
         $trackExerciseInfo = self::get_exercise_track_exercise_info($exeId);
 
         if (empty($trackExerciseInfo)) {
+            return;
+        }
+
+        if (empty($courseId) || (int) $trackExerciseInfo['c_id'] !== $courseId) {
+            return;
+        }
+
+        // A test locked by a closed gradebook evaluation keeps its attempts, whichever page asks.
+        if (api_resource_is_locked_by_gradebook((int) $trackExerciseInfo['exe_exo_id'], LINK_EXERCISE)) {
             return;
         }
 
@@ -6885,9 +6899,17 @@ EOT;
         return false !== $found;
     }
 
+    /**
+     * Same as exerciseBelongsToCourse() for a question category (c_quiz_question_category).
+     */
+    public static function questionCategoryBelongsToCourse(int $categoryId, int $courseId, ?int $sessionId = null): bool
+    {
+        return self::resourceLinkedToCourse('c_quiz_question_category', $categoryId, $courseId, $sessionId);
+    }
+
     private static function resourceLinkedToCourse(string $table, int $iid, int $courseId, ?int $sessionId): bool
     {
-        if ($iid <= 0 || $courseId <= 0 || !in_array($table, ['c_quiz', 'c_quiz_question'], true)) {
+        if ($iid <= 0 || $courseId <= 0 || !in_array($table, ['c_quiz', 'c_quiz_question', 'c_quiz_question_category'], true)) {
             return false;
         }
 
@@ -6910,6 +6932,37 @@ EOT;
         );
 
         return false !== $found;
+    }
+
+    /**
+     * Whether the current user may change a test (c_quiz) or a question (c_quiz_question) itself. In a session, what
+     * is shared with the base course or another session is only for the teachers of the course.
+     */
+    public static function canModifyInCurrentSession(string $table, int $iid): bool
+    {
+        $sessionId = api_get_session_id();
+        if (empty($sessionId)
+            || api_is_platform_admin()
+            || CourseManager::isCourseTeacher(api_get_user_id(), api_get_course_int_id())
+        ) {
+            return true;
+        }
+
+        if ($iid <= 0 || !in_array($table, ['c_quiz', 'c_quiz_question'], true)) {
+            return false;
+        }
+
+        $shared = Database::getManager()->getConnection()->fetchOne(
+            'SELECT t.iid
+             FROM '.$table.' t
+             INNER JOIN resource_link link ON link.resource_node_id = t.resource_node_id
+             WHERE t.iid = :iid AND link.deleted_at IS NULL
+                AND (link.c_id IS NULL OR link.c_id <> :cid OR link.session_id IS NULL OR link.session_id <> :sid)
+             LIMIT 1',
+            ['iid' => $iid, 'cid' => api_get_course_int_id(), 'sid' => $sessionId]
+        );
+
+        return false === $shared;
     }
 
     public static function scorePassed($score, $total)

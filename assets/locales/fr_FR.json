@@ -4260,5 +4260,7 @@
     "Learner details in course": "D\u00e9tails de l'apprenant dans le cours",
     "Start test": "D\u00e9marrer le test",
     "Proceed with the test": "Continuer l'exercice",
-    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "L'édition est limitée aux utilisateurs enregistrés. Veuillez vous assurer de vous inscrire officiellement à ce cours d'abord depuis le catalogue des cours. Vous l'utilisez actuellement en tant qu'invité."
+    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "L'édition est limitée aux utilisateurs enregistrés. Veuillez vous assurer de vous inscrire officiellement à ce cours d'abord depuis le catalogue des cours. Vous l'utilisez actuellement en tant qu'invité.",
+    "Already attempted": "D\u00e9j\u00e0 tent\u00e9",
+    "The session is read only": "La session est en mode de lecture seule"
 }

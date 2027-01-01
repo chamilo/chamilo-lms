@@ -385,7 +385,11 @@
             </div>
           </div>
 
-          <div v-if="answers[question.id]" class="space-y-4">
+          <div
+            v-if="answers[question.id]"
+            class="space-y-4"
+            :inert="isAnswerLocked(question)"
+          >
             <div v-if="isRadioChoice(question)" class="space-y-3">
               <div
                 v-if="isReadingQuestion(question) && question.reading?.text"
@@ -1267,7 +1271,7 @@
           </div>
 
           <div
-            v-if="!canManage && activeAttempt && !usesPagedNavigation && isDraftSaveSupported(question) && (!isReadingQuestion(question) || isReadingComplete(question))"
+            v-if="!canManage && activeAttempt && !usesPagedNavigation && isDraftSaveSupported(question) && !isAnswerLocked(question) && (!isReadingQuestion(question) || isReadingComplete(question))"
             class="mt-4 flex justify-end border-t border-gray-20 pt-4"
           >
             <BaseButton
@@ -1365,7 +1369,7 @@
           <div class="flex flex-wrap gap-2">
             <BaseButton
               v-if="!canManage && activeAttempt && usesPagedNavigation"
-              :disabled="isSavingAnswer || isTimeExpired || isQuestionTimeExpired || isAutoAdvancingTimedQuestion || isVisibleReadingInProgress || !visibleQuestions.some(isDraftSaveSupported)"
+              :disabled="isSavingAnswer || isTimeExpired || isQuestionTimeExpired || isAutoAdvancingTimedQuestion || isVisibleReadingInProgress || !visibleQuestions.some((question) => isDraftSaveSupported(question) && !isAnswerLocked(question))"
               :label="isSavingAnswer ? t('Saving') : t('Save draft')"
               icon="check"
               type="success"
@@ -1715,7 +1719,9 @@ const usesPagedNavigation = computed(() => {
   return true === settings.value.oneQuestionPerPage
 })
 
-const hasRuntimeQuestions = computed(() => questions.value.length > 0)
+// The server keeps the questions back until there is an open attempt
+const areQuestionsHidden = ref(false)
+const hasRuntimeQuestions = computed(() => areQuestionsHidden.value || questions.value.length > 0)
 
 const showLegacyRuntimeFallback = computed(() => {
   return hasRuntimeQuestions.value
@@ -2599,6 +2605,7 @@ async function loadRuntime() {
     description.value = response.description || ""
     settings.value = response.settings || {}
     questions.value = Array.isArray(response.questions) ? response.questions : []
+    areQuestionsHidden.value = true === response.questionsHidden
     legacyUrls.value = response.legacyUrls || {}
     questionCount.value = Number(response.questionCount || questions.value.length)
     totalScore.value = Number(response.totalScore || 0)
@@ -2648,6 +2655,18 @@ async function startAttempt() {
   try {
     const response = await exerciseService.startExerciseAttempt({ exerciseId }, getContextParams(), exerciseId)
     if (response.success) {
+      if (response.attemptId && !response.usesLegacyRuntime && areQuestionsHidden.value) {
+        const runtime = await exerciseService.getExerciseRuntime(
+          { ...getContextParams(), attemptId: response.attemptId },
+          exerciseId,
+        )
+        settings.value = runtime.settings || {}
+        questions.value = Array.isArray(runtime.questions) ? runtime.questions : []
+        questionCount.value = Number(runtime.questionCount || questions.value.length)
+        totalScore.value = Number(runtime.totalScore || 0)
+        areQuestionsHidden.value = false
+        scheduleRuntimeHtmlEnhancement()
+      }
       activeAttempt.value = response
       canSubmit.value = true === response.canFinish && true !== response.usesLegacyRuntime
       usesLegacySubmit.value = true === response.usesLegacyRuntime
@@ -2976,6 +2995,11 @@ async function saveQuestionDraftAnswer(question, afterFeedback = "none", options
 
   syncReviewQuestionIdsFromResponse(response)
 
+  // Another tab can have answered first: show the answer that counts
+  if (response.answerLocked) {
+    applySavedAnswer(question, response.savedAnswer || [])
+  }
+
   if (Array.isArray(response.answeredQuestionIds)) {
     savedQuestionIds.value = new Set(response.answeredQuestionIds.map(Number))
   } else if (Array.isArray(response.savedAnswer) && response.savedAnswer.length > 0) {
@@ -3043,6 +3067,22 @@ async function saveUploadQuestionAnswer(question, exerciseId, attemptId, afterFe
 
 function isRuntimeFeedbackMode() {
   return [1, 3, 4].includes(Number(settings.value.feedbackType || 0))
+}
+
+// An answer is final once its result was shown. The server enforces it, except for the questions without an immediate
+// result: the ones left empty and the ones that a teacher corrects. In the direct mode (1) the scenario can ask to
+// answer again, which only the server knows.
+function isAnswerLocked(question) {
+  return (
+    !canManage.value &&
+    [3, 4].includes(Number(settings.value.feedbackType || 0)) &&
+    savedQuestionIds.value.has(Number(question.id)) &&
+    !isOpenQuestion(question) &&
+    !isAnnotationQuestion(question) &&
+    !isUploadQuestion(question) &&
+    !isOralQuestion(question) &&
+    !isOnlyofficeQuestion(question)
+  )
 }
 
 function handleRuntimeFeedback(question, feedback, afterAction = "none") {

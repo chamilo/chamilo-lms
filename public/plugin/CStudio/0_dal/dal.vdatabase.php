@@ -91,6 +91,21 @@ class VirtualDatabase
         return $val;
     }
 
+    /**
+     * Value of $field in the LAST row of a SELECT run with bound parameters, '' when there is no row.
+     *
+     * @param array<string, mixed> $params
+     */
+    public function fetchValue(string $sql, string $field, array $params = []): mixed
+    {
+        $val = '';
+        foreach (Database::getManager()->getConnection()->fetchAllAssociative($sql, $params) as $row) {
+            $val = $row[$field];
+        }
+
+        return $val;
+    }
+
     public function moo_correct_sql($sql)
     {
         global $CFG;

@@ -32,6 +32,12 @@ final class SessionSelfSubscriptionApiTest extends AbstractApiTest
         );
     }
 
+    private function offerCourse(Session $session, Course $course): void
+    {
+        $session->addCourse($course);
+        $this->getEntityManager()->flush();
+    }
+
     /**
      * Once the access URL lists some sessions, only those are in the catalogue.
      */
@@ -79,6 +85,7 @@ final class SessionSelfSubscriptionApiTest extends AbstractApiTest
         $learner = $this->createUser('sss_learner_ok');
         $session = $this->createSession('SSS catalogue');
         $course = $this->createCourse('SSSOK');
+        $this->offerCourse($session, $course);
 
         $this->subscribeToSession($learner, $session);
         $this->assertResponseStatusCodeSame(201);
@@ -109,6 +116,8 @@ final class SessionSelfSubscriptionApiTest extends AbstractApiTest
         $listed = $this->createSession('SSS listed course');
         $hidden = $this->createSession('SSS hidden course');
         $course = $this->createCourse('SSSCRS');
+        $this->offerCourse($hidden, $course);
+        $this->offerCourse($listed, $course);
         $this->listOnlyInCatalogue($listed);
 
         $this->subscribeToSessionCourse($learner, $hidden, $course);
@@ -116,6 +125,17 @@ final class SessionSelfSubscriptionApiTest extends AbstractApiTest
 
         $this->subscribeToSessionCourse($learner, $listed, $course);
         $this->assertResponseStatusCodeSame(201);
+    }
+
+    public function testLearnerCannotSubscribeToACourseTheSessionDoesNotOffer(): void
+    {
+        $this->setAutoSubscription('true');
+        $learner = $this->createUser('sss_learner_nocourse');
+        $session = $this->createSession('SSS without the course');
+        $course = $this->createCourse('SSSNOC');
+
+        $this->subscribeToSessionCourse($learner, $session, $course);
+        $this->assertResponseStatusCodeSame(403);
     }
 
     public function testLearnerCannotSubscribeWhenAutoSubscriptionIsOff(): void

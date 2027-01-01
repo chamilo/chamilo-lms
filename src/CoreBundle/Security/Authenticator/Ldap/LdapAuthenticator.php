@@ -145,6 +145,10 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
                 throw new BadRequestHttpException('Authentication method not enabled.');
             }
 
+            if (!\extension_loaded('ldap')) {
+                throw new BadRequestHttpException('LDAP authentication is unavailable.');
+            }
+
             $data = json_decode($request->getContent());
 
             if (!$data instanceof stdClass) {
@@ -270,7 +274,12 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
                     $user->{$setter}((int) $value);
                 } elseif ('role' === $key) {
                     if ($isNew || $this->synchUserRoleOnUpdate) {
-                        $user->{$setter}([$value]);
+                        $role = self::resolveMappedRole($fieldKey, $ldapEntry);
+                        if (null !== $role) {
+                            $user->setRoles([$role]);
+                        } elseif ($isNew) {
+                            $user->setRoles($ldapUser->getRoles());
+                        }
                     }
                 } else {
                     $user->{$setter}($value);
@@ -301,6 +310,22 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
         $this->syncExtraFields($user, $ldapEntry);
 
         return $user;
+    }
+
+    /**
+     * A value read from the directory may only grant the learner or teacher role, because the owner of the
+     * entry may be able to edit it. A "=" value comes from the server configuration and is used as written.
+     * Null means that the entry gives no usable role.
+     */
+    public static function resolveMappedRole(string $mapping, Entry $entry): ?string
+    {
+        if (str_starts_with($mapping, '=')) {
+            return substr($mapping, 1);
+        }
+
+        $role = strtoupper(trim((string) (($entry->getAttribute($mapping) ?? [])[0] ?? '')));
+
+        return \in_array($role, ['ROLE_STUDENT', 'ROLE_TEACHER'], true) ? $role : null;
     }
 
     private function syncExtraFields(User $user, Entry $ldapEntry): void

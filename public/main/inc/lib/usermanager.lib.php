@@ -65,6 +65,36 @@ class UserManager
     }
 
     /**
+     * Columns of the user table that the profile page lets a user write on his own row.
+     */
+    public const SELF_EDITABLE_PROFILE_COLUMNS = [
+        'firstname', 'lastname', 'username', 'email', 'phone', 'address', 'official_code', 'picture_uri',
+        'locale', 'openid', 'competences', 'diplomas', 'openarea', 'teach', 'website', 'biography',
+        'timezone', 'theme', 'gender', 'date_of_birth',
+    ];
+
+    /**
+     * Writes the given columns on the row of the user (the profile page). Anything that is not a column a user may
+     * edit by himself (password, status, active, ...) is dropped, whatever the caller passed.
+     *
+     * @param array<string, mixed> $values column => value
+     */
+    public static function updateOwnProfileFields(int $userId, array $values): void
+    {
+        $data = [];
+        foreach ($values as $column => $value) {
+            if (in_array($column, self::SELF_EDITABLE_PROFILE_COLUMNS, true) && is_scalar($value)) {
+                $data[$column] = (string) $value;
+            }
+        }
+        if ([] === $data) {
+            return;
+        }
+
+        Database::getManager()->getConnection()->update('user', $data, ['id' => $userId]);
+    }
+
+    /**
      * @param int    $userId
      * @param string $password
      */
@@ -941,6 +971,8 @@ class UserManager
             $postData['actorId'] = $actorId;
         } else {
             $postData['user'] = $user;
+            $postData['userId'] = $deletedUserId;
+            $postData['actorId'] = $actorId;
         }
 
         $eventDispatcher->dispatch(
@@ -1668,6 +1700,19 @@ class UserManager
         return $return_array;
     }
 
+    /**
+     * Get a list (or a count) of non-anonymous users matching equality conditions.
+     *
+     * @param array       $conditions      field => value, compared with =
+     * @param string      $extraConditions @deprecated Free-form SQL fragment. It is now fully escaped (quotes
+     *                                     included), so it can no longer break out of a string literal; a
+     *                                     fragment containing quotes will fail instead of being executed.
+     *                                     Use $createdBetween for the only filter the callers need.
+     * @param array|null  $createdBetween  [start, end] as YYYY-MM-DD, filters on user.created_at (inclusive);
+     *                                     an InvalidArgumentException is thrown on any other format
+     *
+     * @return array|int|string
+     */
     public static function getUserListExtraConditions(
         $conditions = [],
         $order_by = [],
@@ -1675,7 +1720,8 @@ class UserManager
         $limit_to = false,
         $idCampus = null,
         $extraConditions = '',
-        $getCount = false
+        $getCount = false,
+        $createdBetween = null
     ) {
         $user_table = Database::get_main_table(TABLE_MAIN_USER);
         $userUrlTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
@@ -1709,7 +1755,20 @@ class UserManager
             }
         }
 
-        $sql .= str_replace("\'", "'", Database::escape_string($extraConditions));
+        if (!empty($createdBetween)) {
+            $createdBetween = array_values((array) $createdBetween);
+            $start = (string) ($createdBetween[0] ?? '');
+            $end = (string) ($createdBetween[1] ?? '');
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $start) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $end)) {
+                throw new InvalidArgumentException('createdBetween expects two YYYY-MM-DD dates');
+            }
+            $start = Database::escape_string($start);
+            $end = Database::escape_string($end);
+            $sql .= " AND user.created_at BETWEEN '$start' AND '$end' ";
+        }
+
+        // Deprecated raw fragment: escaped as a whole, never un-escaped.
+        $sql .= Database::escape_string($extraConditions);
 
         if (!empty($order_by) && count($order_by) > 0) {
             $sql .= ' ORDER BY '.Database::escape_string(implode(',', $order_by));
@@ -4133,6 +4192,7 @@ class UserManager
                 ON (u.id AND uv.user_id AND uv.user_id = url_rel_user.user_id)
                 LEFT JOIN $table_user_tag ut ON (uv.tag_id = ut.id)
                 WHERE
+                    (
                     ($where_field tag LIKE '".Database::escape_string($tag."%")."') OR
                     (
                         u.firstname LIKE '".Database::escape_string("%".$tag."%")."' OR
@@ -4141,8 +4201,9 @@ class UserManager
                         concat(u.firstname, ' ', u.lastname) LIKE '".Database::escape_string("%".$tag."%")."' OR
                         concat(u.lastname, ' ', u.firstname) LIKE '".Database::escape_string("%".$tag."%")."'
                      )
+                    )
                      ".(!empty($where_extra_fields) ? $where_extra_fields : '')."
-                     AND url_rel_user.access_url_id=".api_get_current_access_url_id();
+                     AND url_rel_user.access_url_id=".(int) api_get_current_access_url_id();
 
         $keyword_active = true;
         // only active users

@@ -117,7 +117,7 @@ class SurveyUtil
         if (1 == $survey->getAnonymous()) {
             $surveyUser = Session::read('surveyuser');
             if (empty($surveyUser)) {
-                $user = md5($user.time());
+                $user = md5($user.microtime().bin2hex(random_bytes(16)));
                 Session::write('surveyuser', $user);
             } else {
                 $user = Session::read('surveyuser');
@@ -960,10 +960,15 @@ class SurveyUtil
     /**
      * This functions displays the complete reporting.
      *
-     * @param int  $userId
-     * @param bool $addActionBar
-     * @param bool $addFilters
-     * @param bool $addExtraFields
+     * @param int      $userId
+     * @param bool     $addActionBar
+     * @param bool     $addFilters
+     * @param bool     $addExtraFields
+     * @param int|null $sessionId      when given, only answers recorded in this session (0 = base course, no
+     *                                 session) are returned -- required whenever the caller has already scoped
+     *                                 the surrounding report to one specific session (e.g. a session admin), so
+     *                                 this per-user answer table does not itself leak answers the user gave in a
+     *                                 different session the caller does not manage
      *
      * @return string
      */
@@ -973,7 +978,8 @@ class SurveyUtil
                 $addActionBar = true,
                 $addFilters = true,
                 $addExtraFields = true,
-                $lpItemId = 0
+                $lpItemId = 0,
+                ?int $sessionId = null
     ) {
         // DB tables
         $table_survey_question = Database::get_course_table(TABLE_SURVEY_QUESTION);
@@ -988,8 +994,7 @@ class SurveyUtil
 
         $sessionCondition = '';
         if (true === api_get_configuration_value('show_surveys_base_in_sessions')) {
-            $sessionId = api_get_session_id();
-            $sessionCondition = api_get_session_condition($sessionId);
+            $sessionCondition = api_get_session_condition(api_get_session_id());
         }
         $lpItemCondition = '';
         if (!empty($lpItemId)) {
@@ -1167,11 +1172,20 @@ class SurveyUtil
         // Collect answers grouped by user
         $old_user = '';
         $answers_of_user = [];
+        // Answers of one session only, when the caller scoped its report to it (0 = base course).
+        $callerSessionCondition = '';
+        if (null !== $sessionId) {
+            $callerSessionCondition = empty($sessionId)
+                ? ' AND (session_id = 0 OR session_id IS NULL)'
+                : ' AND session_id = '.(int) $sessionId;
+        }
+
         $sql = "SELECT * FROM $table_survey_answer
             WHERE survey_id = $surveyId
               $userCondition
               $sessionCondition
               $lpItemCondition
+              $callerSessionCondition
             ORDER BY iid, user ASC";
         $result = Database::query($sql);
         $i = 1;

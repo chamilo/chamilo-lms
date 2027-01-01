@@ -72,14 +72,22 @@
                                     {{ 'Details'|get_plugin_lang('ZoomPlugin') }}
                                 </a>
 
-                                <a
-                                    class="inline-flex items-center justify-center rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-danger/90"
-                                    href="start.php?action=delete&meetingId={{ meeting.meetingId }}&{{ _p.web_cid_query }}"
-                                    onclick="javascript:if(!confirm('{{ 'AreYouSureToDelete' | get_lang }}')) return false;"
+                                <form
+                                    method="post"
+                                    action="start.php?{{ _p.web_cid_query }}"
+                                    onsubmit="return confirm('{{ 'AreYouSureToDelete' | get_lang | e('js') }}')"
                                 >
-                                    <span class="mdi mdi-delete ch-tool-icon mr-1 text-white"></span>
-                                    {{ 'Delete'|get_lang }}
-                                </a>
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="meetingId" value="{{ meeting.meetingId }}">
+                                    <input type="hidden" name="sec_token" value="{{ sec_token }}">
+                                    <button
+                                        type="submit"
+                                        class="inline-flex items-center justify-center rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90"
+                                    >
+                                        <span class="mdi mdi-delete ch-tool-icon me-1 text-white"></span>
+                                        {{ 'Delete'|get_lang }}
+                                    </button>
+                                </form>
                             {% endif %}
                         </div>
                     </div>

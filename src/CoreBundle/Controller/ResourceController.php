@@ -21,6 +21,7 @@ use Chamilo\CoreBundle\Repository\ResourceWithLinkInterface;
 use Chamilo\CoreBundle\Repository\TrackEDownloadsRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceFileVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
+use Chamilo\CoreBundle\Security\ResourceAccessResolver;
 use Chamilo\CoreBundle\Service\Html\TranslateHtmlLanguageService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Tool\ToolChain;
@@ -83,7 +84,8 @@ class ResourceController extends AbstractResourceController implements CourseCon
         private readonly ResourceNodeRepository $resourceNodeRepository,
         private readonly ResourceFileRepository $resourceFileRepository,
         private readonly CourseToolAccessTracker $courseToolAccessTracker,
-        private readonly TranslateHtmlLanguageService $translateHtmlLanguageService
+        private readonly TranslateHtmlLanguageService $translateHtmlLanguageService,
+        private readonly ResourceAccessResolver $resourceAccessResolver
     ) {}
 
     #[Route(path: '/{tool}/{type}/{id}/disk_space', methods: ['GET', 'POST'], name: 'chamilo_core_resource_disk_space')]
@@ -897,6 +899,9 @@ class ResourceController extends AbstractResourceController implements CourseCon
                     );
                     $response->headers->set('Content-Disposition', $disposition);
                     $response->headers->set('Content-Type', 'text/html; charset=UTF-8');
+                    if (!$this->isTrustedMarkup($resourceNode)) {
+                        $response->headers->set('Content-Security-Policy', 'sandbox');
+                    }
 
                     // Translate HTML: show only spans matching the viewer's language, falling
                     // back to the course language, then the platform default language, then
@@ -1039,6 +1044,10 @@ class ResourceController extends AbstractResourceController implements CourseCon
             $response->headers->set('X-Content-Type-Options', 'nosniff');
         }
 
+        if ((str_contains($mimeType, 'html') || str_contains($mimeType, 'xml')) && !$this->isTrustedMarkup($resourceNode)) {
+            $response->headers->set('Content-Security-Policy', 'sandbox');
+        }
+
         $response->headers->set('Content-Length', (string) $length);
         $response->headers->set('Accept-Ranges', 'bytes');
 
@@ -1050,6 +1059,30 @@ class ResourceController extends AbstractResourceController implements CourseCon
         }
 
         return $response;
+    }
+
+    /**
+     * Markup may run scripts in the platform origin only when its author may edit the course it
+     * belongs to; anything else is shown in a sandbox. The members of a group can rewrite the files
+     * of their group, so the author of those says nothing about their content.
+     */
+    private function isTrustedMarkup(ResourceNode $resourceNode): bool
+    {
+        foreach ($resourceNode->getResourceLinks() as $link) {
+            if (null !== $link->getGroup()) {
+                return false;
+            }
+        }
+
+        if (!$resourceNode->hasCreator()) {
+            return false;
+        }
+
+        $creator = $resourceNode->getCreator();
+
+        return $creator->isAdmin()
+            || $creator->isSuperAdmin()
+            || $this->resourceAccessResolver->teachesResourceCourse($resourceNode, $creator);
     }
 
     /**

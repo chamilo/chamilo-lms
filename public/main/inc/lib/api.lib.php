@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Security\PasswordPolicyValidator;
 use Chamilo\CoreBundle\Helpers\MailHelper;
 use Chamilo\CoreBundle\Helpers\PermissionHelper;
 use Chamilo\CoreBundle\Helpers\ThemeHelper;
@@ -930,7 +931,7 @@ function api_protect_course_script($print_headers = false, $allow_session_admins
         return false;
     }
 
-    if (api_is_drh()) {
+    if (api_is_hrm_of_course((int) $course_info['real_id'])) {
         return true;
     }
 
@@ -2386,72 +2387,21 @@ function api_generate_password(int $length = 8, $useRequirements = true): string
  */
 function api_check_password($password)
 {
-    $passwordRequirements = Security::getPasswordRequirements();
+    $errors = Container::$container->get(PasswordPolicyValidator::class)->validate((string) $password);
 
-    $minLength = $passwordRequirements['min']['length'];
-    $minNumbers = $passwordRequirements['min']['numeric'];
-    // Optional
-    $minLowerCase = $passwordRequirements['min']['lowercase'];
-    $minUpperCase = $passwordRequirements['min']['uppercase'];
-
-    $minLetters = $minLowerCase + $minUpperCase;
-    $passwordLength = api_strlen($password);
-
-    $conditions = [
-        'min_length' => $passwordLength >= $minLength,
-    ];
-
-    $digits = 0;
-    $lowerCase = 0;
-    $upperCase = 0;
-
-    for ($i = 0; $i < $passwordLength; $i++) {
-        $currentCharacterCode = api_ord(api_substr($password, $i, 1));
-        if ($currentCharacterCode >= 65 && $currentCharacterCode <= 90) {
-            $upperCase++;
-        }
-
-        if ($currentCharacterCode >= 97 && $currentCharacterCode <= 122) {
-            $lowerCase++;
-        }
-        if ($currentCharacterCode >= 48 && $currentCharacterCode <= 57) {
-            $digits++;
-        }
+    if ([] === $errors) {
+        return true;
     }
 
-    // Min number of digits
-    $conditions['min_numeric'] = $digits >= $minNumbers;
+    Display::addFlash(
+        Display::return_message(
+            get_lang('The new password does not match the minimum security requirements').'<br />'.implode('<br />', $errors),
+            'warning',
+            false
+        )
+    );
 
-    if (!empty($minUpperCase)) {
-        // Uppercase
-        $conditions['min_uppercase'] = $upperCase >= $minUpperCase;
-    }
-
-    if (!empty($minLowerCase)) {
-        // Lowercase
-        $conditions['min_lowercase'] = $upperCase >= $minLowerCase;
-    }
-
-    // Min letters
-    $letters = $upperCase + $lowerCase;
-    $conditions['min_letters'] = $letters >= $minLetters;
-
-    $isPasswordOk = true;
-    foreach ($conditions as $condition) {
-        if (false === $condition) {
-            $isPasswordOk = false;
-            break;
-        }
-    }
-
-    if (false === $isPasswordOk) {
-        $output = get_lang('The new password does not match the minimum security requirements').'<br />';
-        $output .= Security::getPasswordRequirementsToString($conditions);
-
-        Display::addFlash(Display::return_message($output, 'warning', false));
-    }
-
-    return $isPasswordOk;
+    return false;
 }
 
 /**
@@ -3249,6 +3199,36 @@ function api_is_session_admin(?User $user = null)
  * Checks whether the current user is a human resources manager.
  *
  * @return bool True if current user is a human resources manager
+ */
+function api_is_hrm(): bool
+{
+    return api_user_has_role('ROLE_HR');
+}
+
+/**
+ * Whether the current user is a human resources manager assigned to this course or, inside a session, to that session.
+ * The role alone (api_is_hrm()) gives no right on a course. Both default to the current context.
+ */
+function api_is_hrm_of_course(?int $courseId = null, ?int $sessionId = null): bool
+{
+    if (!api_is_hrm()) {
+        return false;
+    }
+
+    $courseId ??= (int) api_get_course_int_id();
+    $sessionId ??= (int) api_get_session_id();
+
+    if ($sessionId > 0) {
+        return SessionManager::isUserSubscribedAsHRM($sessionId, api_get_user_id())
+            && (0 === $courseId || SessionManager::relation_session_course_exist($sessionId, $courseId));
+    }
+
+    return $courseId > 0
+        && (bool) CourseManager::isUserSubscribedInCourseAsDrh(api_get_user_id(), ['real_id' => $courseId]);
+}
+
+/**
+ * Whether the current user has the human resources manager role.
  */
 function api_is_drh()
 {
@@ -5092,12 +5072,14 @@ function api_add_setting(
  */
 function api_is_course_visible_for_user($userid = null, $cid = null)
 {
+    $isAnonymousVisitor = false;
     if (null === $userid) {
         $userid = api_get_user_id();
     }
     if (empty($userid) || strval(intval($userid)) != $userid) {
         if (api_is_anonymous()) {
             $userid = api_get_anonymous_id();
+            $isAnonymousVisitor = true;
         } else {
             return false;
         }
@@ -5127,7 +5109,7 @@ function api_is_course_visible_for_user($userid = null, $cid = null)
 
     if (Database::num_rows($result) > 0) {
         $visibility = Database::fetch_array($result);
-        $visibility = $visibility['visibility'];
+        $visibility = (int) $visibility['visibility'];
     } else {
         $visibility = 0;
     }
@@ -5234,7 +5216,13 @@ function api_is_course_visible_for_user($userid = null, $cid = null)
         case Course::OPEN_WORLD:
             return true;
         case Course::OPEN_PLATFORM:
-            return isset($userid);
+            // Open to registered platform users only: never to the anonymous visitor nor to an unknown id.
+            if ($isAnonymousVisitor) {
+                return false;
+            }
+            $userStatus = Database::query('SELECT status FROM user WHERE id = '.(int) $userid)->fetchOne();
+
+            return false !== $userStatus && ANONYMOUS != (int) $userStatus;
         case Course::REGISTERED:
         case Course::CLOSED:
             return $is_platformAdmin || $is_courseMember || $is_courseAdmin;
@@ -5680,8 +5668,22 @@ function api_get_tool_information_by_name($name)
     $data = Database::fetch_array($rs);
     if ($data) {
         $tool = $data['id'];
-        $sql = "SELECT * FROM $t_tool
-                WHERE c_id = $course_id  AND tool_id = '".$tool."' ";
+        // The visibility of a course tool lives in the resource link of its resource node: the link of the
+        // current session when there is one, the base course link otherwise.
+        $session_id = api_get_session_id();
+        $sql = "SELECT ct.*, rl.visibility
+                FROM $t_tool ct
+                LEFT JOIN resource_link rl
+                    ON rl.resource_node_id = ct.resource_node_id
+                    AND rl.c_id = ct.c_id
+                    AND rl.group_id IS NULL
+                    AND rl.usergroup_id IS NULL
+                    AND rl.user_id IS NULL
+                    AND rl.deleted_at IS NULL
+                    AND (rl.session_id IS NULL OR rl.session_id = $session_id)
+                WHERE ct.c_id = $course_id AND ct.tool_id = ".(int) $tool."
+                ORDER BY (rl.session_id IS NULL) ASC, ct.iid ASC
+                LIMIT 1";
         $rs = Database::query($sql);
 
         return Database::fetch_assoc($rs);

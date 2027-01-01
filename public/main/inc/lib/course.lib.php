@@ -7,6 +7,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField as EntityExtraField;
 use Chamilo\CoreBundle\Entity\ResourceFile;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\SequenceResource;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
@@ -207,7 +208,6 @@ class CourseManager
         ];
 
         if (count($conditionsLike) > 0) {
-            $sql .= ' AND ';
             $temp_conditions = [];
             foreach ($conditionsLike as $field => $value) {
                 if (!in_array($field, $allowedFields)) {
@@ -224,7 +224,7 @@ class CourseManager
             }
             $condition = ' AND ';
             if (!empty($temp_conditions)) {
-                $sql .= implode(' '.$condition.' ', $temp_conditions);
+                $sql .= ' AND '.implode(' '.$condition.' ', $temp_conditions);
             }
         }
 
@@ -3448,6 +3448,52 @@ class CourseManager
     }
 
     /**
+     * Published descriptions of the base course shown in the catalogue popup (inc/ajax/course_home.ajax.php), in display order,
+     * keyed by id, as objects with id, title and content as get_details_course_description_html() expects.
+     *
+     * @return array<int, object>
+     */
+    public static function getCatalogueCourseDescriptions(int $courseId): array
+    {
+        $course = Container::getEntityManager()->getRepository(Course::class)->find($courseId);
+        // A closed or hidden course is not in the catalogue: do not disclose its descriptions.
+        if (!$course instanceof Course
+            || \in_array($course->getVisibility(), [COURSE_VISIBILITY_CLOSED, COURSE_VISIBILITY_HIDDEN], true)
+        ) {
+            return [];
+        }
+
+        $descriptions = [];
+        foreach (Container::getCourseDescriptionRepository()->findAllInCourseForCatalogue($course) as $description) {
+            // The repository ignores the visibility: the popup is public, so only published descriptions are shown.
+            $published = false;
+            foreach ($description->getResourceNode()->getResourceLinks() as $link) {
+                if (
+                    $link->getCourse()?->getId() === $course->getId()
+                    && null === $link->getSession()
+                    && ResourceLink::VISIBILITY_PUBLISHED === $link->getVisibility()
+                ) {
+                    $published = true;
+
+                    break;
+                }
+            }
+            if (!$published) {
+                continue;
+            }
+
+            $id = (int) $description->getIid();
+            $descriptions[$id] = (object) [
+                'id' => $id,
+                'title' => (string) $description->getTitle(),
+                'content' => (string) $description->getContent(),
+            ];
+        }
+
+        return $descriptions;
+    }
+
+    /**
      * Lists details of the course description.
      *
      * @param array        The course description
@@ -3668,6 +3714,10 @@ class CourseManager
                     relation_type = '".COURSE_RELATION_TYPE_RRHH."'
                 ";
                 break;
+            default:
+                // Without a known status, still restrict to the courses the user is related to.
+                $whereConditions .= " AND cru.user_id = $user_id";
+                break;
         }
 
         $keywordCondition = null;
@@ -3682,7 +3732,8 @@ class CourseManager
         if (!empty($sessionId)) {
             if (COURSEMANAGER == $status) {
                 // Teacher of course or teacher inside session
-                $whereConditions = " AND (cru.status = ".COURSEMANAGER." OR srcru.status = ".SessionEntity::COURSE_COACH.") ";
+                $whereConditions = " AND ((cru.user_id = $user_id AND cru.status = ".COURSEMANAGER.")
+                    OR srcru.status = ".SessionEntity::COURSE_COACH.") ";
             }
             $courseList = SessionManager::get_course_list_by_session_id($sessionId);
             if (!empty($courseList)) {
@@ -3692,10 +3743,16 @@ class CourseManager
             $tableSessionRelCourse = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
             $tableSessionRelCourseRelUser = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
             $orderBy = ' ORDER BY position';
+            $sessionUserJoin = "INNER JOIN $tableSessionRelCourseRelUser srcru
+                                ON (src.session_id = srcru.session_id AND srcru.c_id = src.c_id)";
+            if (COURSEMANAGER == $status) {
+                // Only the session rows of this user count; LEFT so that base-course teachers need no session row.
+                $sessionUserJoin = "LEFT JOIN $tableSessionRelCourseRelUser srcru
+                                ON (src.session_id = srcru.session_id AND srcru.c_id = src.c_id AND srcru.user_id = $user_id)";
+            }
             $extraInnerJoin = " INNER JOIN $tableSessionRelCourse src
                                 ON (c.id = src.c_id AND src.session_id = $sessionId)
-                                INNER JOIN $tableSessionRelCourseRelUser srcru
-                                ON (src.session_id = srcru.session_id AND srcru.c_id = src.c_id)
+                                $sessionUserJoin
                             ";
         }
 

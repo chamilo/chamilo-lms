@@ -80,6 +80,21 @@ final class IsAllowedToEditHelperTest extends TestCase
         );
     }
 
+    public function testPlatformWideRolesWithNoCourseRelationshipMayNotEdit(): void
+    {
+        // legacy-tools-02: exercise_report.php used to gate test-result writes on
+        // api_is_allowed_to_edit() || api_is_hrm() || api_is_student_boss() ||
+        // api_is_session_admin() -- bare platform-wide roles with no relationship to
+        // the course at hand. It now gates on check(tutor: true, coach: true,
+        // sessionCoach: true) instead, exactly as called here: an HRM (or any other
+        // role this helper does not know about) with no teacher/coach relationship to
+        // the course, and no session, must get false, never true through some
+        // unrelated role.
+        self::assertFalse(
+            $this->build(roles: ['ROLE_HRM'])->check(tutor: true, coach: true, sessionCoach: true, course: $this->course())
+        );
+    }
+
     public function testCourseTeacherMayEdit(): void
     {
         self::assertTrue(
@@ -126,7 +141,7 @@ final class IsAllowedToEditHelperTest extends TestCase
     public function testSessionCoachOfTheCurrentCourseMayEdit(): void
     {
         self::assertTrue(
-            $this->build()->check(
+            $this->build(roles: ['ROLE_CURRENT_COURSE_SESSION_TEACHER'])->check(
                 course: $this->course(),
                 session: $this->session(courseCoachHere: true),
             )
@@ -154,8 +169,12 @@ final class IsAllowedToEditHelperTest extends TestCase
 
     public function testCoachMayNotEditWhenTheSettingIsOff(): void
     {
+        // With the contextual role every coach holds at runtime: it must not bypass the setting.
         self::assertFalse(
-            $this->build(settings: ['session.allow_coach_to_edit_course_session' => 'false'])->check(
+            $this->build(
+                roles: ['ROLE_CURRENT_COURSE_SESSION_TEACHER'],
+                settings: ['session.allow_coach_to_edit_course_session' => 'false'],
+            )->check(
                 course: $this->course(),
                 session: $this->session(courseCoachHere: true),
             )
@@ -176,7 +195,8 @@ final class IsAllowedToEditHelperTest extends TestCase
     public function testCoachMayNotEditAReadOnlySession(): void
     {
         self::assertFalse(
-            $this->build()->check(
+            $this->build(roles: ['ROLE_CURRENT_COURSE_SESSION_TEACHER'])->check(
+                coach: true,
                 course: $this->course(),
                 session: $this->session(courseCoachHere: true, visibility: Session::READ_ONLY),
             )

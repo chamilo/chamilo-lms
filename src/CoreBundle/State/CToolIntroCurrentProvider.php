@@ -14,11 +14,13 @@ use Chamilo\CoreBundle\Helpers\CToolIntroHelper;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CToolIntro;
 use Chamilo\CourseBundle\Repository\CLpRepository;
+use Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\RouterInterface;
 
+use const COURSEMANAGERLOWSECURITY;
 use const ENT_HTML5;
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
@@ -69,7 +71,7 @@ final readonly class CToolIntroCurrentProvider implements ProviderInterface
             $introText = $this->rewriteLegacyLearningPathLinks($operation, $introText, $request, $course);
         }
 
-        $intro->setIntroText((string) \Security::remove_XSS($introText, \COURSEMANAGERLOWSECURITY));
+        $intro->setIntroText((string) Security::remove_XSS($introText, COURSEMANAGERLOWSECURITY));
 
         return $intro;
     }

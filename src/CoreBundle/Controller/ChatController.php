@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\MessageRelUser;
 use Chamilo\CoreBundle\Entity\MessageTag;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\LanguageHelper;
@@ -38,6 +39,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Event;
 use Security;
+use SocialManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -187,6 +189,13 @@ final class ChatController extends AbstractController
         $action = (string) $request->query->get('action', $request->request->get('action', 'track'));
         $json = ['status' => false];
 
+        // CsrfProtectionListener only checks state-changing HTTP methods, so a state-changing
+        // action accepted over GET has no CSRF protection at all.
+        $stateChangingActions = ['chat_logout', 'reset', 'write'];
+        if (\in_array($action, $stateChangingActions, true) && !$request->isMethod('POST')) {
+            return new JsonResponse(['status' => false, 'error' => 'method_not_allowed'], 405);
+        }
+
         // Read friend once (used by both legacy and AI paths)
         $friend = (int) $request->query->get('friend', $request->request->get('friend', 0));
 
@@ -262,6 +271,13 @@ final class ChatController extends AbstractController
                         ];
 
                         break;
+                    }
+
+                    // The general course chat log (friend = 0) is shared by every member, so
+                    // erasing it must stay a teacher/coach action, not something any student can
+                    // do to everyone else's conversation.
+                    if (0 === $friend && !$this->userHelper->isTeacherOfCurrentCourse()) {
+                        return new JsonResponse(['status' => false, 'error' => 'forbidden'], 403);
                     }
 
                     $json = ['status' => true, 'data' => $chat->readMessages(true, $friend)];
@@ -427,7 +443,7 @@ final class ChatController extends AbstractController
         }
 
         if (!empty($presenceIds)) {
-            $data['presence'] = $this->buildPresenceMap($presenceIds);
+            $data['presence'] = $this->buildPresenceMap((int) $me, $presenceIds);
         }
 
         if ($includeContacts) {
@@ -1176,7 +1192,7 @@ final class ChatController extends AbstractController
         $raw = (string) $req->request->get('ids', '');
         $ids = $this->parseIdsFromRaw($raw);
 
-        $map = $this->buildPresenceMap($ids);
+        $map = $this->buildPresenceMap((int) $me, $ids);
 
         return new JsonResponse(['presence' => $map]);
     }
@@ -1587,11 +1603,12 @@ final class ChatController extends AbstractController
     }
 
     /**
-     * Compute presence map for a list of user ids (1 = online, 0 = offline).
+     * Compute presence map for a list of user ids (1 = online, 0 = offline). Users the caller cannot chat with are
+     * always reported offline.
      *
      * @param int[] $ids
      */
-    private function buildPresenceMap(array $ids): array
+    private function buildPresenceMap(int $me, array $ids): array
     {
         $map = [];
         $visibleIds = array_flip(whoIsOnlineFilterUserIds(array_filter($ids, static fn ($id): bool => (int) $id > 0)));
@@ -1610,7 +1627,7 @@ final class ChatController extends AbstractController
                 continue;
             }
 
-            if (!isset($visibleIds[$id])) {
+            if (!isset($visibleIds[$id]) || ($id !== $me && !$this->canSeePresenceOf($me, $id))) {
                 $map[$id] = 0;
 
                 continue;
@@ -1643,6 +1660,18 @@ final class ChatController extends AbstractController
         }
 
         return $map;
+    }
+
+    /**
+     * Same rule as for sending a message.
+     */
+    private function canSeePresenceOf(int $me, int $userId): bool
+    {
+        return \in_array(
+            SocialManager::get_relation_between_contacts($me, $userId),
+            [UserRelUser::USER_RELATION_TYPE_FRIEND, UserRelUser::USER_RELATION_TYPE_GOODFRIEND],
+            true
+        );
     }
 
     /**

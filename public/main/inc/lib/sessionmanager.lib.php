@@ -536,8 +536,8 @@ class SessionManager
                      s.title,
                      s.display_start_date,
                      s.display_end_date,
-                     access_start_date,
-                     access_end_date,
+                     s.access_start_date,
+                     s.access_end_date,
                      s.visibility,
                      s.session_category_id,
                      s.id
@@ -1271,6 +1271,33 @@ class SessionManager
         }
 
         return $table;
+    }
+
+    /**
+     * Whether the survey is a resource of the course: it has a live resource link with the course, in the base
+     * course or in the given session.
+     */
+    public static function surveyBelongsToCourseSession(int $surveyId, int $courseId, int $sessionId): bool
+    {
+        if ($surveyId <= 0 || $courseId <= 0) {
+            return false;
+        }
+
+        $count = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(l.id)')
+            ->from(CSurvey::class, 'sv')
+            ->innerJoin('sv.resourceNode', 'n')
+            ->innerJoin('n.resourceLinks', 'l')
+            ->where('sv.iid = :surveyId')
+            ->andWhere('IDENTITY(l.course) = :courseId')
+            ->andWhere('l.session IS NULL OR IDENTITY(l.session) = :sessionId')
+            ->setParameter('surveyId', $surveyId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('sessionId', $sessionId)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $count > 0;
     }
 
     /**
@@ -2122,10 +2149,11 @@ class SessionManager
             return false;
         }
 
-        if (self::allowed($sessionEntity) && !$fromWs) {
-            if (!$sessionEntity->hasUserAsSessionAdmin($user) && !api_is_platform_admin()) {
-                api_not_allowed(true);
-            }
+        // The caller must be allowed to manage this very session (platform admin, session admin of the session or
+        // with the manage-all setting, general coach when teachers may create sessions). The check used to be
+        // inverted: it only ran for the users allowed to manage the session and let the others delete it.
+        if (!$fromWs && !self::cantEditSession($sessionEntity)) {
+            api_not_allowed(true);
         }
 
         Container::getEventDispatcher()->dispatch(
@@ -3974,7 +4002,7 @@ class SessionManager
 
         $user = api_get_user_entity($userId);
 
-        if (!$user->isTeacher()) {
+        if (null === $user || !$user->isTeacher()) {
             return false;
         }
 
@@ -5215,6 +5243,10 @@ class SessionManager
             return false;
         }
 
+        if (!self::isSessionInUserUrlScope($session)) {
+            return false;
+        }
+
         if (api_is_platform_admin() && self::allowed($session)) {
             return true;
         }
@@ -5231,6 +5263,47 @@ class SessionManager
     }
 
     /**
+     * Access URL tenancy of a session: on a multi-URL install, only an unrestricted admin (registered on a root URL)
+     * reaches every session. A subtree-scoped admin reaches the sessions linked to a URL it manages; anybody else
+     * (session admin, coach, teacher) the sessions linked to the current URL. A session without any
+     * access_url_rel_session row belongs to no URL (the session lists INNER JOIN that table), so only the
+     * unrestricted admins reach it. Single-URL installs, calls without a session and calls without a user
+     * (cron/CLI) are not restricted.
+     */
+    private static function isSessionInUserUrlScope(?Session $session): bool
+    {
+        if (null === $session || !api_get_multiple_access_url()) {
+            return true;
+        }
+
+        $user = api_get_user_entity();
+        if (null === $user) {
+            return true;
+        }
+
+        $urlIds = [(int) api_get_current_access_url_id()];
+        if (api_is_platform_admin()) {
+            $managed = Container::getAccessUrlScopeHelper()->getManagedUrlIds($user);
+            if (null === $managed) {
+                return true;
+            }
+            $urlIds = $managed;
+        }
+
+        if ([] === $urlIds) {
+            return false;
+        }
+
+        $row = Database::fetch_row(Database::query(
+            'SELECT 1 FROM '.Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION).'
+             WHERE session_id = '.(int) $session->getId().' AND access_url_id IN ('.implode(',', array_map('intval', $urlIds)).')
+             LIMIT 1'
+        ));
+
+        return !empty($row);
+    }
+
+    /**
      * Protect a session to be edited.
      *
      * @return mixed | bool true if pass the check, api_not_allowed otherwise
@@ -5240,6 +5313,35 @@ class SessionManager
         if (!self::cantEditSession($session, $checkSession)) {
             api_not_allowed(true);
         }
+    }
+
+    /**
+     * Session/course subscriptions of a user as student or coach (my_space/myStudents.php). Pass $status (e.g.
+     * Session::STUDENT) to restrict to one relation type only, for a caller that must not also match a
+     * coach/teacher relation (my_space/survey_report.php).
+     *
+     * @return array<int, array{session_id: int, c_id: int}>
+     */
+    public static function getCourseSubscriptionsOfUser(int $userId, ?int $status = null): array
+    {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select('IDENTITY(scu.session) AS sessionId', 'IDENTITY(scu.course) AS courseId')
+            ->from(SessionRelCourseRelUser::class, 'scu')
+            ->where('IDENTITY(scu.user) = :userId')
+            ->orderBy('scu.id', 'ASC')
+            ->setParameter('userId', $userId)
+        ;
+
+        if (null !== $status) {
+            $qb->andWhere('scu.status = :status')->setParameter('status', $status);
+        }
+
+        $rows = $qb->getQuery()->getArrayResult();
+
+        return array_map(
+            static fn (array $row): array => ['session_id' => (int) $row['sessionId'], 'c_id' => (int) $row['courseId']],
+            $rows
+        );
     }
 
     /**
@@ -6998,10 +7100,15 @@ class SessionManager
                     }
                 }
 
+                // A manager who follows no session (or no course) sees the users of none: the condition is never dropped.
+                $sessionConditions = ' AND 1 = 0 ';
                 if (!empty($sessionIdList)) {
                     $sessionIdList = array_map('intval', $sessionIdList);
                     $sessionsListSql = "'".implode("','", $sessionIdList)."'";
                     $sessionConditions = " AND s.id IN ($sessionsListSql) ";
+                }
+                if (empty($courseConditions)) {
+                    $courseConditions = ' AND 1 = 0 ';
                 }
 
                 break;
@@ -7923,6 +8030,31 @@ class SessionManager
         }
 
         return false;
+    }
+
+    /**
+     * Whether a registration link may enrol a new account in this session: one of the current access URL,
+     * with courses, and not hidden from the catalogue.
+     */
+    public static function isListedForRegistration(int $sessionId): bool
+    {
+        $session = api_get_session_entity($sessionId);
+        if (null === $session || $session->getNbrCourses() <= 0) {
+            return false;
+        }
+
+        $urlId = api_get_current_access_url_id();
+        $inUrl = false;
+        foreach ($session->getUrls() as $relation) {
+            $inUrl = $inUrl || $relation->getUrl()?->getId() === $urlId;
+        }
+        if (!$inUrl) {
+            return false;
+        }
+
+        $hidden = (new ExtraFieldValue('session'))->get_values_by_handler_and_field_variable($sessionId, 'hide_from_catalog');
+
+        return !(is_array($hidden) && 1 === (int) ($hidden['value'] ?? 0));
     }
 
     /**
@@ -11465,5 +11597,57 @@ class SessionManager
         }
 
         return $dateTime->format($format);
+    }
+
+    /**
+     * Students of a session for the overview of user/resume_session.php, removed users left out. With an access URL
+     * only the users of that URL or of no URL at all are kept ("in_url" tells which).
+     *
+     * @return array<int, array{user_id: int, lastname: string, firstname: string, username: string, in_url: bool}>
+     */
+    public static function getSessionStudentsWithAccessUrl(int $sessionId, ?int $accessUrlId, bool $sortByFirstName): array
+    {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select(
+                'u.id AS user_id',
+                'u.lastname AS lastname',
+                'u.firstname AS firstname',
+                'u.username AS username'
+            )
+            ->from(User::class, 'u')
+            ->innerJoin(
+                SessionRelUser::class,
+                'sru',
+                'WITH',
+                'sru.user = u AND IDENTITY(sru.session) = :sessionId AND sru.relationType = :student'
+            )
+            ->where('u.active <> :softDeleted')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('student', Session::STUDENT)
+            ->setParameter('softDeleted', USER_SOFT_DELETED);
+
+        if (null !== $accessUrlId) {
+            $qb->addSelect('uu.id AS urlRelationId')
+                ->leftJoin(AccessUrlRelUser::class, 'uu', 'WITH', 'uu.user = u')
+                ->andWhere('(IDENTITY(uu.url) = :accessUrlId OR uu.id IS NULL)')
+                ->setParameter('accessUrlId', $accessUrlId);
+        }
+
+        $sortFields = $sortByFirstName ? ['firstname', 'lastname'] : ['lastname', 'firstname'];
+        foreach ($sortFields as $field) {
+            $qb->addOrderBy('u.'.$field, 'ASC');
+        }
+        $qb->addOrderBy('u.id', 'ASC');
+
+        return array_map(
+            static fn (array $row): array => [
+                'user_id' => (int) $row['user_id'],
+                'lastname' => (string) $row['lastname'],
+                'firstname' => (string) $row['firstname'],
+                'username' => (string) $row['username'],
+                'in_url' => null === $accessUrlId || null !== $row['urlRelationId'],
+            ],
+            $qb->getQuery()->getArrayResult()
+        );
     }
 }

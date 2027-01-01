@@ -68,7 +68,8 @@ class RegisterCourseWidget
 
         $courseId = (int) ($course['real_id'] ?? $course['id'] ?? 0);
 
-        if (0 === $courseId) {
+        // A posted code can name any course: only accept one that the search offers.
+        if (0 === $courseId || !SearchCourseWidget::factory()->isCourseOffered($courseId)) {
             return [
                 'success' => false,
                 'requires_code' => false,
@@ -129,8 +130,6 @@ class RegisterCourseWidget
 
     public function displayForm(string $courseCode, string $message = ''): string
     {
-        global $stok;
-
         $course = api_get_course_info($courseCode);
 
         if (empty($course)) {
@@ -140,7 +139,7 @@ class RegisterCourseWidget
         $safeCode = SearchCourseWidget::escape((string) ($course['code'] ?? $courseCode));
         $visualCode = SearchCourseWidget::escape((string) ($course['visual_code'] ?? $courseCode));
         $title = SearchCourseWidget::escape((string) ($course['title'] ?? ''));
-        $token = SearchCourseWidget::escape((string) $stok);
+        $token = SearchCourseWidget::escape(Security::get_existing_token());
         $messageHtml = '';
 
         if ('' !== $message) {

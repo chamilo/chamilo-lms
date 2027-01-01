@@ -2,8 +2,10 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\Level;
+use Chamilo\CoreBundle\Entity\Session as CoreSession;
 use Chamilo\CoreBundle\Entity\Skill;
 use Chamilo\CoreBundle\Entity\SkillRelCourse;
 use Chamilo\CoreBundle\Entity\SkillRelGradebook;
@@ -2140,6 +2142,59 @@ class SkillModel extends Model
     }
 
     /**
+     * Whether a teacher of $course (in $session) may award or revoke $skill for $user there:
+     * the user belongs to that course and the skill is linked to one of its items.
+     */
+    public static function canAssignCourseSkill(Skill $skill, User $user, Course $course, ?CoreSession $session): bool
+    {
+        if (!self::isCourseMember($user, $course, $session)) {
+            return false;
+        }
+
+        $items = self::getSkillRelItemsPerCourse($course->getId(), $session?->getId());
+
+        /** @var SkillRelItem $item */
+        foreach ($items as $item) {
+            if ($item->getSkill()->getId() === $skill->getId()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether a teacher of $course (in $session) may change the status of $user on $item. An item of
+     * the base course stays usable from its sessions.
+     */
+    public static function canAssignCourseSkillItem(
+        SkillRelItem $item,
+        User $user,
+        Course $course,
+        ?CoreSession $session
+    ): bool {
+        if ((int) $item->getCourseId() !== (int) $course->getId()) {
+            return false;
+        }
+
+        $itemSessionId = (int) $item->getSessionId();
+        if (0 !== $itemSessionId && $itemSessionId !== (int) $session?->getId()) {
+            return false;
+        }
+
+        return self::isCourseMember($user, $course, $session);
+    }
+
+    private static function isCourseMember(User $user, Course $course, ?CoreSession $session): bool
+    {
+        if (null !== $session) {
+            return $session->hasUserInCourse($user, $course);
+        }
+
+        return $course->hasSubscriptionByUser($user);
+    }
+
+    /**
      * @param int $itemId
      * @param int $itemType
      *
@@ -2651,6 +2706,11 @@ class SkillModel extends Model
         }
 
         $url = trim($url);
+
+        // Browsers read "/\host" like "//host".
+        if (str_contains($url, '\\')) {
+            return null;
+        }
 
         // Block protocols/hosts and javascript URLs
         if (preg_match('#^(https?:)?//#i', $url) || preg_match('#^\s*javascript:#i', $url)) {

@@ -37,14 +37,20 @@ if (empty($courseInfo) || empty($lp_id)) {
 $courseId = $courseInfo['real_id'];
 $userInfo = api_get_user_info($user_id);
 $name = $userInfo['complete_name'];
-$isBoss = UserManager::userIsBossOfStudent(api_get_user_id(), $user_id);
+$actorId = api_get_user_id();
 
-if (!$isBoss &&
-    !api_is_platform_admin(true) &&
-    !api_is_drh() &&
-    !api_is_course_tutor() &&
-    !CourseManager::isCourseTeacher(api_get_user_id(), $courseInfo['real_id']) &&
-    !Tracking::is_allowed_to_coach_student(api_get_user_id(), $user_id)
+// api_is_drh() is a platform-wide HRM flag, api_is_platform_admin(true) also passes for ANY session admin, and
+// api_is_course_tutor() reflects the CURRENT course context's tutor flag -- none of them scoped to $courseId,
+// the course THIS request names via its own "course" GET parameter, which can differ from the ambient course
+// context. learnpath::mayViewStatsOfUser() already resolves self/teacher/coach/boss/HRM against the SPECIFIC
+// course and session named, and -- unlike the checks it replaces -- requires $user_id to actually be a learner
+// of $courseId before any of those relationships can satisfy it. The session-admin branch mirrors lp_stats.php's
+// own gate: a session admin of the SPECIFIC session named, for a learner of this course in it.
+if (!api_is_platform_admin()
+    && !learnpath::mayViewStatsOfUser($actorId, $user_id, $courseId, $session_id)
+    && !($session_id > 0
+        && SessionManager::canManageSessionId($session_id)
+        && learnpath::userIsLearnerOfCourse($user_id, $courseId, $session_id))
 ) {
     api_not_allowed('learnpath' !== api_get_origin());
 }
@@ -102,6 +108,16 @@ switch ($action) {
         $itemView = $repo->find($itemViewId);
 
         if (!$itemView) {
+            api_not_allowed();
+        }
+
+        // The page-level gate above authorized the actor for $user_id/$courseId/$lp_id against the REQUEST's own
+        // $session_id, but $itemViewId is an ID taken straight from the request -- without this, an authorized
+        // actor could still pull another student's (or another course's/learning path's) attempt data, or the
+        // SAME student's attempt data in a DIFFERENT session the actor does not actually manage, by supplying an
+        // unrelated extend_attempt_id. itemViewBelongsTo() re-authorizes $actorId against the item view's OWN
+        // (real) session, never the request's claimed one.
+        if (!learnpath::itemViewBelongsTo($itemView, $actorId, $user_id, (int) $courseId, $lp_id)) {
             api_not_allowed();
         }
 

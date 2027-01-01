@@ -137,7 +137,7 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
 
         $course = $this->getCourse($this->cidReqHelper);
         $session = $this->cidReqHelper->getDoctrineSessionEntity();
-        $group = $this->getGroup($this->entityManager, $this->cidReqHelper);
+        $group = $this->getGroup($this->entityManager, $this->cidReqHelper, $this->security);
         $canManage = $this->isAllowedToEditHelper->check(coach: true);
         $user = $this->getCurrentUser();
         $canSubscribe = !$this->areForumPostNotificationsHidden($course);
@@ -706,6 +706,10 @@ final class ForumThreadPostsStateProvider implements ProviderInterface
 
         $user = $this->security->getUser();
         if (!$user instanceof User || $post->getUser()->getId() !== $user->getId()) {
+            return false;
+        }
+
+        if (!$this->isForumOpenForParticipation($forum)) {
             return false;
         }
 

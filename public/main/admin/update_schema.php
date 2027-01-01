@@ -1,12 +1,20 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Framework\Container;
+
 $cidReset = true;
 
 require_once __DIR__.'/../inc/global.inc.php';
 
-// Access restrictions
-api_protect_admin_script(true);
+// Access restrictions: this DDL affects the whole platform's shared DB across every access URL,
+// so even a global admin scoped to a subtree (not unrestricted) must be refused.
+api_protect_global_admin_script();
+$currentUser = api_get_user_entity();
+if (!$currentUser instanceof User || !Container::getAccessUrlScopeHelper()->isUnrestricted($currentUser)) {
+    api_not_allowed(true);
+}
 
 $em = Database::getManager();
 $connection = Database::getManager()->getConnection();
@@ -23,6 +31,7 @@ $sqlList = $schemaDiff->toSaveSql($connection->getDatabasePlatform());
 $content = '';
 if (!empty($sqlList)) {
     $form = new FormValidator('update');
+    $form->protect();
     $form->addHtml(
         Display::return_message('If you click in update database. The SQL queries below will be executed in the database. Consider creating a DB dump before doing this.')
     );
@@ -32,7 +41,7 @@ if (!empty($sqlList)) {
     if ($form->validate()) {
         error_log('---- Sync DB with schema ---');
         foreach ($sqlList as $sql) {
-            Database::query($sql);
+            $connection->executeStatement($sql);
             error_log($sql);
         }
         error_log('---- End sync ---');

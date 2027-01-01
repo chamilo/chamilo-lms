@@ -6,6 +6,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
 use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
+use Chamilo\CoreBundle\Helpers\XmlEscaper;
 use Sonata\Exporter\Handler;
 use Sonata\Exporter\Source\ArraySourceIterator;
 use Sonata\Exporter\Writer\CsvWriter;
@@ -206,7 +207,9 @@ class Export
         foreach ($data as $row) {
             fwrite($handle, '<'.$item_tagname.'>'."\n");
             foreach ($row as $key => $value) {
-                fwrite($handle, "\t\t".'<'.$key.'>'.$value.'</'.$key.'>'."\n");
+                // Stored values are raw: escape them, and keep a data-built name from breaking the markup.
+                $tag = XmlEscaper::tagName($key);
+                fwrite($handle, "\t\t".'<'.$tag.'>'.XmlEscaper::text($value).'</'.$tag.'>'."\n");
             }
             fwrite($handle, "\t".'</'.$item_tagname.'>'."\n");
         }

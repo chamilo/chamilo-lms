@@ -50,6 +50,11 @@ class SocialGroupPostApiTest extends AbstractApiTest
         $client->request('GET', '/api/social_posts/'.$post->getId());
         self::assertResponseStatusCodeSame($isMember ? 200 : 403);
 
+        foreach (['like', 'dislike'] as $reaction) {
+            $client->request('POST', '/api/social_posts/'.$post->getId().'/'.$reaction, ['json' => []]);
+            self::assertResponseStatusCodeSame($isMember ? 201 : 403);
+        }
+
         $client->request('POST', '/api/social_posts', ['json' => [
             'content' => 'New message',
             'type' => SocialPost::TYPE_GROUP_MESSAGE,

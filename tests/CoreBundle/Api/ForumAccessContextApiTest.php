@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Api;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\ResourceLink;
@@ -232,6 +233,108 @@ final class ForumAccessContextApiTest extends AbstractApiTest
         self::assertSame(['reply' => 201, 'received' => 0], ['reply' => $status, 'received' => (int) $received]);
     }
 
+    /**
+     * The client chooses the Host header, and the link of the message is read by other people.
+     */
+    public function testNotificationLinkIgnoresTheHostOfTheAuthor(): void
+    {
+        $c = $this->build(Course::REGISTERED);
+        $em = $this->getEntityManager();
+        $em->getRepository(AccessUrl::class)->findOneBy([], ['id' => 'ASC'])->setUrl('https://platform.example.org/');
+        $em->persist((new CForumNotification())->setCId($c['course'])->setUserId($c['outsider'])->setForumId($c['forum']));
+        $em->flush();
+        $status = $this->createClientWithCredentials($this->getUserTokenFromUser($this->fresh($c['member'])))->request(
+            'POST',
+            '/api/forum_posts/reply?cid='.$c['course'],
+            [
+                'headers' => ['Host' => 'attacker.example'],
+                'json' => ['forumId' => $c['forum'], 'threadId' => $c['thread'], 'title' => 'Reply', 'text' => 'LINKEDREPLY'],
+            ]
+        )->getStatusCode();
+        $content = (string) $this->getEntityManager()->createQuery(
+            'SELECT m.content FROM '.Message::class.' m JOIN m.receivers r WHERE r.receiver = :user AND m.content LIKE :text'
+        )->setParameters(['user' => $c['outsider'], 'text' => '%LINKEDREPLY%'])->getSingleScalarResult();
+
+        self::assertSame(201, $status);
+        self::assertStringContainsString('href="https://platform.example.org/resources/forum/', $content);
+        self::assertStringNotContainsString('attacker.example', $content);
+    }
+
+    public function testOnlyTeachersCreateStickyThreads(): void
+    {
+        $c = $this->build(Course::REGISTERED);
+        $this->configureForum($c, static fn (CForum $forum) => $forum->setAllowNewThreads(1));
+        $sticky = [];
+        foreach (['member', 'teacher'] as $who) {
+            $id = $this->createThreadAs($c, $c[$who], 201)['threadId'];
+            $sticky[$who] = $this->getEntityManager()->find(CForumThread::class, $id)->getThreadSticky();
+        }
+        self::assertSame(['member' => false, 'teacher' => true], $sticky);
+    }
+
+    public function testLearnersCannotCreateThreadsInAHiddenCategory(): void
+    {
+        $c = $this->build(Course::REGISTERED);
+        $this->configureForum($c, static fn (CForum $forum) => $forum->setAllowNewThreads(1));
+        $this->draft(CForumCategory::class, $c['category']);
+        $this->createThreadAs($c, $c['member'], 403);
+        $this->createThreadAs($c, $c['teacher'], 201);
+    }
+
+    public function testLearnersCannotChangeTheirPostsOnceTheForumIsClosed(): void
+    {
+        $c = $this->build(Course::REGISTERED);
+        $this->configureForum($c, static fn (CForum $forum) => $forum->setAllowEdit(1));
+        $open = $this->editPost($c, $c['member'], 'edited while open');
+        $this->configureForum($c, static fn (CForum $forum) => $forum->setEndTime(new DateTime('-1 day')));
+        self::assertSame(
+            ['open' => 200, 'closed' => 403, 'closed, teacher' => 200, 'file' => 403],
+            [
+                'open' => $open,
+                'closed' => $this->editPost($c, $c['member'], 'edited once closed'),
+                'closed, teacher' => $this->editPost($c, $c['teacher'], 'fixed by the teacher'),
+                'file' => $this->createClientWithCredentials($this->getUserTokenFromUser($this->fresh($c['member'])))
+                    ->request('DELETE', '/api/forum_attachments/'.$c['attachment'].'?cid='.$c['course'])->getStatusCode(),
+            ]
+        );
+    }
+
+    public function testEditedPostOfAModeratedForumWaitsForApprovalAgain(): void
+    {
+        $c = $this->build(Course::REGISTERED);
+        $this->configureForum($c, static fn (CForum $forum) => $forum->setAllowEdit(1)->setModerated(true));
+        $status = fn (): ?int => $this->getEntityManager()->find(CForumPost::class, $c['post'])->getStatus();
+
+        self::assertSame(200, $this->editPost($c, $c['teacher'], 'fixed by the teacher'));
+        self::assertSame(CForumPost::STATUS_VALIDATED, $status());
+        self::assertSame(200, $this->editPost($c, $c['member'], 'replaced by the learner'));
+        self::assertSame(CForumPost::STATUS_WAITING_MODERATION, $status());
+        // Refused; 3.0 answers a 500 here (too many eager-loaded joins on the item operation) instead of a 403.
+        self::assertNotSame(200, $this->http($c['outsider'], '/api/forum_posts/'.$c['post'].'?cid='.$c['course']));
+    }
+
+    public function testSubscribersWhoLeftTheCourseAreNotNotified(): void
+    {
+        $c = $this->build(Course::REGISTERED);
+        $em = $this->getEntityManager();
+        $former = $this->user('former');
+        $formerId = (int) $former->getId();
+        foreach ([$formerId, $c['outsider']] as $userId) {
+            $em->persist((new CForumNotification())->setCId($c['course'])->setUserId($userId)->setForumId($c['forum']));
+        }
+        $em->flush();
+        $this->createClientWithCredentials($this->getUserTokenFromUser($this->fresh($c['member'])))->request(
+            'POST',
+            '/api/forum_posts/reply?cid='.$c['course'],
+            ['json' => ['forumId' => $c['forum'], 'threadId' => $c['thread'], 'title' => 'Reply', 'text' => 'MEMBERSONLY']]
+        );
+        self::assertResponseStatusCodeSame(201);
+        $received = fn (int $userId): int => (int) $this->getEntityManager()->createQuery(
+            'SELECT COUNT(m.id) FROM '.Message::class.' m JOIN m.receivers r WHERE r.receiver = :user AND m.content LIKE :text'
+        )->setParameters(['user' => $userId, 'text' => '%MEMBERSONLY%'])->getSingleScalarResult();
+        self::assertSame(['enrolled' => 1, 'not enrolled' => 0], ['enrolled' => $received($c['outsider']), 'not enrolled' => $received($formerId)]);
+    }
+
     public function testThreadPageOfAHiddenCategoryIsClosed(): void
     {
         $c = $this->build(Course::REGISTERED);
@@ -314,6 +417,38 @@ final class ForumAccessContextApiTest extends AbstractApiTest
         $token = $this->getUserTokenFromUser(\is_int($user) ? $this->fresh($user) : $user);
 
         return $this->createClientWithCredentials($token)->request('GET', $url);
+    }
+
+    private function configureForum(array $c, callable $change): void
+    {
+        $em = $this->getEntityManager();
+        $change($em->find(CForum::class, $c['forum']));
+        $em->flush();
+        $em->clear();
+    }
+
+    private function createThreadAs(array $c, int $userId, int $expectedStatus): array
+    {
+        $response = $this->createClientWithCredentials($this->getUserTokenFromUser($this->fresh($userId)))->request(
+            'POST',
+            '/api/forum_threads/create?cid='.$c['course'],
+            ['json' => ['forumId' => $c['forum'], 'title' => 'New', 'text' => 'New thread', 'threadSticky' => true]]
+        );
+        self::assertSame($expectedStatus, $response->getStatusCode());
+
+        return 201 === $expectedStatus ? $response->toArray() : [];
+    }
+
+    private function editPost(array $c, int $userId, string $text): int
+    {
+        $status = $this->createClientWithCredentials($this->getUserTokenFromUser($this->fresh($userId)))->request(
+            'PATCH',
+            '/api/forum_posts/'.$c['post'].'/update?cid='.$c['course'],
+            ['headers' => ['Content-Type' => 'application/merge-patch+json'], 'json' => ['title' => 'ContextPost', 'text' => $text]]
+        )->getStatusCode();
+        $this->getEntityManager()->clear();
+
+        return $status;
     }
 
     private function draft(string $class, int $id): void

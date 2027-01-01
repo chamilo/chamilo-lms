@@ -46,6 +46,28 @@ final class UploadFilenamePolicyTest extends TestCase
         self::assertTrue($policy->filter('answer.doc')['allowed']);
     }
 
+    public function testTheCoursePackagesAreAllowedUnlessTheyAreForbidden(): void
+    {
+        $settings = [
+            'document.upload_extensions_list_type' => 'whitelist',
+            'document.upload_extensions_skip' => 'true',
+            'document.upload_extensions_whitelist' => 'pdf',
+            'document.upload_extensions_blacklist' => 'imscc',
+            'document.upload_extensions_replace_by' => 'txt',
+            'editor.enabled_support_svg' => 'false',
+        ];
+        $policy = new UploadFilenamePolicy($this->settingsManager($settings));
+
+        foreach (['course.zip', 'course.mbz', 'course.imscc'] as $fileName) {
+            self::assertSame(['allowed' => true, 'filename' => $fileName], $policy->filter($fileName));
+        }
+        self::assertFalse($policy->filter('course.imscc.exe')['allowed']);
+        self::assertStringEndsWith('.phps', $policy->filter('course.php.imscc')['filename']);
+
+        $policy = new UploadFilenamePolicy($this->settingsManager(['document.upload_extensions_list_type' => 'blacklist'] + $settings));
+        self::assertFalse($policy->filter('course.imscc')['allowed']);
+    }
+
     /**
      * @param array<string, mixed> $values
      */

@@ -20,6 +20,11 @@ $action = isset($_REQUEST['a']) ? $_REQUEST['a'] : null;
 
 switch ($action) {
     case 'update_changeable_setting':
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+            http_response_code(405);
+            exit;
+        }
+
         $url_id = api_get_current_access_url_id();
         $platformAdmin = api_is_platform_admin();
 

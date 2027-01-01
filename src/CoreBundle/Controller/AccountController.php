@@ -23,6 +23,7 @@ use Endroid\QrCode\Encoding\Encoding;
 use Endroid\QrCode\ErrorCorrectionLevel\ErrorCorrectionLevelHigh;
 use Endroid\QrCode\Writer\PngWriter;
 use OTPHP\TOTP;
+use Psr\Clock\ClockInterface;
 use Security;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -122,6 +123,7 @@ class AccountController extends BaseController
         SettingsManager $settingsManager,
         UserPasswordHasherInterface $passwordHasher,
         EntityManagerInterface $entityManager,
+        ClockInterface $clock,
     ): Response {
         $user = $this->getUser();
 
@@ -139,6 +141,8 @@ class AccountController extends BaseController
         $isPasswordRenewalRequested = $passwordRenewalRequest instanceof ExtraFieldValues;
         $isForcedPasswordChange = $isRotation || $isFirstLogin || $isPasswordRenewalRequested;
 
+        $session = $request->getSession();
+
         $form = $this->createForm(ChangePasswordType::class, [
             'enable2FA' => $user->getMfaEnabled(),
         ], [
@@ -147,10 +151,11 @@ class AccountController extends BaseController
             'password_hasher' => $passwordHasher,
             'enable_2fa_field' => $twoFaEnabledGlobally && !$isForcedPasswordChange,
             'global_2fa_enabled' => $twoFaEnabledGlobally,
+            // The code typed to enable 2FA must match the secret shown in the QR code.
+            'pending_mfa_secret' => $session->get('temporary_mfa_secret'),
         ]);
         $form->handleRequest($request);
 
-        $session = $request->getSession();
         $qrCodeBase64 = null;
         $showQRCode = false;
 
@@ -162,12 +167,12 @@ class AccountController extends BaseController
             && !$user->getMfaSecret()
         ) {
             if (!$session->has('temporary_mfa_secret')) {
-                $totp = TOTP::create();
+                $totp = TOTP::create(clock: $clock);
                 $session->set('temporary_mfa_secret', $totp->getSecret());
             }
 
             $secret = (string) $session->get('temporary_mfa_secret');
-            $totp = TOTP::create($secret);
+            $totp = TOTP::create($secret, clock: $clock);
             $portalName = $settingsManager->getSetting('platform.institution');
             $totp->setLabel($portalName.' - '.$user->getEmail());
 
@@ -412,32 +417,5 @@ class AccountController extends BaseController
         $pt = openssl_decrypt((string) $encryptedData, $cipherMethod, $encryptionKey, 0, (string) $iv);
 
         return false === $pt ? '' : (string) $pt;
-    }
-
-    /**
-     * Validate the password against the same requirements as the client-side validation.
-     */
-    private function validatePassword(string $password): array
-    {
-        $errors = [];
-        $minRequirements = Security::getPasswordRequirements()['min'];
-
-        if (\strlen($password) < $minRequirements['length']) {
-            $errors[] = $this->translator->trans('Password must be at least %length% characters long.', ['%length%' => $minRequirements['length']]);
-        }
-        if ($minRequirements['lowercase'] > 0 && !preg_match('/[a-z]/', $password)) {
-            $errors[] = $this->translator->trans('Password must contain at least %count% lowercase characters.', ['%count%' => $minRequirements['lowercase']]);
-        }
-        if ($minRequirements['uppercase'] > 0 && !preg_match('/[A-Z]/', $password)) {
-            $errors[] = $this->translator->trans('Password must contain at least %count% uppercase characters.', ['%count%' => $minRequirements['uppercase']]);
-        }
-        if ($minRequirements['numeric'] > 0 && !preg_match('/[0-9]/', $password)) {
-            $errors[] = $this->translator->trans('Password must contain at least %count% numerical (0-9) characters.', ['%count%' => $minRequirements['numeric']]);
-        }
-        if ($minRequirements['specials'] > 0 && !preg_match('/[\W]/', $password)) {
-            $errors[] = $this->translator->trans('Password must contain at least %count% special characters.', ['%count%' => $minRequirements['specials']]);
-        }
-
-        return $errors;
     }
 }

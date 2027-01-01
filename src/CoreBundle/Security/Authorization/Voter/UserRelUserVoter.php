@@ -63,6 +63,13 @@ class UserRelUserVoter extends Voter
         /** @var UserRelUser $userRelUser */
         $userRelUser = $subject;
 
+        // HR-manager, boss and similar relations are managed by administrators only.
+        if (\in_array($attribute, [self::EDIT, self::DELETE], true)
+            && !\in_array($userRelUser->getRelationType(), UserRelUser::EDITABLE_SOCIAL_TYPES, true)
+        ) {
+            return false;
+        }
+
         switch ($attribute) {
             case self::CREATE:
                 // Users may only send friend requests; other relations are set by administrators.

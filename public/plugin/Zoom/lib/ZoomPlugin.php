@@ -485,7 +485,13 @@ class ZoomPlugin extends Plugin
     public function getDeleteMeetingForm($meeting, $returnURL)
     {
         $id   = $meeting->getMeetingId();
-        $form = new FormValidator('delete', 'post', api_get_self() . '?meetingId=' . $id);
+        $contextQuery = $this->getMeetingContextQuery($meeting);
+        $form = new FormValidator(
+            'delete',
+            'post',
+            api_get_self().'?meetingId='.$id.('' !== $contextQuery ? '&'.$contextQuery : '')
+        );
+        $form->protect();
         $form->addButtonDelete($this->get_lang('DeleteMeeting'));
 
         if ($form->validate()) {
@@ -1125,18 +1131,36 @@ class ZoomPlugin extends Plugin
 
 
     /**
-     * @param Meeting $meeting
+     * Open a page of a course meeting only in the course, session and group of the meeting.
+     *
+     * A link without that context, such as an old one, goes once to the same page with it.
+     *
+     * @return string The query string of the context, for the links of the page
      */
+    public function protectCourseMeeting(Meeting $meeting, string $page): string
+    {
+        $contextQuery = $this->getMeetingContextQuery($meeting);
+        if ('GET' === $_SERVER['REQUEST_METHOD'] && !isset($_GET['cid'], $_GET['sid'], $_GET['gid'])) {
+            header(
+                'Location: '.$this->getPluginWebPath().$page.'?meetingId='.$meeting->getMeetingId().'&'.$contextQuery
+            );
+            exit;
+        }
+
+        api_protect_course_script(true);
+        if (!$this->meetingMatchesCurrentCourseContext($meeting)) {
+            api_not_allowed(true);
+        }
+
+        return $contextQuery;
+    }
+
     /**
      * Verify that a course meeting belongs to the active course/session/group context.
-     *
-     * @param Meeting $meeting
-     *
-     * @return bool
      */
-    public function meetingMatchesCurrentCourseContext($meeting)
+    public function meetingMatchesCurrentCourseContext(Meeting $meeting): bool
     {
-        if (null === $meeting || !$meeting->isCourseMeeting()) {
+        if (!$meeting->isCourseMeeting()) {
             return true;
         }
 
@@ -1152,21 +1176,14 @@ class ZoomPlugin extends Plugin
         }
 
         $group = $meeting->getGroup();
-        $expectedGroupId = 0;
-        if (null !== $group) {
-            if (method_exists($group, 'getIid')) {
-                $expectedGroupId = (int) $group->getIid();
-            } elseif (method_exists($group, 'getId')) {
-                $expectedGroupId = (int) $group->getId();
-            }
-        }
-        if ($expectedGroupId !== api_get_group_id()) {
-            return false;
-        }
+        $expectedGroupId = null !== $group ? (int) $group->getIid() : 0;
 
-        return true;
+        return $expectedGroupId === api_get_group_id();
     }
 
+    /**
+     * @param Meeting $meeting
+     */
     public function userIsConferenceManager($meeting)
     {
         if (null === $meeting) {

@@ -348,11 +348,6 @@ if (api_is_platform_admin(true, true)) {
             Display::getMdiIcon(ObjectIcon::SESSION, 'ch-tool-icon-disabled', null, ICON_SIZE_MEDIUM, get_lang('Course sessions')),
             '#'
         );
-    } else {
-        $menu_items[] = Display::url(
-            Display::getMdiIcon(ObjectIcon::TEACHER, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Trainers')),
-            'session_admin_teachers.php'
-        );
     }
 
     $menu_items[] = Display::url(

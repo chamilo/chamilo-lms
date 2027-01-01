@@ -3808,8 +3808,7 @@ class learnpathItem
                 'lesson_location' => $this->lesson_location,
             ];
             $where = [
-                'c_id = ? AND lp_item_id = ? AND lp_view_id = ? AND view_count = ?' => [
-                    $courseId,
+                'lp_item_id = ? AND lp_view_id = ? AND view_count = ?' => [
                     $this->db_id,
                     $this->view_id,
                     $this->get_attempt_id(),

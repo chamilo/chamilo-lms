@@ -42,16 +42,30 @@ $cstudioLegacyCsrfToken = '';
 $chamiloThemeColorCss = '';
 $cstudioMdiCssFiles = [];
 $cstudioChamiloCssVersion = (string) (@filemtime(__DIR__.'/jscss/cstudio-chamilo.css') ?: '1');
+// $version is never set, so the scripts are not versioned: this one changes the HTTP method of
+// the SCORM export calls, which the server now requires, so browsers must not keep an old copy.
+$cstudioEditorJsVersion = (string) (@filemtime(__DIR__.'/jscss/oel-teachdoc.js') ?: '1');
 
 if (isset($_GET['id'])) {
     $idPage = (int) $_GET['id'];
     echo "<script>console.log('idPage = ".$idPage."');</script>";
 
+    // Allowlist: changc/changquizz must name a .css file that actually exists in colors/ or
+    // quizztheme/ respectively. basename() strips any path component first; the value is only
+    // kept when a file with that exact name (plus the .css teachdoc-render.php/view-page.php
+    // append) is really there, closing both the path-traversal read and - since an unknown
+    // value is dropped instead of kept - the reflected-output risk at its source.
     if (isset($_GET['changc'])) {
-        $changColor = $_GET['changc'];
+        $candidate = basename((string) $_GET['changc']);
+        if (is_file(api_get_path(SYS_PLUGIN_PATH).'CStudio/editor/templates/colors/'.$candidate.'.css')) {
+            $changColor = $candidate;
+        }
     }
     if (isset($_GET['changquizz'])) {
-        $changQuizzColor = $_GET['changquizz'];
+        $candidate = basename((string) $_GET['changquizz']);
+        if (is_file(api_get_path(SYS_PLUGIN_PATH).'CStudio/editor/templates/quizztheme/'.$candidate.'.css')) {
+            $changQuizzColor = $candidate;
+        }
     }
     if (isset($_GET['loadh'])) {
         $loadh = basename((string) $_GET['loadh']);
@@ -96,7 +110,8 @@ if (isset($_GET['id'])) {
     // teachers. Use the same fallback as oel_tools_teachdoc_link.php.
     $isAllowedToEdit = false;
 
-    if (!$VDB->w_api_is_anonymous()) {
+    // The plugin only edits on the portals where it is enabled (see oel_tools_teachdoc_link.php).
+    if (teachdoc_hub::create()->isEnabled() && !$VDB->w_api_is_anonymous()) {
         $isAllowedToEdit = (bool) $VDB->w_api_is_allowed_to_edit();
 
         if (!$isAllowedToEdit && function_exists('api_is_allowed_to_edit')) {
@@ -133,6 +148,12 @@ if (isset($_GET['id'])) {
     }
     echo "<script>console.log('api_get_user_id');</script>";
     $cstudioLegacyCsrfToken = savedCSRFToken($VDB->w_api_get_user_id());
+
+    if (0 !== $idPage && !oel_can_edit_page_project($idPage)) {
+        echo 'User rejected.</br></head></html>';
+
+        exit;
+    }
 
     /** @var CsrfTokenManagerInterface $csrfTokenManager */
     $csrfTokenManager = Container::$container->get(CsrfTokenManagerInterface::class);
@@ -459,7 +480,7 @@ if ($cstudioLpId > 0) {
           'apiBase' => api_get_path(WEB_PATH).'api',
       ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
     </script>
-    <script src="jscss/oel-teachdoc.js?v=<?php echo $version; ?>"></script>
+    <script src="jscss/oel-teachdoc.js?v=<?php echo $cstudioEditorJsVersion; ?>"></script>
     <script>
       window.cstudioAiConfig = <?php echo json_encode([
           'endpoint' => api_get_path(WEB_PATH).'ai/cstudio',

@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\GlobalReporting;
 
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
@@ -3353,6 +3354,55 @@ final readonly class GlobalReportingSectionQueryService
             $rowTypes['courseCoachStatus'] = Types::INTEGER;
         }
 
+        // Course learners who are live accounts of this URL (or of no URL, like the tracking list below).
+        $learnerCountExpression = '(SELECT COUNT(DISTINCT relation.user_id)
+                                      FROM session_rel_course_rel_user relation
+                                      INNER JOIN user relation_user ON relation_user.id = relation.user_id
+                                     WHERE relation.session_id = session.id AND relation.status = 0
+                                       AND relation_user.active <> :softDeleted
+                                       AND (
+                                           EXISTS (
+                                               SELECT 1
+                                                 FROM access_url_rel_user relation_url
+                                                WHERE relation_url.user_id = relation.user_id
+                                                  AND relation_url.access_url_id = :accessUrlId
+                                           )
+                                           OR NOT EXISTS (
+                                               SELECT 1
+                                                 FROM access_url_rel_user relation_url
+                                                WHERE relation_url.user_id = relation.user_id
+                                           )
+                                       ))';
+        $rowParameters['softDeleted'] = User::SOFT_DELETED;
+        $rowParameters['accessUrlId'] = $context->accessUrlId;
+        $rowTypes['softDeleted'] = Types::INTEGER;
+        $rowTypes['accessUrlId'] = Types::INTEGER;
+
+        if (!$adminMode) {
+            // Same rule as legacy SessionManager::get_users_by_session(): session-level learners of this URL.
+            $learnerCountExpression = '(SELECT COUNT(DISTINCT learner.user_id)
+                                          FROM session_rel_user learner
+                                          INNER JOIN user learner_user ON learner_user.id = learner.user_id
+                                         WHERE learner.session_id = session.id
+                                           AND learner.relation_type = :learnerRelationType
+                                           AND learner_user.active <> :softDeleted
+                                           AND (
+                                               EXISTS (
+                                                   SELECT 1
+                                                     FROM access_url_rel_user learner_url
+                                                    WHERE learner_url.user_id = learner.user_id
+                                                      AND learner_url.access_url_id = :accessUrlId
+                                               )
+                                               OR NOT EXISTS (
+                                                   SELECT 1
+                                                     FROM access_url_rel_user learner_url
+                                                    WHERE learner_url.user_id = learner.user_id
+                                               )
+                                           ))';
+            $rowParameters['learnerRelationType'] = Session::STUDENT;
+            $rowTypes['learnerRelationType'] = Types::INTEGER;
+        }
+
         $rows = $this->connection->fetchAllAssociative(
             'SELECT session.id,
                     session.title,
@@ -3362,9 +3412,7 @@ final readonly class GlobalReportingSectionQueryService
                     session.display_start_date AS displayStartDate,
                     session.display_end_date AS displayEndDate,
                     '.$courseCountExpression.' AS courses,
-                    (SELECT COUNT(DISTINCT relation.user_id)
-                       FROM session_rel_course_rel_user relation
-                      WHERE relation.session_id = session.id AND relation.status = 0) AS learners,
+                    '.$learnerCountExpression.' AS learners,
                     (SELECT COUNT(DISTINCT relation.user_id)
                        FROM session_rel_user relation
                       WHERE relation.session_id = session.id AND relation.relation_type = 3) AS coaches,
@@ -3711,8 +3759,14 @@ final readonly class GlobalReportingSectionQueryService
                    ON access_user.user_id = usr.id AND access_user.access_url_id = :accessUrlId
                LEFT JOIN session_rel_user session_relation
                    ON session_relation.user_id = usr.id AND session_relation.relation_type = 3
+                  AND EXISTS (SELECT 1 FROM access_url_rel_session session_url
+                               WHERE session_url.session_id = session_relation.session_id
+                                 AND session_url.access_url_id = :accessUrlId)
                LEFT JOIN session_rel_course_rel_user course_relation
                    ON course_relation.user_id = usr.id AND course_relation.status = 2
+                  AND EXISTS (SELECT 1 FROM access_url_rel_session course_session_url
+                               WHERE course_session_url.session_id = course_relation.session_id
+                                 AND course_session_url.access_url_id = :accessUrlId)
                LEFT JOIN track_e_login login ON login.login_user_id = usr.id
               WHERE usr.status = :teacherStatus
            GROUP BY usr.id, usr.official_code, usr.firstname, usr.lastname, usr.username, usr.email
@@ -3925,6 +3979,10 @@ final readonly class GlobalReportingSectionQueryService
     private function getExams(GlobalReportingContext $context, array $filters): array
     {
         $courseIds = $this->dashboardQueryService->getScopedCourseIds($context);
+        // Courses absent from this list are reported in full (the only case for administrators).
+        $scopedSessions = $context->isAdministrator
+            ? []
+            : array_filter($this->dashboardQueryService->getScopedCourseContexts($context), \is_array(...));
         $scoreThreshold = (int) $filters['score'];
         $meta = [
             'supportsKeyword' => false,
@@ -3984,6 +4042,9 @@ final readonly class GlobalReportingSectionQueryService
         foreach ($sessions as $session) {
             $courseId = (int) $session['courseId'];
             $sessionId = (int) $session['id'];
+            if (isset($scopedSessions[$courseId]) && !isset($scopedSessions[$courseId][$sessionId])) {
+                continue;
+            }
             $sessionsByCourse[$courseId][$sessionId] = (string) $session['title'];
             if (!isset($sessionOptions[$sessionId])) {
                 $sessionOptions[$sessionId] = [
@@ -4105,19 +4166,22 @@ final readonly class GlobalReportingSectionQueryService
             $courseId = (int) $quizRow['courseId'];
             $quizId = (int) $quizRow['quizId'];
             $resourceSessionId = (int) $quizRow['sessionId'];
-            $coursesWithTests[$courseId] = true;
             if ($resourceSessionId > 0) {
+                if (isset($scopedSessions[$courseId]) && !isset($scopedSessions[$courseId][$resourceSessionId])) {
+                    continue;
+                }
                 $sessionContexts = [
                     $resourceSessionId => $sessionsByCourse[$courseId][$resourceSessionId] ?? '',
                 ];
             } else {
-                $sessionContexts = [0 => ''];
+                $sessionContexts = isset($scopedSessions[$courseId]) ? [] : [0 => ''];
                 foreach ($sessionsByCourse[$courseId] ?? [] as $courseSessionId => $courseSessionTitle) {
                     $sessionContexts[$courseSessionId] = $courseSessionTitle;
                 }
             }
 
             foreach ($sessionContexts as $sessionId => $sessionTitle) {
+                $coursesWithTests[$courseId] = true;
                 $contextKey = $courseId.'-'.$quizId.'-'.$sessionId;
                 $contexts[$contextKey] = [
                     'id' => $contextKey,
@@ -5080,6 +5144,10 @@ final readonly class GlobalReportingSectionQueryService
             );
         }
 
+        if (!\in_array((int) $filters['courseId'], $this->allAccessUrlCourseIds($context), true)) {
+            throw new AccessDeniedHttpException('The requested course is outside the current access URL.');
+        }
+
         $where = [
             'resource_link.c_id = :courseId',
             'quiz.iid = :exerciseId',
@@ -5361,6 +5429,10 @@ final readonly class GlobalReportingSectionQueryService
 
         if ((int) $filters['courseId'] <= 0) {
             return $this->result($filters, $title, 0, [], $columns, [], [], $meta);
+        }
+
+        if (!\in_array((int) $filters['courseId'], $this->allAccessUrlCourseIds($context), true)) {
+            throw new AccessDeniedHttpException('The requested course is outside the current access URL.');
         }
 
         $where = ['exercise.c_id = :courseId'];
@@ -5878,6 +5950,33 @@ final readonly class GlobalReportingSectionQueryService
         if ([] === $sessionIds || !$this->hasTables(['c_student_publication', 'resource_link'])) {
             return $this->emptyResult($filters, 'Works in session report', []);
         }
+        $parameters = ['sessionIds' => $sessionIds];
+        $types = ['sessionIds' => ArrayParameterType::INTEGER];
+        $coachCondition = '';
+        if (!$context->isAdministrator && !$context->isHumanResourcesManager && !$context->isSessionAdministratorOnly) {
+            // A coach: the courses he coaches (every course of a session he is general coach of), not every course
+            // of the session. The works definitions of the other courses are an agenda matter only.
+            $coachCondition = ' AND (
+                    EXISTS (SELECT 1 FROM session_rel_user general_coach
+                             WHERE general_coach.session_id = resource_link.session_id
+                               AND general_coach.user_id = :coachId
+                               AND general_coach.relation_type = :generalCoachRelationType)
+                 OR EXISTS (SELECT 1 FROM session_rel_course_rel_user course_coach
+                             WHERE course_coach.session_id = resource_link.session_id
+                               AND course_coach.c_id = resource_link.c_id
+                               AND course_coach.user_id = :coachId
+                               AND course_coach.status = :courseCoachStatus))';
+            $parameters += [
+                'coachId' => $context->currentUserId(),
+                'generalCoachRelationType' => self::SESSION_RELATION_TYPE_GENERAL_COACH,
+                'courseCoachStatus' => self::SESSION_STATUS_COURSE_COACH,
+            ];
+            $types += [
+                'coachId' => Types::INTEGER,
+                'generalCoachRelationType' => Types::INTEGER,
+                'courseCoachStatus' => Types::INTEGER,
+            ];
+        }
         $rows = $this->connection->fetchAllAssociative(
             'SELECT publication.iid AS id,
                     session.title AS session,
@@ -5894,10 +5993,10 @@ final readonly class GlobalReportingSectionQueryService
                INNER JOIN session ON session.id = resource_link.session_id
               WHERE resource_link.session_id IN (:sessionIds)
                 AND resource_link.deleted_at IS NULL
-                AND publication.parent_id IS NOT NULL
+                AND publication.parent_id IS NOT NULL'.$coachCondition.'
            ORDER BY session.title, course.title, publication.sent_date DESC',
-            ['sessionIds' => $sessionIds],
-            ['sessionIds' => ArrayParameterType::INTEGER],
+            $parameters,
+            $types,
         );
         foreach ($rows as &$row) {
             $row['id'] = (int) $row['id'];

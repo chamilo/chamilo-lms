@@ -162,6 +162,19 @@ class LoginAsAuthorizationCheckerTest extends AbstractApiTest
     }
 
     /**
+     * The HRM relation is platform-wide, so it must not reach an account of another portal.
+     */
+    public function testHrManagerCannotImpersonateFollowedStudentOfAnotherUrl(): void
+    {
+        $drh = $this->createUser('login_as_drh_url', '', '', 'ROLE_HR');
+        $student = $this->createUser('login_as_drh_foreign_student');
+        $this->linkRrhh($student, $drh);
+        $this->moveToOtherUrl($student);
+
+        $this->assertFalse($this->decide($drh, $student));
+    }
+
+    /**
      * Legacy parity: belonging to a session the DRH coaches must NOT grant impersonation
      * rights — only the direct RRHH relation does.
      */
@@ -297,5 +310,26 @@ class LoginAsAuthorizationCheckerTest extends AbstractApiTest
 
         $sessionRepo->addUserInCourse(Session::STUDENT, $student, $course, $session);
         $sessionRepo->update($session);
+    }
+
+    private function moveToOtherUrl(User $user, ?AccessUrl $url = null): AccessUrl
+    {
+        $em = $this->getEntityManager();
+        if (null === $url) {
+            $url = (new AccessUrl())
+                ->setUrl('https://other-portal.example.com/')
+                ->setDescription('')
+                ->setActive(1)
+                ->setCreator($this->getUser('admin'))
+                ->setParent($this->getAccessUrl())
+            ;
+            $em->persist($url);
+        }
+        foreach ($user->getPortals() as $portal) {
+            $portal->setUrl($url);
+        }
+        $em->flush();
+
+        return $url;
     }
 }

@@ -11,6 +11,7 @@ use ApiPlatform\Doctrine\Orm\Util\QueryNameGeneratorInterface;
 use ApiPlatform\Metadata\Operation;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CourseBundle\Entity\CBlog;
 use Chamilo\CourseBundle\Entity\CBlogAttachment;
 use Chamilo\CourseBundle\Entity\CBlogComment;
 use Chamilo\CourseBundle\Entity\CBlogPost;
@@ -22,10 +23,10 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 /**
- * Scopes blog sub-resource collections to the course resolved from the session
+ * Scopes the blog and blog sub-resource collections to the course resolved from the session
  * (CidReqHelper) — the same course that gated the operation's contextual role.
  *
- * These entities do not extend AbstractResource, so their course link lives on
+ * The sub-resources do not extend AbstractResource, so their course link lives on
  * the related CBlog (project). Without this extension the collections declare no
  * course filter, so any authenticated user enrolled in one course could list
  * another course's blog data straight from the collection endpoint (IDOR).
@@ -45,6 +46,7 @@ final class CBlogCourseLinkExtension implements QueryCollectionExtensionInterfac
      * scoped through post.blog.
      */
     private const array BLOG_PATHS = [
+        CBlog::class => [null, null],
         CBlogPost::class => [null, 'blog'],
         CBlogTask::class => [null, 'blog'],
         CBlogTaskRelUser::class => [null, 'blog'],
@@ -81,9 +83,14 @@ final class CBlogCourseLinkExtension implements QueryCollectionExtensionInterfac
             $blogFromAlias = 'blog_cl_inter';
         }
 
+        // A blog holds its resource node itself.
+        if (null !== $blogRelation) {
+            $queryBuilder->innerJoin("$blogFromAlias.$blogRelation", 'blog_cl');
+            $blogFromAlias = 'blog_cl';
+        }
+
         $queryBuilder
-            ->innerJoin("$blogFromAlias.$blogRelation", 'blog_cl')
-            ->innerJoin('blog_cl.resourceNode', 'blog_cl_node')
+            ->innerJoin("$blogFromAlias.resourceNode", 'blog_cl_node')
             ->innerJoin('blog_cl_node.resourceLinks', 'blog_cl_links')
             ->distinct()
         ;

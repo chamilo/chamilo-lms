@@ -45,6 +45,19 @@ class CreateStudentPublicationCommentAction extends BaseResourceFileAction
 
         $commentEntity = new CStudentPublicationComment();
 
+        // A learner may reply with text only. Refuse the files before anything is stored.
+        if ($request->files->count() > 0) {
+            $target = $publicationRepo->find((int) $request->request->get('submissionId'));
+            $uploader = $security->getUser();
+
+            if (!$target instanceof CStudentPublication
+                || !$uploader instanceof User
+                || !$this->isAllowedToGrade($target, $uploader, $security)
+            ) {
+                throw new AccessDeniedHttpException('You are not allowed to attach files to comments.');
+            }
+        }
+
         $hasFile = (bool) $request->files->get('uploadFile');
         $hasComment = '' !== trim((string) $request->request->get('comment'));
 

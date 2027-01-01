@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Entity;
 
 use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
 use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
@@ -65,6 +66,12 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[Gedmo\Tree(type: 'nested')]
 class BranchSync
 {
+    /**
+     * Any logged-in user reads a branch (title and floor plan) to pick a room. The contact,
+     * network and synchronisation data are for administrators only.
+     */
+    private const string ADMIN_ONLY = "is_granted('ROLE_ADMIN')";
+
     #[Groups(['branch:list', 'branch:read', 'room:list', 'room:read'])]
     #[ORM\Column(name: 'id', type: 'integer')]
     #[ORM\Id]
@@ -75,6 +82,7 @@ class BranchSync
     #[ORM\JoinColumn(name: 'access_url_id', referencedColumnName: 'id')]
     protected ?AccessUrl $url = null;
 
+    #[ApiProperty(security: self::ADMIN_ONLY)]
     #[Groups(['branch:read'])]
     #[ORM\Column(name: 'unique_id', type: 'string', length: 50, nullable: false, unique: true)]
     protected string $uniqueId;
@@ -85,71 +93,86 @@ class BranchSync
     #[ORM\Column(name: 'title', type: 'string', length: 250)]
     protected string $title;
 
+    #[ApiProperty(security: self::ADMIN_ONLY)]
     #[Groups(['branch:read', 'branch:write'])]
     #[Assert\Length(max: 2000)]
     #[ORM\Column(name: 'description', type: 'text', nullable: true)]
     protected ?string $description = null;
 
+    #[ApiProperty(security: self::ADMIN_ONLY)]
     #[Groups(['branch:read', 'branch:write'])]
     #[Assert\Length(max: 40)]
     #[ORM\Column(name: 'branch_ip', type: 'string', length: 40, nullable: true, unique: false)]
     protected ?string $branchIp = null;
 
+    #[ApiProperty(security: self::ADMIN_ONLY)]
     #[Groups(['branch:read', 'branch:write'])]
     #[Assert\Range(min: -90, max: 90)]
     #[ORM\Column(name: 'latitude', type: 'decimal', precision: 10, scale: 8, nullable: true, unique: false)]
     protected ?string $latitude = null;
 
+    #[ApiProperty(security: self::ADMIN_ONLY)]
     #[Groups(['branch:read', 'branch:write'])]
     #[Assert\Range(min: -180, max: 180)]
     #[ORM\Column(name: 'longitude', type: 'decimal', precision: 11, scale: 8, nullable: true, unique: false)]
     protected ?string $longitude = null;
 
+    #[ApiProperty(security: self::ADMIN_ONLY)]
     #[Groups(['branch:read', 'branch:write'])]
     #[ORM\Column(name: 'dwn_speed', type: 'integer', nullable: true, unique: false)]
     protected ?int $dwnSpeed = null;
 
+    #[ApiProperty(security: self::ADMIN_ONLY)]
     #[Groups(['branch:read', 'branch:write'])]
     #[ORM\Column(name: 'up_speed', type: 'integer', nullable: true, unique: false)]
     protected ?int $upSpeed = null;
 
+    #[ApiProperty(security: self::ADMIN_ONLY)]
     #[Groups(['branch:read', 'branch:write'])]
     #[ORM\Column(name: 'delay', type: 'integer', nullable: true, unique: false)]
     protected ?int $delay = null;
 
+    #[ApiProperty(security: self::ADMIN_ONLY)]
     #[Groups(['branch:read', 'branch:write'])]
     #[Assert\Email]
     #[Assert\Length(max: 250)]
     #[ORM\Column(name: 'admin_mail', type: 'string', length: 250, nullable: true, unique: false)]
     protected ?string $adminMail = null;
 
+    #[ApiProperty(security: self::ADMIN_ONLY)]
     #[Groups(['branch:read', 'branch:write'])]
     #[Assert\Length(max: 250)]
     #[ORM\Column(name: 'admin_name', type: 'string', length: 250, nullable: true, unique: false)]
     protected ?string $adminName = null;
 
+    #[ApiProperty(security: self::ADMIN_ONLY)]
     #[Groups(['branch:read', 'branch:write'])]
     #[Assert\Length(max: 40)]
     #[Assert\Regex(pattern: '/^[\d\s\+\-\(\)\.]*$/', message: 'Only digits, spaces, +, -, (, ), and . are allowed.')]
     #[ORM\Column(name: 'admin_phone', type: 'string', length: 250, nullable: true, unique: false)]
     protected ?string $adminPhone = null;
 
+    #[ApiProperty(security: self::ADMIN_ONLY)]
     #[Groups(['branch:read'])]
     #[ORM\Column(name: 'last_sync_trans_id', type: 'integer', nullable: true, unique: false)]
     protected ?int $lastSyncTransId = null;
 
+    #[ApiProperty(security: self::ADMIN_ONLY)]
     #[Groups(['branch:read'])]
     #[ORM\Column(name: 'last_sync_trans_date', type: 'datetime', nullable: true, unique: false)]
     protected ?DateTime $lastSyncTransDate = null;
 
+    #[ApiProperty(security: self::ADMIN_ONLY)]
     #[Groups(['branch:read'])]
     #[ORM\Column(name: 'last_sync_type', type: 'string', length: 20, nullable: true, unique: false)]
     protected ?string $lastSyncType = null;
 
+    #[ApiProperty(security: self::ADMIN_ONLY)]
     #[Groups(['branch:read'])]
     #[ORM\Column(name: 'ssl_pub_key', type: 'string', length: 250, nullable: true, unique: false)]
     protected ?string $sslPubKey;
 
+    #[ApiProperty(security: self::ADMIN_ONLY)]
     #[Groups(['branch:read'])]
     #[ORM\Column(name: 'branch_type', type: 'string', length: 250, nullable: true, unique: false)]
     protected ?string $branchType = null;

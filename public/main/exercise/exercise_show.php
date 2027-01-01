@@ -57,7 +57,7 @@ if (!$exportTypeAllResults) {
             api_not_allowed($printHeaders);
         }
     } else {
-        api_protect_course_script($printHeaders, false, true);
+        api_protect_course_script($printHeaders, false, TOOL_QUIZ);
 
         // The access checks below apply to the current course, so the attempt must belong to it.
         if ((int) ($track_exercise_info['c_id'] ?? 0) !== api_get_course_int_id()) {
@@ -116,7 +116,8 @@ $is_allowedToEdit =
     api_is_allowed_to_edit(null, true) ||
     api_is_course_tutor() ||
     api_is_session_admin() ||
-    api_is_drh() ||
+    api_is_hrm_of_course() ||
+    (api_is_hrm() && UserManager::is_user_followed_by_drh($student_id, $currentUserId)) ||
     api_is_student_boss() ||
     $exportTypeAllResults;
 

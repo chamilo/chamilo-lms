@@ -31,6 +31,12 @@ $parentId = $parent->getIid();
 
 protectWork(api_get_course_info(), $parentId, user_is_author($id));
 
+// protectWork() above only checks the parent folder, which may be shared with several sessions. The submission
+// itself must match the current course and session exactly.
+if (!workIsInCourseSession($id, api_get_course_int_id(), api_get_session_id())) {
+    api_not_allowed(true);
+}
+
 $action = $_REQUEST['action'] ?? null;
 $page = $_REQUEST['page'] ?? null;
 
@@ -192,7 +198,7 @@ if (!$canViewWork) {
     api_not_allowed(true);
 }
 
-if ((api_is_allowed_to_edit() || api_is_coach()) || api_is_drh()) {
+if ((api_is_allowed_to_edit() || api_is_coach()) || api_is_hrm_of_course()) {
     $urlDir = api_get_path(WEB_CODE_PATH).'work/work_list_all.php?id='.$folderData['iid'].'&'.api_get_cidreq();
 } else {
     $urlDir = api_get_path(WEB_CODE_PATH).'work/work_list.php?id='.$folderData['iid'].'&'.api_get_cidreq();
@@ -227,6 +233,15 @@ if ('edit' === $page) {
 
 switch ($action) {
     case 'send_comment':
+        // The comment form carries the token (it also sets the score and uploads a correction).
+        if (!workActionTokenIsValid('post')) {
+            api_not_allowed(true);
+        }
+        $commentRequest = Container::getRequest();
+        if (!$isCourseManager && ($commentRequest->files->get('attachment') || $commentRequest->files->get('file'))) {
+            api_not_allowed(true);
+        }
+
         if (isset($_FILES['attachment'])) {
             $_POST['attachment'] = $_FILES['attachment'];
         }
@@ -274,6 +289,16 @@ switch ($action) {
         exit;
 
     case 'delete_attachment':
+        // Only the author of the comment or a manager, and only for a comment of this submission.
+        if (!workActionTokenIsValid('get') || !workCommentFileIsDeletable(
+            (int) ($_REQUEST['comment_id'] ?? 0),
+            (int) $workId,
+            (int) api_get_user_id(),
+            $isCourseManager
+        )) {
+            api_not_allowed(true);
+        }
+
         deleteCommentFile(
             (int) ($_REQUEST['comment_id'] ?? 0),
             api_get_course_info()
@@ -284,6 +309,9 @@ switch ($action) {
         exit;
 
     case 'delete_correction':
+        if (!workActionTokenIsValid('get')) {
+            api_not_allowed(true);
+        }
         if ($allowEdition) {
             deleteCorrection($work);
             Display::addFlash(Display::return_message(get_lang('Deleted')));
@@ -320,7 +348,9 @@ if (null !== $correctionNode) {
         ).'?'.api_get_cidreq();
 
     if ($allowEdition) {
-        $deleteCorrectionUrl = api_get_self().'?action=delete_correction&id='.$id.'&'.api_get_cidreq().work_view_get_origin_query();
+        $deleteCorrectionUrl = workActionUrl(
+            api_get_self().'?action=delete_correction&id='.$id.'&'.api_get_cidreq().work_view_get_origin_query()
+        );
     }
 }
 

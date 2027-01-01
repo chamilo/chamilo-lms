@@ -20,6 +20,11 @@ services:
         tags:
             - {name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 9}
 
+    # Same priority as the CSRF check, before the firewall (8) ends the session.
+    Chamilo\CoreBundle\EventListener\LogoutConfirmationListener:
+        tags:
+            - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 9 }
+
     Chamilo\CoreBundle\EventListener\CidReqListener:
         tags:
             - {name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 6}
@@ -166,6 +171,16 @@ services:
             - name: kernel.event_listener
               event: Symfony\Component\Security\Http\Event\CheckPassportEvent
 
+    # Refuses a disabled, soft-deleted or expired account on every firewall (no dispatcher:
+    # bubbles to all of them, see AccountStatusAuthenticationListener's own docblock). Priority
+    # -15: after CheckCredentialsListener (0), so a wrong password on an inactive/expired/
+    # soft-deleted account still gets the same generic response as an unknown username instead
+    # of revealing the account's status before the password is even verified; after
+    # AccountStatusListener (-10), which keeps its own message where it applies.
+    Chamilo\CoreBundle\EventListener\AccountStatusAuthenticationListener:
+        tags:
+            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\CheckPassportEvent, method: checkAccountStatus, priority: -15 }
+
     Chamilo\CoreBundle\EventListener\ApiPasswordLoginMfaListener:
         tags:
             - name: kernel.event_listener
@@ -187,3 +202,7 @@ services:
               dispatcher: security.event_dispatcher.main
               method: onMainPassport
               priority: -10
+
+    Chamilo\CoreBundle\EventListener\ApiPasswordLoginTermsListener:
+        tags:
+            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\CheckPassportEvent, dispatcher: security.event_dispatcher.api, priority: -30 }

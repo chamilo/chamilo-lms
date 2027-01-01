@@ -3,6 +3,7 @@
 
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use League\Flysystem\FilesystemOperator;
 
@@ -86,20 +87,50 @@ switch ($action) {
         echo json_encode(['labels' => $labels, 'data' => $data]);
         exit;
     case 'add_student_to_boss':
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+            http_response_code(405);
+            exit;
+        }
+
         $studentId = isset($_GET['student_id']) ? (int) $_GET['student_id'] : 0;
         $bossId = isset($_GET['boss_id']) ? (int) $_GET['boss_id'] : 0;
 
-        if ($studentId && $bossId) {
+        // This is a genuine edit of the student's own account (their boss list is replaced), and a
+        // grant of access to the boss: both must pass the same canEditUser() rule UserVoter::EDIT
+        // already applies elsewhere, not just "some URL I manage" by id -- isUserManaged() alone
+        // would miss, for instance, that only an unrestricted admin may act on another
+        // ROLE_GLOBAL_ADMIN. Missing/invalid ids resolve to no entity and so fail closed.
+        $currentUserEntity = api_get_user_entity(api_get_user_id());
+        $accessUrlScopeHelper = Container::$container->get(AccessUrlScopeHelper::class);
+        $studentEntity = $studentId ? api_get_user_entity($studentId) : null;
+        $bossEntity = $bossId ? api_get_user_entity($bossId) : null;
+        $studentIsManaged = $currentUserEntity && $studentEntity
+            && $accessUrlScopeHelper->canEditUser($currentUserEntity, $studentEntity);
+        $bossIsManaged = $currentUserEntity && $bossEntity
+            && $accessUrlScopeHelper->canEditUser($currentUserEntity, $bossEntity);
+
+        if ($studentId && $bossId && $studentIsManaged && $bossIsManaged) {
             UserManager::subscribeUserToBossList($studentId, [$bossId], true);
         }
 
-        echo Statistics::getBossTable($bossId);
+        echo $bossIsManaged ? Statistics::getBossTable($bossId) : '';
         exit;
         break;
     case 'get_user_session':
         $list = [];
 
         $urlList = Container::getAccessUrlRepository()->findAll($order);
+        // An admin of one access URL (or one subtree, in a hierarchy) must only see that URL's (or
+        // subtree's) own sessions here, not every portal's -- only a genuinely unrestricted admin
+        // sees them all.
+        $currentUserEntity = api_get_user_entity(api_get_user_id());
+        if ($currentUserEntity) {
+            $accessUrlScopeHelper = Container::$container->get(AccessUrlScopeHelper::class);
+            $urlList = array_filter(
+                $urlList,
+                fn ($url) => $accessUrlScopeHelper->isUrlManaged($currentUserEntity, (int) $url->getId())
+            );
+        }
         $sessionUrl = api_get_path(WEB_CODE_PATH).'session/resume_session.php?id_session=';
 
         $start = isset($_GET['start']) ? Database::escape_string(api_get_utc_datetime($_GET['start'])) : api_get_utc_datetime();
@@ -331,16 +362,12 @@ switch ($action) {
         $startDate = isset($_REQUEST['date_start']) ? $_REQUEST['date_start'] : '';
         $endDate = isset($_REQUEST['date_end']) ? $_REQUEST['date_end'] : '';
 
-        $extraConditions = '';
-        if (!empty($startDate) && !empty($endDate)) {
-            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $startDate) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $endDate)) {
-                $startDate = '';
-                $endDate = '';
-            } else {
-                $startDate = Database::escape_string($startDate);
-                $endDate = Database::escape_string($endDate);
-                $extraConditions .= " AND created_at BETWEEN '$startDate' AND '$endDate' ";
-            }
+        $createdBetween = null;
+        if (!empty($startDate) && !empty($endDate)
+            && preg_match('/^\d{4}-\d{2}-\d{2}$/', $startDate)
+            && preg_match('/^\d{4}-\d{2}-\d{2}$/', $endDate)
+        ) {
+            $createdBetween = [$startDate, $endDate];
         }
 
         switch ($filter) {
@@ -352,8 +379,9 @@ switch ($action) {
                     false,
                     false,
                     null,
-                    $extraConditions,
-                    true
+                    '',
+                    true,
+                    $createdBetween
                 );
                 $conditions = ['active' => 0];
                 $noActive = UserManager::getUserListExtraConditions(
@@ -362,8 +390,9 @@ switch ($action) {
                     false,
                     false,
                     null,
-                    $extraConditions,
-                    true
+                    '',
+                    true,
+                    $createdBetween
                 );
 
                 $all = [
@@ -384,8 +413,9 @@ switch ($action) {
                         false,
                         false,
                         null,
-                        $extraConditions,
-                    false
+                        '',
+                    false,
+                        $createdBetween
                     );
 
                 $userIdList = array_column($users, 'user_id');
@@ -438,8 +468,9 @@ switch ($action) {
                         false,
                         false,
                         null,
-                        $extraConditions,
-                        true
+                        '',
+                        true,
+                        $createdBetween
                     );
                 }
 
@@ -456,8 +487,9 @@ switch ($action) {
                     false,
                     false,
                     null,
-                    $extraConditions,
-                    false
+                    '',
+                    false,
+                    $createdBetween
                 );
 
                 $userIdList = array_column($users, 'user_id');
@@ -497,8 +529,9 @@ switch ($action) {
                     false,
                     false,
                     null,
-                    $extraConditions,
-                    false
+                    '',
+                    false,
+                    $createdBetween
                 );
 
                 $userIdList = array_column($users, 'user_id');
@@ -557,8 +590,9 @@ switch ($action) {
                     false,
                     false,
                     null,
-                    $extraConditions,
-                    false
+                    '',
+                    false,
+                    $createdBetween
                 );
 
                 $userIdList = array_column($users, 'user_id');
@@ -597,8 +631,9 @@ switch ($action) {
                     false,
                     false,
                     null,
-                    $extraConditions,
-                    false
+                    '',
+                    false,
+                    $createdBetween
                 );
 
                 $userIdList = array_column($users, 'user_id');
@@ -631,8 +666,9 @@ switch ($action) {
                     false,
                     false,
                     null,
-                    $extraConditions,
-                    false
+                    '',
+                    false,
+                    $createdBetween
                 );
 
                 $total = count($users);
@@ -700,6 +736,11 @@ switch ($action) {
         $statusCondition = '';
         if (!empty($statusId)) {
             $statusCondition .= " AND status = $statusId ";
+        }
+        // Only the sessions of the current URL (the date block above is regex-checked, so safe to interpolate).
+        if (api_is_multiple_url_enabled()) {
+            $statusCondition .= ' AND id IN (SELECT session_id FROM '.Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION)
+                .' WHERE access_url_id = '.api_get_current_access_url_id().') ';
         }
 
         switch ($filter) {

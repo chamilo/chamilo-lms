@@ -24,7 +24,9 @@ $course_id = api_get_course_int_id();
 $session_id = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : api_get_session_id();
 $course_code = isset($_REQUEST['cidReq']) ? $_REQUEST['cidReq'] : api_get_course_id();
 $currentUserId = api_get_user_id();
-$exeId = isset($_REQUEST['exe_id']) ? $_REQUEST['exe_id'] : 0;
+// Cast once, here: every later use (including the row lock taken before saving an attempt) must resolve to the
+// same id.
+$exeId = isset($_REQUEST['exe_id']) ? (int) $_REQUEST['exe_id'] : 0;
 
 switch ($action) {
     case 'get_exercise_by_course':
@@ -321,8 +323,8 @@ switch ($action) {
                     );
                 }
                 $array = [
-                    $row['firstname'],
-                    $row['lastname'],
+                    htmlspecialchars((string) $row['firstname'], ENT_QUOTES, 'UTF-8'),
+                    htmlspecialchars((string) $row['lastname'], ENT_QUOTES, 'UTF-8'),
                     $timeInfo,
                     $row['count_questions'],
                     round($row['score'] * 100).'%',
@@ -334,11 +336,18 @@ switch ($action) {
         echo json_encode($response);
         break;
     case 'update_exercise_list_order':
-        if (api_is_allowed_to_edit(null, true)) {
+        // The order may only be written for the session of the current context, and only for tests of this course.
+        if (api_is_allowed_to_edit(null, true)
+            && $session_id === (int) api_get_session_id()
+            && is_array($_REQUEST['exercise_list'] ?? null)
+        ) {
             // Close the session as we don't need it any further
             session_write_close();
 
-            $new_list = $_REQUEST['exercise_list'];
+            $new_list = array_filter(
+                $_REQUEST['exercise_list'],
+                static fn ($id): bool => ExerciseLib::exerciseBelongsToCourse((int) $id, (int) $course_id, (int) $session_id)
+            );
             $table = Database::get_course_table(TABLE_QUIZ_ORDER);
             $counter = 1;
             //Drop all
@@ -591,6 +600,24 @@ switch ($action) {
                     " limit {$exercise_stat_info['expired_time_control']}"
                 );
             }
+            exit;
+        }
+
+        // Lock the attempt row until the whole save is done: otherwise two concurrent requests could both pass the
+        // check above and rewrite the answers of an attempt that one of them already closed. Every exit before the
+        // commit rolls the writes back.
+        $lockConnection = Container::getEntityManager()->getConnection();
+        $lockConnection->beginTransaction();
+        if (false === $lockConnection->fetchOne('SELECT exe_id FROM track_e_exercises WHERE exe_id = ? FOR UPDATE', [$exeId])) {
+            $lockConnection->rollBack();
+            echo json_encode(['error' => true]);
+            exit;
+        }
+        // Read again now that the row is locked: everything below must come from this read.
+        $exercise_stat_info = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
+        if (!$objExercise->canSaveAnswersInAttempt($exercise_stat_info)) {
+            $lockConnection->rollBack();
+            echo json_encode(['error' => true, 'closed' => true]);
             exit;
         }
 
@@ -944,6 +971,9 @@ switch ($action) {
         $questionsCount = count(explode(',', $exercise_stat_info['data_tracking']));
         $savedAnswersCount = $objExercise->countUserAnswersSavedInExercise($exeId);
 
+        // Everything saved: release the row lock.
+        $lockConnection->commit();
+
         if ($savedAnswersCount !== $questionsCount) {
             $savedQuestionsMessage = Display::span(
                 sprintf(get_lang('%d / %d answers saved.'), $savedAnswersCount, $questionsCount),
@@ -1170,7 +1200,11 @@ switch ($action) {
         session_write_close();
 
         $track = ExerciseLib::get_exercise_track_exercise_info((int) $exeId);
-        if (empty($track)) {
+        // Only the owner can sign an attempt, in the current course.
+        if (empty($track)
+            || (int) $track['exe_user_id'] !== (int) $currentUserId
+            || (int) $track['c_id'] !== (int) $course_id
+        ) {
             echo 'Exercise attempt was not found.';
             exit;
         }

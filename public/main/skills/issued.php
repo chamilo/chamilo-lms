@@ -6,6 +6,8 @@ use Chamilo\CoreBundle\Entity\Level;
 use Chamilo\CoreBundle\Entity\SkillRelUser;
 use Chamilo\CoreBundle\Entity\SkillRelUserComment;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\State\Skill\SkillAssignmentAccessChecker;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
  * Show information about the issued badge.
@@ -193,7 +195,17 @@ if ($profile) {
     }
 }
 
-$allowToEdit = SkillModel::isAllowed($user->getId(), false);
+// SkillModel::isAllowed() also lets $user manage their OWN issued skill (it is a READ gate reused
+// here), which let a student edit their own acquired level or post self-attributed feedback below.
+// Only an admin, the user's own student boss, or a following HR manager may actually do either.
+$allowToEdit = false;
+
+try {
+    Container::$container->get(SkillAssignmentAccessChecker::class)->assertCanManage($user);
+    $allowToEdit = true;
+} catch (AccessDeniedHttpException) {
+    $allowToEdit = false;
+}
 
 if ($showLevels && $allowToEdit) {
     $formAcquiredLevel = new FormValidator('acquired_level');

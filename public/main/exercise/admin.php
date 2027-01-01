@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Chamilo\CoreBundle\Framework\Container;
 use ChamiloSession as Session;
 
 /**
@@ -75,19 +76,30 @@ $requestedQuestionIds = [
     $_GET['modifyAnswers'] ?? 0,
     $_GET['deleteQuestion'] ?? 0,
     $_REQUEST['clone_question'] ?? 0,
+    $_GET['mad_admin'] ?? 0,
+    $_GET['hotspotadmin'] ?? 0,
 ];
 if ($exerciseId > 0
-    && !ExerciseLib::exerciseBelongsToCourse($exerciseId, api_get_course_int_id(), $sessionId)
+    && (!ExerciseLib::exerciseBelongsToCourse($exerciseId, api_get_course_int_id(), $sessionId)
+        || !ExerciseLib::canModifyInCurrentSession('c_quiz', $exerciseId))
 ) {
     Exercise::cleanSessionVariables();
     api_not_allowed(true);
 }
 foreach ($requestedQuestionIds as $requestedQuestionId) {
     if (!empty($requestedQuestionId)
-        && !ExerciseLib::questionBelongsToCourse((int) $requestedQuestionId, api_get_course_int_id(), $sessionId)
+        && (!ExerciseLib::questionBelongsToCourse((int) $requestedQuestionId, api_get_course_int_id(), $sessionId)
+            || !ExerciseLib::canModifyInCurrentSession('c_quiz_question', (int) $requestedQuestionId))
     ) {
         api_not_allowed(true);
     }
+}
+
+// Removing and copying a question are plain GET links: they carry the 'exercise' token.
+if ((!empty($_GET['deleteQuestion']) || !empty($_REQUEST['clone_question']))
+    && !Security::check_token('request', null, 'exercise')
+) {
+    api_not_allowed(true);
 }
 
 $newQuestion = $_GET['newQuestion'] ?? 0;
@@ -156,6 +168,15 @@ $_course = api_get_course_info();
 
 // tables used in the exercise tool.
 if (!empty($_GET['action']) && 'exportqti2' === $_GET['action'] && !empty($_GET['questionId'])) {
+    // Only export a question of the current course (and session), not any question id.
+    $questionInCourse = Container::getQuestionRepository()->findInCourseContext(
+        (int) $_GET['questionId'],
+        api_get_course_entity(),
+        api_get_session_entity()
+    );
+    if (null === $questionInCourse) {
+        api_not_allowed(true);
+    }
     require_once 'export/qti2/qti2_export.php';
     $export = export_question_qti($_GET['questionId'], true);
     $qid = (int) $_GET['questionId'];

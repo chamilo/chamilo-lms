@@ -1916,8 +1916,9 @@ class SurveyManager
      * @param int   $answered (1 = answered 0 = not answered)
      *
      * @return string
+     * @param int[]|null $allowedSessionIds when given, only the invitations of these sessions are reported
      */
-    public static function surveyReport($userInfo, $answered = 0)
+    public static function surveyReport($userInfo, $answered = 0, ?array $allowedSessionIds = null)
     {
         $userId = isset($userInfo['user_id']) ? (int) $userInfo['user_id'] : 0;
         $answered = (int) $answered;
@@ -1959,6 +1960,10 @@ class SurveyManager
                 $courseId = $course->getId();
                 $courseCode = $course->getCode();
                 $sessionId = $invitation->getSession() ? $invitation->getSession()->getId() : 0;
+
+                if (null !== $allowedSessionIds && !in_array($sessionId, $allowedSessionIds, true)) {
+                    continue;
+                }
 
                 if (!empty($answered)) {
                     // check if user is subscribed to the course/session
@@ -2016,7 +2021,9 @@ class SurveyManager
                         $userId,
                         false,
                         false,
-                        false
+                        false,
+                        0,
+                        null !== $allowedSessionIds ? $sessionId : null
                     );
                     $table->setCellContents(++$row, 0, $answers);
                     $table->setCellContents(++$row, 1, '');
@@ -2191,5 +2198,62 @@ class SurveyManager
         );
 
         return false !== $found;
+    }
+
+    /**
+     * Tells whether a user holds an invitation to the given survey in the given course: answering a survey is
+     * only open to those invited (anonymous links work through their invitation code, not through this).
+     */
+    public static function userIsInvitedToSurvey(int $userId, int $surveyId, int $courseId): bool
+    {
+        if ($userId <= 0 || $surveyId <= 0 || $courseId <= 0) {
+            return false;
+        }
+
+        return false !== Database::getManager()->getConnection()->fetchOne(
+            'SELECT iid FROM c_survey_invitation WHERE user_id = ? AND survey_id = ? AND c_id = ? LIMIT 1',
+            [$userId, $surveyId, $courseId]
+        );
+    }
+
+    /**
+     * Tells whether a user may write a survey into the given target course (and session): the course must exist,
+     * the session (when given) must contain the course, and the user must be a platform admin, a teacher of the
+     * course or (for a session) a coach of the course in that session. copy_survey.php used to trust the target
+     * posted by the form.
+     */
+    public static function canCopySurveyTo(int $userId, int $courseId, int $sessionId, bool $isPlatformAdmin): bool
+    {
+        if ($courseId <= 0 || $sessionId < 0 || $userId <= 0) {
+            return false;
+        }
+
+        $connection = Database::getManager()->getConnection();
+        if (false === $connection->fetchOne('SELECT id FROM course WHERE id = ?', [$courseId])) {
+            return false;
+        }
+
+        if ($sessionId > 0 && false === $connection->fetchOne(
+            'SELECT id FROM session_rel_course WHERE session_id = ? AND c_id = ?',
+            [$sessionId, $courseId]
+        )) {
+            return false;
+        }
+
+        if ($isPlatformAdmin) {
+            return true;
+        }
+
+        if (false !== $connection->fetchOne(
+            'SELECT id FROM course_rel_user WHERE c_id = ? AND user_id = ? AND status = 1',
+            [$courseId, $userId]
+        )) {
+            return true;
+        }
+
+        return $sessionId > 0 && false !== $connection->fetchOne(
+            'SELECT id FROM session_rel_course_rel_user WHERE session_id = ? AND c_id = ? AND user_id = ? AND status = 2',
+            [$sessionId, $courseId, $userId]
+        );
     }
 }

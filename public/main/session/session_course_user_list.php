@@ -62,6 +62,14 @@ if (!list($sessionTitle, $courseTitle) = Database::fetch_row($result)) {
     exit;
 }
 
+// Keep the token of the session: regenerating it on every request would invalidate the one of the page that
+// sent the request. Legacy pages are not covered by CsrfProtectionListener.
+$token = Security::get_existing_token();
+
+if (in_array($action, ['delete', 'add'], true) && !Security::check_token('request')) {
+    api_not_allowed(true);
+}
+
 switch ($action) {
     case 'delete':
         foreach ($checkedIds as $userId) {
@@ -176,6 +184,7 @@ echo '    </div>';
 echo '  </div>';
 
 echo '<form method="post" action="'.$selfUrl.'&sort='.$sort.'&direction='.$queryDirection.'" class="space-y-4" onsubmit="return confirm(\''.addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES)).'\');">';
+echo '<input type="hidden" name="sec_token" value="'.$token.'">';
 echo '  <div class="overflow-hidden rounded-lg border border-gray-30 bg-white shadow-sm">';
 echo '    <div class="overflow-x-auto">';
 echo '      <table class="min-w-full divide-y divide-gray-20 text-sm">';
@@ -208,7 +217,7 @@ if (empty($userRows)) {
         $rowAction = !empty($userRow['is_subscribed']) ? 'delete' : 'add';
         $rowActionLabel = 'delete' === $rowAction ? get_lang('Delete') : get_lang('Add');
         $rowActionIcon = 'delete' === $rowAction ? ActionIcon::DELETE : ActionIcon::ADD;
-        $rowActionUrl = $selfUrl.'&sort='.$sort.'&direction='.$queryDirection.'&action='.$rowAction.'&idChecked[]='.$userId;
+        $rowActionUrl = $selfUrl.'&sort='.$sort.'&direction='.$queryDirection.'&action='.$rowAction.'&idChecked[]='.$userId.'&sec_token='.$token;
 
         echo '  <tr class="hover:bg-gray-10">';
         echo '    <td class="px-4 py-3 align-middle"><input class="rounded border-gray-30" type="checkbox" name="idChecked[]" value="'.$userId.'"></td>';

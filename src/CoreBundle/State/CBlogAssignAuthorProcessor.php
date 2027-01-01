@@ -16,6 +16,7 @@ use Chamilo\CourseBundle\Entity\CBlogComment;
 use Chamilo\CourseBundle\Entity\CBlogPost;
 use Chamilo\CourseBundle\Entity\CBlogTask;
 use Doctrine\ORM\EntityManagerInterface;
+use Security as LegacySecurity;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
@@ -60,6 +61,11 @@ final readonly class CBlogAssignAuthorProcessor implements ProcessorInterface
                     $data->setAuthor($managedUser);
                 }
             }
+        }
+
+        // The content is rendered as HTML: never trust it as pre-sanitized.
+        if ($isCreate && $data instanceof CBlogPost) {
+            $data->setFullText((string) LegacySecurity::remove_XSS($data->getFullText(), STUDENT));
         }
 
         return $this->persistProcessor->process($data, $operation, $uriVariables, $context);

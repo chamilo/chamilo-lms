@@ -65,6 +65,15 @@ function workIsInCourseSession(int $workId, int $courseId, int $sessionId): bool
 }
 
 /**
+ * Checks that a submission is one of the given folder and belongs to the course and session: the folder alone is not
+ * enough, as a course folder holds the submissions of every session.
+ */
+function workItemIsInFolderOfCourseSession(int $itemId, int $workId, int $courseId, int $sessionId): bool
+{
+    return workItemIsInFolder($itemId, $workId) && workIsInCourseSession($itemId, $courseId, $sessionId);
+}
+
+/**
  * Displays action links (for admins, authorized groups members and authorized students).
  *
  * @param   int Whether to show tool options
@@ -370,11 +379,12 @@ function getUniqueStudentAttemptsTotal($workId, $groupId, $course_id, $sessionId
     $workId = (int) $workId;
     $sessionId = (int) $sessionId;
     $groupId = (int) $groupId;
+    // Course and session now live on the resource link of the work, not on the table itself.
     $sessionCondition = api_get_session_condition(
         $sessionId,
         true,
         false,
-        'w.session_id'
+        'link.session_id'
     );
 
     $groupIid = 0;
@@ -385,12 +395,16 @@ function getUniqueStudentAttemptsTotal($workId, $groupId, $course_id, $sessionId
 
     $sql = "SELECT count(DISTINCT u.id)
             FROM $work_table w
+            INNER JOIN resource_link link
+            ON (link.resource_node_id = w.resource_node_id)
             INNER JOIN $user_table u
             ON w.user_id = u.id
             WHERE
+                link.c_id = $course_id AND
                 w.parent_id = $workId AND
-                w.post_group_id = $groupIid AND
+                w.post_group_id = ".(int) $groupIid." AND
                 w.active IN (0, 1)
+                $sessionCondition
             ";
 
     $res_document = Database::query($sql);
@@ -634,7 +648,7 @@ function showTeacherWorkGrid()
         ],
     ];
     $url = api_get_path(WEB_AJAX_PATH).'model.ajax.php?a=get_work_teacher&'.api_get_cidreq();
-    $deleteUrl = api_get_path(WEB_AJAX_PATH).'work.ajax.php?a=delete_work&'.api_get_cidreq();
+    $deleteUrl = workActionUrl(api_get_path(WEB_AJAX_PATH).'work.ajax.php?a=delete_work&'.api_get_cidreq());
 
     $columns = [
         get_lang('Type'),
@@ -702,6 +716,7 @@ function build_work_move_to_selector($folders, $curdirpath, $move_file, $group_d
     $form->addHeader(get_lang('Move the file').' - '.Security::remove_XSS($title));
     $form->addHidden('item_id', $move_file);
     $form->addHidden('action', 'move_to');
+    $form->addHidden('work_sec_token', workActionToken());
 
     // Group documents cannot be uploaded in the root
     $options = [];
@@ -780,8 +795,14 @@ function create_unexisting_work_directory($workDir, $desiredDirName)
  *
  * @return int -1 on error
  */
-function deleteDirWork($id)
+function deleteDirWork($id, $courseId = 0)
 {
+    // The id comes from the request: it must be a folder of the course it is deleted from.
+    $courseId = empty($courseId) ? api_get_course_int_id() : (int) $courseId;
+    if (!workIsInCourse((int) $id, (int) $courseId)) {
+        return false;
+    }
+
     $locked = api_resource_is_locked_by_gradebook($id, LINK_STUDENTPUBLICATION);
     if ($locked) {
         echo Display::return_message(
@@ -1702,7 +1723,7 @@ function getWorkListTeacher(
 
             $visibilityLink = Display::url(
                 Display::getMdiIcon($icon, 'ch-tool-icon', null, ICON_SIZE_SMALL, $text),
-                api_get_path(WEB_CODE_PATH).'work/work.php?id='.$workId.'&action='.$action.'&'.api_get_cidreq()
+                workActionUrl(api_get_path(WEB_CODE_PATH).'work/work.php?id='.$workId.'&action='.$action.'&'.api_get_cidreq())
             );
 
             $title = $studentPublication->getTitle();
@@ -1940,7 +1961,7 @@ function get_work_user_list_from_documents(
 
         $deleteLink = '';
         if (1 == $allowEdition && !empty($itemId)) {
-            $deleteLink = Display::url($deleteIcon, $urlDelete.'&item_id='.$itemId.'&id='.$workId);
+            $deleteLink = Display::url($deleteIcon, workActionUrl($urlDelete.'&item_id='.$itemId.'&id='.$workId));
         }
 
         $row['type'] = null;
@@ -2226,7 +2247,7 @@ function get_work_user_list(
             $accepted = $studentPublication->getAccepted();
             if (($can_read && $accepted) ||
                 $is_author ||
-                ($is_allowed_to_edit || api_is_drh())
+                ($is_allowed_to_edit || api_is_hrm_of_course())
             ) {
                 // Firstname, lastname, username
                 $work['fullname'] = Display::div(
@@ -2325,7 +2346,7 @@ function get_work_user_list(
                     $alreadyUploaded = '';
                     if ($correctionEntity) {
                         $alreadyUploaded = '<br />'.
-                            $assignment->getResourceNode()->getTitle().' '.$correctionIconSmall;
+                            api_htmlentities($assignment->getResourceNode()->getTitle(), ENT_QUOTES).' '.$correctionIconSmall;
                     }
 
                     $correction = '
@@ -2417,13 +2438,13 @@ function get_work_user_list(
 
                     if ($assignment->getAccepted()) {
                         $action .= '<a
-                            href="'.$url.'work_list_all.php?'.api_get_cidreq().'&id='.$workId.'&action=make_invisible&item_id='.$item_id.'"
+                            href="'.workActionUrl($url.'work_list_all.php?'.api_get_cidreq().'&id='.$workId.'&action=make_invisible&item_id='.$item_id).'"
                             title="'.get_lang('invisible').'" >'.
                             Display::getMdiIcon(ActionIcon::INVISIBLE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('invisible')).
                             '</a>';
                     } else {
                         $action .= '<a
-                            href="'.$url.'work_list_all.php?'.api_get_cidreq().'&id='.$workId.'&action=make_visible&item_id='.$item_id.'"
+                            href="'.workActionUrl($url.'work_list_all.php?'.api_get_cidreq().'&id='.$workId.'&action=make_visible&item_id='.$item_id).'"
                             title="'.get_lang('Visible').'" >'.
                             Display::getMdiIcon(ActionIcon::VISIBLE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Visible')).
                             '</a> ';
@@ -2433,7 +2454,7 @@ function get_work_user_list(
                         $action .= Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon-disabled', null, ICON_SIZE_SMALL, get_lang('Delete'));
                     } else {
                         $action .= '<a
-                            href="'.$url.'work_list_all.php?'.api_get_cidreq().'&id='.$workId.'&action=delete&item_id='.$item_id.'"
+                            href="'.workActionUrl($url.'work_list_all.php?'.api_get_cidreq().'&id='.$workId.'&action=delete&item_id='.$item_id).'"
                             onclick="javascript:if(!confirm('."'".addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES))."'".')) return false;"
                             title="'.get_lang('Delete').'" >'.
                             Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a>';
@@ -2454,7 +2475,7 @@ function get_work_user_list(
                                 '</a>';
                         }
                         $action .= ' <a
-                            href="'.$url.'work_list.php?'.api_get_cidreq().'&action=delete&item_id='.$item_id.'&id='.$workId.'"
+                            href="'.workActionUrl($url.'work_list.php?'.api_get_cidreq().'&action=delete&item_id='.$item_id.'&id='.$workId).'"
                             onclick="javascript:if(!confirm('."'".addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES))."'".')) return false;"
                             title="'.get_lang('Delete').'"  >'.
                             Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a>';
@@ -2733,7 +2754,7 @@ function getAllWork(
 
         if (($can_read && '1' == $work['accepted']) ||
             ($is_author && in_array($work['accepted'], ['1', '0'])) ||
-            ($is_allowed_to_edit || api_is_drh())
+            ($is_allowed_to_edit || api_is_hrm_of_course())
         ) {
             // Firstname, lastname, username
             $work['fullname'] = Display::div(
@@ -3080,6 +3101,12 @@ function getPendingWorkList(
             }
 
             if (null !== $courseId && $teacherCourseId !== $courseId) {
+                continue;
+            }
+
+            // get_courses_list_by_user_id() lists every course the user belongs to: only the ones he
+            // teaches may expose the work of their learners (a teacher can be a learner elsewhere).
+            if (!CourseManager::isCourseTeacher($userId, $teacherCourseId)) {
                 continue;
             }
 
@@ -4314,7 +4341,7 @@ function getWorkComment(CStudentPublicationComment $commentEntity, array $course
             $workId = $commentEntity->getPublication()->getIid();
             $filePath = '';
             $deleteUrl = api_get_path(WEB_CODE_PATH).
-                'work/view.php?'.api_get_cidreq().'&id='.$workId.'&action=delete_attachment&comment_id='.$id;
+                workActionUrl('work/view.php?'.api_get_cidreq().'&id='.$workId.'&action=delete_attachment&comment_id='.$id);
             $fileName = $commentEntity->getResourceNode()->getResourceFiles()->first()->getTitle();
         }
         $comment['comment'] = $commentEntity->getComment();
@@ -4336,13 +4363,12 @@ function deleteCommentFile($id, $courseInfo = [])
 {
     $repo = Container::getStudentPublicationCommentRepository();
     $em = Database::getManager();
-    $criteria = [
-        'iid' => $id,
-        'cId' => $courseInfo['real_id'],
-    ];
 
-    /** @var CStudentPublicationComment $commentEntity */
-    $commentEntity = $repo->findOneBy($criteria);
+    /** @var CStudentPublicationComment|null $commentEntity */
+    $commentEntity = $repo->find((int) $id);
+    if (null === $commentEntity) {
+        return;
+    }
 
     foreach ($commentEntity->getResourceNode()->getResourceFiles() as $file) {
         $em->remove($file);
@@ -4379,28 +4405,31 @@ function deleteCommentFile($id, $courseInfo = [])
  */
 function addWorkComment($courseInfo, $userId, $parentWork, CStudentPublication $studentPublication, $data)
 {
-    // Learner comments are text-only; only the course editors may post HTML.
-    if (!(api_is_platform_admin() || api_is_coach() || api_is_allowed_to_edit(false, false, true))) {
-        $data['comment'] = strip_tags((string) ($data['comment'] ?? ''));
-    }
-
-    $fileData = isset($data['attachment']) ? $data['attachment'] : null;
-    // If no attachment and no comment then don't save comment
-    if (empty($fileData['name']) && empty($data['comment'])) {
-        return false;
-    }
-    $courseId = $courseInfo['real_id'];
-    $courseEntity = api_get_course_entity($courseId);
-
     $request = Container::getRequest();
     $file = $request->files->get('attachment');
     if (is_array($file)) {
-        $file = $file[0];
+        $file = $file[0] ?? null;
     }
 
+    $canAttach = api_is_platform_admin() || api_is_coach() || api_is_allowed_to_edit(false, false, true);
+    if ($file && !$canAttach) {
+        api_not_allowed(true);
+    }
+
+    $commentText = (string) ($data['comment'] ?? '');
+    if (!$canAttach) {
+        $commentText = strip_tags($commentText);
+    }
+
+    if (!$file && '' === trim($commentText)) {
+        return false;
+    }
+
+    $courseId = $courseInfo['real_id'];
+    $courseEntity = api_get_course_entity($courseId);
     $em = Database::getManager();
     $comment = (new CStudentPublicationComment())
-        ->setComment($data['comment'])
+        ->setComment($commentText)
         ->setUser(api_get_user_entity($userId))
         ->setPublication($studentPublication)
         ->setParent($studentPublication)
@@ -4556,9 +4585,14 @@ function getWorkCommentForm(CStudentPublication $work, $workParent)
         $work->getUser()->getId(),
         $id
     );
-    $form->addHtmlEditor('comment', get_lang('Comment'), false);
-    $form->addFile('attachment', get_lang('Attachment'));
+    if ($isCourseManager) {
+        $form->addHtmlEditor('comment', get_lang('Comment'), false);
+        $form->addFile('attachment', get_lang('Attachment'));
+    } else {
+        $form->addTextarea('comment', get_lang('Comment'), ['rows' => 5]);
+    }
     $form->addElement('hidden', 'iid', $id);
+    $form->addElement('hidden', 'work_sec_token', workActionToken());
 
     if (api_is_allowed_to_edit()) {
         $form->addCheckBox(
@@ -4571,6 +4605,27 @@ function getWorkCommentForm(CStudentPublication $work, $workParent)
     $form->addButtonSend(get_lang('Send'), 'button');
 
     return $form->returnForm();
+}
+
+/**
+ * URL of the Vue page where a learner submits their work to an assignment.
+ */
+function getWorkSubmitUrl(CStudentPublication $assignment, int $courseId, int $sessionId, int $groupId): ?string
+{
+    $courseNode = api_get_course_entity($courseId)?->getResourceNode()?->getId();
+    if (!$courseNode) {
+        return null;
+    }
+
+    $query = http_build_query([
+        'cid' => $courseId,
+        'sid' => $sessionId,
+        'gid' => $groupId,
+        'allowText' => in_array($assignment->getAllowTextAssignment(), [0, 1], true) ? 1 : 0,
+        'allowFile' => in_array($assignment->getAllowTextAssignment(), [0, 2], true) ? 1 : 0,
+    ]);
+
+    return api_get_path(WEB_PATH).'resources/assignment/'.(int) $courseNode.'/'.$assignment->getIid().'/submit?'.$query;
 }
 
 /**
@@ -4878,7 +4933,7 @@ function sendAlertToUsers($workInfo, $workId, $courseInfo, $sessionId = 0)
             $message = $userPostedADocument."<br />";
             $message .= get_lang('Date sent')." : ".api_format_date(api_get_local_time())."<br />";
             $message .= get_lang('Assignment name')." : ".Display::url($workInfo['title'], $folderUrl)."<br />";
-            $message .= get_lang('Filename')." : ".$workData['title']."<br />";
+            $message .= get_lang('Filename')." : ".api_htmlentities($workData['title'], ENT_QUOTES)."<br />";
             $message .= '<a href="'.$fileUrl.'">'.get_lang('Download link')."</a><br />";
 
             MessageManager::send_message_simple(
@@ -4944,6 +4999,21 @@ function processWorkForm(
     $groupId = (int) $groupId;
     $sessionId = (int) $sessionId;
     $userId = (int) $userId;
+
+    // The assignment comes from the request: a submission can only be added to an assignment of this course.
+    if (!workIsInCourse((int) ($workInfo['iid'] ?? 0), (int) $courseId)) {
+        return null;
+    }
+
+    // The upload pages only hide their form after the end date; refuse late submissions here too.
+    $endsOn = Container::getStudentPublicationRepository()->find($workInfo['iid'])?->getAssignment()?->getEndsOn();
+    if (null !== $endsOn && new DateTime() > $endsOn && !api_is_allowed_to_edit()) {
+        if ($showFlashMessage) {
+            Display::addFlash(Display::return_message(get_lang('End date already passed'), 'error'));
+        }
+
+        return null;
+    }
 
     $extension = '';
     if (isset($values['extension'])) {
@@ -5533,6 +5603,10 @@ function deleteAllWorkPerUser(User $user, Course $course)
         /** @var CStudentPublication[] $results */
         $results = $workData['results'];
         foreach ($results as $userResult) {
+            // getStudentPublicationByUser() lists the whole course: only this user's own submissions go.
+            if ($userResult->getUser()->getId() !== $user->getId()) {
+                continue;
+            }
             $result = deleteWorkItem($userResult->getIid(), $course);
             if ($result) {
                 $deletedItems[] = $userResult;
@@ -5557,6 +5631,11 @@ function deleteWorkItem($item_id, Course $course)
         return false;
     }
 
+    // The id comes from the request: it must be a submission of the course it is deleted from.
+    if (!workIsInCourse($item_id, (int) $course->getId())) {
+        return false;
+    }
+
     $work_table = Database::get_course_table(TABLE_STUDENT_PUBLICATION);
     $is_allowed_to_edit = api_is_allowed_to_edit();
     $file_deleted = false;
@@ -5564,13 +5643,18 @@ function deleteWorkItem($item_id, Course $course)
     $work_data = get_work_data_by_id($item_id);
     $locked = api_resource_is_locked_by_gradebook($work_data['parent_id'], LINK_STUDENTPUBLICATION);
     $course_id = $course->getId();
+    $sessionId = api_get_session_id();
+    // get_work_data_by_id() does not carry the reviewer: a submission that has been reviewed is frozen.
+    $qualificatorId = Database::fetch_array(
+        Database::query("SELECT qualificator_id FROM $work_table WHERE iid = $item_id")
+    )['qualificator_id'] ?? 0;
 
     if (($is_allowed_to_edit && false == $locked) ||
         (
             false == $locked &&
             $is_author &&
             1 == api_get_course_setting('student_delete_own_publication') &&
-            0 == $work_data['qualificator_id']
+            0 == (int) $qualificatorId
         )
     ) {
         // We found the current user is the author
@@ -5596,7 +5680,7 @@ function deleteWorkItem($item_id, Course $course)
                     $row['user_id'],
                     false,
                     $course_id,
-                    $row['session_id']
+                    $sessionId
                 );
                 // We're only interested in deleting the time if this is the latest work sent
                 if (1 == count($userWorks)) {
@@ -5617,7 +5701,6 @@ function deleteWorkItem($item_id, Course $course)
                     }
                     // If no time was defined, or a time of "0" was set, do nothing
                     if (!empty($workingTime)) {
-                        $sessionId = empty($row['session_id']) ? 0 : $row['session_id'];
                         // Getting false from the following call would mean the
                         // time record
                         Event::eventRemoveVirtualCourseTime(
@@ -5858,6 +5941,11 @@ function makeVisible($itemId, $course_info)
         return false;
     }
 
+    // The id comes from the request: it must be a submission of the course it is changed from.
+    if (!workIsInCourse($itemId, (int) ($course_info['real_id'] ?? 0))) {
+        return false;
+    }
+
     $repo = Container::getStudentPublicationRepository();
     /** @var CStudentPublication $studentPublication */
     $studentPublication = $repo->find($itemId);
@@ -5887,6 +5975,11 @@ function makeInvisible($itemId, $course_info)
 {
     $itemId = (int) $itemId;
     if (empty($course_info) || empty($itemId)) {
+        return false;
+    }
+
+    // The id comes from the request: it must be a submission of the course it is changed from.
+    if (!workIsInCourse($itemId, (int) ($course_info['real_id'] ?? 0))) {
         return false;
     }
 
@@ -6186,8 +6279,6 @@ function downloadFile($id, $course_info, $isCorrection)
 function getFile($id, $course_info, $download = true, $isCorrection = false, $forceAccessForCourseAdmins = false)
 {
     $file = getFileContents($id, $course_info, 0, $isCorrection, $forceAccessForCourseAdmins);
-    var_dump($file);
-    exit;
     if (!empty($file) && isset($file['entity'])) {
         /** @var CStudentPublication $studentPublication */
         $studentPublication = $file['entity'];
@@ -6214,6 +6305,12 @@ function getFileContents($id, $courseInfo, $sessionId = 0, $correction = false, 
     if (empty($courseInfo) || empty($id)) {
         return false;
     }
+
+    // The id comes from the request: it must be a submission of the course the file is requested from.
+    if (!workIsInCourse($id, (int) $courseInfo['real_id'])) {
+        return false;
+    }
+
     if (empty($sessionId)) {
         $sessionId = api_get_session_id();
     }
@@ -6665,6 +6762,11 @@ function protectWork($courseInfo, $workId, bool $isOwnSubmission = false)
         api_not_allowed(true);
     }
 
+    // The role checks below are about the current course: the work must be one of its (or its session's).
+    if (!workBelongsToCourse((int) $workId, (int) $courseInfo['real_id'], $sessionId)) {
+        api_not_allowed(true);
+    }
+
     if (api_is_platform_admin() || api_is_allowed_to_edit()) {
         return true;
     }
@@ -6703,6 +6805,55 @@ function protectWork($courseInfo, $workId, bool $isOwnSubmission = false)
 }
 
 /**
+ * Tells whether a work (folder or submission) is linked to the given course, and session when given.
+ * Content of the base course is visible inside a session; session content is not base course content.
+ */
+function workBelongsToCourse(int $workId, int $courseId, ?int $sessionId = null): bool
+{
+    if ($workId <= 0 || $courseId <= 0) {
+        return false;
+    }
+
+    $sessionId = (int) $sessionId;
+    $sessionCondition = $sessionId > 0
+        ? 'AND (link.session_id IS NULL OR link.session_id = :sid)'
+        : 'AND (link.session_id IS NULL OR link.session_id = 0)';
+    $params = ['wid' => $workId, 'cid' => $courseId];
+    if ($sessionId > 0) {
+        $params['sid'] = $sessionId;
+    }
+
+    $found = Database::getManager()->getConnection()->fetchOne(
+        'SELECT w.iid
+         FROM c_student_publication w
+         INNER JOIN resource_link link ON link.resource_node_id = w.resource_node_id
+         WHERE w.iid = :wid AND link.c_id = :cid AND link.deleted_at IS NULL '.$sessionCondition.'
+         LIMIT 1',
+        $params
+    );
+
+    return false !== $found;
+}
+
+/**
+ * Tells whether the submission $itemId is a direct child of the folder $folderId (the folder an edit/view page
+ * says it was opened from).
+ */
+function workItemIsInFolder(int $itemId, int $folderId): bool
+{
+    if ($itemId <= 0 || $folderId <= 0) {
+        return false;
+    }
+
+    $parent = Database::getManager()->getConnection()->fetchOne(
+        'SELECT parent_id FROM c_student_publication WHERE iid = ?',
+        [$itemId]
+    );
+
+    return false !== $parent && null !== $parent && (int) $parent === $folderId;
+}
+
+/**
  * Tells whether the assignment is published (not hidden) in the given course and session context. Inside a session
  * the session's own links decide when there are some, otherwise the base course links do.
  */
@@ -6717,7 +6868,10 @@ function workIsPublishedInCourseSession(int $workId, int $courseId, int $session
     $sessionLinks = [];
     $baseLinks = [];
     foreach ($node->getResourceLinks() as $link) {
-        if (null !== $link->getUser() || $link->getCourse()?->getId() !== $courseId) {
+        if (null !== $link->getUser()
+            || null !== $link->getDeletedAt()
+            || $link->getCourse()?->getId() !== $courseId
+        ) {
             continue;
         }
         $linkSessionId = (int) $link->getSession()?->getId();
@@ -6767,4 +6921,153 @@ function workGetExtraFieldData($workId)
     }
 
     return $result;
+}
+
+/**
+ * Tells whether $workId is $ancestorId itself or sits anywhere below it in the publication parent chain
+ * (used to refuse moving a folder into itself or one of its own descendants).
+ */
+function workIsSameOrDescendantOf(int $workId, int $ancestorId): bool
+{
+    $connection = Database::getManager()->getConnection();
+    $seen = [];
+    $current = $workId;
+    while ($current > 0 && !isset($seen[$current])) {
+        if ($current === $ancestorId) {
+            return true;
+        }
+        $seen[$current] = true;
+        $parent = $connection->fetchOne('SELECT parent_id FROM c_student_publication WHERE iid = ?', [$current]);
+        $current = (false === $parent || null === $parent) ? 0 : (int) $parent;
+    }
+
+    return false;
+}
+
+/**
+ * Tells whether a course document is published in the given course (and session when given); same rule as
+ * workBelongsToCourse(), used before attaching a document to an assignment.
+ */
+function workDocumentBelongsToCourse(int $documentId, int $courseId, ?int $sessionId = null): bool
+{
+    if ($documentId <= 0 || $courseId <= 0) {
+        return false;
+    }
+
+    $sessionId = (int) $sessionId;
+    $sessionCondition = $sessionId > 0
+        ? 'AND (link.session_id IS NULL OR link.session_id = :sid)'
+        : 'AND (link.session_id IS NULL OR link.session_id = 0)';
+    $params = ['did' => $documentId, 'cid' => $courseId];
+    if ($sessionId > 0) {
+        $params['sid'] = $sessionId;
+    }
+
+    $found = Database::getManager()->getConnection()->fetchOne(
+        'SELECT d.iid
+         FROM c_document d
+         INNER JOIN resource_link link ON link.resource_node_id = d.resource_node_id
+         WHERE d.iid = :did AND link.c_id = :cid '.$sessionCondition.'
+         LIMIT 1',
+        $params
+    );
+
+    return false !== $found;
+}
+
+/**
+ * Course-level variant of workBelongsToCourse(): the work is published in the course, whatever the session.
+ * Used inside the shared helpers (delete, visibility, upload) that can be called with any session context
+ * and must nevertheless never cross the course boundary.
+ */
+function workIsInCourse(int $workId, int $courseId): bool
+{
+    if ($workId <= 0 || $courseId <= 0) {
+        return false;
+    }
+
+    $found = Database::getManager()->getConnection()->fetchOne(
+        'SELECT w.iid
+         FROM c_student_publication w
+         INNER JOIN resource_link link ON link.resource_node_id = w.resource_node_id
+         WHERE w.iid = :wid AND link.c_id = :cid
+         LIMIT 1',
+        ['wid' => $workId, 'cid' => $courseId]
+    );
+
+    return false !== $found;
+}
+
+/**
+ * Tells whether the attachment of the comment $commentId may be removed by $userId: the comment must belong to
+ * the work $workId the page was opened on, and the user must be its author or a manager of the course.
+ */
+function workCommentFileIsDeletable(int $commentId, int $workId, int $userId, bool $isManager): bool
+{
+    if ($commentId <= 0 || $workId <= 0) {
+        return false;
+    }
+
+    $row = Database::getManager()->getConnection()->fetchAssociative(
+        'SELECT work_id, user_id FROM c_student_publication_comment WHERE iid = ?',
+        [$commentId]
+    );
+    if (false === $row || (int) $row['work_id'] !== $workId) {
+        return false;
+    }
+
+    return $isManager || (int) $row['user_id'] === $userId;
+}
+
+/**
+ * Tells whether $userId is one of the learners the "Add a user" page of an assignment offers in the course (or in
+ * the course of the session): only those may be assigned to an assignment.
+ */
+function workUserIsStudentOfCourse(int $userId, int $courseId, int $sessionId = 0): bool
+{
+    if ($userId <= 0 || $courseId <= 0) {
+        return false;
+    }
+
+    $connection = Database::getManager()->getConnection();
+    if ($sessionId > 0) {
+        $found = $connection->fetchOne(
+            'SELECT id FROM session_rel_course_rel_user WHERE user_id = ? AND c_id = ? AND session_id = ? LIMIT 1',
+            [$userId, $courseId, $sessionId]
+        );
+    } else {
+        $found = $connection->fetchOne(
+            'SELECT id FROM course_rel_user WHERE user_id = ? AND c_id = ? AND status = ? AND relation_type <> ? LIMIT 1',
+            [$userId, $courseId, STUDENT, COURSE_RELATION_TYPE_RRHH]
+        );
+    }
+
+    return false !== $found;
+}
+
+/**
+ * Token of the state-changing links of the assignments pages (delete, visibility, add/remove user or document...).
+ * Legacy pages under public/main have no resolved route, so CsrfProtectionListener does not cover them and they keep
+ * their own token, as work_missing.php does. It uses its own namespace so that opening another page (which rotates
+ * the default "sec_token") does not invalidate the links of a page already open.
+ */
+function workActionToken(): string
+{
+    return Security::get_existing_token('work');
+}
+
+/**
+ * Checks the token sent by a state-changing request of the assignments pages ($requestType: get, post or request).
+ */
+function workActionTokenIsValid(string $requestType = 'get'): bool
+{
+    return Security::check_token($requestType, null, 'work');
+}
+
+/**
+ * Appends the action token to a link that already carries a query string.
+ */
+function workActionUrl(string $url): string
+{
+    return $url.'&work_sec_token='.workActionToken();
 }

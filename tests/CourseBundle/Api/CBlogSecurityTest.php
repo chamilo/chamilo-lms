@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CourseBundle\Api;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CBlog;
@@ -145,6 +146,56 @@ final class CBlogSecurityTest extends AbstractApiTest
         $this->assertResponseStatusCodeSame(403);
     }
 
+    public function testGetBlogCollectionHidesDraftBlogFromStudent(): void
+    {
+        $ctx = $this->bootstrapBlogScenario('draft_student');
+
+        $draftBlog = (new CBlog())
+            ->setTitle('Draft Blog draft_student')
+            ->setParent($ctx['course'])
+            ->setCreator($ctx['teacher'])
+            ->addCourseLink($ctx['course'], null, null, ResourceLink::VISIBILITY_DRAFT)
+        ;
+        $this->getEntityManager()->persist($draftBlog);
+        $this->getEntityManager()->flush();
+
+        $token = $this->getUserTokenFromUser($ctx['student']);
+
+        $response = $this->createClientWithCredentials($token)->request(
+            'GET',
+            '/api/c_blogs?cid='.$ctx['course']->getId(),
+        );
+
+        $this->assertResponseStatusCodeSame(200);
+        $content = $response->getContent(false);
+        $this->assertStringContainsString('Victim Blog draft_student', $content);
+        $this->assertStringNotContainsString('Draft Blog draft_student', $content);
+    }
+
+    public function testGetBlogCollectionShowsDraftBlogToTeacher(): void
+    {
+        $ctx = $this->bootstrapBlogScenario('draft_teacher');
+
+        $draftBlog = (new CBlog())
+            ->setTitle('Draft Blog draft_teacher')
+            ->setParent($ctx['course'])
+            ->setCreator($ctx['teacher'])
+            ->addCourseLink($ctx['course'], null, null, ResourceLink::VISIBILITY_DRAFT)
+        ;
+        $this->getEntityManager()->persist($draftBlog);
+        $this->getEntityManager()->flush();
+
+        $token = $this->getUserTokenFromUser($ctx['teacher']);
+
+        $response = $this->createClientWithCredentials($token)->request(
+            'GET',
+            '/api/c_blogs?cid='.$ctx['course']->getId(),
+        );
+
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertStringContainsString('Draft Blog draft_teacher', $response->getContent(false));
+    }
+
     // -------------------------------------------------------------------------
     // PATCH /api/c_blogs/{iid}
     // -------------------------------------------------------------------------
@@ -262,6 +313,58 @@ final class CBlogSecurityTest extends AbstractApiTest
         );
 
         $this->assertResponseStatusCodeSame(201);
+    }
+
+    /**
+     * Regression test for xss-01: fullText used to be stored verbatim, and the SPA's list excerpt
+     * rendered it via a detached element's innerHTML, firing a stored payload's onerror handler.
+     */
+    public function testPostBlogPostSanitizesFullTextAgainstStoredXss(): void
+    {
+        $ctx = $this->bootstrapBlogScenario('post_xss');
+        $token = $this->getUserTokenFromUser($ctx['teacher']);
+
+        $response = $this->createClientWithCredentials($token)->request(
+            'POST',
+            '/api/c_blog_posts?cid='.$ctx['course']->getId(),
+            [
+                'json' => [
+                    'title' => 'xss post',
+                    'fullText' => '<img src=x onerror=alert(1)>',
+                    'blog' => '/api/c_blogs/'.$ctx['blog']->getIid(),
+                ],
+            ]
+        );
+
+        $this->assertResponseStatusCodeSame(201);
+        $data = json_decode($response->getContent(false), true);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $post = $em->getRepository(CBlogPost::class)->find((int) $data['iid']);
+        $this->assertStringNotContainsString('onerror', (string) $post?->getFullText());
+    }
+
+    public function testPatchBlogPostSanitizesFullTextAgainstStoredXss(): void
+    {
+        $ctx = $this->bootstrapBlogScenario('patch_xss');
+        $token = $this->getUserTokenFromUser($ctx['teacher']);
+
+        $this->createClientWithCredentials($token)->request(
+            'PATCH',
+            '/api/c_blog_posts/'.$ctx['post']->getIid().'?cid='.$ctx['course']->getId(),
+            [
+                'headers' => ['Content-Type' => 'application/merge-patch+json'],
+                'json' => ['fullText' => '<img src=x onerror=alert(1)>'],
+            ]
+        );
+
+        $this->assertResponseStatusCodeSame(200);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $post = $em->getRepository(CBlogPost::class)->find($ctx['post']->getIid());
+        $this->assertStringNotContainsString('onerror', (string) $post?->getFullText());
     }
 
     // -------------------------------------------------------------------------

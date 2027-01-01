@@ -25,7 +25,17 @@ switch ($action) {
                 'firstname' => $query,
                 'lastname' => $query,
             ];
-            $users = UserManager::getUserListLike($conditions, [], false, 'OR');
+            // An HRM (not a platform admin) must only search within the users they actually
+            // follow, not every platform user.
+            $onlyThisUserList = [];
+            if (!api_is_platform_admin()) {
+                $onlyThisUserList = array_map('intval', array_keys(UserManager::get_users_followed_by_drh(api_get_user_id(), 0, true)));
+                if (empty($onlyThisUserList)) {
+                    echo json_encode([]);
+                    break;
+                }
+            }
+            $users = UserManager::getUserListLike($conditions, [], false, 'OR', $onlyThisUserList);
             $result = [];
             if (!empty($users)) {
                 foreach ($users as $user) {
@@ -207,6 +217,12 @@ switch ($action) {
         echo json_encode($result);
         break;
     case 'generate_api_key':
+        // Mutates the current user's own API key: the real caller (profile.php) already
+        // sends this as POST, so requiring it here closes the GET-CSRF path without a token.
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+            http_response_code(405);
+            exit;
+        }
         if (api_is_anonymous()) {
             echo '';
         } else {
@@ -227,6 +243,11 @@ switch ($action) {
         }
         break;
     case 'active_user':
+        // State-changing GET request (no page in the code base calls it any more): it needs the session token.
+        if (!Security::check_token('get')) {
+            echo '-1';
+            break;
+        }
         $allow = ('true' === api_get_setting('session.allow_disable_user_for_session_admin'));
         if ((api_is_platform_admin() && api_global_admin_can_edit_admin($_GET['user_id'])) ||
             (

@@ -1,41 +1,11 @@
 <?php
+
+declare(strict_types=1);
+
 /* For licensing terms, see /license.txt */
 
-require_once __DIR__.'/../inc/global.inc.php';
+// Deprecated file left here to redirect old links to the page of the account where the users unsubscribe from the
+// platform. Should be removed before the next major version.
+header('Location: /account/unsubscribe');
 
-if ('true' != api_get_setting('platform_unsubscribe_allowed')) {
-    api_not_allowed();
-}
-
-$tool_name = get_lang('Unsubscribe');
-
-$message = Display::return_message(get_lang('If you want to unsubscribe completely from this campus and have all your information removed from our database, please click the button below and confirm.'), 'warning');
-
-$form = new FormValidator('user_add');
-$form->addElement(
-    'button',
-    'submit',
-    get_lang('Unsubscribe'),
-    [
-        'onclick' => "javascript:if(!confirm('".addslashes(api_htmlentities(get_lang("If you want to unsubscribe completely from this campus and have all your information removed from our database, please click the button below and confirm.")))."')) return false;",
-    ]
-);
-$content = $form->returnForm();
-
-if ($form->validate()) {
-    $user_info = api_get_user_info();
-    $result = UserManager::delete_user($user_info['user_id']);
-    if ($result) {
-        $message = Display::return_message(
-                get_lang('If you want to unsubscribe completely from this campus and have all your information removed from our database, please click the button below and confirm.')
-        );
-        $content = null;
-        online_logout($user_info['user_id'], false);
-        api_not_allowed(true, $message);
-    }
-}
-
-$tpl = new Template($tool_name);
-$tpl->assign('message', $message);
-$tpl->assign('content', $content);
-$tpl->display_one_col_template();
+exit;

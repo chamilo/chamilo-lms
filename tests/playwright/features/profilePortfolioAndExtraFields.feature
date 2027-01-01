@@ -70,9 +70,9 @@ Feature: Portfolio, extra fields and unsubscription in the profile
     Given I am logged as "<username>"
     And I am on "/account/edit"
     And I wait for the page to be loaded
-    When I click the "a[href='/main/auth/unsubscribe_account.php']" element
+    When I click the "a[href='/account/unsubscribe']" element
     And I wait for the page to be loaded
-    Then the URL should contain "/main/auth/unsubscribe_account.php"
+    Then the URL should contain "/account/unsubscribe"
     And I should see the "button[name='submit']" element
 
     Examples:

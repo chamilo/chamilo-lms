@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorAudit;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorCredentials;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
 use Chamilo\CoreBundle\Service\User\ProfileNotificationPreferences;
+use Chamilo\CoreBundle\Service\User\UserDeleter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Traits\ControllerTrait;
 use DateTime;
@@ -36,6 +37,7 @@ use Endroid\QrCode\Writer\PngWriter;
 use OTPHP\TOTP;
 use Psr\Clock\ClockInterface;
 use Security;
+use Symfony\Bundle\SecurityBundle\Security as SecurityHelper;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -148,6 +150,49 @@ class AccountController extends BaseController
             'user' => $user,
             'legacy_token' => $legacyToken,
         ]);
+    }
+
+    /**
+     * The user deletes their own account, when registration.platform_unsubscribe_allowed is on.
+     */
+    #[IsGranted('ROLE_USER')]
+    #[Route('/unsubscribe', name: 'chamilo_core_account_unsubscribe', methods: ['GET', 'POST'])]
+    public function unsubscribe(
+        Request $request,
+        SettingsManager $settingsManager,
+        UserDeleter $userDeleter,
+        SecurityHelper $security,
+    ): Response {
+        if ('true' !== $settingsManager->getSetting('registration.platform_unsubscribe_allowed', true)) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if ($request->isMethod('POST')) {
+            if (!$this->isCsrfTokenValid('account_unsubscribe', (string) $request->request->get('_token'))) {
+                throw $this->createAccessDeniedException('Invalid CSRF token.');
+            }
+
+            /** @var User $user */
+            $user = $this->userHelper->getCurrent();
+            // The logout closes the session, and with it the language of the user.
+            $message = \sprintf(
+                $this->trans('Your account %s has been completely removed from this portal. Thank you for staying with us for a while. We hope to see you again later.'),
+                $user->getUsername()
+            );
+
+            if ($userDeleter->delete((int) $user->getId())) {
+                $security->logout(false);
+                $this->addFlash('success', $message);
+
+                return $this->redirectToRoute('login');
+            }
+
+            $this->addFlash('warning', $this->trans('This user cannot be deleted because he is still teacher in a course. You can either remove his teacher status from these courses and then delete his account, or disable his account instead of deleting it.'));
+
+            return $this->redirectToRoute('chamilo_core_account_unsubscribe');
+        }
+
+        return $this->render('@ChamiloCore/Account/unsubscribe.html.twig');
     }
 
     /**

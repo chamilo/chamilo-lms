@@ -491,11 +491,51 @@ class AccountControllerTest extends WebTestCase
 
         $settings->updateSetting('registration.platform_unsubscribe_allowed', 'false');
         $client->request('GET', '/account/edit');
-        $this->assertSelectorNotExists('a[href="/main/auth/unsubscribe_account.php"]');
+        $this->assertSelectorNotExists('a[href="/account/unsubscribe"]');
 
         $settings->updateSetting('registration.platform_unsubscribe_allowed', 'true');
         $client->request('GET', '/account/edit');
-        $this->assertSelectorExists('a[href="/main/auth/unsubscribe_account.php"]');
+        $this->assertSelectorExists('a[href="/account/unsubscribe"]');
+    }
+
+    public function testTheUserDeletesTheirOwnAccountOnlyWhenTheSettingAllowsIt(): void
+    {
+        $client = static::createClient();
+        $user = $this->createUser('unsubscribe_me');
+        $teacher = $this->createUser('unsubscribe_teacher');
+        $course = $this->createCourse('unsubscribe_course');
+        $course->addUserAsTeacher($teacher);
+        $this->getEntityManager()->persist($course);
+        $this->getEntityManager()->flush();
+        $settings = static::getContainer()->get(SettingsManager::class);
+        $settings->setUrl($this->getAccessUrl());
+        $active = fn (User $account): int => (int) $this->getEntityManager()->getConnection()->fetchOne('SELECT active FROM user WHERE id = ?', [$account->getId()]);
+
+        $client->request('GET', '/account/unsubscribe');
+        $this->assertFalse($client->getResponse()->isSuccessful(), 'Nobody is logged in.');
+
+        $client->loginUser($user);
+        $settings->updateSetting('registration.platform_unsubscribe_allowed', 'false');
+        $client->request('POST', '/account/unsubscribe');
+        $this->assertResponseStatusCodeSame(403);
+
+        $settings->updateSetting('registration.platform_unsubscribe_allowed', 'true');
+        $client->request('POST', '/account/unsubscribe');
+        $this->assertResponseStatusCodeSame(403, 'The token is required.');
+        $this->assertSame(User::ACTIVE, $active($user));
+
+        // The only teacher of a course cannot leave it alone.
+        $client->loginUser($teacher);
+        $client->submit($client->request('GET', '/account/unsubscribe')->filter('button[name="submit"]')->form());
+        $this->assertResponseRedirects('/account/unsubscribe');
+        $this->assertSame(User::ACTIVE, $active($teacher));
+
+        $client->loginUser($user);
+        $client->submit($client->request('GET', '/account/unsubscribe')->filter('button[name="submit"]')->form());
+        $this->assertResponseRedirects('/login');
+        $this->assertSame(User::SOFT_DELETED, $active($user));
+        $client->request('GET', '/account/edit');
+        $this->assertFalse($client->getResponse()->isSuccessful(), 'The session is closed.');
     }
 
     public function testNameIsEscaped(): void

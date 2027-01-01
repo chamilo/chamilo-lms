@@ -299,7 +299,7 @@
 
                 {% if 'true' == chamilo_settings_get('registration.platform_unsubscribe_allowed') %}
                     <p class="mt-4 text-right">
-                        <a href="/main/auth/unsubscribe_account.php" class="text-danger">{{ 'Unsubscribe'|trans }}</a>
+                        <a href="{{ path('chamilo_core_account_unsubscribe') }}" class="text-danger">{{ 'Unsubscribe'|trans }}</a>
                     </p>
                 {% endif %}
             </div>

@@ -40,7 +40,7 @@ final class DownloadFilenameHelperTest extends TestCase
 
         yield 'plain ascii is unchanged' => ['report 2026.pdf', 'report 2026.pdf'];
 
-        yield 'characters refused in a disposition fallback' => ['a/b\\c%d.zip', 'a-b-c-d.zip'];
+        yield 'characters refused in a disposition fallback' => ['a/b\c%d.zip', 'a-b-c-d.zip'];
     }
 
     public function testAsciiFallbackUsesFixedNameWhenNothingIsLeft(): void

@@ -1393,7 +1393,11 @@ class MoodleImport
 
     private function slugify(string $s): string
     {
-        return DownloadFilenameHelper::slug($s, 'item');
+        // The slug becomes a wiki reflink, whose column holds 255 characters,
+        // and CJK titles slug to several characters per character.
+        $slug = rtrim(substr(DownloadFilenameHelper::slug($s, 'item'), 0, 255), '-');
+
+        return '' !== $slug ? $slug : 'item';
     }
 
     private function wrapHtmlIfNeeded(string $content, string $title = 'Page'): string

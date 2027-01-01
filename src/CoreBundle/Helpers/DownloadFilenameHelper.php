@@ -41,7 +41,7 @@ final class DownloadFilenameHelper
 
     public static function slug(string $text, string $fallback = 'resource'): string
     {
-        $slug = (string) new AsciiSlugger()->slug($text)->lower();
+        $slug = (string) (new AsciiSlugger())->slug($text)->lower();
 
         return '' !== $slug ? $slug : $fallback;
     }

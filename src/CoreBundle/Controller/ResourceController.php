@@ -399,7 +399,9 @@ class ResourceController extends AbstractResourceController implements CourseCon
             return $this->processFile($request, $resourceNode, $resourceFile, 'download', '', null);
         }
 
-        $zipName = $resourceNode->getSlug().'.zip';
+        // Keep the folder's real name; makeDisposition() refuses / and \ in it.
+        $zipTitle = trim(str_replace(['/', '\\'], '-', $resourceNode->getTitle()));
+        $zipName = ('' !== trim($zipTitle, ' .-') ? $zipTitle : $resourceNode->getSlug()).'.zip';
         $resourceNodeRepo = $repo->getResourceNodeRepository();
         $type = $repo->getResourceType();
 

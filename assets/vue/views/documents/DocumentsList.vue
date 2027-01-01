@@ -174,7 +174,7 @@
 
   <section
     v-if="recycleBinVisible && showDocumentRecycleBin"
-    class="mb-4 space-y-3 rounded-xl border border-gray-25 bg-gray-20 p-4 shadow-sm"
+    class="mb-4 space-y-3 rounded-xl border border-gray-25 bg-gray-20 p-4 shadow-sm [&_.p-paginator]:bg-transparent"
   >
     <header class="flex flex-wrap items-center justify-between gap-3">
       <h2 class="text-lg font-semibold">{{ t("Recycle bin") }}</h2>

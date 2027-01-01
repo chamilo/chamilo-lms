@@ -148,7 +148,7 @@ php bin/console doctrine:migrations:diff --no-interaction
 ```
 
 The generated migration must land in the newest directory registered in `config/packages/doctrine_migrations.yaml`
-(see CLAUDE.md "Adding a new platform setting"). Review its SQL before committing. Verify:
+(see the `database-migrations` skill). Review its SQL before committing. Verify:
 - Table names match the entity `#[ORM\Table]` attribute.
 - Foreign key constraints reference the correct tables.
 - Column types match the legacy schema for existing data (especially `varchar` lengths, `text` vs

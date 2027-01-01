@@ -17,7 +17,7 @@ use Symfony\Component\DependencyInjection\Attribute\Exclude;
  * every Gradebook and reporting endpoint reads from.
  *
  * canManage answers "may edit here", which is false in the student view. A read
- * gate must not use it: see IsAllowedToEditHelper in CLAUDE.md.
+ * gate must not use it: see IsAllowedToEditHelper in the api-access-rights skill.
  *
  * Excluded from the service container: entities and scalars are nothing
  * autowiring can supply.

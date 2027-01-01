@@ -315,7 +315,7 @@ Feature: Special case 2 — tutor workflow
 
     # Checked as admin, not as tuteur_fr right after subscribing: confirmed
     # live that /api/session_rel_users?user=... is access-controlled per
-    # SessionRelUserExtension (see CLAUDE.md's own reference for this exact
+    # SessionRelUserExtension (see the api-access-rights skill for this exact
     # resource) — as tuteur_fr it always reports 0 regardless of what
     # actually got subscribed, since a tutor has no standing to list another
     # user's session_rel_user rows; admin sees the real count.

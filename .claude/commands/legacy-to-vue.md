@@ -226,7 +226,16 @@ Review **every** new and modified file (controller, Vue component, updated legac
 - **Open redirects.** If a controller builds a redirect URL using user-supplied or database values (e.g., a username), always `urlencode()` those values before embedding them in the URL. Verify that the Vue component does not use `window.location.href` with unsanitized query param values.
 - **Mass parameter manipulation.** Verify that array parameters from the client (e.g., `sessionIds[]`) are cast to safe types (`array_map('intval', ...)`) before use. Verify that a non-admin user cannot supply IDs of entities they do not own/manage.
 
-## Step 12 — Handle the legacy file
+## Step 12 — Browser tests
+
+This is mandatory (see "Playwright" in AGENTS.md). Follow the `add-feature-test` skill: it explains how to find the real selectors, write the scenarios and run them.
+
+- First look for a `.feature` file that already covers the page, and update it instead of adding another one.
+- Cover all user interactions (create, read, edit and delete at minimum), once per role that has access. If the access is restricted, check that the other roles are refused.
+- Check the query parameters found in Step 8 too.
+- Run the scenarios against a running instance. If there is none, tell the user that the tests were not run.
+
+## Step 13 — Handle the legacy file
 
 **Always ask the user** whether to delete the legacy file or leave a deprecation stub. The usual choice is a stub, to avoid breaking external links or bookmarks.
 

@@ -83,11 +83,8 @@ Why it matters: assets are **not** shared between GitBook spaces, so every trans
 its own copy of the same screenshot. Without the catalogue, whoever localises `3.x/fr/` has to
 re-derive the page, the role and the steps from the image alone.
 
-Check `all` first for both of these:
-- **If the catalogue does not exist**, the first screenshot you add creates it, on `all`.
-- **If `document-feature.md` (which produces these screenshots) is missing from `all`**, recover it
-  from the `3.x` branch with `git show 3.x:.claude/commands/document-feature.md` and commit it to
-  `all`; do not check out that branch to work from it.
+The header of the catalogue describes its fields, and `.claude/commands/document-feature.md`, in the docs
+repository, explains how to take the screenshots.
 
 ## Without access to the docs repository
 

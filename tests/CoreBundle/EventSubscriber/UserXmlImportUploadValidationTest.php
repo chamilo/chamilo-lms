@@ -66,6 +66,10 @@ final class UserXmlImportUploadValidationTest extends TestCase
 
         yield 'create XML' => ['/admin/user-import-data', 'admin_user_import_start', true];
 
+        yield 'session coach XML' => ['/api/global-reporting/sessions/7/user-import', 'session_coach_user_import', true];
+
+        yield 'session coach wrong route' => ['/api/global-reporting/sessions/7/user-import', $route, false];
+
         yield 'uppercase extension' => [$path, $route, true, 'users.XML'];
 
         yield 'whitelist replacement' => [$path, $route, true, 'users.xml', 'import_file', 'xml', 'whitelist', 'false'];

@@ -70,6 +70,10 @@ final class UploadedFileValidationSubscriber implements EventSubscriberInterface
         }
 
         // These controllers parse temporary XML data without publishing the uploaded file.
+        if (1 === preg_match('#^/api/global-reporting/sessions/\d+/user-import$#D', $request->getPathInfo())) {
+            return 'session_coach_user_import' === $request->attributes->get('_route');
+        }
+
         return match ($request->getPathInfo()) {
             '/admin/user-import-data' => 'admin_user_import_start' === $request->attributes->get('_route'),
             '/admin/user-update-import-data' => 'admin_user_update_import_start' === $request->attributes->get('_route'),

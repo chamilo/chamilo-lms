@@ -469,6 +469,7 @@
         "public/main/my_space/session.php",
         "public/main/my_space/student.php",
         "public/main/my_space/teachers.php",
+        "public/main/my_space/user_import.php",
         "public/main/notebook/index.php",
         "public/main/notification_event/add.php",
         "public/main/notification_event/edit.php",

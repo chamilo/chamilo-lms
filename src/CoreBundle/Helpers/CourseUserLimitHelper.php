@@ -58,20 +58,21 @@ final class CourseUserLimitHelper
      * Whether the course would go over its limit with these users. Those already in it take no new place.
      *
      * @param array<int> $userIds
+     * @param int        $newAccounts users to add to them, whose account does not exist yet
      */
-    public function wouldExceed(int $courseId, array $userIds): bool
+    public function wouldExceed(int $courseId, array $userIds, int $newAccounts = 0): bool
     {
         $limit = $this->getLimit($courseId);
         $userIds = array_filter(array_unique(array_map('intval', $userIds)), static fn (int $id): bool => $id > 0);
-        if ($limit <= 0 || $courseId <= 0 || [] === $userIds) {
+        if ($limit <= 0 || $courseId <= 0 || ([] === $userIds && $newAccounts <= 0)) {
             return false;
         }
 
-        $already = $this->mergeIds(
+        $already = [] === $userIds ? [] : $this->mergeIds(
             $this->courseUsers($courseId)->andWhere('r.user IN (:users)')->setParameter('users', $userIds),
             $this->sessionUsers($courseId)->andWhere('r.user IN (:users)')->setParameter('users', $userIds)
         );
-        $newUsers = \count($userIds) - \count($already);
+        $newUsers = \count($userIds) - \count($already) + $newAccounts;
 
         return $newUsers > 0 && $this->countStudents($courseId) + $newUsers > $limit;
     }

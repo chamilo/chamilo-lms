@@ -2965,7 +2965,7 @@ When(/^(?:|I )wait for the element "([^"]*)" to appear$/, async ({ page }, selec
   await expect(page.locator(selector).first()).toBeVisible()
 })
 
-// Not ported — new, for the SPA route-change trap documented in CLAUDE.md: a
+// Not ported — new, for the SPA route-change trap documented in the add-feature-test skill: a
 // router.push() fires no navigation event, so "I wait for the page to be
 // loaded" resolves against the OLD route and the next step reads the previous
 // view's state. Two views that differ only by a query parameter (the Users

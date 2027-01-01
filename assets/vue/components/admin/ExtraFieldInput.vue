@@ -193,7 +193,7 @@
     :placeholder="ruledTextPlaceholder"
   />
 
-  <!-- No Google Maps-backed picker exists in this app (see CLAUDE.md); this
+  <!-- No Google Maps-backed picker exists in this app; this
        mirrors legacy's own fallback when the GoogleMaps plugin isn't enabled
        -- a plain address field plus a "lat,lng" coordinates field, previewed
        on a free OpenStreetMap/Leaflet map once coordinates are set.

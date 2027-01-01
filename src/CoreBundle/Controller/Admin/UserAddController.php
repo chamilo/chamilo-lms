@@ -46,8 +46,7 @@ use const UPLOAD_ERR_OK;
 
 /**
  * Data/action endpoints for the "Add a user" admin page, replacing
- * public/main/admin/user_add.php. See CLAUDE.md's "Playwright" and
- * "Legacy link locations" sections for the migration this belongs to.
+ * public/main/admin/user_add.php.
  */
 #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_SESSION_MANAGER")'))]
 final class UserAddController extends AbstractController

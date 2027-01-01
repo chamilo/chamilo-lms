@@ -647,7 +647,7 @@ class AssignmentController extends AbstractController
         $response = new Response($content);
         $disposition = $response->headers->makeDisposition(
             ResponseHeaderBag::DISPOSITION_ATTACHMENT,
-            $filename,
+            DownloadFilenameHelper::primaryFilename($filename),
             DownloadFilenameHelper::asciiFallback($filename)
         );
         $response->headers->set('Content-Disposition', $disposition);

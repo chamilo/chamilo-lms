@@ -459,7 +459,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
 
         $disposition = $response->headers->makeDisposition(
             ResponseHeaderBag::DISPOSITION_ATTACHMENT,
-            $zipName,
+            DownloadFilenameHelper::primaryFilename($zipName, 'download.zip'),
             DownloadFilenameHelper::asciiFallback($zipName, 'download.zip')
         );
         $response->headers->set('Content-Disposition', $disposition);
@@ -818,7 +818,8 @@ class ResourceController extends AbstractResourceController implements CourseCon
         [$start, $end, $length, $isPartialContent] = $this->resolveFileRange($request, $fileSize);
         $resourceNodeRepo = $this->getResourceNodeRepository();
 
-        $fallbackFileName = DownloadFilenameHelper::asciiFallback((string) $fileName);
+        $primaryFileName = DownloadFilenameHelper::primaryFilename($fileName);
+        $fallbackFileName = DownloadFilenameHelper::asciiFallback($fileName);
 
         // MIME normalization for HTML
         $looksLikeHtmlByExt = (bool) preg_match('/\.x?html?$/i', (string) $fileName);
@@ -906,7 +907,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
             $dispositionMode = 'download' === $mode
                 ? ResponseHeaderBag::DISPOSITION_ATTACHMENT
                 : ResponseHeaderBag::DISPOSITION_INLINE;
-            $disposition = $response->headers->makeDisposition($dispositionMode, $fileName, $fallbackFileName);
+            $disposition = $response->headers->makeDisposition($dispositionMode, $primaryFileName, $fallbackFileName);
             $response->headers->set('Content-Disposition', $disposition);
             $response->headers->set('Content-Type', 'image/svg+xml');
             $response->headers->set('X-Content-Type-Options', 'nosniff');
@@ -950,7 +951,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
 
                     $disposition = $response->headers->makeDisposition(
                         ResponseHeaderBag::DISPOSITION_INLINE,
-                        $fileName,
+                        $primaryFileName,
                         $fallbackFileName
                     );
                     $response->headers->set('Content-Disposition', $disposition);
@@ -977,7 +978,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
                     $response = new Response();
                     $disposition = $response->headers->makeDisposition(
                         ResponseHeaderBag::DISPOSITION_INLINE,
-                        $fileName,
+                        $primaryFileName,
                         $fallbackFileName
                     );
                     $response->headers->set('Content-Disposition', $disposition);
@@ -1117,7 +1118,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
 
         $disposition = $response->headers->makeDisposition(
             $forceDownload ? ResponseHeaderBag::DISPOSITION_ATTACHMENT : ResponseHeaderBag::DISPOSITION_INLINE,
-            $fileName,
+            $primaryFileName,
             $fallbackFileName
         );
 

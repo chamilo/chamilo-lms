@@ -124,7 +124,7 @@ final readonly class LearningPathScormRuntimePackageAction
             'Content-Disposition',
             $response->headers->makeDisposition(
                 ResponseHeaderBag::DISPOSITION_ATTACHMENT,
-                $source['downloadName'],
+                DownloadFilenameHelper::primaryFilename($source['downloadName'], 'scorm-package.zip'),
                 $this->asciiFallbackName($source['downloadName']),
             ),
         );

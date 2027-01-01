@@ -118,7 +118,7 @@ final readonly class LearningPathScormPackageAction
             clearstatcache(true, $package['path']);
             $response = new BinaryFileResponse($package['path']);
             $response->deleteFileAfterSend(true);
-            $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $name, $this->asciiFallbackName($name));
+            $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, DownloadFilenameHelper::primaryFilename($name, 'scorm-package.zip'), $this->asciiFallbackName($name));
             $response->headers->set('Content-Type', 'application/zip');
             $response->headers->set('X-Content-Type-Options', 'nosniff');
             $response->headers->set('Cache-Control', 'private, no-store, max-age=0');
@@ -135,7 +135,7 @@ final readonly class LearningPathScormPackageAction
             'Content-Disposition',
             $response->headers->makeDisposition(
                 ResponseHeaderBag::DISPOSITION_ATTACHMENT,
-                $source['downloadName'],
+                DownloadFilenameHelper::primaryFilename($source['downloadName'], 'scorm-package.zip'),
                 $this->asciiFallbackName($source['downloadName']),
             ),
         );

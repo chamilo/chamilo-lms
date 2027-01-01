@@ -135,7 +135,7 @@ class DownloadAllDocumentsAction
 
         $disposition = $response->headers->makeDisposition(
             ResponseHeaderBag::DISPOSITION_ATTACHMENT,
-            $zipName,
+            DownloadFilenameHelper::primaryFilename($zipName, 'documents.zip'),
             DownloadFilenameHelper::asciiFallback($zipName, 'documents.zip')
         );
 

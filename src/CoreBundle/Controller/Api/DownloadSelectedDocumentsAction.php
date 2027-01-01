@@ -162,7 +162,7 @@ class DownloadSelectedDocumentsAction
 
         $disposition = $response->headers->makeDisposition(
             ResponseHeaderBag::DISPOSITION_ATTACHMENT,
-            $zipName,
+            DownloadFilenameHelper::primaryFilename($zipName, 'selected_documents.zip'),
             DownloadFilenameHelper::asciiFallback($zipName, 'selected_documents.zip')
         );
 
@@ -220,7 +220,7 @@ class DownloadSelectedDocumentsAction
             'Content-Disposition',
             $response->headers->makeDisposition(
                 ResponseHeaderBag::DISPOSITION_ATTACHMENT,
-                $fileName,
+                DownloadFilenameHelper::primaryFilename($fileName, 'document'),
                 $fallbackFileName
             )
         );

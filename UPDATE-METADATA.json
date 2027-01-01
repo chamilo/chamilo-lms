@@ -488,6 +488,8 @@
         "public/main/skills/skill_badge.php",
         "public/main/skills/skill_badge_create.php",
         "public/main/skills/skill_badge_list.php",
+        "public/main/skills/skill_create.php",
+        "public/main/skills/skill_edit.php",
         "public/main/skills/skill_level.php",
         "public/main/skills/skill_list.php",
         "public/main/skills/skill_profile.php",

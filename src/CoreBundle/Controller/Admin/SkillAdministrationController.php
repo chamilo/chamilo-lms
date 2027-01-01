@@ -26,13 +26,17 @@ use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Gedmo\Translatable\Entity\Translation;
 use InvalidArgumentException;
+use JsonException as NativeJsonException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Exception\JsonException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+use const JSON_THROW_ON_ERROR;
 
 #[IsGranted(Permission::VIEW)]
 #[Route('/admin/skill-definition-data')]
@@ -94,7 +98,7 @@ final class SkillAdministrationController extends AbstractController
             ];
         }
 
-        return $this->reply(['items' => $items, 'tags' => $tagOptions, 'canCreate' => $canCreate, 'vueForm' => $this->fields->supportsVue()]);
+        return $this->reply(['items' => $items, 'tags' => $tagOptions, 'canCreate' => $canCreate]);
     }
 
     #[Route('/{id}', name: 'admin_skill_definition_detail', requirements: ['id' => '0|[1-9]\d*'], methods: ['GET'], priority: 10)]
@@ -102,9 +106,6 @@ final class SkillAdministrationController extends AbstractController
     {
         $skill = $id ? $this->skill($id) : null;
         $this->denyAccessUnlessGranted(Permission::WRITE, $skill);
-        if (!$this->fields->supportsVue()) {
-            return $this->reply(['legacy' => true]);
-        }
         $parent = $request->query->getInt('parent');
         [$skills, $parents, $children] = $this->graph();
         $parentOptions = $this->parentOptions($id, $skills, $children);
@@ -120,7 +121,7 @@ final class SkillAdministrationController extends AbstractController
 
         return $this->reply([
             'item' => $base + ['canTranslate' => null !== $skill && $this->isGranted(Permission::TRANSLATE, $skill)], 'parents' => array_values($parentOptions), 'gradebooks' => array_values($gradebooks),
-            'fields' => $this->fields->definitions($id), 'legacy' => false,
+            'fields' => $this->fields->definitions($id),
         ]);
     }
 
@@ -131,8 +132,11 @@ final class SkillAdministrationController extends AbstractController
         $this->denyAccessUnlessGranted(Permission::WRITE, $skill);
 
         try {
-            $data = $request->toArray();
-            if ([] !== array_diff(array_keys($data), ['title', 'shortCode', 'description', 'criteria', 'acquirable', 'parentIds', 'gradebookIds', 'extra', 'revision'])
+            // The form is multipart when the extra fields have files: its values come as JSON in "data".
+            $data = $request->request->has('data')
+                ? json_decode($request->request->getString('data'), true, 512, JSON_THROW_ON_ERROR)
+                : $request->toArray();
+            if (!\is_array($data) || [] !== array_diff(array_keys($data), ['title', 'shortCode', 'description', 'criteria', 'acquirable', 'parentIds', 'gradebookIds', 'extra', 'revision'])
                 || !\is_bool($data['acquirable'] ?? null) || !\is_string($data['revision'] ?? null)) {
                 throw new InvalidArgumentException('Invalid data');
             }
@@ -145,15 +149,16 @@ final class SkillAdministrationController extends AbstractController
             }
             $parentIds = $this->ids($data['parentIds'] ?? null);
             $gradebookIds = $this->ids($data['gradebookIds'] ?? null);
-            $this->fields->validate($data['extra'] ?? null, $id);
-        } catch (InvalidArgumentException|JsonException $e) {
-            return $this->reply(['error' => $e instanceof JsonException ? 'Invalid data' : $e->getMessage()], 422);
+            if (!\is_array($data['extra'] ?? null)) {
+                throw new InvalidArgumentException('Invalid data');
+            }
+        } catch (InvalidArgumentException|JsonException|NativeJsonException $e) {
+            return $this->reply(['error' => !$e instanceof InvalidArgumentException ? 'Invalid data' : $e->getMessage()], 422);
         }
 
         try {
-            $saved = $this->em->wrapInTransaction(function () use ($id, $skill, $data, $title, $code, $description, $criteria, $parentIds, $gradebookIds): int {
+            $saved = $this->em->wrapInTransaction(function () use ($id, $skill, $data, $request, $title, $code, $description, $criteria, $parentIds, $gradebookIds): int {
                 $this->lockGraph();
-                $extra = $this->fields->validate($data['extra'] ?? null, $id);
                 if (null !== $skill) {
                     $this->em->refresh($skill);
                     $this->denyAccessUnlessGranted(Permission::WRITE, $skill);
@@ -231,11 +236,11 @@ final class SkillAdministrationController extends AbstractController
                     $this->em->persist((new SkillRelGradebook())->setSkill($skill)->setGradeBookCategory($category));
                 }
                 $this->em->flush();
-                $this->fields->save((int) $skill->getId(), $extra);
+                $this->fields->save((int) $skill->getId(), $data['extra'], $request);
 
                 return (int) $skill->getId();
             });
-        } catch (InvalidArgumentException $e) {
+        } catch (BadRequestHttpException|InvalidArgumentException $e) {
             return $this->reply(['error' => $e->getMessage()], 422);
         } catch (ConflictHttpException $e) {
             return $this->reply(['error' => $e->getMessage()], 409);

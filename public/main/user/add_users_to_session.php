@@ -47,8 +47,8 @@ if ('true' === $allowTutors) {
     $tool_name = get_lang('Subscribe users to this session');
     $add_type = 'unique';
 
-    if (isset($_REQUEST['add_type']) && '' != $_REQUEST['add_type']) {
-        $add_type = Security::remove_XSS($_REQUEST['add_type']);
+    if (isset($_REQUEST['add_type']) && in_array($_REQUEST['add_type'], ['unique', 'multiple'], true)) {
+        $add_type = $_REQUEST['add_type'];
     }
 
     $page = isset($_GET['page']) ? Security::remove_XSS($_GET['page']) : null;
@@ -197,8 +197,10 @@ if ('true' === $allowTutors) {
                 while ($user = Database::fetch_array($rs)) {
                     $i++;
                     if ($i <= 10) {
-                        $person_name = api_get_person_name($user['firstname'], $user['lastname']);
-                        $return .= '<a href="javascript: void(0);" onclick="javascript: add_user_to_session(\''.$user['user_id'].'\',\''.$person_name.' ('.$user['username'].')'.'\')">'.$person_name.' ('.$user['username'].')</a><br />';
+                        $label = api_get_person_name($user['firstname'], $user['lastname']).' ('.$user['username'].')';
+                        $jsLabel = htmlspecialchars(addslashes($label), ENT_QUOTES);
+                        $label = htmlspecialchars($label, ENT_QUOTES);
+                        $return .= '<a href="javascript: void(0);" onclick="javascript: add_user_to_session(\''.$user['user_id'].'\',\''.$jsLabel.'\')">'.$label.'</a><br />';
                     } else {
                         $return .= '...<br />';
                     }
@@ -208,8 +210,8 @@ if ('true' === $allowTutors) {
             } else {
                 $return .= '<select id="origin_users" name="nosessionUsersList[]" multiple="multiple" size="15" style="width:360px;">';
                 while ($user = Database::fetch_array($rs)) {
-                    $person_name = api_get_person_name($user['firstname'], $user['lastname']);
-                    $return .= '<option value="'.$user['user_id'].'">'.$person_name.' ('.$user['username'].')</option>';
+                    $label = api_get_person_name($user['firstname'], $user['lastname']).' ('.$user['username'].')';
+                    $return .= '<option value="'.$user['user_id'].'">'.htmlspecialchars($label, ENT_QUOTES).'</option>';
                 }
                 $return .= '</select>';
                 $xajax_response->addAssign('ajax_list_users_multiple', 'innerHTML', api_utf8_encode($return));
@@ -278,6 +280,10 @@ if ('true' === $allowTutors) {
         }
 
         if (1 == $form_sent) {
+            // Legacy pages are not covered by CsrfProtectionListener.
+            if (!Security::check_token('post')) {
+                api_not_allowed(true);
+            }
             //added a parameter to send emails when registering a user
             SessionManager::subscribeUsersToSession($id_session, $UserList, null, true);
             header('Location: resume_session.php?id_session='.$id_session);
@@ -490,6 +496,7 @@ if ('true' === $allowTutors) {
             } ?>" style="margin:0px;" <?php if ($ajax_search) {
                 echo ' onsubmit="valide();"';
             } ?>>
+    <input type="hidden" name="sec_token" value="<?php echo Security::get_existing_token(); ?>">
     <?php echo '<legend>'.$tool_name.' ('.$session->getTitle().') </legend>'; ?>
     <?php
     if ('multiple' === $add_type) {
@@ -497,7 +504,7 @@ if ('true' === $allowTutors) {
             if (is_array($new_field_list) && count($new_field_list) > 0) {
                 echo '<h3>'.get_lang('Filter users').'</h3>';
                 foreach ($new_field_list as $new_field) {
-                    echo $new_field['name'];
+                    echo htmlspecialchars((string) $new_field['name'], ENT_QUOTES);
                     $varname = 'field_'.$new_field['variable'];
                     echo '&nbsp;<select name="'.$varname.'">';
                     echo '<option value="0">--'.get_lang('Select').'--</option>';
@@ -508,7 +515,8 @@ if ('true' === $allowTutors) {
                                 $checked = 'selected="true"';
                             }
                         }
-                        echo '<option value="'.$option[1].'" '.$checked.'>'.$option[1].'</option>';
+                        $optionValue = htmlspecialchars((string) $option[1], ENT_QUOTES);
+                        echo '<option value="'.$optionValue.'" '.$checked.'>'.$optionValue.'</option>';
                     }
                     echo '</select>';
                     echo '&nbsp;&nbsp;';
@@ -551,7 +559,7 @@ if ('true' === $allowTutors) {
                       ?>
                       <option value="<?php echo $uid; ?>" <?php if (in_array($uid, $UserList)) {
                           echo 'selected="selected"';
-                      } ?>><?php echo api_get_person_name($enreg['fn'], $enreg['ln']).' ('.$enreg['un'].')'; ?></option>
+                      } ?>><?php echo htmlspecialchars(api_get_person_name($enreg['fn'], $enreg['ln']).' ('.$enreg['un'].')', ENT_QUOTES); ?></option>
                   <?php
                   } ?>
                 </select>
@@ -601,7 +609,7 @@ if ('true' === $allowTutors) {
             <?php
             foreach ($sessionUsersList as $enreg) {
                 ?>
-                <option value="<?php echo $enreg['user_id']; ?>"><?php echo api_get_person_name($enreg['firstname'], $enreg['lastname']).' ('.$enreg['username'].')'; ?></option>
+                <option value="<?php echo $enreg['user_id']; ?>"><?php echo htmlspecialchars(api_get_person_name($enreg['firstname'], $enreg['lastname']).' ('.$enreg['username'].')', ENT_QUOTES); ?></option>
             <?php
             }
     unset($sessionUsersList); ?>

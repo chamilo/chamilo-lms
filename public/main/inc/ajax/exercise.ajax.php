@@ -24,12 +24,22 @@ $course_id = api_get_course_int_id();
 $session_id = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : api_get_session_id();
 $course_code = isset($_REQUEST['cidReq']) ? $_REQUEST['cidReq'] : api_get_course_id();
 $currentUserId = api_get_user_id();
-$exeId = isset($_REQUEST['exe_id']) ? $_REQUEST['exe_id'] : 0;
+// Cast once, here: every later use (including the row lock taken before saving an attempt) must resolve to the
+// same id.
+$exeId = isset($_REQUEST['exe_id']) ? (int) $_REQUEST['exe_id'] : 0;
 
 switch ($action) {
     case 'get_exercise_by_course':
         $course_id = (isset($_GET['course_id']) && !empty($_GET['course_id'])) ? (int) $_GET['course_id'] : 0;
         $session_id = (!empty($_GET['session_id'])) ? (int) $_GET['session_id'] : 0;
+        // The access check above was made for the current course: listing the tests (drafts included) of another
+        // course requires being its teacher (or a platform admin).
+        if ($course_id !== (int) api_get_course_int_id()
+            && !api_is_platform_admin()
+            && !CourseManager::isCourseTeacher($currentUserId, $course_id)
+        ) {
+            api_not_allowed(true);
+        }
         $data = [];
         $onlyActiveExercises = !(api_is_platform_admin(true) || api_is_course_admin());
         $results = ExerciseLib::get_all_exercises_for_course_id(
@@ -174,6 +184,9 @@ switch ($action) {
 
         // 1. Setting variables needed by jqgrid
         $exercise_id = (int) $_GET['exercise_id'];
+        if (!ExerciseLib::exerciseBelongsToCourse($exercise_id, (int) $course_id, (int) api_get_session_id())) {
+            break;
+        }
         $page = (int) $_REQUEST['page']; //page
         $limit = (int) $_REQUEST['rows']; //quantity of rows
         $sidx = (int) $_REQUEST['sidx']; //index to filter
@@ -310,8 +323,8 @@ switch ($action) {
                     );
                 }
                 $array = [
-                    $row['firstname'],
-                    $row['lastname'],
+                    htmlspecialchars((string) $row['firstname'], ENT_QUOTES, 'UTF-8'),
+                    htmlspecialchars((string) $row['lastname'], ENT_QUOTES, 'UTF-8'),
                     $timeInfo,
                     $row['count_questions'],
                     round($row['score'] * 100).'%',
@@ -323,11 +336,18 @@ switch ($action) {
         echo json_encode($response);
         break;
     case 'update_exercise_list_order':
-        if (api_is_allowed_to_edit(null, true)) {
+        // The order may only be written for the session of the current context, and only for tests of this course.
+        if (api_is_allowed_to_edit(null, true)
+            && $session_id === (int) api_get_session_id()
+            && is_array($_REQUEST['exercise_list'] ?? null)
+        ) {
             // Close the session as we don't need it any further
             session_write_close();
 
-            $new_list = $_REQUEST['exercise_list'];
+            $new_list = array_filter(
+                $_REQUEST['exercise_list'],
+                static fn ($id): bool => ExerciseLib::exerciseBelongsToCourse((int) $id, (int) $course_id, (int) $session_id)
+            );
             $table = Database::get_course_table(TABLE_QUIZ_ORDER);
             $counter = 1;
             //Drop all
@@ -361,7 +381,7 @@ switch ($action) {
         if (empty($exercise_id)) {
             return Display::return_message(get_lang('Error'), 'error');
         }
-        if ($isAllowedToEdit) {
+        if ($isAllowedToEdit && ExerciseLib::exerciseBelongsToCourse($exercise_id, (int) $course_id, (int) api_get_session_id())) {
             $new_question_list = $_POST['question_id_list'];
             $TBL_QUESTIONS = Database::get_course_table(TABLE_QUIZ_TEST_QUESTION);
             $counter = 1;
@@ -580,6 +600,24 @@ switch ($action) {
                     " limit {$exercise_stat_info['expired_time_control']}"
                 );
             }
+            exit;
+        }
+
+        // Lock the attempt row until the whole save is done: otherwise two concurrent requests could both pass the
+        // check above and rewrite the answers of an attempt that one of them already closed. Every exit before the
+        // commit rolls the writes back.
+        $lockConnection = Container::getEntityManager()->getConnection();
+        $lockConnection->beginTransaction();
+        if (false === $lockConnection->fetchOne('SELECT exe_id FROM track_e_exercises WHERE exe_id = ? FOR UPDATE', [$exeId])) {
+            $lockConnection->rollBack();
+            echo json_encode(['error' => true]);
+            exit;
+        }
+        // Read again now that the row is locked: everything below must come from this read.
+        $exercise_stat_info = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
+        if (!$objExercise->canSaveAnswersInAttempt($exercise_stat_info)) {
+            $lockConnection->rollBack();
+            echo json_encode(['error' => true, 'closed' => true]);
             exit;
         }
 
@@ -933,6 +971,9 @@ switch ($action) {
         $questionsCount = count(explode(',', $exercise_stat_info['data_tracking']));
         $savedAnswersCount = $objExercise->countUserAnswersSavedInExercise($exeId);
 
+        // Everything saved: release the row lock.
+        $lockConnection->commit();
+
         if ($savedAnswersCount !== $questionsCount) {
             $savedQuestionsMessage = Display::span(
                 sprintf(get_lang('%d / %d answers saved.'), $savedAnswersCount, $questionsCount),
@@ -981,6 +1022,13 @@ switch ($action) {
 
         if (!$questionId || !$exerciseId) {
             break;
+        }
+
+        // Exercise::read() and Question::read() do not scope by course.
+        if (!ExerciseLib::exerciseBelongsToCourse($exerciseId, (int) $course_id, (int) api_get_session_id())
+            || !ExerciseLib::questionBelongsToCourse($questionId, (int) $course_id, (int) api_get_session_id())
+        ) {
+            api_not_allowed(true);
         }
 
         $objExercise = new Exercise();
@@ -1131,7 +1179,16 @@ switch ($action) {
         }
 
         $file = str_replace(' ', '+', $file);
-        $track = ExerciseLib::get_exercise_track_exercise_info($exeId);
+        $track = ExerciseLib::get_exercise_track_exercise_info((int) $exeId);
+        // Only the owner can sign an attempt, in the current course.
+        if (empty($track)
+            || (int) $track['exe_user_id'] !== (int) $currentUserId
+            || (int) $track['c_id'] !== (int) api_get_course_int_id()
+        ) {
+            echo 'Exercise attempt was not found.';
+            exit;
+        }
+
         if ($track) {
             $result = ExerciseSignaturePlugin::saveSignature($currentUserId, $track, $file);
             if ($result) {
@@ -1193,6 +1250,8 @@ switch ($action) {
                 $node = new ResourceNode();
                 $node->setTitle($originalName);
                 $node->setResourceType($resourceType);
+                // The uploader reads the file back until it is attached to the attempt.
+                $node->setCreator(api_get_user_entity($currentUserId));
                 $em->persist($node);
 
                 $resourceFile = new ResourceFile();

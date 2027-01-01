@@ -84,7 +84,7 @@ $(function() {
                 var userId = data[i].value;
                 var params = "boss_id=" + bossId + "&student_id=" + userId + "&";
 
-                $.get(
+                $.post(
                     "'.$url.'",
                     params,
                     function(response) {

@@ -106,6 +106,17 @@ if (api_is_allowed_to_edit()) {
     $actions = Display::toolbarAction('actions-class', [$actionsLeft, $actionsRight]);
     $action = isset($_GET['action']) ? $_GET['action'] : null;
 
+    // Inside a session, a class change affects who is enrolled: it is reserved to the session managers.
+    if (null !== $action && $sessionId > 0 && !api_is_platform_admin()) {
+        $session = api_get_session_entity($sessionId);
+        $user = api_get_user_entity();
+        if (!SessionManager::canManageSessionId($sessionId)
+            && !(null !== $session && null !== $user && $session->hasUserAsGeneralCoach($user))
+        ) {
+            api_not_allowed(true);
+        }
+    }
+
     switch ($action) {
         case 'add_usergroup_to_course':
             $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;

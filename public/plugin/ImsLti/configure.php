@@ -1,6 +1,7 @@
 <?php
 /* For license terms, see /license.txt */
 
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\LtiBundle\Entity\ExternalTool;
 use Chamilo\PluginBundle\Form\FrmEdit;
 use Chamilo\PluginBundle\ImsLti\Form\FrmAdd;
@@ -11,6 +12,11 @@ api_protect_course_script();
 api_protect_teacher_script();
 
 $plugin = ImsLtiPlugin::create();
+
+if (!$plugin->isEnabled()) {
+    api_not_allowed(true);
+}
+
 $em = Database::getManager();
 $toolsRepo = $em->getRepository(ExternalTool::class);
 
@@ -62,6 +68,23 @@ switch ($action) {
 
         if ($form->validate()) {
             $formValues = $form->getSubmitValues();
+
+            foreach (['jwks_url', 'launch_url', 'login_url', 'redirect_url'] as $urlField) {
+                if (!empty($formValues[$urlField]) && !ImsLtiPlugin::isHttpUrl($formValues[$urlField])) {
+                    Display::addFlash(
+                        Display::return_message(get_lang('Insert a valid URL'), 'error')
+                    );
+
+                    $session = Container::getSession();
+
+                    if ($session && method_exists($session, 'save')) {
+                        $session->save();
+                    }
+
+                    header('Location: '.api_get_self().'?'.api_get_cidreq());
+                    exit;
+                }
+            }
 
             $tool = new ExternalTool();
 
@@ -200,6 +223,23 @@ switch ($action) {
 
         if ($form->validate()) {
             $formValues = $form->getSubmitValues();
+
+            foreach (['jwks_url', 'launch_url', 'login_url', 'redirect_url'] as $urlField) {
+                if (!empty($formValues[$urlField]) && !ImsLtiPlugin::isHttpUrl($formValues[$urlField])) {
+                    Display::addFlash(
+                        Display::return_message(get_lang('Insert a valid URL'), 'error')
+                    );
+
+                    $session = Container::getSession();
+
+                    if ($session && method_exists($session, 'save')) {
+                        $session->save();
+                    }
+
+                    header('Location: '.api_get_self().'?'.api_get_cidreq());
+                    exit;
+                }
+            }
 
             $tool
                 ->setTitle($formValues['name'])

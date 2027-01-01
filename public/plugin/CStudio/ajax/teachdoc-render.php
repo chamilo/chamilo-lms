@@ -174,8 +174,11 @@ function processPage($row, $optionsProjectCheck, $courseSysPage, $iPR, $renderM,
 
     $titlePage = $row['title'];
 
-    $colors = $row['colors'];
-    $quizztheme = $row['quizztheme'];
+    // basename() as defense in depth against a row stored before the write-time allowlist in
+    // editor/index.php existed (migrated/legacy data, or a direct DB edit): $colors/$quizztheme
+    // are concatenated into a filesystem path below.
+    $colors = basename((string) ($row['colors'] ?? ''));
+    $quizztheme = basename((string) ($row['quizztheme'] ?? ''));
 
     if ('' == $colors) {
         $colors = 'white-chami.css';
@@ -231,7 +234,12 @@ function processPage($row, $optionsProjectCheck, $courseSysPage, $iPR, $renderM,
             $fileName = basename($optfiledata);
         }
 
-        if ($pluginFs->fileExists($srcFsPath)) {
+        // The link is stored page content: only take files of the image cache the user may use.
+        $imgCacheRoot = 'CStudio/editor/img_cache/';
+        $isAllowedSource = str_starts_with($srcFsPath, $imgCacheRoot)
+            && oel_can_use_img_cache_file($idPageG, substr($srcFsPath, strlen($imgCacheRoot)));
+
+        if ($isAllowedSource && $pluginFs->fileExists($srcFsPath)) {
             $destFimg = $courseSysPage.'/img_cache/'.$fileName;
             $stream = $pluginFs->readStream($srcFsPath);
             $fileSystem->writeStream($destFimg, $stream);

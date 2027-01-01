@@ -190,6 +190,7 @@ $defaults['expired_on'] = api_get_local_time(time() + 86400);
 
 $form->setDefaults($defaults);
 $form->addButtonCreate(get_lang('Continue'));
+$form->protect();
 
 if ($form->validate()) {
     $published_on = null;
@@ -206,6 +207,12 @@ if ($form->validate()) {
         $expired_on = $_REQUEST['expired_on'];
     }
 
+    // Only a category the form offered: those of the current course.
+    $categoryId = $request->request->getInt('category_id');
+    if (!isset($items[$categoryId])) {
+        $categoryId = 0;
+    }
+
     $lp = learnpath::add_lp(
         api_get_course_id(),
         $_REQUEST['lp_name'],
@@ -215,7 +222,7 @@ if ($form->validate()) {
         '',
         $published_on,
         $expired_on,
-        $_REQUEST['category_id']
+        $categoryId
     );
     $lpId = $lp->getIid();
     if ($lpId) {

@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CAttendanceCalendar;
@@ -39,6 +40,8 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+use const ARRAY_FILTER_USE_KEY;
+
 #[IsGranted('ROLE_USER')]
 #[Route('/attendance')]
 class AttendanceController extends AbstractController
@@ -50,13 +53,24 @@ class AttendanceController extends AbstractController
     ) {}
 
     #[Route('/full-data', name: 'chamilo_core_attendance_get_full_data', methods: ['GET'])]
-    public function getFullAttendanceData(Request $request): JsonResponse
+    public function getFullAttendanceData(Request $request, UserRepository $userRepository): JsonResponse
     {
         $attendanceId = (int) $request->query->get('attendanceId', 0);
 
         if (!$attendanceId) {
             return $this->json(['error' => 'Attendance ID is required'], 400);
         }
+
+        $attendance = $this->em->getRepository(CAttendance::class)->find($attendanceId);
+        if (!$attendance) {
+            return $this->json(['error' => 'Attendance not found'], 404);
+        }
+        // Presences, comments and signatures of every learner. Learners use student-dates.
+        $this->denyUnlessMayReadRoster($attendance);
+        $courseId = (int) $request->query->get('cid');
+        $sessionId = ((int) $request->query->get('sid')) ?: null;
+        $groupId = ((int) $request->query->get('gid')) ?: null;
+        $this->denyUnlessAttendanceInContext($attendance, $request, $courseId, $sessionId, $groupId);
 
         $data = $this->attendanceCalendarRepository->findAttendanceWithData($attendanceId);
 
@@ -79,6 +93,23 @@ class AttendanceController extends AbstractController
             unset($date);
         }
 
+        // A session coach reading a base course attendance gets the sheets of their own session only.
+        if (!$this->isGranted('EDIT', $attendance->getResourceNode())) {
+            $userIds = array_map(
+                static fn (User $user): int => (int) $user->getId(),
+                $userRepository->findUsersByContext($courseId, $sessionId, $groupId)
+            );
+            foreach (['attendanceData', 'commentData', 'signatureData'] as $field) {
+                if (isset($data[$field])) {
+                    $data[$field] = array_filter(
+                        $data[$field],
+                        static fn (string $key): bool => \in_array((int) strstr($key, '-', true), $userIds, true),
+                        ARRAY_FILTER_USE_KEY
+                    );
+                }
+            }
+        }
+
         return $this->json($data, 200);
     }
 
@@ -98,6 +129,9 @@ class AttendanceController extends AbstractController
         if (!$attendance) {
             return $this->json(['error' => 'Attendance not found'], 404);
         }
+        // Roster and personal data: teachers of the attendance's course, or a coach for their own session.
+        $this->denyUnlessMayReadRoster($attendance);
+        $this->denyUnlessAttendanceInContext($attendance, $request, $courseId, $sessionId, $groupId);
 
         $calendars = $attendance->getCalendars();
         $totalCalendars = \count($calendars);
@@ -150,6 +184,8 @@ class AttendanceController extends AbstractController
         if (!$attendance) {
             throw $this->createNotFoundException('Attendance not found');
         }
+        $this->denyUnlessMayReadRoster($attendance);
+        $this->denyUnlessAttendanceInContext($attendance, $request, $courseId, $sessionId, $groupId);
 
         $calendars = $attendance->getCalendars();
         $totalCalendars = \count($calendars);
@@ -293,6 +329,8 @@ class AttendanceController extends AbstractController
         if (!$attendance) {
             throw $this->createNotFoundException('Attendance not found');
         }
+        $this->denyUnlessMayReadRoster($attendance);
+        $this->denyUnlessAttendanceInContext($attendance, $request, $courseId, $sessionId, $groupId);
 
         $calendars = $attendance->getCalendars();
         $totalCalendars = \count($calendars);
@@ -342,7 +380,7 @@ class AttendanceController extends AbstractController
             $percentage = $totalCalendars > 0 ? round(($absences * 100) / $totalCalendars) : 0;
             array_splice($row, 3, 0, "$absences/$totalCalendars ($percentage%)");
 
-            $sheet->fromArray($row, null, 'A'.$rowNumber++);
+            $sheet->fromArray(SpreadsheetFormulaEscaper::escapeRow($row), null, 'A'.$rowNumber++);
         }
 
         // Output
@@ -366,6 +404,7 @@ class AttendanceController extends AbstractController
         if (!$attendance) {
             throw $this->createNotFoundException('Attendance not found');
         }
+        $this->denyUnlessMayReadRoster($attendance);
 
         $resourceNodeId = $attendance->getResourceNode()?->getParent()?->getId();
         if (!$resourceNodeId) {
@@ -410,8 +449,23 @@ class AttendanceController extends AbstractController
 
         $attendanceData = $data['attendanceData'];
         $courseId = (int) $data['courseId'];
-        $sessionId = isset($data['sessionId']) ? (int) $data['sessionId'] : null;
-        $groupId = isset($data['groupId']) ? (int) $data['groupId'] : null;
+        $sessionId = isset($data['sessionId']) ? ((int) $data['sessionId'] ?: null) : null;
+        $groupId = isset($data['groupId']) ? ((int) $data['groupId'] ?: null) : null;
+
+        // Every date written must belong to one attendance, editable by the caller in this very context.
+        $attendance = null;
+        foreach ($attendanceData as $entry) {
+            $calendar = $this->attendanceCalendarRepository->find((int) ($entry['calendarId'] ?? 0));
+            if (!$calendar instanceof CAttendanceCalendar) {
+                return $this->json(['error' => 'Attendance calendar not found'], 404);
+            }
+            if (null !== $attendance && $calendar->getAttendance()->getIid() !== $attendance->getIid()) {
+                return $this->json(['error' => 'Attendance calendars of different attendances'], 400);
+            }
+            $attendance = $calendar->getAttendance();
+        }
+        $this->denyAccessUnlessGranted('EDIT', $attendance->getResourceNode());
+        $this->denyUnlessAttendanceInContext($attendance, $request, $courseId, $sessionId, $groupId);
 
         $usersInCourse = $userRepository->findUsersByContext($courseId, $sessionId, $groupId);
         $userIdsInCourse = array_map(fn (User $user) => $user->getId(), $usersInCourse);
@@ -422,6 +476,11 @@ class AttendanceController extends AbstractController
             foreach ($attendanceData as $entry) {
                 $userId = (int) $entry['userId'];
                 $calendarId = (int) $entry['calendarId'];
+
+                // Never write attendance for a user who is not in the target roster.
+                if (!\in_array($userId, $userIdsInCourse, true)) {
+                    continue;
+                }
                 $presence = \array_key_exists('presence', $entry) ? $entry['presence'] : null;
                 $signature = $entry['signature'] ?? null;
                 $comment = $entry['comment'] ?? null;
@@ -529,6 +588,8 @@ class AttendanceController extends AbstractController
         if (!$attendance) {
             return $this->json(['error' => 'Attendance not found'], 404);
         }
+        // Self-view of the caller's own attendance: require access to the attendance.
+        $this->denyAccessUnlessGranted('VIEW', $attendance->getResourceNode());
 
         $dates = $attendance->getCalendars()->map(function (CAttendanceCalendar $calendar) use ($user) {
             $sheet = $calendar->getSheets()->filter(
@@ -597,6 +658,9 @@ class AttendanceController extends AbstractController
         if (!$calendar || $calendar->getAttendance()?->getIid() !== $attendanceId) {
             return $this->json(['error' => 'Calendar not found'], 404);
         }
+        // Every learner's presence and signature for the date.
+        $this->denyUnlessMayReadRoster($calendar->getAttendance());
+        $this->denyUnlessAttendanceInContext($calendar->getAttendance(), $request, $cid, $sid, $gid);
 
         $users = $userRepository->findUsersByContext($cid, $sid, $gid);
         $presence = [];
@@ -674,5 +738,56 @@ class AttendanceController extends AbstractController
         ;
 
         $this->em->persist($log);
+    }
+
+    /**
+     * A teacher of the attendance may read its roster. A session coach has no EDIT right on a base course
+     * attendance, which is shared content, but still reads it for the learners of their own session: every
+     * caller then has to restrict the data to the current context.
+     */
+    private function denyUnlessMayReadRoster(CAttendance $attendance): void
+    {
+        $node = $attendance->getResourceNode();
+        if ($this->isGranted('EDIT', $node)) {
+            return;
+        }
+
+        if (!$this->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER') || !$this->isGranted('VIEW', $node)) {
+            throw $this->createAccessDeniedException();
+        }
+    }
+
+    /**
+     * The roster is read from the course, session and group named in the request, so they must be
+     * those of the attendance and those the EDIT right was granted in (cid/sid/gid): a right on the
+     * attendance gives none on another course, session or group.
+     */
+    private function denyUnlessAttendanceInContext(CAttendance $attendance, Request $request, int $courseId, ?int $sessionId, ?int $groupId): void
+    {
+        if ($courseId !== (int) $request->query->get('cid')
+            || (int) $sessionId !== (int) $request->query->get('sid')
+            || (int) $groupId !== (int) $request->query->get('gid')
+        ) {
+            throw $this->createAccessDeniedException('The requested roster is not the one of the current course context');
+        }
+
+        foreach ($attendance->getResourceNode()->getResourceLinks() as $link) {
+            if ($link->getCourse()?->getId() !== $courseId) {
+                continue;
+            }
+
+            // A base course attendance is also shown in the sessions of its course.
+            $linkSessionId = $link->getSession()?->getId();
+            if (null !== $linkSessionId && $linkSessionId !== $sessionId) {
+                continue;
+            }
+
+            $linkGroupId = $link->getGroup()?->getIid();
+            if (null === $linkGroupId || $linkGroupId === $groupId) {
+                return;
+            }
+        }
+
+        throw $this->createAccessDeniedException('Attendance is not available in the requested course and session');
     }
 }

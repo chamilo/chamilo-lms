@@ -13,13 +13,19 @@ $outputBuffering = false;
 
 require_once __DIR__.'/../../main/inc/global.inc.php';
 
-api_protect_admin_script(true);
+// Platform admins only: the tasks import users, courses and sessions on the whole platform.
+api_protect_admin_script();
 
 $action = isset($_GET['action']) ? $_GET['action'] : '';
 
 $plugin = MigrationMoodlePlugin::create();
 
 if ('true' != $plugin->get('active')) {
+    api_not_allowed(true);
+}
+
+// Tasks run from GET links: legacy pages are not covered by CsrfProtectionListener.
+if ('' !== $action && !Security::check_token('get')) {
     api_not_allowed(true);
 }
 
@@ -188,7 +194,7 @@ function displayMenu(array $menu, $type = 'Task', $parent = '_')
 
     $isParentDone = $parent === '_' ? true : $plugin->isTaskDone($parent);
 
-    $baseUrl = api_get_self()."?action=";
+    $baseUrl = api_get_self()."?sec_token=".Security::get_existing_token()."&action=";
 
     $html = '<ol class="fa-ul">';
 

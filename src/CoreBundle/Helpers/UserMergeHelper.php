@@ -24,12 +24,30 @@ use const JSON_UNESCAPED_UNICODE;
 final class UserMergeHelper
 {
     private const LOG_PREFIX = '[UserMergeHelper]';
+
+    /**
+     * Administrative roles an account may not lose through a merge, with the roles each one implies
+     * (mirrors role_hierarchy in config/packages/security.yaml).
+     */
+    private const ADMIN_ROLES = [
+        'ROLE_GLOBAL_ADMIN' => ['ROLE_ADMIN', 'ROLE_SESSION_MANAGER'],
+        'ROLE_ADMIN' => ['ROLE_SESSION_MANAGER'],
+        'ROLE_SESSION_MANAGER' => [],
+    ];
+
+    /**
+     * Roles that let an account teach (ROLE_HR implies ROLE_TEACHER, the administrators imply it too).
+     * A teacher is never merged into an account without any of them, i.e. into a student.
+     */
+    private const TEACHING_ROLES = ['ROLE_TEACHER', 'ROLE_HR', 'ROLE_ADMIN', 'ROLE_GLOBAL_ADMIN'];
+
     private bool $enableLogs = false;
 
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly UserRepository $userRepository,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $logger,
+        private readonly AccessUrlScopeHelper $accessUrlScope
     ) {}
 
     /**
@@ -37,7 +55,7 @@ final class UserMergeHelper
      *
      * @param bool|null $enableLogs optional override for this call only (default: null = keep current flag)
      */
-    public function mergeUsers(int $keepUserId, int $mergeUserId, ?bool $enableLogs = null, bool $hardDeleteMergedUser = false): bool
+    public function mergeUsers(int $keepUserId, int $mergeUserId, ?bool $enableLogs = null, bool $hardDeleteMergedUser = false, ?User $actor = null): bool
     {
         $keepUserId = (int) $keepUserId;
         $mergeUserId = (int) $mergeUserId;
@@ -73,6 +91,16 @@ final class UserMergeHelper
                 $this->log(LogLevel::ERROR, 'User(s) not found.', [
                     'keepFound' => (bool) $keepUser,
                     'mergeFound' => (bool) $mergeUser,
+                    'keepUserId' => $keepUserId,
+                    'mergeUserId' => $mergeUserId,
+                ]);
+
+                return false;
+            }
+
+            $refusal = $this->getRefusal($keepUser, $mergeUser, $actor);
+            if (null !== $refusal) {
+                $this->log(LogLevel::ERROR, 'Refused: '.$refusal, [
                     'keepUserId' => $keepUserId,
                     'mergeUserId' => $mergeUserId,
                 ]);
@@ -126,7 +154,7 @@ final class UserMergeHelper
      *
      * @return int Number of merged accounts
      */
-    public function mergeUsersBatch(int $keepUserId, array $mergeUserIds, ?bool $enableLogs = null, bool $hardDeleteMergedUsers = false): int
+    public function mergeUsersBatch(int $keepUserId, array $mergeUserIds, ?bool $enableLogs = null, bool $hardDeleteMergedUsers = false, ?User $actor = null): int
     {
         $keepUserId = (int) $keepUserId;
 
@@ -173,6 +201,11 @@ final class UserMergeHelper
                         throw new RuntimeException(self::LOG_PREFIX." Batch merge: user #{$mergeUserId} not found.");
                     }
 
+                    $refusal = $this->getRefusal($keepUser, $mergeUser, $actor);
+                    if (null !== $refusal) {
+                        throw new UserMergeRefusedException(self::LOG_PREFIX." Batch merge: user #{$mergeUserId} refused: ".$refusal);
+                    }
+
                     $this->mergeExtraFieldValues($conn, $mergeUserId, $keepUserId);
                     $this->mergeExtraFieldTags($conn, $mergeUserId, $keepUserId);
                     $this->reassignUserResourcesToTargetSQL($conn, $mergeUser, $keepUser);
@@ -210,6 +243,62 @@ final class UserMergeHelper
         } finally {
             $this->enableLogs = $previousEnableLogs;
         }
+    }
+
+    /**
+     * Why this merge is forbidden, or null when it is allowed. Messages are shown to the administrator.
+     */
+    private function getRefusal(User $keepUser, User $mergeUser, ?User $actor): ?string
+    {
+        if (null !== $actor) {
+            if (!$actor->hasRole('ROLE_ADMIN') && !$actor->hasRole('ROLE_GLOBAL_ADMIN')) {
+                return 'only an administrator may merge accounts.';
+            }
+            if ((int) $actor->getId() === (int) $mergeUser->getId()) {
+                return 'you cannot merge your own account into another one.';
+            }
+            if (!$this->accessUrlScope->canEditUser($actor, $keepUser) || !$this->accessUrlScope->canEditUser($actor, $mergeUser)) {
+                return 'both accounts must be inside the access URLs you manage.';
+            }
+        }
+
+        if (!$this->canAbsorbRoles($keepUser, $mergeUser)) {
+            return 'the account to merge holds administrative roles the target lacks.';
+        }
+
+        if ($this->isTeacher($mergeUser) && !$this->isTeacher($keepUser)) {
+            return 'a teacher account cannot be merged into a student account (the target has no teacher role).';
+        }
+
+        return null;
+    }
+
+    private function isTeacher(User $user): bool
+    {
+        return [] !== array_intersect(self::TEACHING_ROLES, $user->getRoles());
+    }
+
+    /**
+     * A merge soft-deletes the source and never transfers its roles, so an administrative source may only be
+     * merged into a target that already holds each of its administrative roles (directly or by hierarchy).
+     */
+    private function canAbsorbRoles(User $target, User $source): bool
+    {
+        $granted = [];
+        foreach ($target->getRoles() as $role) {
+            $granted[$role] = true;
+            foreach (self::ADMIN_ROLES[$role] ?? [] as $implied) {
+                $granted[$implied] = true;
+            }
+        }
+
+        foreach ($source->getRoles() as $role) {
+            if (isset(self::ADMIN_ROLES[$role]) && !isset($granted[$role])) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function hardDeleteUserAfterMerge(int $userId): bool

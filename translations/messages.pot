@@ -20467,6 +20467,9 @@ msgstr ""
 msgid "Link expired, please try again."
 msgstr ""
 
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr ""
+
 msgid "Instructions for the password change procedure"
 msgstr ""
 
@@ -33796,4 +33799,13 @@ msgid "Welcome to Chamilo"
 msgstr ""
 
 msgid "<p><img src=\"/img/document/images/mr_chamilo/svg/collaborative.svg\" width=\"320\" height=\"340\" /></p> If this is your first time using Chamilo, make sure you check the side menu to find your way through its many features. If you need help, you will find <a href=\"https://docs.chamilo.org\">our official docs</a> can help for standard documentation, while our <a href=\"https://github.com/chamilo/chamilo-lms/discussions\">online forum</a> can help share ideas and find answers from other Chamilo users."
+msgstr ""
+
+msgid "Too many invitations or messages sent. Please try again later."
+msgstr ""
+
+msgid "The mailer accepted the test email. Check the destination mailbox to confirm delivery."
+msgstr ""
+
+msgid "The test email could not be sent. Check the e-mail settings and server logs."
 msgstr ""

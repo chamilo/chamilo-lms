@@ -13,7 +13,9 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CourseBundle\Entity\CBlogComment;
 use Chamilo\CourseBundle\Entity\CBlogPost;
 use Chamilo\CourseBundle\Entity\CBlogTask;
+use Security as LegacySecurity;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
  * Assigns the current authenticated user as author on POST if none provided.
@@ -48,8 +50,32 @@ final readonly class CBlogAssignAuthorProcessor implements ProcessorInterface
             if ($data instanceof CBlogComment && null === $data->getBlog() && $data->getPost()) {
                 $data->setBlog($data->getPost()->getBlog());
             }
+
+            $this->assertCanWriteToTargetBlog($data);
+
+            // A comment belongs to the blog of its post.
+            if ($data instanceof CBlogComment && null !== $data->getPost() && $data->getPost()->getBlog() !== $data->getBlog()) {
+                throw new AccessDeniedHttpException('The post is not part of this blog.');
+            }
+        }
+
+        // The content is rendered as HTML: never trust it as pre-sanitized.
+        if ($isCreate && $data instanceof CBlogPost) {
+            $data->setFullText((string) LegacySecurity::remove_XSS($data->getFullText(), STUDENT));
         }
 
         return $this->persistProcessor->process($data, $operation, $uriVariables, $context);
+    }
+
+    /**
+     * A comment, post or task can only be created in a blog the user can read.
+     */
+    private function assertCanWriteToTargetBlog(CBlogComment|CBlogPost|CBlogTask $data): void
+    {
+        $resourceNode = $data->getBlog()?->getResourceNode();
+
+        if (null === $resourceNode || !$this->security->isGranted('VIEW', $resourceNode)) {
+            throw new AccessDeniedHttpException('You are not allowed to write to this blog.');
+        }
     }
 }

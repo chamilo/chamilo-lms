@@ -20,17 +20,19 @@ use Chamilo\CoreBundle\State\CBlogAssignAuthorProcessor;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ApiResource(
     operations: [
         new Get(security: "(object.getBlog() != null and is_granted('VIEW', object.getBlog().resourceNode)) or (object.getPost() != null and object.getPost().getBlog() != null and is_granted('VIEW', object.getPost().getBlog().resourceNode))"),
         new GetCollection(security: "is_granted('ROLE_CURRENT_COURSE_STUDENT') or is_granted('ROLE_CURRENT_COURSE_SESSION_STUDENT')"),
         new Post(
-            security: "is_granted('ROLE_USER')",
+            securityPostDenormalize: "(object.getPost() != null and object.getPost().getBlog() != null and is_granted('VIEW', object.getPost().getBlog().resourceNode)) or (object.getBlog() != null and is_granted('VIEW', object.getBlog().resourceNode))",
             processor: CBlogAssignAuthorProcessor::class
         ),
-        new Patch(security: "is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_TEACHER') or (object.getAuthor() != null and object.getAuthor() === user)"),
-        new Delete(security: "is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_TEACHER') or (object.getAuthor() != null and object.getAuthor() === user)"),
+        new Patch(security: "(object.getBlog() != null and is_granted('EDIT', object.getBlog().resourceNode)) or (object.getAuthor() != null and object.getAuthor() === user and object.getBlog() != null and is_granted('VIEW', object.getBlog().resourceNode))"),
+        new Delete(security: "(object.getBlog() != null and is_granted('DELETE', object.getBlog().resourceNode)) or (object.getAuthor() != null and object.getAuthor() === user and object.getBlog() != null and is_granted('VIEW', object.getBlog().resourceNode))"),
     ],
     normalizationContext: ['groups' => ['blog_comment:read']],
     denormalizationContext: ['groups' => ['blog_comment:write']],
@@ -222,6 +224,27 @@ class CBlogComment
         $this->parentComment = $parentComment;
 
         return $this;
+    }
+
+    /**
+     * A comment is not its own ancestor: a loop in the replies would make the deletion of a thread, and any walk up to
+     * its first comment, never end.
+     */
+    #[Assert\Callback]
+    public function validateParentCommentIsNotADescendant(ExecutionContextInterface $context): void
+    {
+        $node = $this->parentComment;
+        for ($depth = 0; null !== $node && $depth < 10000; ++$depth) {
+            if ($node === $this || (null !== $this->iid && $node->getIid() === $this->iid)) {
+                $context->buildViolation('A comment cannot be its own parent or the parent of one of its ancestors.')
+                    ->atPath('parentComment')
+                    ->addViolation()
+                ;
+
+                return;
+            }
+            $node = $node->getParentComment();
+        }
     }
 
     #[Groups(['blog_comment:read'])]

@@ -21,6 +21,8 @@ require_once __DIR__.'/../../0_dal/dal.global_lib.php';
 
 require_once __DIR__.'/../inc/functions.php';
 
+cstudio_require_post();
+
 require_once __DIR__.'/../../0_dal/dal.vdatabase.php';
 $VDB = new VirtualDatabase();
 
@@ -39,6 +41,12 @@ $idPage = 0;
 if (isset($_GET['id'])) {
     $idPage = (int) $_GET['id'];
 } else {
+    echo 'Error 1';
+
+    exit;
+}
+
+if ($VDB->w_api_is_anonymous() || !oel_ctr_rights($idPage)) {
     echo 'Error 1';
 
     exit;

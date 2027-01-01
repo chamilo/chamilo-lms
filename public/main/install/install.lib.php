@@ -67,6 +67,60 @@ function isAlreadyInstalledSystem()
 }
 
 /**
+ * Whether the anonymous installer endpoints must refuse to run: the platform is installed
+ * and either up to date, or its database cannot be reached. Same rule as the wizard (index.php).
+ */
+function isInstallerLocked(): bool
+{
+    $envFile = api_get_path(SYMFONY_SYS_PATH).'.env';
+    if (!file_exists($envFile)) {
+        return false;
+    }
+
+    try {
+        (new Dotenv())->loadEnv($envFile);
+    } catch (\Throwable) {
+        return true;
+    }
+
+    if ('1' !== (string) ($_ENV['APP_INSTALLED'] ?? $_SERVER['APP_INSTALLED'] ?? '')) {
+        return false;
+    }
+
+    try {
+        connectToDatabase(
+            $_ENV['DATABASE_HOST'] ?? 'localhost',
+            $_ENV['DATABASE_USER'] ?? '',
+            $_ENV['DATABASE_PASSWORD'] ?? '',
+            $_ENV['DATABASE_NAME'] ?? '',
+            (int) ($_ENV['DATABASE_PORT'] ?? 3306)
+        );
+        $connection = Database::getManager()->getConnection();
+        $connection->executeQuery('SELECT 1');
+    } catch (\Throwable) {
+        return true;
+    }
+
+    $dbVersion = '';
+    // An upgrade from 1.11 still has the "settings" table.
+    foreach (['settings_current', 'settings'] as $table) {
+        try {
+            $dbVersion = trim((string) $connection->fetchOne(
+                "SELECT selected_value FROM $table WHERE variable = 'chamilo_database_version' LIMIT 1"
+            ));
+
+            break;
+        } catch (\Throwable) {
+            // Try the next table.
+        }
+    }
+
+    $newVersion = (require __DIR__.'/version.php')['new_version'];
+
+    return '' !== $dbVersion && version_compare($dbVersion, $newVersion, '>=');
+}
+
+/**
  * This function checks if a php extension exists or not and returns an HTML status string.
  *
  * @param string $extensionName Name of the PHP extension to be checked
@@ -288,16 +342,27 @@ function get_config_param($param, $updatePath = '')
         }
     }
 
-    if (file_exists($updatePath.$updateFromConfigFile) &&
-        !is_dir($updatePath.$updateFromConfigFile)
-    ) {
-        require $updatePath.$updateFromConfigFile;
+    // $updateFromConfigFile can arrive from the request (GET). Canonicalise the
+    // full path with realpath() so any ../ is collapsed, then require it only
+    // when it stays inside $updatePath and is the expected legacy config file.
+    // This blocks path traversal that would otherwise require an arbitrary file
+    // (e.g. the PHP error log for code execution, or .env for disclosure).
+    $configFilePath = realpath($updatePath.$updateFromConfigFile);
+    if (false !== $configFilePath) {
+        $configFilePath = str_replace('\\', '/', $configFilePath);
 
-        if (isset($_configuration) && array_key_exists($param, $_configuration)) {
-            return $_configuration[$param];
+        if (!is_dir($configFilePath)
+            && 'configuration.php' === basename($configFilePath)
+            && str_starts_with($configFilePath, $updatePath)
+        ) {
+            require $configFilePath;
+
+            if (isset($_configuration) && array_key_exists($param, $_configuration)) {
+                return $_configuration[$param];
+            }
+
+            return null;
         }
-
-        return null;
     }
 
     error_log('Config array could not be found in get_config_param()', 0);
@@ -1368,6 +1433,22 @@ function migrate(EntityManager $manager)
 }
 
 /**
+ * Makes a value safe inside the single quotes of .env.dist.
+ */
+function escapeInstallerEnvValue(mixed $value): string
+{
+    $value = (string) $value;
+
+    if (str_contains($value, "\n") || str_contains($value, "\r")) {
+        throw new InvalidArgumentException('Installer .env values cannot contain line breaks.');
+    }
+
+    // .env.dist wraps values in single quotes, and Dotenv has no backslash
+    // escape inside them. Emit the POSIX '\'' idiom so a quote cannot end the value.
+    return str_replace("'", "'\\''", $value);
+}
+
+/**
  * @param string $distFile
  * @param string $envFile
  * @param array  $params
@@ -1400,8 +1481,10 @@ function updateEnvFile($distFile, $envFile, $params)
         }
     }
 
+    $escapedParams = array_map('escapeInstallerEnvValue', $params);
+
     $contents = file_get_contents($distFile);
-    $contents = str_replace(array_keys($params), array_values($params), $contents);
+    $contents = str_replace(array_keys($escapedParams), array_values($escapedParams), $contents);
     file_put_contents($envFile, $contents);
     error_log("File env saved here: $envFile");
 }

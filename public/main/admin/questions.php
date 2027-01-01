@@ -963,6 +963,10 @@ if ($formSent) {
                 }
             }
 
+            // The preview holds teacher HTML and the template does not escape. Filter it before the
+            // platform's own controls are appended below.
+            $question->questionData = Security::remove_XSS($question->questionData, COURSEMANAGER);
+
             // PDF export: just append content and continue
             if ('export_pdf' === $action) {
                 $pdfContent .= '<span style="color:#000; font-weight:bold; font-size:x-large;">#'.$questionId.'. '.$question->getQuestion().'</span><br />';

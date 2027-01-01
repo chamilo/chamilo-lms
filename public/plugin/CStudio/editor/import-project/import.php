@@ -162,17 +162,32 @@ if (isset($_GET['id'])) {
 
       <?php
 
-            $tmpFolderW = $idPage.'-'.date('Y').'-'.date('d').'-'.date('H').'-'.date('i').'-'.date('s');
+            // A random suffix, not just idPage + a timestamp: the folder name doubles as a
+        // session-bound capability (see cstudio_import_tmp_folders below), so it must not be
+        // guessable or liable to collide with another import happening at the same second.
+        $tmpFolderW = $idPage.'-'.bin2hex(random_bytes(16));
         $finalPathW = '';
 
         if (isset($_GET['namesrc'])) {
-            $namFileZip = $_GET['namesrc'];
+            $namFileZip = basename((string) $_GET['namesrc']);
             $pluginFileSystem = Container::getPluginsFileSystem();
 
-            if ($pluginFileSystem->fileExists(api_get_folder_imporfiles().$namFileZip)) {
+            // Only the user who uploaded this exact archive (recorded by big-upload.php's
+            // finishUpload()/postUnsupported() at upload time) may extract it: otherwise one
+            // teacher could extract another teacher's uploaded-but-not-yet-imported archive by
+            // guessing or observing its stored filename.
+            $zipIsOwnedByCurrentUser = ($_SESSION['cstudio_uploaded_zip_owner'][$namFileZip] ?? null) === $iduser;
+
+            if ($zipIsOwnedByCurrentUser
+                && $pluginFileSystem->fileExists(api_get_folder_imporfiles().$namFileZip)
+                && !$pluginFileSystem->directoryExists(api_get_folder_importmp().$tmpFolderW)
+            ) {
                 if (class_exists('ZipArchive')) {
                     $zip = new ZipArchive();
-                    $tmpZipPath = Container::getCacheDir().'/cstudio_import_'.basename($namFileZip);
+                    // tempnam() generates an unpredictable name: the previous name (derived from
+                    // namFileZip) was a predictable intermediate path another request could have
+                    // raced or collided with while this one was still extracting.
+                    $tmpZipPath = tempnam(Container::getCacheDir(), 'cstudio_import_');
                     $zipStream = $pluginFileSystem->readStream(api_get_folder_imporfiles().$namFileZip);
                     file_put_contents($tmpZipPath, $zipStream);
                     fclose($zipStream);
@@ -204,6 +219,12 @@ if (isset($_GET['id'])) {
 
                         if ($pluginFileSystem->directoryExists($fsBasePath)) {
                             $finalPathW = $fsBasePath;
+
+                            // The raw uploaded archive is only needed to extract it: once
+                            // extraction has happened, remove it so it doesn't linger as
+                            // separate leftover state alongside the extracted folder.
+                            $pluginFileSystem->delete(api_get_folder_imporfiles().$namFileZip);
+                            unset($_SESSION['cstudio_uploaded_zip_owner'][$namFileZip]);
                         }
                     }
                 }
@@ -226,6 +247,13 @@ if (isset($_GET['id'])) {
             }
 
             if ($nbPages > 0) {
+                // Bind this freshly-extracted import to the user who just uploaded it: the
+                // 'create' and 'create2' actions below verify the fold value they receive
+                // against this before trusting it as a source to read from or copy out of,
+                // since the folder name itself (idPage + a timestamp) is otherwise guessable
+                // and not scoped to any particular user.
+                $_SESSION['cstudio_import_tmp_folders'][$tmpFolderW] = $iduser;
+
                 echo "<p style='color:green;' >$nbPages pages detected</p>";
 
                 echo '</br>';
@@ -261,6 +289,15 @@ if (isset($_GET['id'])) {
 
         $tmpFolderW = $_GET['fold'];
         $pluginFileSystem = Container::getPluginsFileSystem();
+
+        // Only the user whose own upload extracted this folder may read from it: otherwise an
+        // attacker could use another teacher's in-progress import as their own project's
+        // source content, since the folder name itself is guessable (idPage + a timestamp).
+        if (($_SESSION['cstudio_import_tmp_folders'][$tmpFolderW] ?? null) !== $iduser) {
+            echo 'User rejected.';
+
+            exit;
+        }
 
         if ($pluginFileSystem->directoryExists(api_get_folder_importmp().$tmpFolderW)) {
             $tmpImgCache = api_get_folder_importmp().$tmpFolderW.'/img_cache/';
@@ -348,7 +385,7 @@ if (isset($_GET['id'])) {
 
             echo '<script>';
             echo 'setTimeout(function(){';
-            echo "window.location = 'import.php?id=".$idPage.$courseContext.'&action=create2&objectIdTop='.$objectIdTop.'&fold='.$tmpFolderW.'&tmpFolderWork='.urlencode($tmpFolderWork).'&objectIdlpid='.$objectIdlpid.'&cotk='.$cotk."';";
+            echo "window.location = 'import.php?id=".$idPage.$courseContext.'&action=create2&objectIdTop='.$objectIdTop.'&fold='.$tmpFolderW.'&objectIdlpid='.$objectIdlpid.'&cotk='.$cotk."';";
             echo '},1500);';
             echo '</script>';
         }
@@ -358,12 +395,36 @@ if ('create2' == $action) {
     echo '<h2>Project creation sub pages</h2>';
 
     $tmpFolderW = $_GET['fold'];
+    $objectIdTop = (int) $_GET['objectIdTop'];
+    $objectIdlpid = $_GET['objectIdlpid'];
+
+    // Only the user whose own upload extracted this folder may read from it as a page or image
+    // source below: otherwise an attacker could use another teacher's in-progress import as the
+    // source copied/inserted into their own (authorized) project, since the folder name itself
+    // is guessable (idPage + a timestamp) and not otherwise scoped to any particular user.
+    if (($_SESSION['cstudio_import_tmp_folders'][$tmpFolderW] ?? null) !== $iduser) {
+        echo 'User rejected.';
+
+        exit;
+    }
+
+    // Authorization gate: objectIdTop names the project this action writes pages into. Without
+    // this check any teacher reaching create2 (e.g. by guessing/replaying the URL, skipping the
+    // 'create' step that minted it for their OWN new project) could inject pages into ANY other
+    // teacher's project.
+    if (!oel_can_edit_page_project($objectIdTop)) {
+        echo 'User rejected.';
+
+        exit;
+    }
+
     $tmpImgCache = api_get_folder_importmp().$tmpFolderW.'/img_cache/';
     $pluginFileSystem = Container::getPluginsFileSystem();
 
-    $tmpFolderWork = rawurldecode($_GET['tmpFolderWork']);
-    $objectIdTop = $_GET['objectIdTop'];
-    $objectIdlpid = $_GET['objectIdlpid'];
+    // Derived server-side from the now-validated fold value instead of trusting the
+    // client-supplied tmpFolderWork, which was otherwise redundant with fold anyway (fold plus
+    // the fixed /exportdata/ suffix the 'create' action always uses).
+    $tmpFolderWork = api_get_folder_importmp().$tmpFolderW.'/exportdata/';
 
     $userId = $VDB->w_api_get_user_id();
 
@@ -431,11 +492,14 @@ if ('create2' == $action) {
 
     echo '<script>';
     echo '$(document).ready(function() {';
-    echo '  var tmpImgCache = "'.addslashes($tmpImgCache).'";';
+    // fold and objectIdTop are the values this request already validated server-side (the
+    // import belongs to this user, the project belongs to this user): import-copy.php
+    // re-derives both the source and destination paths from them itself, rather than being
+    // sent a path to copy to/from directly.
+    echo '  var fold = "'.addslashes($tmpFolderW).'";';
     echo '  var oldFolder = "'.addslashes($oldFolder).'";';
-    echo '  var filePathNg = "'.addslashes($filePathNg).'";';
     echo '  var cotk = "'.addslashes($cotk).'";';
-    echo '  var idPage = "'.addslashes($idPage).'";';
+    echo '  var objectIdTop = "'.addslashes((string) $objectIdTop).'";';
     echo '  ';
     echo '  function copyImages() {';
     echo '    $.ajax({';
@@ -443,11 +507,10 @@ if ('create2' == $action) {
     echo '      type: "GET",';
     echo '      data: {';
     echo '        action: "copyimages",';
-    echo '        tmpImgCache: tmpImgCache,';
+    echo '        fold: fold,';
     echo '        oldFolder: oldFolder,';
-    echo '        filePathNg: filePathNg,';
     echo '        cotk: cotk,';
-    echo '        id: idPage';
+    echo '        id: objectIdTop';
     echo '      },';
     echo '      beforeSend: function() {';
     echo '        $("#copy-progress").html("Step 1/3: Copying images...");';
@@ -468,11 +531,10 @@ if ('create2' == $action) {
     echo '      type: "GET",';
     echo '      data: {';
     echo '        action: "copydocuments",';
-    echo '        tmpImgCache: tmpImgCache,';
+    echo '        fold: fold,';
     echo '        oldFolder: oldFolder,';
-    echo '        filePathNg: filePathNg,';
     echo '        cotk: cotk,';
-    echo '        id: idPage';
+    echo '        id: objectIdTop';
     echo '      },';
     echo '      beforeSend: function() {';
     echo '        $("#copy-progress").html("Step 2/3: Copying PDF and MP3 files...");';
@@ -493,11 +555,10 @@ if ('create2' == $action) {
     echo '      type: "GET",';
     echo '      data: {';
     echo '        action: "copyvideos",';
-    echo '        tmpImgCache: tmpImgCache,';
+    echo '        fold: fold,';
     echo '        oldFolder: oldFolder,';
-    echo '        filePathNg: filePathNg,';
     echo '        cotk: cotk,';
-    echo '        id: idPage';
+    echo '        id: objectIdTop';
     echo '      },';
     echo '      beforeSend: function() {';
     echo '        $("#copy-progress").html("Step 3/3: Copying MP4 videos...");';

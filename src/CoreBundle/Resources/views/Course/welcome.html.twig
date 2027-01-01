@@ -1,16 +1,15 @@
 {% extends "@ChamiloCore/Layout/layout_one_col.html.twig" %}
 
 {% block content %}
-{% autoescape false %}
     <div class="start-course">
         <div class="image-course">
-            <img src="{{ course }}" class="img-fluid"/>
+            <img src="{{ course }}" class="img-fluid" alt=""/>
         </div>
         <div class="description-course">
 
-            <h2><a href="">{{ course.title }}</a></h2>
+            <h2><a href="{{ path('chamilo_core_course_home', {'cid': course.id}) }}">{{ course.title }}</a></h2>
 
-                <a role="button" href="{{ course.title }}" class="btn btn--primary btn-lg">
+                <a role="button" href="{{ path('chamilo_core_course_home', {'cid': course.id}) }}" class="btn btn--primary btn-lg">
                     {{ "Go to the course created"|trans }}</a>
 
         </div>
@@ -74,5 +73,4 @@
             </div>
         </div>
     </div>
-{% endautoescape %}
 {% endblock %}

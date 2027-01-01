@@ -67,7 +67,8 @@ use Symfony\Component\Validator\Constraints as Assert;
             openapi: new Operation(
                 summary: 'Change document visibility (visible/invisible to learners)'
             ),
-            security: "is_granted('EDIT', object.resourceNode)",
+            // EDIT alone also lets the creator of a node shared with another course act there.
+            security: "is_granted('EDIT', object.resourceNode) and (is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_CURRENT_COURSE_SESSION_TEACHER'))",
             deserialize: false
         ),
         new Put(
@@ -109,8 +110,7 @@ use Symfony\Component\Validator\Constraints as Assert;
             openapi: new Operation(
                 summary: 'Get a list of learning paths where a document is used'
             ),
-            security: "is_granted('ROLE_USER')",
-            read: false,
+            security: "is_granted('VIEW', object.resourceNode)",
             name: 'api_documents_lp_usage'
         ),
         new Delete(security: "is_granted('DELETE', object.resourceNode)"),

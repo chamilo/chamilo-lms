@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Security\CourseAccessResolver;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CSurveyInvitation;
 use Chamilo\CourseBundle\Entity\CSurveyQuestion;
@@ -22,6 +23,38 @@ use Chamilo\CourseBundle\Entity\CSurveyQuestionOption;
  */
 class SurveyManager
 {
+    /**
+     * Whether the survey can be changed or deleted from the current context. A session shows the surveys of
+     * the base course with show_surveys_base_in_sessions, but only the teachers of the base course may
+     * change them there: anybody else only changes the surveys of their session.
+     */
+    public static function canModifyInContext(int $surveyId): bool
+    {
+        $sessionId = api_get_session_id();
+        if (empty($sessionId)
+            || api_is_platform_admin()
+            || CourseManager::isCourseTeacher(api_get_user_id(), api_get_course_int_id())
+        ) {
+            return true;
+        }
+
+        $survey = Container::getSurveyRepository()->find($surveyId);
+        $isInSession = false;
+        foreach ($survey?->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+            if (null !== $link->getDeletedAt() || (int) $link->getCourse()?->getId() !== api_get_course_int_id()) {
+                continue;
+            }
+
+            if (null === $link->getSession()) {
+                return false;
+            }
+
+            $isInSession = $isInSession || (int) $link->getSession()->getId() === $sessionId;
+        }
+
+        return $isInSession;
+    }
+
     /**
      * @param $code
      *
@@ -902,6 +935,24 @@ class SurveyManager
 
                 // Getting all the information of the survey
                 $survey_data = self::get_survey($surveyId);
+
+                // The question being edited and the condition (parent question/option) come from the posted
+                // form: they must belong to this very survey.
+                $invalidMessage = 'The form contains incorrect or incomplete data. Please check your input.';
+                if (!empty($form_content['question_id']) && is_numeric($form_content['question_id']) &&
+                    !self::surveyQuestionBelongsToSurvey((int) $form_content['question_id'], (int) $surveyId)
+                ) {
+                    return ['error' => true, 'message' => $invalidMessage];
+                }
+                if (!empty($form_content['parent_id']) && !empty($form_content['parent_option_id']) &&
+                    !self::questionOptionBelongsToQuestion(
+                        (int) $form_content['parent_option_id'],
+                        (int) $form_content['parent_id'],
+                        (int) $surveyId
+                    )
+                ) {
+                    return ['error' => true, 'message' => $invalidMessage];
+                }
 
                 // Storing a new question
                 if (empty($form_content['question_id']) || !is_numeric($form_content['question_id'])) {
@@ -1970,8 +2021,9 @@ class SurveyManager
      * @param int   $answered (1 = answered 0 = not answered)
      *
      * @return string
+     * @param int[]|null $allowedSessionIds when given, only the invitations of these sessions are reported
      */
-    public static function surveyReport($userInfo, $answered = 0)
+    public static function surveyReport($userInfo, $answered = 0, ?array $allowedSessionIds = null)
     {
         $userId = isset($userInfo['user_id']) ? (int) $userInfo['user_id'] : 0;
         $answered = (int) $answered;
@@ -2013,6 +2065,10 @@ class SurveyManager
                 $courseId = $course->getId();
                 $courseCode = $course->getCode();
                 $sessionId = $invitation->getSession() ? $invitation->getSession()->getId() : 0;
+
+                if (null !== $allowedSessionIds && !in_array($sessionId, $allowedSessionIds, true)) {
+                    continue;
+                }
 
                 if (!empty($answered)) {
                     // check if user is subscribed to the course/session
@@ -2070,7 +2126,9 @@ class SurveyManager
                         $userId,
                         false,
                         false,
-                        false
+                        false,
+                        0,
+                        null !== $allowedSessionIds ? $sessionId : null
                     );
                     $table->setCellContents(++$row, 0, $answers);
                     $table->setCellContents(++$row, 1, '');
@@ -2211,6 +2269,37 @@ class SurveyManager
     }
 
     /**
+     * Tells whether a user may get an "auto" invitation, which is minted on the spot. The survey has to be
+     * published in the course. Outside the anonymous link, which exists to be shared, only platform
+     * administrators and members of the course or of the course in the session may obtain one.
+     */
+    public static function canUseAutoInvitation(CSurvey $survey, int $courseId, int $sessionId, int $userId): bool
+    {
+        if (!self::surveyBelongsToCourse((int) $survey->getIid(), $courseId, $sessionId)) {
+            return false;
+        }
+
+        if ('1' === (string) $survey->getAnonymous()) {
+            return true;
+        }
+
+        $user = api_get_user_entity($userId);
+        $course = api_get_course_entity($courseId);
+        if (null === $user || null === $course) {
+            return false;
+        }
+
+        if (api_is_platform_admin_by_id($userId) || $course->hasUserAsTeacher($user)) {
+            return true;
+        }
+
+        $session = $sessionId > 0 ? api_get_session_entity($sessionId) : null;
+        $resolver = new CourseAccessResolver(Container::getSettingsManager());
+
+        return [] !== $resolver->resolveCourseRoles($user, $course, $session);
+    }
+
+    /**
      * Tells whether a question belongs to the given survey.
      */
     public static function surveyQuestionBelongsToSurvey(int $questionId, int $surveyId): bool
@@ -2225,5 +2314,82 @@ class SurveyManager
         );
 
         return false !== $found;
+    }
+
+    /**
+     * Tells whether an option belongs to the given question, and the question to the given survey (the condition of
+     * a dependent question must point inside its own survey).
+     */
+    public static function questionOptionBelongsToQuestion(int $optionId, int $questionId, int $surveyId): bool
+    {
+        if ($optionId <= 0 || $questionId <= 0 || $surveyId <= 0) {
+            return false;
+        }
+
+        $found = Database::getManager()->getConnection()->fetchOne(
+            'SELECT o.iid FROM c_survey_question_option o
+             INNER JOIN c_survey_question q ON q.iid = o.question_id
+             WHERE o.iid = ? AND o.question_id = ? AND q.survey_id = ?',
+            [$optionId, $questionId, $surveyId]
+        );
+
+        return false !== $found;
+    }
+
+    /**
+     * Tells whether a user holds an invitation to the given survey in the given course: answering a survey is
+     * only open to those invited (anonymous links work through their invitation code, not through this).
+     */
+    public static function userIsInvitedToSurvey(int $userId, int $surveyId, int $courseId): bool
+    {
+        if ($userId <= 0 || $surveyId <= 0 || $courseId <= 0) {
+            return false;
+        }
+
+        return false !== Database::getManager()->getConnection()->fetchOne(
+            'SELECT iid FROM c_survey_invitation WHERE user_id = ? AND survey_id = ? AND c_id = ? LIMIT 1',
+            [$userId, $surveyId, $courseId]
+        );
+    }
+
+    /**
+     * Tells whether a user may write a survey into the given target course (and session): the course must exist,
+     * the session (when given) must contain the course, and the user must be a platform admin, a teacher of the
+     * course or (for a session) a coach of the course in that session. copy_survey.php used to trust the target
+     * posted by the form.
+     */
+    public static function canCopySurveyTo(int $userId, int $courseId, int $sessionId, bool $isPlatformAdmin): bool
+    {
+        if ($courseId <= 0 || $sessionId < 0 || $userId <= 0) {
+            return false;
+        }
+
+        $connection = Database::getManager()->getConnection();
+        if (false === $connection->fetchOne('SELECT id FROM course WHERE id = ?', [$courseId])) {
+            return false;
+        }
+
+        if ($sessionId > 0 && false === $connection->fetchOne(
+            'SELECT id FROM session_rel_course WHERE session_id = ? AND c_id = ?',
+            [$sessionId, $courseId]
+        )) {
+            return false;
+        }
+
+        if ($isPlatformAdmin) {
+            return true;
+        }
+
+        if (false !== $connection->fetchOne(
+            'SELECT id FROM course_rel_user WHERE c_id = ? AND user_id = ? AND status = 1',
+            [$courseId, $userId]
+        )) {
+            return true;
+        }
+
+        return $sessionId > 0 && false !== $connection->fetchOne(
+            'SELECT id FROM session_rel_course_rel_user WHERE session_id = ? AND c_id = ? AND user_id = ? AND status = 2',
+            [$sessionId, $courseId, $userId]
+        );
     }
 }

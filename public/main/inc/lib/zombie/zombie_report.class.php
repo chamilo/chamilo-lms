@@ -209,6 +209,14 @@ class ZombieReport implements Countable
             return $ids;
         }
 
+        $ids = array_values(array_filter(
+            array_map('intval', (array) $ids),
+            static fn (int $id): bool => Statistics::canChangeAccount($id)
+        ));
+        if (empty($ids)) {
+            return false;
+        }
+
         $action = $this->get_action();
         switch ($action) {
             case 'activate':

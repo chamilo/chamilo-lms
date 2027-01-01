@@ -49,12 +49,13 @@ class MessageManager
                         Display::returnPrimeIcon('trash', 'lg').'</button>';
                 }
 
-                $content = '<div class="custom-message">' . $message->getContent().'<br />'.$date.'<br />'.
+                // Same filter as the API (MessageNormalizer): readers include student bosses and HR managers.
+                $content = '<div class="custom-message">'.Security::remove_XSS($message->getContent(), STUDENT).'<br />'.$date.'<br />'.
                     get_lang('Author').': '.$sender->getUsername().
                     '<br /></div>';
 
                 $html .= Display::panelCollapse(
-                    $localTime.' '.UserManager::formatUserFullName($sender).' '.$message->getTitle().$deleteLink,
+                    $localTime.' '.UserManager::formatUserFullName($sender).' '.htmlspecialchars($message->getTitle(), ENT_QUOTES).$deleteLink,
                     $content,
                     $tag,
                     null,
@@ -303,6 +304,17 @@ class MessageManager
                 }
                 $messageId = $editMessageId;
             } else {
+                // A new group message: the sender must actually belong to that group (is_group_member()
+                // also lets a platform admin through), and a reply must stay inside its own group's
+                // thread -- otherwise any logged-in user could post into (or attach a reply under) a
+                // group id taken straight from the request, closed groups included.
+                if (!empty($group_id)
+                    && (!(new UserGroupModel())->is_group_member($group_id, $user_sender_id)
+                        || (null !== $parent && $group_id !== (int) $parent->getGroup()?->getId()))
+                ) {
+                    return false;
+                }
+
                 $group = Container::getUsergroupRepository()->find($group_id);
 
                 $message = (new Message())
@@ -759,6 +771,10 @@ class MessageManager
         $topics_per_page = 10;
         $html_messages = '';
         $query_vars = ['id' => $groupId, 'topics_page_nr' => 0];
+        // One token for every delete link below (group_topics.php validates it with check_token('get')):
+        // generated once per page, outside the topics loop, since Security::get_token() invalidates the
+        // previous one each time it is called.
+        $token = Security::get_token();
 
         if (is_array($rows) && count($rows) > 0) {
             // prepare array for topics with its items
@@ -818,7 +834,7 @@ class MessageManager
                             get_lang('Delete'),
                             api_get_path(
                                 WEB_CODE_PATH
-                            ).'social/group_topics.php?action=delete&id='.$groupId.'&topic_id='.$topic['id'],
+                            ).'social/group_topics.php?action=delete&id='.$groupId.'&topic_id='.$topic['id'].'&sec_token='.$token,
                             ['class' => 'btn btn--plain']
                         );
                 }
@@ -930,6 +946,8 @@ class MessageManager
 
         $items_per_page = 50;
         $query_vars = ['id' => $groupId, 'topic_id' => $topic_id, 'topics_page_nr' => 0];
+        // group_topics.php's delete action validates this with check_token('get').
+        $token = Security::get_token();
 
         // Main message
         $links = '';
@@ -1000,7 +1018,7 @@ class MessageManager
         if (api_is_platform_admin()) {
             $links .= Display::toolbarButton(
                 get_lang('Delete'),
-                'group_topics.php?action=delete&id='.$groupId.'&topic_id='.$topic_id,
+                'group_topics.php?action=delete&id='.$groupId.'&topic_id='.$topic_id.'&sec_token='.$token,
                 'trash',
                 'default',
                 [],

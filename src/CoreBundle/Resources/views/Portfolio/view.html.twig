@@ -71,7 +71,7 @@
 
 <script>
     $(function () {
-        var frmCommentTop = $("#frm_comment").offset().top;
+        var frmCommentTop = ($("#frm_comment").offset() || {top: 0}).top;
 
         $('.btn-reply-to').on('click', function (e) {
             e.preventDefault();

@@ -33,6 +33,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
+use Chamilo\CoreBundle\Security\CourseRegistrationTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\OptimisticLockException;
 use Doctrine\ORM\ORMException;
@@ -53,6 +54,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class PortfolioController
 {
+    use CourseRegistrationTrait;
+
     public string $baseUrl;
     private ?Course $course;
     private ?Session $session;
@@ -1963,6 +1966,10 @@ class PortfolioController
      */
     private function createCommentForm(Portfolio $item): string
     {
+        if (!$this->canCurrentUserWriteInCourse()) {
+            return '';
+        }
+
         $formAction = $this->baseUrl.http_build_query(['action' => 'view', 'id' => $item->getId()]);
         $templates = Container::getPortfolioCommentRepository()->findTemplatesByUser($this->owner);
 
@@ -2355,7 +2362,7 @@ class PortfolioController
         $originId = $item->getOrigin();
 
         if (empty($originId)) {
-            return $item->getContent();
+            return Security::remove_XSS($item->getContent(), STUDENT);
         }
 
         $em = Database::getManager();
@@ -2409,6 +2416,7 @@ class PortfolioController
     public function copyItem(Portfolio $originItem): void
     {
         $this->blockIsNotAllowed();
+        $this->blockItemNotVisible($originItem);
 
         $currentTime = api_get_utc_datetime(null, false, true);
 
@@ -2446,6 +2454,12 @@ class PortfolioController
      */
     public function copyComment(PortfolioComment $originComment): void
     {
+        $this->blockIsNotAllowed();
+        $this->blockItemNotVisible($originComment->getItem());
+        if (!$this->canCurrentUserViewComment($originComment)) {
+            api_not_allowed(true);
+        }
+
         $currentTime = api_get_utc_datetime(null, false, true);
 
         $portfolio = new Portfolio();
@@ -3654,7 +3668,7 @@ class PortfolioController
 
         $form = new FormValidator('frm_qualify', 'post', $formAction);
         $form->addUserAvatar('user', get_lang('Author'));
-        $form->addLabel(get_lang('Title'), $item->getTitle());
+        $form->addLabel(get_lang('Title'), Security::remove_XSS($item->getTitle(), STUDENT));
 
         $itemContent = $this->generateItemContent($item);
 
@@ -3736,7 +3750,7 @@ class PortfolioController
         $form = new FormValidator('frm_qualify', 'post', $formAction);
         $form->addHtml($commentContext);
         $form->addUserAvatar('user', get_lang('Author'));
-        $form->addLabel(get_lang('Comment'), $comment->getContent());
+        $form->addLabel(get_lang('Comment'), Security::remove_XSS($comment->getContent(), STUDENT));
         $form->addNumeric(
             'score',
             [get_lang('Score'), null, '/ '.api_get_course_setting('portfolio_max_score')]
@@ -4592,6 +4606,41 @@ class PortfolioController
                 ),
             default => false,
         };
+    }
+
+    /**
+     * With advanced sharing, a comment is only visible to its author and to the users it is shared with.
+     */
+    private function canCurrentUserViewComment(PortfolioComment $comment): bool
+    {
+        $currentUser = api_get_user_entity();
+
+        if (!$this->course || !$this->advancedSharingEnabled
+            || $comment->getCreator()?->getId() === $currentUser->getId()
+        ) {
+            return true;
+        }
+
+        return PortfolioComment::VISIBILITY_PER_USER === $comment->getVisibility()
+            && null !== $this->em->getRepository(ResourceLink::class)->findLinkForResourceInContext(
+                $comment,
+                $this->course,
+                $this->session,
+                null,
+                null,
+                $currentUser
+            );
+    }
+
+    /**
+     * Writing needs a real subscription: a guest of an open course may only read.
+     */
+    private function canCurrentUserWriteInCourse(): bool
+    {
+        return !$this->course
+            || api_is_platform_admin(true)
+            || $this->course->hasUserAsTeacher(api_get_user_entity())
+            || $this->isRegisteredInCourse(api_get_user_entity(), $this->course, $this->session);
     }
 
     private function itemBelongsToCurrentCourse(Portfolio $item): bool

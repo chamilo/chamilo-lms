@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Controller\Admin;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Display;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -27,6 +28,7 @@ class UserListActionController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly AccessUrlScopeHelper $accessUrlScope,
     ) {}
 
     #[Route('/admin/user-list-action', name: 'admin_user_list_action', methods: ['POST'])]
@@ -197,8 +199,8 @@ class UserListActionController extends AbstractController
     }
 
     /**
-     * With several access URLs, an administrator who is not an administrator of the main URL only acts on the
-     * users of their own URLs, and not on the administrators of the main URL.
+     * With several access URLs, an administrator only acts on the users they may edit, and only an
+     * administrator of the main URL acts on its administrators.
      */
     private function canManageUser(User $target): bool
     {
@@ -212,15 +214,15 @@ class UserListActionController extends AbstractController
             return false;
         }
 
-        if (!$this->accessUrlHelper->isMultiple() || $this->isMainUrlAdmin($actor)) {
+        if (!$this->accessUrlHelper->isMultiple()) {
             return true;
         }
 
-        if ($this->isMainUrlAdmin($target)) {
+        if (!$this->isMainUrlAdmin($actor) && $this->isMainUrlAdmin($target)) {
             return false;
         }
 
-        return [] !== array_intersect($this->getUrlIds($actor), $this->getUrlIds($target));
+        return $this->accessUrlScope->canEditUser($actor, $target);
     }
 
     private function isMainUrlAdmin(User $user): bool

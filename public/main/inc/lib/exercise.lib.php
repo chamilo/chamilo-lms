@@ -2185,7 +2185,7 @@ HOTSPOT;
         $is_allowedToEdit =
             api_is_allowed_to_edit(null, true) ||
             api_is_allowed_to_edit(true) ||
-            api_is_drh() ||
+            api_is_hrm_of_course() ||
             api_is_student_boss() ||
             api_is_session_admin();
         $TBL_USER = Database::get_main_table(TABLE_MAIN_USER);
@@ -2370,7 +2370,7 @@ HOTSPOT;
             INNER JOIN resource_node rn
                 ON rn.id = ce.resource_node_id
             INNER JOIN resource_link rl
-                ON rl.resource_node_id = rn.id
+                ON rl.resource_node_id = rn.id AND rl.c_id = $courseId
             WHERE
                 te.c_id = $courseId $session_id_and AND
                 rl.deleted_at IS NULL
@@ -2678,7 +2678,7 @@ HOTSPOT;
                                 .Display::getMdiIcon(ActionIcon::EXPORT_PDF, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Export to PDF'))
                                 .'</a>';
 
-                            $sendMailUrl =  api_get_path(WEB_CODE_PATH).'exercise/exercise_report.php?'.api_get_cidreq().'&action=send_email&exerciseId='.$exercise_id.'&attemptId='.$results[$i]['exe_id'];
+                            $sendMailUrl =  api_get_path(WEB_CODE_PATH).'exercise/exercise_report.php?'.api_get_cidreq().'&action=send_email&exercise_sec_token='.Security::get_existing_token('exercise').'&exerciseId='.$exercise_id.'&attemptId='.$results[$i]['exe_id'];
                             $emailLink = '<a href="'.$sendMailUrl.'">'
                                 .Display::getMdiIcon(ActionIcon::SEND_SINGLE_EMAIL, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Send by e-mail'))
                                 .'</a>';
@@ -6728,15 +6728,29 @@ EOT;
      *
      * Log the exe_id deleted with the exe_user_id related.
      *
-     * @param int $exeId
+     * The attempt must belong to the given course (the current course by default): callers take the id from the
+     * request, so without this check a teacher of one course could delete the results of another.
+     *
+     * @param int      $exeId
+     * @param int|null $courseId Course the attempt must belong to, current course when null
      */
-    public static function deleteExerciseAttempt($exeId)
+    public static function deleteExerciseAttempt($exeId, $courseId = null)
     {
         $exeId = (int) $exeId;
+        $courseId = null === $courseId ? (int) api_get_course_int_id() : (int) $courseId;
 
         $trackExerciseInfo = self::get_exercise_track_exercise_info($exeId);
 
         if (empty($trackExerciseInfo)) {
+            return;
+        }
+
+        if (empty($courseId) || (int) $trackExerciseInfo['c_id'] !== $courseId) {
+            return;
+        }
+
+        // A test locked by a closed gradebook evaluation keeps its attempts, whichever page asks.
+        if (api_resource_is_locked_by_gradebook((int) $trackExerciseInfo['exe_exo_id'], LINK_EXERCISE)) {
             return;
         }
 
@@ -6761,6 +6775,17 @@ EOT;
     }
 
     /**
+     * True only while getAttemptPdfHtml() includes exercise_show.php on behalf of an already authorized export.
+     * The flag lives in PHP memory, so a request can never set it (unlike the export_type request parameter).
+     */
+    private static bool $internalAttemptExport = false;
+
+    public static function isInternalAttemptExport(): bool
+    {
+        return self::$internalAttemptExport;
+    }
+
+    /**
      * Tells whether a question is one of those the learner got in an attempt (track_e_exercises row).
      * Old attempts may have no question list (data_tracking): for them, any question of the test is accepted.
      */
@@ -6777,6 +6802,89 @@ EOT;
         $found = Database::getManager()->getConnection()->fetchOne(
             'SELECT 1 FROM c_quiz_rel_question WHERE quiz_id = :quiz AND question_id = :question LIMIT 1',
             ['quiz' => (int) ($attemptInfo['exe_exo_id'] ?? 0), 'question' => $questionId]
+        );
+
+        return false !== $found;
+    }
+
+    /**
+     * Whether the current user may change a test (c_quiz) or a question (c_quiz_question) itself. In a session, what
+     * is shared with the base course or another session is only for the teachers of the course.
+     */
+    public static function canModifyInCurrentSession(string $table, int $iid): bool
+    {
+        $sessionId = api_get_session_id();
+        if (empty($sessionId)
+            || api_is_platform_admin()
+            || CourseManager::isCourseTeacher(api_get_user_id(), api_get_course_id())
+        ) {
+            return true;
+        }
+
+        if ($iid <= 0 || !in_array($table, ['c_quiz', 'c_quiz_question'], true)) {
+            return false;
+        }
+
+        $shared = Database::getManager()->getConnection()->fetchOne(
+            'SELECT t.iid
+             FROM '.$table.' t
+             INNER JOIN resource_link link ON link.resource_node_id = t.resource_node_id
+             WHERE t.iid = :iid AND link.deleted_at IS NULL
+                AND (link.c_id IS NULL OR link.c_id <> :cid OR link.session_id IS NULL OR link.session_id <> :sid)
+             LIMIT 1',
+            ['iid' => $iid, 'cid' => api_get_course_int_id(), 'sid' => $sessionId]
+        );
+
+        return false === $shared;
+    }
+
+    /**
+     * Tells whether a test is published (resource link not deleted) in the given course, and session when given.
+     * Exercise::read() does not scope by course, so pages taking an exerciseId from the request must call this.
+     */
+    public static function exerciseBelongsToCourse(int $exerciseId, int $courseId, ?int $sessionId = null): bool
+    {
+        return self::resourceLinkedToCourse('c_quiz', $exerciseId, $courseId, $sessionId);
+    }
+
+    /**
+     * Same as exerciseBelongsToCourse() for a question (c_quiz_question), which carries its own resource link.
+     */
+    public static function questionBelongsToCourse(int $questionId, int $courseId, ?int $sessionId = null): bool
+    {
+        return self::resourceLinkedToCourse('c_quiz_question', $questionId, $courseId, $sessionId);
+    }
+
+    /**
+     * Same as exerciseBelongsToCourse() for a question category (c_quiz_question_category).
+     */
+    public static function questionCategoryBelongsToCourse(int $categoryId, int $courseId, ?int $sessionId = null): bool
+    {
+        return self::resourceLinkedToCourse('c_quiz_question_category', $categoryId, $courseId, $sessionId);
+    }
+
+    private static function resourceLinkedToCourse(string $table, int $iid, int $courseId, ?int $sessionId): bool
+    {
+        if ($iid <= 0 || $courseId <= 0 || !in_array($table, ['c_quiz', 'c_quiz_question', 'c_quiz_question_category'], true)) {
+            return false;
+        }
+
+        $sessionId = (int) $sessionId;
+        $sessionCondition = $sessionId > 0
+            ? 'AND (link.session_id IS NULL OR link.session_id = :sid)'
+            : 'AND (link.session_id IS NULL OR link.session_id = 0)';
+        $params = ['iid' => $iid, 'cid' => $courseId];
+        if ($sessionId > 0) {
+            $params['sid'] = $sessionId;
+        }
+
+        $found = Database::getManager()->getConnection()->fetchOne(
+            'SELECT t.iid
+             FROM '.$table.' t
+             INNER JOIN resource_link link ON link.resource_node_id = t.resource_node_id
+             WHERE t.iid = :iid AND link.c_id = :cid AND link.deleted_at IS NULL '.$sessionCondition.'
+             LIMIT 1',
+            $params
         );
 
         return false !== $found;
@@ -6813,8 +6921,14 @@ EOT;
         ];
         $_REQUEST = $_GET + $_REQUEST;
 
+        self::$internalAttemptExport = true;
         ob_start();
-        include __DIR__ . '/../../exercise/exercise_show.php';
+        try {
+            include __DIR__ . '/../../exercise/exercise_show.php';
+        } finally {
+            self::$internalAttemptExport = false;
+        }
+
         return ob_get_clean();
     }
 

@@ -132,7 +132,7 @@ $action_links = 'function action_formatter(cellvalue, options, rowObject) {
 }';
 
 $urlAjaxExtraField = api_get_path(WEB_AJAX_PATH).'extra_field.ajax.php?1=1';
-$orderUrl = api_get_path(WEB_AJAX_PATH).'session.ajax.php?a=order';
+$orderUrl = api_get_path(WEB_AJAX_PATH).'session.ajax.php?a=order&sec_token='.Security::get_existing_token();
 
 ?>
     <script>

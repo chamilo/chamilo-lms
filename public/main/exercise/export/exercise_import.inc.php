@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Service\Exercise\QtiImportHtmlSanitizer;
 use PhpZip\ZipFile;
 
 /**
@@ -291,6 +292,12 @@ function import_exercise($file)
                         $answerValue = isset($answers['value']) ? formatText($answers['value']) : '';
                         // Comment must be a string to avoid TypeError in entity setter
                         $answerFeedback = isset($answers['feedback']) ? formatText($answers['feedback']) : '';
+
+                        // Matching answers are displayed without filtering, so clean them before storing them.
+                        if (MATCHING == $question->type) {
+                            $answerValue = QtiImportHtmlSanitizer::sanitize((string) $answerValue);
+                            $answerFeedback = QtiImportHtmlSanitizer::sanitize((string) $answerFeedback);
+                        }
 
                         $isCorrect = in_array($key, $correctAnswerIds, true);
 

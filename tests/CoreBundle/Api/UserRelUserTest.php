@@ -255,4 +255,93 @@ class UserRelUserTest extends AbstractApiTest
         );
         $this->assertResponseIsSuccessful();
     }
+
+    public function testAFriendshipIsEndedForBothSidesAndNeedsBothToComeBack(): void
+    {
+        $suffix = uniqid();
+        $user = $this->createUser('pair_user_'.$suffix);
+        $friend = $this->createUser('pair_friend_'.$suffix);
+        $other = $this->createUser('pair_other_'.$suffix);
+
+        $em = $this->getEntityManager();
+        $relation = (new UserRelUser())->setUser($user)->setFriend($friend)
+            ->setRelationType(UserRelUser::USER_RELATION_TYPE_GOODFRIEND)
+        ;
+        $inverse = (new UserRelUser())->setUser($friend)->setFriend($user)
+            ->setRelationType(UserRelUser::USER_RELATION_TYPE_FRIEND)
+        ;
+        // Only one side is stored: the other user no longer holds this friendship.
+        $leftover = (new UserRelUser())->setUser($user)->setFriend($other)
+            ->setRelationType(UserRelUser::USER_RELATION_TYPE_GOODFRIEND)
+        ;
+        $em->persist($relation);
+        $em->persist($inverse);
+        $em->persist($leftover);
+        $em->flush();
+
+        $relationId = $relation->getId();
+        $inverseId = $inverse->getId();
+        $leftoverId = $leftover->getId();
+        $token = $this->getUserTokenFromUser($user);
+
+        $this->createClientWithCredentials($token)->request(
+            'PUT',
+            '/api/user_rel_users/'.$leftoverId,
+            ['json' => ['relationType' => UserRelUser::USER_RELATION_TYPE_FRIEND]]
+        );
+        $this->assertResponseStatusCodeSame(403);
+
+        $this->createClientWithCredentials($token)->request('DELETE', '/api/user_rel_users/'.$relationId);
+        $this->assertResponseStatusCodeSame(204);
+        $this->assertNull($this->getEntityManager()->find(UserRelUser::class, $inverseId));
+    }
+
+    public function testSupervisionRelationCannotBeChangedByItsParties(): void
+    {
+        $learner = $this->createUser('learner_supervised');
+        $boss = $this->createUser('learner_boss');
+        $learnerId = $learner->getId();
+        $bossId = $boss->getId();
+
+        $token = $this->getUserToken(['username' => 'learner_supervised', 'password' => 'learner_supervised']);
+
+        foreach ([UserRelUser::USER_RELATION_TYPE_BOSS, UserRelUser::USER_RELATION_TYPE_RRHH] as $type) {
+            // Each request reboots the kernel, so the users are loaded again.
+            $em = $this->getEntityManager();
+            $relation = (new UserRelUser())
+                ->setUser($em->find(User::class, $learnerId))
+                ->setFriend($em->find(User::class, $bossId))
+                ->setRelationType($type)
+            ;
+            $em->persist($relation);
+            $em->flush();
+            $iri = '/api/user_rel_users/'.$relation->getId();
+
+            $this->createClientWithCredentials($token)->request('DELETE', $iri);
+            $this->assertResponseStatusCodeSame(403);
+
+            $this->createClientWithCredentials($token)->request(
+                'PUT',
+                $iri,
+                [
+                    'headers' => ['content-type' => ['application/ld+json']],
+                    'json' => ['relationType' => UserRelUser::USER_RELATION_TYPE_FRIEND],
+                ]
+            );
+            $this->assertResponseStatusCodeSame(403);
+        }
+
+        // A social relation stays in the hands of its parties.
+        $em = $this->getEntityManager();
+        $friendship = (new UserRelUser())
+            ->setUser($em->find(User::class, $learnerId))
+            ->setFriend($em->find(User::class, $bossId))
+            ->setRelationType(UserRelUser::USER_RELATION_TYPE_FRIEND)
+        ;
+        $em->persist($friendship);
+        $em->flush();
+
+        $this->createClientWithCredentials($token)->request('DELETE', '/api/user_rel_users/'.$friendship->getId());
+        $this->assertResponseStatusCodeSame(204);
+    }
 }

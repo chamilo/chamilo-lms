@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackECourseAccess;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseGroupToolFromRequestHelper;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\GroupVoter;
@@ -178,9 +179,16 @@ class CidReqListener
                 ChamiloSession::erase('session_name');
                 ChamiloSession::erase('sid');
                 ChamiloSession::erase('session');
+                $request->attributes->set(CidReqHelper::SESSION_ID_ATTRIBUTE, 0);
             } else {
                 $session = $this->entityManager->find(Session::class, $sessionId);
                 if (null !== $session) {
+                    // A sid only has a meaning for a course of that session. Without this, being a
+                    // general coach of any session would grant session teacher rights in every course.
+                    if (!$session->hasCourse($course)) {
+                        throw new AccessDeniedHttpException($this->translator->trans("You're not allowed in this session"));
+                    }
+
                     $session->setCurrentCourse($course);
 
                     if (false === $checker->isGranted(SessionVoter::VIEW, $session)) {
@@ -189,6 +197,7 @@ class CidReqListener
                     $sessionHandler->set('session_name', $session->getTitle());
                     $sessionHandler->set('sid', $session->getId());
                     $sessionHandler->set('session', $session);
+                    $request->attributes->set(CidReqHelper::SESSION_ID_ATTRIBUTE, (int) $session->getId());
                     ChamiloSession::write('sid', $session->getId());
 
                     $twig->addGlobal('session', $session);
@@ -202,7 +211,9 @@ class CidReqListener
 
             if (empty($groupId)) {
                 $sessionHandler->remove('gid');
+                $sessionHandler->remove('group');
                 ChamiloSession::erase('gid');
+                $request->attributes->set(CidReqHelper::GROUP_ID_ATTRIBUTE, 0);
             } else {
                 $group = $this->entityManager->getRepository(CGroup::class)->find($groupId);
 
@@ -210,7 +221,11 @@ class CidReqListener
                     throw new NotFoundHttpException($this->translator->trans('Group not found'));
                 }
 
-                $group->setParent($course);
+                // A gid only has a meaning for a group of that course. GroupVoter checks the
+                // user's role in the group's own course, not in the requested one.
+                if (!$group->isDirectChildOfCourse($course)) {
+                    throw new AccessDeniedHttpException($this->translator->trans("You're not allowed in this group"));
+                }
 
                 // The tool the request works in decides, as each tool of the group has its own state.
                 $groupTool = $this->groupToolFromRequest->getTool($request);
@@ -222,6 +237,7 @@ class CidReqListener
 
                 $sessionHandler->set('group', $group);
                 $sessionHandler->set('gid', $groupId);
+                $request->attributes->set(CidReqHelper::GROUP_ID_ATTRIBUTE, (int) $groupId);
                 ChamiloSession::write('gid', $groupId);
             }
 
@@ -333,6 +349,7 @@ class CidReqListener
         $sessionHandler->remove('gid');
         $sessionHandler->remove('is_allowed_in_course');
         $sessionHandler->remove('_real_cid');
+        $sessionHandler->remove('group');
         $sessionHandler->remove('_course');
         $sessionHandler->remove('_locale_course');
         $sessionHandler->remove('course');

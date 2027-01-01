@@ -12,6 +12,10 @@ require_once __DIR__.'/../../../main/inc/global.inc.php';
 api_block_anonymous_users();
 api_protect_course_script(true);
 
+if (!XApiPlugin::create()->isEnabled()) {
+    api_not_allowed(true);
+}
+
 $request = Container::getRequest();
 
 $user = api_get_user_entity(api_get_user_id());
@@ -85,6 +89,19 @@ try {
         $toolLaunch->getLrsAuthUsername(),
         $toolLaunch->getLrsAuthPassword()
     );
+
+    // generateLaunchUrl() refuses (throws) rather than ever putting the administrator's own LRS
+    // credentials in a URL the learner's browser receives - handled by the same catch below.
+    $activityLaunchUrl = $plugin->generateLaunchUrl(
+        'tincan',
+        (string) $toolLaunch->getLaunchUrl(),
+        (string) $toolLaunch->getActivityId(),
+        $actor,
+        $attemptId,
+        $toolLaunch->getLrsUrl(),
+        $toolLaunch->getLrsAuthUsername(),
+        $toolLaunch->getLrsAuthPassword()
+    );
 } catch (Exception $exception) {
     Display::addFlash(
         Display::return_message($exception->getMessage(), 'error')
@@ -93,17 +110,6 @@ try {
     header('Location: '.api_get_course_url());
     exit;
 }
-
-$activityLaunchUrl = $plugin->generateLaunchUrl(
-    'tincan',
-    (string) $toolLaunch->getLaunchUrl(),
-    (string) $toolLaunch->getActivityId(),
-    $actor,
-    $attemptId,
-    $toolLaunch->getLrsUrl(),
-    $toolLaunch->getLrsAuthUsername(),
-    $toolLaunch->getLrsAuthPassword()
-);
 
 header("Location: $activityLaunchUrl");
 exit;

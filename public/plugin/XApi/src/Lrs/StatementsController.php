@@ -30,7 +30,7 @@ class StatementsController extends BaseController
         if ('' !== $statementId) {
             $statement = $_SESSION['xapi_statement_store'][$statementId] ?? null;
 
-            if (!\is_array($statement)) {
+            if (!\is_array($statement) || $this->isAgentOutsideLaunch($statement['actor'] ?? null)) {
                 return new Response('', Response::HTTP_NOT_FOUND);
             }
 
@@ -45,6 +45,15 @@ class StatementsController extends BaseController
                 array_filter(
                     $statements,
                     fn ($statement): bool => \is_array($statement) && $this->matchesRegistration($statement, $registration)
+                )
+            );
+        }
+
+        if (null !== $this->getLaunchScope()) {
+            $statements = array_values(
+                array_filter(
+                    $statements,
+                    fn ($statement): bool => \is_array($statement) && !$this->isAgentOutsideLaunch($statement['actor'] ?? null)
                 )
             );
         }
@@ -67,6 +76,10 @@ class StatementsController extends BaseController
     {
         $statement = $this->decodeSingleStatement($this->httpRequest->getContent());
 
+        if ($this->isAgentOutsideLaunch($statement['actor'] ?? null)) {
+            return new Response('', Response::HTTP_FORBIDDEN);
+        }
+
         $statementId = trim((string) $this->httpRequest->query->get('statementId', ''));
 
         if ('' === $statementId) {
@@ -87,6 +100,12 @@ class StatementsController extends BaseController
     public function post(): Response
     {
         $statements = $this->decodeStatementCollection($this->httpRequest->getContent());
+
+        foreach ($statements as $statement) {
+            if ($this->isAgentOutsideLaunch($statement['actor'] ?? null)) {
+                return new Response('', Response::HTTP_FORBIDDEN);
+            }
+        }
 
         $storedIds = [];
 

@@ -102,12 +102,21 @@ $threadEntity = $repoThread->find($threadId);
 $course = api_get_course_entity();
 $session = api_get_session_entity();
 
+// The rights below are computed for the course in the request, so the forum and the thread have to belong to it.
+if (!forumBelongsToCurrentContext($forumEntity)
+    || !resourceBelongsToCurrentContext($threadEntity)
+    || $threadEntity->getForum()?->getIid() !== $forumEntity->getIid()
+    || !userCanAccessForumGroup($forumEntity)
+) {
+    api_not_allowed(true);
+}
+
 $allowToQualify = false;
 if ($allowed_to_edit) {
     $allowToQualify = true;
 } else {
     $allowToQualify = $threadEntity->isThreadPeerQualify()
-        && $forumEntity->isVisible($course)
+        && forumIsOpenToLearners($forumEntity, $threadEntity)
         && null !== $userIdToQualify
         && $userIdToQualify !== $currentUserId;
 }
@@ -240,6 +249,9 @@ echo '<div class="ch-container mx-auto w-full px-4 py-6 space-y-6 bg-gray-10">';
 $postId = isset($_GET['id']) ? (int) ($_GET['id']) : 0;
 $repoPost = Container::getForumPostRepository();
 $postEntity = !empty($postId) ? $repoPost->find($postId) : null;
+if (null !== $postEntity && $postEntity->getThread()?->getIid() !== $threadEntity->getIid()) {
+    api_not_allowed(true);
+}
 $action = isset($_GET['action']) ? $_GET['action'] : '';
 
 $currentUrl = api_get_self().'?forum='.$forumId.'&'.api_get_cidreq().'&thread='.$threadId;

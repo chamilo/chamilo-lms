@@ -140,6 +140,12 @@ switch ($action) {
 
         if ($isTeacher || $isPlatformAdmin) {
             if (!empty($_GET['session_id'])) {
+                // The session may be outside the teacher's authority.
+                if (!$isPlatformAdmin) {
+                    echo json_encode([]);
+                    break;
+                }
+
                 //if session is defined, lets find only courses of this session
                 $courseList = SessionManager::get_course_list_by_session_id(
                     $_GET['session_id'],
@@ -149,6 +155,8 @@ switch ($action) {
                 //if session is not defined lets search all courses STARTING with $_GET['q']
                 //TODO change this function to search not only courses STARTING with $_GET['q']
                 if ($isPlatformAdmin) {
+                    // Only the courses of the current URL, as in the course list (this also leaves out
+                    // courses linked to no URL anymore)
                     $courseList = CourseManager::get_courses_list(
                         0,
                         0,
@@ -156,7 +164,7 @@ switch ($action) {
                         'ASC',
                         -1,
                         $_GET['q'],
-                        null,
+                        api_get_current_access_url_id(),
                         true
                     );
                 } elseif ($isTeacher) {
@@ -356,6 +364,19 @@ switch ($action) {
         session_write_close();
 
         $sessionId = (int) $_GET['session'];
+
+        // Only the sessions the certificate report offers, or those the user manages.
+        if (!$isPlatformAdmin && !SessionManager::canManageSessionId($sessionId)) {
+            $ownSessions = api_is_student_boss()
+                ? SessionManager::getSessionsFollowedForGroupAdmin($userId)
+                : SessionManager::getSessionsCoachedByUser($userId);
+
+            if (!in_array($sessionId, array_map('intval', array_column($ownSessions, 'id')), true)) {
+                echo json_encode([]);
+                break;
+            }
+        }
+
         $userTable = Database::get_main_table(TABLE_MAIN_USER);
         $coursesData = SessionManager::get_course_list_by_session_id($sessionId);
 

@@ -1155,6 +1155,26 @@ class Bbb
     }
 
     /**
+     * Criteria of the meetings listed in a course context. Only conference managers may list the meetings of all
+     * the groups at once: anyone else gets the meetings of the current group, or of no group at all.
+     */
+    public function getCourseListingCriteria(int $courseId, int $sessionId, int $groupId, bool $isManager): array
+    {
+        $criteria = [
+            'course' => api_get_course_entity($courseId),
+            'session' => api_get_session_entity($sessionId),
+            'accessUrl' => api_get_url_entity($this->accessUrl),
+        ];
+        if ($this->hasGroupSupport() && $groupId) {
+            $criteria['group'] = api_get_group_entity($groupId);
+        } elseif (!$isManager) {
+            $criteria['group'] = null;
+        }
+
+        return $criteria;
+    }
+
+    /**
      * Gets all the course meetings saved in the plugin_bbb_meeting table and
      * generate actionable links (join/close/delete/etc)
      *
@@ -1205,14 +1225,7 @@ class Bbb
                 'accessUrl' => api_get_url_entity($this->accessUrl),
             ]);
         } else {
-            $criteria = [
-                'course' => api_get_course_entity($courseId),
-                'session' => api_get_session_entity($sessionId),
-                'accessUrl' => api_get_url_entity($this->accessUrl),
-            ];
-            if ($this->hasGroupSupport() && $groupId) {
-                $criteria['group'] = api_get_group_entity($groupId);
-            }
+            $criteria = $this->getCourseListingCriteria($courseId, $sessionId, $groupId, $manager);
             $meetings = $repo->findBy($criteria, ['createdAt' => 'ASC']);
         }
 
@@ -1362,14 +1375,7 @@ class Bbb
             $dateEnd = (new \DateTime($dateRange['search_meeting_end']))->setTime(23, 59, 59);
             $meetings = $repo->findByDateRange($dateStart, $dateEnd);
         } else {
-            $criteria = [
-                'course' => api_get_course_entity($courseId),
-                'session' => api_get_session_entity($sessionId),
-                'accessUrl' => api_get_url_entity($this->accessUrl),
-            ];
-            if ($this->hasGroupSupport() && $groupId) {
-                $criteria['group'] = api_get_group_entity($groupId);
-            }
+            $criteria = $this->getCourseListingCriteria($courseId, $sessionId, $groupId, $this->isConferenceManager());
             $meetings = $repo->findBy($criteria, ['createdAt' => 'DESC']);
         }
 

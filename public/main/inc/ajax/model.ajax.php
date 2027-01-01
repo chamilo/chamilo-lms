@@ -7,6 +7,7 @@ use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CourseBundle\Entity\CQuizCategory;
 use ChamiloSession as Session;
 
@@ -146,9 +147,92 @@ if ($isDiagnosisLoadSearch) {
     api_protect_admin_script(true);
 }
 
+// The session reports take the session id from the request, and api_protect_admin_script(true) lets every
+// session admin in: a session admin only gets the sessions he manages, and no unscoped (empty id) report unless
+// he may manage all of them.
+if (in_array($action, [
+        'get_session_lp_progress',
+        'get_session_progress',
+        'get_exercise_progress',
+        'get_session_access_overview',
+        'get_survey_overview',
+        'get_exercise_grade',
+    ], true)
+    && !api_is_platform_admin()
+) {
+    $reportSessionId = (int) ($_GET['session_id'] ?? 0);
+    $manageAll = 'true' === api_get_setting('session.allow_session_admins_to_manage_all_sessions');
+    if (empty($reportSessionId) ? !$manageAll : !SessionManager::canManageSessionId($reportSessionId)) {
+        api_not_allowed(true);
+    }
+}
+
+// Whatever the role, the course of the exercise grade report must be one of the session.
+if ('get_exercise_grade' === $action
+    && (int) ($_GET['session_id'] ?? 0) > 0
+    && (int) ($_GET['course_id'] ?? 0) > 0
+    && !SessionManager::relation_session_course_exist((int) $_GET['session_id'], (int) $_GET['course_id'])
+) {
+    api_not_allowed(true);
+}
+
+// The work grids take the work id from the request: it must be a work of the current course (or its session).
+if (in_array($action, ['get_work_user_list_all', 'get_work_user_list_others', 'get_work_user_list'], true)
+    && !workBelongsToCourse((int) ($_REQUEST['work_id'] ?? 0), api_get_course_int_id(), api_get_session_id())
+) {
+    api_not_allowed(true);
+}
+
+// Whatever the role, the course of a session report must be one of the session, and the survey of the survey
+// overview a resource of that course: an admin may see every session, not the data of another course.
+if (!reportScopeIsConsistent($action, $_GET['session_id'] ?? 0, $_GET['course_id'] ?? 0, $_GET['survey_id'] ?? 0)) {
+    api_not_allowed(true);
+}
+
+
 $toRemove = ['extra_access_start_date', 'extra_access_end_date'];
 
 // Search features
+
+/**
+ * Whether the session, course and survey ids of a session report request belong together: the course is one of the
+ * session ("T", all the sessions, has no session to check) and, for the survey overview, the survey is a resource of
+ * the course or of the session. An action that is not a session report is not concerned.
+ *
+ * @param mixed $sessionId
+ * @param mixed $courseId
+ * @param mixed $surveyId
+ */
+function reportScopeIsConsistent(string $action, $sessionId, $courseId, $surveyId): bool
+{
+    $reportActions = [
+        'get_session_lp_progress',
+        'get_session_progress',
+        'get_exercise_progress',
+        'get_session_access_overview',
+        'get_survey_overview',
+    ];
+    if (!in_array($action, $reportActions, true)) {
+        return true;
+    }
+
+    $isSurvey = 'get_survey_overview' === $action;
+    $allSessions = 'T' === $sessionId && !$isSurvey;
+    $sessionId = (int) $sessionId;
+    $courseId = (int) $courseId;
+    $surveyId = (int) $surveyId;
+
+    if ($allSessions || (empty($courseId) && !$isSurvey)) {
+        return true;
+    }
+    if ($sessionId > 0 || $isSurvey) {
+        if (!SessionManager::relation_session_course_exist($sessionId, $courseId)) {
+            return false;
+        }
+    }
+
+    return !$isSurvey || SessionManager::surveyBelongsToCourseSession($surveyId, $courseId, $sessionId);
+}
 
 //@todo move this in the display_class or somewhere else
 /**
@@ -525,23 +609,30 @@ switch ($action) {
                 break;
             }
 
-            //get students with course or session
-            $userIdList = SessionManager::getAllUsersFromCoursesFromAllSessionFromStatus(
-                'admin',
-                null,
-                false,
-                null,
-                null,
-                null,
-                'asc',
-                null,
-                null,
-                null,
-                [],
-                $supervisorStudents,
-                5
-            );
-            $userIdList = array_column($userIdList, 'user_id');
+            // An empty list means "no restriction" for the call below: a boss who follows nobody must see nothing.
+            $userIdList = [];
+            if (!empty($supervisorStudents)) {
+                //get students with course or session
+                $userIdList = SessionManager::getAllUsersFromCoursesFromAllSessionFromStatus(
+                    'admin',
+                    null,
+                    false,
+                    null,
+                    null,
+                    null,
+                    'asc',
+                    null,
+                    null,
+                    null,
+                    [],
+                    $supervisorStudents,
+                    5
+                );
+                // Never show a user the boss does not follow.
+                $userIdList = array_values(
+                    array_intersect(array_column($userIdList, 'user_id'), array_map('intval', $supervisorStudents))
+                );
+            }
 
             //get students session courses
             if (-1 == $sessionId) {
@@ -756,7 +847,11 @@ switch ($action) {
         }
 
         $courseId = (int) ($_REQUEST['course_id'] ?? 0);
-        $exerciseId = $_REQUEST['exercise_id'] ?? 0;
+        // The access check above was made for the current course: the grid cannot count another one.
+        if (!empty($courseId) && $courseId !== (int) api_get_course_int_id()) {
+            api_not_allowed(true);
+        }
+        $exerciseId = (int) ($_REQUEST['exercise_id'] ?? 0);
         $status = $_REQUEST['status'] ?? 0;
         if (isset($_GET['filter_by_user']) && !empty($_GET['filter_by_user'])) {
             $filter_user = (int) $_GET['filter_by_user'];
@@ -824,6 +919,15 @@ switch ($action) {
 
         if (!empty($whereCondition)) {
             $whereCondition = " AND $whereCondition";
+        }
+
+        // An HR manager who does not teach this course or session only reads the attempts of the users he follows,
+        // whatever the other filters say.
+        if (api_is_drh()
+            && !Container::$container->get(IsAllowedToEditHelper::class)->check(tutor: true, coach: true, sessionCoach: true)
+        ) {
+            $followedUserIds = array_map('intval', array_keys(UserManager::get_users_followed_by_drh(api_get_user_id(), 0, true)));
+            $whereCondition .= ' AND te.exe_user_id IN ('.implode(',', $followedUserIds ?: [0]).')';
         }
 
         $count = ExerciseLib::get_count_exam_results(
@@ -1825,7 +1929,7 @@ switch ($action) {
         break;
     case 'get_exercise_results':
         $is_allowedToEdit = api_is_allowed_to_edit(null, true) ||
-            api_is_drh() ||
+            api_is_hrm_of_course() ||
             api_is_student_boss() ||
             api_is_session_admin();
         if ($is_allowedToEdit || api_is_student_boss()) {
@@ -2797,7 +2901,7 @@ switch ($action) {
                     $actions = [
                         [
                             'icon' => Display::getMdiIcon(ActionIcon::VIEW_LIST, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Overview students subscribed to the class')),
-                            'url' => api_get_path(WEB_PATH).'user/usergroup_overview?usergroup='.$group['id'].'&course='.$course_id,
+                            'url' => api_get_path(WEB_PATH).'user/usergroup_overview?usergroup='.$group['id'].'&course='.$course_id.'&cid='.$course_id.'&sid='.api_get_session_id(),
                         ],
                         [
                             'icon' => Display::getMdiIcon(ActionIcon::RESET, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Remove the class without removing students')),

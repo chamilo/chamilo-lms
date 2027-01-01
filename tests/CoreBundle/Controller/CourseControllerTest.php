@@ -11,8 +11,11 @@ use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
 use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use Chamilo\Tests\ChamiloTestTrait;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
+
+use const JSON_THROW_ON_ERROR;
 
 class CourseControllerTest extends WebTestCase
 {
@@ -105,6 +108,51 @@ class CourseControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
     }
 
+    public function testReorderToolsIsDeniedForStudent(): void
+    {
+        $client = static::createClient();
+        $course = $this->createCourse('course to reorder');
+
+        $student = $this->createUser('student');
+        $course->addUserAsStudent($student);
+
+        $em = $this->getEntityManager();
+        $em->persist($course);
+        $em->flush();
+
+        $client->loginUser($student);
+        $this->postToolOrder($client, $course, $this->getFirstToolId($course), 0);
+
+        // A student can read the course home, so the GET flow would let them
+        // through: reordering must be gated on its own, not on VIEW.
+        $this->assertResponseStatusCodeSame(403);
+
+        // ...and denied by the voter, not by the central CSRF gate, which also
+        // answers 403 and would keep this test green if the check were removed.
+        $this->assertStringNotContainsString(
+            'The security token is invalid.',
+            (string) $client->getResponse()->getContent()
+        );
+    }
+
+    public function testReorderToolsIsAllowedForTeacher(): void
+    {
+        $client = static::createClient();
+        $course = $this->createCourse('course to reorder by teacher');
+
+        $teacher = $this->createUser('teacher');
+        $course->addUserAsTeacher($teacher);
+
+        $em = $this->getEntityManager();
+        $em->persist($course);
+        $em->flush();
+
+        $client->loginUser($teacher);
+        $this->postToolOrder($client, $course, $this->getFirstToolId($course), 0);
+
+        $this->assertResponseIsSuccessful();
+    }
+
     public function testRedirectTool(): void
     {
         $client = static::createClient();
@@ -194,6 +242,50 @@ class CourseControllerTest extends WebTestCase
         $this->assertStringContainsString('new course', $client->getResponse()->getContent());
     }
 
+    public function testWelcomeIsDeniedToAnonymousVisitors(): void
+    {
+        $client = static::createClient();
+        $course = $this->createCourse('welcome anonymous');
+
+        // No loginUser() call: the request is anonymous.
+        $client->request('GET', '/course/'.$course->getId().'/welcome');
+        $this->assertResponseStatusCodeSame(Response::HTTP_FOUND);
+        $this->assertStringContainsString('/login', (string) $client->getResponse()->headers->get('Location'));
+    }
+
+    public function testWelcomeIsDeniedToAUserWithNoRelationToAClosedCourse(): void
+    {
+        $client = static::createClient();
+
+        $courseRepo = self::getContainer()->get(CourseRepository::class);
+
+        $course = $this->createCourse('welcome closed course');
+        $course->setVisibility(Course::CLOSED);
+        $courseRepo->update($course);
+
+        $outsider = $this->createUser('welcome_outsider');
+        $client->loginUser($outsider);
+
+        $client->request('GET', '/course/'.$course->getId().'/welcome');
+        $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+    }
+
+    public function testWelcomeEscapesTheCourseTitle(): void
+    {
+        $client = static::createClient();
+        $course = $this->createCourse('V3 <img src=x onerror=alert(1)>');
+        $admin = $this->getUser('admin');
+
+        $client->loginUser($admin);
+
+        $client->request('GET', '/course/'.$course->getId().'/welcome');
+        $this->assertResponseIsSuccessful();
+
+        $content = (string) $client->getResponse()->getContent();
+        $this->assertStringNotContainsString('<img src=x onerror=alert(1)>', $content);
+        $this->assertStringContainsString('&lt;img src=x onerror=alert(1)&gt;', $content);
+    }
+
     public function testAboutAction(): void
     {
         $client = static::createClient();
@@ -226,5 +318,91 @@ class CourseControllerTest extends WebTestCase
         $client->request('GET', '/course/'.$course->getId().'/about');
         $this->assertResponseIsSuccessful();
         $this->assertStringContainsString('new course', $client->getResponse()->getContent());
+    }
+
+    public function testAboutFiltersTheTeacherProfileFields(): void
+    {
+        $client = static::createClient();
+        $course = $this->createCourse('course teacher profile');
+        $teacher = $this->createUser('course_about_teacher', '', '', 'ROLE_TEACHER');
+        $teacher
+            ->setOpenarea('<p>ca-openarea</p><img src="x.png" alt="o" onerror="alert(1)">')
+            ->setDiplomas('ca-diploma <img src="x.png" alt="d" onerror="alert(2)">')
+        ;
+        $course->addUserAsTeacher($teacher);
+        $em = $this->getEntityManager();
+        $em->persist($teacher);
+        $em->persist($course);
+        $em->flush();
+
+        $client->loginUser($this->getUser('admin'));
+        $client->request('GET', '/course/'.$course->getId().'/about');
+
+        $this->assertResponseIsSuccessful();
+        $content = $client->getResponse()->getContent();
+        $this->assertStringContainsString('ca-openarea', $content);
+        $this->assertStringContainsString('ca-diploma &lt;img', $content);
+        $this->assertStringNotContainsString('onerror="', $content);
+    }
+
+    public function testTheDescriptionIsFilteredOnTheAboutPageAndForSessionAdmins(): void
+    {
+        $client = static::createClient();
+        $course = $this->createCourse('course description filter');
+        $admin = $this->getUser('admin');
+        $em = $this->getEntityManager();
+
+        $item = (new CCourseDescription())
+            ->setTitle('title')
+            ->setContent('<p>cd-content</p><img src="x.png" alt="c" onerror="alert(1)">')
+            ->setDescriptionType(CCourseDescription::TYPE_DESCRIPTION)
+            ->setProgress(100)
+            ->setParent($course)
+            ->setCreator($admin)
+            ->addCourseLink($course)
+        ;
+        $em->persist($item);
+        $em->flush();
+
+        $client->loginUser($this->getUser('admin'));
+
+        foreach (['/course/'.$course->getId().'/about', '/admin/sessionadmin/courses/'.$course->getId()] as $url) {
+            $client->request('GET', $url);
+
+            $this->assertResponseIsSuccessful();
+            $content = $client->getResponse()->getContent();
+            $this->assertStringContainsString('cd-content', $content, $url);
+            $this->assertStringNotContainsString('onerror', $content, $url);
+        }
+    }
+
+    private function getFirstToolId(Course $course): int
+    {
+        $tool = $course->getTools()->first();
+
+        $this->assertNotFalse($tool, 'The course was created without tools.');
+
+        return (int) $tool->getIid();
+    }
+
+    /**
+     * Sec-Fetch-Site is what a browser sends on a same-origin write, and what
+     * CsrfProtectionListener checks. Without it the central gate answers 403
+     * before the controller runs, which would both break the teacher case and
+     * make the student case pass for the wrong reason.
+     */
+    private function postToolOrder(KernelBrowser $client, Course $course, int $toolId, int $index): void
+    {
+        $client->request(
+            'POST',
+            '/course/'.$course->getId().'/home.json',
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_SEC_FETCH_SITE' => 'same-origin',
+            ],
+            json_encode(['toolId' => $toolId, 'index' => $index], JSON_THROW_ON_ERROR)
+        );
     }
 }

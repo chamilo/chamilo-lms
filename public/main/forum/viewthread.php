@@ -79,7 +79,6 @@ $forumUrl        = api_get_path(WEB_CODE_PATH).'forum/';
 $origin = api_get_origin();
 $_user = api_get_user_info();
 $my_search = null;
-$moveForm = '';
 
 $forumId = isset($_GET['forum']) ? (int) $_GET['forum'] : 0;
 $postId = isset($_GET['post_id']) ? $_GET['post_id'] : 0;
@@ -100,6 +99,7 @@ if (empty($threadEntity)) {
 }
 
 if (!forumBelongsToCurrentContext($threadEntity->getForum())
+    || !userCanAccessForumGroup($threadEntity->getForum())
     || (null !== $forumEntity && $threadEntity->getForum()->getIid() !== $forumEntity->getIid())
 ) {
     api_not_allowed(true);
@@ -172,7 +172,9 @@ switch ($my_action) {
             && $attachPost->getThread()?->getIid() === $threadEntity->getIid()
             && Security::check_token('get')
             && (
-                (1 == $threadEntity->getForum()->getAllowEdit() && $attachPost->getUser()->getId() === api_get_user_id())
+                (1 == $threadEntity->getForum()->getAllowEdit()
+                    && $attachPost->getUser()->getId() === api_get_user_id()
+                    && forumIsOpenToLearners($threadEntity->getForum(), $threadEntity))
                 || (api_is_allowed_to_edit(false, true) && !api_is_session_general_coach())
             )
         ) {
@@ -212,24 +214,6 @@ switch ($my_action) {
         }
         header('Location: '.$currentUrl);
         exit;
-
-    case 'move':
-        if (isset($_GET['post'])) {
-            $form = move_post_form();
-            if ($form->validate()) {
-                $values = $form->exportValues();
-                store_move_post($values);
-
-                $currentUrl = api_get_path(WEB_CODE_PATH).
-                    'forum/viewthread.php?forum='.$forumId.'&'.api_get_cidreq().'&thread='.$threadId;
-
-                header('Location: '.$currentUrl);
-                exit;
-            }
-            $moveForm = $form->returnForm();
-        }
-
-        break;
 
     case 'report':
         $result = reportPost($postEntity, $forumEntity, $threadEntity);
@@ -297,11 +281,8 @@ if (!empty($groupId)) {
 }
 
 // Visibility constraints
-if (!api_is_allowed_to_create_course()
-    && (
-        !$forumEntity->isVisible($courseEntity)
-        || !$threadEntity->isVisible($courseEntity)
-    )
+if (!api_is_allowed_to_edit(false, true)
+    && !forumIsOpenToLearners($threadEntity->getForum(), $threadEntity)
 ) {
     api_not_allowed();
 }
@@ -497,7 +478,7 @@ foreach ($posts as $post) {
         }
     }
 
-    // Visibility / Move icons
+    // Visibility icon
     if (api_is_allowed_to_edit(false, true) && !api_is_session_general_coach()) {
         $iconEdit .= returnVisibleInvisibleIcon(
             'post',
@@ -508,11 +489,6 @@ foreach ($posts as $post) {
                 'thread' => $threadId,
             ]
         );
-
-        if ($count > 0) {
-            $iconEdit .= '<a class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-gray-25 hover:bg-gray-15" href="viewthread.php?'.api_get_cidreq()."&forum=$forumId&thread=$threadId&action=move&post={$post['post_id']}".'">'
-                .Display::getMdiIcon(ActionIcon::MOVE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Move post')).'</a>';
-        }
     }
 
     $userCanQualify = 1 == $threadEntity->isThreadPeerQualify() && $posterId != $userId;
@@ -717,7 +693,11 @@ foreach ($posts as $post) {
     $post['post_title'] .= Display::tag('div', $titlePost, ['class' => 'post-header']);
 
     // Body
-    $post['post_data'] = Display::tag('div', $post['post_text'], ['class' => 'post-body']);
+    $post['post_data'] = Display::tag(
+        'div',
+        Security::remove_XSS($post['post_text'], STUDENT),
+        ['class' => 'post-body']
+    );
 
     // Attachments
     $post['post_attachments'] = '';
@@ -807,7 +787,6 @@ if ($showForm) {
 }
 
 $template->assign('form', $formToString);
-$template->assign('move_form', $moveForm);
 
 $layout = $template->get_template('forum/posts.tpl');
 

@@ -76,26 +76,24 @@ $sessionId = api_get_session_id();
 $groupId = api_get_group_id();
 $courseId = api_get_course_int_id();
 
-$isAllowedToEdit = api_is_allowed_to_edit(false, true) && api_is_allowed_to_session_edit(false, true);
 $repo = Container::getForumRepository();
 
 /** @var CForum $forumEntity */
 $forumEntity = $repo->find($forumId);
-if (null === $forumEntity) {
+// The group comes from the forum itself: a request without gid must not open a private group forum.
+if (null === $forumEntity
+    || !forumBelongsToCurrentContext($forumEntity)
+    || !userCanAccessForumGroup($forumEntity)
+) {
     api_not_allowed(true);
 }
 
 $courseEntity = api_get_course_entity(api_get_course_int_id());
 $sessionEntity = api_get_session_entity(api_get_session_id());
-$isForumOpenByDateAccess = api_is_date_in_date_range($forumEntity->getStartTime(), $forumEntity->getEndTime());
 $url = api_get_path(WEB_CODE_PATH).'forum/index.php?'.api_get_cidreq();
 
-if (!$isForumOpenByDateAccess && !$isAllowedToEdit) {
-    if ($origin) {
-        api_not_allowed(true);
-    } else {
-        api_not_allowed(true);
-    }
+if (!api_is_allowed_to_edit(false, true) && !forumIsOpenToLearners($forumEntity)) {
+    api_not_allowed(true);
 }
 
 $category = $forumEntity->getForumCategory();
@@ -107,28 +105,6 @@ if (!empty($groupId)) {
         api_get_user_id(),
         $groupEntity
     );
-
-    // Course
-    if (!api_is_allowed_to_create_course() // is a student
-        && (
-            ($category && false == $category->isVisible($courseEntity))
-            || !$category->isVisible($courseEntity)
-        )
-        && !$sessionId
-    ) {
-        //  api_not_allowed(true);
-    }
-} else {
-    // Course
-    if (!api_is_allowed_to_create_course() // is a student
-        && (
-            ($category && false == $category->isVisible($courseEntity))
-            || !$category->isVisible($courseEntity)
-        )
-        && !$sessionId
-    ) {
-        api_not_allowed(true);
-    }
 }
 
 /* Header and Breadcrumbs */
@@ -183,9 +159,14 @@ $qualificationBlock = '';
 // Student list
 if ('liststd' === $my_action
     && isset($_GET['content'], $_GET['id'])
-    && (api_is_allowed_to_edit(null, true) || $is_group_tutor)
+    && (api_is_allowed_to_edit(null, true)
+        || ($is_group_tutor && (int) $forumEntity->getForumOfGroup() === (int) $groupId))
 ) {
-    if ($threadIdParam <= 0) {
+    $listThread = $threadIdParam > 0 ? Container::getForumThreadRepository()->find($threadIdParam) : null;
+    if (null === $listThread
+        || !resourceBelongsToCurrentContext($listThread)
+        || $listThread->getForum()?->getIid() !== $forumEntity->getIid()
+    ) {
         $qualificationBlock = Display::return_message(get_lang('Invalid thread'), 'warning');
     } else {
         $active   = null;

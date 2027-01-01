@@ -58,6 +58,11 @@ class GradebookCategoryVoter extends Voter
 
         $course = $category->getCourse();
 
+        // Only the admins, granted above, enter a hidden course.
+        if ($course->isHidden()) {
+            return false;
+        }
+
         if ($course->hasUserAsTeacher($user)) {
             return true;
         }

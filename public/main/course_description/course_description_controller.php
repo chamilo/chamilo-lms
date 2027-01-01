@@ -76,12 +76,15 @@ class CourseDescriptionController
         $course_description->set_session_id($session_id);
         $descriptions = $course_description->get_description_data();
 
+        // The template does not escape: filter the stored HTML with the reader's profile.
+        $readerHtmlProfile = api_is_anonymous() ? ANONYMOUS : ($is_allowed_to_edit ? COURSEMANAGER : STUDENT);
+
         $data['descriptions'] = [];
         foreach ($descriptions as $description) {
             $description_data = [
                 'iid' => $description->getIid(),
-                'title' => $description->getTitle(),
-                'content' => $description->getContent(),
+                'title' => Security::remove_XSS((string) $description->getTitle(), $readerHtmlProfile),
+                'content' => Security::remove_XSS((string) $description->getContent(), $readerHtmlProfile),
                 'descriptionType' => $description->getDescriptionType(),
                 'resourceNode' => $description->getResourceNode(),
                 'sessionId' => $description->getFirstResourceLink()->getSession() ? $description->getFirstResourceLink()->getSession()->getId() : null,

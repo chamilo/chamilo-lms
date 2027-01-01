@@ -117,7 +117,7 @@ class SurveyUtil
         if (1 == $survey->getAnonymous()) {
             $surveyUser = Session::read('surveyuser');
             if (empty($surveyUser)) {
-                $user = md5($user.time());
+                $user = md5($user.microtime().bin2hex(random_bytes(16)));
                 Session::write('surveyuser', $user);
             } else {
                 $user = Session::read('surveyuser');
@@ -194,7 +194,10 @@ class SurveyUtil
                     $people_filled_userids[] = $value['invited_user'];
                 }
             } else {
-                $people_filled_userids = $people_filled;
+                $people_filled_userids = array_map(
+                    static fn ($userId): string => self::getRespondentKey((int) $_GET['survey_id'], (string) $userId),
+                    $people_filled
+                );
             }
 
             if (isset($_GET['user']) && !in_array($_GET['user'], $people_filled_userids)) {
@@ -224,6 +227,31 @@ class SurveyUtil
         }
 
         return true;
+    }
+
+    /**
+     * The value that stands for a respondent of an anonymous survey in pages and links: stable between
+     * requests, but it cannot be turned back into a user.
+     */
+    public static function getRespondentKey(int $surveyId, string $userId): string
+    {
+        $secret = (string) Container::getParameter('kernel.secret');
+
+        return 'anon_'.substr(hash_hmac('sha256', $surveyId.'|'.$userId, $secret), 0, 20);
+    }
+
+    /**
+     * The respondent behind a key, or "-1", which matches no answer.
+     */
+    public static function findRespondent(int $surveyId, string $key, array $people_filled): string
+    {
+        foreach ($people_filled as $userId) {
+            if (hash_equals(self::getRespondentKey($surveyId, (string) $userId), $key)) {
+                return (string) $userId;
+            }
+        }
+
+        return '-1';
     }
 
     public static function handleReportingActions(CSurvey $survey, array $people_filled = [])
@@ -279,7 +307,11 @@ class SurveyUtil
                 }
                 break;
             case 'deleteuserreport':
-                self::delete_user_report($survey->getIid(), $_GET['user']);
+                $respondent = (string) ($_GET['user'] ?? '');
+                if (0 != $survey->getAnonymous()) {
+                    $respondent = self::findRespondent($survey->getIid(), $respondent, $people_filled);
+                }
+                self::delete_user_report($survey->getIid(), $respondent);
                 break;
         }
     }
@@ -355,6 +387,15 @@ class SurveyUtil
             .Security::remove_XSS($_GET['action']).'&survey_id='.$surveyId.'&'.api_get_cidreq().'">'
             .get_lang('User').'</option>';
 
+        if (0 != $survey->getAnonymous()) {
+            // Sorted by the opaque key, so that the number of a respondent does not follow the user ids.
+            usort(
+                $people_filled,
+                static fn ($a, $b): int => self::getRespondentKey($surveyId, (string) $a)
+                    <=> self::getRespondentKey($surveyId, (string) $b)
+            );
+        }
+
         foreach ($people_filled as $key => &$person) {
             if (0 == $survey->getAnonymous()) {
                 $name = $person['user_info']['complete_name_with_username'];
@@ -365,7 +406,7 @@ class SurveyUtil
                 }
             } else {
                 $name = get_lang('Anonymous').' '.($key + 1);
-                $id = $person;
+                $id = self::getRespondentKey($surveyId, (string) $person);
             }
             echo '<option value="'.api_get_path(WEB_CODE_PATH).'survey/reporting.php?action='
                 .Security::remove_XSS($_GET['action']).'&survey_id='.$surveyId.'&user='
@@ -545,7 +586,10 @@ class SurveyUtil
 
         echo self::displayUserReportForm($survey, $people_filled);
         if (isset($_GET['user'])) {
-            echo self::displayUserReportAnswers($_GET['user'], $survey);
+            $respondent = 0 != $survey->getAnonymous()
+                ? self::findRespondent($surveyId, (string) $_GET['user'], $people_filled)
+                : $_GET['user'];
+            echo self::displayUserReportAnswers($respondent, $survey);
         }
     }
 
@@ -856,10 +900,17 @@ class SurveyUtil
                   $sql_restriction $sessionCondition";
             $result = Database::query($sql);
             echo '<ul>';
+            $anonymousIndex = 0;
             while ($row = Database::fetch_assoc($result)) {
-                $user_info = api_get_user_info($row['user']);
+                if (0 != $survey->getAnonymous()) {
+                    $respondent = self::getRespondentKey($surveyId, (string) $row['user']);
+                    $name = get_lang('Anonymous').' '.(++$anonymousIndex);
+                } else {
+                    $respondent = $row['user'];
+                    $name = api_get_user_info($row['user'])['complete_name_with_username'];
+                }
                 echo '<li><a href="'.api_get_path(WEB_CODE_PATH).'survey/reporting.php?'.api_get_cidreq().'&action=userreport&survey_id='
-                    .$surveyId.'&user='.$row['user'].'">'.$user_info['complete_name_with_username'].'</a></li>';
+                    .$surveyId.'&user='.$respondent.'">'.$name.'</a></li>';
             }
             echo '</ul>';
             echo '</div></div></div></div>';
@@ -969,10 +1020,15 @@ class SurveyUtil
     /**
      * This functions displays the complete reporting.
      *
-     * @param int  $userId
-     * @param bool $addActionBar
-     * @param bool $addFilters
-     * @param bool $addExtraFields
+     * @param int      $userId
+     * @param bool     $addActionBar
+     * @param bool     $addFilters
+     * @param bool     $addExtraFields
+     * @param int|null $sessionId      when given, only answers recorded in this session (0 = base course, no
+     *                                 session) are returned -- required whenever the caller has already scoped
+     *                                 the surrounding report to one specific session (e.g. a session admin), so
+     *                                 this per-user answer table does not itself leak answers the user gave in a
+     *                                 different session the caller does not manage
      *
      * @return string
      */
@@ -982,7 +1038,8 @@ class SurveyUtil
                 $addActionBar = true,
                 $addFilters = true,
                 $addExtraFields = true,
-                $lpItemId = 0
+                $lpItemId = 0,
+                ?int $sessionId = null
     ) {
         // DB tables
         $table_survey_question = Database::get_course_table(TABLE_SURVEY_QUESTION);
@@ -1176,11 +1233,20 @@ class SurveyUtil
         // Collect answers grouped by user
         $old_user = '';
         $answers_of_user = [];
+        // Answers of one session only, when the caller scoped its report to it (0 = base course).
+        $callerSessionCondition = '';
+        if (null !== $sessionId) {
+            $callerSessionCondition = empty($sessionId)
+                ? ' AND (session_id = 0 OR session_id IS NULL)'
+                : ' AND session_id = '.(int) $sessionId;
+        }
+
         $sql = "SELECT * FROM $table_survey_answer
             WHERE survey_id = $surveyId
               $userCondition
               $sessionCondition
               $lpItemCondition
+              $callerSessionCondition
             ORDER BY iid, user ASC";
         $result = Database::query($sql);
         $i = 1;
@@ -1605,6 +1671,8 @@ class SurveyUtil
                 true
             );
             foreach ($user_fields_values as &$value) {
+                // The columns stay, but they would name the person behind an anonymous answer.
+                $value = 0 == $survey->getAnonymous() ? $value : '';
                 $return .= '"'.str_replace('"', '""', api_html_entity_decode(strip_tags($value), ENT_QUOTES)).'";';
             }
         }
@@ -1916,6 +1984,8 @@ class SurveyUtil
                 true
             );
             foreach ($user_fields_values as $value) {
+                // The columns stay, but they would name the person behind an anonymous answer.
+                $value = 0 == $survey->getAnonymous() ? $value : '';
                 $return[] = api_html_entity_decode(strip_tags($value), ENT_QUOTES);
             }
         }
@@ -2336,8 +2406,17 @@ class SurveyUtil
         }
 
         $users_array = array_unique($users_array);
+        // The ids of the course users come from the posted form (and from the groups): only people
+        // subscribed to this course (or session) may be invited.
+        $courseUserIds = false === $isAdditionalEmail
+            ? self::getCourseOrSessionUserIds((int) $course_id, (int) $session_id)
+            : [];
         foreach ($users_array as $value) {
             if (empty($value)) {
+                continue;
+            }
+
+            if (false === $isAdditionalEmail && !in_array((int) $value, $courseUserIds, true)) {
                 continue;
             }
 
@@ -2406,6 +2485,27 @@ class SurveyUtil
         }
 
         return $counter; // Number of invitations sent
+    }
+
+    /**
+     * Ids of the (not soft-deleted) users subscribed to the course, or to the course inside the session.
+     *
+     * @return int[]
+     */
+    private static function getCourseOrSessionUserIds(int $courseId, int $sessionId): array
+    {
+        $connection = Database::getManager()->getConnection();
+        if ($sessionId > 0) {
+            $sql = 'SELECT u.id FROM session_rel_course_rel_user r INNER JOIN user u ON u.id = r.user_id
+                    WHERE r.c_id = ? AND r.session_id = ? AND u.active <> ?';
+            $params = [$courseId, $sessionId, USER_SOFT_DELETED];
+        } else {
+            $sql = 'SELECT u.id FROM course_rel_user r INNER JOIN user u ON u.id = r.user_id
+                    WHERE r.c_id = ? AND r.relation_type <> ? AND u.active <> ?';
+            $params = [$courseId, COURSE_RELATION_TYPE_RRHH, USER_SOFT_DELETED];
+        }
+
+        return array_map('intval', $connection->fetchFirstColumn($sql, $params));
     }
 
     public static function saveInvitation(
@@ -2955,26 +3055,26 @@ class SurveyUtil
                 $actions[] = Display::url(
                     Display::getMdiIcon(ObjectIcon::MULTI_ELEMENT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Duplicate survey')),
                     $codePath.'survey/survey_list.php?'
-                    .http_build_query($params + ['action' => 'copy_survey', 'survey_id' => $survey_id])
+                    .http_build_query($params + ['action' => 'copy_survey', 'survey_id' => $survey_id, 'sec_token' => Security::get_existing_token()])
                 );
 
                 $actions[] = Display::url(
                     Display::getMdiIcon('view-grid-plus-outline', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Multiply questions')),
                     $codePath.'survey/survey_list.php?'
-                    .http_build_query($params + ['action' => 'multiplicate', 'survey_id' => $survey_id])
+                    .http_build_query($params + ['action' => 'multiplicate', 'survey_id' => $survey_id, 'sec_token' => Security::get_existing_token()])
                 );
 
                 $actions[] = Display::url(
                     Display::getMdiIcon('view-grid-plus-outline', 'ch-tool-icon-disabled', null, ICON_SIZE_SMALL, get_lang('Remove multiplied questions')),
                     $codePath.'survey/survey_list.php?'
-                    .http_build_query($params + ['action' => 'remove_multiplicate', 'survey_id' => $survey_id])
+                    .http_build_query($params + ['action' => 'remove_multiplicate', 'survey_id' => $survey_id, 'sec_token' => Security::get_existing_token()])
                 );
 
                 $warning = addslashes(api_htmlentities(get_lang('Empty survey').'?', ENT_QUOTES));
                 $actions[] = Display::url(
                     Display::getMdiIcon(ActionIcon::RESET, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Empty survey')),
                     $codePath.'survey/survey_list.php?'
-                    .http_build_query($params + ['action' => 'empty', 'survey_id' => $survey_id]),
+                    .http_build_query($params + ['action' => 'empty', 'survey_id' => $survey_id, 'sec_token' => Security::get_existing_token()]),
                     [
                         'onclick' => "javascript: if (!confirm('".$warning."')) return false;",
                     ]
@@ -2999,7 +3099,7 @@ class SurveyUtil
         if ($groupData && !empty($groupData['value'])) {
             $actions[] = Display::url(
                 Display::getMdiIcon(ObjectIcon::TEACHER, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Publish for group tutors')),
-                $codePath.'survey/survey_list.php?action=send_to_tutors&'.http_build_query($params + ['survey_id' => $survey_id])
+                $codePath.'survey/survey_list.php?action=send_to_tutors&'.http_build_query($params + ['survey_id' => $survey_id, 'sec_token' => Security::get_existing_token()])
             );
         }
 
@@ -3016,7 +3116,7 @@ class SurveyUtil
             $actions[] = Display::url(
                 Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')),
                 $codePath.'survey/survey_list.php?'
-                .http_build_query($params + ['action' => 'delete', 'survey_id' => $survey_id]),
+                .http_build_query($params + ['action' => 'delete', 'survey_id' => $survey_id, 'sec_token' => Security::get_existing_token()]),
                 [
                     'onclick' => "javascript: if (!confirm('".$warning."')) return false;",
                 ]
@@ -3082,7 +3182,7 @@ class SurveyUtil
         $actions[] = Display::url(
             Display::getMdiIcon(ActionIcon::RESET, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Empty survey')),
             $codePath.'survey/survey_list.php?'
-                .http_build_query($params + ['action' => 'empty', 'survey_id' => $survey_id]),
+                .http_build_query($params + ['action' => 'empty', 'survey_id' => $survey_id, 'sec_token' => Security::get_existing_token()]),
             [
                 'onclick' => "javascript: if(!confirm('".$warning."')) return false;",
             ]
@@ -3257,7 +3357,7 @@ class SurveyUtil
         $array[0] = $surveyId;
         $type = $survey->getSurveyType();
 
-        $title = $survey->getTitle();
+        $title = Security::remove_XSS($survey->getTitle());
         if (self::checkHideEditionToolsByCode($survey->getCode())) {
             $array[1] = $title;
         } else {

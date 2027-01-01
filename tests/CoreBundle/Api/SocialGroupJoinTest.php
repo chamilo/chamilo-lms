@@ -237,7 +237,8 @@ final class SocialGroupJoinTest extends AbstractApiTest
      */
     private function clientOf(User $user): Client
     {
-        $client = self::createClient();
+        // A browser sends this header on the writes of the platform's own pages (CsrfProtectionListener).
+        $client = self::createClient([], ['headers' => ['sec-fetch-site' => 'same-origin']]);
         $client->loginUser($user);
 
         return $client;

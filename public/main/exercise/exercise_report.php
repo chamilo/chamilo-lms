@@ -8,6 +8,7 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\ExerciseReportActionEvent;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CourseBundle\Entity\CLp;
 
 /**
@@ -34,7 +35,7 @@ if (api_is_student_boss() && !empty($filter_user)) {
         api_not_allowed(true);
     }
 } else {
-    api_protect_course_script(true, false, true);
+    api_protect_course_script(true, false, TOOL_QUIZ);
 }
 
 $limitTeacherAccess = ('true' === api_get_setting('exercise.limit_exercise_teacher_access'));
@@ -50,10 +51,13 @@ $_course = api_get_course_info();
 //$documentPath = api_get_path(SYS_COURSE_PATH).$_course['path'].'/document';
 $origin = api_get_origin();
 $is_allowedToEdit = api_is_allowed_to_edit(null, true) ||
-    api_is_drh() ||
+    api_is_hrm_of_course() ||
     api_is_student_boss() ||
     api_is_session_admin();
 $is_tutor = api_is_allowed_to_edit(true);
+// $is_allowedToEdit also covers platform-wide roles (student boss, session admin) with no teaching relationship
+// to this course: they may read the list, but writes require an actual course/session teacher or coach.
+$canManageAttempts = Container::$container->get(IsAllowedToEditHelper::class)->check(tutor: true, coach: true, sessionCoach: true);
 
 $TBL_TRACK_EXERCISES = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
 $TBL_TRACK_ATTEMPT = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
@@ -68,6 +72,11 @@ $idChecked = $_REQUEST['idChecked'] ?? null;
 $idMultiple = $_REQUEST['id'] ?? null;
 
 if (empty($exercise_id)) {
+    api_not_allowed(true);
+}
+
+// Exercise::read() does not scope by course: the test must be one of the current course (and session).
+if (!ExerciseLib::exerciseBelongsToCourse($exercise_id, (int) $course_id, (int) $sessionId)) {
     api_not_allowed(true);
 }
 
@@ -117,7 +126,7 @@ if (!empty($_GET['path'])) {
 
 switch ($action) {
     case 'delete_multiple':
-        if (!$exerciseTokenIsValid) {
+        if (!$exerciseTokenIsValid || !$canManageAttempts || $locked) {
             api_not_allowed(true);
         }
         $exeIds = explode(',', $idMultiple);
@@ -130,6 +139,10 @@ switch ($action) {
             }
         }
         foreach ($exeIds as $exeId) {
+            // Only attempts of this test, in the current course and session.
+            if (!ExerciseLib::attemptBelongsToCourse((int) $exeId, (int) $course_id, (int) $sessionId, (int) $exercise_id)) {
+                continue;
+            }
             ExerciseLib::deleteExerciseAttempt((int) $exeId);
         }
         echo 1;
@@ -155,11 +168,17 @@ switch ($action) {
         exit;
     case 'send_email':
         $attemptId = (int) $_GET['attemptId'];
+        if (!$exerciseTokenIsValid || !$canManageAttempts || !ExerciseLib::attemptBelongsToCourse($attemptId, (int) $course_id)) {
+            api_not_allowed(true);
+        }
         ExerciseLib::sendExerciseResultByEmail($attemptId);
         Display::addFlash(Display::return_message(get_lang('Email content logged to error_log')));
         header('Location: '.api_get_self().'?'.api_get_cidreq().'&exerciseId='.$exercise_id);
         exit;
     case 'send_all_emails':
+        if (!$exerciseTokenIsValid || !$canManageAttempts) {
+            api_not_allowed(true);
+        }
         $sessionId = api_get_session_id();
         $courseId = api_get_course_int_id();
         $attempts = ExerciseLib::getReviewedAttemptsInfo($exercise_id, $sessionId);
@@ -235,7 +254,8 @@ $exerciseExists = $objExerciseTmp->read($exercise_id);
 //Send student email @todo move this code in a class, library
 if (isset($_REQUEST['comments']) &&
     'update' === $_REQUEST['comments'] &&
-    ($is_allowedToEdit || $is_tutor || $allowCoachFeedbackExercises)
+    ($canManageAttempts || ($allowCoachFeedbackExercises && api_is_coach($sessionId, $course_id))) &&
+    false == $locked
 ) {
     // Filtered by post-condition
     $id = (int) $_GET['exeid'];
@@ -518,7 +538,7 @@ if ($is_allowedToEdit && 'learnpath' != $origin) {
         Display::getMdiIcon('content-save', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Export')).'</a>';
         $actions .= Display::url(
             Display::getMdiIcon(ActionIcon::REFRESH, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Recalculate results')),
-            api_get_path(WEB_CODE_PATH).'exercise/recalculate_all.php?'.api_get_cidreq()."&exercise=$exercise_id"
+            api_get_path(WEB_CODE_PATH).'exercise/recalculate_all.php?'.api_get_cidreq()."&exercise=$exercise_id&exercise_sec_token=$exerciseToken"
         );
         $actions .= Display::url(
             Display::getMdiIcon(ActionIcon::EXPORT_PDF, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Export all attempts')),
@@ -527,7 +547,7 @@ if ($is_allowedToEdit && 'learnpath' != $origin) {
 
         $actions .= Display::url(
             Display::getMdiIcon(ActionIcon::SEND_ALL_EMAILS, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Send all results/corrections by email')),
-            api_get_self().'?'.api_get_cidreq().'&action=send_all_emails&exerciseId='.$exercise_id
+            api_get_self().'?'.api_get_cidreq().'&action=send_all_emails&exerciseId='.$exercise_id.'&exercise_sec_token='.$exerciseToken
         );
 
         // clean result before a selected date icon
@@ -578,7 +598,7 @@ if ($is_allowedToEdit && 'learnpath' != $origin) {
 }
 
 // Deleting an attempt
-if (($is_allowedToEdit || $is_tutor || api_is_coach()) &&
+if ($canManageAttempts &&
     isset($_GET['delete']) && 'delete' === $_GET['delete'] &&
     !empty($_GET['did']) && false == $locked
 ) {
@@ -619,7 +639,7 @@ if ($is_allowedToEdit || $is_tutor) {
     }
 }
 
-if (($is_allowedToEdit || $is_tutor || api_is_coach()) &&
+if ($canManageAttempts &&
     isset($_GET['a']) && 'close' === $_GET['a'] &&
     !empty($_GET['id']) && false == $locked
 ) {
@@ -632,14 +652,14 @@ if (($is_allowedToEdit || $is_tutor || api_is_coach()) &&
         api_not_allowed(true);
     }
     $sql = "UPDATE $TBL_TRACK_EXERCISES SET status = ''
-            WHERE exe_id = $exe_id AND status = 'incomplete'";
+            WHERE exe_id = $exe_id AND status = 'incomplete' AND c_id = ".(int) $course_id;
     Database::query($sql);
 }
 
 Display::display_header($nameTools);
 
 // Clean all results for this test before the selected date
-if (($is_allowedToEdit || $is_tutor || api_is_coach()) &&
+if ($canManageAttempts &&
     isset($_GET['delete_before_date']) && false == $locked
 ) {
     // ask for the date
@@ -759,6 +779,11 @@ if (!empty($group_parameters)) {
 $officialCodeInList = api_get_setting('show_official_code_exercise_result_list');
 
 if ($is_allowedToEdit || $is_tutor) {
+    // The IP column is left out of the model, and of the data (model.ajax.php), when the platform hides IP addresses:
+    // its name must be left out of the header too, or the grid has more names than columns and jqGrid does not build.
+    $hideIp = 'true' === api_get_setting('tracking.hide_ip_address')
+        || 'true' === api_get_setting('exercise.exercise_hide_ip');
+
     // The order is important you need to check the the $column variable in the model.ajax.php file
     $columns = [
         get_lang('First name'),
@@ -769,7 +794,7 @@ if ($is_allowedToEdit || $is_tutor) {
         get_lang('Start Date'),
         get_lang('End Date'),
         get_lang('Score'),
-        get_lang('IP'),
+        ...($hideIp ? [] : [get_lang('IP')]),
         get_lang('Status'),
         get_lang('Learning path'),
         get_lang('Detail'),
@@ -817,7 +842,8 @@ if ($is_allowedToEdit || $is_tutor) {
         ['name' => 'start_date', 'index' => 'start_date', 'width' => '150', 'align' => 'left', 'search' => 'true'],
         ['name' => 'exe_date', 'index' => 'exe_date', 'width' => '150', 'align' => 'left', 'search' => 'true'],
         ['name' => 'score', 'index' => 'score', 'width' => '120', 'align' => 'center', 'search' => 'true'],
-        ['name' => 'ip', 'index' => 'user_ip', 'width' => '120', 'align' => 'center', 'search' => 'true'],
+        ...($hideIp
+            ? [] : [['name' => 'ip', 'index' => 'user_ip', 'width' => '120', 'align' => 'center', 'search' => 'true']]),
         [
             'name' => 'status',
             'index' => 'revised',
@@ -939,7 +965,7 @@ $gridJs = Display::grid_js(
         <?php
         echo $gridJs;
 
-        if ($is_allowedToEdit || $is_tutor) {
+        if ($canManageAttempts || $is_tutor) {
             ?>
             $("#results").jqGrid('navGrid', '#results_pager',
                 {edit:false,add:false,del:true},

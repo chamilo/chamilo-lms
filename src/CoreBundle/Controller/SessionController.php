@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SequenceRepository;
 use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Repository\TagRepository;
+use Chamilo\CoreBundle\Security\Authorization\Voter\SessionVoter;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
 use CourseDescription;
 use DateTime;
@@ -33,16 +34,22 @@ use Doctrine\ORM\EntityRepository;
 use Essence\Essence;
 use ExtraFieldValue;
 use Graphp\GraphViz\GraphViz;
+use Security as LegacySecurity;
 use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use UserManager;
+
+use const ANONYMOUS;
+use const STUDENT;
 
 #[Route('/sessions')]
 class SessionController extends AbstractController
@@ -50,7 +57,8 @@ class SessionController extends AbstractController
     public function __construct(
         private readonly UserHelper $userHelper,
         private readonly TranslatorInterface $translator,
-        private readonly RequestStack $requestStack
+        private readonly RequestStack $requestStack,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     #[Route(path: '/{session}/about', name: 'chamilo_core_session_about')]
@@ -59,8 +67,21 @@ class SessionController extends AbstractController
         Session $session,
         IllustrationRepository $illustrationRepo,
         UserRepository $userRepo,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        AccessUrlHelper $accessUrlHelper
     ): Response {
+        // This page is public (anonymous visitors included): with several access URLs, it must
+        // never disclose a session that belongs to another tenant.
+        if ($accessUrlHelper->isMultiple()) {
+            $currentUrl = $accessUrlHelper->getCurrent();
+            $sessionOnThisUrl = null !== $currentUrl && $session->getUrls()->exists(
+                fn ($k, $rel) => $rel->getUrl()?->getId() === $currentUrl->getId()
+            );
+            if (!$sessionOnThisUrl) {
+                throw $this->createNotFoundException('Session not found');
+            }
+        }
+
         $requestSession = $request->getSession();
         $htmlHeadXtra[] = api_get_asset('readmore-js/readmore.js');
 
@@ -87,6 +108,8 @@ class SessionController extends AbstractController
         $userValues = new ExtraFieldValue('user');
         $sessionValues = new ExtraFieldValue('session');
 
+        $readerHtmlProfile = $this->isGranted('IS_AUTHENTICATED') ? STUDENT : ANONYMOUS;
+
         /** @var SessionRelCourse $sessionRelCourse */
         foreach ($sessionCourses as $sessionRelCourse) {
             $sessionCourse = $sessionRelCourse->getCourse();
@@ -105,7 +128,7 @@ class SessionController extends AbstractController
                     'complete_name' => UserManager::formatUserFullName($courseCoach),
                     'image' => $illustrationRepo->getIllustrationUrl($courseCoach),
                     'diploma' => $courseCoach->getDiplomas(),
-                    'openarea' => $courseCoach->getOpenarea(),
+                    'openarea' => LegacySecurity::remove_XSS((string) $courseCoach->getOpenarea(), $readerHtmlProfile),
                     'extra_fields' => $userValues->getAllValuesForAnItem(
                         $courseCoach->getId(),
                         null,
@@ -131,8 +154,13 @@ class SessionController extends AbstractController
             $courseCustom = [];
 
             if (!empty($descriptionsData)) {
-                foreach ($descriptionsData as $descriptionInfo) {
-                    $type = $descriptionInfo->getDescriptionType();
+                foreach ($descriptionsData as $description) {
+                    $type = $description->getDescriptionType();
+                    // The page is public: filter the teacher's HTML with the reader's profile.
+                    $descriptionInfo = [
+                        'title' => LegacySecurity::remove_XSS((string) $description->getTitle(), $readerHtmlProfile),
+                        'content' => LegacySecurity::remove_XSS((string) $description->getContent(), $readerHtmlProfile),
+                    ];
 
                     switch ($type) {
                         case CCourseDescription::TYPE_DESCRIPTION:
@@ -242,6 +270,8 @@ class SessionController extends AbstractController
 
         $params = [
             'session' => $session,
+            // The page is public: filter the session manager's HTML with the reader's profile.
+            'session_description' => LegacySecurity::remove_XSS((string) $session->getDescription(), $readerHtmlProfile),
             'redirect_to_session' => $redirectToSession,
             'courses' => $courses,
             'essence' => $essence,
@@ -270,6 +300,7 @@ class SessionController extends AbstractController
     }
 
     #[Route('/{id}/send-course-notification', name: 'chamilo_core_session_send_course_notification', methods: ['POST'])]
+    #[IsGranted(new Expression("is_granted('ROLE_ADMIN') or is_granted('ROLE_SESSION_MANAGER')"))]
     public function sendCourseNotification(
         int $id,
         Request $request,
@@ -285,6 +316,11 @@ class SessionController extends AbstractController
             return $this->json(['error' => 'Session not found'], Response::HTTP_NOT_FOUND);
         }
 
+        // The route-level role check only proves the caller is *a* session manager, not that they
+        // manage *this* session (or that it is on their access URL). Reactivating accounts and
+        // granting portal access below must stay confined to sessions the caller actually manages.
+        $this->denyAccessUnlessGranted(SessionVoter::EDIT, $session);
+
         $studentId = $request->request->get('studentId');
         if (!$studentId) {
             return $this->json(['error' => 'Missing studentId'], Response::HTTP_BAD_REQUEST);
@@ -293,6 +329,12 @@ class SessionController extends AbstractController
         $user = $userRepo->find($studentId);
         if (!$user) {
             return $this->json(['error' => 'User not found'], Response::HTTP_NOT_FOUND);
+        }
+
+        // The notification is for a student of this session: activating an account and adding it
+        // to the portal below must never reach a user picked freely by id.
+        if (!$session->hasUserInSession($user, Session::STUDENT)) {
+            return $this->json(['error' => 'User is not a student of this session'], Response::HTTP_FORBIDDEN);
         }
 
         $email = $user->getEmail();
@@ -341,9 +383,7 @@ class SessionController extends AbstractController
             $sessionListHtml .= '<li>'.htmlspecialchars($s->getTitle()).'</li>';
         }
 
-        $request = $this->requestStack->getCurrentRequest();
-        $baseUrl = $request->getSchemeAndHttpHost().$request->getBasePath();
-        $sessionUrl = rtrim($baseUrl, '/').'/sessions';
+        $sessionUrl = $this->accessUrlHelper->getCurrentBaseUrl().'sessions';
 
         $subject = $this->translator->trans('You have been enrolled in a new course');
 

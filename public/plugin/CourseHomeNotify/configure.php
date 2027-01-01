@@ -5,12 +5,16 @@ require_once __DIR__.'/../../main/inc/global.inc.php';
 
 use Chamilo\PluginBundle\CourseHomeNotify\Entity\Notification;
 
+api_block_anonymous_users(true);
+api_protect_course_script(true);
+
 $plugin = CourseHomeNotifyPlugin::create();
 $courseId = api_get_course_int_id();
 
 if (
     empty($courseId) ||
-    'true' !== $plugin->get(CourseHomeNotifyPlugin::SETTING_ENABLED)
+    'true' !== $plugin->get(CourseHomeNotifyPlugin::SETTING_ENABLED) ||
+    !api_is_allowed_to_edit()
 ) {
     api_not_allowed(true);
 }
@@ -30,10 +34,14 @@ $actionLinks = '';
 if ($notification) {
     $actionLinks = Display::url(
         Display::return_icon('delete.png', $plugin->get_lang('DeleteNotification'), [], ICON_SIZE_MEDIUM),
-        api_get_self().'?'.api_get_cidreq().'&action=delete'
+        api_get_self().'?'.api_get_cidreq().'&'.$plugin->getDeleteQueryString()
     );
 
     if ('delete' === $action) {
+        if (!$plugin->isDeleteRequestValid()) {
+            api_not_allowed(true);
+        }
+
         $em->remove($notification);
         $em->flush();
 

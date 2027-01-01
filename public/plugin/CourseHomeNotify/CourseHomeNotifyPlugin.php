@@ -12,6 +12,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 class CourseHomeNotifyPlugin extends Plugin
 {
     public const SETTING_ENABLED = 'enabled';
+    private const DELETE_TOKEN_PREFIX = 'course_home_notify';
 
     /**
      * CourseHomeNotifyPlugin constructor.
@@ -35,6 +36,22 @@ class CourseHomeNotifyPlugin extends Plugin
         static $result = null;
 
         return $result ? $result : $result = new self();
+    }
+
+    /**
+     * Query parameters of the link that deletes the notification: a plain GET must not delete on its own.
+     */
+    public function getDeleteQueryString(): string
+    {
+        return 'action=delete&'.self::DELETE_TOKEN_PREFIX.'_sec_token='.Security::get_token(self::DELETE_TOKEN_PREFIX);
+    }
+
+    public function isDeleteRequestValid(): bool
+    {
+        $isValid = Security::check_token('get', null, self::DELETE_TOKEN_PREFIX);
+        Security::clear_token(self::DELETE_TOKEN_PREFIX);
+
+        return $isValid;
     }
 
     /**

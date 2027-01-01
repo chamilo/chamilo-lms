@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Security\Authorization;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
@@ -33,7 +34,8 @@ use const STUDENT;
  *     session.allow_session_admin_login_as_teacher is enabled, and only when the target is
  *     assigned to the current access URL (nobody else can log in there).
  *  5. Impersonator is a HR manager (ROLE_HR / DRH) -> may impersonate ONLY users they
- *     follow directly via the UserRelUser RRHH relation, and only when the target holds no
+ *     follow directly via the UserRelUser RRHH relation, only when the target is assigned
+ *     to the current access URL, and only when the target holds no
  *     privilege the DRH itself lacks. Merely belonging to a session the DRH coaches does
  *     NOT grant impersonation rights, and a followed user with higher privileges (session
  *     admin, platform admin, etc.) can never be impersonated.
@@ -46,6 +48,7 @@ final class LoginAsAuthorizationChecker
         private readonly UserRepository $userRepository,
         private readonly RoleHierarchyInterface $roleHierarchy,
         private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly AccessUrlScopeHelper $accessUrlScope,
     ) {}
 
     /**
@@ -61,13 +64,15 @@ final class LoginAsAuthorizationChecker
         // Rule 2: target is a platform admin -> require global-admin-edits-admin policy.
         if ($this->isPlatformAdmin($target)) {
             return $this->globalAdminCanEditAdmin($impersonator, $target)
-                && $this->isInAdminUrlScope($impersonator, $target);
+                && $this->isInAdminUrlScope($impersonator, $target)
+                && $this->mayEditAccount($impersonator, $target);
         }
 
         // Rule 3: impersonator is a platform admin -> may impersonate any non-admin target
         // of the access URLs they manage.
         if ($this->isPlatformAdmin($impersonator)) {
-            return $this->isInAdminUrlScope($impersonator, $target);
+            return $this->isInAdminUrlScope($impersonator, $target)
+                && $this->mayEditAccount($impersonator, $target);
         }
 
         // Rule 4: session administrator path.
@@ -146,6 +151,16 @@ final class LoginAsAuthorizationChecker
         return [] !== array_intersect($this->getUrlIds($impersonator), $this->getUrlIds($target));
     }
 
+    /**
+     * To log in as a user gives everything that the account can do, so an admin may only do it with the accounts
+     * they may edit, see AccessUrlScopeHelper::canEditUser(). With a single access URL there is no scope, and an
+     * admin may not even be registered on it.
+     */
+    private function mayEditAccount(User $impersonator, User $target): bool
+    {
+        return !$this->accessUrlHelper->isMultiple() || $this->accessUrlScope->canEditUser($impersonator, $target);
+    }
+
     private function isMainUrlAdmin(User $user): bool
     {
         return $user->isSuperAdmin() || ($user->isAdmin() && \in_array(1, $this->getUrlIds($user), true));
@@ -208,7 +223,8 @@ final class LoginAsAuthorizationChecker
     }
 
     /**
-     * HR manager (ROLE_HR / DRH) may login as a user only when BOTH hold:
+     * HR manager (ROLE_HR / DRH) may login as a user only when ALL hold:
+     *  - the user is assigned to the current access URL,
      *  - the user is followed directly via the UserRelUser RRHH relation (legacy parity:
      *    belonging to a session the DRH coaches is intentionally NOT enough), and
      *  - the user does not hold any privilege the DRH lacks, so impersonation can never be
@@ -221,6 +237,10 @@ final class LoginAsAuthorizationChecker
     private function canDrhLoginAs(User $impersonator, User $target): bool
     {
         if (!$this->userRepository->isUserFollowedByDrh((int) $target->getId(), (int) $impersonator->getId())) {
+            return false;
+        }
+
+        if (!$this->isAssignedToCurrentUrl($target)) {
             return false;
         }
 

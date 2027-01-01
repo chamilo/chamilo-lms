@@ -28,9 +28,12 @@ use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Doctrine\DBAL\Connection;
+use Closure;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityManagerInterface;
 use MessageManager;
 use RuntimeException;
+use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -742,48 +745,84 @@ class AdminController extends BaseController
         return $this->redirectToRoute('admin_cleanup_temp_uploads', [], Response::HTTP_SEE_OTHER);
     }
 
+    /**
+     * @param Closure(): MailHelper $getMailHelper
+     */
     #[IsGranted('ROLE_ADMIN')]
-    #[Route('/email_tester', name: 'admin_email_tester')]
+    #[Route('/email_tester', name: 'admin_email_tester', methods: ['GET', 'POST'])]
     public function testEmail(
         Request $request,
-        MailHelper $mailHelper,
+        #[AutowireServiceClosure(MailHelper::class)]
+        Closure $getMailHelper,
         TranslatorInterface $translator,
         SettingsManager $settingsManager,
         UserHelper $userHelper,
     ): Response {
-        $errorsInfo = MessageManager::failedSentMailErrors();
+        $actor = $userHelper->getCurrent();
+        if (null === $actor) {
+            throw $this->createAccessDeniedException();
+        }
 
+        // Only expose configuration status, never the DSN or its credentials.
+        $dsn = trim((string) $settingsManager->getSetting('mail.mailer_dsn'));
+        $mailerConfigured = '' !== $dsn && 'null://null' !== $dsn;
         $form = $this->createForm(TestEmailType::class);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $data = $form->getData();
+            if (!$mailerConfigured) {
+                $this->addFlash('error', $translator->trans('E-mail settings need to be configured'));
+            } else {
+                $data = $form->getData();
+                $sent = false;
 
-            $mailHelper->send(
-                $translator->trans('User testing of e-mail configuration'),
-                $data['destination'],
-                $data['subject'],
-                $data['content'],
-                UserManager::formatUserFullName($userHelper->getCurrent()),
-                $settingsManager->getSetting('mail.mailer_from_email')
-            );
+                try {
+                    // Resolve the transport inside the try block, only when sending.
+                    $sent = $getMailHelper()->send(
+                        $translator->trans('User testing of e-mail configuration'),
+                        $data['destination'],
+                        $data['subject'],
+                        $data['content'],
+                        UserManager::formatUserFullName($actor),
+                        $settingsManager->getSetting('mail.mailer_from_email')
+                    );
+                } catch (Throwable $e) {
+                    // Do not expose transport exceptions or credentials in the browser.
+                    error_log('Email tester: '.$e::class);
+                }
 
-            $this->addFlash(
-                'success',
-                $translator->trans('E-mail sent. This procedure works in all aspects similarly to the normal e-mail sending of Chamilo, but allows for more flexibility in terms of destination e-mail and message body.')
-            );
+                if ($sent) {
+                    $this->addFlash('success', $translator->trans('The mailer accepted the test email. Check the destination mailbox to confirm delivery.'));
+                } else {
+                    $this->addFlash('error', $translator->trans('The test email could not be sent. Check the e-mail settings and server logs.'));
+                }
+            }
 
-            return $this->redirectToRoute('admin_email_tester');
+            return $this->redirectToRoute('admin_email_tester', [], Response::HTTP_SEE_OTHER);
         }
 
-        return $this->render(
+        // The legacy queue log is shared by the installation, not scoped by portal.
+        $errorsInfo = [];
+        if (Container::getAccessUrlRepository()->count([]) <= 1
+            || ($actor->isSuperAdmin() && Container::getAccessUrlScopeHelper()->isUnrestricted($actor))) {
+            try {
+                $errorsInfo = MessageManager::failedSentMailErrors() ?: [];
+            } catch (Throwable $e) {
+                error_log('Email tester: unable to read the mail queue log ('.$e::class.').');
+            }
+        }
+
+        $response = $this->render(
             '@ChamiloCore/Admin/email_tester.html.twig',
             [
-                'mailer_dsn' => $settingsManager->getSetting('mail.mailer_dsn'),
+                'mailer_configured' => $mailerConfigured,
                 'form' => $form,
                 'errors' => $errorsInfo,
             ]
         );
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
     }
 
     /**
@@ -1006,7 +1045,7 @@ class AdminController extends BaseController
 
     /**
      * These pages show and change the files and resources of all the access URLs, so with several access URLs
-     * they are reserved to the administrators of the main URL.
+     * they are reserved to the administrators of all of them.
      */
     private function denyAccessUnlessAllUrlsAdmin(): void
     {
@@ -1015,20 +1054,8 @@ class AdminController extends BaseController
         }
 
         $user = $this->userHelper->getCurrent();
-        if (null === $user) {
+        if (null === $user || !Container::getAccessUrlScopeHelper()->isUnrestricted($user)) {
             throw $this->createAccessDeniedException();
         }
-
-        if ($user->isSuperAdmin()) {
-            return;
-        }
-
-        foreach ($user->getPortals() as $portal) {
-            if (1 === $portal->getUrl()?->getId()) {
-                return;
-            }
-        }
-
-        throw $this->createAccessDeniedException();
     }
 }

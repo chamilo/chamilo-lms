@@ -8,6 +8,7 @@ declare(strict_types=1);
  * Configuration script for the Buy Courses plugin.
  */
 require_once '../config.php';
+require_once __DIR__.'/admin_token.lib.php';
 
 /**
  * Add classes to a DOM element without removing existing classes.
@@ -349,6 +350,9 @@ function styleBuyCoursesCouponFormHtml(string $html): string
 
 api_protect_admin_script();
 
+// The form carries the token (CsrfProtectionListener does not cover legacy plugin pages).
+buycoursesRequireAdminTokenOnPost();
+
 $plugin = BuyCoursesPlugin::create();
 
 $includeSession = 'true' === $plugin->get('include_sessions');
@@ -439,6 +443,7 @@ $discountTypes = $plugin->getCouponDiscountTypes();
 
 // Build the form.
 $form = new FormValidator('add_coupon');
+buycoursesAdminTokenField($form);
 $form->addText('code', $plugin->get_lang('CouponCode'), true);
 $form->addRadio('discount_type', $plugin->get_lang('CouponDiscountType'), $discountTypes);
 $form->addElement(

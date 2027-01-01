@@ -72,21 +72,22 @@ readonly class IsAllowedToEditHelper
             }
         }
 
-        $isCoach = $isCurrentContext
-            ? $session?->hasCoach($user)
-            : $session && $course && (
-                ($session->hasUserAsGeneralCoach($user) && $session->hasCourse($course))
-                || $session->hasCourseCoachInCourse($user, $course)
-            );
+        // Restricted to the course on purpose: Session::hasCoach() also matches a coach of any
+        // other course of the session.
+        $isCoach = $session && $course && (
+            ($session->hasUserAsGeneralCoach($user) && $session->hasCourse($course))
+            || $session->hasCourseCoachInCourse($user, $course)
+        );
         $isCoachAllowedToEdit = $isCoach && !$studentViewIsActive;
 
         $sessionVisibility = $session
             ? $this->sessionVisibilityHelper->getSessionVisibility($session, $user)
             : null;
 
-        $isCourseAdmin = $isCurrentContext
-            ? $user->hasRole('ROLE_CURRENT_COURSE_TEACHER') || $user->hasRole('ROLE_CURRENT_COURSE_SESSION_TEACHER')
-            : $course && !$course->isHidden() && $course->hasUserAsTeacher($user);
+        // ROLE_CURRENT_COURSE_SESSION_TEACHER is deliberately absent: every coach holds it, whatever the session's
+        // read-only state or the coach setting, so only the coach terms below may speak for them.
+        $isCourseAdmin = ($isCurrentContext && $user->hasRole('ROLE_CURRENT_COURSE_TEACHER'))
+            || ($course && !$course->isHidden() && $course->hasUserAsTeacher($user));
 
         if (!$isCourseAdmin && $tutor) {
             $isCourseAdmin = $user->isCourseTutor($course, $session);

@@ -668,7 +668,7 @@ class CourseRelUserTest extends AbstractApiTest
         $this->assertResponseStatusCodeSame(201);
     }
 
-    public function testAdminCannotSubscribeAnotherUserViaApi(): void
+    public function testAdminCanSubscribeAnotherUserViaApi(): void
     {
         /** @var CourseRepository $courseRepo */
         $courseRepo = self::getContainer()->get(CourseRepository::class);
@@ -682,7 +682,7 @@ class CourseRelUserTest extends AbstractApiTest
 
         $tokenAdmin = $this->getUserTokenFromUser($admin);
 
-        // securityPostDenormalize: 'object.getUser() == user' blocks this even for admins.
+        // CourseRelUserVoter lets an administrator subscribe any user.
         $this->createClientWithCredentials($tokenAdmin)->request(
             'POST',
             '/api/course_rel_users',
@@ -695,7 +695,7 @@ class CourseRelUserTest extends AbstractApiTest
             ]
         );
 
-        $this->assertResponseStatusCodeSame(403);
+        $this->assertResponseStatusCodeSame(201);
     }
 
     // -------------------------------------------------------------------------

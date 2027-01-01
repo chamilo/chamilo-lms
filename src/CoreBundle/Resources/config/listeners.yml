@@ -10,6 +10,19 @@ services:
         tags:
             - {name: kernel.event_listener, event: vich_uploader.post_remove}
 
+    # Runs after RouterListener (32) has resolved the route and its API Platform
+    # attributes, and before the firewall (8).
+    Chamilo\CoreBundle\EventListener\CsrfProtectionListener:
+        arguments:
+            $enforce: '%chamilo.csrf.enforce%'
+        tags:
+            - {name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 9}
+
+    # Same priority as the CSRF check, before the firewall (8) ends the session.
+    Chamilo\CoreBundle\EventListener\LogoutConfirmationListener:
+        tags:
+            - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 9 }
+
     Chamilo\CoreBundle\EventListener\CidReqListener:
         tags:
             - {name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 6}
@@ -161,4 +174,16 @@ services:
               event: Symfony\Component\Security\Http\Event\CheckPassportEvent
               dispatcher: security.event_dispatcher.main
               method: onMainPassport
+              priority: -10
+
+    Chamilo\CoreBundle\EventListener\ApiPasswordLoginTermsListener:
+        tags:
+            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\CheckPassportEvent, dispatcher: security.event_dispatcher.api, priority: -30 }
+
+    Chamilo\CoreBundle\EventListener\ApiPasswordLoginMfaListener:
+        tags:
+            - name: kernel.event_listener
+              event: Symfony\Component\Security\Http\Event\CheckPassportEvent
+              dispatcher: security.event_dispatcher.api
+              # After CheckCredentialsListener, so the 2FA state is not revealed before the password is checked
               priority: -10

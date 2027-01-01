@@ -13,8 +13,10 @@ use Chamilo\CoreBundle\AiProvider\AiVideoJobProviderInterface;
 use Chamilo\CoreBundle\AiProvider\AiVideoProviderInterface;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceFile;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEDefault;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
@@ -221,6 +223,17 @@ class AiController extends AbstractController
             ], 404);
         }
 
+        // Object-level check: the client-supplied cid must be a course the current
+        // user actually manages, not merely any course with the feature enabled.
+        try {
+            $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course);
+        } catch (AccessDeniedException) {
+            return new JsonResponse([
+                'success' => false,
+                'text' => 'Access denied.',
+            ], 403);
+        }
+
         try {
             $provider = $this->aiProviderFactory->getProvider($providerName, 'text');
 
@@ -363,6 +376,10 @@ class AiController extends AbstractController
             $cid = $this->resolveCourseIdFromRequest($request, $data);
             $sid = $this->resolveSessionIdFromRequest($request, $data);
 
+            if (!$this->mayGenerateForCourse($cid, $sid)) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
+
             if ('' === $topic || $chaptersCount <= 0 || $wordsCount <= 0) {
                 return new JsonResponse([
                     'success' => false,
@@ -474,6 +491,10 @@ class AiController extends AbstractController
             $aiProvider = $this->normalizeProviderNameFromPayload($data['ai_provider'] ?? null);
             $cid = (int) ($data['cid'] ?? 0);
             $sid = (int) ($data['sid'] ?? 0);
+
+            if (!$this->mayGenerateForCourse($cid, $sid)) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
 
             if ($nQ <= 0 || '' === $topic) {
                 return new JsonResponse([
@@ -609,6 +630,17 @@ class AiController extends AbstractController
                 'success' => false,
                 'text' => 'Course not found.',
             ], 404);
+        }
+
+        // Object-level check: the client-supplied cid must be a course the current
+        // user actually manages, not merely any course with the feature enabled.
+        try {
+            $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course);
+        } catch (AccessDeniedException) {
+            return new JsonResponse([
+                'success' => false,
+                'text' => 'Access denied.',
+            ], 403);
         }
 
         /** @var ResourceFile|null $resourceFile */
@@ -894,7 +926,8 @@ class AiController extends AbstractController
 
         /** @var TrackEExercise|null $trackExercise */
         $trackExercise = $this->em->getRepository(TrackEExercise::class)->find($exeId);
-        if (null === $trackExercise) {
+        // The edit right was checked on $course only, so the attempt must belong to it.
+        if (null === $trackExercise || $trackExercise->getCourse()->getId() !== $course->getId()) {
             return $this->json(['error' => 'Exercise attempt not found'], 404);
         }
 
@@ -1071,6 +1104,10 @@ class AiController extends AbstractController
             $aiProvider = $data['ai_provider'] ?? null;
             $cid = (int) ($data['cid'] ?? 0);
             $sid = (int) ($data['sid'] ?? 0);
+
+            if (!$this->mayGenerateForCourse($cid, $sid)) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
 
             if ($n <= 0 || '' === $prompt || '' === $toolName) {
                 return new JsonResponse([
@@ -1272,6 +1309,10 @@ class AiController extends AbstractController
 
             $cid = (int) ($data['cid'] ?? 0);
             $sid = (int) ($data['sid'] ?? 0);
+
+            if (!$this->mayGenerateForCourse($cid, $sid)) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
 
             // Gemini requires durationSeconds to be a NUMBER (int).
             $seconds = null;
@@ -1513,6 +1554,10 @@ class AiController extends AbstractController
 
             $cid = (int) $request->query->get('cid', 0);
 
+            if (!$this->mayGenerateForCourse($cid, (int) $request->query->get('sid', 0))) {
+                return $this->buildCourseAccessDeniedResponse();
+            }
+
             $aiProvider = $request->query->get('ai_provider');
             $aiProvider = null !== $aiProvider ? trim((string) $aiProvider) : '';
 
@@ -1663,6 +1708,14 @@ class AiController extends AbstractController
         $course = $this->em->getRepository(Course::class)->find($cid);
         if (null === $course) {
             return new JsonResponse(['success' => false, 'text' => 'Course not found.'], 404);
+        }
+
+        // Object-level check: the client-supplied cid must be a course the current
+        // user actually manages, not merely any course with the feature enabled.
+        try {
+            $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course);
+        } catch (AccessDeniedException) {
+            return new JsonResponse(['success' => false, 'text' => 'Access denied.'], 403);
         }
 
         /** @var ResourceFile|null $resourceFile */
@@ -1928,6 +1981,13 @@ class AiController extends AbstractController
             return new JsonResponse(['success' => false, 'text' => 'Course not found.'], 404);
         }
 
+        // Same object-level check as the analysis endpoint: the message carries the course title.
+        try {
+            $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course);
+        } catch (AccessDeniedException) {
+            return new JsonResponse(['success' => false, 'text' => 'Access denied.'], 403);
+        }
+
         $user = $this->getUser();
         if (!\is_object($user) || !method_exists($user, 'getId')) {
             return new JsonResponse(['success' => false, 'text' => 'User is not authenticated.'], 401);
@@ -2123,6 +2183,34 @@ class AiController extends AbstractController
         }
 
         return '' !== $decoded;
+    }
+
+    /**
+     * The course of these requests comes from their body, which the course context of the request
+     * does not cover: check the user against that course itself.
+     */
+    private function mayGenerateForCourse(int $courseId, int $sessionId): bool
+    {
+        $course = $courseId > 0 ? $this->em->getRepository(Course::class)->find($courseId) : null;
+        if (!$course instanceof Course || $this->isGranted(CourseVoter::EDIT, $course)) {
+            return true;
+        }
+
+        $user = $this->getUser();
+        $session = $sessionId > 0 ? $this->em->getRepository(Session::class)->find($sessionId) : null;
+
+        return $user instanceof User
+            && $session instanceof Session
+            && $session->hasCourse($course)
+            && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course));
+    }
+
+    private function buildCourseAccessDeniedResponse(): JsonResponse
+    {
+        return new JsonResponse([
+            'success' => false,
+            'text' => 'Access denied.',
+        ], 403);
     }
 
     private function denyIfNotTeacher(): void

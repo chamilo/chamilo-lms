@@ -282,6 +282,7 @@ $htmlHeadXtra[] = '<script>
             var my_img = $(this).find("img");
             var link = $(this);
             $.ajax({
+                type: "POST",
                 url: url,
                 data: {
                     changeable: $(this).attr("data_status"),

@@ -6,6 +6,20 @@ ini_set('max_execution_time', 0);
 require_once __DIR__.'/../../../vendor/autoload.php';
 require_once api_get_path(SYS_CODE_PATH).'install/install.lib.php';
 
+if (isInstallerLocked()) {
+    http_response_code(409);
+    header('Content-Type: application/json');
+    echo json_encode([
+        'status' => false,
+        'message' => 'Chamilo is already installed.',
+        'progress_percentage' => 0,
+        'current_migration' => '',
+        'redirect_to_step7' => false,
+    ]);
+
+    exit;
+}
+
 $logFile = api_get_path(SYS_PATH) . '/../var/log/migration-to-2.0.log';
 
 if (isset($_GET['updatePath'])) {

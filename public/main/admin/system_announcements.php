@@ -51,6 +51,23 @@ foreach ($roleOptions as $optKey => $label) {
 
 $visibleList = $roleOptions;
 
+// An announcement can only be managed from the URL it belongs to.
+$findAnnouncement = static fn ($id): ?SysAnnouncement => $repo->findOneBy([
+    'id' => (int) $id,
+    'url' => api_get_url_entity(),
+]);
+
+$requestedAction = $_REQUEST['action'] ?? null;
+// The single delete action checks its own token below.
+if ('delete_selected' === $requestedAction && !Security::check_token('post')) {
+    api_not_allowed(true);
+}
+if ((in_array($requestedAction, ['edit', 'delete'], true) && null === $findAnnouncement($_GET['id'] ?? 0))
+    || ('edit' === ($_POST['action'] ?? null) && null === $findAnnouncement($_POST['id'] ?? 0))
+) {
+    api_not_allowed(true);
+}
+
 $tool_name = null;
 if (empty($_GET['lang'])) {
     $_GET['lang'] = $_SESSION['user_language_choice'] ?? null;
@@ -141,8 +158,10 @@ switch ($action) {
         echo Display::return_message(get_lang('Announcement has been deleted'), 'confirmation');
         break;
     case 'delete_selected':
-        foreach ($_POST['id'] as $index => $id) {
-            $repo->delete($id);
+        foreach ((array) ($_POST['id'] ?? []) as $id) {
+            if (null !== $findAnnouncement($id)) {
+                $repo->delete((int) $id);
+            }
         }
         echo Display::return_message(get_lang('Announcement has been deleted'), 'confirmation');
         $action_todo = false;
@@ -161,7 +180,7 @@ switch ($action) {
     case 'edit':
         // Edit an announcement.
         /** @var SysAnnouncement $announcement */
-        $announcement = $repo->find($_GET['id']);
+        $announcement = $findAnnouncement($_GET['id']);
         $values['id'] = $announcement->getId();
         $values['title'] = $announcement->getTitle();
         // The editor shows the same filtered content as the home page.
@@ -202,6 +221,7 @@ if ($action_todo) {
         $url = api_get_self().'?id='.intval($_GET['id']);
     }
     $form = new FormValidator('system_announcement', 'post', $url);
+    $form->protect();
     $form->addHeader($form_title);
     $form->addText('title', get_lang('Title'), true);
     $form->applyFilter('title', 'html_filter');

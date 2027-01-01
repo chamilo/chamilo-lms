@@ -466,19 +466,19 @@ class TicketManager
                 '<table>
                         <tr>
                             <td width="100px"><b>'.get_lang('User').'</b></td>
-                            <td width="400px">'.$currentUserInfo['complete_name'].'</td>
+                            <td width="400px">'.htmlspecialchars((string) ($currentUserInfo['complete_name'] ?? ''), ENT_QUOTES).'</td>
                         </tr>
                         <tr>
                             <td width="100px"><b>'.get_lang('Username').'</b></td>
-                            <td width="400px">'.$currentUserInfo['username'].'</td>
+                            <td width="400px">'.htmlspecialchars((string) ($currentUserInfo['username'] ?? ''), ENT_QUOTES).'</td>
                         </tr>
                         <tr>
                             <td width="100px"><b>'.get_lang('E-mail').'</b></td>
-                            <td width="400px">'.$currentUserInfo['email'].'</td>
+                            <td width="400px">'.htmlspecialchars((string) ($currentUserInfo['email'] ?? ''), ENT_QUOTES).'</td>
                         </tr>
                         <tr>
                             <td width="100px"><b>'.get_lang('Phone').'</b></td>
-                            <td width="400px">'.$currentUserInfo['phone'].'</td>
+                            <td width="400px">'.htmlspecialchars((string) ($currentUserInfo['phone'] ?? ''), ENT_QUOTES).'</td>
                         </tr>
                         <tr>
                             <td width="100px"><b>'.get_lang('Date').'</b></td>
@@ -498,7 +498,7 @@ class TicketManager
                 $href = api_get_path(WEB_CODE_PATH).'ticket/ticket_details.php?ticket_id='.$ticketId;
                 $helpDeskMessage .= sprintf(
                     get_lang("Ticket assigned to %s. Follow-up at <a href='%s'>#%s</a>."),
-                    $assignedUserInfo['complete_name'],
+                    htmlspecialchars((string) $assignedUserInfo['complete_name'], ENT_QUOTES),
                     $href,
                     $ticketId
                 );
@@ -580,7 +580,10 @@ class TicketManager
                 }
             }
 
-            if (!empty($personalEmail)) {
+            // The platform does not mail what a user wrote to an address that is not theirs, only administrators can.
+            if (!empty($personalEmail)
+                && (api_is_platform_admin() || 0 === strcasecmp($personalEmail, (string) $currentUserInfo['email']))
+            ) {
                 api_mail_html(
                     get_lang('Virtual support'),
                     $personalEmail,
@@ -817,7 +820,12 @@ class TicketManager
         $table_support_tickets = Database::get_main_table(TABLE_TICKET_TICKET);
         $table_support_priority = Database::get_main_table(TABLE_TICKET_PRIORITY);
         $table_support_status = Database::get_main_table(TABLE_TICKET_STATUS);
-        $direction = !empty($direction) ? $direction : 'DESC';
+        $direction = strtoupper(trim((string) $direction));
+        if (!in_array($direction, ['ASC', 'DESC'], true)) {
+            $direction = 'DESC';
+        }
+        $from = (int) $from;
+        $number_of_items = (int) $number_of_items;
         $userId = api_get_user_id();
         $userInfo = api_get_user_info($userId);
         $accessUrlId = Container::getAccessUrlUtil()->getCurrent()->getId();
@@ -2683,10 +2691,15 @@ class TicketManager
      */
     public static function generateUnsubscribeLink($ticketId, $userId): string
     {
-        $token = new ValidationToken(ValidationTokenHelper::TYPE_TICKET, $ticketId);
+        $secret = bin2hex(random_bytes(32));
+        $token = new ValidationToken(
+            ValidationTokenHelper::TYPE_TICKET,
+            (int) $ticketId,
+            ValidationTokenHelper::bindHashToUser($secret, (int) $userId)
+        );
         Database::getManager()->persist($token);
         Database::getManager()->flush();
 
-        return api_get_path(WEB_PATH).'validate/ticket/'.$token->getHash().'?user_id='.$userId;
+        return api_get_path(WEB_PATH).'validate/ticket/'.$secret.'?user_id='.(int) $userId;
     }
 }

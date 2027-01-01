@@ -5,6 +5,25 @@ declare(strict_types=1);
 use Chamilo\CoreBundle\Framework\Container;
 
 /**
+ * Stops a request that changes data unless it is a POST request.
+ *
+ * CsrfProtectionListener checks the origin of every POST request to these files (run directly by
+ * the web server, they reach Symfony with the path "/", which matches the "index" route), but it
+ * skips GET requests, and the editor endpoints read their parameters from GET as well as POST. The
+ * session cookie is SameSite=Lax, so it is sent on a cross-site GET navigation: a link on another
+ * site could change the pages of a project while its editor was open.
+ */
+function cstudio_require_post(): void
+{
+    if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+        http_response_code(405);
+        echo 'KO';
+
+        exit;
+    }
+}
+
+/**
  * This file contains the functions used by the OeL plugin.
  *
  * @version 18/05/2024
@@ -93,7 +112,46 @@ function recurseCopyFolderScoNoVideos($src, $dst): void
 }
 
 /**
+ * Resolve $candidatePath to a real, existing, regular file strictly contained
+ * within $allowedRoot. Defeats path traversal (../, absolute paths, symlink
+ * escapes) by canonicalising both paths with realpath() and checking
+ * containment on the canonical result, rather than blacklisting patterns in
+ * the untrusted input.
+ *
+ * Returns null when the path does not exist, is not a regular file, or
+ * resolves outside of $allowedRoot.
+ */
+function oel_resolve_safe_local_path(string $candidatePath, string $allowedRoot): ?string
+{
+    $realRoot = realpath($allowedRoot);
+    if (false === $realRoot) {
+        return null;
+    }
+
+    $realPath = realpath($candidatePath);
+    if (false === $realPath || !is_file($realPath)) {
+        return null;
+    }
+
+    $realRoot = rtrim($realRoot, \DIRECTORY_SEPARATOR).\DIRECTORY_SEPARATOR;
+
+    if (0 !== strncmp($realPath, $realRoot, \strlen($realRoot))) {
+        return null;
+    }
+
+    return $realPath;
+}
+
+/**
  * This method control rights user for editing a OeL page.
+ *
+ * Fails closed: a page id must have been explicitly whitelisted into the
+ * current session (via oel_add_ctr_rights(), called once by editor/index.php
+ * after it verifies a real edit permission + CSRF token) before any request
+ * for that id is allowed. Previously this returned true whenever the session
+ * whitelist was empty/unset -- the plugin's normal state for any request that
+ * never went through editor/index.php first -- which let anonymous or
+ * unrelated requests reach state-changing actions gated only by this check.
  *
  * @param mixed $idPage
  */
@@ -106,16 +164,10 @@ function oel_ctr_rights($idPage): bool
     }
 
     if ('' == $lst_ids) {
-        return true;
-    }
-
-    $pos = strrpos($lst_ids, ";$idPage;");
-
-    if (false === $pos) {
         return false;
     }
 
-    return true;
+    return false !== strrpos($lst_ids, ";$idPage;");
 }
 
 /**
@@ -284,28 +336,15 @@ function removeQuotesPdf($string)
 
 function isFileDirectUpload($fileSrc)
 {
-    $fileSrc = strtolower($fileSrc);
-    $v = false;
-    if (fileIndexOf($fileSrc, '.jpg')
-      || fileIndexOf($fileSrc, '.jpeg')
-      || fileIndexOf($fileSrc, '.gif')
-      || fileIndexOf($fileSrc, '.svg')
-      || fileIndexOf($fileSrc, '.png')
-      || fileIndexOf($fileSrc, '.pdf')
-      || fileIndexOf($fileSrc, '.mp4')
-      || fileIndexOf($fileSrc, '.mp3')
-      || fileIndexOf($fileSrc, '.odt')
-      || fileIndexOf($fileSrc, '.ods')
-      || fileIndexOf($fileSrc, '.odp')
-      || fileIndexOf($fileSrc, '.otp')
-      || fileIndexOf($fileSrc, '.xlsx')
-      || fileIndexOf($fileSrc, '.docx')
-      || fileIndexOf($fileSrc, '.pptx')
-    ) {
-        $v = true;
-    }
+    // Match the ACTUAL extension, not a substring anywhere in the name: fileIndexOf() used to
+    // accept e.g. "evil.svg.php" because it contains ".svg", even though its real extension
+    // (.php) is not in this allowlist at all.
+    $ext = strtolower(pathinfo((string) $fileSrc, \PATHINFO_EXTENSION));
 
-    return $v;
+    return in_array($ext, [
+        'jpg', 'jpeg', 'gif', 'svg', 'png', 'pdf', 'mp4', 'mp3',
+        'odt', 'ods', 'odp', 'otp', 'xlsx', 'docx', 'pptx',
+    ], true);
 }
 
 function findNextId($CollPages, $ida)

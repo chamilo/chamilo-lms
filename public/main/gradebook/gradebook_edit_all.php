@@ -21,6 +21,8 @@ if (empty($my_selectcat)) {
     api_not_allowed(true);
 }
 
+GradebookUtils::protectElementInCurrentCourse('CATE', $my_selectcat);
+
 $action_details = '';
 if (isset($_GET['selectcat'])) {
     $action_details = 'selectcat';
@@ -83,6 +85,13 @@ $table_evaluated[LINK_SURVEY] = [
     'iid',
     get_lang('Survey'),
 ];
+
+// The weights form is a hand-built one: it carries the session token, checked before anything is written.
+if ((isset($_POST['submitted']) || isset($_POST['link']) || isset($_POST['evaluation']))
+    && !Security::check_token('post')
+) {
+    api_not_allowed(true);
+}
 
 $submitted = isset($_POST['submitted']) ? $_POST['submitted'] : '';
 if (1 == $submitted) {
@@ -195,6 +204,7 @@ foreach ($evaluations as $evaluationRow) {
 $currentUrl = api_get_self().'?'.api_get_cidreq().'&selectcat='.$my_selectcat;
 
 $form = new FormValidator('auto_weight', 'post', $currentUrl);
+$form->protect();
 $form->addHeader(get_lang('Automatic weight'));
 $form->addLabel(
     null,
@@ -313,6 +323,7 @@ echo Display::return_message($warning_message, 'warning', false);
         </tr>
         <?php echo $output; ?>
     </table>
+    <input type="hidden" name="sec_token" value="<?php echo Security::get_existing_token(); ?>"/>
     <input type="hidden" name="submitted" value="1"/>
     <br/>
     <button class="btn btn--primary" type="submit" name="name"

@@ -147,6 +147,173 @@ class GradebookUtils
     }
 
     /**
+     * Whether the current user may act on one specific gradebook category/evaluation/link, given the
+     * course, session and owner it actually belongs to.
+     *
+     * block_students() only checks the caller's ambient role, not a relationship to the item being acted
+     * on -- and gradebook.php runs with $cidReset set, so there is no ambient course/session at all there.
+     * A teacher anywhere, or (when session.session_admins_edit_courses_content is on) a session admin of
+     * ANY session, passes block_students() unconditionally. Every action that loads its target purely by
+     * id must also call this, scoped to that target, or it can act on a category/evaluation/link that
+     * belongs to a course/session it does not actually manage.
+     */
+    public static function canManageGradebookItem(?int $courseId, ?int $sessionId, ?int $ownerId = null): bool
+    {
+        if (api_is_platform_admin()) {
+            return true;
+        }
+        if (empty($courseId)) {
+            // No course to scope to at all: a personal item, manageable only by whoever created it.
+            return !empty($ownerId) && $ownerId === api_get_user_id();
+        }
+        if (!empty($sessionId)) {
+            return SessionManager::canManageSessionId($sessionId) || api_is_coach($sessionId, $courseId);
+        }
+
+        return CourseManager::isCourseTeacher(api_get_user_id(), $courseId);
+    }
+
+    /**
+     * Tells whether a gradebook category (root or sub-category) belongs to the given course and session
+     * (0 for the base course), the rule of the API (GradebookContextResolver). Every page that takes a
+     * category id from the request must check this before reading or writing through
+     * Category::load()/save()/delete_all()/move_to_cat()...
+     */
+    public static function categoryBelongsToCourse(int $categoryId, int $courseId, int $sessionId): bool
+    {
+        return self::rowBelongsToCourse('gradebook_category', $categoryId, $courseId, $sessionId);
+    }
+
+    /**
+     * Tells whether a gradebook evaluation belongs to the given course and to a category of the given session.
+     */
+    public static function evaluationBelongsToCourse(int $evaluationId, int $courseId, int $sessionId): bool
+    {
+        return self::rowBelongsToCourse('gradebook_evaluation', $evaluationId, $courseId, $sessionId);
+    }
+
+    /**
+     * Tells whether a gradebook link belongs to the given course and to a category of the given session.
+     */
+    public static function linkBelongsToCourse(int $linkId, int $courseId, int $sessionId): bool
+    {
+        return self::rowBelongsToCourse('gradebook_link', $linkId, $courseId, $sessionId);
+    }
+
+    /**
+     * Tells whether a gradebook result (a score of one user in one evaluation) belongs to the given course
+     * and session.
+     */
+    public static function resultBelongsToCourse(int $resultId, int $courseId, int $sessionId): bool
+    {
+        if ($resultId <= 0 || $courseId <= 0) {
+            return false;
+        }
+
+        $found = Database::getManager()->getConnection()->fetchOne(
+            'SELECT r.id
+             FROM gradebook_result r
+             INNER JOIN gradebook_evaluation e ON e.id = r.evaluation_id
+             INNER JOIN gradebook_category c ON c.id = e.category_id
+             WHERE r.id = :id AND e.c_id = :cid AND COALESCE(c.session_id, 0) = :sid
+             LIMIT 1',
+            ['id' => $resultId, 'cid' => $courseId, 'sid' => $sessionId]
+        );
+
+        return false !== $found;
+    }
+
+    /**
+     * SQL condition (on the c_id column of gradebook_evaluation/gradebook_link) restricting rows to the courses
+     * the user teaches, or coaches inside a session. It replaces the old creator filter (user_id column), which
+     * the tables no longer have. A user without such course matches nothing.
+     */
+    public static function taughtCoursesCondition(int $userId, string $column = 'c_id'): string
+    {
+        if (!preg_match('/^[a-z_.]+$/', $column)) {
+            $column = 'c_id';
+        }
+
+        return '('.$column.' IN (SELECT cu.c_id FROM course_rel_user cu WHERE cu.user_id = '.$userId
+            .' AND cu.status = '.COURSEMANAGER.')'
+            .' OR '.$column.' IN (SELECT sc.c_id FROM session_rel_course_rel_user sc WHERE sc.user_id = '.$userId
+            .' AND sc.status = 2))';
+    }
+
+    /**
+     * Tells whether a certificate was issued for a category of the given course.
+     */
+    public static function certificateBelongsToCourse(int $certificateId, int $courseId, int $sessionId): bool
+    {
+        if ($certificateId <= 0 || $courseId <= 0) {
+            return false;
+        }
+
+        $found = Database::getManager()->getConnection()->fetchOne(
+            'SELECT gc.id
+             FROM gradebook_certificate gc
+             INNER JOIN gradebook_category c ON c.id = gc.cat_id
+             WHERE gc.id = :id AND c.c_id = :cid AND COALESCE(c.session_id, 0) = :sid
+             LIMIT 1',
+            ['id' => $certificateId, 'cid' => $courseId, 'sid' => $sessionId]
+        );
+
+        return false !== $found;
+    }
+
+    /**
+     * Page guard: stops the request (api_not_allowed) unless the gradebook element of the given kind
+     * (CATE, EVAL, LINK) belongs to the current course and session. Platform admins are not restricted. Category 0 is the
+     * virtual root of the course and holds no data, so it is accepted.
+     */
+    public static function protectElementInCurrentCourse(string $kind, $id): void
+    {
+        $id = (int) $id;
+        if (api_is_platform_admin()) {
+            return;
+        }
+        if ('CATE' === $kind && 0 === $id) {
+            return;
+        }
+        $courseId = (int) api_get_course_int_id();
+        $sessionId = (int) api_get_session_id();
+        $allowed = match ($kind) {
+            'CATE' => self::categoryBelongsToCourse($id, $courseId, $sessionId),
+            'EVAL' => self::evaluationBelongsToCourse($id, $courseId, $sessionId),
+            'LINK' => self::linkBelongsToCourse($id, $courseId, $sessionId),
+            default => false,
+        };
+        if (!$allowed) {
+            api_not_allowed(true);
+        }
+    }
+
+    private static function rowBelongsToCourse(string $table, int $id, int $courseId, int $sessionId): bool
+    {
+        if ($id <= 0 || $courseId <= 0) {
+            return false;
+        }
+        if (!in_array($table, ['gradebook_category', 'gradebook_evaluation', 'gradebook_link'], true)) {
+            return false;
+        }
+
+        // The session is the one of the category: evaluations and links hold no session of their own.
+        $sql = 'gradebook_category' === $table
+            ? 'SELECT t.id FROM gradebook_category t
+               WHERE t.id = :id AND t.c_id = :cid AND COALESCE(t.session_id, 0) = :sid LIMIT 1'
+            : 'SELECT t.id FROM '.$table.' t
+               INNER JOIN gradebook_category c ON c.id = t.category_id
+               WHERE t.id = :id AND t.c_id = :cid AND COALESCE(c.session_id, 0) = :sid LIMIT 1';
+
+        $found = Database::getManager()->getConnection()->fetchOne(
+            $sql,
+            ['id' => $id, 'cid' => $courseId, 'sid' => $sessionId]
+        );
+
+        return false !== $found;
+    }
+
+    /**
      * Builds an img tag for a gradebook item.
      */
     public static function build_type_icon_tag($kind, $style = null)
@@ -1287,6 +1454,34 @@ class GradebookUtils
                SET weight = '."'".Database::escape_string($weight)."'".'
                WHERE id = '.$id;
         Database::query($sql);
+    }
+
+    /**
+     * The ids among the given ones of users of the current access URL who hold a published certificate.
+     *
+     * @return int[]
+     */
+    public static function filterCertificateHolderIds(array $userIds): array
+    {
+        $userIds = array_values(array_filter(array_map('intval', $userIds)));
+        if (empty($userIds)) {
+            return [];
+        }
+
+        $rows = Database::getManager()->getConnection()->fetchFirstColumn(
+            'SELECT DISTINCT gc.user_id
+             FROM gradebook_certificate gc
+             INNER JOIN gradebook_category category ON category.id = gc.cat_id
+             INNER JOIN access_url_rel_user url_user ON url_user.user_id = gc.user_id
+             WHERE category.parent_id IS NULL
+               AND category.generate_certificates = 1
+               AND gc.publish = 1
+               AND url_user.access_url_id = ?
+               AND gc.user_id IN ('.implode(',', $userIds).')',
+            [(int) api_get_current_access_url_id()]
+        );
+
+        return array_map('intval', $rows);
     }
 
     /**

@@ -12,10 +12,12 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\Entity\UserRelUser;
+use Chamilo\CoreBundle\Helpers\SocialContactLimitHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 
 /**
  * @implements ProcessorInterface<UserRelUser, UserRelUser|void>
@@ -28,6 +30,7 @@ final class UserRelUserStateProcessor implements ProcessorInterface
         private readonly EntityManagerInterface $entityManager,
         private readonly Security $security,
         private readonly UserHelper $userHelper,
+        private readonly SocialContactLimitHelper $contactLimit,
     ) {}
 
     public function process($data, Operation $operation, array $uriVariables = [], array $context = []): ?UserRelUser
@@ -38,6 +41,13 @@ final class UserRelUserStateProcessor implements ProcessorInterface
 
         if (!$operation instanceof Post) {
             $this->assertValidUpdate($data, $context['previous_data'] ?? null);
+        }
+
+        if ($operation instanceof Post
+            && UserRelUser::USER_RELATION_TYPE_FRIEND_REQUEST === $data->getRelationType()
+            && !$this->contactLimit->consume($data->getUser())
+        ) {
+            throw new TooManyRequestsHttpException(null, 'Too many invitations or messages sent. Please try again later.');
         }
 
         $result = $this->persistProcessor->process($data, $operation, $uriVariables, $context);
@@ -102,6 +112,21 @@ final class UserRelUserStateProcessor implements ProcessorInterface
             && $previous->getFriend()->getId() !== $this->userHelper->getCurrent()?->getId()
         ) {
             throw new AccessDeniedHttpException('Only the recipient can accept a friend request.');
+        }
+
+        // Without a request to accept, the other user must still hold the friendship.
+        if (UserRelUser::USER_RELATION_TYPE_FRIEND === $relation->getRelationType()
+            && UserRelUser::USER_RELATION_TYPE_FRIEND_REQUEST !== $previous->getRelationType()
+            && null === $this->entityManager->getRepository(UserRelUser::class)->findOneBy([
+                'user' => $relation->getFriend(),
+                'friend' => $relation->getUser(),
+                'relationType' => [
+                    UserRelUser::USER_RELATION_TYPE_FRIEND,
+                    UserRelUser::USER_RELATION_TYPE_GOODFRIEND,
+                ],
+            ])
+        ) {
+            throw new AccessDeniedHttpException('A friendship needs the consent of both users.');
         }
     }
 }

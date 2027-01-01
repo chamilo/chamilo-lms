@@ -15,12 +15,14 @@ use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\GroupVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceFileVoter;
+use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SessionVoter;
 use Chamilo\CoreBundle\Traits\ControllerTrait;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Exception;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -41,6 +43,7 @@ class DownloadSelectedDocumentsAction
         private readonly ResourceFileHelper $resourceFileHelper,
         private readonly Security $security,
         private readonly CidReqHelper $cidReqHelper,
+        private readonly RequestStack $requestStack,
     ) {}
 
     /**
@@ -92,31 +95,39 @@ class DownloadSelectedDocumentsAction
         $zipName = 'selected_documents.zip';
 
         $response = new StreamedResponse(
-            function () use ($documents, $zipName): void {
-                // Creates a ZIP file containing the specified documents.
-                $options = new Archive();
-                $options->setSendHttpHeaders(false);
-                $options->setContentType(self::CONTENT_TYPE);
+            function () use ($documents, $zipName, $request): void {
+                // The response is sent once the request left the stack: the access checks on the folders
+                // need it to know the course context.
+                $this->requestStack->push($request);
 
-                $zip = new ZipStream($zipName, $options);
+                try {
+                    // Creates a ZIP file containing the specified documents.
+                    $options = new Archive();
+                    $options->setSendHttpHeaders(false);
+                    $options->setContentType(self::CONTENT_TYPE);
 
-                foreach ($documents as $document) {
-                    $node = $document->getResourceNode();
+                    $zip = new ZipStream($zipName, $options);
 
-                    if (!$node) {
-                        error_log('ResourceNode not found for document ID: '.$document->getIid());
+                    foreach ($documents as $document) {
+                        $node = $document->getResourceNode();
 
-                        continue;
+                        if (!$node) {
+                            error_log('ResourceNode not found for document ID: '.$document->getIid());
+
+                            continue;
+                        }
+
+                        $this->addNodeToZip($zip, $node);
                     }
 
-                    $this->addNodeToZip($zip, $node);
-                }
+                    if (0 === \count($zip->files)) {
+                        $zip->addFile('.empty', '');
+                    }
 
-                if (0 === \count($zip->files)) {
-                    $zip->addFile('.empty', '');
+                    $zip->finish();
+                } finally {
+                    $this->requestStack->pop();
                 }
-
-                $zip->finish();
             },
             Response::HTTP_CREATED
         );
@@ -141,6 +152,11 @@ class DownloadSelectedDocumentsAction
     private function addNodeToZip(ZipStream $zip, ResourceNode $node, string $currentPath = ''): void
     {
         if ($node->getChildren()->count() > 0) {
+            // Hiding a folder leaves the visibility of its files unchanged, so the folder is checked on its own.
+            if (!$this->security->isGranted(ResourceNodeVoter::VIEW, $node)) {
+                return;
+            }
+
             $relativePath = $currentPath.$node->getTitle().'/';
 
             $zip->addFile($relativePath, '');

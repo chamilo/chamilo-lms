@@ -5,13 +5,6 @@ $strings['plugin_title'] = 'Удалённые сервисы пользоват
 $strings['plugin_comment'] = 'Добавляет в панель меню ссылки iframe, специфичные для сайта, идентифицирующие пользователя.';
 
 $strings['salt'] = 'Соль';
-$strings['salt_help'] = 'Секретная строка символов, используемая для генерации параметра URL <em>hash</em>. Чем длиннее, тем лучше.
-<br/>Удалённые сервисы пользователя могут проверить подлинность сгенерированного URL с помощью следующего выражения PHP:
-<br/><code class="php">password_verify($salt.$userId, $hash)</code>
-<br/>Где
-<br/><code>$salt</code> — это введённое значение,
-<br/><code>$userId</code> — номер пользователя, на который ссылается значение параметра URL <em>username</em>, и
-<br/><code>$hash</code> содержит значение параметра URL <em>hash</em>.';
 $strings['hide_link_from_navigation_menu'] = 'скрыть ссылки из меню';
 
 // Please keep alphabetically sorted

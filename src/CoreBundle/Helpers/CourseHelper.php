@@ -38,6 +38,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Search\Xapian\XapianIndexService;
+use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseRestorer;
@@ -67,6 +68,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 use UrlManager;
@@ -109,6 +111,9 @@ class CourseHelper
         if (empty($params['title'])) {
             throw new InvalidArgumentException('The course title cannot be empty.');
         }
+
+        // Before anything is created: the selected template is copied into the new course.
+        $this->assertCanUseSelectedTemplate((int) ($params['course_template'] ?? 0));
 
         if (empty($params['wanted_code'])) {
             $params['wanted_code'] = $this->generateCourseCode($params['title']);
@@ -895,6 +900,7 @@ class CourseHelper
 
         $useTemplate = false;
         if ($teacherCanSelectCourseTemplate && $courseTemplate > 0) {
+            $this->assertCanUseSelectedTemplate($courseTemplate);
             $useTemplate = true;
             $originCourse = $this->courseRepository->findCourseAsArray((int) $courseTemplate);
         } elseif (!empty($templateSetting)) {
@@ -915,6 +921,28 @@ class CourseHelper
             } catch (Throwable $t) {
                 error_log('Unexpected error during course template application: '.$t->getMessage());
             }
+        }
+    }
+
+    /**
+     * A template picked at course creation copies the whole course into the new one, so the user must be
+     * allowed to copy that course. The template set by the administrator (course.course_creation_use_template)
+     * needs no check.
+     *
+     * @throws AccessDeniedException
+     */
+    private function assertCanUseSelectedTemplate(int $templateId): void
+    {
+        if ($templateId <= 0
+            || 'true' !== $this->settingsManager->getSetting('workflows.teacher_can_select_course_template', true)
+            || $templateId === (int) $this->settingsManager->getSetting('course.course_creation_use_template', true)
+        ) {
+            return;
+        }
+
+        $templateCourse = $this->courseRepository->find($templateId);
+        if (null === $templateCourse || !$this->security->isGranted(CourseVoter::USE_AS_TEMPLATE, $templateCourse)) {
+            throw new AccessDeniedException($this->translator->trans('Not allowed'));
         }
     }
 

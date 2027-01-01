@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Entity\Listener\CourseListener;
 use Chamilo\CoreBundle\Entity\Listener\ResourceListener;
 use Chamilo\CoreBundle\Filter\ExtraFieldFilter;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\State\CourseCreationPolicyProcessor;
 use Chamilo\CoreBundle\State\PublicCatalogueCourseStateProvider;
 use Chamilo\CoreBundle\State\StickyCourseStateProvider;
 use Chamilo\CourseBundle\Entity\CGroup;
@@ -41,7 +42,7 @@ use const SORT_NATURAL;
     types: ['https://schema.org/Course'],
     operations: [
         new Get(security: "is_granted('VIEW', object)"),
-        new Post(security: "is_granted('ROLE_TEACHER') or is_granted('ROLE_ADMIN')"),
+        new Post(security: "is_granted('ROLE_TEACHER') or is_granted('ROLE_ADMIN')", processor: CourseCreationPolicyProcessor::class),
         new GetCollection(
             paginationClientEnabled: true,
             security: "is_granted('ROLE_TEACHER') or is_granted('ROLE_ADMIN')"
@@ -311,7 +312,11 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
     #[ORM\Column(name: 'video_url', type: 'string', length: 255)]
     protected string $videoUrl;
 
-    #[Groups(['course:read', 'course:write'])]
+    /**
+     * Platform-wide featured status, an administrator decision — writable only by admins, see
+     * CourseSerializerContextBuilder.
+     */
+    #[Groups(['course:read', 'course:admin:write'])]
     #[ORM\Column(name: 'sticky', type: 'boolean')]
     protected bool $sticky;
 
@@ -378,7 +383,7 @@ class Course extends AbstractResource implements ResourceInterface, ResourceWith
 
     #[Groups([
         'course:read',
-        'course:write',
+        'course:admin:write',
         'course_catalogue:read',
     ])]
     #[ORM\Column(name: 'popularity', type: 'integer', nullable: false, options: ['default' => 0])]

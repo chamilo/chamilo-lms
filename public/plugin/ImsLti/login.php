@@ -9,6 +9,10 @@ require_once __DIR__.'/../../main/inc/global.inc.php';
 
 api_block_anonymous_users();
 
+if (!ImsLtiPlugin::create()->isEnabled()) {
+    api_not_allowed(true);
+}
+
 $em = Container::getEntityManager();
 
 /** @var ExternalTool|null $tool */
@@ -34,7 +38,7 @@ $gradebook = isset($_GET['gradebook']) ? (int) $_GET['gradebook'] : 0;
 /** @var Course|null $course */
 $course = $courseId > 0 ? $em->find(Course::class, $courseId) : null;
 
-if (!$course) {
+if (!$course || !ImsLtiPlugin::existsToolInCourse($tool->getId(), $course)) {
     api_not_allowed(true);
 }
 
@@ -65,7 +69,7 @@ $params = [
 <html>
 <body>
 <form
-    action="<?php echo Security::remove_XSS($tool->getLoginUrl()); ?>"
+    action="<?php echo htmlspecialchars((string) $tool->getLoginUrl(), \ENT_QUOTES); ?>"
     method="post"
     name="lti_1p3_login"
     id="lti_1p3_login"
@@ -74,8 +78,8 @@ $params = [
     <?php foreach ($params as $name => $value) { ?>
         <input
             type="hidden"
-            name="<?php echo Security::remove_XSS($name); ?>"
-            value="<?php echo Security::remove_XSS($value); ?>"
+            name="<?php echo htmlspecialchars((string) $name, \ENT_QUOTES); ?>"
+            value="<?php echo htmlspecialchars((string) $value, \ENT_QUOTES); ?>"
         >
     <?php } ?>
 </form>

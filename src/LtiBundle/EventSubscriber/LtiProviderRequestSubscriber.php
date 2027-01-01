@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Chamilo\LtiBundle\EventSubscriber;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\LtiBundle\Security\LtiProviderLaunchToken;
-use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -16,6 +17,7 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Throwable;
 
@@ -55,6 +57,7 @@ final class LtiProviderRequestSubscriber implements EventSubscriberInterface
         private readonly EntityManagerInterface $entityManager,
         private readonly TokenStorageInterface $tokenStorage,
         private readonly LoggerInterface $logger,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     public static function getSubscribedEvents(): array
@@ -115,8 +118,8 @@ final class LtiProviderRequestSubscriber implements EventSubscriberInterface
         /** @var User|null $user */
         $user = $this->entityManager->getRepository(User::class)->find($userId);
 
-        if (!$user instanceof User) {
-            $this->logger->warning('[LtiProvider subscriber] User could not be resolved.', [
+        if (!$user instanceof User || !$user->isActive()) {
+            $this->logger->warning('[LtiProvider subscriber] User could not be resolved or is not active.', [
                 'user_id' => $userId,
                 'launch_id' => $launchId,
             ]);
@@ -169,6 +172,20 @@ final class LtiProviderRequestSubscriber implements EventSubscriberInterface
 
         $session = $request->getSession();
 
+        if ($this->isSignedInAsSomebodyElse($session, $user)) {
+            $this->logger->warning('[LtiProvider subscriber] Another user is signed in. LTI context is not restored.', [
+                'user_id' => $user->getId(),
+                'launch_id' => $launchId,
+            ]);
+
+            return;
+        }
+
+        // New session id when this request is the one that signs the user in.
+        if (null === $this->getSessionSecurityUser($session)) {
+            $session->migrate(true);
+        }
+
         $normalizedContext = [
             'token' => $token,
             'launch_id' => $launchId,
@@ -201,7 +218,22 @@ final class LtiProviderRequestSubscriber implements EventSubscriberInterface
                 $payload = $this->launchToken->parseToken($token);
 
                 if (\is_array($payload)) {
-                    return $this->normalizeContext($payload, $token, $launchId, 'token');
+                    if (!$this->isIssuedForCurrentAccessUrl($payload)) {
+                        $this->logger->warning('[LtiProvider subscriber] Launch token was not issued for this Access URL.', [
+                            'launch_id' => $launchId,
+                        ]);
+
+                        return [];
+                    }
+
+                    if ($this->isIssuedForClient($payload, $request)) {
+                        return $this->normalizeContext($payload, $token, $launchId, 'token');
+                    }
+
+                    // Only the session that already holds this launch can go on from another address.
+                    $this->logger->warning('[LtiProvider subscriber] Launch token was not issued to this client.', [
+                        'launch_id' => $launchId,
+                    ]);
                 }
             } catch (Throwable $throwable) {
                 $this->logger->warning('[LtiProvider subscriber] Failed to parse launch token.', [
@@ -228,6 +260,51 @@ final class LtiProviderRequestSubscriber implements EventSubscriberInterface
         }
 
         return [];
+    }
+
+    /**
+     * A launch token is only valid on the Access URL that issued it. Tokens without the binding are refused.
+     */
+    private function isIssuedForCurrentAccessUrl(array $payload): bool
+    {
+        $tokenAccessUrlId = (int) ($payload['access_url_id'] ?? 0);
+        $currentAccessUrlId = (int) $this->accessUrlHelper->getCurrent()?->getId();
+
+        return $tokenAccessUrlId > 0 && $tokenAccessUrlId === $currentAccessUrlId;
+    }
+
+    /**
+     * The URL of a launch can be copied or sent to somebody else: the token only signs in from the address of the launch.
+     */
+    private function isIssuedForClient(array $payload, Request $request): bool
+    {
+        return hash_equals(
+            $this->launchToken->fingerprintClient((string) $request->getClientIp()),
+            (string) ($payload['client'] ?? '')
+        );
+    }
+
+    /**
+     * A launch never takes over a session in which somebody else is signed in.
+     */
+    private function isSignedInAsSomebodyElse(SessionInterface $session, User $user): bool
+    {
+        $current = $this->getSessionSecurityUser($session);
+
+        return null !== $current && $current !== $user->getUserIdentifier();
+    }
+
+    private function getSessionSecurityUser(SessionInterface $session): ?string
+    {
+        $serialized = $session->get('_security_main');
+
+        if (!\is_string($serialized)) {
+            return null;
+        }
+
+        $securityToken = unserialize($serialized);
+
+        return $securityToken instanceof TokenInterface ? $securityToken->getUserIdentifier() : null;
     }
 
     private function resolveTokenFromRequest(Request $request): ?string
@@ -425,21 +502,26 @@ final class LtiProviderRequestSubscriber implements EventSubscriberInterface
     private function isUserSubscribedToCourse(User $user, Course $course): bool
     {
         try {
-            $result = CourseManager::is_user_subscribed_in_course($user->getId(), $course->getCode());
+            $count = $this->entityManager->createQueryBuilder()
+                ->select('COUNT(cru.id)')
+                ->from(CourseRelUser::class, 'cru')
+                ->where('cru.user = :user')
+                ->andWhere('cru.course = :course')
+                ->setParameter('user', (int) $user->getId())
+                ->setParameter('course', (int) $course->getId())
+                ->getQuery()
+                ->getSingleScalarResult()
+            ;
 
-            if (!$result) {
-                $result = CourseManager::is_user_subscribed_in_course($course->getCode(), $user->getId());
-            }
-
-            return (bool) $result;
+            return (int) $count > 0;
         } catch (Throwable $throwable) {
-            $this->logger->warning('[LtiProvider subscriber] Subscription check failed. Falling back to trusting launch validation.', [
+            $this->logger->warning('[LtiProvider subscriber] Subscription check failed. Access is not restored.', [
                 'user_id' => $user->getId(),
                 'course_code' => $course->getCode(),
                 'message' => $throwable->getMessage(),
             ]);
 
-            return true;
+            return false;
         }
     }
 

@@ -1939,9 +1939,21 @@ class BuyCoursesPlugin extends Plugin
     /**
      * Complete sale process. Update sale status to completed.
      *
+     * @param bool|null $newlyCompleted set to true only by the call that moved the sale to completed: replayed or
+     *                                  concurrent notifications must not repeat what follows a completion
+     *
      * @return bool
      */
-    public function completeSale(int $saleId)
+    public function completeSale(int $saleId, ?bool &$newlyCompleted = null)
+    {
+        $newlyCompleted = false;
+
+        return $this->withSaleLock('bc_sale_'.$saleId, function () use ($saleId, &$newlyCompleted): bool {
+            return $this->completePendingSale($saleId, $newlyCompleted);
+        });
+    }
+
+    private function completePendingSale(int $saleId, bool &$newlyCompleted): bool
     {
         $sale = $this->getSale($saleId);
 
@@ -1973,6 +1985,7 @@ class BuyCoursesPlugin extends Plugin
 
         if ($saleIsCompleted) {
             $this->updateSaleStatus($sale['id'], self::SALE_STATUS_COMPLETED);
+            $newlyCompleted = true;
             if ('true' === $this->get('invoicing_enable')) {
                 $this->setInvoice($sale['id']);
             }
@@ -1988,7 +2001,17 @@ class BuyCoursesPlugin extends Plugin
      */
     public function cancelSale(int $saleId): void
     {
-        $this->updateSaleStatus($saleId, self::SALE_STATUS_CANCELED);
+        $this->withSaleLock('bc_sale_'.$saleId, function () use ($saleId): bool {
+            $sale = $this->getSale($saleId);
+            // Only a pending sale can be cancelled: a completed (paid) one keeps its status.
+            if (empty($sale) || self::SALE_STATUS_PENDING !== (int) $sale['status']) {
+                return false;
+            }
+
+            $this->updateSaleStatus($saleId, self::SALE_STATUS_CANCELED);
+
+            return true;
+        });
     }
 
     /**
@@ -3086,6 +3109,15 @@ class BuyCoursesPlugin extends Plugin
      */
     public function deleteService(int $id)
     {
+        // The history of paid sales must survive: a service with a completed sale is refused (disable it instead).
+        $completedSales = (int) Database::fetch_row(Database::query(
+            'SELECT COUNT(*) FROM '.Database::get_main_table(self::TABLE_SERVICES_SALE).'
+             WHERE service_id = '.(int) $id.' AND status = '.self::SERVICE_STATUS_COMPLETED
+        ))[0];
+        if ($completedSales > 0) {
+            return false;
+        }
+
         Database::delete(
             Database::get_main_table(self::TABLE_SERVICES_SALE),
             ['service_id = ?' => $id]
@@ -3426,6 +3458,12 @@ class BuyCoursesPlugin extends Plugin
      */
     public function cancelServiceSale(int $serviceSaleId)
     {
+        // A completed (paid) sale is not cancelled by a status flip: its benefits would stay granted.
+        $serviceSale = $this->getServiceSale($serviceSaleId);
+        if (empty($serviceSale) || self::SERVICE_STATUS_COMPLETED === (int) ($serviceSale['status'] ?? 0)) {
+            return false;
+        }
+
         $this->updateServiceSaleStatus(
             $serviceSaleId,
             self::SERVICE_STATUS_CANCELLED
@@ -3442,6 +3480,13 @@ class BuyCoursesPlugin extends Plugin
      * @return bool
      */
     public function completeServiceSale(int $serviceSaleId)
+    {
+        return $this->withSaleLock('bc_service_sale_'.$serviceSaleId, function () use ($serviceSaleId): bool {
+            return $this->completeLockedServiceSale($serviceSaleId);
+        });
+    }
+
+    private function completeLockedServiceSale(int $serviceSaleId): bool
     {
         $serviceSale = $this->getServiceSale($serviceSaleId);
         if (self::SERVICE_STATUS_COMPLETED == $serviceSale['status']) {
@@ -4169,6 +4214,40 @@ class BuyCoursesPlugin extends Plugin
     }
 
     /**
+     * Price as an integer number of cents (the unit the gateways use), rounded so that float products such as
+     * 19.99 * 100 = 1998.9999999999998 give 1999.
+     *
+     * @param float|int|string $price
+     */
+    public static function priceToCents($price): int
+    {
+        return (int) round((float) $price * 100);
+    }
+
+    /**
+     * True when the amount a gateway returned (in cents, as a string of digits) is exactly the price of the sale.
+     * A valid gateway signature only proves the gateway charged that amount, not that it is what the sale costs.
+     * Integer comparison on purpose, never float equality; free sales never match (nothing is charged for them).
+     *
+     * @param float|int|string|null $gatewayCents
+     */
+    public static function gatewayAmountMatchesSale($gatewayCents, array $sale): bool
+    {
+        if (!is_string($gatewayCents) && !is_int($gatewayCents)) {
+            return false;
+        }
+
+        $gatewayCents = trim((string) $gatewayCents);
+        if ('' === $gatewayCents || !ctype_digit($gatewayCents)) {
+            return false;
+        }
+
+        $saleCents = self::priceToCents($sale['price'] ?? 0);
+
+        return $saleCents > 0 && (int) $gatewayCents === $saleCents;
+    }
+
+    /**
      * @return array
      */
     public function getCecabankSignature(string $saleReference, float $price)
@@ -4228,7 +4307,8 @@ class BuyCoursesPlugin extends Plugin
         }
 
         $entityManager = Database::getManager();
-        $item = $this->getSubscriptionItem($productId, $productType);
+        // Price and duration are bound per tier: the row must match the requested duration too.
+        $item = $this->getDataSubscription($productType, $productId, $duration);
 
         if (empty($item)) {
             return false;
@@ -4293,7 +4373,7 @@ class BuyCoursesPlugin extends Plugin
             $price = $priceWithoutTax + $taxAmount;
         }
 
-        $subscriptionEnd = date('Y-m-d H:i:s', strtotime('+'.$duration.' days'));
+        $subscriptionEnd = date('Y-m-d H:i:s', strtotime('+'.((int) $item['duration']).' days'));
 
         $values = [
             'reference' => $this->generateReference(
@@ -4486,7 +4566,16 @@ class BuyCoursesPlugin extends Plugin
      *
      * @return bool
      */
-    public function completeSubscriptionSale(int $saleId)
+    public function completeSubscriptionSale(int $saleId, ?bool &$newlyCompleted = null)
+    {
+        $newlyCompleted = false;
+
+        return $this->withSaleLock('bc_subscription_sale_'.$saleId, function () use ($saleId, &$newlyCompleted): bool {
+            return $this->completePendingSubscriptionSale($saleId, $newlyCompleted);
+        });
+    }
+
+    private function completePendingSubscriptionSale(int $saleId, bool &$newlyCompleted): bool
     {
         $sale = $this->getSubscriptionSale($saleId);
 
@@ -4518,6 +4607,7 @@ class BuyCoursesPlugin extends Plugin
 
         if ($saleIsCompleted) {
             $this->updateSubscriptionSaleStatus($sale['id'], self::SALE_STATUS_COMPLETED);
+            $newlyCompleted = true;
             if ('true' === $this->get('invoicing_enable')) {
                 $this->setInvoice($sale['id']);
             }
@@ -4533,7 +4623,17 @@ class BuyCoursesPlugin extends Plugin
      */
     public function cancelSubscriptionSale(int $saleId): void
     {
-        $this->updateSubscriptionSaleStatus($saleId, self::SALE_STATUS_CANCELED);
+        $this->withSaleLock('bc_subscription_sale_'.$saleId, function () use ($saleId): bool {
+            $sale = $this->getSubscriptionSale($saleId);
+            // Only a pending sale can be cancelled, see cancelSale().
+            if (empty($sale) || self::SALE_STATUS_PENDING !== (int) $sale['status']) {
+                return false;
+            }
+
+            $this->updateSubscriptionSaleStatus($saleId, self::SALE_STATUS_CANCELED);
+
+            return true;
+        });
     }
 
     /**
@@ -5090,12 +5190,12 @@ class BuyCoursesPlugin extends Plugin
                 $item['status'] = get_plugin_lang('SaleStatusPending', 'BuyCoursesPlugin');
                 $option = "<div class='btn-group btn-group-xs' role='group'>".
                     "<a title='".get_plugin_lang('SubscribeUser', 'BuyCoursesPlugin')."'".
-                    " href='".api_get_self().'?order='.$item['id']."&action=confirm'".
+                    " href='".api_get_self().'?order='.$item['id']."&action=confirm&buycourses_admin_sec_token=".Security::get_existing_token('buycourses_admin')."'".
                     " class='btn btn-default'>".
                     Display::return_icon('user_subscribe_session.png', get_plugin_lang('SubscribeUser', 'BuyCoursesPlugin'), '', ICON_SIZE_SMALL)
                     .'</a>'.
                     "<a title='".get_plugin_lang('DeleteOrder', 'BuyCoursesPlugin')."'".
-                    " href='".api_get_self().'?order='.$item['id']."&action=cancel'".
+                    " href='".api_get_self().'?order='.$item['id']."&action=cancel&buycourses_admin_sec_token=".Security::get_existing_token('buycourses_admin')."'".
                     " class='btn btn-default'>".
                     Display::return_icon('delete.png', get_plugin_lang('DeleteOrder', 'BuyCoursesPlugin'), '', ICON_SIZE_SMALL)
                     .'</a>'.
@@ -5289,6 +5389,24 @@ class BuyCoursesPlugin extends Plugin
         }
 
         return 'NO';
+    }
+
+    /**
+     * Runs $callback while holding a named database lock, so two requests cannot process one sale at the same time.
+     * Returns false without running it when the lock cannot be taken.
+     */
+    private function withSaleLock(string $lockName, callable $callback): bool
+    {
+        $connection = Database::getManager()->getConnection();
+        if (1 !== (int) $connection->fetchOne('SELECT GET_LOCK(?, 10)', [$lockName])) {
+            return false;
+        }
+
+        try {
+            return $callback();
+        } finally {
+            $connection->fetchOne('SELECT RELEASE_LOCK(?)', [$lockName]);
+        }
     }
 
     /**
@@ -5785,6 +5903,7 @@ class BuyCoursesPlugin extends Plugin
                     'c.id = ? AND ' => $couponId,
                     'c.valid_start <= ? AND ' => $dtmNow,
                     'c.valid_end >= ? AND ' => $dtmNow,
+                    'c.active = ? AND ' => 1,
                     'ci.product_type = ? AND ' => $productType,
                     'ci.product_id = ?' => $productId,
                 ],
@@ -5835,6 +5954,7 @@ class BuyCoursesPlugin extends Plugin
                     'c.code = ? AND ' => $couponCode,
                     'c.valid_start <= ? AND ' => $dtmNow,
                     'c.valid_end >= ? AND ' => $dtmNow,
+                    'c.active = ? AND ' => 1,
                     'ci.product_type = ? AND ' => $productType,
                     'ci.product_id = ?' => $productId,
                 ],
@@ -5871,6 +5991,7 @@ class BuyCoursesPlugin extends Plugin
                     'c.id = ? AND ' => $couponId,
                     'c.valid_start <= ? AND ' => $dtmNow,
                     'c.valid_end >= ? AND ' => $dtmNow,
+                    'c.active = ? AND ' => 1,
                     'cs.service_id = ?' => $serviceId,
                 ],
             ],
@@ -5906,6 +6027,7 @@ class BuyCoursesPlugin extends Plugin
                     'c.code = ? AND ' => $couponCode,
                     'c.valid_start <= ? AND ' => $dtmNow,
                     'c.valid_end >= ? AND ' => $dtmNow,
+                    'c.active = ? AND ' => 1,
                     'cs.service_id = ?' => $serviceId,
                 ],
             ],

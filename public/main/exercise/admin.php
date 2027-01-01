@@ -67,6 +67,31 @@ if (0 === $exerciseId && isset($_POST['exerciseId'])) {
     $exerciseId = (int) $_POST['exerciseId'];
 }
 
+// Exercise::read() and Question::read() do not scope by course: every id of the request must be one of the
+// current course (and session), or a teacher of any course could read, edit, copy or delete another course's content.
+$requestedQuestionIds = [
+    $_GET['editQuestion'] ?? 0,
+    $_GET['modifyQuestion'] ?? 0,
+    $_GET['modifyAnswers'] ?? 0,
+    $_GET['deleteQuestion'] ?? 0,
+    $_REQUEST['clone_question'] ?? 0,
+    $_GET['mad_admin'] ?? 0,
+    $_GET['hotspotadmin'] ?? 0,
+];
+if ($exerciseId > 0
+    && !ExerciseLib::exerciseBelongsToCourse($exerciseId, api_get_course_int_id(), $sessionId)
+) {
+    Exercise::cleanSessionVariables();
+    api_not_allowed(true);
+}
+foreach ($requestedQuestionIds as $requestedQuestionId) {
+    if (!empty($requestedQuestionId)
+        && !ExerciseLib::questionBelongsToCourse((int) $requestedQuestionId, api_get_course_int_id(), $sessionId)
+    ) {
+        api_not_allowed(true);
+    }
+}
+
 $newQuestion = $_GET['newQuestion'] ?? 0;
 $modifyAnswers = $_GET['modifyAnswers'] ?? 0;
 $editQuestion = $_GET['editQuestion'] ?? 0;
@@ -74,6 +99,25 @@ $page = isset($_REQUEST['page']) ? max(1, (int) $_REQUEST['page']) : 1;
 $modifyQuestion = $_GET['modifyQuestion'] ?? 0;
 $deleteQuestion = $_GET['deleteQuestion'] ?? 0;
 $cloneQuestion = $_REQUEST['clone_question'] ?? 0;
+
+// A coach does not change base course tests or questions from their session
+if ($exerciseId > 0 && !ExerciseLib::canModifyInCurrentSession('c_quiz', (int) $exerciseId)) {
+    api_not_allowed(true);
+}
+foreach ([$modifyAnswers, $editQuestion, $modifyQuestion, $deleteQuestion, $cloneQuestion] as $requestedQuestionId) {
+    if (!empty($requestedQuestionId)
+        && !ExerciseLib::canModifyInCurrentSession('c_quiz_question', (int) $requestedQuestionId)
+    ) {
+        api_not_allowed(true);
+    }
+}
+
+// Removing and copying a question are plain GET links: they carry the 'exercise' token.
+if ((!empty($_GET['deleteQuestion']) || !empty($_REQUEST['clone_question']))
+    && !Security::check_token('request', null, 'exercise')
+) {
+    api_not_allowed(true);
+}
 
 if (empty($questionId)) {
     $questionId = Session::read('questionId');
@@ -163,6 +207,14 @@ if (empty($objExercise)) {
     Session::erase('objExercise');
     header('Location: '.api_get_path(WEB_CODE_PATH).'exercise/exercise.php?'.api_get_cidreq());
     exit;
+}
+
+// The exercise kept in the session may come from another course context.
+if ((int) $objExercise->getId() > 0
+    && !ExerciseLib::exerciseBelongsToCourse((int) $objExercise->getId(), api_get_course_int_id(), $sessionId)
+) {
+    Exercise::cleanSessionVariables();
+    api_not_allowed(true);
 }
 
 // Exercise can be edited in their course.

@@ -28,6 +28,10 @@ class ExerciseSubmitController
      */
     public function __invoke(): HttpResponse
     {
+        if (!$this->plugin->isEnabled()) {
+            return new HttpResponse('', HttpResponse::HTTP_FORBIDDEN);
+        }
+
         $userId = api_get_user_id();
         $dirPath = 'ExerciseMonitoring/'.$userId;
 
@@ -38,6 +42,17 @@ class ExerciseSubmitController
 
         $exercise = $this->em->find(CQuiz::class, $exerciseId);
 
+        if (!$exercise) {
+            return new HttpResponse('', HttpResponse::HTTP_NOT_FOUND);
+        }
+
+        /** @var UploadedFile|null $imgSubmit */
+        $imgSubmit = $this->request->files->get('snapshot');
+
+        if ($imgSubmit && !ExerciseMonitoringPlugin::getSnapshotMimeType($imgSubmit->getContent())) {
+            return new HttpResponse('', HttpResponse::HTTP_UNSUPPORTED_MEDIA_TYPE);
+        }
+
         $objExercise = new Exercise();
         $objExercise->read($exerciseId);
 
@@ -46,8 +61,7 @@ class ExerciseSubmitController
         $filePath = '';
         $level = 0;
 
-        /** @var UploadedFile $imgSubmit */
-        if ($imgSubmit = $this->request->files->get('snapshot')) {
+        if ($imgSubmit) {
             $newFilename = uniqid().'_submit.jpg';
             $filePath = $dirPath.'/'.$newFilename;
 

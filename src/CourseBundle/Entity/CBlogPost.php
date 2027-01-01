@@ -16,6 +16,7 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\State\CBlogAssignAuthorProcessor;
+use Chamilo\CoreBundle\State\CBlogPostContentSanitizerProcessor;
 use Chamilo\CourseBundle\Repository\CBlogPostRepository;
 use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -28,14 +29,15 @@ use Symfony\Component\Serializer\Attribute\Groups;
         new Get(security: "object.getBlog() != null and is_granted('VIEW', object.getBlog().resourceNode)"),
         new GetCollection(security: "is_granted('ROLE_CURRENT_COURSE_STUDENT') or is_granted('ROLE_CURRENT_COURSE_SESSION_STUDENT')"),
         new Post(
-            security: "is_granted('ROLE_USER')",
+            securityPostDenormalize: "object.getBlog() != null and is_granted('VIEW', object.getBlog().resourceNode)",
             processor: CBlogAssignAuthorProcessor::class
         ),
         new Patch(
-            security: "is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_TEACHER') or (object.getAuthor() != null and object.getAuthor() === user)",
-            securityPostDenormalize: 'object.getBlog() === previous_object.getBlog()'
+            security: "object.getBlog() != null and (is_granted('EDIT', object.getBlog().resourceNode) or (object.getAuthor() != null and object.getAuthor() === user and is_granted('VIEW', object.getBlog().resourceNode)))",
+            securityPostDenormalize: 'object.getBlog() === previous_object.getBlog()',
+            processor: CBlogPostContentSanitizerProcessor::class
         ),
-        new Delete(security: "is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_TEACHER') or (object.getAuthor() != null and object.getAuthor() === user)"),
+        new Delete(security: "object.getBlog() != null and (is_granted('DELETE', object.getBlog().resourceNode) or (object.getAuthor() != null and object.getAuthor() === user and is_granted('VIEW', object.getBlog().resourceNode)))"),
     ],
     normalizationContext: ['groups' => ['blog_post:read']],
     denormalizationContext: ['groups' => ['blog_post:write']],

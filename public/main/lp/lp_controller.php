@@ -2,6 +2,7 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\EventListener\CsrfProtectionListener;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CLp;
@@ -27,9 +28,19 @@ $oLP = null;
 $debug = false;
 $current_course_tool = TOOL_LEARNPATH;
 $lpItemId = (int) ($_REQUEST['id'] ?? $_REQUEST['lp_item_id'] ?? $_REQUEST['item_id'] ?? 0);
+// The included pages read lp_id from the query string, the body or $_REQUEST (which can hold a cookie): all of them
+// must name the same learning path.
+$lpIdSources = array_filter(
+    [$_GET['lp_id'] ?? null, $_POST['lp_id'] ?? null, $_REQUEST['lp_id'] ?? null],
+    static fn (mixed $value): bool => null !== $value
+);
+if (count(array_unique(array_map('intval', $lpIdSources))) > 1) {
+    api_not_allowed(true);
+}
 $lpId = isset($_REQUEST['lp_id']) ? (int) $_REQUEST['lp_id'] : 0;
-$courseId = isset($_REQUEST['cid']) ? (int) $_REQUEST['cid'] : api_get_course_int_id();
-$sessionId = isset($_REQUEST['sid']) ? (int) $_REQUEST['sid'] : api_get_session_id();
+// The course and session that api_protect_course_script() checked, never a cid or sid of the body.
+$courseId = api_get_course_int_id();
+$sessionId = api_get_session_id();
 $lpRepo = Container::getLpRepository();
 $lpItemRepo = Container::getLpItemRepository();
 $courseInfo = api_get_course_info_by_id($courseId);
@@ -131,12 +142,9 @@ if (!empty($lpItemId)) {
 }
 
 if ($lpId) {
-    /** @var CLp $lp */
-    $lp = $lpRepo->find($lpId);
     // Ignore a learning path that is not linked to the current course.
-    if ($lp && (null === $course || null === $lp->getFirstResourceLinkFromCourseSession($course))) {
-        $lp = null;
-    }
+    /** @var CLp|null $lp */
+    $lp = learnpath::lpBelongsToCurrentCourse($lpId) ? $lpRepo->find($lpId) : null;
     // Regenerate a new lp object? Not always as some pages don't need the object (like upload?)
     if ($lp) {
         $logInfo = [
@@ -162,7 +170,15 @@ if ($lpId) {
                 break;
         }
         Session::write('oLP', $oLP);
+    } else {
+        // Never fall back to the learning path cached in the session for a lp_id that was refused.
+        $lp_found = false;
+        $oLP = null;
     }
+}
+// An item id of the request is only used with the learning path checked above.
+if ($lpItem && (null === $lp || (int) $lpItem->getLp()->getIid() !== (int) $lp->getIid())) {
+    $lpItem = null;
 }
 
 $is_allowed_to_edit = api_is_allowed_to_edit(false, true, false, false);
@@ -257,8 +273,32 @@ if (isset($_POST['title'])) {
 
 $redirectTo = '';
 
+// Teacher actions that change data through a plain GET link. CsrfProtectionListener does not cover legacy pages,
+// so the origin of the request is verified here.
+$stateChangingActions = [
+    'add_audio', 'auto_launch', 'clear_prerequisites', 'copy', 'delete', 'delete_lp_category', 'dissociate_forum',
+    'move_down_category', 'move_lp_down', 'move_lp_up', 'move_up_category', 'set_previous_step_as_prerequisite',
+    'switch_attempt_mode', 'switch_force_commit', 'switch_scorm_debug', 'switch_view_mode',
+    'toggle_category_publish', 'toggle_category_visibility', 'toggle_publish', 'toggle_seriousgame', 'toggle_visible',
+];
+if (in_array($action, $stateChangingActions, true)) {
+    if (!$is_allowed_to_edit) {
+        api_not_allowed(true);
+    }
+    $request = Container::getRequest();
+    if (null === $request || !CsrfProtectionListener::isSameOrigin($request)) {
+        api_not_allowed(true);
+    }
+}
+
 switch ($action) {
     case 'recalculate':
+        // Recalculating another user's results is a teacher/grading action: a course
+        // member without edit rights must not be able to alter anyone's scores.
+        if (!$is_allowed_to_edit) {
+            api_not_allowed(true);
+        }
+
         if (!isset($oLP) || !$lp_found) {
             Display::addFlash(Display::return_message(get_lang('No learning path found'), 'error'));
             $goList();
@@ -310,6 +350,7 @@ switch ($action) {
         }
         break;
     case 'send_notify_teacher':
+        $requireToken();
         // Send notification to the teacher
         $studentInfo = api_get_user_info();
         $courseName = $courseInfo['title'];
@@ -537,6 +578,9 @@ switch ($action) {
             Session::write('refresh', 1);
 
             if (isset($_REQUEST['id'])) {
+                if (!learnpath::lpItemBelongsToLp((int) $_REQUEST['id'], (int) $oLP->get_id())) {
+                    api_not_allowed(true);
+                }
                 $lp_item_obj = new learnpathItem($_REQUEST['id']);
 
                 $url = api_get_self().

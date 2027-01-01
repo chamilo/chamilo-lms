@@ -438,6 +438,21 @@ if (chExerciseHasAnswer($choiceValue) || chExerciseHasAnswer($hotSpot)) {
     Session::write('exerciseResult', $exerciseResult);
 }
 
+// The popup feedback saves the answer (save_results = true below): lock the attempt row until it is saved and check
+// it again under the lock, so that a concurrent request cannot close the attempt in between.
+$popupLockConnection = null;
+if (EXERCISE_FEEDBACK_TYPE_POPUP === $feedbackType) {
+    $popupLockConnection = Container::getEntityManager()->getConnection();
+    $popupLockConnection->beginTransaction();
+    $popupLockConnection->fetchOne('SELECT exe_id FROM track_e_exercises WHERE exe_id = ? FOR UPDATE', [(int) $exeId]);
+    $lockedAttempt = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
+    if (empty($lockedAttempt) || !$objExercise->canSaveAnswersInAttempt($lockedAttempt)) {
+        $popupLockConnection->rollBack();
+
+        exit;
+    }
+}
+
 // Capture HTML output from manage_answer; we only use it for some types.
 ob_start();
 $result = $objExercise->manage_answer(
@@ -456,6 +471,10 @@ $result = $objExercise->manage_answer(
     true
 );
 $manageAnswerHtmlContent = ob_get_clean();
+
+if (null !== $popupLockConnection) {
+    $popupLockConnection->commit();
+}
 
 // -----------------------------------------------------------------------------
 // Decide success / failure (adaptive routing and feedback flags)

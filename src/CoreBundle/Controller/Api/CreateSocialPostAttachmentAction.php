@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\SocialPost;
 use Chamilo\CoreBundle\Entity\SocialPostAttachment;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\SocialPostAttachmentRepository;
+use Chamilo\CoreBundle\Security\Authorization\Voter\SocialPostVoter;
 use DateTime;
 use DateTimeZone;
 use Doctrine\ORM\EntityManager;
@@ -17,6 +18,7 @@ use Exception;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class CreateSocialPostAttachmentAction extends BaseResourceFileAction
 {
@@ -45,6 +47,11 @@ class CreateSocialPostAttachmentAction extends BaseResourceFileAction
         $socialPost = $em->getRepository(SocialPost::class)->find($socialPostId);
         if (!$socialPost) {
             throw new Exception('No social post found');
+        }
+
+        // Adding an attachment changes the post, so it needs the same right as editing it.
+        if (!$security->isGranted(SocialPostVoter::EDIT, $socialPost)) {
+            throw new AccessDeniedHttpException();
         }
 
         /** @var User $currentUser */

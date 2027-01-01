@@ -32,11 +32,13 @@ use Mpdf\Output\Destination;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -148,6 +150,8 @@ class StudentPublicationController extends AbstractController
         SerializerInterface $serializer,
         CStudentPublicationRepository $repo
     ): JsonResponse {
+        $this->denyUnlessTeacherOfAssignment($assignmentId, $repo);
+
         $page = (int) $request->query->get('page', 1);
         $itemsPerPage = (int) $request->query->get('itemsPerPage', 10);
         $order = $request->query->all('order');
@@ -264,7 +268,8 @@ class StudentPublicationController extends AbstractController
         }
 
         $blocked = 1 !== (int) api_get_course_setting('student_delete_own_publication')
-            || $submission->getQualificatorId() > 0;
+            || $submission->getQualificatorId() > 0
+            || null !== $submission->getDateOfQualification();
 
         if (!$delete) {
             $blocked = $blocked
@@ -301,8 +306,36 @@ class StudentPublicationController extends AbstractController
 
         $newParent = $repo->find($newAssignmentId);
 
-        if (!$newParent) {
+        if (!$newParent instanceof CStudentPublication || 'folder' !== $newParent->getFiletype()) {
             return new JsonResponse(['error' => 'Target assignment not found.'], 404);
+        }
+
+        $this->denyAccessUnlessGranted('EDIT', $newParent->getResourceNode());
+
+        $courseId = (int) $this->cidReqHelper->getCourseEntity()?->getId();
+        $sessionId = $this->cidReqHelper->getSessionEntity()?->getId();
+        $hasContextLink = static function (CStudentPublication $publication) use ($courseId, $sessionId): bool {
+            foreach ($publication->getResourceNode()->getResourceLinks() as $link) {
+                if ($courseId > 0
+                    && $link->getCourse()?->getId() === $courseId
+                    && $link->getSession()?->getId() === $sessionId
+                ) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
+
+        $oldParent = $submission->getPublicationParent();
+        if (!$oldParent instanceof CStudentPublication
+            || !$hasContextLink($submission)
+            || !$hasContextLink($oldParent)
+            || !$hasContextLink($newParent)
+            || $oldParent->getGroupCategoryWorkId() !== $newParent->getGroupCategoryWorkId()
+            || $oldParent->getPostGroupId() !== $newParent->getPostGroupId()
+        ) {
+            throw new AccessDeniedHttpException('The source and target assignments must belong to the same course, session and group context.');
         }
 
         $submission->setPublicationParent($newParent);
@@ -319,6 +352,8 @@ class StudentPublicationController extends AbstractController
         CStudentPublicationRepository $repo,
         CourseRelUserRepository $courseRelUserRepo
     ): JsonResponse {
+        $this->denyUnlessTeacherOfAssignment($assignmentId, $repo);
+
         $course = $this->cidReqHelper->getCourseEntity();
         $session = $this->cidReqHelper->getSessionEntity();
 
@@ -355,6 +390,8 @@ class StudentPublicationController extends AbstractController
         MessageHelper $messageHelper,
         Security $security
     ): JsonResponse {
+        $this->denyUnlessTeacherOfAssignment($assignmentId, $repo);
+
         $course = $this->cidReqHelper->getCourseEntity();
         $session = $this->cidReqHelper->getSessionEntity();
 
@@ -400,6 +437,7 @@ class StudentPublicationController extends AbstractController
         if (!$assignment) {
             throw $this->createNotFoundException('Assignment not found');
         }
+        $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
 
         [$submissions] = $repo->findAllSubmissionsByAssignment(
             assignmentId: $assignment->getIid(),
@@ -436,6 +474,8 @@ class StudentPublicationController extends AbstractController
         EntityManagerInterface $em,
         CStudentPublicationRepository $repo
     ): JsonResponse {
+        $this->denyUnlessTeacherOfAssignment($assignmentId, $repo);
+
         $submissions = $repo->findAllSubmissionsByAssignment($assignmentId, 1, 10000)[0];
 
         $count = 0;
@@ -473,6 +513,10 @@ class StudentPublicationController extends AbstractController
         if (!$assignment) {
             throw $this->createNotFoundException('Assignment not found.');
         }
+
+        // Teacher-only: downloading every student's submission requires edit rights on
+        // the assignment's course resource.
+        $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
 
         [$submissions] = $repo->findAllSubmissionsByAssignment($assignmentId, 1, 10000);
         $zipPath = api_get_path(SYS_ARCHIVE_PATH).uniqid('assignment_', true).'.zip';
@@ -515,86 +559,100 @@ class StudentPublicationController extends AbstractController
         EntityManagerInterface $em,
         TranslatorInterface $translator
     ): JsonResponse {
+        $assignment = $repo->find($assignmentId);
+        if (!$assignment) {
+            return new JsonResponse(['error' => 'Assignment not found.'], 404);
+        }
+        // Teacher-only: uploading corrections mutates grading state (qualification,
+        // accepted, dateOfQualification) for the whole class. Authorize before any work.
+        $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
+
         $file = $request->files->get('file');
         if (!$file || 'zip' !== $file->getClientOriginalExtension()) {
             return new JsonResponse(['error' => 'Invalid file'], 400);
         }
 
         $folder = uniqid('corrections_', true);
-        $destinationDir = api_get_path(SYS_ARCHIVE_PATH).$folder;
+        $destinationDir = $this->getParameter('kernel.cache_dir').'/'.$folder;
         mkdir($destinationDir, 0777, true);
 
-        $zip = new ZipArchive();
-        $zip->open($file->getPathname());
-        $zip->extractTo($destinationDir);
-        $zip->close();
+        try {
+            $zip = new ZipArchive();
+            $zip->open($file->getPathname());
+            $zip->extractTo($destinationDir);
+            $zip->close();
 
-        [$submissions] = $repo->findAllSubmissionsByAssignment($assignmentId, 1, 10000);
+            [$submissions] = $repo->findAllSubmissionsByAssignment($assignmentId, 1, 10000);
 
-        $matchMap = [];
-        foreach ($submissions as $submission) {
-            $date = $submission->getSentDate()?->format('Y-m-d_H-i') ?? 'unknown';
-            $username = $submission->getUser()?->getUsername() ?? 'unknown';
-            $title = $this->cleanFilename($submission->getTitle() ?? '');
-            $title = preg_replace('/_[a-f0-9]{10,}$/', '', pathinfo($title, PATHINFO_FILENAME));
-            $key = \sprintf('%s_%s_%s', $date, $username, $title);
-            $matchMap[$key] = $submission;
-        }
+            $matchMap = [];
+            foreach ($submissions as $submission) {
+                $date = $submission->getSentDate()?->format('Y-m-d_H-i') ?? 'unknown';
+                $username = $submission->getUser()?->getUsername() ?? 'unknown';
+                $title = $this->cleanFilename($submission->getTitle() ?? '');
+                $title = preg_replace('/_[a-f0-9]{10,}$/', '', pathinfo($title, PATHINFO_FILENAME));
+                $key = \sprintf('%s_%s_%s', $date, $username, $title);
+                $matchMap[$key] = $submission;
+            }
 
-        $finder = new Finder();
-        $finder->files()->in($destinationDir);
+            $finder = new Finder();
+            $finder->files()->in($destinationDir);
 
-        $uploaded = 0;
-        $skipped = [];
+            $uploaded = 0;
+            $skipped = [];
 
-        foreach ($finder as $foundFile) {
-            $filename = $foundFile->getFilename();
-            $nameOnly = pathinfo($filename, PATHINFO_FILENAME);
-            $nameOnly = preg_replace('/_[a-f0-9]{10,}$/', '', $nameOnly);
+            foreach ($finder as $foundFile) {
+                $filename = $foundFile->getFilename();
+                $nameOnly = pathinfo($filename, PATHINFO_FILENAME);
+                $nameOnly = preg_replace('/_[a-f0-9]{10,}$/', '', $nameOnly);
 
-            $matched = false;
-            foreach ($matchMap as $prefix => $submission) {
-                if ($nameOnly === $prefix) {
-                    if ($submission->getCorrection()) {
-                        $em->remove($submission->getCorrection());
-                        $em->flush();
+                $matched = false;
+                foreach ($matchMap as $prefix => $submission) {
+                    if ($nameOnly === $prefix) {
+                        if ($submission->getCorrection()) {
+                            $em->remove($submission->getCorrection());
+                            $em->flush();
+                        }
+
+                        $uploadedFile = new UploadedFile(
+                            $foundFile->getRealPath(),
+                            $filename,
+                            null,
+                            null,
+                            true
+                        );
+
+                        $correction = new CStudentPublicationCorrection();
+                        $correction->setTitle($filename);
+                        $correction->setUploadFile($uploadedFile);
+                        $correction->setParentResourceNode($submission->getResourceNode()->getId());
+
+                        $em->persist($correction);
+
+                        $submission->setExtensions($filename);
+                        $submission->setDescription('Correction uploaded');
+                        $submission->setQualification(0);
+                        $submission->setDateOfQualification(new DateTime());
+                        $submission->setAccepted(true);
+                        // Marks the submission as reviewed, so its student can no longer change it.
+                        $submission->setQualificatorId((int) $this->getUser()?->getId());
+                        $em->persist($submission);
+
+                        $uploaded++;
+                        $matched = true;
+
+                        break;
                     }
+                }
 
-                    $uploadedFile = new UploadedFile(
-                        $foundFile->getRealPath(),
-                        $filename,
-                        null,
-                        null,
-                        true
-                    );
-
-                    $correction = new CStudentPublicationCorrection();
-                    $correction->setTitle($filename);
-                    $correction->setUploadFile($uploadedFile);
-                    $correction->setParentResourceNode($submission->getResourceNode()->getId());
-
-                    $em->persist($correction);
-
-                    $submission->setExtensions($filename);
-                    $submission->setDescription('Correction uploaded');
-                    $submission->setQualification(0);
-                    $submission->setDateOfQualification(new DateTime());
-                    $submission->setAccepted(true);
-                    $em->persist($submission);
-
-                    $uploaded++;
-                    $matched = true;
-
-                    break;
+                if (!$matched) {
+                    $skipped[] = $filename;
                 }
             }
 
-            if (!$matched) {
-                $skipped[] = $filename;
-            }
+            $em->flush();
+        } finally {
+            (new Filesystem())->remove($destinationDir);
         }
-
-        $em->flush();
 
         return new JsonResponse([
             'success' => true,
@@ -659,7 +717,7 @@ class StudentPublicationController extends AbstractController
         }
 
         // Only editors should request the prompt (same rule as grading).
-        $this->denyAccessUnlessGranted('EDIT', $submission->getResourceNode());
+        $this->assertCanGradeWithAi($submission);
 
         $language = (string) ($request->query->get('language') ?? 'en');
 
@@ -679,7 +737,7 @@ class StudentPublicationController extends AbstractController
             return new JsonResponse(['success' => false, 'message' => 'Submission not found.'], 404);
         }
 
-        $this->denyAccessUnlessGranted('EDIT', $submission->getResourceNode());
+        $this->assertCanGradeWithAi($submission);
 
         $studentText = trim((string) ($submission->getDescription() ?? ''));
         $hasText = '' !== $this->toPlainText($studentText);
@@ -762,7 +820,7 @@ class StudentPublicationController extends AbstractController
             return new JsonResponse(['success' => false, 'message' => 'Submission not found.'], 404);
         }
 
-        $this->denyAccessUnlessGranted('EDIT', $submission->getResourceNode());
+        $this->assertCanGradeWithAi($submission);
 
         $teacher = $this->getUser();
         if (!$teacher instanceof User) {
@@ -816,6 +874,28 @@ class StudentPublicationController extends AbstractController
     /**
      * Sanitize filenames.
      */
+    /**
+     * The AI task grader is a teacher-only tool: ResourceNodeVoter also grants EDIT on a submission
+     * to the learner who created it, so grading requires EDIT on the parent assignment instead.
+     */
+    private function assertCanGradeWithAi(CStudentPublication $submission): void
+    {
+        $parent = $submission->getPublicationParent();
+        if (!$parent instanceof CStudentPublication) {
+            throw $this->createNotFoundException('Assignment submission not found.');
+        }
+        $this->denyAccessUnlessGranted('EDIT', $parent->getResourceNode());
+    }
+
+    private function denyUnlessTeacherOfAssignment(int $assignmentId, CStudentPublicationRepository $repo): void
+    {
+        $assignment = $repo->find($assignmentId);
+        if (!$assignment) {
+            throw $this->createNotFoundException('Assignment not found');
+        }
+        $this->denyAccessUnlessGranted('EDIT', $assignment->getResourceNode());
+    }
+
     private function cleanFilename(string $name): string
     {
         $name = str_replace([':', '\\', '/', '*', '?', '"', '<', '>', '|'], '_', $name);

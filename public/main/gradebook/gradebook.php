@@ -45,6 +45,10 @@ $filter_warning_msg = true;
 //this is called when there is no data for the course admin
 if (isset($_GET['createallcategories'])) {
     GradebookUtils::block_students();
+    if (!Security::check_token('get')) {
+        api_not_allowed(true);
+    }
+    Security::clear_token();
     $coursecat = Category :: get_not_created_course_categories(api_get_user_id());
     if (0 == !count($coursecat)) {
         foreach ($coursecat as $row) {
@@ -69,6 +73,11 @@ if (isset($_GET['movecat'])) {
     $move_cat = (int) $_GET['movecat'];
     GradebookUtils::block_students();
     $cats = Category :: load($move_cat);
+    if (null === ($cats[0] ?? null)
+        || !GradebookUtils::canManageGradebookItem($cats[0]->getCourseId(), $cats[0]->get_session_id(), $cats[0]->get_user_id())
+    ) {
+        api_not_allowed(true);
+    }
     if (!isset($_GET['targetcat'])) {
         $move_form = new CatForm(
             CatForm::TYPE_MOVE,
@@ -80,15 +89,26 @@ if (isset($_GET['movecat'])) {
         if ($move_form->validate()) {
             header('Location: '.api_get_self().'?selectcat='.$selectcat
                 .'&movecat='.$move_cat
-                .'&targetcat='.$move_form->exportValue('move_cat'));
+                .'&targetcat='.$move_form->exportValue('move_cat')
+                .'&sec_token='.Security::get_existing_token());
             exit;
         }
     } else {
+        // The move is a state change on a GET: the token comes with the redirect of the form (and the confirm button).
+        if (!Security::check_token('get')) {
+            api_not_allowed(true);
+        }
         $get_target_cat = Security::remove_XSS($_GET['targetcat']);
         $targetcat = Category :: load($get_target_cat);
+        if (null === ($targetcat[0] ?? null)
+            || !GradebookUtils::canManageGradebookItem($targetcat[0]->getCourseId(), $targetcat[0]->get_session_id(), $targetcat[0]->get_user_id())
+        ) {
+            api_not_allowed(true);
+        }
         $course_to_crsind = (null != $cats[0]->getCourseId() && null == $targetcat[0]->getCourseId());
 
         if (!($course_to_crsind && !isset($_GET['confirm']))) {
+            Security::clear_token();
             $cats[0]->move_to_cat($targetcat[0]);
             header('Location: '.api_get_self().'?categorymoved=&selectcat='.$selectcat);
             exit;
@@ -103,6 +123,11 @@ if (isset($_GET['moveeval'])) {
     GradebookUtils::block_students();
     $get_move_eval = Security::remove_XSS($_GET['moveeval']);
     $evals = Evaluation :: load($get_move_eval);
+    if (null === ($evals[0] ?? null)
+        || !GradebookUtils::canManageGradebookItem($evals[0]->getCourseId(), $evals[0]->getSessionId(), $evals[0]->get_user_id())
+    ) {
+        api_not_allowed(true);
+    }
     if (!isset($_GET['targetcat'])) {
         $move_form = new EvalForm(
             EvalForm::TYPE_MOVE,
@@ -116,15 +141,25 @@ if (isset($_GET['moveeval'])) {
         if ($move_form->validate()) {
             header('Location: '.api_get_self().'?selectcat='.$selectcat
                 .'&moveeval='.$get_move_eval
-                .'&targetcat='.$move_form->exportValue('move_cat'));
+                .'&targetcat='.$move_form->exportValue('move_cat')
+                .'&sec_token='.Security::get_existing_token());
             exit;
         }
     } else {
+        if (!Security::check_token('get')) {
+            api_not_allowed(true);
+        }
         $get_target_cat = Security::remove_XSS($_GET['targetcat']);
         $targetcat = Category :: load($get_target_cat);
+        if (null === ($targetcat[0] ?? null)
+            || !GradebookUtils::canManageGradebookItem($targetcat[0]->getCourseId(), $targetcat[0]->get_session_id(), $targetcat[0]->get_user_id())
+        ) {
+            api_not_allowed(true);
+        }
         $course_to_crsind = (null != $evals[0]->getCourseId() && null == $targetcat[0]->getCourseId());
 
         if (!($course_to_crsind && !isset($_GET['confirm']))) {
+            Security::clear_token();
             $evals[0]->move_to_cat($targetcat[0]);
             header('Location: '.api_get_self().'?evaluationmoved=&selectcat='.$selectcat);
             exit;
@@ -139,6 +174,11 @@ if (isset($_GET['movelink'])) {
     GradebookUtils::block_students();
     $get_move_link = Security::remove_XSS($_GET['movelink']);
     $link = LinkFactory::load($get_move_link);
+    if (null === ($link[0] ?? null)
+        || !GradebookUtils::canManageGradebookItem($link[0]->getCourseId(), $link[0]->get_session_id(), $link[0]->get_user_id())
+    ) {
+        api_not_allowed(true);
+    }
     $move_form = new LinkForm(
         LinkForm::TYPE_MOVE,
         null,
@@ -149,6 +189,11 @@ if (isset($_GET['movelink'])) {
     );
     if ($move_form->validate()) {
         $targetcat = Category :: load($move_form->exportValue('move_cat'));
+        if (null === ($targetcat[0] ?? null)
+            || !GradebookUtils::canManageGradebookItem($targetcat[0]->getCourseId(), $targetcat[0]->get_session_id(), $targetcat[0]->get_user_id())
+        ) {
+            api_not_allowed(true);
+        }
         $link[0]->move_to_cat($targetcat[0]);
         unset($link);
         header('Location: '.api_get_self().'?linkmoved=&selectcat='.$selectcat);
@@ -159,12 +204,21 @@ if (isset($_GET['movelink'])) {
 //parameters for categories
 if (isset($_GET['visiblecat'])) {
     GradebookUtils::block_students();
+    if (!Security::check_token('get')) {
+        api_not_allowed(true);
+    }
+    Security::clear_token();
     if (isset($_GET['set_visible'])) {
         $visibility_command = 1;
     } else {
         $visibility_command = 0;
     }
     $cats = Category :: load($_GET['visiblecat']);
+    if (null === ($cats[0] ?? null)
+        || !GradebookUtils::canManageGradebookItem($cats[0]->getCourseId(), $cats[0]->get_session_id(), $cats[0]->get_user_id())
+    ) {
+        api_not_allowed(true);
+    }
     $cats[0]->set_visible($visibility_command);
     $cats[0]->save();
     $cats[0]->apply_visibility_to_children();
@@ -174,9 +228,16 @@ if (isset($_GET['visiblecat'])) {
 }
 if (isset($_GET['deletecat'])) {
     GradebookUtils::block_students();
+    if (!Security::check_token('get')) {
+        api_not_allowed(true);
+    }
+    Security::clear_token();
     $cats = Category :: load($_GET['deletecat']);
     //delete all categories,subcategories and results
     if (null != $cats[0]) {
+        if (!GradebookUtils::canManageGradebookItem($cats[0]->getCourseId(), $cats[0]->get_session_id(), $cats[0]->get_user_id())) {
+            api_not_allowed(true);
+        }
         if (0 != $cats[0]->get_id()) {
             // better don't try to delete the root...
             $cats[0]->delete_all();
@@ -189,6 +250,10 @@ if (isset($_GET['deletecat'])) {
 //parameters for evaluations
 if (isset($_GET['visibleeval'])) {
     GradebookUtils::block_students();
+    if (!Security::check_token('get')) {
+        api_not_allowed(true);
+    }
+    Security::clear_token();
     if (isset($_GET['set_visible'])) {
         $visibility_command = 1;
     } else {
@@ -196,6 +261,11 @@ if (isset($_GET['visibleeval'])) {
     }
 
     $eval = Evaluation :: load($_GET['visibleeval']);
+    if (null === ($eval[0] ?? null)
+        || !GradebookUtils::canManageGradebookItem($eval[0]->getCourseId(), $eval[0]->getSessionId(), $eval[0]->get_user_id())
+    ) {
+        api_not_allowed(true);
+    }
     $eval[0]->set_visible($visibility_command);
     $eval[0]->save();
     unset($eval);
@@ -205,8 +275,15 @@ if (isset($_GET['visibleeval'])) {
 
 if (isset($_GET['deleteeval'])) {
     GradebookUtils::block_students();
+    if (!Security::check_token('get')) {
+        api_not_allowed(true);
+    }
+    Security::clear_token();
     $eval = Evaluation :: load($_GET['deleteeval']);
     if (null != $eval[0]) {
+        if (!GradebookUtils::canManageGradebookItem($eval[0]->getCourseId(), $eval[0]->getSessionId(), $eval[0]->get_user_id())) {
+            api_not_allowed(true);
+        }
         $eval[0]->delete_with_results();
     }
     $confirmation_message = get_lang('Assessment deleted');
@@ -215,12 +292,21 @@ if (isset($_GET['deleteeval'])) {
 //parameters for links
 if (isset($_GET['visiblelink'])) {
     GradebookUtils::block_students();
+    if (!Security::check_token('get')) {
+        api_not_allowed(true);
+    }
+    Security::clear_token();
     if (isset($_GET['set_visible'])) {
         $visibility_command = 1;
     } else {
         $visibility_command = 0;
     }
     $link = LinkFactory :: load($_GET['visiblelink']);
+    if (null === ($link[0] ?? null)
+        || !GradebookUtils::canManageGradebookItem($link[0]->getCourseId(), $link[0]->get_session_id(), $link[0]->get_user_id())
+    ) {
+        api_not_allowed(true);
+    }
     $link[0]->set_visible($visibility_command);
     $link[0]->save();
     unset($link);
@@ -229,10 +315,17 @@ if (isset($_GET['visiblelink'])) {
 }
 if (isset($_GET['deletelink'])) {
     GradebookUtils::block_students();
+    if (!Security::check_token('get')) {
+        api_not_allowed(true);
+    }
+    Security::clear_token();
     //fixing #5229
     if (!empty($_GET['deletelink'])) {
         $link = LinkFactory:: load($_GET['deletelink']);
         if (null != $link[0]) {
+            if (!GradebookUtils::canManageGradebookItem($link[0]->getCourseId(), $link[0]->get_session_id(), $link[0]->get_user_id())) {
+                api_not_allowed(true);
+            }
             $link[0]->delete();
         }
         unset($link);
@@ -250,7 +343,7 @@ if ($course_to_crsind && !isset($_GET['confirm'])) {
                  method="post"
                  action="'.api_get_self().'?confirm='
         .(isset($_GET['movecat']) ? '&movecat='.Security::remove_XSS($_GET['movecat'])
-            : '&moveeval='.intval($_GET['moveeval'])).'&selectcat='.$selectcat.'&targetcat='.Security::remove_XSS($_GET['targetcat']).'">
+            : '&moveeval='.intval($_GET['moveeval'])).'&selectcat='.$selectcat.'&targetcat='.Security::remove_XSS($_GET['targetcat']).'&sec_token='.Security::get_existing_token().'">
 			   <input type="submit" value="'.'  '.get_lang('Validate').'  '.'">
 			   </form>';
 
@@ -274,26 +367,32 @@ if (isset($_POST['action'])) {
                 foreach ($_POST['id'] as $indexstr) {
                     if ('CATE' == api_substr($indexstr, 0, 4)) {
                         $cats = Category :: load(api_substr($indexstr, 4));
-                        if (null != $cats[0]) {
+                        if (null != $cats[0]
+                            && GradebookUtils::canManageGradebookItem($cats[0]->getCourseId(), $cats[0]->get_session_id(), $cats[0]->get_user_id())
+                        ) {
                             $cats[0]->delete_all();
+                            $number_of_deleted_categories++;
                         }
-                        $number_of_deleted_categories++;
                     }
                     if ('EVAL' == api_substr($indexstr, 0, 4)) {
                         $eval = Evaluation :: load(api_substr($indexstr, 4));
-                        if (null != $eval[0]) {
+                        if (null != $eval[0]
+                            && GradebookUtils::canManageGradebookItem($eval[0]->getCourseId(), $eval[0]->getSessionId(), $eval[0]->get_user_id())
+                        ) {
                             $eval[0]->delete_with_results();
+                            $number_of_deleted_evaluations++;
                         }
-                        $number_of_deleted_evaluations++;
                     }
                     if ('LINK' == api_substr($indexstr, 0, 4)) {
                         $id = api_substr($indexstr, 4);
                         if (!empty($id)) {
-                            $link = LinkFactory :: load();
-                            if (null != $link[0]) {
+                            $link = LinkFactory :: load($id);
+                            if (null != $link[0]
+                                && GradebookUtils::canManageGradebookItem($link[0]->getCourseId(), $link[0]->get_session_id(), $link[0]->get_user_id())
+                            ) {
                                 $link[0]->delete();
+                                $number_of_deleted_links++;
                             }
-                            $number_of_deleted_links++;
                         }
                     }
                 }
@@ -304,19 +403,31 @@ if (isset($_POST['action'])) {
                 foreach ($_POST['id'] as $indexstr) {
                     if ('CATE' == api_substr($indexstr, 0, 4)) {
                         $cats = Category:: load(api_substr($indexstr, 4));
-                        $cats[0]->set_visible(1);
-                        $cats[0]->save();
-                        $cats[0]->apply_visibility_to_children();
+                        if (null != $cats[0]
+                            && GradebookUtils::canManageGradebookItem($cats[0]->getCourseId(), $cats[0]->get_session_id(), $cats[0]->get_user_id())
+                        ) {
+                            $cats[0]->set_visible(1);
+                            $cats[0]->save();
+                            $cats[0]->apply_visibility_to_children();
+                        }
                     }
                     if ('EVAL' == api_substr($indexstr, 0, 4)) {
                         $eval = Evaluation:: load(api_substr($indexstr, 4));
-                        $eval[0]->set_visible(1);
-                        $eval[0]->save();
+                        if (null != $eval[0]
+                            && GradebookUtils::canManageGradebookItem($eval[0]->getCourseId(), $eval[0]->getSessionId(), $eval[0]->get_user_id())
+                        ) {
+                            $eval[0]->set_visible(1);
+                            $eval[0]->save();
+                        }
                     }
                     if ('LINK' == api_substr($indexstr, 0, 4)) {
                         $link = LinkFactory:: load(api_substr($indexstr, 4));
-                        $link[0]->set_visible(1);
-                        $link[0]->save();
+                        if (null != $link[0]
+                            && GradebookUtils::canManageGradebookItem($link[0]->getCourseId(), $link[0]->get_session_id(), $link[0]->get_user_id())
+                        ) {
+                            $link[0]->set_visible(1);
+                            $link[0]->save();
+                        }
                     }
                 }
                 $confirmation_message = get_lang('The resources became visible');
@@ -326,19 +437,31 @@ if (isset($_POST['action'])) {
                 foreach ($_POST['id'] as $indexstr) {
                     if ('CATE' == api_substr($indexstr, 0, 4)) {
                         $cats = Category:: load(api_substr($indexstr, 4));
-                        $cats[0]->set_visible(0);
-                        $cats[0]->save();
-                        $cats[0]->apply_visibility_to_children();
+                        if (null != $cats[0]
+                            && GradebookUtils::canManageGradebookItem($cats[0]->getCourseId(), $cats[0]->get_session_id(), $cats[0]->get_user_id())
+                        ) {
+                            $cats[0]->set_visible(0);
+                            $cats[0]->save();
+                            $cats[0]->apply_visibility_to_children();
+                        }
                     }
                     if ('EVAL' == api_substr($indexstr, 0, 4)) {
                         $eval = Evaluation:: load(api_substr($indexstr, 4));
-                        $eval[0]->set_visible(0);
-                        $eval[0]->save();
+                        if (null != $eval[0]
+                            && GradebookUtils::canManageGradebookItem($eval[0]->getCourseId(), $eval[0]->getSessionId(), $eval[0]->get_user_id())
+                        ) {
+                            $eval[0]->set_visible(0);
+                            $eval[0]->save();
+                        }
                     }
                     if ('LINK' == api_substr($indexstr, 0, 4)) {
                         $link = LinkFactory:: load(api_substr($indexstr, 4));
-                        $link[0]->set_visible(0);
-                        $link[0]->save();
+                        if (null != $link[0]
+                            && GradebookUtils::canManageGradebookItem($link[0]->getCourseId(), $link[0]->get_session_id(), $link[0]->get_user_id())
+                        ) {
+                            $link[0]->set_visible(0);
+                            $link[0]->save();
+                        }
                     }
                 }
                 $confirmation_message = get_lang('The resources became invisible');
@@ -597,7 +720,7 @@ if (empty($allcat) && empty($alleval) && empty($alllink) &&
     echo Display::return_message(
         get_lang('Welcome to the Assessments tool. This tool allows you to assess competences in your organization. Generate Competences Reports by merging the score of various learning activities including classroom and online activities. This will typically fit in a blended learning environment.').
         '<br /><br />
-        <form name="createcat" method="post" action="'.api_get_self().'?createallcategories=1">
+        <form name="createcat" method="post" action="'.api_get_self().'?createallcategories=1&sec_token='.Security::get_existing_token().'">
         <input type="submit" value="'.get_lang('Create all the courses categories').'"></form>',
         'normal',
         false

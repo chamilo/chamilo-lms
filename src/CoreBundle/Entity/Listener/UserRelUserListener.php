@@ -52,16 +52,21 @@ class UserRelUserListener
         // Deletes the other connection.
         $em = $args->getObjectManager();
         $repo = $em->getRepository(UserRelUser::class);
-        $connection = $repo->findOneBy(
+        $type = $userRelUser->getRelationType();
+        // Each side can mark the same friendship with a different type.
+        $friendshipTypes = [UserRelUser::USER_RELATION_TYPE_FRIEND, UserRelUser::USER_RELATION_TYPE_GOODFRIEND];
+        $connections = $repo->findBy(
             [
                 'user' => $userRelUser->getFriend(),
                 'friend' => $userRelUser->getUser(),
-                'relationType' => $userRelUser->getRelationType(),
+                'relationType' => \in_array($type, $friendshipTypes, true) ? $friendshipTypes : $type,
             ]
         );
 
-        if (null !== $connection) {
-            $em->remove($connection);
+        if ([] !== $connections) {
+            foreach ($connections as $connection) {
+                $em->remove($connection);
+            }
             $em->flush();
         }
     }

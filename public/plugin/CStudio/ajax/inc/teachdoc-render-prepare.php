@@ -174,7 +174,7 @@ function pagePrepareFileProcess($pid, $courseSys, $base_html, $courseDirImg, $to
     for ($i = 0; $i < count($matches[0]); $i++) {
         $cleanSrc = $matches[0][$i];
         $cleanSrc = str_replace('src="', '', $cleanSrc);
-        pagePrepareFileCopy($cleanSrc, $courseSys, $bh, $courseDirImg, $totempl);
+        pagePrepareFileCopy($cleanSrc, $courseSys, $bh, $courseDirImg, $totempl, (int) $pid);
     }
 
     $matchesback = [];
@@ -186,7 +186,7 @@ function pagePrepareFileProcess($pid, $courseSys, $base_html, $courseDirImg, $to
         $cleanSrc = str_replace('url(', '', $cleanSrc);
         $cleanSrc = str_replace(')', '', $cleanSrc);
         echo " -> cleanSrc $cleanSrc <br>";
-        pagePrepareFileCopy($cleanSrc, $courseSys, $bh, $courseDirImg, $totempl);
+        pagePrepareFileCopy($cleanSrc, $courseSys, $bh, $courseDirImg, $totempl, (int) $pid);
     }
 
     $matchespdfdocs = [];
@@ -204,7 +204,7 @@ function pagePrepareFileProcess($pid, $courseSys, $base_html, $courseDirImg, $to
             || false != strpos($cleanSrc, '.pptx')
             || false != strpos($cleanSrc, '.doc')) {
             echo "<span style='color:purple;' > -> cleanSrc $cleanSrc </span><br>";
-            pagePrepareFileCopy($cleanSrc, $courseSys, $bh, $courseDirImg, $totempl);
+            pagePrepareFileCopy($cleanSrc, $courseSys, $bh, $courseDirImg, $totempl, (int) $pid);
         }
     }
 
@@ -221,12 +221,12 @@ function pagePrepareFileProcess($pid, $courseSys, $base_html, $courseDirImg, $to
         echo ' - '.$cleanSrc.'<br>';
         if (false != strpos($cleanSrc, '.svg')) {
             echo "<span style='color:#27AE60;' > -> cleanSrc = $cleanSrc </span><br>";
-            pagePrepareFileCopy($cleanSrc, $courseSys, $bh, $courseDirImg, $totempl);
+            pagePrepareFileCopy($cleanSrc, $courseSys, $bh, $courseDirImg, $totempl, (int) $pid);
         }
     }
 }
 
-function pagePrepareFileCopy($filename, $courseSys, $bh, $courseDirImg, $totempl = false): void
+function pagePrepareFileCopy($filename, $courseSys, $bh, $courseDirImg, $totempl = false, int $pid = 0): void
 {
     $fileSystem = Container::getAssetRepository()->getFileSystem();
 
@@ -236,6 +236,18 @@ function pagePrepareFileCopy($filename, $courseSys, $bh, $courseDirImg, $totempl
     $isHttp = strpos($filename, 'http');
 
     if (false === $isHttp) {
+        // The page content names the file: it must stay below the editor folder, and a file of the image cache
+        // must be in a folder the user may use.
+        if (in_array('..', explode('/', str_replace('\\', '/', $filename)), true)) {
+            return;
+        }
+        if (str_contains($filename, 'mg_cache/')
+            && !(1 === preg_match('~^/?img_cache/(.+)$~', $filename, $cached)
+                && oel_can_use_img_cache_file($pid, $cached[1]))
+        ) {
+            return;
+        }
+
         $isImgFolder = strpos($filename, 'mg/');
         $isVideoFolder = strpos($filename, 'ideo/');
         $isVideoAudio = strpos($filename, 'udio/');

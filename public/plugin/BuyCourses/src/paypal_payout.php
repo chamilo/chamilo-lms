@@ -12,6 +12,7 @@ declare(strict_types=1);
 $cidReset = true;
 
 require_once __DIR__.'/../../../main/inc/global.inc.php';
+require_once __DIR__.'/admin_token.lib.php';
 
 
 api_protect_admin_script(true);
@@ -50,5 +51,6 @@ $template->assign('payout_list', $payoutList);
 $content = $template->fetch('BuyCourses/view/paypal_payout.tpl');
 
 $template->assign('header', $templateName);
+$template->assign('admin_token', buycoursesAdminToken());
 $template->assign('content', $content);
 $template->display_one_col_template();

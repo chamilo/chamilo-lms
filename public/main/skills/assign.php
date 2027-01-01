@@ -3,6 +3,9 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\Skill;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\State\Skill\SkillAssignmentAccessChecker;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
  * Page for assign skills to a user.
@@ -17,11 +20,23 @@ if (empty($userId)) {
     api_not_allowed(true);
 }
 
-SkillModel::isAllowed($userId);
+if (!SkillModel::isToolAvailable()) {
+    api_not_allowed(true);
+}
 
 $user = api_get_user_entity($userId);
 
 if (!$user) {
+    api_not_allowed(true);
+}
+
+// SkillModel::isAllowed() is a READ gate (it also lets a user access their OWN skill profile) and must
+// never be used to authorize this WRITE page: it let a student open their own id here and assign
+// themselves any acquirable skill and level. Only an admin, the user's own student boss, or a following
+// HR manager (with HR/private skill management enabled) may actually assign a skill to someone else.
+try {
+    Container::$container->get(SkillAssignmentAccessChecker::class)->assertCanManage($user);
+} catch (AccessDeniedHttpException) {
     api_not_allowed(true);
 }
 

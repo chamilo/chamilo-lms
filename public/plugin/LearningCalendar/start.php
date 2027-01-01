@@ -17,6 +17,13 @@ $action = isset($_REQUEST['action']) ? $_REQUEST['action'] : '';
 $calendarId = isset($_REQUEST['id']) ? (int) $_REQUEST['id'] : 0;
 $formToString = '';
 
+// These links change data: legacy plugin pages are not covered by CsrfProtectionListener.
+if (in_array($action, ['copy', 'delete', 'toggle_visibility'], true)
+    && !Security::check_token('get', null, 'learning_calendar')
+) {
+    api_not_allowed(true);
+}
+
 switch ($action) {
     case 'add':
         $form = new FormValidator('calendar', 'post', api_get_self().'?action=add');
@@ -30,7 +37,7 @@ switch ($action) {
                 'title' => $values['title'],
                 'total_hours' => $values['total_hours'],
                 'minutes_per_day' => $values['minutes_per_day'],
-                'description' => $values['description'],
+                'description' => Security::remove_XSS((string) $values['description']),
                 'author_id' => api_get_user_id(),
             ];
             Database::insert('learning_calendar', $params);
@@ -60,7 +67,7 @@ switch ($action) {
                 'title' => $values['title'],
                 'total_hours' => $values['total_hours'],
                 'minutes_per_day' => $values['minutes_per_day'],
-                'description' => $values['description'],
+                'description' => Security::remove_XSS((string) $values['description']),
             ];
             Database::update('learning_calendar', $params, ['id = ?' => $calendarId]);
             Display::addFlash(Display::return_message(get_lang('Update successful')));
@@ -90,7 +97,10 @@ switch ($action) {
     case 'toggle_visibility':
         $itemId = isset($_REQUEST['lp_item_id']) ? $_REQUEST['lp_item_id'] : 0;
         $lpId = isset($_REQUEST['lp_id']) ? $_REQUEST['lp_id'] : 0;
-        $plugin->toggleVisibility($itemId);
+        if (!$plugin->canEditLpItem((int) $itemId)) {
+            api_not_allowed(true);
+        }
+        $plugin->toggleVisibility((int) $itemId);
         Display::addFlash(Display::return_message(get_lang('Update successful')));
         $url = api_get_path(WEB_CODE_PATH).
             'lp/lp_controller.php?action=add_item&type=step&lp_id='.$lpId.'&'.api_get_cidreq();

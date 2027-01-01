@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 
 require_once __DIR__.'/../inc/global.inc.php';
@@ -31,6 +32,8 @@ if ('learnpath' === $origin) {
 }
 
 protectWork($courseInfo, $workId);
+// The delete links of the grid (loaded by ajax afterwards) carry this token.
+workActionToken();
 
 $my_folder_data = get_work_data_by_id($workId);
 $work_data = get_work_assignment_by_id($workId);
@@ -69,7 +72,9 @@ $actionsLeft = '<a href="'.api_get_path(WEB_CODE_PATH).'work/work.php?'.api_get_
 $actionsRight = '';
 $onlyOnePublication = ('true' === api_get_setting('work.allow_only_one_student_publication_per_user'));
 if (api_is_allowed_to_session_edit(false, true) && !empty($workId) && !api_is_invitee()) {
-    $url = api_get_path(WEB_CODE_PATH).'work/upload.php?'.api_get_cidreq().'&id='.$workId;
+    $assignment = Container::getStudentPublicationRepository()->find($workId);
+    $url = ($assignment ? getWorkSubmitUrl($assignment, (int) $courseInfo['real_id'], api_get_session_id(), api_get_group_id()) : null)
+        ?? api_get_path(WEB_CODE_PATH).'work/upload.php?'.api_get_cidreq().'&id='.$workId;
     $actionsRight = Display::url(
         Display::getMdiIcon(
             ' file-upload'
@@ -135,6 +140,10 @@ $item_id = isset($_REQUEST['item_id']) ? (int) $_REQUEST['item_id'] : null;
 
 switch ($action) {
     case 'delete':
+        // The submission must be one of the folder this page was opened on, and the link carries the token.
+        if (!workItemIsInFolder((int) $item_id, (int) $workId) || !workActionTokenIsValid('get')) {
+            api_not_allowed(true);
+        }
         $fileDeleted = deleteWorkItem($item_id, $course);
 
         if (!$fileDeleted) {

@@ -53,7 +53,8 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Put(security: "is_granted('EDIT', object)"),
         new Patch(security: "is_granted('EDIT', object)"),
         new Delete(security: "is_granted('DELETE', object)"),
-        new GetCollection(security: "is_granted('ROLE_USER')"),
+        // Not filtered by what the user may read, and unused by the interface: administrators only.
+        new GetCollection(security: "is_granted('ROLE_ADMIN')"),
     ],
     normalizationContext: [
         'groups' => [
@@ -123,8 +124,11 @@ class ResourceNode implements Stringable
     #[ORM\OneToMany(mappedBy: 'resourceNode', targetEntity: ResourceLink::class, cascade: ['persist', 'remove'])]
     protected Collection $resourceLinks;
 
+    // Read-only on purpose: ResourceListener assigns the creator, either from the
+    // resource or from the authenticated user. Leaving it writable let anyone with
+    // EDIT on a node hand its ownership to somebody else.
     #[Assert\NotNull]
-    #[Groups(['resource_node:read', 'resource_node:write', 'document:write'])]
+    #[Groups(['resource_node:read'])]
     #[ORM\ManyToOne(targetEntity: User::class, cascade: ['persist'], inversedBy: 'resourceNodes')]
     #[ORM\JoinColumn(name: 'creator_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
     protected ?User $creator = null;

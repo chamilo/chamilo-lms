@@ -229,18 +229,22 @@ class PageRepositoryTest extends AbstractApiTest
 
     public function testAddPage(): void
     {
-        $user = $this->getAdmin();
-        $url = $this->getAccessUrl();
+        $other = $this->createUser('page_other_creator');
+        $foreignUrl = (new AccessUrl())->setUrl('http://page-foreign.example/');
+        $foreignUrl->setCreatedBy($this->getAdmin()->getId());
+        $foreignUrl->setCreator($this->getAdmin())->setActive(1);
+        $em = $this->getEntityManager();
+        $em->persist($foreignUrl);
+        $em->flush();
 
-        $url = $this->findIriBy(AccessUrl::class, ['id' => $url->getId()]);
         $token = $this->getUserToken([]);
-        $this->createClientWithCredentials($token)->request(
+        $response = $this->createClientWithCredentials($token)->request(
             'POST',
             '/api/pages',
             [
                 'json' => [
-                    'creator' => $user->getIri(),
-                    'url' => $url,
+                    'creator' => $other->getIri(),
+                    'url' => '/api/access_urls/'.$foreignUrl->getId(),
                     'locale' => 'en',
                     'title' => 'my post',
                     'content' => 'hello',
@@ -248,6 +252,23 @@ class PageRepositoryTest extends AbstractApiTest
             ]
         );
         $this->assertResponseStatusCodeSame(201);
+
+        // The server decides both, whatever the request names.
+        $page = $this->getEntityManager()->getRepository(Page::class)->find((int) basename($response->toArray()['@id']));
+        $this->assertSame($this->getAdmin()->getId(), $page->getCreator()->getId());
+        $this->assertSame($this->getAccessUrl()->getId(), $page->getUrl()->getId());
+    }
+
+    public function testAddPageIsDeniedToANonAdmin(): void
+    {
+        $this->createUser('page_learner', 'page_learner');
+        $token = $this->getUserToken(['username' => 'page_learner', 'password' => 'page_learner']);
+        $this->createClientWithCredentials($token)->request(
+            'POST',
+            '/api/pages',
+            ['json' => ['locale' => 'en', 'title' => 'my post', 'content' => 'hello']]
+        );
+        $this->assertResponseStatusCodeSame(403);
     }
 
     public function testGetPage(): void

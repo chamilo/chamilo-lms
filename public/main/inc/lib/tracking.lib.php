@@ -1104,7 +1104,7 @@ class Tracking
                                     <td>'.$interaction['order_id'].'</td>
                                     <td>'.$interaction['id'].'</td>
                                     <td colspan="2">'.$interaction['type'].'</td>
-                                    <td>'.urldecode($interaction['student_response']).'</td>
+                                    <td>'.htmlspecialchars(urldecode($interaction['student_response']), ENT_QUOTES).'</td>
                                     <td>'.$interaction['result'].'</td>
                                     <td>'.$interaction['latency'].'</td>
                                     '.$timeRow.'
@@ -3721,9 +3721,20 @@ class Tracking
         $tblSessionRelUser = Database::get_main_table(TABLE_MAIN_SESSION_USER);
         $tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
 
-        // At first, courses where $coach_id is coach of the course
-        $sql = 'SELECT 1 FROM '.$tbl_session_course_user.'
-                WHERE user_id='.$coach_id.' AND status = '.SessionEntity::COURSE_COACH;
+        // At first, courses where $coach_id is coach of the course: the student must be a student of the
+        // same course in the same session (the same rule as get_student_followed_by_coach()).
+        $sql = 'SELECT 1
+                FROM '.$tbl_session_course_user.' coach
+                INNER JOIN '.$tbl_session_course_user.' student
+                ON (student.session_id = coach.session_id AND student.c_id = coach.c_id)
+                INNER JOIN '.$tblSessionRelUser.' sru
+                ON (sru.session_id = student.session_id AND sru.user_id = student.user_id)
+                WHERE
+                    coach.user_id = '.$coach_id.' AND
+                    coach.status = '.SessionEntity::COURSE_COACH.' AND
+                    student.user_id = '.$student_id.' AND
+                    sru.relation_type = '.SessionEntity::STUDENT.'
+                LIMIT 1';
         $result = Database::query($sql);
         if (Database::num_rows($result) > 0) {
             return true;
@@ -4314,10 +4325,10 @@ class Tracking
 
         $sql = "SELECT c.code
                 FROM $tbl_session_course_user sc
-                INNER JOIN $courseTable c
+                INNER JOIN $courseTable c ON (c.id = sc.c_id)
                 WHERE
-                    user_id= $user_id  AND
-                    session_id = $sessionId";
+                    sc.user_id = $user_id AND
+                    sc.session_id = $sessionId";
         $result = Database::query($sql);
         $courses = [];
         while ($row = Database::fetch_array($result)) {
@@ -4359,6 +4370,7 @@ class Tracking
                         FROM '.$table_course_rel_user.' course_user
                         LEFT JOIN '.$tbl_track_login.' stats_login
                         ON course_user.user_id = stats_login.user_id AND
+                        stats_login.c_id = course_user.c_id AND
                         relation_type<>'.COURSE_RELATION_TYPE_RRHH.'
                         INNER JOIN '.$tableCourse.' c
                         ON (c.id = course_user.c_id)
@@ -4370,11 +4382,13 @@ class Tracking
                 $sql = 'SELECT session_course_user.user_id
                         FROM '.$tbl_session_course_user.' session_course_user
                         LEFT JOIN '.$tbl_track_login.' stats_login
-                        ON session_course_user.user_id = stats_login.user_id
+                        ON session_course_user.user_id = stats_login.user_id AND
+                        stats_login.c_id = session_course_user.c_id
                         INNER JOIN '.$tableCourse.' c
                         ON (c.id = session_course_user.c_id)
                         WHERE
                             session_course_user.c_id = '.$courseId.' AND
+                            session_course_user.session_id = '.$session_id.' AND
                             stats_login.login_course_date IS NULL
                         GROUP BY session_course_user.user_id';
             }
@@ -6966,10 +6980,21 @@ class Tracking
      */
     public static function isAllowToTrack($sessionId)
     {
+        $actor = api_get_user_entity();
+        if (!$actor instanceof User) {
+            return false;
+        }
+
+        $sessionId = (int) $sessionId;
+        $session = $sessionId ? api_get_session_entity($sessionId) : null;
+
         return
-            api_is_platform_admin(true, true) ||
-            (!empty($sessionId) && api_get_session_entity($sessionId)->hasUserAsGeneralCoach(api_get_user_entity())) ||
-            api_is_allowed_to_create_course() ||
+            api_is_platform_admin() ||
+            // Without a course nor a session, the calling page narrows the data to what the HR manager follows.
+            (api_is_hrm() && ((0 === $sessionId && 0 === (int) api_get_course_int_id())
+                || api_is_hrm_of_course(null, $sessionId))) ||
+            (api_is_session_admin() && self::isSessionAdminAllowedForSession($session, $actor)) ||
+            (null !== $session && $session->hasUserAsGeneralCoach($actor)) ||
             api_is_course_tutor() ||
             api_is_course_admin();
     }
@@ -7041,6 +7066,40 @@ class Tracking
         }
 
         return $result;
+    }
+
+    /**
+     * By default (allow_session_admins_to_manage_all_sessions = 'false') a session admin may only
+     * track a session they actually manage, and that belongs to their own access URL when Multi
+     * URL is enabled. The platform setting can widen that to every session, consistent with the
+     * admin session list (SessionManager::getSessionsForAdmin()'s own use of the same setting).
+     *
+     * isAllowToTrack() used to also bypass through api_is_allowed_to_create_course(), a
+     * platform-wide "can create courses" permission unrelated to the course/session being
+     * viewed, letting any such teacher track a course/session they had no relation to.
+     */
+    private static function isSessionAdminAllowedForSession(?SessionEntity $session, User $actor): bool
+    {
+        if ('false' !== api_get_setting('allow_session_admins_to_manage_all_sessions')) {
+            return true;
+        }
+
+        if (null === $session || !$session->hasUserAsSessionAdmin($actor)) {
+            return false;
+        }
+
+        if (!api_is_multiple_url_enabled()) {
+            return true;
+        }
+
+        $currentUrlId = (int) api_get_current_access_url_id();
+        foreach ($session->getUrls() as $url) {
+            if ($currentUrlId === (int) $url->getUrl()?->getId()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

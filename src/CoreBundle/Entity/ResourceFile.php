@@ -38,7 +38,7 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
 #[ApiResource(
     types: ['http://schema.org/MediaObject'],
     operations: [
-        new Get(security: "is_granted('ROLE_USER')"),
+        new Get(security: "is_granted('VIEW', object)"),
         new Post(
             controller: CreateResourceFileAction::class,
             openapi: new Operation(
@@ -92,11 +92,12 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
                     ]),
                 ),
             ),
-            security: 'is_granted(\'ROLE_USER\')',
+            security: 'is_granted(\'ROLE_ADMIN\')',
             deserialize: false,
             name: 'add_variant'
         ),
-        new GetCollection(security: "is_granted('ROLE_USER')"),
+        // Not filtered by what the user may read, and unused by the interface: administrators only.
+        new GetCollection(security: "is_granted('ROLE_ADMIN')"),
     ],
     normalizationContext: [
         'groups' => [

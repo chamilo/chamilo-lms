@@ -36,7 +36,15 @@ if (!api_is_allowed_to_edit()) {
 // Getting the survey information
 $survey_id = isset($_GET['survey_id']) ? (int) $_GET['survey_id'] : null;
 $action = isset($_GET['action']) ? Security::remove_XSS($_GET['action']) : '';
+if (!empty($survey_id) && !SurveyManager::surveyBelongsToCurrentCourse($survey_id)) {
+    api_not_allowed(true);
+}
 $survey_data = SurveyManager::get_survey($survey_id);
+if ('edit' === $action) {
+    if (!SurveyManager::canModifyInContext((int) $survey_id)) {
+        api_not_allowed(true);
+    }
+}
 
 // Additional information
 $course_id = api_get_course_id();
@@ -109,6 +117,7 @@ $form = new FormValidator(
 );
 
 $form->addElement('header', $tool_name);
+$form->protect();
 
 // Setting the form elements
 if ('edit' === $action && isset($survey_id) && is_numeric($survey_id)) {
@@ -340,6 +349,10 @@ $form->setDefaults($defaults);
 if ($form->validate()) {
     // Exporting the values
     $values = $form->getSubmitValues();
+    // The survey updated is the one validated above, not the one named in the body.
+    if (!empty($values['survey_id']) && (int) $values['survey_id'] !== (int) $survey_id) {
+        api_not_allowed(true);
+    }
     // Storing the survey
     $return = SurveyManager::store_survey($values);
     SkillModel::saveSkills($form, ITEM_TYPE_SURVEY, $return['id']);

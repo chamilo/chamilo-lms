@@ -285,6 +285,11 @@ if (!$userId && 0 == $forum->getAllowAnonymous()) {
 
 $group_id = api_get_group_id();
 
+// Learners change their posts and files only while the forum is open to them.
+if (!api_is_allowed_to_edit(null, true) && !forumIsOpenToLearners($forum, $thread)) {
+    api_not_allowed(true);
+}
+
 if (!api_is_allowed_to_edit(null, true)
     && 0 == $forum->getAllowEdit()
     && !GroupManager::isTutorOfGroup(api_get_user_id(), $groupEntity)

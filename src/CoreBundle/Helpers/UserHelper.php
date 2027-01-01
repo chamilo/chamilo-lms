@@ -23,4 +23,13 @@ readonly class UserHelper
 
         return $user instanceof UserInterface ? $user : null;
     }
+
+    /**
+     * Whether the current user teaches the current course context, base course or session.
+     */
+    public function isTeacherOfCurrentCourse(): bool
+    {
+        return $this->security->isGranted('ROLE_CURRENT_COURSE_TEACHER')
+            || $this->security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER');
+    }
 }

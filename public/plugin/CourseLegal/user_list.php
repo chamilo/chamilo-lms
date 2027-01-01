@@ -27,22 +27,32 @@ $url = api_get_self().'?'.api_get_cidreq();
 $action = isset($_GET['action']) ? $_GET['action'] : null;
 switch ($action) {
     case 'resend':
+        // State-changing links carry a one-use token: a plain GET must not mail or delete on its own.
+        if (!Security::check_token('get')) {
+            api_not_allowed(true);
+        }
+        Security::clear_token();
         if (isset($_GET['user_id'])) {
-            $legal->updateMailAgreementLink($_GET['user_id'], $courseId, $sessionId);
+            $legal->updateMailAgreementLink((int) $_GET['user_id'], $courseId, $sessionId);
             header('Location: '.$url);
             exit;
         }
 
         break;
     case 'delete':
+        if (!Security::check_token('get')) {
+            api_not_allowed(true);
+        }
+        Security::clear_token();
         if (isset($_GET['user_id'])) {
-            $legal->deleteUserAgreement($_GET['user_id'], $courseId, $sessionId);
+            $legal->deleteUserAgreement((int) $_GET['user_id'], $courseId, $sessionId);
             header('Location: '.$url);
             exit;
         }
 
         break;
 }
+$token = Security::get_token();
 
 $order = ' ORDER BY firstname, lastname';
 $userList = $legal->getUserAgreementList($courseId, $sessionId, $order);
@@ -60,21 +70,29 @@ if (!empty($userList)) {
 
         $webDate = !empty($user['web_agreement_date']) ? api_get_local_time($user['web_agreement_date']) : '-';
         $mailDate = !empty($user['mail_agreement_date']) ? api_get_local_time($user['mail_agreement_date']) : '-';
-        $url = $pluginPath.'user_list.php?action=resend&user_id='.$user['user_id'].'&'.api_get_cidreq();
-        $link = Display::url(
-            Display::getMdiIcon(ToolIcon::MESSAGE, 'ch-tool-icon', null, ICON_SIZE_SMALL, $legal->get_lang('ReSendMailAgreementLink')),
-            $url
+        $resendUrl = $pluginPath.'user_list.php?action=resend&user_id='.(int) $user['user_id'].'&sec_token='.$token.'&'.api_get_cidreq();
+        $deleteUrl = $pluginPath.'user_list.php?action=delete&user_id='.(int) $user['user_id'].'&sec_token='.$token.'&'.api_get_cidreq();
+
+        $resendLink = Display::url(
+            Display::getMdiIcon(
+                ToolIcon::MESSAGE,
+                'ch-tool-icon',
+                null,
+                ICON_SIZE_SMALL,
+                $legal->get_lang('ReSendMailAgreementLink')
+            ),
+            $resendUrl
         );
 
         $deleteLink = Display::url(
             Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, $legal->get_lang('Delete')),
-            $pluginPath.'user_list.php?action=delete&user_id='.$user['user_id'].'&'.api_get_cidreq()
+            $deleteUrl
         );
 
-        $table->setCellContents($row, 0, $userName);
+        $table->setCellContents($row, 0, htmlspecialchars($userName, ENT_QUOTES));
         $table->setCellContents($row, 1, $webDate);
         $table->setCellContents($row, 2, $mailDate);
-        $table->setCellContents($row, 3, $link.' '.$deleteLink);
+        $table->setCellContents($row, 3, $resendLink.' '.$deleteLink);
         $row++;
     }
 }

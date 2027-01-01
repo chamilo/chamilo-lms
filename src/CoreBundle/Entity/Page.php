@@ -16,6 +16,7 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
+use Chamilo\CoreBundle\State\PageCreationProcessor;
 use Chamilo\CoreBundle\Traits\TimestampableTypedEntity;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Mapping\Annotation as Gedmo;
@@ -28,7 +29,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Put(security: 'is_granted(\'ROLE_ADMIN\')'),
         new Delete(security: 'is_granted(\'ROLE_ADMIN\')'),
         new GetCollection(security: "is_granted('PUBLIC_ACCESS')"),
-        new Post(security: 'is_granted(\'ROLE_ADMIN\')'),
+        new Post(security: 'is_granted(\'ROLE_ADMIN\')', processor: PageCreationProcessor::class),
     ],
     normalizationContext: [
         'groups' => ['page:read', 'timestampable_created:read', 'timestampable_updated:read', 'adminblock:read'],
@@ -88,14 +89,21 @@ class Page
     #[ORM\Column(name: 'locale', type: 'string', length: 10)]
     protected string $locale;
 
-    #[Assert\NotNull]
-    #[Groups(['page:read', 'page:write'])]
+    /**
+     * Never client-writable: PageCreationProcessor forces it to the current access URL on creation, and it cannot
+     * be changed afterwards.
+     * No NotNull assertion: API Platform validates before the processor sets the value.
+     */
+    #[Groups(['page:read'])]
     #[ORM\ManyToOne(targetEntity: AccessUrl::class, cascade: ['persist'])]
     #[ORM\JoinColumn(name: 'access_url_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     protected AccessUrl $url;
 
-    #[Assert\NotNull]
-    #[Groups(['page:read', 'page:write'])]
+    /**
+     * Never client-writable: PageCreationProcessor forces it to the current user on creation.
+     * No NotNull assertion: API Platform validates before the processor sets the value.
+     */
+    #[Groups(['page:read'])]
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(name: 'creator_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
     protected User $creator;

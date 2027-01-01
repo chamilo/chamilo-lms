@@ -316,6 +316,12 @@ class Event
      * Update the TRACK_E_EXERCICES exercises.
      * Record result of user when an exercise was done.
      *
+     * The UPDATE only takes effect while the attempt is still 'incomplete' at the moment it runs
+     * (not merely at the moment the caller last read it): this closes the race where a concurrent
+     * request could finalize the same attempt between the caller's read and this write, which would
+     * otherwise let a just-finished attempt be silently re-opened and rescored. Returns false (no
+     * row touched) when that happens, same as for an unknown exeId.
+     *
      * @param int    $exeId
      * @param int    $exoId
      * @param float  $score
@@ -412,10 +418,11 @@ class Event
                questions_to_check = '$remindList',
                data_tracking = '$questions',
                user_ip = '$userIp'
-             WHERE exe_id = $exeId";
-        Database::query($sql);
+             WHERE exe_id = ".(int) $exeId." AND status = 'incomplete'";
+        $result = Database::query($sql);
+        $affectedRows = Database::affected_rows($result);
 
-        return true;
+        return $affectedRows > 0;
     }
 
     /**

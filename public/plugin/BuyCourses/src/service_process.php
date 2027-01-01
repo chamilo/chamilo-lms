@@ -6,6 +6,7 @@ declare(strict_types=1);
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CLp;
+use ChamiloSession as Session;
 
 /**
  * Process payments for the Buy Courses plugin.
@@ -40,12 +41,22 @@ $typeSession = BuyCoursesPlugin::SERVICE_TYPE_SESSION === $type;
 $typeFinalLp = BuyCoursesPlugin::SERVICE_TYPE_LP_FINAL_ITEM === $type;
 $queryString = 'i='.$serviceId.'&t='.$type.$additionalQueryString;
 
+// Coupons are redeemed by their secret code only; the resolved id is kept server-side, scoped to this service, and
+// never taken from the request (anyone could otherwise apply a coupon by guessing its sequential id).
+$couponSessionKey = 'buy_course_coupon_service_'.$serviceId;
 $coupon = null;
+$storedCouponId = (int) Session::read($couponSessionKey);
 
-if (isset($_REQUEST['c'])) {
-    $couponCode = $_REQUEST['c'];
-    $coupon = $plugin->getCouponServiceByCode($couponCode, $_REQUEST['i']);
+if ($storedCouponId > 0) {
+    $coupon = $plugin->getCouponService($storedCouponId, $serviceId);
+
+    if (empty($coupon) || empty($coupon['id'])) {
+        Session::erase($couponSessionKey);
+        $coupon = null;
+    }
 }
+
+$couponId = is_array($coupon) && !empty($coupon['id']) ? (int) $coupon['id'] : null;
 
 $serviceInfo = $plugin->getService($serviceId, $coupon);
 $userInfo = api_get_user_info($currentUserId);
@@ -232,17 +243,18 @@ if ($form->validate()) {
         $serviceId,
         (int) $formValues['payment_type'],
         (int) $infoSelected,
-        $formValues['c'] ?? null
+        $couponId
     );
 
     if (false !== $serviceSaleId) {
         $_SESSION['bc_service_sale_id'] = $serviceSaleId;
 
-        if (isset($formValues['c'])) {
-            $couponSaleId = $plugin->registerCouponServiceSale($serviceSaleId, $formValues['c']);
+        if (null !== $couponId) {
+            $couponSaleId = $plugin->registerCouponServiceSale($serviceSaleId, $couponId);
             if (false !== $couponSaleId) {
-                $plugin->updateCouponDelivered($formValues['c']);
-                $_SESSION['bc_coupon_id'] = $formValues['c'];
+                $plugin->updateCouponDelivered($couponId);
+                $_SESSION['bc_coupon_id'] = $couponId;
+                Session::erase($couponSessionKey);
             }
         }
 
@@ -265,7 +277,7 @@ if ($formCoupon->validate()) {
         exit;
     }
 
-    $coupon = $plugin->getCouponServiceByCode($formCouponValues['coupon_code'], $formCouponValues['i']);
+    $coupon = $plugin->getCouponServiceByCode($formCouponValues['coupon_code'], $serviceId);
 
     if (null == $coupon) {
         Display::addFlash(
@@ -280,16 +292,15 @@ if ($formCoupon->validate()) {
         Display::return_message($plugin->get_lang('CouponRedeemed'), 'success', false)
     );
 
-    header('Location: '.api_get_path(WEB_PLUGIN_PATH).'BuyCourses/src/service_process.php?i='.$_REQUEST['i'].'&t='.$_REQUEST['t'].'&c='.$formCouponValues['coupon_code']);
+    Session::write($couponSessionKey, (int) $coupon['id']);
+
+    header('Location: '.api_get_path(WEB_PLUGIN_PATH).'BuyCourses/src/service_process.php?i='.$serviceId.'&t='.$type);
 
     exit;
 }
 $formCoupon->addText('coupon_code', $plugin->get_lang('CouponsCode'), true);
 $formCoupon->addHidden('t', $type);
 $formCoupon->addHidden('i', $serviceId);
-if (null != $coupon) {
-    $form->addHidden('c', (int) $coupon['id']);
-}
 $formCoupon->addButton('submit', $plugin->get_lang('RedeemCoupon'), 'check', 'success', 'btn-lg pull-right');
 
 // View

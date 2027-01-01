@@ -19,6 +19,7 @@ use RuntimeException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -45,6 +46,9 @@ class CreateStudentPublicationFileAction extends BaseResourceFileAction
 
         $fileExistsOption = $request->get('fileExistsOption', 'rename');
 
+        // The link context is taken from the request's course, session and group, never from the body.
+        $resourceLinkList = $this->buildResourceLinkListFromContext($cidReqHelper, []);
+
         $studentPublication = new CStudentPublication();
 
         $result = $this->handleCreateFileRequest(
@@ -54,7 +58,10 @@ class CreateStudentPublicationFileAction extends BaseResourceFileAction
             $em,
             $cidReqHelper,
             $fileExistsOption,
-            $translator
+            $translator,
+            null,
+            null,
+            $resourceLinkList,
         );
 
         $studentPublication->setTitle($result['title']);
@@ -82,6 +89,15 @@ class CreateStudentPublicationFileAction extends BaseResourceFileAction
         if ($parentId > 0) {
             $parentEntity = $repo->find($parentId);
             if ($parentEntity) {
+                if (!$this->isVisibleInContext($parentEntity, $repo, $cidReqHelper)) {
+                    throw new AccessDeniedHttpException('The assignment is not available in the current course, session or group.');
+                }
+
+                $endsOn = $parentEntity->getAssignment()?->getEndsOn();
+                if (null !== $endsOn && new DateTime() > $endsOn) {
+                    throw new UnprocessableEntityHttpException('The submission deadline has passed.');
+                }
+
                 if ('true' === $settingsManager->getSetting('work.allow_only_one_student_publication_per_user')) {
                     $existingCount = (int) $em->createQueryBuilder()
                         ->select('COUNT(sp.iid)')
@@ -104,6 +120,51 @@ class CreateStudentPublicationFileAction extends BaseResourceFileAction
         }
 
         return $studentPublication;
+    }
+
+    /**
+     * The assignment must be one the learner sees in the current course, session and group.
+     * A base course assignment counts inside a session only when it has no link of its own there.
+     */
+    private function isVisibleInContext(
+        CStudentPublication $assignment,
+        CStudentPublicationRepository $repo,
+        CidReqHelper $cidReqHelper,
+    ): bool {
+        $course = $cidReqHelper->getCourseEntity();
+        if (null === $course) {
+            return false;
+        }
+
+        $session = $cidReqHelper->getSessionEntity();
+        $groupId = (int) $cidReqHelper->getGroupEntity()?->getIid();
+
+        $sessions = [$session];
+        if (null !== $session) {
+            $hasSessionLink = false;
+            foreach ($assignment->getResourceNode()->getResourceLinks() as $link) {
+                if ($link->getCourse()?->getId() === $course->getId() && $link->getSession()?->getId() === $session->getId()) {
+                    $hasSessionLink = true;
+
+                    break;
+                }
+            }
+
+            if (!$hasSessionLink) {
+                $sessions[] = null;
+            }
+        }
+
+        foreach ($sessions as $candidateSession) {
+            foreach ($repo->findVisibleAssignmentsForStudent($course, $candidateSession, $groupId) as $row) {
+                $visible = \is_array($row) ? ($row[0] ?? null) : $row;
+                if ($visible instanceof CStudentPublication && $visible->getIid() === $assignment->getIid()) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private function extractAuthenticatedUserId(mixed $authUser): ?int

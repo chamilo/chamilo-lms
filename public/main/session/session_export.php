@@ -75,13 +75,28 @@ if (isset($_POST['formSent'])) {
 
         $result = Database::query($sql);
     } else {
+        // The form only offers the sessions of the current access URL: a posted id
+        // from another one must not be exported either.
+        $urlJoin = '';
+        $urlCondition = '';
+        if (api_is_multiple_url_enabled()) {
+            $tbl_session_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
+            $access_url_id = api_get_current_access_url_id();
+            if (-1 != $access_url_id) {
+                $urlJoin = "INNER JOIN $tbl_session_rel_access_url as session_rel_url
+                    ON (s.id = session_rel_url.session_id)";
+                $urlCondition = " AND session_rel_url.access_url_id = $access_url_id";
+            }
+        }
+
         $sql = "SELECT s.id, s.title,u.username,s.access_start_date,s.access_end_date,s.visibility,s.session_category_id
                 FROM $tblSession s
+                $urlJoin
                 INNER JOIN $tblSessionRelUser sru
                     ON (s.id = sru.session_id AND sru.relation_type = ".Session::GENERAL_COACH.")
                 INNER JOIN $tblUser u
                     ON u.id = sru.user_id
-                WHERE s.id='$session_id'";
+                WHERE s.id = $session_id".$urlCondition;
         $result = Database::query($sql);
     }
 
@@ -123,6 +138,10 @@ if (isset($_POST['formSent'])) {
         }
 
         while ($row = Database::fetch_array($result)) {
+            // api_protect_admin_script(true) lets every session admin in: export only the sessions he manages.
+            if (!SessionManager::canManageSessionId((int) $row['id'])) {
+                continue;
+            }
             $row['title'] = str_replace(';', ',', $row['title']);
             $row['username'] = str_replace(';', ',', $row['username']);
             $row['access_start_date'] = str_replace(';', ',', $row['access_start_date']);
@@ -144,7 +163,7 @@ if (isset($_POST['formSent'])) {
                 if ($cvs) {
                     $users .= str_replace(';', ',', $rowUsers['username']).'|';
                 } else {
-                    $users .= "\t\t<User>$rowUsers[username]</User>\n";
+                    $users .= "\t\t<User>".htmlspecialchars((string) $rowUsers['username'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</User>\n";
                 }
             }
 
@@ -185,8 +204,8 @@ if (isset($_POST['formSent'])) {
                     $courses .= '['.str_replace(';', ',', $coachs).'][';
                 } else {
                     $courses .= "\t\t<Course>\n";
-                    $courses .= "\t\t\t<CourseCode>$rowCourses[code]</CourseCode>\n";
-                    $courses .= "\t\t\t<Coach>$coachs</Coach>\n";
+                    $courses .= "\t\t\t<CourseCode>".htmlspecialchars((string) $rowCourses['code'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</CourseCode>\n";
+                    $courses .= "\t\t\t<Coach>".htmlspecialchars((string) $coachs, ENT_XML1 | ENT_QUOTES, 'UTF-8')."</Coach>\n";
                 }
 
                 // rel user courses
@@ -209,7 +228,7 @@ if (isset($_POST['formSent'])) {
                     if ($cvs) {
                         $userscourse .= str_replace(';', ',', $rowUsersCourse['username']).',';
                     } else {
-                        $courses .= "\t\t\t<User>$rowUsersCourse[username]</User>\n";
+                        $courses .= "\t\t\t<User>".htmlspecialchars((string) $rowUsersCourse['username'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</User>\n";
                     }
                 }
 
@@ -246,12 +265,12 @@ if (isset($_POST['formSent'])) {
                 ];
             } else {
                 $add = "\t<Session>\n"
-                         ."\t\t<SessionName>$row[title]</SessionName>\n"
-                         ."\t\t<Coach>$row[username]</Coach>\n"
-                         ."\t\t<DateStart>$row[access_start_date]</DateStart>\n"
-                         ."\t\t<DateEnd>$row[access_end_date]</DateEnd>\n"
-                         ."\t\t<Visibility>$row[visibility]</Visibility>\n"
-                         ."\t\t<SessionCategory>$row[session_category]</SessionCategory>\n";
+                         ."\t\t<SessionName>".htmlspecialchars((string) $row['title'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</SessionName>\n"
+                         ."\t\t<Coach>".htmlspecialchars((string) $row['username'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</Coach>\n"
+                         ."\t\t<DateStart>".htmlspecialchars((string) $row['access_start_date'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</DateStart>\n"
+                         ."\t\t<DateEnd>".htmlspecialchars((string) $row['access_end_date'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</DateEnd>\n"
+                         ."\t\t<Visibility>".htmlspecialchars((string) $row['visibility'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</Visibility>\n"
+                         ."\t\t<SessionCategory>".htmlspecialchars((string) $row['session_category'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</SessionCategory>\n";
             }
 
             if (!$cvs) {

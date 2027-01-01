@@ -3,6 +3,7 @@
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Security\CourseRegistrationTrait;
 use Chamilo\CourseBundle\Entity\CNotebook;
 use ChamiloSession as Session;
 
@@ -11,7 +12,21 @@ use ChamiloSession as Session;
  */
 class NotebookManager
 {
+    use CourseRegistrationTrait;
+
     public function __construct() {}
+
+    /**
+     * Writing needs a real subscription: a guest of an open course may only read.
+     */
+    public static function canCurrentUserWrite(): bool
+    {
+        $course = api_get_course_entity();
+
+        return api_is_platform_admin(true)
+            || (null !== $course
+                && (new self())->isRegisteredInCourse(api_get_user_entity(), $course, api_get_session_entity()));
+    }
 
     /**
      * Delete confirmation JS.

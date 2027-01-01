@@ -10,7 +10,6 @@ use ApiPlatform\Doctrine\Orm\Extension\FilterExtension;
 use ApiPlatform\Doctrine\Orm\Extension\OrderExtension;
 use ApiPlatform\Doctrine\Orm\Extension\PaginationExtension;
 use ApiPlatform\Doctrine\Orm\Extension\QueryResultCollectionExtensionInterface;
-use ApiPlatform\Doctrine\Orm\State\CollectionProvider;
 use ApiPlatform\Doctrine\Orm\Util\QueryNameGenerator;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Operation;
@@ -20,6 +19,7 @@ use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * State provider for GET /api/users (collection).
@@ -42,7 +42,10 @@ final class UserCollectionStateProvider implements ProviderInterface
     private array $extensions;
 
     public function __construct(
-        private readonly CollectionProvider $collectionProvider,
+        #[Autowire(service: 'api_platform.doctrine.orm.state.collection_provider')]
+        private readonly ProviderInterface $collectionProvider,
+        #[Autowire(service: 'api_platform.doctrine.orm.state.item_provider')]
+        private readonly ProviderInterface $itemProvider,
         private readonly UserRepository $userRepository,
         private readonly UserHelper $userHelper,
         private readonly Security $security,
@@ -56,19 +59,29 @@ final class UserCollectionStateProvider implements ProviderInterface
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array|object|null
     {
         if (!$operation instanceof GetCollection) {
-            return $this->collectionProvider->provide($operation, $uriVariables, $context);
+            return $this->itemProvider->provide($operation, $uriVariables, $context);
         }
 
         $currentUser = $this->userHelper->getCurrent();
 
-        // Privileged roles: delegate entirely to the default provider with full groups.
+        // Admins: delegate entirely to the default provider with full groups and filters —
+        // UserSerializerContextBuilder::isPrivileged() grants them the full "user:read" group too.
         if (
             $this->security->isGranted('ROLE_ADMIN')
             || $this->security->isGranted('ROLE_SUPER_ADMIN')
             || $this->security->isGranted('ROLE_GLOBAL_ADMIN')
-            || $this->security->isGranted('ROLE_TEACHER')
-            || $this->security->isGranted('ROLE_SESSION_MANAGER')
         ) {
+            return $this->collectionProvider->provide($operation, $uriVariables, $context);
+        }
+
+        // Teachers and session managers may list every platform user (no row restriction), but
+        // UserSerializerContextBuilder does NOT grant them "user:read" — they only ever see
+        // "user:read:public" (no e-mail). The ?email= search filter would otherwise still work
+        // as an existence oracle even though the value never appears in the response, so it is
+        // dropped here before FilterExtension reads it, the same as for unprivileged users below.
+        if ($this->security->isGranted('ROLE_TEACHER') || $this->security->isGranted('ROLE_SESSION_MANAGER')) {
+            unset($context['filters']['email']);
+
             return $this->collectionProvider->provide($operation, $uriVariables, $context);
         }
 
@@ -108,6 +121,11 @@ final class UserCollectionStateProvider implements ProviderInterface
             ->setParameter('currentUser', $currentUser->getId())
             ->setParameter('deletedRel', [UserRelUser::USER_RELATION_TYPE_DELETED])
         ;
+
+        // Unprivileged callers receive the "user:read:public" group (no email), so
+        // the email search filter must not run for them: over the scoped set it is an
+        // enumeration oracle. Drop it before the FilterExtension reads the filters.
+        unset($context['filters']['email']);
 
         $queryNameGenerator = new QueryNameGenerator();
         $items = [];

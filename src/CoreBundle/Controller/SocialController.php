@@ -14,18 +14,22 @@ use Chamilo\CoreBundle\Entity\MessageAttachment;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UserRelUser;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
+use Chamilo\CoreBundle\Helpers\SocialContactLimitHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldOptionsRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\LegalRepository;
 use Chamilo\CoreBundle\Repository\MessageRepository;
+use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\MessageAttachmentRepository;
 use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\TrackEOnlineRepository;
+use Chamilo\CoreBundle\Security\Authorization\Voter\GdprAdministrationVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\UsergroupVoter;
 use Chamilo\CoreBundle\Serializer\UserToJsonNormalizer;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -76,6 +80,7 @@ class SocialController extends AbstractController
     public function __construct(
         private readonly UserHelper $userHelper,
         private readonly DateTimeHelper $dateTimeHelper,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     #[Route('/personal-data/{userId}', name: 'chamilo_core_social_personal_data')]
@@ -84,10 +89,15 @@ class SocialController extends AbstractController
         #[CurrentUser]
         User $currentUser,
         SettingsManager $settingsManager,
-        UserToJsonNormalizer $userToJsonNormalizer
+        UserToJsonNormalizer $userToJsonNormalizer,
+        UserRepository $userRepo
     ): JsonResponse {
-        if ($userId !== $currentUser->getId() && !$this->isGranted('ROLE_ADMIN')) {
-            throw $this->createAccessDeniedException();
+        if ($userId !== $currentUser->getId()) {
+            // A plain ROLE_ADMIN is not enough, see GdprAdministrationVoter.
+            $targetUser = $userRepo->find($userId);
+            if (!$targetUser || !$this->isGranted(GdprAdministrationVoter::MANAGE_USER, $targetUser)) {
+                throw $this->createAccessDeniedException();
+            }
         }
 
         $propertiesToJson = $userToJsonNormalizer->serializeUserData($userId);
@@ -309,6 +319,13 @@ class SocialController extends AbstractController
             if (!$user) {
                 return $this->json(['error' => 'User not found'], Response::HTTP_NOT_FOUND);
             }
+
+            // An admin must not accept legal terms for a user they may not edit.
+            if ($targetUserId !== $currentUser->getId()
+                && !$this->isGranted(GdprAdministrationVoter::MANAGE_USER, $user)
+            ) {
+                return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
+            }
         }
 
         $isoCode = $user->getLocale();
@@ -362,7 +379,8 @@ class SocialController extends AbstractController
         #[CurrentUser]
         User $currentUser,
         Request $request,
-        TranslatorInterface $translator
+        TranslatorInterface $translator,
+        UserRepository $userRepo
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
         if (!\is_array($data)) {
@@ -380,6 +398,14 @@ class SocialController extends AbstractController
             $targetUserId = $requestedUserId > 0 ? $requestedUserId : 0;
             if (0 === $targetUserId) {
                 return $this->json(['error' => 'Missing or invalid userId'], Response::HTTP_BAD_REQUEST);
+            }
+
+            // An admin must not revoke the consent of a user they may not edit.
+            $targetUser = $userRepo->find($targetUserId);
+            if ($targetUserId !== $currentUser->getId()
+                && (!$targetUser || !$this->isGranted(GdprAdministrationVoter::MANAGE_USER, $targetUser))
+            ) {
+                return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
             }
         }
 
@@ -434,10 +460,14 @@ class SocialController extends AbstractController
             if (!$user) {
                 return $this->json(['success' => false, 'message' => 'User not found'], Response::HTTP_NOT_FOUND);
             }
+            if ($targetUserId !== $currentUser->getId()
+                && !$this->isGranted(GdprAdministrationVoter::MANAGE_USER, $user)
+            ) {
+                return $this->json(['success' => false, 'message' => 'Access denied.'], Response::HTTP_FORBIDDEN);
+            }
         }
 
-        $baseUrl = $request->getSchemeAndHttpHost().$request->getBasePath();
-        $link = $baseUrl.'/main/admin/user_list_consent.php';
+        $link = $this->accessUrlHelper->getCurrentBaseUrl().'main/admin/user_list_consent.php';
 
         if ('delete_account' === $requestType) {
             $fieldToUpdate = 'request_for_delete_account';
@@ -547,7 +577,8 @@ class SocialController extends AbstractController
         MessageAttachmentRepository $attachmentRepository,
         UsergroupRepository $usergroupRepository
     ): JsonResponse {
-        $group = $usergroupRepository->find((int) $groupId);
+        // findGroupById() keeps the lookup inside the current portal, same as groupDetails().
+        $group = $usergroupRepository->findGroupById((int) $groupId);
         if (null === $group) {
             return $this->json(['error' => 'Group not found'], Response::HTTP_NOT_FOUND);
         }
@@ -616,8 +647,13 @@ class SocialController extends AbstractController
     }
 
     #[Route('/add-users-to-group/{groupId}', name: 'chamilo_core_social_add_users_to_group')]
-    public function addUsersToGroup(Request $request, int $groupId, UsergroupRepository $usergroupRepository): JsonResponse
-    {
+    public function addUsersToGroup(
+        Request $request,
+        int $groupId,
+        UsergroupRepository $usergroupRepository,
+        #[CurrentUser]
+        User $currentUser
+    ): JsonResponse {
         $group = $usergroupRepository->find($groupId);
         if (null === $group) {
             return $this->json(['error' => 'Group not found'], Response::HTTP_NOT_FOUND);
@@ -627,9 +663,24 @@ class SocialController extends AbstractController
 
         $data = json_decode($request->getContent(), true);
         $userIds = $data['userIds'] ?? [];
+        if (!\is_array($userIds)) {
+            return $this->json(['success' => false, 'message' => 'Invalid users.'], Response::HTTP_BAD_REQUEST);
+        }
+        $userIds = array_values(array_unique(array_filter(array_map('intval', $userIds), static fn (int $id): bool => $id > 0)));
+
+        // Posted ids are free: only the inviter's friends may be added.
+        $friendIds = $usergroupRepository->getConfirmedFriendIds((int) $currentUser->getId());
+        if (!empty(array_diff($userIds, $friendIds))) {
+            return $this->json(
+                ['success' => false, 'message' => 'Only your friends can be invited to this group.'],
+                Response::HTTP_FORBIDDEN
+            );
+        }
 
         try {
-            $usergroupRepository->addUserToGroup($userIds, $groupId);
+            foreach ($userIds as $userId) {
+                $usergroupRepository->addUserToGroup($userId, $groupId);
+            }
 
             return $this->json(['success' => true, 'message' => 'Users added to group successfully.']);
         } catch (Exception $e) {
@@ -669,11 +720,20 @@ class SocialController extends AbstractController
         RequestStack $requestStack,
         TrackEOnlineRepository $trackOnlineRepository,
         ExtraFieldRepository $extraFieldRepository,
-        ExtraFieldOptionsRepository $extraFieldOptionsRepository
+        ExtraFieldOptionsRepository $extraFieldOptionsRepository,
+        AccessUrlRepository $accessUrlRepository
     ): JsonResponse {
         $user = $userRepository->find($userId);
         if (!$user) {
             throw $this->createNotFoundException('User not found');
+        }
+
+        // With several access URLs, a profile of another one must not be disclosed.
+        if ($this->accessUrlHelper->isMultiple()) {
+            $currentUrl = $this->accessUrlHelper->getCurrent();
+            if (!$currentUrl || !$accessUrlRepository->isUrlActiveForUser($currentUrl, $user)) {
+                throw $this->createNotFoundException('User not found');
+            }
         }
 
         $baseUrl = $requestStack->getCurrentRequest()->getBaseUrl();
@@ -887,7 +947,8 @@ class SocialController extends AbstractController
         $query = $request->query->get('query', '');
         $type = $request->query->get('type', 'user');
         $from = $request->query->getInt('from', 0);
-        $numberOfItems = $request->query->getInt('number_of_items', 1000);
+        // Capped: a single request must never dump the whole user (or group) list.
+        $numberOfItems = min($request->query->getInt('number_of_items', 1000), 100);
 
         $formattedResults = [];
         if ('user' === $type) {
@@ -938,10 +999,20 @@ class SocialController extends AbstractController
             return $this->json(['error' => 'User not authenticated'], Response::HTTP_UNAUTHORIZED);
         }
 
-        /** @var Usergroup $group */
-        $group = $usergroupRepository->find($groupId);
+        // findGroupById() keeps the lookup inside the current portal.
+        /** @var null|Usergroup $group */
+        $group = $usergroupRepository->findGroupById($groupId);
         if (!$group) {
             return $this->json(['error' => 'Group not found'], Response::HTTP_NOT_FOUND);
+        }
+
+        // A class is an administrative object, readable by its own members and admins only.
+        // A closed social group still returns its title and description, as
+        // main/social/group_view.php did in 1.11.x, so a non-member can ask to join it.
+        if (Usergroup::NORMAL_CLASS === $group->getGroupType()
+            && !$this->isGranted(UsergroupVoter::VIEW, $group)
+        ) {
+            return $this->json(['error' => 'Access denied'], Response::HTTP_FORBIDDEN);
         }
 
         $isMember = $usergroupRepository->isGroupMember($groupId, $user);
@@ -967,7 +1038,7 @@ class SocialController extends AbstractController
         return $this->json($groupDetails);
     }
 
-    #[Route('/group-action', name: 'chamilo_core_social_group_action')]
+    #[Route('/group-action', name: 'chamilo_core_social_group_action', methods: ['POST'])]
     public function group(
         Request $request,
         #[CurrentUser]
@@ -1061,7 +1132,13 @@ class SocialController extends AbstractController
                     break;
 
                 case 'deny':
-                    $usergroupRepository->removeUserFromGroup($userId, $groupId, false);
+                    // Declining skips the "members may leave" rule, so it only withdraws a pending invitation or request.
+                    if (\in_array($usergroupRepository->getUserGroupRole((int) $groupId, $userId), [
+                        Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
+                        Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
+                    ], true)) {
+                        $usergroupRepository->removeUserFromGroup($userId, $groupId, false);
+                    }
 
                     break;
 
@@ -1127,7 +1204,8 @@ class SocialController extends AbstractController
         UserRepository $userRepository,
         MessageRepository $messageRepository,
         EntityManagerInterface $em,
-        TranslatorInterface $translator
+        TranslatorInterface $translator,
+        SocialContactLimitHelper $contactLimit
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
 
@@ -1148,6 +1226,15 @@ class SocialController extends AbstractController
 
         if (null === $friendUser) {
             return $this->json(['error' => 'User not found']);
+        }
+
+        if (\in_array($action, ['send_friend_request_message', 'send_invitation', 'send_message'], true)
+            && !$contactLimit->consume($currentUser)
+        ) {
+            return $this->json(
+                ['error' => $translator->trans('Too many invitations or messages sent. Please try again later.')],
+                Response::HTTP_TOO_MANY_REQUESTS
+            );
         }
 
         try {
@@ -1221,6 +1308,8 @@ class SocialController extends AbstractController
                                 'messages',
                                 $receiverLocale
                             ).'</a>';
+                    } elseif (!$this->canSendSocialMessage($currentUser, $friendUser, $userRepository, $messageRepository)) {
+                        return $this->json(['error' => 'You cannot send a message to this user.'], Response::HTTP_FORBIDDEN);
                     }
 
                     $result = MessageManager::send_message(
@@ -1256,6 +1345,23 @@ class SocialController extends AbstractController
         } catch (Exception $e) {
             return $this->json(['error' => $e->getMessage()], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
+    }
+
+    /**
+     * The same recipients MessageVoter accepts for a message created through the API.
+     */
+    private function canSendSocialMessage(
+        User $sender,
+        User $receiver,
+        UserRepository $userRepository,
+        MessageRepository $messageRepository
+    ): bool {
+        $isPrivileged = $this->isGranted('ROLE_ADMIN')
+            || $this->isGranted('ROLE_TEACHER')
+            || $this->isGranted('ROLE_SESSION_MANAGER');
+
+        return $userRepository->isReachableAsMessageRecipient((int) $sender->getId(), (int) $receiver->getId(), $isPrivileged)
+            || $messageRepository->usersHaveSharedMessages($sender, $receiver);
     }
 
     #[Route('/user-relation/{currentUserId}/{profileUserId}', name: 'chamilo_core_social_get_user_relation')]

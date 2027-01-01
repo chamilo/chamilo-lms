@@ -8,12 +8,18 @@ require_once __DIR__.'/0_dal/dal.global_lib.php';
 
 require_once __DIR__.'/teachdoc_hub.php';
 
-require_once __DIR__.'0_dal/dal.vdatabase.php';
+require_once __DIR__.'/0_dal/dal.vdatabase.php';
 $VDB = new VirtualDatabase();
 
+require_once __DIR__.'/inc/csrf_token.php';
+
+// Same rule as oel_tools_teachdoc_link.php: the plugin only works on the portals where it is enabled.
+if (!teachdoc_hub::create()->isEnabled()) {
+    api_not_allowed(true);
+}
+
 $language = 'en';
-$platformLanguage = api_get_interface_language();
-$iso = api_get_language_isocode($platformLanguage);
+$iso = api_get_language_isocode();
 
 if (!api_is_anonymous()) {
     $user = api_get_user_info();
@@ -36,6 +42,8 @@ if (!api_is_anonymous()) {
 
 $userId = (int) $user['id'];
 
+$cotk = generateCSRFToken($userId);
+
 $vers = 6;
 
 $plugin = teachdoc_hub::create();
@@ -55,11 +63,20 @@ if (isset($_GET['id'])) {
     $sql = "SELECT * FROM $table  WHERE id <> $id AND id_user = $userId $UrlWhere LIMIT 2";
 }
 
-$result = $VDB->query_to_array($sql);
+$terms = $VDB->query_to_array($sql);
 
-$countData = count($result);
+$countData = count($terms);
 
 $action = isset($_GET['action']) ? $VDB->remove_XSS($_GET['action']) : 'add';
+
+// 'delete' is a state-changing action reachable via a plain GET link, so it
+// needs its own token check -- the POST-only cases below are covered by the
+// hidden 'cotk' field added to $form instead.
+if ('delete' === $action) {
+    if (!isset($_GET['cotk']) || false == validateCSRFToken($_GET['cotk'], $userId)) {
+        api_not_allowed(true);
+    }
+}
 
 $term = null;
 
@@ -101,6 +118,7 @@ $htmlHeadXtra[] = "<style>
 $form = new FormValidator('dictionary', 'post', api_get_self().'?action='.$action.'&id='.$id);
 
 $form->addText('title', 'Title', true);
+$form->addHidden('cotk', $cotk);
 
 $form->addButtonSave('&nbsp;&nbsp;'.get_lang('Save').'&nbsp;&nbsp;');
 
@@ -108,6 +126,10 @@ switch ($action) {
     case 'add':
         if ($form->validate()) {
             $values = $form->getSubmitValues();
+
+            if (false == validateCSRFToken($values['cotk'] ?? '', $userId)) {
+                api_not_allowed(true);
+            }
 
             $date = new DateTime();
             $year = $date->format('Y');
@@ -142,6 +164,11 @@ switch ($action) {
         $form->setDefaults($term);
         if ($form->validate()) {
             $values = $form->getSubmitValues();
+
+            if (false == validateCSRFToken($values['cotk'] ?? '', $userId)) {
+                api_not_allowed(true);
+            }
+
             $params = [
                 'title' => $values['title'],
             ];
@@ -169,6 +196,7 @@ switch ($action) {
 
 $tpl = new Template('TeachDoc HUB');
 $tpl->assign('terms', $terms);
+$tpl->assign('cotk', $cotk);
 $tpl->assign('form', $form->returnForm());
 
 $content = $tpl->fetch('/CStudio/view/page_list-v12.tpl');

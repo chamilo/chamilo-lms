@@ -6,6 +6,8 @@
     <h1>Reset your password</h1>
 
     {{ form_start(resetForm) }}
+        {# A repeated field renders only the rows of its two children, not its own errors. #}
+        {{ form_errors(resetForm.plainPassword) }}
         {{ form_row(resetForm.plainPassword) }}
         <button class="btn btn--primary">Reset password</button>
     {{ form_end(resetForm) }}

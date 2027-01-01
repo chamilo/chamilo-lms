@@ -14,12 +14,16 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 /**
  * @see CidReqListener::onKernelRequest()
  */
 class CidReqHelper
 {
+    public const SESSION_ID_ATTRIBUTE = '_chamilo_session_id';
+    public const GROUP_ID_ATTRIBUTE = '_chamilo_group_id';
+
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly EntityManagerInterface $em,
@@ -39,6 +43,12 @@ class CidReqHelper
 
     public function getSessionId(): ?int
     {
+        // Prefer the id that CidReqListener authorized for this request: the PHP session is not locked.
+        $request = $this->getRequest();
+        if (null !== $request && $request->attributes->has(self::SESSION_ID_ATTRIBUTE)) {
+            return $request->attributes->getInt(self::SESSION_ID_ATTRIBUTE) ?: null;
+        }
+
         $session = $this->getSessionHandler();
 
         return $session?->get('sid');
@@ -67,6 +77,12 @@ class CidReqHelper
 
     public function getGroupId(): ?int
     {
+        // Prefer the id that CidReqListener authorized for this request: the PHP session is not locked.
+        $request = $this->getRequest();
+        if (null !== $request && $request->attributes->has(self::GROUP_ID_ATTRIBUTE)) {
+            return $request->attributes->getInt(self::GROUP_ID_ATTRIBUTE) ?: null;
+        }
+
         $session = $this->getSessionHandler();
 
         return $session?->get('gid');
@@ -85,6 +101,12 @@ class CidReqHelper
         }
 
         return $this->em->getRepository(Course::class)->find((int) $courseId);
+    }
+
+    public function requireDoctrineCourseEntity(): Course
+    {
+        return $this->getDoctrineCourseEntity()
+            ?? throw new BadRequestHttpException('A valid course id is required.');
     }
 
     public function getDoctrineSessionEntity(): ?Session

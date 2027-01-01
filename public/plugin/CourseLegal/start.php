@@ -24,6 +24,7 @@ $sessionId = api_get_session_id();
 
 $form = new FormValidator('plugin', 'post', $url);
 $form->addElement('header', $legal->get_lang('CourseLegal'));
+$form->protect();
 $form->addElement('hidden', 'session_id', $sessionId);
 $form->addElement('hidden', 'c_id', $courseId);
 $form->addHtmlEditor(
@@ -52,8 +53,19 @@ $form->setDefaults($defaults);
 
 if ($form->validate()) {
     $values = $form->getSubmitValues();
-    $file = isset($_FILES['uploaded_file']) ? $_FILES['uploaded_file'] : [];
-    $deleteFile = isset($values['delete_file']) ? $values['delete_file'] : false;
+    // The hidden fields are posted by the browser: the agreement edited is always the one of the course in the URL.
+    $values['c_id'] = $courseId;
+    $values['session_id'] = $sessionId;
+    $file = $_FILES['uploaded_file'] ?? [];
+    $deleteFile = $values['delete_file'] ?? false;
+
+    if ($courseEntity) {
+        $courseEntity->setActivateLegal(!empty($values['activate_legal']) ? 1 : 0);
+        $entityManager = Database::getManager();
+        $entityManager->persist($courseEntity);
+        $entityManager->flush();
+    }
+
     $legal->save($values, $file, $deleteFile);
     header('Location: '.$url);
     exit;

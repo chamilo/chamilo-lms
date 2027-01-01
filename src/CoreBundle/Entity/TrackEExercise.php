@@ -495,4 +495,9 @@ class TrackEExercise
     {
         return $this->revisedAttempts->count() > 0;
     }
+
+    public function getBlockedCategories(): ?string
+    {
+        return $this->blockedCategories;
+    }
 }

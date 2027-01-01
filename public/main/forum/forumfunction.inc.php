@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumAttachment;
@@ -1614,6 +1615,8 @@ function get_thread_users_qualify(int $thread_id)
  * @author   Jhon Hinojosa<jhon.hinojosa@dokeos.com>,
  *
  * @version oct 2008, dokeos 1.8
+ *
+ * @deprecated no caller; the forum tool is served by Vue and the API.
  */
 function get_thread_users_not_qualify(int $thread_id)
 {
@@ -1633,7 +1636,7 @@ function get_thread_users_not_qualify(int $thread_id)
     $course_id = api_get_course_int_id();
 
     $sql1 = "SELECT user_id FROM  $t_qualify
-             WHERE thread_id = '".$thread_id."'";
+             WHERE c_id = ".(int) $course_id." AND thread_id = ".(int) $thread_id;
     $result1 = Database::query($sql1);
     $cad = '';
     while ($row = Database::fetch_array($result1)) {
@@ -1691,6 +1694,8 @@ function get_thread_users_not_qualify(int $thread_id)
  * @author Patrick Cool <patrick.cool@UGent.be>, Ghent University
  *
  * @version february 2006, dokeos 1.8
+ *
+ * @deprecated no caller; the forum tool is served by Vue and the API.
  */
 function count_number_of_forums_in_category($cat_id)
 {
@@ -1846,7 +1851,7 @@ function saveThread(
         ->setForum($forum)
         ->setUser($user)
         ->setThreadDate($post_date)
-        ->setThreadSticky((bool) ($values['thread_sticky'] ?? false))
+        ->setThreadSticky(api_is_allowed_to_edit(null, true) && !empty($values['thread_sticky']))
         ->setThreadTitleQualify($values['calification_notebook_title'] ?? '')
         ->setThreadQualifyMax(api_float_val($values['numeric_calification'] ?? 0))
         ->setThreadWeight(api_float_val($values['weight_calification'] ?? 0))
@@ -2875,6 +2880,8 @@ function saveThreadScoreHistory(
  * @author Isaac Flores <isaac.flores@dokeos.com>, U.N.A.S University
  *
  * @version December 2008, dokeos  1.8.6
+ *
+ * @deprecated no caller; the forum tool is served by Vue and the API.
  */
 function current_qualify_of_thread($threadId, $sessionId, $userId)
 {
@@ -3237,12 +3244,20 @@ function store_edit_post(CForum $forum, $values)
 
     if (!empty($first_post) && $first_post['post_id'] == $values['post_id']) {
         // Simple edit
-        $params = [
-            'title' => $values['post_title'],
-            'thread_sticky' => isset($values['thread_sticky']) ? $values['thread_sticky'] : 0,
-        ];
-        $where = ['iid = ?' => [$values['thread_id']]];
-        Database::update($threadTable, $params, $where);
+        $isTeacher = api_is_allowed_to_edit(null, true);
+        $params = [];
+        // A title waiting for approval must not show as the title of the thread.
+        if ($isTeacher || !$forum->isModerated()) {
+            $params['title'] = $values['post_title'];
+        }
+        // Only teachers set or remove the sticky flag.
+        if ($isTeacher) {
+            $params['thread_sticky'] = isset($values['thread_sticky']) ? $values['thread_sticky'] : 0;
+        }
+        if (!empty($params)) {
+            $where = ['iid = ?' => [$values['thread_id']]];
+            Database::update($threadTable, $params, $where);
+        }
     }
 
     $status = '';
@@ -3565,11 +3580,43 @@ function handle_mail_cue($content, $id)
 }
 
 /**
+ * Whether a forum subscriber still gets the messages: a subscription outlives the enrolment. An open course is
+ * read by anyone, and a session keeps its own subscriber list.
+ */
+function isForumNotificationRecipient(int $userId): bool
+{
+    $course = api_get_course_entity();
+    if (null === $course
+        || api_get_session_id() > 0
+        || $course->isPublic()
+        || Course::OPEN_PLATFORM === $course->getVisibility()
+    ) {
+        return true;
+    }
+
+    $user = api_get_user_entity($userId);
+    if (null === $user) {
+        return false;
+    }
+
+    // The base course forums are also shown in the sessions of the course.
+    return $user->isAdmin()
+        || $course->hasSubscriptionByUser($user)
+        || Database::getManager()
+            ->getRepository(SessionRelCourseRelUser::class)
+            ->count(['user' => $user, 'course' => $course]) > 0;
+}
+
+/**
  * This function sends the mails for the mail notification.
  */
 function send_mail($userInfo, CForum $forum, CForumThread $thread, CForumPost $postInfo = null)
 {
     if (empty($userInfo) || empty($forum) || empty($thread)) {
+        return false;
+    }
+
+    if (!isForumNotificationRecipient((int) $userInfo['user_id'])) {
         return false;
     }
 
@@ -3681,174 +3728,6 @@ function move_thread_form()
     } else {
         return $form->returnForm();
     }
-}
-
-/**
- * This function displays the form for moving a post message to a different (already existing) or a new thread.
- *
- * @author Patrick Cool <patrick.cool@UGent.be>, Ghent University
- *
- * @version february 2006, dokeos 1.8
- */
-function move_post_form()
-{
-    $form = new FormValidator(
-        'movepost',
-        'post',
-        api_get_self().'?'.api_get_cidreq().'&forum='.(int) ($_GET['forum']).'&thread='.(int) ($_GET['thread']).'&post='.Security::remove_XSS($_GET['post']).'&action='.Security::remove_XSS($_GET['action']).'&post='.Security::remove_XSS($_GET['post'])
-    );
-    // The header for the form
-    $form->addElement('header', '', get_lang('Move post'));
-
-    // Invisible form: the post_id
-    $form->addElement('hidden', 'post_id', (int) ($_GET['post']));
-
-    // Dropdown list: Threads of this forum
-    $threads = get_threads($_GET['forum']);
-    $threads_list[0] = get_lang('A new thread');
-    foreach ($threads as $thread) {
-        $threads_list[$thread->getIid()] = $thread->getTitle();
-    }
-    $form->addSelect('thread', get_lang('Move to thread'), $threads_list);
-    $form->applyFilter('thread', 'html_filter');
-
-    // The OK button
-    $form->addButtonSave(get_lang('Move post'), 'submit');
-
-    // Setting the rules
-    $form->addRule('thread', get_lang('Required field'), 'required');
-
-    return $form;
-}
-
-/**
- * @param array $values
- *
- * @return string HTML language variable
- *
- * @author Patrick Cool <patrick.cool@UGent.be>, Ghent University
- *
- * @version february 2006, dokeos 1.8
- */
-function store_move_post($values)
-{
-    $_course = api_get_course_info();
-    $course_id = api_get_course_int_id();
-
-    $table_forums = Database::get_course_table(TABLE_FORUM);
-    $table_threads = Database::get_course_table(TABLE_FORUM_THREAD);
-    $table_posts = Database::get_course_table(TABLE_FORUM_POST);
-
-    $user = api_get_user_entity(api_get_user_id());
-    $course = api_get_course_entity($course_id);
-    $session = api_get_session_entity();
-
-    if ('0' == $values['thread']) {
-        $repoPost = Container::getForumPostRepository();
-
-        /** @var CForumPost $post */
-        $post = $repoPost->find($values['post_id']);
-        $forumId = $post->getForum()->getIid();
-        $threadId = $post->getThread()->getIid();
-
-        $thread = new CForumThread();
-        $thread
-            ->setTitle($post->getTitle())
-            ->setForum($post->getForum())
-            ->setUser($post->getUser())
-            ->setThreadLastPost($post)
-            ->setThreadDate($post->getPostDate())
-            ->setParent($post->getForum())
-            ->addCourseLink(
-                $user,
-                $course,
-                $session
-            );
-
-        $repo = Container::getForumThreadRepository();
-        $repo->create($thread);
-        $new_thread_id = $thread->getIid();
-
-        // Moving the post to the newly created thread.
-        $sql = "UPDATE $table_posts SET thread_id='".$new_thread_id."', post_parent_id = NULL
-                WHERE iid ='".(int) ($values['post_id'])."'";
-        Database::query($sql);
-
-        // Resetting the parent_id of the thread to 0 for all those who had this moved post as parent.
-        $sql = "UPDATE $table_posts SET post_parent_id = NULL
-                WHERE post_parent_id='".(int) ($values['post_id'])."'";
-        Database::query($sql);
-
-        // Updating updating the number of threads in the forum.
-        $sql = "UPDATE $table_forums SET forum_threads=forum_threads+1
-                WHERE iid ='".$forumId."'";
-        Database::query($sql);
-
-        // Resetting the last post of the old thread and decreasing the number of replies and the thread.
-        $sql = "SELECT * FROM $table_posts
-                WHERE thread_id='".$threadId."'
-                ORDER BY iid DESC";
-        $result = Database::query($sql);
-        $row = Database::fetch_array($result);
-        $sql = "UPDATE $table_threads SET
-                    thread_last_post='".$row['iid']."',
-                    thread_replies=thread_replies-1
-                WHERE
-                    iid ='".$threadId."'";
-        Database::query($sql);
-    } else {
-        // Moving to the chosen thread.
-        $sql = 'SELECT thread_id FROM '.$table_posts."
-                WHERE iid = '".$values['post_id']."' ";
-        $result = Database::query($sql);
-        $row = Database::fetch_array($result);
-
-        $original_thread_id = $row['thread_id'];
-        $sql = 'SELECT thread_last_post FROM '.$table_threads."
-                WHERE iid = '".$original_thread_id."' ";
-
-        $result = Database::query($sql);
-        $row = Database::fetch_array($result);
-        $thread_is_last_post = $row['thread_last_post'];
-        // If is this thread, update the thread_last_post with the last one.
-
-        if ($thread_is_last_post == $values['post_id']) {
-            $sql = 'SELECT iid as post_id FROM '.$table_posts."
-                    WHERE
-                        thread_id = '".$original_thread_id."' AND
-                        iid <> '".$values['post_id']."'
-                    ORDER BY post_date DESC LIMIT 1";
-            $result = Database::query($sql);
-
-            $row = Database::fetch_array($result);
-            $thread_new_last_post = $row['post_id'];
-
-            $sql = 'UPDATE '.$table_threads."
-                    SET thread_last_post = '".$thread_new_last_post."'
-                    WHERE iid = '".$original_thread_id."' ";
-            Database::query($sql);
-        }
-
-        $sql = "UPDATE $table_threads SET thread_replies=thread_replies-1
-                WHERE iid ='".$original_thread_id."'";
-        Database::query($sql);
-
-        // moving to the chosen thread
-        $sql = "UPDATE $table_posts SET thread_id='".(int) ($_POST['thread'])."', post_parent_id = NULL
-                WHERE iid ='".(int) ($values['post_id'])."'";
-        Database::query($sql);
-
-        // resetting the parent_id of the thread to 0 for all those who had this moved post as parent
-        $sql = "UPDATE $table_posts SET post_parent_id = NULL
-                WHERE post_parent_id='".(int) ($values['post_id'])."'";
-        Database::query($sql);
-
-        $sql = "UPDATE $table_threads SET thread_replies=thread_replies+1
-                WHERE iid ='".(int) ($_POST['thread'])."'";
-        Database::query($sql);
-    }
-
-    return get_lang('Thread moved');
 }
 
 /**
@@ -4580,10 +4459,10 @@ function getNotificationsPerUser($user_id = 0, $force = false, $course_id = 0)
 
         $result = Database::query($sql);
         while ($row = Database::fetch_array($result)) {
-            if (null !== $row['forum_id']) {
+            if (!empty($row['forum_id'])) {
                 $_SESSION['forum_notification']['forum'][] = $row['forum_id'];
             }
-            if (null !== $row['thread_id']) {
+            if (!empty($row['thread_id'])) {
                 $_SESSION['forum_notification']['thread'][] = $row['thread_id'];
             }
         }
@@ -5324,7 +5203,7 @@ function getCountPostsWithStatus($status, $forum, $threadId = null)
     $criteria = Criteria::create();
     $criteria
         ->where(Criteria::expr()->eq('status', $status))
-        //->andWhere(Criteria::expr()->eq('cId', $forum->getCId()))
+        ->andWhere(Criteria::expr()->eq('forum', $forum))
         ->andWhere(Criteria::expr()->eq('visible', 1))
     ;
 
@@ -5760,6 +5639,78 @@ function getCountPostsWithStatusBatch(int $status, array $forumIds): array
 function forumBelongsToCurrentContext(?CForum $forum): bool
 {
     return resourceBelongsToCurrentContext($forum);
+}
+
+/**
+ * Whether the current user may use this forum given its group: always true for a forum without group.
+ */
+function userCanAccessForumGroup(CForum $forum): bool
+{
+    $groupId = (int) $forum->getForumOfGroup();
+    if ($groupId <= 0) {
+        return true;
+    }
+
+    return GroupManager::userHasAccess(
+        api_get_user_id(),
+        api_get_group_entity($groupId),
+        GroupManager::GROUP_TOOL_FORUM
+    );
+}
+
+/**
+ * Whether the resource is published in this context. The link of the session applies when there is one,
+ * otherwise the link of the base course.
+ */
+function isResourcePublishedInContext(AbstractResource $resource, Course $course, ?SessionEntity $session): bool
+{
+    $effective = null;
+
+    foreach ($resource->getResourceNode()?->getResourceLinks() ?? [] as $link) {
+        if (!$link instanceof ResourceLink || $course->getId() !== $link->getCourse()?->getId()) {
+            continue;
+        }
+
+        $linkSession = $link->getSession();
+        if (null !== $session && $session->getId() === $linkSession?->getId()) {
+            $effective = $link;
+
+            break;
+        }
+
+        if (null === $linkSession) {
+            $effective = $link;
+        }
+    }
+
+    return ResourceLink::VISIBILITY_PUBLISHED === $effective?->getVisibility();
+}
+
+/**
+ * Whether a learner may open the forum, and the thread when given: category, forum and thread are published
+ * and the current date is within the dates of the forum.
+ */
+function forumIsOpenToLearners(CForum $forum, ?CForumThread $thread = null): bool
+{
+    $course = api_get_course_entity();
+    if (null === $course) {
+        return false;
+    }
+    $session = api_get_session_entity();
+
+    // As in viewforum.php, the category is not considered for a forum opened from its own group.
+    $groupId = (int) $forum->getForumOfGroup();
+    $category = $groupId > 0 && $groupId === (int) api_get_group_id() ? null : $forum->getForumCategory();
+
+    foreach ([$category, $forum, $thread] as $resource) {
+        if (null !== $resource && !isResourcePublishedInContext($resource, $course, $session)) {
+            return false;
+        }
+    }
+
+    $now = api_get_utc_datetime();
+
+    return api_is_date_in_date_range($forum->getStartTime() ?? $now, $forum->getEndTime() ?? $now, $now);
 }
 
 /**

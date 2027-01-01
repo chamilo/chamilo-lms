@@ -33,7 +33,7 @@
           <ul class="space-y-1">
             <li v-for="a in post.attachments" :key="a.id" class="flex items-center gap-2 text-sm">
               <i class="mdi mdi-paperclip"></i>
-              <a :href="a.path" target="_blank" rel="noopener" class="text-blue-700 hover:underline">{{ a.name }}</a>
+              <a :href="toLocalPath(a.path) || undefined" target="_blank" rel="noopener" class="text-blue-700 hover:underline">{{ a.name }}</a>
               <span class="text-gray-400">({{ humanSize(a.size) }})</span>
             </li>
           </ul>
@@ -183,6 +183,7 @@
 
 <script setup>
 import { sanitizeHtml } from "../../utils/sanitizeHtml"
+import { toLocalPath } from "../../utils/localPath"
 import { onMounted, onBeforeUnmount, ref, computed } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"

@@ -8,6 +8,10 @@ require_once __DIR__.'/../../main/inc/global.inc.php';
 
 api_block_anonymous_users();
 
+if (!ImsLtiPlugin::create()->isEnabled()) {
+    api_not_allowed(true);
+}
+
 $em = Container::getEntityManager();
 
 /** @var ExternalTool|null $tool */
@@ -37,6 +41,12 @@ $courseId = isset($_GET['cid']) ? (int) $_GET['cid'] : (int) api_get_course_int_
 $sessionId = isset($_GET['sid']) ? (int) $_GET['sid'] : (int) api_get_session_id();
 $groupId = isset($_GET['gid']) ? (int) $_GET['gid'] : (int) api_get_group_id();
 $gradebook = isset($_GET['gradebook']) ? (int) $_GET['gradebook'] : 0;
+
+$course = api_get_course_entity($courseId);
+
+if (!$course || !ImsLtiPlugin::existsToolInCourse($tool->getId(), $course)) {
+    api_not_allowed(true);
+}
 
 $contextParams = [
     'id' => $tool->getId(),

@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Entity\Tool;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\CourseStudentInfoHelper;
@@ -71,6 +72,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Validator\Exception\ValidatorException;
@@ -185,6 +187,13 @@ class CourseController extends ToolBaseController
                         Response::HTTP_BAD_REQUEST
                     );
                 }
+
+                // Reordering the course home is a teacher action: the drag &
+                // drop handle is only rendered when api_is_allowed_to_edit()
+                // grants it. Without this check the POST branch returns before
+                // reaching the GET flow's access check below, so any
+                // authenticated user could reorder any course's tools.
+                $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course);
 
                 $sessionId = $this->getSessionId();
                 $toolId = (int) $requestData['toolId'];
@@ -644,9 +653,23 @@ class CourseController extends ToolBaseController
         Course $course,
         string $namespace,
         SettingsCourseManager $manager,
-        SettingsFormFactory $formFactory
+        SettingsFormFactory $formFactory,
+        AccessUrlScopeHelper $accessUrlScopeHelper
     ): Response {
-        $this->denyAccessUnlessGranted(CourseVoter::VIEW, $course);
+        // Authorize on the course of the route: the contextual roles describe the course of the request
+        // cid, which can be another one.
+        $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course, 'You are not allowed to manage the course settings.');
+
+        // The voter lets every administrator in: confine the ones who are not teachers to their access URLs.
+        $user = $this->userHelper->getCurrent();
+        if ($user instanceof User
+            && !$course->hasUserAsTeacher($user)
+            && !$accessUrlScopeHelper->isCourseManaged($user, (int) $course->getId())
+        ) {
+            throw $this->createAccessDeniedException('You are not allowed to manage the course settings.');
+        }
+
+        $manager->setCourse($course);
 
         $schemaAlias = $manager->convertNameSpaceToService($namespace);
         $settings = $manager->load($namespace);
@@ -660,7 +683,6 @@ class CourseController extends ToolBaseController
             $messageType = 'success';
 
             try {
-                $manager->setCourse($course);
                 $manager->save($form->getData());
                 $message = $this->trans('Update');
             } catch (ValidatorException $validatorException) {
@@ -711,6 +733,8 @@ class CourseController extends ToolBaseController
         $urlCourse = api_get_path(WEB_PATH).\sprintf('course/%s/about', $courseId);
         $courseTeachers = $course->getTeachersSubscriptions();
         $teachersData = [];
+        // The template does not escape: filter the profile HTML with the reader's profile.
+        $readerHtmlProfile = $this->isGranted('IS_AUTHENTICATED') ? STUDENT : ANONYMOUS;
 
         foreach ($courseTeachers as $teacherSubscription) {
             $teacher = $teacherSubscription->getUser();
@@ -718,7 +742,7 @@ class CourseController extends ToolBaseController
                 'complete_name' => UserManager::formatUserFullName($teacher),
                 'image' => $illustrationRepository->getIllustrationUrl($teacher),
                 'diploma' => $teacher->getDiplomas(),
-                'openarea' => $teacher->getOpenarea(),
+                'openarea' => \Security::remove_XSS((string) $teacher->getOpenarea(), $readerHtmlProfile),
             ];
 
             $teachersData[] = $userData;
@@ -741,7 +765,7 @@ class CourseController extends ToolBaseController
         foreach ($courseDescriptions as $descriptionTool) {
             switch ($descriptionTool->getDescriptionType()) {
                 case CCourseDescription::TYPE_DESCRIPTION:
-                    $courseDescription = $descriptionTool->getContent();
+                    $courseDescription = \Security::remove_XSS((string) $descriptionTool->getContent(), $readerHtmlProfile);
 
                     break;
 
@@ -837,6 +861,8 @@ class CourseController extends ToolBaseController
     #[Route('/{id}/welcome', name: 'chamilo_core_course_welcome')]
     public function welcome(Course $course): Response
     {
+        $this->denyAccessUnlessGranted(CourseVoter::VIEW, $course);
+
         return $this->render('@ChamiloCore/Course/welcome.html.twig', [
             'course' => $course,
         ]);
@@ -963,7 +989,7 @@ class CourseController extends ToolBaseController
 
         if ($activeIntro) {
             $responseData['iid'] = $activeIntro->getIid();
-            $responseData['introText'] = $activeIntro->getIntroText();
+            $responseData['introText'] = \Security::remove_XSS($activeIntro->getIntroText(), COURSEMANAGERLOWSECURITY);
         }
 
         return new JsonResponse($responseData);
@@ -978,7 +1004,9 @@ class CourseController extends ToolBaseController
     ): Response {
         $data = json_decode($request->getContent());
         $sessionId = $data->sid ?? ($data->resourceLinkList[0]->sid ?? 0);
-        $introText = $data->introText ?? null;
+        $introText = isset($data->introText)
+            ? (string) \Security::remove_XSS((string) $data->introText, COURSEMANAGERLOWSECURITY)
+            : null;
 
         $session = $sessionId ? $em->getRepository(Session::class)->find($sessionId) : null;
 
@@ -1095,14 +1123,42 @@ class CourseController extends ToolBaseController
     public function searchCourseTemplates(
         Request $request,
         AccessUrlHelper $accessUrlUtil,
-        CourseRepository $courseRepository
+        CourseRepository $courseRepository,
+        SettingsManager $settingsManager,
     ): JsonResponse {
-        $searchTerm = $request->query->get('search', '');
+        $searchTerm = (string) $request->query->get('search', '');
         $accessUrl = $accessUrlUtil->getCurrent();
 
         $user = $this->userHelper->getCurrent();
 
-        $courseList = $courseRepository->getCoursesInfoByUser($user, $accessUrl, 1, $searchTerm);
+        // The courses CourseVoter::USE_AS_TEMPLATE allows: every course for a global admin; every course of the
+        // URL for an admin; the courses they teach and those of the model category for anybody else.
+        $toRow = static fn (Course $course): array => [
+            'id' => $course->getId(),
+            'title' => $course->getTitle(),
+            'code' => $course->getCode(),
+        ];
+
+        if ($this->isGranted('ROLE_GLOBAL_ADMIN')) {
+            $courseList = array_map($toRow, $courseRepository->findByAccessUrlAndKeyword(null, $searchTerm));
+        } elseif ($this->isGranted('ROLE_ADMIN')) {
+            $courseList = array_map($toRow, $courseRepository->findByAccessUrlAndKeyword($accessUrl, $searchTerm));
+        } else {
+            $courseList = $courseRepository->getCoursesInfoByUser($user, $accessUrl, 1, $searchTerm);
+
+            $modelCategoryCode = trim((string) $settingsManager->getSetting('course.course_category_code_to_use_as_model', true));
+            if ('' !== $modelCategoryCode) {
+                $listedIds = array_column($courseList, 'id');
+                foreach ($courseRepository->findByAccessUrlAndKeyword($accessUrl, $searchTerm, $modelCategoryCode) as $course) {
+                    if (!\in_array($course->getId(), $listedIds, true)
+                        && $this->isGranted(CourseVoter::USE_AS_TEMPLATE, $course)
+                    ) {
+                        $courseList[] = $toRow($course);
+                    }
+                }
+            }
+        }
+
         $results = ['items' => []];
         foreach ($courseList as $course) {
             $title = $course['title'];
@@ -1151,6 +1207,11 @@ class CourseController extends ToolBaseController
                     'courseId' => $course->getId(),
                 ]);
             }
+        } catch (AccessDeniedException $e) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], Response::HTTP_FORBIDDEN);
         } catch (Exception $e) {
             return new JsonResponse([
                 'success' => false,

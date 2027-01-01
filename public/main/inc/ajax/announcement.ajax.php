@@ -139,6 +139,17 @@ switch ($action) {
             }
         }
 
+        // The requested ids come from the client: only name people of this course.
+        $previewUsers = array_filter(
+            $previewUsers,
+            static fn ($userId) => is_numeric($userId) && CourseManager::is_user_subscribed_in_course(
+                (int) $userId,
+                $courseCode,
+                !empty($sessionId),
+                $sessionId
+            )
+        );
+
         if (isset($formParams['send_to_users_in_session']) && 1 == $formParams['send_to_users_in_session']) {
             $sessionList = SessionManager::get_session_by_course($currentCourseId);
 
@@ -217,7 +228,7 @@ switch ($action) {
                 if (!$isSessionGeneralCoach || api_is_element_in_the_session(TOOL_ANNOUNCEMENT, $itemId)) {
                     $announcement = $repo->find($itemId);
 
-                    if (!empty($announcement) && $course && $announcement->getFirstResourceLinkFromCourseSession($course)) {
+                    if (!empty($announcement) && AnnouncementManager::canModifyInContext($announcement)) {
                         $delete = true;
                         if (!empty($groupId) && $isTutor) {
                             /*if ($groupId != $result['to_group_id']) {

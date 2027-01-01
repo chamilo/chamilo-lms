@@ -10,10 +10,12 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Repository\ResourceFileRepository;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use ZipArchive;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -531,5 +533,137 @@ final class CDocumentApiTest extends AbstractApiTest
             $response->getStatusCode(),
             'Enrolled student with valid cid must pass the security expression.'
         );
+    }
+
+    public function testDownloadAllLeavesOutTheFilesOfAHiddenFolderForALearner(): void
+    {
+        $ctx = $this->bootstrapDocumentScenario('dl_all_hidden_folder');
+        $hiddenFolder = $this->createFolderDocument($ctx['course'], null, 'hidden-folder', ResourceLink::VISIBILITY_DRAFT);
+        $this->createFileDocument($ctx['course'], $hiddenFolder, 'in-hidden-folder.txt');
+        $this->createFileDocument($ctx['course'], null, 'at-the-root.txt');
+
+        $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['student']));
+        $client->request(
+            'POST',
+            '/api/documents/download-all?cid='.$ctx['course']->getId(),
+            [
+                'headers' => ['Accept' => 'application/zip', 'Content-Type' => 'application/json'],
+                'body' => json_encode(['rootNodeId' => $ctx['course']->getResourceNode()->getId()], JSON_THROW_ON_ERROR),
+            ]
+        );
+
+        $names = $this->zipEntryNames($client->getKernelBrowser()->getInternalResponse()->getContent());
+        $this->assertContains('at-the-root.txt', $names);
+        $this->assertNotContains('hidden-folder/in-hidden-folder.txt', $names, 'Hiding a folder must keep its files out of a learner\'s ZIP.');
+        $this->assertNotContains('hidden-folder/', $names);
+
+        $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacher']));
+        $client->request(
+            'POST',
+            '/api/documents/download-all?cid='.$ctx['course']->getId(),
+            [
+                'headers' => ['Accept' => 'application/zip', 'Content-Type' => 'application/json'],
+                'body' => json_encode(['rootNodeId' => $ctx['course']->getResourceNode()->getId()], JSON_THROW_ON_ERROR),
+            ]
+        );
+
+        $this->assertContains('hidden-folder/in-hidden-folder.txt', $this->zipEntryNames($client->getKernelBrowser()->getInternalResponse()->getContent()));
+    }
+
+    public function testDownloadSelectedLeavesOutTheFilesOfAHiddenSubfolderForALearner(): void
+    {
+        $ctx = $this->bootstrapDocumentScenario('dl_sel_hidden_folder');
+        $visibleFolder = $this->createFolderDocument($ctx['course'], null, 'visible-folder', ResourceLink::VISIBILITY_PUBLISHED);
+        $this->createFileDocument($ctx['course'], $visibleFolder, 'in-visible-folder.txt');
+        $hiddenFolder = $this->createFolderDocument($ctx['course'], $visibleFolder, 'hidden-subfolder', ResourceLink::VISIBILITY_DRAFT);
+        $this->createFileDocument($ctx['course'], $hiddenFolder, 'in-hidden-subfolder.txt');
+
+        $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['student']));
+        $client->request(
+            'POST',
+            '/api/documents/download-selected?cid='.$ctx['course']->getId(),
+            [
+                'headers' => ['Accept' => 'application/zip', 'Content-Type' => 'application/json'],
+                'body' => json_encode(['ids' => [$visibleFolder->getIid()], 'compressed' => true], JSON_THROW_ON_ERROR),
+            ]
+        );
+
+        $names = $this->zipEntryNames($client->getKernelBrowser()->getInternalResponse()->getContent());
+        $this->assertContains('visible-folder/in-visible-folder.txt', $names);
+        $this->assertNotContains('visible-folder/hidden-subfolder/in-hidden-subfolder.txt', $names, 'Hiding a folder must keep its files out of a learner\'s ZIP.');
+        $this->assertNotContains('visible-folder/hidden-subfolder/', $names);
+    }
+
+    private function createFolderDocument(Course $course, ?CDocument $parent, string $title, int $visibility): CDocument
+    {
+        $folder = (new CDocument())
+            ->setFiletype('folder')
+            ->setTitle($title)
+            ->setParent($parent ?? $course)
+            ->setCreator($this->getAdmin())
+            ->addCourseLink($course, null, null, $visibility)
+        ;
+        self::getContainer()->get(CDocumentRepository::class)->create($folder);
+
+        return $folder;
+    }
+
+    private function createFileDocument(Course $course, ?CDocument $parent, string $fileName): void
+    {
+        $documentRepo = self::getContainer()->get(CDocumentRepository::class);
+        $document = (new CDocument())
+            ->setFiletype('file')
+            ->setTitle($fileName)
+            ->setParent($parent ?? $course)
+            ->setCreator($this->getAdmin())
+            ->addCourseLink($course, null, null, ResourceLink::VISIBILITY_PUBLISHED)
+        ;
+        $documentRepo->create($document);
+        $documentRepo->addFileFromString($document, $fileName, 'text/plain', 'content of '.$fileName, true);
+    }
+
+    public function testSavingDocumentContentRespectsTheCourseQuota(): void
+    {
+        $course = $this->createCourse('Quota on save');
+        $course->setDiskQuota(1);
+        $this->getEntityManager()->flush();
+        $this->createFileDocument($course, null, 'quota.txt');
+        $document = self::getContainer()->get(CDocumentRepository::class)->findOneBy(['title' => 'quota.txt']);
+        $resourceFileId = $document->getResourceNode()->getFirstResourceFile()->getId();
+        $url = '/api/documents/'.$document->getIid().'?cid='.$course->getId();
+        $token = $this->getUserToken([]);
+
+        $this->createClientWithCredentials($token)->request('PUT', $url, [
+            'json' => ['contentFile' => str_repeat('A', 1200000)],
+        ]);
+        $this->assertResponseStatusCodeSame(400);
+        $resourceFile = self::getContainer()->get(ResourceFileRepository::class)->find($resourceFileId);
+        self::assertSame(\strlen('content of quota.txt'), $resourceFile->getSize());
+
+        $this->createClientWithCredentials($token)->request('PUT', $url, [
+            'json' => ['contentFile' => 'a longer content that still fits'],
+        ]);
+        $this->assertResponseIsSuccessful();
+    }
+
+    /**
+     * @return string[]
+     */
+    private function zipEntryNames(string $content): array
+    {
+        $path = tempnam(sys_get_temp_dir(), 'documents_zip_');
+        file_put_contents($path, $content);
+
+        $zip = new ZipArchive();
+        $this->assertTrue(true === $zip->open($path), 'The response must be a ZIP archive.');
+
+        $names = [];
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $names[] = (string) $zip->getNameIndex($i);
+        }
+        $zip->close();
+        @unlink($path);
+
+        return $names;
     }
 }

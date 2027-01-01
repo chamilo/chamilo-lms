@@ -16,6 +16,8 @@ use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 
 /**
  * Authorization policy coverage for "login as" (switch_user).
@@ -77,6 +79,40 @@ class LoginAsAuthorizationCheckerTest extends AbstractApiTest
 
         $this->assertTrue($this->decide($admin, $this->createUserOnUrl('login_as_child_learner', 'ROLE_STUDENT', $child)));
         $this->assertTrue($this->decide($admin, $this->createUserOnUrl('login_as_child_admin', 'ROLE_ADMIN', $child)));
+    }
+
+    public function testGlobalAdminOfAChildUrlOnlyImpersonatesTheUsersTheyMayEdit(): void
+    {
+        $main = $this->getAccessUrl();
+        $child = $this->createUrl('http://login-as-child.example.com/');
+        $scoped = $this->createUserOnUrl('login_as_scoped_global', 'ROLE_GLOBAL_ADMIN', $child);
+        $unrestricted = $this->createUserOnUrl('login_as_main_global', 'ROLE_GLOBAL_ADMIN', $main);
+
+        $this->assertFalse($this->decide($scoped, $unrestricted));
+        $this->assertFalse($this->decide($scoped, $this->createUserOnUrl('login_as_child_global', 'ROLE_GLOBAL_ADMIN', $child)));
+        $this->assertFalse($this->decide($scoped, $this->createUserOnUrl('login_as_main_admin', 'ROLE_ADMIN', $main)));
+        $this->assertFalse($this->decide($scoped, $this->createUserOnUrl('login_as_main_learner', 'ROLE_STUDENT', $main)));
+        $this->assertTrue($this->decide($scoped, $this->createUserOnUrl('login_as_child_admin', 'ROLE_ADMIN', $child)));
+        $this->assertTrue($this->decide($scoped, $this->createUserOnUrl('login_as_child_learner', 'ROLE_STUDENT', $child)));
+
+        $this->assertTrue($this->decide($unrestricted, $scoped));
+        $this->assertTrue($this->decide($unrestricted, $this->createUserOnUrl('login_as_child_learner_2', 'ROLE_STUDENT', $child)));
+    }
+
+    public function testTheFirewallRefusesTheSwitchToAGlobalAdminOfTheMainUrl(): void
+    {
+        $client = static::createClient();
+        $client->disableReboot();
+        $main = $this->getAccessUrl();
+        $scoped = $this->createUserOnUrl('switch_scoped', 'ROLE_GLOBAL_ADMIN', $this->createUrl('http://switch-child.example.com/'));
+        $this->createUserOnUrl('switch_main', 'ROLE_GLOBAL_ADMIN', $main);
+
+        $browser = $client->getKernelBrowser();
+        $browser->loginUser($scoped);
+        $browser->request('GET', '/?_switch_user=switch_main');
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame('switch_scoped', $this->loggedInUsername($browser));
     }
 
     // --- Session administrator paths ---------------------------------------------------
@@ -157,6 +193,19 @@ class LoginAsAuthorizationCheckerTest extends AbstractApiTest
     {
         $drh = $this->createUser('login_as_drh_2', '', '', 'ROLE_HR');
         $student = $this->createUser('login_as_unrelated_student');
+
+        $this->assertFalse($this->decide($drh, $student));
+    }
+
+    /**
+     * The HRM relation is platform-wide, so it must not reach an account of another portal.
+     */
+    public function testHrManagerCannotImpersonateFollowedStudentOfAnotherUrl(): void
+    {
+        $drh = $this->createUser('login_as_drh_url', '', '', 'ROLE_HR');
+        $student = $this->createUser('login_as_drh_foreign_student');
+        $this->linkRrhh($student, $drh);
+        $this->moveToOtherUrl($student);
 
         $this->assertFalse($this->decide($drh, $student));
     }
@@ -258,6 +307,13 @@ class LoginAsAuthorizationCheckerTest extends AbstractApiTest
         return $user;
     }
 
+    private function loggedInUsername(KernelBrowser $browser): ?string
+    {
+        $token = unserialize((string) $browser->getRequest()->getSession()->get('_security_main'));
+
+        return $token instanceof TokenInterface ? $token->getUserIdentifier() : null;
+    }
+
     private function allowSessionAdminLoginAsTeacher(string $value): void
     {
         self::getContainer()->get(SettingsManager::class)->updateSetting('session.allow_session_admin_login_as_teacher', $value);
@@ -269,6 +325,27 @@ class LoginAsAuthorizationCheckerTest extends AbstractApiTest
         $this->getEntityManager()->flush();
 
         return $user;
+    }
+
+    private function moveToOtherUrl(User $user, ?AccessUrl $url = null): AccessUrl
+    {
+        $em = $this->getEntityManager();
+        if (null === $url) {
+            $url = (new AccessUrl())
+                ->setUrl('https://other-portal.example.com/')
+                ->setDescription('')
+                ->setActive(1)
+                ->setCreator($this->getUser('admin'))
+                ->setParent($this->getAccessUrl())
+            ;
+            $em->persist($url);
+        }
+        foreach ($user->getPortals() as $portal) {
+            $portal->setUrl($url);
+        }
+        $em->flush();
+
+        return $url;
     }
 
     private function linkRrhh(User $student, User $drh): void

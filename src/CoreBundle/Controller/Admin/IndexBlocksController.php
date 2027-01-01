@@ -15,7 +15,9 @@ use Chamilo\CoreBundle\Event\AbstractEvent;
 use Chamilo\CoreBundle\Event\AdminBlockDisplayedEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\PageCategoryRepository;
 use Chamilo\CoreBundle\Repository\PageRepository;
@@ -48,7 +50,9 @@ class IndexBlocksController extends BaseController
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly PluginRepository $pluginRepository,
         private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly AccessUrlScopeHelper $accessUrlScope,
         private readonly AccessUrlRepository $accessUrlRepository,
+        private readonly UserHelper $userHelper,
         AuthenticationConfigHelper $authConfigHelper,
     ) {
         $this->isLdapActive = $authConfigHelper->getLdapConfig()['enabled'];
@@ -678,17 +682,21 @@ class IndexBlocksController extends BaseController
             'label' => $this->translator->trans('Colors'),
         ];
 
-        $items[] = [
-            'class' => 'item-file-info',
-            'url' => '/admin/files_info',
-            'label' => $this->translator->trans('File info'),
-        ];
+        // These pages show the files of all the access URLs, see AdminController::denyAccessUnlessAllUrlsAdmin().
+        $user = $this->userHelper->getCurrent();
+        if (!$this->accessUrlHelper->isMultiple() || (null !== $user && $this->accessUrlScope->isUnrestricted($user))) {
+            $items[] = [
+                'class' => 'item-file-info',
+                'url' => '/admin/files_info',
+                'label' => $this->translator->trans('File info'),
+            ];
 
-        $items[] = [
-            'class' => 'item-resources-info',
-            'url' => '/admin/resources_info',
-            'label' => $this->translator->trans('Resources by type'),
-        ];
+            $items[] = [
+                'class' => 'item-resources-info',
+                'url' => '/admin/resources_info',
+                'label' => $this->translator->trans('Resources by type'),
+            ];
+        }
 
         $items[] = [
             'class' => 'item-list-icons',

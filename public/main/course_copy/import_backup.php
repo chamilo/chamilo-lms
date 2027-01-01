@@ -43,6 +43,15 @@ echo Display::page_header($nameTools);
 $action = isset($_POST['action']) ? $_POST['action'] : '';
 $importOption = isset($_POST['import_option']) ? $_POST['import_option'] : '';
 
+// A teacher may only pick a server backup of their own, as listed by the form.
+$assertServerBackup = static function (string $file) use ($isPlatformAdmin): void {
+    if (!$isPlatformAdmin
+        && !in_array($file, array_column(CourseArchiver::getAvailableBackups(api_get_user_id()), 'file'), true)
+    ) {
+        api_not_allowed(true);
+    }
+};
+
 /* MAIN CODE */
 $filename = '';
 if (Security::check_token('post') && ('course_select_form' === $action || 'full_backup' === $importOption)) {
@@ -57,7 +66,8 @@ if (Security::check_token('post') && ('course_select_form' === $action || 'full_
         $course = CourseSelectForm::get_posted_course(null, null, null, $course);
     } else {
         if ('server' === $_POST['backup_type']) {
-            $filename = $_POST['backup_server'];
+            $filename = (string) $_POST['backup_server'];
+            $assertServerBackup($filename);
             $delete_file = false;
         } else {
             if (0 == $_FILES['backup']['error']) {
@@ -79,6 +89,7 @@ if (Security::check_token('post') && ('course_select_form' === $action || 'full_
         }
     }
     if (!$error && is_object($course) && $course->has_resources()) {
+        CourseArchiver::forgetDestinationIds($course);
         $cr = new CourseRestorer($course);
         $cr->set_file_option($_POST['same_file_name_option']);
         $cr->restore();
@@ -117,7 +128,8 @@ if (Security::check_token('post') && ('course_select_form' === $action || 'full_
     Security::clear_token();
 
     if ('server' === $_POST['backup_type']) {
-        $filename = $_POST['backup_server'];
+        $filename = (string) $_POST['backup_server'];
+        $assertServerBackup($filename);
         $delete_file = false;
     } else {
         $filename = CourseArchiver::importUploadedFile($_FILES['backup']['tmp_name']);

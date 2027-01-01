@@ -59,6 +59,10 @@ $list_Registerister_user = '';
 $list_not_Registerister_user = '';
 
 if (isset($_REQUEST['Registerister'])) {
+    // Only platform administrators may subscribe themselves to a course.
+    if (!api_is_platform_admin() && (int) $_REQUEST['user_id'] === api_get_user_id()) {
+        api_not_allowed(true);
+    }
     $userInfo = api_get_user_info($_REQUEST['user_id']);
     if ($userInfo) {
         // Global hosting limit applies only when NOT in a session.
@@ -137,6 +141,9 @@ if (isset($_POST['action'])) {
             if (is_array($_POST['user'])) {
                 // Normalize user IDs list (avoid duplicates)
                 $selectedUserIds = array_unique(array_map('intval', $_POST['user']));
+                if (!api_is_platform_admin()) {
+                    $selectedUserIds = array_diff($selectedUserIds, [api_get_user_id()]);
+                }
 
                 $isSuscribe = [];
                 $errorMessages = [];

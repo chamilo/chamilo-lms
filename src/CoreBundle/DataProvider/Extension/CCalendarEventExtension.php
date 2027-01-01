@@ -21,6 +21,7 @@ use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
+use Doctrine\ORM\Query\Expr\Andx;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Bundle\SecurityBundle\Security;
 use UserGroupModel;
@@ -82,7 +83,62 @@ final class CCalendarEventExtension implements QueryCollectionExtensionInterface
             $this->addPersonalCalendarConditions($qb, $user);
             $this->addCourseConditions($qb, $user, $accessUrl);
             $this->addSessionConditions($qb, $user, $accessUrl);
+
+            return;
         }
+
+        if ($inCourseBase && $user && !$this->canSeeAllCourseEvents(!empty($groupId))) {
+            // Inside a group, GroupContextQueryExtension already requires a link to that group.
+            $recipients = empty($groupId)
+                ? $this->getRecipientCondition($qb, $user, $this->agendaHelper->getGroupIdList($user, (int) $courseId), true)
+                : $this->getRecipientCondition($qb, $user, [(int) $groupId], false);
+
+            $qb->andWhere($recipients);
+        }
+    }
+
+    /**
+     * Course editors see the events sent to any user or group, as in Agenda::getCourseEvents().
+     * The context roles are read from the User, see CourseLinkExtensionTrait::canViewDraftResources().
+     */
+    private function canSeeAllCourseEvents(bool $inGroup): bool
+    {
+        $roles = $this->security->getUser()?->getRoles() ?? [];
+
+        return $this->security->isGranted('ROLE_ADMIN')
+            || \in_array('ROLE_CURRENT_COURSE_TEACHER', $roles, true)
+            || \in_array('ROLE_CURRENT_COURSE_SESSION_TEACHER', $roles, true)
+            || ($inGroup && \in_array('ROLE_CURRENT_COURSE_GROUP_TEACHER', $roles, true));
+    }
+
+    /**
+     * A course link sent to a user or a group is only for that user, or for the members and
+     * tutors of that group.
+     *
+     * @param list<int> $groupIdList the groups of the user that may receive the event
+     */
+    private function getRecipientCondition(QueryBuilder $qb, User $user, array $groupIdList, bool $withoutGroup): Andx
+    {
+        $qb->setParameter('recipient_user', $user->getId());
+
+        $groupCondition = $qb->expr()->orX();
+
+        if ($withoutGroup) {
+            $groupCondition->add($qb->expr()->isNull('resource_links.group'));
+        }
+
+        if ($groupIdList) {
+            $groupCondition->add($qb->expr()->in('resource_links.group', ':recipient_group_list'));
+            $qb->setParameter('recipient_group_list', $groupIdList);
+        }
+
+        return $qb->expr()->andX(
+            $qb->expr()->orX(
+                $qb->expr()->isNull('resource_links.user'),
+                $qb->expr()->eq('resource_links.user', ':recipient_user')
+            ),
+            $groupCondition
+        );
     }
 
     private function addPersonalCalendarConditions(QueryBuilder $qb, User $user): void
@@ -162,7 +218,8 @@ final class CCalendarEventExtension implements QueryCollectionExtensionInterface
                 ->orWhere(
                     $qb->expr()->andX(
                         $qb->expr()->in('resource_links.course', ':course_id_list'),
-                        $qb->expr()->isNull('resource_links.session')
+                        $qb->expr()->isNull('resource_links.session'),
+                        $this->getRecipientCondition($qb, $user, $this->agendaHelper->getGroupIdList($user), true)
                     )
                 )
                 ->setParameter('course_id_list', $courseIdList)
@@ -206,7 +263,12 @@ final class CCalendarEventExtension implements QueryCollectionExtensionInterface
         }
 
         if ($sessionConditions->count() > 0) {
-            $qb->orWhere($sessionConditions);
+            $qb->orWhere(
+                $qb->expr()->andX(
+                    $sessionConditions,
+                    $this->getRecipientCondition($qb, $user, $this->agendaHelper->getGroupIdList($user), true)
+                )
+            );
         }
     }
 }

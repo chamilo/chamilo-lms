@@ -224,6 +224,14 @@ class UserRemoteServicePlugin extends Plugin
     }
 
     /**
+     * Whether the salt is set: without it, no key may be derived, shown or used.
+     */
+    public function isConfigured(): bool
+    {
+        return '' !== trim((string) $this->salt());
+    }
+
+    /**
      * Generates the service HTML table.
      *
      * @return string
@@ -239,6 +247,7 @@ class UserRemoteServicePlugin extends Plugin
                     get_lang('ServiceTitle'),
                     get_lang('ServiceURL'),
                     get_lang('RedirectAccessURL'),
+                    $this->get_lang('VerificationKey'),
                 ],
                 null,
                 'th'
@@ -248,6 +257,9 @@ class UserRemoteServicePlugin extends Plugin
                     $service->getTitle(),
                     $service->getURL(),
                     $service->getAccessURL($this->get_name()),
+                    $this->isConfigured()
+                        ? $service->getVerificationKey((string) $this->salt())
+                        : $this->get_lang('ConfigureSaltFirst'),
                 ]);
             }
             $html = $table->toHtml();
@@ -287,7 +299,7 @@ class UserRemoteServicePlugin extends Plugin
 </div>',
             $this->getService(
                 $this->getActiveServiceId()
-            )->getCustomUserURL($userInfo['username'], $userInfo['id'], $this->salt())
+            )->getCustomUserURL($userInfo['username'], (int) $userInfo['id'], $this->salt())
         );
     }
 
@@ -304,6 +316,6 @@ class UserRemoteServicePlugin extends Plugin
 
         return $this->getService(
                 $this->getActiveServiceId()
-            )->getCustomUserRedirectURL($userInfo['id'], $this->salt());
+            )->getCustomUserRedirectURL((int) $userInfo['id'], $userInfo['username'], $this->salt());
     }
 }

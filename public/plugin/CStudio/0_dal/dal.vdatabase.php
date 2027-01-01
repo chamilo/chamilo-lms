@@ -91,6 +91,34 @@ class VirtualDatabase
         return $val;
     }
 
+    /**
+     * Value of $field in the LAST row of a SELECT run with bound parameters, '' when there is no row.
+     *
+     * @param array<string, mixed> $params
+     */
+    public function fetchValue(string $sql, string $field, array $params = []): mixed
+    {
+        $val = '';
+        foreach (Database::getConnection()->fetchAllAssociative($sql, $params) as $row) {
+            $val = $row[$field];
+        }
+
+        return $val;
+    }
+
+    /**
+     * Inserts one row with bound values and returns its auto-increment id.
+     *
+     * @param array<string, mixed> $values column => value, the column names being fixed by the caller
+     */
+    public function insertRow(string $table, array $values): int
+    {
+        $connection = Database::getConnection();
+        $connection->insert($table, $values);
+
+        return (int) $connection->lastInsertId();
+    }
+
     public function moo_correct_sql($sql)
     {
         global $CFG;

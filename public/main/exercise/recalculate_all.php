@@ -3,6 +3,8 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\TrackEExercise;
+use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 
 require_once __DIR__.'/../inc/global.inc.php';
 
@@ -14,12 +16,18 @@ if (!isset($_REQUEST['exercise'])) {
 
 $exerciseId = (int) $_REQUEST['exercise'];
 
-$is_allowedToEdit = api_is_allowed_to_edit(null, true) ||
-    api_is_drh() ||
-    api_is_student_boss() ||
-    api_is_session_admin();
+if (!ExerciseLib::exerciseBelongsToCourse($exerciseId, api_get_course_int_id(), api_get_session_id())) {
+    api_not_allowed(true);
+}
 
-if (!$is_allowedToEdit) {
+// Overwriting scores is a write: it takes an actual course/session teacher or coach, never a platform-wide role,
+// and the token of the report page.
+$canManageAttempts = Container::$container->get(IsAllowedToEditHelper::class)->check(tutor: true, coach: true, sessionCoach: true);
+
+if (!$canManageAttempts
+    || !Security::check_token('request', null, 'exercise')
+    || api_resource_is_locked_by_gradebook($exerciseId, LINK_EXERCISE)
+) {
     api_not_allowed(true);
 }
 

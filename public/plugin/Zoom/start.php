@@ -74,11 +74,20 @@ if ($isManager) {
     switch ($action) {
         case 'delete':
             $meeting = $plugin->getMeetingRepository()->findOneBy(['meetingId' => $_REQUEST['meetingId']]);
-            if ($meeting && $meeting->isCourseMeeting()) {
+            // The meeting must belong to the course, session and group being browsed, and the link must carry this
+            // page's token.
+            if ($meeting
+                && $meeting->isCourseMeeting()
+                && $plugin->meetingMatchesCurrentCourseContext($meeting)
+                && Security::check_token('get')
+            ) {
                 $plugin->deleteMeeting($meeting, api_get_self().'?'.api_get_cidreq());
             }
             break;
     }
+
+    // A fresh token for the delete links below (the one checked above, if any, is spent).
+    $tpl->assign('delete_token', Security::get_token());
 
     $user = api_get_user_entity(api_get_user_id());
 

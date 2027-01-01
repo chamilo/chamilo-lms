@@ -21,6 +21,7 @@ use Chamilo\CoreBundle\Entity\ResourceInterface;
 use Chamilo\CoreBundle\Entity\ResourceShowCourseResourcesInSessionInterface;
 use Chamilo\CoreBundle\Filter\CidFilter;
 use Chamilo\CoreBundle\Filter\SidFilter;
+use Chamilo\CoreBundle\State\CToolIntroStateProcessor;
 use Chamilo\CourseBundle\Repository\CToolIntroRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Stringable;
@@ -33,6 +34,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Get(security: "is_granted('VIEW', object.resourceNode)"),
         new Put(
             security: "is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_CURRENT_COURSE_SESSION_TEACHER')",
+            processor: CToolIntroStateProcessor::class,
         ),
         new GetCollection(
             openapi: new Operation(
@@ -55,7 +57,10 @@ use Symfony\Component\Validator\Constraints as Assert;
                 ),
             ],
         ),
-        new Post(security: "is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_CURRENT_COURSE_SESSION_TEACHER')"),
+        new Post(
+            security: "is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_CURRENT_COURSE_SESSION_TEACHER')",
+            processor: CToolIntroStateProcessor::class,
+        ),
     ],
     normalizationContext: [
         'groups' => ['c_tool_intro:read'],

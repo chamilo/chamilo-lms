@@ -320,17 +320,11 @@ EOT;
         $search_term = Database::escape_string($search_term);
         $course_table = Database::get_main_table(TABLE_MAIN_COURSE);
 
-        if (api_is_anonymous()) {
-            $course_fiter = 'visibility = '.COURSE_VISIBILITY_OPEN_WORLD;
-        } else {
-            $course_fiter = 'visibility = '.COURSE_VISIBILITY_OPEN_WORLD.' OR ';
-            $course_fiter .= 'visibility = '.COURSE_VISIBILITY_OPEN_PLATFORM.' OR ';
-            $course_fiter .= '(visibility = '.COURSE_VISIBILITY_REGISTERED.' AND subscribe = 1)';
-        }
+        $course_fiter = $this->getOfferedCoursesCondition();
 
         $sql = <<<EOT
                 SELECT * FROM $course_table
-                WHERE ($course_fiter) AND (code LIKE '%$search_term%' OR visual_code LIKE '%$search_term%' OR title LIKE '%$search_term%' OR tutor_name LIKE '%$search_term%')
+                WHERE $course_fiter AND (code LIKE '%$search_term%' OR visual_code LIKE '%$search_term%' OR title LIKE '%$search_term%' OR tutor_name LIKE '%$search_term%')
                 ORDER BY title, visual_code ASC
 EOT;
 
@@ -350,6 +344,34 @@ EOT;
         }
 
         return $result;
+    }
+
+    /**
+     * Whether the course is one that the search offers to the current user on this access URL.
+     */
+    public function isCourseOffered(int $courseId): bool
+    {
+        $courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
+        $condition = $this->getOfferedCoursesCondition();
+        $result = Database::query("SELECT id FROM $courseTable WHERE $condition AND id = $courseId");
+
+        return Database::num_rows($result) > 0;
+    }
+
+    private function getOfferedCoursesCondition(): string
+    {
+        if (api_is_anonymous()) {
+            $visibility = 'visibility = '.COURSE_VISIBILITY_OPEN_WORLD;
+        } else {
+            $visibility = 'visibility = '.COURSE_VISIBILITY_OPEN_WORLD.' OR ';
+            $visibility .= 'visibility = '.COURSE_VISIBILITY_OPEN_PLATFORM.' OR ';
+            $visibility .= '(visibility = '.COURSE_VISIBILITY_REGISTERED.' AND subscribe = 1)';
+        }
+
+        $urlCourses = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
+        $urlId = (int) api_get_current_access_url_id();
+
+        return "($visibility) AND id IN (SELECT c_id FROM $urlCourses WHERE access_url_id = $urlId)";
     }
 
     /**

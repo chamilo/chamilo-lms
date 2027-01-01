@@ -43,6 +43,12 @@ $sessionCategory = $session->getCategory();
 $action = $_GET['action'] ?? null;
 $url_id = api_get_current_access_url_id();
 
+// Every action below changes data through a GET link: legacy pages are not covered by CsrfProtectionListener.
+$token = Security::get_existing_token();
+if (null !== $action && !Security::check_token('get')) {
+    api_not_allowed(true);
+}
+
 switch ($action) {
     case 'move_up':
         SessionManager::moveUp($sessionId, $_GET['course_id']);
@@ -55,7 +61,11 @@ switch ($action) {
         exit;
         break;
     case 'add_user_to_url':
-        $user_id = $_REQUEST['user_id'];
+        // Giving a user access to this URL is not a session management right (a session coach reaches this page).
+        if (!api_is_platform_admin()) {
+            api_not_allowed(true);
+        }
+        $user_id = (int) ($_REQUEST['user_id'] ?? 0);
         $result = UrlManager::add_user_to_url($user_id, $url_id);
         $user_info = api_get_user_info($user_id);
         if ($result) {
@@ -187,7 +197,7 @@ if (0 === $session->getNbrCourses()) {
                 ),
                 !$count
                     ? '#'
-                    : api_get_self().'?id_session='.$sessionId.'&course_id='.$courseId.'&action=move_up'
+                    : api_get_self().'?id_session='.$sessionId.'&course_id='.$courseId.'&action=move_up&sec_token='.$token
             );
 
             $orderButtons .= Display::url(
@@ -200,7 +210,7 @@ if (0 === $session->getNbrCourses()) {
                 ),
                 $count + 1 == count($courses)
                     ? '#'
-                    : api_get_self().'?id_session='.$sessionId.'&course_id='.$courseId.'&action=move_down'
+                    : api_get_self().'?id_session='.$sessionId.'&course_id='.$courseId.'&action=move_down&sec_token='.$token
             );
         }
 
@@ -265,7 +275,7 @@ if (0 === $session->getNbrCourses()) {
         );*/
         $courseItem .= Display::url(
             Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, 22, get_lang('Delete')),
-            api_get_self()."?id_session=$sessionId&action=delete&idChecked[]={$courseCode}",
+            api_get_self()."?id_session=$sessionId&action=delete&idChecked[]={$courseCode}&sec_token=$token",
             [
                 'onclick' => "javascript:if(!confirm('".get_lang('Please confirm your choice')."')) return false;",
             ]
@@ -324,7 +334,7 @@ if (!empty($sessionRelUsers)) {
 
         $removeLink = Display::url(
             Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, 22, get_lang('Delete')),
-            api_get_self().'?id_session='.$sessionId.'&action=delete&user='.$userId,
+            api_get_self().'?id_session='.$sessionId.'&action=delete&user='.$userId.'&sec_token='.$token,
             ['onclick' => "javascript:if(!confirm('".get_lang('Please confirm your choice')."')) return false;"]
         );
 

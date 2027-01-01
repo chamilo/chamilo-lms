@@ -54,12 +54,18 @@ class UsergroupVoter extends Voter
             return false;
         }
 
+        /** @var Usergroup $usergroup */
+        $usergroup = $subject;
+
+        // A group of another portal is never reachable, admin or not. A group not yet persisted has nothing to
+        // scope.
+        if (null !== $usergroup->getId() && !$this->usergroupRepository->isGroupInCurrentAccessUrl($usergroup->getId())) {
+            return false;
+        }
+
         if ($this->security->isGranted('ROLE_ADMIN')) {
             return true;
         }
-
-        /** @var Usergroup $usergroup */
-        $usergroup = $subject;
 
         return match ($attribute) {
             self::EDIT => $this->canEdit($usergroup, $currentUser),

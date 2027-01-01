@@ -173,9 +173,12 @@ if ($action === 'list_documents') {
             }
 
             $docId = $doc instanceof CDocument ? $doc->getIid() : $doc->getId();
+            // Never leak the server's own filesystem layout to the client: resolve a proper
+            // web-reachable download URL through the resource routing system instead.
+            $docRepo = $em->getRepository($doc::class);
             $out[] = [
                 'id'       => $docId,
-                'url'      => $diskPath,
+                'url'      => $docRepo->getResourceFileDownloadUrl($doc),
                 'filename' => $orig,
                 'size'     => @filesize($diskPath) ?: null,
             ];
@@ -277,10 +280,17 @@ try {
         exit;
     }
 
-    $pluginTitle = $_POST['plugin'] ?? '';
+    $pluginTitle = is_string($_POST['plugin'] ?? null) ? $_POST['plugin'] : '';
     if ($pluginTitle === '') {
         http_response_code(400);
         echo json_encode(['success' => false, 'error' => 'Missing plugin parameter']);
+        exit;
+    }
+
+    // The plugin name must be validated before it is used to build any file path.
+    if (!AppPlugin::isValidPluginName($pluginTitle)) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'error' => 'Invalid plugin parameter']);
         exit;
     }
 

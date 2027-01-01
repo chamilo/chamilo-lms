@@ -1750,7 +1750,7 @@ class learnpath
         if ($allow) {
             if (api_is_allowed_to_edit() ||
                 api_is_platform_admin(true) ||
-                api_is_drh() ||
+                api_is_hrm_of_course($courseId, $sessionId) ||
                 api_is_coach($sessionId, $courseId, false)
             ) {
                 return false;
@@ -2428,16 +2428,17 @@ class learnpath
                     $studentResponseFormatted = implode(',', $content_student_response);
                 }
 
+                // Every value comes from the SCORM runtime (learner-controlled): escape it for HTML output.
                 $list[] = [
                     'order_id' => $row['order_id'] + 1,
-                    'id' => urldecode($row['interaction_id']), //urldecode because they often have %2F or stuff like that
-                    'type' => $row['interaction_type'],
-                    'time' => $row['completion_time'],
+                    'id' => htmlspecialchars(urldecode($row['interaction_id']), ENT_QUOTES), //urldecode because they often have %2F or stuff like that
+                    'type' => htmlspecialchars($row['interaction_type'], ENT_QUOTES),
+                    'time' => htmlspecialchars($row['completion_time'], ENT_QUOTES),
                     'correct_responses' => '', // Hide correct responses from students.
                     'student_response' => $row['student_response'],
-                    'result' => $row['result'],
-                    'latency' => $row['latency'],
-                    'student_response_formatted' => $studentResponseFormatted,
+                    'result' => htmlspecialchars($row['result'], ENT_QUOTES),
+                    'latency' => htmlspecialchars($row['latency'], ENT_QUOTES),
+                    'student_response_formatted' => htmlspecialchars($studentResponseFormatted, ENT_QUOTES),
                 ];
             }
         }
@@ -2511,11 +2512,11 @@ class learnpath
             while ($row = Database::fetch_array($res)) {
                 $list[] = [
                     'order_id' => $row['order_id'] + 1,
-                    'objective_id' => urldecode($row['objective_id']), // urldecode() because they often have %2F
+                    'objective_id' => htmlspecialchars(urldecode($row['objective_id']), ENT_QUOTES), // urldecode() because they often have %2F
                     'score_raw' => $row['score_raw'],
                     'score_max' => $row['score_max'],
                     'score_min' => $row['score_min'],
-                    'status' => $row['status'],
+                    'status' => htmlspecialchars($row['status'], ENT_QUOTES),
                 ];
             }
         }
@@ -2882,7 +2883,8 @@ class learnpath
                 INNER JOIN $lp_item_table li
                 ON (li.lp_id = l.iid)
         		WHERE
-        		    li.iid = $item_id
+        		    li.iid = $item_id AND
+        		    l.iid = ".(int) $this->get_id()."
         		";
         $res = Database::query($sql);
         if (Database::num_rows($res) > 0) {
@@ -3428,7 +3430,7 @@ class learnpath
         if ($allow) {
             if (api_is_allowed_to_edit() ||
                 api_is_platform_admin(true) ||
-                api_is_drh() ||
+                api_is_hrm_of_course() ||
                 api_is_coach(api_get_session_id(), api_get_course_int_id())
             ) {
                 return true;
@@ -3555,7 +3557,7 @@ class learnpath
     public static function toggleCategoryVisibility($id, $visibility = 1)
     {
         $repo = Container::getLpCategoryRepository();
-        $resource = $repo->find($id);
+        $resource = self::getCategoryOfCurrentCourse((int) $id);
 
         if (!$resource) {
             return false;
@@ -3604,6 +3606,135 @@ class learnpath
     }
 
     /**
+     * True when the user is a learner of the course: subscribed to it, or a student of a session containing it
+     * (that session only when $sessionId is given).
+     */
+    public static function userIsLearnerOfCourse(int $userId, int $courseId, int $sessionId = 0): bool
+    {
+        if ($userId <= 0 || $courseId <= 0) {
+            return false;
+        }
+
+        $conn = Database::getManager()->getConnection();
+        if ($sessionId <= 0 && $conn->fetchOne(
+            'SELECT 1 FROM course_rel_user WHERE user_id = ? AND c_id = ? LIMIT 1',
+            [$userId, $courseId]
+        )) {
+            return true;
+        }
+
+        $sql = 'SELECT 1 FROM session_rel_course_rel_user WHERE user_id = ? AND c_id = ? AND status = ?';
+        $params = [$userId, $courseId, SessionEntity::STUDENT];
+        if ($sessionId > 0) {
+            $sql .= ' AND session_id = ?';
+            $params[] = $sessionId;
+        }
+
+        return false !== $conn->fetchOne($sql.' LIMIT 1', $params);
+    }
+
+    /**
+     * True when the viewer is a course coach of a session that has the target user as a student in the course,
+     * or the general coach of such a session ($sessionId = 0: any session, otherwise that one only).
+     */
+    public static function isCoachOfLearnerInCourse(int $viewerId, int $targetUserId, int $courseId, int $sessionId = 0): bool
+    {
+        $conn = Database::getManager()->getConnection();
+        $extra = $sessionId > 0 ? ' AND student.session_id = '.(int) $sessionId : '';
+
+        $courseCoach = $conn->fetchOne(
+            'SELECT 1 FROM session_rel_course_rel_user coach
+             INNER JOIN session_rel_course_rel_user student
+                ON student.session_id = coach.session_id AND student.c_id = coach.c_id
+             WHERE coach.user_id = ? AND coach.status = ? AND coach.c_id = ?
+                AND student.user_id = ? AND student.status = ?'.$extra.' LIMIT 1',
+            [$viewerId, SessionEntity::COURSE_COACH, $courseId, $targetUserId, SessionEntity::STUDENT]
+        );
+        if (false !== $courseCoach) {
+            return true;
+        }
+
+        return false !== $conn->fetchOne(
+            'SELECT 1 FROM session_rel_user general
+             INNER JOIN session_rel_course_rel_user student ON student.session_id = general.session_id
+             WHERE general.user_id = ? AND general.relation_type = ?
+                AND student.user_id = ? AND student.c_id = ? AND student.status = ?'.$extra.' LIMIT 1',
+            [$viewerId, SessionEntity::GENERAL_COACH, $targetUserId, $courseId, SessionEntity::STUDENT]
+        );
+    }
+
+    /**
+     * True when the viewer may see the learning path statistics of the target user in the course (and session):
+     * the user himself, or, for a user who is a learner of that course/session, a teacher of the course, a coach
+     * (course or general) of a session with that learner in that course, his student boss or the human resources
+     * manager following him. Platform and session administrators are checked by the caller (they depend on the
+     * session of the request).
+     */
+    public static function mayViewStatsOfUser(int $viewerId, int $targetUserId, int $courseId, int $sessionId = 0): bool
+    {
+        if ($viewerId <= 0 || $targetUserId <= 0) {
+            return false;
+        }
+        if ($viewerId === $targetUserId) {
+            return true;
+        }
+        if (!self::userIsLearnerOfCourse($targetUserId, $courseId, $sessionId)) {
+            return false;
+        }
+
+        return CourseManager::isCourseTeacher($viewerId, $courseId)
+            || self::isCoachOfLearnerInCourse($viewerId, $targetUserId, $courseId, $sessionId)
+            || UserManager::userIsBossOfStudent($viewerId, $targetUserId)
+            || UserManager::is_user_followed_by_drh($targetUserId, $viewerId);
+    }
+
+    /**
+     * True when the item view's own (user, course, learning path) is exactly the one given AND $actorId is
+     * actually authorized to view it in the item view's OWN session -- required before trusting any attempt
+     * data resolved from an item-view id taken straight from the request (e.g. extend_attempt_id in
+     * my_space/lp_tracking.php), so an actor already authorized for that user/course/lp cannot pull another
+     * student's (or another course's/learning path's) attempt data by supplying an unrelated item-view id.
+     *
+     * The caller's own request/ambient session id is deliberately NOT accepted as a parameter here: a page-level
+     * gate may legitimately pass for $session_id = 0 (course-wide roles, or "coaches SOME session" -- see
+     * mayViewStatsOfUser()), but that does not mean every session's attempt data is authorized. Only the item
+     * view's REAL session (read from the entity itself, never attacker-controlled) is used: a platform admin,
+     * the learner themself, the course teacher, and a boss/HRM relation are course-wide and bypass unconditionally;
+     * anything else (a session coach, a session admin) is scoped strictly to the session they actually
+     * coach/manage -- never to a different session of the same user/course/lp, and never to a non-session
+     * (base-course) item view just because they coach or manage some unrelated session.
+     */
+    public static function itemViewBelongsTo(CLpItemView $itemView, int $actorId, int $userId, int $courseId, int $lpId): bool
+    {
+        $view = $itemView->getView();
+
+        if ($userId !== (int) $view->getUser()->getId()
+            || $courseId !== (int) $view->getCourse()->getId()
+            || $lpId !== (int) $view->getLp()->getIid()
+        ) {
+            return false;
+        }
+
+        if (api_is_platform_admin()
+            || $actorId === $userId
+            || CourseManager::isCourseTeacher($actorId, $courseId)
+            || UserManager::userIsBossOfStudent($actorId, $userId)
+            || UserManager::is_user_followed_by_drh($userId, $actorId)
+        ) {
+            return true;
+        }
+
+        $viewSessionId = (int) ($view->getSession()?->getId() ?? 0);
+        if ($viewSessionId <= 0) {
+            return false;
+        }
+
+        return (self::isCoachOfLearnerInCourse($actorId, $userId, $courseId, $viewSessionId)
+                || SessionManager::canManageSessionId($viewSessionId))
+            && self::userIsLearnerOfCourse($userId, $courseId, $viewSessionId);
+    }
+
+    /**
      * Show or hide the learnpath category on the course homepage.
      *
      * @param int $id
@@ -3612,9 +3743,8 @@ class learnpath
      */
     public static function toggleCategoryPublish($id)
     {
-        $repo = Container::getLpCategoryRepository();
-        /** @var CLpCategory|null $lp */
-        $category = $repo->find($id);
+        /** @var CLpCategory|null $category */
+        $category = self::getCategoryOfCurrentCourse((int) $id);
 
         if (null === $category) {
             return false;
@@ -5355,6 +5485,12 @@ class learnpath
             $id = (int) $_REQUEST['document_id'];
             /** @var CDocument $document */
             $document = $repo->find($id);
+            // The learning path right does not extend to the documents it points to
+            if (null === $document
+                || !Container::getAuthorizationChecker()->isGranted('EDIT', $document->getResourceNode())
+            ) {
+                api_not_allowed(true);
+            }
             if ($document->getResourceNode()->hasEditableTextContent()) {
                 $repo->updateResourceFileContent($document, $_REQUEST['content_lp']);
             }
@@ -7113,6 +7249,14 @@ document.addEventListener("DOMContentLoaded", function () {
         $selfUrl = api_get_self();
         $courseIdReq = api_get_cidreq();
         $userInfo = api_get_user_info();
+        $createLinkUrl = api_get_path(WEB_PATH).'resources/links/'.(int) $course?->getResourceNode()?->getId().'/create?'
+            .http_build_query([
+                'cid' => api_get_course_int_id(),
+                'sid' => $sessionId,
+                'gid' => api_get_group_id(),
+                'origin' => 'learnpath',
+                'lp_id' => $this->lp_id,
+            ]);
 
         $moveEverywhereIcon = Display::getMdiIcon('cursor-move', 'ch-tool-icon', '', 16, get_lang('Move'));
 
@@ -7147,7 +7291,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <li class="list-group-item lp_resource_element border-gray-25 disable_drag ">
                 '.Display::getMdiIcon(ObjectIcon::LINK, 'ch-tool-icon', null, ICON_SIZE_SMALL).'
                 <a
-                href="'.api_get_path(WEB_CODE_PATH).'link/link.php?'.$courseIdReq.'&action=addlink&lp_id='.$this->lp_id.'"
+                href="'.$createLinkUrl.'"
                 title="'.get_lang('Add a link').'">'.
                 get_lang('Add a link').'
                 </a>
@@ -7761,6 +7905,99 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /**
+     * True when the category (id from the request) is linked to the current course and session context.
+     */
+    public static function categoryBelongsToCurrentCourse(int $id): bool
+    {
+        return $id > 0 && null !== self::getCategoryOfCurrentCourse($id);
+    }
+
+    /**
+     * True when the item is one of the items of the given learning path.
+     */
+    public static function lpItemBelongsToLp(int $itemId, int $lpId): bool
+    {
+        if ($itemId <= 0 || $lpId <= 0) {
+            return false;
+        }
+
+        /** @var CLpItem|null $item */
+        $item = Container::getLpItemRepository()->find($itemId);
+
+        return null !== $item && $lpId === (int) $item->getLp()->getIid();
+    }
+
+    /**
+     * True when the learning path (id from the request) is linked to the current course or its active session.
+     */
+    public static function lpBelongsToCurrentCourse(int $id): bool
+    {
+        $course = api_get_course_entity();
+        if ($id <= 0 || null === $course) {
+            return false;
+        }
+
+        /** @var CLp|null $lp */
+        $lp = Container::getLpRepository()->find($id);
+        $node = $lp?->getResourceNode();
+        if (null === $node) {
+            return false;
+        }
+
+        $courseId = (int) $course->getId();
+        $sessionId = (int) api_get_session_id();
+        foreach ($node->getResourceLinks() as $link) {
+            $linkCourseId = (int) ($link->getCourse()?->getId() ?? 0);
+            $linkSessionId = (int) ($link->getSession()?->getId() ?? 0);
+            if ($courseId === $linkCourseId && (0 === $linkSessionId || ($sessionId > 0 && $sessionId === $linkSessionId))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Finds a category by id, only when it is linked to the current course.
+     */
+    private static function getCategoryOfCurrentCourse(int $id): ?CLpCategory
+    {
+        $course = api_get_course_entity();
+        if (null === $course) {
+            return null;
+        }
+
+        /** @var CLpCategory|null $category */
+        $category = Container::getLpCategoryRepository()->find($id);
+        if (null === $category || null === self::getCategoryLinkInCurrentContext($category)) {
+            return null;
+        }
+
+        return $category;
+    }
+
+    private static function getCategoryLinkInCurrentContext(CLpCategory $category): ?ResourceLink
+    {
+        $courseId = (int) api_get_course_int_id();
+        $sessionId = (int) api_get_session_id();
+        $node = $category->getResourceNode();
+        if (null === $node) {
+            return null;
+        }
+
+        foreach ($node->getResourceLinks() as $link) {
+            if ($link->getCourse() && $courseId === (int) $link->getCourse()->getId()
+                && $sessionId === (int) ($link->getSession() ? $link->getSession()->getId() : 0)
+                && null === $link->getGroup() && null === $link->getUser() && null === $link->getUserGroup()
+            ) {
+                return $link;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * @param array $params
      *
      * @return int
@@ -7788,8 +8025,7 @@ document.addEventListener("DOMContentLoaded", function () {
     public static function updateCategory($params)
     {
         $em = Database::getManager();
-        /** @var CLpCategory $item */
-        $item = $em->find(CLpCategory::class, $params['id']);
+        $item = self::getCategoryOfCurrentCourse((int) $params['id']);
         if ($item) {
             $item->setTitle($params['name']);
             $em->persist($item);
@@ -7887,15 +8123,28 @@ document.addEventListener("DOMContentLoaded", function () {
 
     public static function deleteCategory(int $id): bool
     {
-        $repo = Container::getLpCategoryRepository();
         /** @var CLpCategory|null $category */
-        $category = $repo->find($id);
+        $category = self::getCategoryOfCurrentCourse($id);
 
         if (null === $category) {
             return false;
         }
 
         $em  = Database::getManager();
+        $course  = api_get_course_entity();
+        $session = api_get_session_entity();
+        $contextLink = self::getCategoryLinkInCurrentContext($category);
+
+        // Another course or session may still use the category: only remove the link of the current context.
+        foreach ($category->getResourceNode()->getResourceLinks() as $link) {
+            if ($link !== $contextLink && null === $link->getDeletedAt()) {
+                $em->getRepository(ResourceLink::class)->removeByResourceInContext($category, $course, $session);
+                $em->flush();
+
+                return true;
+            }
+        }
+
         $lps = $category->getLps();
 
         // Detach all learning paths from this category
@@ -7905,9 +8154,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         // Remove the resource link of this category in the current context
-        $course  = api_get_course_entity();
-        $session = api_get_session_entity();
-
         $em->getRepository(ResourceLink::class)->removeByResourceInContext(
             $category,
             $course,
@@ -8818,7 +9064,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     .$row['forum_id'].'&lp=true&'.$extraParams;
             case TOOL_READOUT_TEXT:
                 return api_get_path(WEB_CODE_PATH).
-                    'lp/readout_text.php?&id='.$id.'&lp_id='.$learningPathId.'&'.$extraParams;
+                    'lp/readout_text.php?&id='.$id.'&lp_id='.$learningPathId.'&lp_item_id='.$id_in_path.'&'.$extraParams;
             case TOOL_DOCUMENT:
             case 'video':
                 $repo = Container::getDocumentRepository();

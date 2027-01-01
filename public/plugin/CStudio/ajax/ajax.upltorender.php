@@ -25,6 +25,8 @@ if (isset($_POST['id']) || isset($_GET['id'])) {
 
         require_once 'inc/functions.php';
 
+        cstudio_require_post();
+
         if ($VDB->w_api_is_anonymous()) {
             echo 'KO';
 
@@ -51,7 +53,8 @@ if (isset($_POST['id']) || isset($_GET['id'])) {
             parse_str($parsed['query'] ?? '', $queryParams);
             $imgCachePath = rawurldecode($queryParams['path'] ?? '');
 
-            if ('' === $imgCachePath || str_contains($imgCachePath, '..') || str_contains($imgCachePath, "\0")) {
+            // The folder comes from the request: it must be one the user may take files from.
+            if (str_contains($imgCachePath, "\0") || !oel_can_use_img_cache_file($idPage, $imgCachePath)) {
                 echo 'error invalid path';
 
                 exit;

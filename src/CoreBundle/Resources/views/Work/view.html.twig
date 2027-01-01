@@ -1,7 +1,7 @@
 {% autoescape false %}
 <div class="page-header">
     <h2>
-        {{ work.title }}
+        {{ work.title|e }}
     </h2>
 </div>
 
@@ -10,7 +10,7 @@
     {{ 'Description' | get_lang }}
 </h3>
 <p>
-    {{ work.description }}
+    {{ work.description|remove_xss(constant('STUDENT')) }}
 </p>
 {% endif %}
 

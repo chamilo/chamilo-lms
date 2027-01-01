@@ -16,6 +16,8 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\Query\Expr\Join;
@@ -73,9 +75,8 @@ class CourseRepository extends ResourceRepository
 
         $qb
             ->select('courseRelUser')
-            ->from(Course::class, 'c')
-            ->innerJoin(CourseRelUser::class, 'courseRelUser')
-            // ->innerJoin('c.users', 'courseRelUser')
+            ->from(CourseRelUser::class, 'courseRelUser')
+            ->innerJoin('courseRelUser.course', 'c')
             ->innerJoin('c.urls', 'accessUrlRelCourse')
             ->where('courseRelUser.user = :user')
             ->andWhere('accessUrlRelCourse.url = :url')
@@ -101,7 +102,7 @@ class CourseRepository extends ResourceRepository
 
         $qb->select('DISTINCT c.id, c.title, c.code')
             ->from(Course::class, 'c')
-            ->innerJoin(CourseRelUser::class, 'courseRelUser')
+            ->innerJoin('c.users', 'courseRelUser')
             ->innerJoin('c.urls', 'accessUrlRelCourse')
             ->where('accessUrlRelCourse.url = :url')
             ->andWhere('courseRelUser.user = :user')
@@ -452,6 +453,44 @@ class CourseRepository extends ResourceRepository
         ;
     }
 
+    /**
+     * Courses of the access URL (of every URL when null) whose title or code contains the keyword, optionally only
+     * those of one category.
+     *
+     * @return Course[]
+     */
+    public function findByAccessUrlAndKeyword(?AccessUrl $url, string $keyword = '', ?string $categoryCode = null): array
+    {
+        $qb = $this->createQueryBuilder('c')
+            ->orderBy('c.title', 'ASC')
+        ;
+
+        if (null !== $url) {
+            $qb->innerJoin('c.urls', 'u')
+                ->andWhere('u.url = :url')
+                ->setParameter('url', (int) $url->getId())
+            ;
+        }
+
+        if ('' !== $keyword) {
+            $qb->andWhere($qb->expr()->orX(
+                $qb->expr()->like('c.title', ':keyword'),
+                $qb->expr()->like('c.code', ':keyword')
+            ))
+                ->setParameter('keyword', '%'.$keyword.'%')
+            ;
+        }
+
+        if (null !== $categoryCode) {
+            $qb->innerJoin('c.categories', 'cat')
+                ->andWhere('cat.code = :categoryCode')
+                ->setParameter('categoryCode', $categoryCode)
+            ;
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
     public function getUsersByCourse(Course $course): array
     {
         $qb = $this->getEntityManager()->createQueryBuilder();
@@ -469,5 +508,56 @@ class CourseRepository extends ResourceRepository
         $query = $qb->getQuery();
 
         return $query->getResult();
+    }
+
+    /**
+     * Courses (not deleted) with the sessions they are used in, for the special documents export.
+     * With $sessionIds the result is limited to those sessions and to the courses they contain
+     * (what a session administrator manages); null means every course and every session.
+     *
+     * @param list<int>|null $sessionIds
+     *
+     * @return array<int, array{id: int, title: string, code: string, directory: string, sessions: array<int, string>}>
+     */
+    public function getCoursesWithSessionsForExport(?array $sessionIds = null): array
+    {
+        if (null !== $sessionIds && [] === $sessionIds) {
+            return [];
+        }
+
+        $qb = $this->getEntityManager()->createQueryBuilder()
+            ->select('c.id AS courseId', 'c.title AS courseTitle', 'c.code AS courseCode', 'c.directory AS courseDirectory')
+            ->addSelect('s.id AS sessionId', 's.title AS sessionTitle')
+            ->from(Course::class, 'c')
+            ->leftJoin(SessionRelCourse::class, 'src', Join::WITH, 'src.course = c')
+            ->leftJoin('src.session', 's')
+            ->orderBy('c.title', 'ASC')
+            ->addOrderBy('c.id', 'ASC')
+            ->addOrderBy('s.title', 'ASC')
+        ;
+
+        if (null !== $sessionIds) {
+            $qb
+                ->andWhere('s.id IN (:sessionIds)')
+                ->setParameter('sessionIds', $sessionIds, ArrayParameterType::INTEGER)
+            ;
+        }
+
+        $courses = [];
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $courseId = (int) $row['courseId'];
+            $courses[$courseId] ??= [
+                'id' => $courseId,
+                'title' => (string) $row['courseTitle'],
+                'code' => (string) $row['courseCode'],
+                'directory' => (string) ($row['courseDirectory'] ?? ''),
+                'sessions' => [],
+            ];
+            if (null !== $row['sessionId']) {
+                $courses[$courseId]['sessions'][(int) $row['sessionId']] = (string) $row['sessionTitle'];
+            }
+        }
+
+        return $courses;
     }
 }

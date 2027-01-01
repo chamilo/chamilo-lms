@@ -5,6 +5,7 @@ import { usePlatformConfig } from "../../store/platformConfig"
 import securityService from "../../services/securityService"
 import { useNotification } from "../notification"
 import i18n, { setLocale } from "../../i18n"
+import { toLocalPath } from "../../utils/localPath"
 
 function isValidHttpUrl(string) {
   try {
@@ -40,35 +41,25 @@ function applyUserLocale(data) {
   }
 }
 
-// Normalize and sanitize redirect URL so that:
-// - It always returns a root-relative URL ("/path?query#hash") or null if invalid
-// - Strips any origin from absolute URLs (prevents open redirects)
-// - Handles protocol-relative paths ("//evil.com/path" → "/path")
+/**
+ * Return the root-relative path of a redirect address, or null when it is not valid.
+ * An absolute URL loses its origin, so the user always stays on this site.
+ *
+ * @param {string|null|undefined} rawRedirect
+ * @returns {string|null}
+ */
 function normalizeRedirectUrl(rawRedirect) {
   if (!rawRedirect) {
     return null
   }
 
-  try {
-    // Root-relative path: parse with a dummy base to normalize "//" prefix attacks
-    if (rawRedirect.startsWith("/")) {
-      const url = new URL(rawRedirect, "https://x")
-
-      return url.pathname + url.search + url.hash
-    }
-
-    // Absolute URL: validate protocol, then strip origin (prevents open redirects)
-    if (!isValidHttpUrl(rawRedirect)) {
-      return null
-    }
-
-    const url = new URL(rawRedirect)
-
-    return url.pathname + url.search + url.hash
-  } catch (e) {
-    console.warn("[login] Invalid redirect param:", rawRedirect, e)
-    return null
+  if (!isValidHttpUrl(rawRedirect)) {
+    return toLocalPath(rawRedirect) || null
   }
+
+  const url = new URL(rawRedirect)
+
+  return toLocalPath(url.pathname + url.search + url.hash) || null
 }
 
 function hardRedirect(target) {

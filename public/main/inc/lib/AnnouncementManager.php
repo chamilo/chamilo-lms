@@ -455,6 +455,83 @@ class AnnouncementManager
     }
 
     /**
+     * Whether the current user may open this announcement in the current course context. The teachers
+     * reach every announcement of the course; the others their own and those listed for them.
+     */
+    public static function canReadInContext(CAnnouncement $announcement): bool
+    {
+        if (self::canModifyInContext($announcement)) {
+            return true;
+        }
+
+        $course = api_get_course_entity();
+        if (null === $course || null === $announcement->getFirstResourceLinkFromCourseSession($course)) {
+            return false;
+        }
+
+        $user = api_get_user_entity();
+        if (null === $user) {
+            return false;
+        }
+
+        $qb = Container::getAnnouncementRepository()->getResourcesByCourseLinkedToUser(
+            $user,
+            $course,
+            api_get_session_entity(),
+            api_get_group_entity()
+        );
+
+        foreach ($qb->getQuery()->getResult() as $listed) {
+            if ($listed->getIid() === $announcement->getIid()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the current user may change this announcement in the current course context. The teachers
+     * change every announcement of the course, a group tutor those of the group, the others their own.
+     */
+    public static function canModifyInContext(CAnnouncement $announcement): bool
+    {
+        $course = api_get_course_entity();
+        if (null === $course || null === $announcement->getFirstResourceLinkFromCourseSession($course)) {
+            return false;
+        }
+
+        if (api_is_allowed_to_edit(false, true)) {
+            return true;
+        }
+
+        $user = api_get_user_entity();
+        if (null === $user) {
+            return false;
+        }
+
+        $group = api_get_group_entity();
+        if (null !== $group
+            && $group->hasTutor($user)
+            && null !== $announcement->getResourceNode()?->getResourceLinkByContext($course, null, $group)
+        ) {
+            return true;
+        }
+
+        // Coaches allowed by the platform change the announcements of their session.
+        $session = api_get_session_entity();
+        if (null !== $session
+            && api_is_coach()
+            && 'true' === api_get_setting('announcement.allow_coach_to_edit_announcements')
+            && null !== $announcement->getFirstResourceLinkFromCourseSession($course, $session)
+        ) {
+            return true;
+        }
+
+        return $announcement->getResourceNode()?->getCreator()?->getId() === $user->getId();
+    }
+
+    /**
      * Displays one specific announcement.
      *
      * @return string
@@ -477,7 +554,7 @@ class AnnouncementManager
             api_get_group_id()
         );
 
-        if (null === $announcement) {
+        if (null === $announcement || !self::canReadInContext($announcement)) {
             return '';
         }
 

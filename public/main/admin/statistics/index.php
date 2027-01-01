@@ -6,6 +6,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\UserMergeHelper;
+use Chamilo\CoreBundle\Helpers\UserMergeRefusedException;
 
 /**
  * This tool show global Statistics on general platform events.
@@ -31,6 +32,12 @@ if ($report === 'duplicated_users' && in_array($action, [
         Display::addFlash(Display::return_message(get_lang('Security breach avoid restart'), 'error'));
     } else {
         try {
+            foreach (['user_id', 'unify_user_id', 'keep_user_id', 'merge_user_id'] as $param) {
+                if (!empty($_GET[$param]) && !Statistics::canChangeAccount((int) $_GET[$param])) {
+                    api_not_allowed(true);
+                }
+            }
+
             switch ($action) {
                 case 'disable_duplicate_user':
                     $userId = isset($_GET['user_id']) ? (int) $_GET['user_id'] : 0;
@@ -77,10 +84,10 @@ if ($report === 'duplicated_users' && in_array($action, [
 
                             $mergeIds = array_values(array_filter(
                                 $groupIds,
-                                static fn (int $id): bool => $id !== $unifyUserId
+                                static fn (int $id): bool => $id !== $unifyUserId && Statistics::canChangeAccount($id)
                             ));
 
-                            $mergedCount = $userMergeHelper->mergeUsersBatch($unifyUserId, $mergeIds, null, true);
+                            $mergedCount = $userMergeHelper->mergeUsersBatch($unifyUserId, $mergeIds, null, true, api_get_user_entity());
 
                             if ($mergedCount > 0) {
                                 $msg = sprintf(
@@ -96,6 +103,8 @@ if ($report === 'duplicated_users' && in_array($action, [
                                     false
                                 ));
                             }
+                        } catch (UserMergeRefusedException $e) {
+                            Display::addFlash(Display::return_message(Security::remove_XSS($e->getMessage()), 'error', false));
                         } catch (\Throwable $e) {
                             error_log('[DuplicateUsers] Unify group failed: '.$e->getMessage());
 
@@ -118,7 +127,7 @@ if ($report === 'duplicated_users' && in_array($action, [
                     }
 
                     try {
-                        $ok = $userMergeHelper->mergeUsers($keepUserId, $mergeUserId, null, true);
+                        $ok = $userMergeHelper->mergeUsers($keepUserId, $mergeUserId, null, true, api_get_user_entity());
 
                         if ($ok) {
                             $msg = sprintf(
@@ -637,6 +646,20 @@ switch ($report) {
         $first = max(0, ((int) $table->page_nr - 1) * $perPage);
 
         $courses = CourseManager::get_course_list();
+        // With several access URLs, only the courses of the current one.
+        if (api_is_multiple_url_enabled()) {
+            $urlCourseIds = array_column(
+                Database::store_result(Database::query(
+                    'SELECT c_id FROM '.Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE)
+                    .' WHERE access_url_id = '.api_get_current_access_url_id()
+                )),
+                'c_id'
+            );
+            $courses = array_values(array_filter(
+                $courses,
+                static fn (array $course): bool => in_array($course['real_id'], $urlCourseIds)
+            ));
+        }
         $coursesTotal = count($courses);
         $endDate = (new DateTime())->format('Y-m-d');
         $dateRanges = [

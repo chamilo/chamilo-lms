@@ -39,14 +39,25 @@ if (isset($_GET['id'])) {
     $idPage = (int) $_GET['id'];
     echo "<script>console.log('idPage = ".$idPage."');</script>";
 
+    // Allowlist: changc/changquizz must name a .css file that actually exists in colors/ or
+    // quizztheme/ respectively. basename() strips any path component first; the value is only
+    // kept when a file with that exact name (plus the .css teachdoc-render.php/view-page.php
+    // append) is really there, closing both the path-traversal read and - since an unknown
+    // value is dropped instead of kept - the reflected-output risk at its source.
     if (isset($_GET['changc'])) {
-        $changColor = $_GET['changc'];
+        $candidate = basename((string) $_GET['changc']);
+        if (is_file(api_get_path(SYS_PLUGIN_PATH).'CStudio/editor/templates/colors/'.$candidate.'.css')) {
+            $changColor = $candidate;
+        }
     }
     if (isset($_GET['changquizz'])) {
-        $changQuizzColor = $_GET['changquizz'];
+        $candidate = basename((string) $_GET['changquizz']);
+        if (is_file(api_get_path(SYS_PLUGIN_PATH).'CStudio/editor/templates/quizztheme/'.$candidate.'.css')) {
+            $changQuizzColor = $candidate;
+        }
     }
     if (isset($_GET['loadh'])) {
-        $loadh = $_GET['loadh'];
+        $loadh = basename((string) $_GET['loadh']);
     }
     $fromsvg = '';
     if (isset($_GET['fromsvg'])) {
@@ -115,6 +126,12 @@ if (isset($_GET['id'])) {
     }
     echo "<script>console.log('api_get_user_id');</script>";
 
+    if (0 !== $idPage && !oel_can_edit_page_project($idPage)) {
+        echo 'User rejected.</br></head></html>';
+
+        exit;
+    }
+
     if ('' != $idPage && 0 != $idPage) {
         $pluginFileSystem = Container::getPluginsFileSystem();
         $Part = get_oel_tools_editor($idPage);
@@ -178,18 +195,19 @@ if (isset($_GET['id'])) {
 
         if ('' == $base_html) {
             if (isset($_GET['pty'])) {
-                $pathFile = 'templates/pages/'.$_GET['pty'].'.html';
+                $pty = basename((string) $_GET['pty']);
+                $pathFile = 'templates/pages/'.$pty.'.html';
                 if (file_exists($pathFile)) {
                     $base_html = file_get_contents($pathFile);
                 } else {
-                    $pathFile = 'CStudio/custom_code/page-templates/'.$_GET['pty'].'/data.html';
+                    $pathFile = 'CStudio/custom_code/page-templates/'.$pty.'/data.html';
                     if ($pluginFileSystem->fileExists($pathFile)) {
                         $base_html = $pluginFileSystem->read($pathFile);
                         $localfold = get_local_folder($idPage);
                         $base_html = str_replace('{folderlocal}', $localfold, $base_html);
                         $foldDest = 'img_cache/'.$localfold.'/';
                         recurseCopyTeachdocOufs(
-                            'CStudio/custom_code/page-templates/'.$_GET['pty'].'/data/',
+                            'CStudio/custom_code/page-templates/'.$pty.'/data/',
                             "CStudio/editor/$foldDest"
                         );
                     } else {

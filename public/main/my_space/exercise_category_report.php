@@ -19,6 +19,13 @@ $nameTools = get_lang('Reporting');
 
 $currentUrl = api_get_self();
 $courseId = isset($_GET['course_id']) ? (int) $_GET['course_id'] : 0;
+// Only the courses of the current access URL.
+if ($courseId
+    && api_is_multiple_url_enabled()
+    && !UrlManager::relation_url_course_exist($courseId, api_get_current_access_url_id())
+) {
+    api_not_allowed(true);
+}
 $selectedExerciseId = isset($_GET['exercise_id']) ? (int) $_GET['exercise_id'] : 0;
 
 $defaults = [];

@@ -10,35 +10,6 @@ use Chamilo\CoreBundle\Framework\Container;
 require_once __DIR__.'/../../../main/inc/global.inc.php';
 
 /**
- * Check whether the launch belongs to the current course/session context.
- */
-function xapi_stats_matches_current_context(XApiToolLaunch $toolLaunch): bool
-{
-    $currentCourse = api_get_course_entity();
-    $currentSession = api_get_session_entity();
-
-    if (null === $currentCourse || null === $toolLaunch->getCourse()) {
-        return false;
-    }
-
-    if ($toolLaunch->getCourse()->getId() !== $currentCourse->getId()) {
-        return false;
-    }
-
-    $toolSession = $toolLaunch->getSession();
-
-    if (null === $currentSession && null === $toolSession) {
-        return true;
-    }
-
-    if (null === $currentSession || null === $toolSession) {
-        return false;
-    }
-
-    return $currentSession->getId() === $toolSession->getId();
-}
-
-/**
  * Render a simple pagination bar.
  */
 function xapi_render_stats_pagination(int $currentPage, int $pageCount, string $baseUrl): string
@@ -72,7 +43,7 @@ $toolLaunch = $em->find(
     $request->query->getInt('id')
 );
 
-if (null === $toolLaunch || !xapi_stats_matches_current_context($toolLaunch)) {
+if (null === $toolLaunch || !XApiPlugin::matchesCurrentContext($toolLaunch)) {
     api_not_allowed(true);
 }
 

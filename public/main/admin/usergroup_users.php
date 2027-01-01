@@ -93,6 +93,13 @@ if (!empty($action) && $allowEdit) {
     $usergroup->protectScript($userGroupInfo);
 }
 
+// A calendar may only be assigned to the learners that the current user teaches.
+if (in_array($action, ['add_calendar', 'edit_calendar', 'create_control_point'], true)
+    && !$calendarPlugin->canAssignUser($userId)
+) {
+    api_not_allowed(true);
+}
+
 switch ($action) {
     case 'add_calendar':
         $form = new FormValidator(
@@ -168,7 +175,7 @@ switch ($action) {
         $userList = isset($_REQUEST['user_list']) ? explode(',', $_REQUEST['user_list']) : [];
         foreach ($userList as $selectedUserId) {
             $selectedUserId = (int) $selectedUserId;
-            if (empty($selectedUserId)) {
+            if (empty($selectedUserId) || !$calendarPlugin->canAssignUser($selectedUserId)) {
                 continue;
             }
 

@@ -9,7 +9,7 @@ $plugin = Justification::create();
 $tool = 'justification';
 $userId = api_get_user_id();
 
-if ($userId <= 0) {
+if ($userId <= 0 || !$plugin->isEnabled()) {
     api_not_allowed(true);
 }
 
@@ -21,6 +21,37 @@ if ('POST' === $_SERVER['REQUEST_METHOD']) {
     }
 
     Security::clear_token();
+
+    $ownUrl = api_get_path(WEB_PLUGIN_PATH).'Justification/upload.php';
+    $justificationId = (int) ($_POST['justification_id'] ?? 0);
+
+    switch ($_POST['action'] ?? '') {
+        case 'edit_date':
+            $userJustification = $plugin->getUserJustification($justificationId);
+            $document = $userJustification ? $plugin->getJustification($userJustification['justification_document_id']) : null;
+            // Only the documents with a date given by the user.
+            if (empty($document['date_manual_on']) || $userId !== $userJustification['user_id']) {
+                api_not_allowed(true);
+            }
+            $plugin->setUserJustificationDate($justificationId, (string) ($_POST['date_validity'] ?? ''), $userId);
+            Display::addFlash(Display::return_message(get_lang('Updated')));
+            header('Location: '.$ownUrl);
+            exit;
+        case 'delete':
+            if (!$plugin->deleteJustificationOfUser($justificationId, $userId)) {
+                api_not_allowed(true);
+            }
+            Display::addFlash(Display::return_message(get_lang('Deleted')));
+            header('Location: '.$ownUrl);
+            exit;
+        case 'notify':
+            $sent = $plugin->notifyCompletedJustifications($userId);
+            if ($sent) {
+                Display::addFlash(Display::return_message(get_lang('Message Sent')));
+            }
+            header('Location: '.$ownUrl.($sent ? '?sent=1' : ''));
+            exit;
+    }
 
     $documentId = isset($_POST['justification_document_id']) ? (int) $_POST['justification_document_id'] : 0;
     $manualDate = isset($_POST['date_validity']) ? trim((string) $_POST['date_validity']) : null;
@@ -39,7 +70,7 @@ if ('POST' === $_SERVER['REQUEST_METHOD']) {
 $existingRows = $plugin->getUserJustificationList($userId);
 $existingByDocument = [];
 foreach ($existingRows as $row) {
-    $existingByDocument[(int) $row['justification_document_id']] = $row;
+    $existingByDocument[(int) $row['justification_document_id']][] = $row;
 }
 
 $token = Security::get_token();
@@ -51,6 +82,16 @@ $content .= '
                 <h2 class="text-2xl font-semibold text-gray-90">'.$plugin->get_lang('MyJustifications').'</h2>
                 <p class="text-sm text-gray-90">'.$plugin->get_lang('MyJustificationsHelp').'</p>
             </div>
+            '.(!isset($_GET['sent']) && $plugin->hasCompletedJustifications($userId) ? '
+            <form method="post" action="'.api_get_self().'">
+                <input type="hidden" name="sec_token" value="'.$token.'">
+                <input type="hidden" name="action" value="notify">
+                <button class="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90" type="submit">
+                    <span class="mdi mdi-email-outline"></span>
+                    <span>'.$plugin->get_lang('SendNotificationToAllAdmins').'</span>
+                </button>
+            </form>
+            ' : '').'
         </div>
     </div>';
 
@@ -67,20 +108,74 @@ if (empty($documents)) {
     $content .= '<div class="grid gap-4">';
     foreach ($documents as $document) {
         $documentId = (int) $document['id'];
-        $existing = $existingByDocument[$documentId] ?? null;
+        $existingFiles = $existingByDocument[$documentId] ?? [];
         $documentName = Security::remove_XSS((string) $document['title']);
         $documentCode = Security::remove_XSS((string) $document['code']);
         $documentComment = Security::remove_XSS((string) $document['comment']);
         $hasManualDate = !empty($document['date_manual_on']);
-        $validityDate = $existing['date_validity'] ?? '';
-        $fileLabel = '';
+        $validityDate = $existingFiles[0]['date_validity'] ?? '';
+        $filesHtml = '';
 
-        if ($existing) {
-            $fileLabel = basename((string) $existing['file_path']);
+        foreach ($existingFiles as $existing) {
+            $existingId = (int) $existing['id'];
+            $existingDate = (string) $existing['date_validity'];
+            $isExpired = '' !== $existingDate && $existingDate < api_get_local_time();
+            $hiddenFields = '
+                            <input type="hidden" name="sec_token" value="'.$token.'">
+                            <input type="hidden" name="justification_id" value="'.$existingId.'">';
+            $filesHtml .= '
+                        <div class="inline-flex flex-wrap items-center gap-2 rounded-full px-3 py-1 text-sm '.($isExpired ? 'bg-warning text-gray-90' : 'bg-success text-white').'">
+                            <span class="mdi '.($isExpired ? 'mdi-alert-circle-outline' : 'mdi-check-circle-outline').'"></span>
+                            <span>'.$plugin->get_lang('Uploaded').'</span>
+                            <span>'.Security::remove_XSS(basename((string) $existing['file_path'])).'</span>
+                            '.($existingDate ? '<span>'.$plugin->get_lang('ValidUntil').' '.Security::remove_XSS($existingDate).'</span>' : '').'
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <a
+                                href="'.$plugin->getUserJustificationDownloadUrl($existingId).'"
+                                class="inline-flex h-9 w-9 items-center justify-center rounded-full text-primary hover:bg-support-1"
+                                title="'.$plugin->get_lang('DownloadFile').'"
+                                aria-label="'.$plugin->get_lang('DownloadFile').'"
+                            >
+                                <span class="mdi mdi-download"></span>
+                            </a>
+                            <form method="post" action="'.api_get_self().'" onsubmit="return confirm(this.dataset.confirm);" data-confirm="'.api_htmlentities(get_lang('Are you sure?'), ENT_QUOTES).'">'.$hiddenFields.'
+                                <input type="hidden" name="action" value="delete">
+                                <button
+                                    class="inline-flex h-9 w-9 items-center justify-center rounded-full text-danger hover:bg-support-1"
+                                    type="submit"
+                                    title="'.get_lang('Delete').'"
+                                    aria-label="'.get_lang('Delete').'"
+                                >
+                                    <span class="mdi mdi-delete"></span>
+                                </button>
+                            </form>
+                            '.($hasManualDate ? '
+                            <form class="flex items-center gap-2" method="post" action="'.api_get_self().'">'.$hiddenFields.'
+                                <input type="hidden" name="action" value="edit_date">
+                                <input
+                                    class="rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm text-gray-90"
+                                    type="date"
+                                    name="date_validity"
+                                    value="'.Security::remove_XSS($existingDate).'"
+                                    aria-label="'.$plugin->get_lang('ValidityDate').'"
+                                    required
+                                >
+                                <button
+                                    class="inline-flex h-9 w-9 items-center justify-center rounded-full text-primary hover:bg-support-1"
+                                    type="submit"
+                                    title="'.get_lang('Update').'"
+                                    aria-label="'.get_lang('Update').'"
+                                >
+                                    <span class="mdi mdi-calendar-edit"></span>
+                                </button>
+                            </form>
+                            ' : '').'
+                        </div>';
         }
 
         $content .= '
-        <div class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
+        <div id="'.$documentCode.'" class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
             <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
                 <div class="space-y-2">
                     <div class="flex items-center gap-3">
@@ -93,14 +188,7 @@ if (empty($documents)) {
                         </div>
                     </div>
                     '.($documentComment ? '<p class="text-sm text-gray-90">'.$documentComment.'</p>' : '').'
-                    '.($existing ? '
-                        <div class="inline-flex flex-wrap items-center gap-2 rounded-full bg-success px-3 py-1 text-sm text-white">
-                            <span class="mdi mdi-check-circle-outline"></span>
-                            <span>'.$plugin->get_lang('Uploaded').'</span>
-                            <span>'.Security::remove_XSS($fileLabel).'</span>
-                            '.($validityDate ? '<span>'.$plugin->get_lang('ValidUntil').' '.Security::remove_XSS($validityDate).'</span>' : '').'
-                        </div>
-                    ' : '
+                    '.($existingFiles ? $filesHtml : '
                         <div class="inline-flex items-center gap-2 rounded-full bg-warning px-3 py-1 text-sm text-gray-90">
                             <span class="mdi mdi-alert-circle-outline"></span>
                             <span>'.$plugin->get_lang('PendingUpload').'</span>

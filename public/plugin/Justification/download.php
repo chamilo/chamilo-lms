@@ -1,6 +1,8 @@
 <?php
 /* For license terms, see /license.txt */
 
+use Chamilo\CoreBundle\Framework\Container;
+
 require_once __DIR__.'/../../main/inc/global.inc.php';
 
 api_block_anonymous_users();
@@ -25,6 +27,19 @@ if ($ownerId !== (int) api_get_user_id() && !$plugin->canManageUserJustification
 
 $filePath = $plugin->getUserJustificationFileSystemPath($userJustification);
 if (!$filePath || !is_file($filePath)) {
+    $personalFile = $plugin->getUserJustificationPersonalFile($userJustification);
+    if (null !== $personalFile) {
+        $fileContent = Container::getPersonalFileRepository()->getResourceFileContent($personalFile);
+
+        header('Content-Type: application/octet-stream');
+        header('Content-Length: '.strlen($fileContent));
+        header('Content-Disposition: attachment; filename="'.str_replace('"', '', $userJustification['file_path']).'"');
+        header('X-Content-Type-Options: nosniff');
+
+        echo $fileContent;
+        exit;
+    }
+
     header('HTTP/1.1 404 Not Found');
     echo get_lang('File not found');
 

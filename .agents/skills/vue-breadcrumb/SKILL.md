@@ -19,6 +19,11 @@ description: >
 **Never edit `assets/vue/components/Breadcrumb.vue` to give a page its trail.** The component
 holds no page name and no path. Everything a trail needs is declared in the route.
 
+Admin pages should always show: **Administration** (linked) / **Page title** (plain text).
+
+The one trail a route cannot declare is `/admin/settings/<namespace>`: its last crumb is read from
+the DOM, because the server already translated it.
+
 ## The three steps that always apply
 
 ### 1. Ask for a breadcrumb
@@ -169,6 +174,7 @@ for a route whose tool declares it. Nothing else has to be wired.
 
 ```bash
 # Fails when a route renders a breadcrumb without declaring its label.
+# It is a manual command on purpose; do not wire it into CI.
 yarn check:breadcrumb-routes
 
 npx eslint assets/vue/router/

@@ -4,3 +4,19 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+  # GitHub also opens pull requests for the security advisories that it knows (repository settings), but many of
+  # those that "composer audit" reports are not in its database. These regular updates bring their fixes too.
+  - package-ecosystem: "composer"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # Stay within the version constraints of composer.json
+    versioning-strategy: "lockfile-only"
+    # Also update the packages that only our dependencies require
+    allow:
+      - dependency-type: "all"
+    # All in one pull request: separate ones would conflict with each other in composer.lock
+    groups:
+      composer-packages:
+        patterns:
+          - "*"

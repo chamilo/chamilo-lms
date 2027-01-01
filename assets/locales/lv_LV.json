@@ -6796,5 +6796,7 @@
     "Subtotal": "Starpsumma",
     "The gradebook table is hidden.": "V\u0113rt\u0113jumu tabula ir pasl\u0113pta.",
     "The sum of all weights of activities must be {0}": "Visu darb\u012bbu nov\u0113rt\u0113jumu summai j\u0101b\u016bt {0}",
-    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "\u0160is nov\u0113rt\u0113jums ir blo\u0137\u0113ts. J\u016bs nevarat to atblo\u0137\u0113t. Ja jums tie\u0161\u0101m ir nepiecie\u0161ams, lai to atblo\u0137\u0113tu, l\u016bdzu, sazinieties ar platformu administratoru, paskaidrojot iemeslu, k\u0101p\u0113c jums tas ir j\u0101dara.(Cit\u0101di tas var tikt uzskat\u012bts par kr\u0101p\u0161anu m\u0113\u0123in\u0101jumu)."
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "\u0160is nov\u0113rt\u0113jums ir blo\u0137\u0113ts. J\u016bs nevarat to atblo\u0137\u0113t. Ja jums tie\u0161\u0101m ir nepiecie\u0161ams, lai to atblo\u0137\u0113tu, l\u016bdzu, sazinieties ar platformu administratoru, paskaidrojot iemeslu, k\u0101p\u0113c jums tas ir j\u0101dara.(Cit\u0101di tas var tikt uzskat\u012bts par kr\u0101p\u0161anu m\u0113\u0123in\u0101jumu).",
+    "Download certificate in PDF": "Lejupiel\u0101d\u0113t sertifik\u0101tu PDF form\u0101t\u0101",
+    "View certificate (HTML)": "Skat\u012bt sertifik\u0101tu (HTML)"
 }

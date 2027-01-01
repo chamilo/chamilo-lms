@@ -274,6 +274,96 @@ final class GradebookScoreCalculationApiTest extends AbstractApiTest
         $this->gbSetSetting('exercise.score_grade_model', '');
     }
 
+    public function testALearnerIsComparedWithTheGroupUnlessThePlatformHidesIt(): void
+    {
+        $this->defaultSettings();
+        $this->gbSetSetting('gradebook.gradebook_detailed_admin_view', 'true');
+        $ctx = $this->bootstrap('summary');
+        $this->evaluation($ctx, $ctx['rootId'], 'Midterm', 100, 20, [
+            (int) $ctx['s1']->getId() => 20,
+            (int) $ctx['s2']->getId() => 10,
+        ]);
+        $learner = $this->gbClient($ctx['s2']);
+
+        $summary = $this->gbGet($learner, '/api/gradebook/learner-summary', $ctx['course']);
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(['Midterm'], $summary['chart']['labels']);
+        $this->assertEquals([50], $summary['chart']['mine']);
+        $this->assertEquals([75], $summary['chart']['average']);
+        $this->assertSame(2, $summary['totalStats']['ranking']['position']);
+
+        $this->gbSetSetting('gradebook.gradebook_hide_graph', 'true');
+        $summary = $this->gbGet($learner, '/api/gradebook/learner-summary', $ctx['course']);
+        $this->assertNull($summary['chart'] ?? null);
+        $this->assertNotNull($summary['totalStats']);
+
+        $this->gbSetSetting('gradebook.gradebook_hide_table', 'true');
+        $summary = $this->gbGet($learner, '/api/gradebook/learner-summary', $ctx['course']);
+        $this->assertNull($summary['totalStats'] ?? null);
+
+        $this->defaultSettings();
+        $summary = $this->gbGet($ctx['client'], '/api/gradebook/learner-summary', $ctx['course']);
+        $this->assertNull($summary['chart'] ?? null, 'The comparison is about the current learner.');
+    }
+
+    public function testALearnerSeesTheLevelAndTheRangeOfTheirScores(): void
+    {
+        $this->defaultSettings();
+        $ctx = $this->bootstrap('levels');
+        $token = fn (): string => $this->gbGet($ctx['client'], '/api/gradebook/overview', $ctx['course'])['evaluationCsrfToken'];
+        $s1 = (int) $ctx['s1']->getId();
+        $id = $this->evaluation($ctx, $ctx['rootId'], 'Midterm', 100, 100, [$s1 => 30]);
+        $this->gbPost($ctx['client'], '/api/gradebook/evaluations/action', $ctx['course'], [
+            'action' => 'update',
+            'evaluationId' => $id,
+            'categoryId' => $ctx['rootId'],
+            'title' => 'Midterm',
+            'weight' => 100,
+            'maxScore' => 100,
+            'minScore' => 50,
+            'submittedCsrfToken' => $token(),
+        ]);
+        $this->assertResponseIsSuccessful();
+        $this->gbSetSetting('exercise.score_grade_model', (string) json_encode(['models' => [[
+            'id' => 1,
+            'name' => 'Model',
+            'score_list' => [
+                ['name' => 'Low', 'css_class' => 'btn-danger', 'min' => 0, 'max' => 50, 'score_to_qualify' => 0],
+                ['name' => 'High', 'css_class' => 'btn-success', 'min' => 51, 'max' => 100, 'score_to_qualify' => 60],
+            ],
+        ]]]));
+        $learner = $this->gbClient($ctx['s1']);
+
+        $overview = $this->gbGet($learner, '/api/gradebook/overview', $ctx['course']);
+        $this->assertTrue($overview['items'][0]['belowMinimum']);
+        $this->assertSame('Low', $overview['items'][0]['scoreLevel']['label']);
+        $this->assertSame('Low', $overview['scoreSummary']['scoreLevel']['label']);
+
+        $this->gbSetSetting('exercise.exercise_score_format', '1');
+        $overview = $this->gbGet($learner, '/api/gradebook/overview', $ctx['course']);
+        $this->assertNull($overview['items'][0]['scoreLevel'], 'The score format of the platform wins over the model.');
+        $this->defaultSettings();
+    }
+
+    /**
+     * Another test class may have left its own values in the cache of the settings.
+     */
+    private function defaultSettings(): void
+    {
+        foreach ([
+            'gradebook.allow_gradebook_stats' => 'false',
+            'gradebook.gradebook_detailed_admin_view' => 'false',
+            'gradebook.gradebook_hide_graph' => 'false',
+            'gradebook.gradebook_hide_table' => 'false',
+            'gradebook.gradebook_use_exercise_score_settings_in_categories' => 'false',
+            'gradebook.gradebook_use_exercise_score_settings_in_total' => 'false',
+            'exercise.score_grade_model' => '',
+            'exercise.exercise_score_format' => '0',
+        ] as $name => $value) {
+            $this->gbSetSetting($name, $value);
+        }
+    }
+
     /**
      * @param array<string, mixed> $ctx
      * @param array<string, int>   $payload

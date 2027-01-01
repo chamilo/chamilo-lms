@@ -6796,5 +6796,7 @@
     "Subtotal": "Qispichay",
     "The gradebook table is hidden.": "Yupay qelqana tablaqa pakasqa kachkan.",
     "The sum of all weights of activities must be {0}": "La suma de todos los pesos de actividades debe ser {0}",
-    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Kay evaratawa qhawarirqan. Manam qhawarinaqchu. Manam qhawarinakunamchu, plataporma rurayninwan rimanakuy, imaynaq qhawarir\u00eb ruranataytapis."
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Kay evaratawa qhawarirqan. Manam qhawarinaqchu. Manam qhawarinakunamchu, plataporma rurayninwan rimanakuy, imaynaq qhawarir\u00eb ruranataytapis.",
+    "Download certificate in PDF": "Yupaycha PDFpi kamaray",
+    "View certificate (HTML)": "Yachaywillakuyta qhawiy (HTML)"
 }

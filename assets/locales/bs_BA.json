@@ -6796,5 +6796,7 @@
     "Subtotal": "Podukupno",
     "The gradebook table is hidden.": "Tabela dnevnika ocjena je skrivena.",
     "The sum of all weights of activities must be {0}": "Zbroj svih te\u017eina aktivnosti mora biti {0}",
-    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Ova procjena je zaklju\u010dana. Ne mo\u017eete je otklju\u010dati. Ako zaista trebate otklju\u010dati, kontaktirajte administratora platforme, obja\u0161njavaju\u0107i razlog (ina\u010de bi to moglo biti smatrano poku\u0161ajem prijevare)."
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Ova procjena je zaklju\u010dana. Ne mo\u017eete je otklju\u010dati. Ako zaista trebate otklju\u010dati, kontaktirajte administratora platforme, obja\u0161njavaju\u0107i razlog (ina\u010de bi to moglo biti smatrano poku\u0161ajem prijevare).",
+    "Download certificate in PDF": "Preuzmi certifikat u PDF-u",
+    "View certificate (HTML)": "Pogledaj certifikat (HTML)"
 }

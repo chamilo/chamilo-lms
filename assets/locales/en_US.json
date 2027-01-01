@@ -7068,5 +7068,7 @@
     "Subtotal": "Subtotal",
     "The gradebook table is hidden.": "The gradebook table is hidden.",
     "The sum of all weights of activities must be {0}": "The sum of all weights of activities must be {0}",
-    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt)."
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).",
+    "Download certificate in PDF": "Download certificate in PDF",
+    "View certificate (HTML)": "View certificate (HTML)"
 }

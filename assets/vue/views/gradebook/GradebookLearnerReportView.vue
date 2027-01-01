@@ -222,18 +222,12 @@
         </Column>
       </BaseTable>
 
-      <figure
+      <GradebookLearnerChart
         v-if="!report.canManage && rows.length"
-        class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
-        data-testid="gradebook-learner-chart"
-      >
-        <figcaption class="mb-4 text-center font-semibold text-gray-90">{{ t("Results and feedback") }}</figcaption>
-        <BaseChart
-          :data="chartData"
-          :options="chartOptions"
-          type="line"
-        />
-      </figure>
+        :average="rows.map(({ averagePercentage }) => Number(averagePercentage || 0))"
+        :labels="rows.map(({ title }) => title)"
+        :mine="rows.map(({ percentage }) => Number(percentage || 0))"
+      />
     </template>
 
     <BaseDialog
@@ -269,7 +263,7 @@ import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseChart from "../../components/basecomponents/BaseChart.vue"
+import GradebookLearnerChart from "../../components/gradebook/GradebookLearnerChart.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
@@ -298,26 +292,6 @@ const rows = computed(() =>
   })),
 )
 // The results of the learner next to the average of the course, as the percentages of the maximum.
-const chartData = computed(() => ({
-  labels: rows.value.map(({ title }) => title),
-  datasets: [
-    {
-      label: t("Me"),
-      backgroundColor: "rgb(255, 99, 132)",
-      borderColor: "rgb(255, 99, 132)",
-      data: rows.value.map(({ percentage }) => Number(percentage || 0)),
-    },
-    {
-      label: t("Average"),
-      backgroundColor: "rgb(75, 192, 192)",
-      borderColor: "rgb(75, 192, 192)",
-      data: rows.value.map(({ averagePercentage }) => Number(averagePercentage || 0)),
-    },
-  ],
-}))
-const chartOptions = {
-  scales: { y: { beginAtZero: true, max: 100, ticks: { callback: (value) => `${value}%` } } },
-}
 const categorySubtitle = computed(() => {
   const categoryId = Number(getQueryValue(route.query.categoryId) || 0)
   if (categoryId <= 0) {

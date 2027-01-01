@@ -193,11 +193,32 @@ final class GradebookAchievementImportApiTest extends AbstractApiTest
         $this->sync($ctx, $learner, [], 'forged');
         $this->assertResponseStatusCodeSame(403);
 
-        $this->setCategory($ctx, static fn (GradebookCategory $c) => $c->setVisible(false));
-        $this->sync($ctx, $learner);
+        $unit = $this->gbPost($ctx['client'], '/api/gradebook/categories/action', $ctx['course'], [
+            'action' => 'create',
+            'title' => 'Unit',
+            'weight' => 10,
+            'visible' => false,
+            'submittedCsrfToken' => $this->gbGet($ctx['client'], '/api/gradebook/overview', $ctx['course'])['csrfToken'],
+        ]);
+        $this->assertResponseIsSuccessful();
+        $this->sync($ctx, $learner, ['categoryId' => $unit['categoryId']]);
         $this->assertResponseStatusCodeSame(404, 'A hidden category is not disclosed to learners.');
 
         $this->assertSame(0, $this->getEntityManager()->getRepository(GradebookScoreLog::class)->count([]));
+    }
+
+    /**
+     * A new Gradebook is stored as not visible, and nothing in the page can change that.
+     */
+    public function testAchievementIsRegisteredInAGradebookAsItIsCreated(): void
+    {
+        $ctx = $this->bootstrap('sync_root');
+        $this->setCategory($ctx, static fn (GradebookCategory $c) => $c->setVisible(false));
+
+        $data = $this->sync($ctx, $this->gbClient($ctx['s1']));
+
+        $this->assertResponseIsSuccessful();
+        $this->assertTrue($data['scoreRegistered']);
     }
 
     // ---------------------------------------------------------------- evaluation-results/import

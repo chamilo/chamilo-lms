@@ -6796,5 +6796,7 @@
     "Subtotal": "Mezisou\u010det",
     "The gradebook table is hidden.": "Tabulka klasifikace je skryta.",
     "The sum of all weights of activities must be {0}": "Sou\u010det vah v\u0161ech aktivit mus\u00ed b\u00fdt {0}",
-    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Toto hodnocen\u00ed bylo uzam\u010deno. Nem\u016f\u017eete ho odemknout. Pokud ho opravdu pot\u0159ebujete odemknout, kontaktujte spr\u00e1vce platformy a vysv\u011btlete d\u016fvod (m\u016f\u017ee b\u00fdt jinak pova\u017eov\u00e1no za pokus o podvod)."
+    "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Toto hodnocen\u00ed bylo uzam\u010deno. Nem\u016f\u017eete ho odemknout. Pokud ho opravdu pot\u0159ebujete odemknout, kontaktujte spr\u00e1vce platformy a vysv\u011btlete d\u016fvod (m\u016f\u017ee b\u00fdt jinak pova\u017eov\u00e1no za pokus o podvod).",
+    "Download certificate in PDF": "St\u00e1hnout certifik\u00e1t v PDF",
+    "View certificate (HTML)": "Zobrazit certifik\u00e1t (HTML)"
 }

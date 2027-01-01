@@ -6,6 +6,7 @@
 // basically, that we are inside a course, and many things depend from that
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 
 $_in_course = true;
 require_once __DIR__.'/../inc/global.inc.php';
@@ -13,6 +14,37 @@ $current_course_tool = TOOL_GRADEBOOK;
 
 api_block_anonymous_users();
 api_protect_course_script(true);
+
+// Teachers and learners have the list of assessments in Vue. The human resources managers still need this page, as do
+// the actions of old links and the downloads of the GradingElectronic plugin.
+$plainVisitParameters = [
+    'cid', 'cidReq', 'sid', 'id_session', 'gid', 'gidReq', 'gradebook', 'origin', 'selectcat', 'isStudentView', 'view',
+];
+if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)
+    && [] === array_diff(array_keys($_GET), $plainVisitParameters)
+    && (
+        Container::$container->get(IsAllowedToEditHelper::class)->check(coach: true)
+        || api_is_platform_admin()
+        || (
+            !api_is_drh()
+            && CourseManager::is_user_subscribed_in_course(
+                api_get_user_id(),
+                api_get_course_id(),
+                api_get_session_id() > 0,
+                api_get_session_id()
+            )
+        )
+    )
+) {
+    header('Location: /gradebook/redirect?'.http_build_query([
+        'view' => 'overview',
+        'cid' => api_get_course_int_id(),
+        'sid' => api_get_session_id(),
+        'gid' => api_get_group_id(),
+    ]));
+
+    exit;
+}
 
 $course_code = api_get_course_id();
 $stud_id = api_get_user_id();

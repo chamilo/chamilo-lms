@@ -19,10 +19,26 @@ const positiveId = (value) =>
   typeof value === "string" && /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : 0
 const userId = computed(() => positiveId(route.params.userId))
 const courses = computed(() => route.name === "AdminHrmCourses")
-const back = computed(() =>
-  route.query.from === "reporting" ? { name: "GlobalReportingOverview" } : { name: "AdminUserList" },
-)
-const endpoint = computed(() => `/admin/hrm-${courses.value ? "courses" : "users"}-data/${userId.value}`)
+// The human resources managers of a user, in place of the users of a human resources manager.
+const managers = computed(() => route.name === "AdminUserHrm")
+const back = computed(() => {
+  if (managers.value) {
+    return { name: "AdminUserInformation", params: { userId: userId.value }, query: route.query }
+  }
+  return route.query.from === "reporting" ? { name: "GlobalReportingOverview" } : { name: "AdminUserList" }
+})
+const title = computed(() => {
+  if (managers.value) return t("Assign Human Resources Manager to user")
+  return courses.value ? t("Assign courses") : t("Assign users")
+})
+const assignedTitle = computed(() => {
+  if (managers.value) return t("Human Resource Managers list")
+  return courses.value ? t("Assigned courses") : t("Followed users")
+})
+const endpoint = computed(() => {
+  const kind = managers.value ? "managers" : courses.value ? "courses" : "users"
+  return `/admin/hrm-${kind}-data/${userId.value}`
+})
 const fields = computed(() =>
   courses.value
     ? { code: t("Course code"), title: t("Title") }
@@ -171,7 +187,7 @@ async function save() {
   }
 }
 watch(
-  [userId, courses],
+  [userId, courses, managers],
   () => {
     assignedQuery.value = ""
     filters.value = {}
@@ -187,7 +203,7 @@ watch(
 <template>
   <div class="flex flex-col gap-4">
     <SectionHeader
-      :title="courses ? t('Assign courses') : t('Assign users')"
+      :title="title"
       :show-student-view-button="false"
     >
       <BaseButton
@@ -338,7 +354,7 @@ watch(
         </section>
         <section class="rounded-lg border border-gray-20">
           <div class="flex justify-between border-b border-gray-20 bg-gray-10 p-3">
-            <h3 class="font-semibold">{{ courses ? t("Assigned courses") : t("Followed users") }}</h3>
+            <h3 class="font-semibold">{{ assignedTitle }}</h3>
             <span>{{ assigned.length }}</span>
           </div>
           <div class="p-3">

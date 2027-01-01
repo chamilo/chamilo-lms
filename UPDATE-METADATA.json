@@ -320,6 +320,7 @@
     "deprecated": [
         "public/main/admin/activities_audit.php",
         "public/main/admin/add_courses_to_usergroup.php",
+        "public/main/admin/add_drh_to_user.php",
         "public/main/admin/add_sessions_to_promotion.php",
         "public/main/admin/add_sessions_to_usergroup.php",
         "public/main/admin/archive_cleanup.php",

@@ -1415,7 +1415,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     private function addUserRelUserQueryBuilder(int $userId, int $relationType, ?QueryBuilder $qb = null): QueryBuilder
     {
         $qb = $this->getOrCreateQueryBuilder($qb, 'u');
-        $qb->leftJoin('u.friends', 'relations');
+        $qb->leftJoin('u.friendsWithMe', 'relations');
         $qb
             ->andWhere('relations.relationType = :relationType')
             ->andWhere('relations.user = :userRelation AND relations.friend <> :userRelation')

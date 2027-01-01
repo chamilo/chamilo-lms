@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\Tests\ChamiloTestTrait;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 use const COURSE_RELATION_TYPE_RRHH;
@@ -110,5 +111,60 @@ final class HrmAssignmentControllerTest extends WebTestCase
                 $db->rollBack();
             }
         }
+    }
+
+    public function testTheManagersOfAUser(): void
+    {
+        $client = self::createClient();
+        $em = $this->getEntityManager();
+        $suffix = bin2hex(random_bytes(4));
+        $learner = $this->createUser('qalearner'.$suffix);
+        $first = $this->createUser('qahr1'.$suffix, role: 'ROLE_HR')->setStatus(DRH);
+        $second = $this->createUser('qahr2'.$suffix, role: 'ROLE_HR')->setStatus(DRH);
+        $teacher = $this->createUser('qateacher'.$suffix, role: 'ROLE_TEACHER');
+        $first->addUserRelUser($learner, UserRelUser::USER_RELATION_TYPE_FRIEND);
+        $learner->addUserRelUser($first, UserRelUser::USER_RELATION_TYPE_HRM);
+        $em->flush();
+        $client->loginUser($this->getAdmin());
+
+        $path = '/admin/hrm-managers-data/'.$learner->getId();
+        $data = $this->managers($client, $path.'?q='.$suffix);
+        self::assertSame([$first->getId()], array_column($data['assigned'], 'id'));
+        self::assertSame([$second->getId()], array_column($data['items'], 'id'), 'Only human resources managers.');
+        self::assertFalse($data['manager']);
+
+        $save = static function (array $added, array $removed) use ($client, $path, $data): void {
+            $client->jsonRequest(
+                'POST',
+                $path,
+                ['revision' => $data['revision'], 'added' => $added, 'removed' => $removed],
+                ['HTTP_SEC_FETCH_SITE' => 'same-origin']
+            );
+        };
+        $save([$teacher->getId()], []);
+        self::assertResponseStatusCodeSame(422);
+        $save([$second->getId()], [$first->getId()]);
+        self::assertResponseIsSuccessful();
+
+        self::assertSame([$second->getId()], array_column($this->managers($client, $path)['assigned'], 'id'));
+        $followed = $this->managers($client, '/admin/hrm-users-data/'.$second->getId());
+        self::assertSame([$learner->getId()], array_column($followed['assigned'], 'id'), 'The same link seen from the manager.');
+        $count = (int) $this->getEntityManager()->getConnection()->fetchOne(
+            'SELECT COUNT(*) FROM user_rel_user WHERE user_id = ? AND friend_user_id = ? AND relation_type = ?',
+            [$first->getId(), $learner->getId(), UserRelUser::USER_RELATION_TYPE_FRIEND]
+        );
+        self::assertSame(1, $count, 'The other relations stay.');
+
+        $client->loginUser($this->getEntityManager()->find(User::class, $teacher->getId()));
+        $client->request('GET', $path);
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    private function managers(KernelBrowser $client, string $path): array
+    {
+        $client->request('GET', $path);
+        self::assertResponseIsSuccessful();
+
+        return json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
     }
 }

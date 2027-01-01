@@ -109,7 +109,8 @@ class UserRepositoryTest extends AbstractApiTest
         $userRepo->update($student);
 
         $list = $userRepo->getAssignedHrmUserList($student->getId(), $this->getAccessUrl()->getId());
-        $this->assertCount(1, $list);
+        $this->assertSame([$drh->getId()], array_map(static fn ($user) => $user->getId(), $list));
+        $this->assertSame([], $userRepo->getAssignedHrmUserList($drh->getId(), $this->getAccessUrl()->getId()));
     }
 
     public function testCreateUser(): void

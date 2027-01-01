@@ -293,7 +293,7 @@ final readonly class GradebookLinkActionProcessor implements ProcessorInterface
         if (GradebookLinkResourceResolver::LINK_EXERCISE !== (int) $link->getType() || !$quiz instanceof CQuiz) {
             throw new BadRequestHttpException('Only the statistics of tests can be generated.');
         }
-        $this->statisticsHelper->updateExerciseLinks($link, $quiz, $course, $session);
+        $this->statisticsHelper->refreshExercise($quiz, $course, $session);
 
         return $link;
     }

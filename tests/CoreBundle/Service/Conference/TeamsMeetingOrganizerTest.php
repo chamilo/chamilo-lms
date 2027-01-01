@@ -69,6 +69,9 @@ final class TeamsMeetingOrganizerTest extends AbstractApiTest
             ['headers' => ['Content-Type' => 'application/merge-patch+json'], 'json' => ['email' => $email]],
         );
 
+        // Otherwise the API refuses the change for another reason: only the profile page can ask for the password.
+        self::getContainer()->get(SettingsManager::class)->updateSetting('profile.allow_users_to_change_email_with_no_password', 'true');
+
         $this->setChangeableOptions('name');
         $patch('someone.else@example.com');
         $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);

@@ -6798,5 +6798,12 @@
     "The sum of all weights of activities must be {0}": "T\u1ed5ng tr\u1ecdng s\u1ed1 c\u1ee7a t\u1ea5t c\u1ea3 ho\u1ea1t \u0111\u1ed9ng ph\u1ea3i l\u00e0 {0}",
     "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "\u0110\u00e1nh gi\u00e1 n\u00e0y \u0111\u00e3 b\u1ecb kh\u00f3a. B\u1ea1n kh\u00f4ng th\u1ec3 m\u1edf kh\u00f3a. N\u1ebfu th\u1ef1c s\u1ef1 c\u1ea7n m\u1edf kh\u00f3a, vui l\u00f2ng li\u00ean h\u1ec7 qu\u1ea3n tr\u1ecb vi\u00ean n\u1ec1n t\u1ea3ng, gi\u1ea3i th\u00edch l\u00fd do (n\u1ebfu kh\u00f4ng c\u00f3 th\u1ec3 b\u1ecb coi l\u00e0 gian l\u1eadn).",
     "Download certificate in PDF": "T\u1ea3i ch\u1ee9ng ch\u1ec9 PDF",
-    "View certificate (HTML)": "Xem ch\u1ee9ng ch\u1ec9 (HTML)"
+    "View certificate (HTML)": "Xem ch\u1ee9ng ch\u1ec9 (HTML)",
+    "Condition": "\u0110i\u1ec1u ki\u1ec7n",
+    "Contains": "Contains",
+    "Does not contain": "Does not contain",
+    "All the conditions": "All the conditions",
+    "Any of the conditions": "Any of the conditions",
+    "Add a condition": "Add a condition",
+    "Search in": "T\u00ecm ki\u1ebfm trong"
 }

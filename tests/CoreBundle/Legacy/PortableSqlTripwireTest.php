@@ -60,7 +60,6 @@ final class PortableSqlTripwireTest extends TestCase
         'public/main/lp/scorm_api.php' => ['CURDATE/NOW' => self::JS_NOW],
         'src/CoreBundle/Component/Editor/Tiny/TinyEditor.php' => ['CURDATE/NOW' => self::JS_NOW],
         'src/CoreBundle/Service/Toolbox/ToolboxScormPackageBuilder.php' => ['CURDATE/NOW' => self::JS_NOW],
-        'public/main/session/session_list_custom.php' => ['MONTH()/YEAR() DQL' => 'Not SQL: JavaScript date.js Date.today().next().month().'],
         'public/main/work/work_list_all.php' => ['REGEXP/RLIKE' => 'Not SQL: JavaScript variable named regexp (a client-side regular expression).'],
         'src/CoreBundle/Twig/Extension/ChamiloExtension.php' => ['REGEXP/RLIKE' => 'Not SQL: JavaScript new RegExp() in an inline script.'],
         'src/CourseBundle/Component/CourseCopy/CommonCartridge/Import/Lib/validateurlsyntax.php' => ['REGEXP/RLIKE' => 'Not SQL: a PHP variable named $regexp holding a preg pattern.'],

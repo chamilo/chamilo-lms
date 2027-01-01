@@ -6798,5 +6798,12 @@
     "The sum of all weights of activities must be {0}": "Zbir svih te\u017eina aktivnosti mora biti {0}",
     "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Ova procena je zaklju\u010dana. Ne mo\u017eete je otklju\u010dati. Ako zaista treba da je otklju\u010date, kontaktirajte administratora platforme, obja\u0161njavaju\u0107i razlog za\u0161to vam to treba (ina\u010de bi to moglo biti smatrano poku\u0161ajem prevare).",
     "Download certificate in PDF": "Preuzmi sertifikat u PDF-u",
-    "View certificate (HTML)": "Pogledaj sertifikat (HTML)"
+    "View certificate (HTML)": "Pogledaj sertifikat (HTML)",
+    "Condition": "Uslov",
+    "Contains": "Contains",
+    "Does not contain": "Does not contain",
+    "All the conditions": "All the conditions",
+    "Any of the conditions": "Any of the conditions",
+    "Add a condition": "Add a condition",
+    "Search in": "Pretra\u017ei u"
 }

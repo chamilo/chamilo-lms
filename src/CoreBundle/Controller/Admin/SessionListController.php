@@ -8,12 +8,14 @@ namespace Chamilo\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Event\AbstractEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionDeletedEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Service\Session\SessionDuplicator;
+use Chamilo\CoreBundle\Service\Session\SessionListSearch;
 use Chamilo\CoreBundle\Service\Session\SessionRefusedException;
 use Chamilo\CoreBundle\Service\Session\SessionReportExporter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -23,6 +25,7 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use InvalidArgumentException;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -81,6 +84,7 @@ class SessionListController extends AbstractController
         private readonly SettingsManager $settingsManager,
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly SessionListSearch $sessionListSearch,
     ) {}
 
     private function resolvePlatformTimezone(): DateTimeZone
@@ -110,6 +114,15 @@ class SessionListController extends AbstractController
         $limit = max(1, min(200, (int) $request->query->get('limit', '20')));
         $keyword = trim((string) $request->query->get('keyword', ''));
         $categoryFilter = $request->query->get('category');
+        $courseFilter = $request->query->getInt('course');
+        $tz = $this->resolvePlatformTimezone();
+
+        try {
+            $search = $this->sessionListSearch->parse((string) $request->query->get('filters', ''));
+            $matchingIds = [] !== $search['rules'] ? $this->sessionListSearch->findSessionIds($search, $tz) : null;
+        } catch (InvalidArgumentException $e) {
+            return $this->json(['error' => $e->getMessage()], 400);
+        }
 
         $defaultListType = (string) $this->settingsManager->getSetting('session.default_session_list_view', true);
 
@@ -166,6 +179,20 @@ class SessionListController extends AbstractController
         if (null !== $categoryFilter && '' !== $categoryFilter) {
             $qb->andWhere('sc.id = :catId')
                 ->setParameter('catId', (int) $categoryFilter)
+            ;
+        }
+
+        // Course filter
+        if ($courseFilter > 0) {
+            $qb->andWhere('EXISTS (SELECT 1 FROM '.SessionRelCourse::class.' src WHERE src.session = s AND src.course = :courseId)')
+                ->setParameter('courseId', $courseFilter, Types::INTEGER)
+            ;
+        }
+
+        // Advanced search
+        if (null !== $matchingIds) {
+            $qb->andWhere('s.id IN (:matchingIds)')
+                ->setParameter('matchingIds', $matchingIds ?: [0], ArrayParameterType::INTEGER)
             ;
         }
 
@@ -237,8 +264,7 @@ class SessionListController extends AbstractController
             $usersLangMap = $this->getUsersLangBySessionIds($sessionIds);
             $tutorsMap = $this->getTutorsBySessionIds($sessionIds);
         }
-
-        $tz = $this->resolvePlatformTimezone();
+        $searchedColumns = $this->sessionListSearch->getSearchedColumns($search, $sessionIds);
 
         $items = [];
         foreach ($rows as $row) {
@@ -255,6 +281,7 @@ class SessionListController extends AbstractController
                 'statusLabel' => self::STATUS_LABELS[$row['status']] ?? 'Unknown',
                 'parentId' => $row['parentId'],
                 'usersLang' => $usersLangMap[$row['id']] ?? [],
+                'extraFields' => $searchedColumns['values'][$row['id']] ?? [],
             ];
 
             if ($showCountUsers) {
@@ -290,6 +317,8 @@ class SessionListController extends AbstractController
             'total' => $total,
             'defaultListType' => $defaultListType,
             'currentListType' => $listType,
+            'searchFields' => $hideSearch ? [] : $this->sessionListSearch->getFields(),
+            'extraFieldColumns' => $searchedColumns['columns'],
             'statusLabels' => self::STATUS_LABELS,
             'visibilityLabels' => self::VISIBILITY_LABELS,
             'viewer' => [

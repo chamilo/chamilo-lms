@@ -6798,5 +6798,12 @@
     "The sum of all weights of activities must be {0}": "S\u00fa\u010det v\u0161etk\u00fdch v\u00e1h \u010dinnost\u00ed mus\u00ed by\u0165 {0}",
     "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Toto hodnotenie bolo zamknut\u00e9. M\u00f4\u017eete si ho odomkn\u00fa\u0165. Ak ho naozaj potrebujete odomkn\u00fa\u0165, obr\u00e1\u0165te sa na spr\u00e1vcu platformy, vysvetlite d\u00f4vod, pre\u010do ho k tomu budete potrebova\u0165 (inak by to mohlo by\u0165 pova\u017eovan\u00e9 za pokus o podvod).",
     "Download certificate in PDF": "Stiahnu\u0165 certifik\u00e1t v PDF",
-    "View certificate (HTML)": "Zobrazi\u0165 certifik\u00e1t (HTML)"
+    "View certificate (HTML)": "Zobrazi\u0165 certifik\u00e1t (HTML)",
+    "Condition": "Podmienka",
+    "Contains": "Contains",
+    "Does not contain": "Does not contain",
+    "All the conditions": "All the conditions",
+    "Any of the conditions": "Any of the conditions",
+    "Add a condition": "Add a condition",
+    "Search in": "H\u013eada\u0165 v"
 }

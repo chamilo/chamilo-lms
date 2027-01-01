@@ -6798,5 +6798,12 @@
     "The sum of all weights of activities must be {0}": "Summan av alla aktiviteterers vikter m\u00e5ste vara {0}",
     "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Denna bed\u00f6mning har l\u00e5sts. Du kan inte l\u00e5sa upp den. Om du verkligen beh\u00f6ver l\u00e5sa upp den, kontakta plattformsadministrat\u00f6ren och f\u00f6rklara anledningen (det kan annars betraktas som ett bedr\u00e4gerif\u00f6rs\u00f6k).",
     "Download certificate in PDF": "Ladda ner certifikat i PDF",
-    "View certificate (HTML)": "Visa intyg (HTML)"
+    "View certificate (HTML)": "Visa intyg (HTML)",
+    "Condition": "Villkor",
+    "Contains": "Contains",
+    "Does not contain": "Does not contain",
+    "All the conditions": "All the conditions",
+    "Any of the conditions": "Any of the conditions",
+    "Add a condition": "Add a condition",
+    "Search in": "S\u00f6k i"
 }

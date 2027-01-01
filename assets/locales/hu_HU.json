@@ -6798,5 +6798,12 @@
     "The sum of all weights of activities must be {0}": "Az \u00f6sszes tev\u00e9kenys\u00e9g s\u00faly\u00e1nak \u00f6sszege {0} kell legyen",
     "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Ez az \u00e9rt\u00e9kel\u00e9s z\u00e1rolva van. Nem oldhatja fel. Ha t\u00e9nyleg fel kell oldania, k\u00e9rj\u00fck, forduljon a platform rendszergazd\u00e1hoz, \u00e9s magyar\u00e1zza el az ok\u00e1t (egy\u00e9bk\u00e9nt csal\u00e1si k\u00eds\u00e9rletnek min\u0151s\u00fclhet).",
     "Download certificate in PDF": "Tan\u00fas\u00edtv\u00e1ny let\u00f6lt\u00e9se PDF-ben",
-    "View certificate (HTML)": "Tan\u00fas\u00edtv\u00e1ny megtekint\u00e9se (HTML)"
+    "View certificate (HTML)": "Tan\u00fas\u00edtv\u00e1ny megtekint\u00e9se (HTML)",
+    "Condition": "Felt\u00e9tel",
+    "Contains": "Contains",
+    "Does not contain": "Does not contain",
+    "All the conditions": "All the conditions",
+    "Any of the conditions": "Any of the conditions",
+    "Add a condition": "Add a condition",
+    "Search in": "Keres\u00e9s ebben"
 }

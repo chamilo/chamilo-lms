@@ -6798,5 +6798,12 @@
     "The sum of all weights of activities must be {0}": "Summu av \u00f8llum v\u00e6gtum hj\u00e1 virkunum m\u00e1 vera {0}",
     "This assessment has been locked. You cannot unlock it. If you really need to unlock it, please contact the platform administrator, explaining the reason why you would need to do that (it might otherwise be considered as fraud attempt).": "Hendan metingin er l\u00e6st. T\u00fa kanst ikki l\u00e6sa hana upp. Um t\u00fa virkilig hevur t\u00f8rv \u00e1 at l\u00e6sa hana upp, vinarliga hav sum samband vi\u00f0 talgportalstj\u00f3ran, og \u00fatsk\u00fdr ors\u00f8ku\u00f0ini (annars kann ta\u00f0 ver\u00f0a mett sum svik fors\u00f8k).",
     "Download certificate in PDF": "Heinta loynisevni \u00ed PDF",
-    "View certificate (HTML)": "V\u00eds skjal (HTML)"
+    "View certificate (HTML)": "V\u00eds skjal (HTML)",
+    "Condition": "Skilm\u00e1li",
+    "Contains": "Contains",
+    "Does not contain": "Does not contain",
+    "All the conditions": "All the conditions",
+    "Any of the conditions": "Any of the conditions",
+    "Add a condition": "Add a condition",
+    "Search in": "Leita \u00ed"
 }

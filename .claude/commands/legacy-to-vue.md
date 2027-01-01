@@ -1,4 +1,4 @@
-Migrate the legacy PHP page `$ARGUMENTS` to a Vue SPA page following the Chamilo migration pattern. Work through each step below in order, reading the relevant files before making changes.
+Migrate the legacy PHP page `$ARGUMENTS` to a Vue SPA page following the Chamilo migration pattern. Work through each step below in order, reading the relevant files before making changes. Read "Known traps" at the end first.
 
 ## Step 1 — Understand the legacy page
 
@@ -180,7 +180,7 @@ The legacy page may behave differently based on platform settings. These must be
 3. Compile a single list of unique setting variable names with a short description of their effect, and **for each one, name every distinct place in the file it's referenced** (not just the first hit) — this list is what the post-migration verification pass below checks off against.
 
 **Two real bugs, found migrating a real page, that this checklist exists to prevent:**
-- **Dropping the category prefix.** `api_get_setting()` requires the exact `category.name` string for most settings — `SettingsManager::validateSetting()` only resolves a bare (no-dot) name automatically for the handful of settings explicitly registered that way (e.g. `login_is_email`, `limit_session_admin_role`). Writing `api_get_setting('user_hide_never_expire_option')` instead of the legacy file's own `api_get_setting('registration.user_hide_never_expire_option')` throws `InvalidArgumentException: Parameter must be in format "category.name"` at runtime — a bug that a code re-read won't catch, only an actual request will. **Copy the exact string, never "simplify" it** — see CLAUDE.md's "Porting `api_get_setting()` calls verbatim" for the full explanation.
+- **Dropping the category prefix.** `api_get_setting()` requires the exact `category.name` string for most settings — `SettingsManager::validateSetting()` only resolves a bare (no-dot) name automatically for the handful of settings explicitly registered that way (e.g. `login_is_email`, `limit_session_admin_role`). Writing `api_get_setting('user_hide_never_expire_option')` instead of the legacy file's own `api_get_setting('registration.user_hide_never_expire_option')` throws `InvalidArgumentException: Parameter must be in format "category.name"` at runtime — a bug that a code re-read won't catch, only an actual request will. **Copy the exact string, never "simplify" it** — see "Porting `api_get_setting()` calls verbatim" under "Known traps" for the full explanation.
 - **Porting the rendering-time behavior but missing the submit-time enforcement.** A setting can control the same restriction in two separate places: once to decide what the form renders/defaults to, and again, independently, in the submit handler, which can **unconditionally override the submitted value** regardless of what the client sent — precisely because the corresponding form field wasn't even rendered, so the legacy author didn't trust the client for it. `user_add.php`'s `registration.user_hide_never_expire_option` is the concrete example: when it's on (for anyone but a platform admin), the "Never expires" radio isn't rendered at all, and the submit handler forces `radio_expiration_date = '1'` no matter what was submitted. Porting only "hide the radio, default the field" and treating the rest as an ordinary client-supplied value reopens the restriction: a tampered request can explicitly claim "never expires" and get it, which the legacy page never allowed. **For every setting that restricts or forces something (as opposed to one that only changes a UI default), find and port the submit-handler-side enforcement, not just the rendering-time behavior.**
 
 ### Verify and implement
@@ -247,3 +247,50 @@ grep -rn "$(basename $ARGUMENTS)" src/ public/main/ assets/
 ```
 
 If new patterns emerged during the migration, add them to the skill of their subject (see Rule 14 of AGENTS.md).
+
+## Known traps
+
+### Porting `api_get_setting()` calls verbatim
+
+Copy the exact string a legacy page passes to `api_get_setting()` — never "simplify" it by dropping what looks like a redundant category prefix (e.g. `registration.user_hide_never_expire_option` → `user_hide_never_expire_option`). `SettingsManager::validateSetting()` only resolves a bare (no-dot) name automatically when that exact string is listed in `getVariablesAndCategories()`; most settings are **not** listed there and throw `InvalidArgumentException` (`Parameter must be in format "category.name"`) at runtime — a bug that unit/functional tests catch immediately (a bare `api_get_setting()` call that never throws in a real request is not proof every other bare call is safe too). A few settings genuinely are registered bare in that resolver (e.g. `limit_session_admin_role`, `login_is_email`, `account_valid_duration`) — matching the legacy page's own exact call is what tells you which is which, not guessing from the pattern.
+
+### Native input `type` attributes can silently defeat server-side validation
+
+Don't add `type="email"` (or other browser-validated types) to a `BaseInputText` when the field's validation is meant to happen server-side with a custom message, as legacy `FormValidator` pages always do (`addEmailRule()`, `addRule(..., 'username')`, etc.). The browser's own native format check on `type="email"` fires on any non-empty value regardless of `required`, and **silently blocks the form's native submit event before Vue's `@submit.prevent` handler ever runs** — no request is sent at all (confirmed via the network trace showing no request whatsoever), so the server's own validation message can never be returned. Leave the field as the default `type="text"` and let the existing server-side check own the error message, matching the legacy page's own behavior exactly.
+
+### `User::getRoles()` is not a valid `roles[]` form payload
+
+`User::getRoles()` returns Symfony's full effective role set, which includes implicit base
+roles (`ROLE_USER`) that are **not** selectable entries in `UserManager::getAllowedRoleOptionsForUserForm()`.
+Feeding `getRoles()` straight back into a "Roles" multiselect's pre-filled value (e.g. an edit
+form) and resubmitting it verbatim fails `UserManager::areRolesAllowedInUserForm()` on save —
+the whole role set is rejected because one entry (`ROLE_USER`) isn't in the allowlist, and the
+user gets a generic 403 "Error" that looks like an access-control problem, not a validation one.
+Confirmed live: a real edit-form save reproducibly 403'd until fixed.
+
+Filter through the same canonical-role mapping the legacy page itself used before sending roles
+to the frontend:
+```php
+$optionKeyByCanon = [];
+foreach (UserManager::getAllowedRoleOptionsForUserForm() as $optKey => $label) {
+    $optionKeyByCanon[api_normalize_role_code((string) $optKey)] = (string) $optKey;
+}
+$selected = [];
+foreach (array_map('api_normalize_role_code', $user->getRoles()) as $canon) {
+    if (isset($optionKeyByCanon[$canon])) {
+        $selected[] = $optionKeyByCanon[$canon];
+    }
+}
+```
+Never send `$user->getRoles()` directly into a data endpoint's `roles` field when the frontend
+round-trips it back into the same multiselect on save.
+
+### Many-to-many "assign X to Y" migrations — dual-list pattern
+
+Legacy admin tools that assign many-to-many relations (users↔URLs, courses↔URLs, groups↔sessions, etc.) typically ship as **two separate pages per relation**: an "edit" page (dual listbox scoped to one parent, with a legacy single-vs-multiple AJAX-search toggle) and an "add" page (bulk cross-assign many children × many parents at once). When migrating this shape to Vue:
+
+- **Drop the single/multiple AJAX-search toggle.** A single searchable dual-listbox (client-side keyword filter over an already-loaded list) covers both legacy modes with less UI. See `assets/vue/components/accessurl/AccessUrlDualList.vue` for the reference implementation — props are generic (`available`/`assigned` arrays of `{id, label}}`, events `add`/`remove`/`add-all`/`remove-all`), so the parent view owns the actual entity shape and mapping.
+- **Keep the bulk cross-assign screen as a second tab**, not a separate page — it is a genuinely different capability (many×many at once vs. one-parent-at-a-time), not just a UI variant. See `assets/vue/components/accessurl/AccessUrlBulkAssign.vue` (two `BaseMultiSelect`s + add/remove buttons + `useConfirmation`) used inside a PrimeVue 4 `Tabs`/`TabList`/`Tab`/`TabPanels`/`TabPanel` (imported directly from `primevue/tabs` etc. — no `Base*` wrapper exists for tabs in this project).
+- **Reuse exact legacy button/confirm-dialog strings as props**, not generic ones — the per-domain wording ("Add users to selected URLs" vs "Add courses to selected URLs") already exists in `messages.en_US.po`; inventing a generic label means adding brand-new translation keys for no reason.
+- Consolidate N legacy page-pairs into fewer Vue pages with tabs where it reduces file count without losing functionality (e.g. 9 legacy files → 5 Vue pages for the access-URL admin tools), but confirm the consolidation plan with the user first when it's a non-trivial restructuring — see `AccessUrlManage.vue` / `AccessUrlUsers.vue` / `AccessUrlCourses.vue` / `AccessUrlUserGroups.vue` / `AccessUrlCourseCategories.vue` as the reference set.
+- When a shared entity's `#[ApiResource]` uses one `security:` string for all operations but the legacy pages you're migrating enforced a **stricter** role for the mutating ones (e.g. legacy required `ROLE_GLOBAL_ADMIN` to delete, but the resource only required `ROLE_ADMIN`), split into an explicit `operations:` array so `Get`/`GetCollection` keep the looser resource-level default (other read consumers may depend on it) while `Post`/`Put`/`Patch`/`Delete` get an operation-level `security:` override matching the legacy check. Flag this to the user before changing it — it's a shared entity, not a file scoped to the page being migrated.

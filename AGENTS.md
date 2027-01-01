@@ -405,49 +405,6 @@ see, or run a translation tool. Even without it:
 - **`USER_SOFT_DELETED = -2`** (defined in `public/main/inc/lib/api.lib.php`). The value `-1` is `INACTIVE_AUTOMATIC` — a different state. The User entity constants are `SOFT_DELETED = -2`, `INACTIVE_AUTOMATIC = -1`, `INACTIVE = 0`, `ACTIVE = 1`.
 - DQL has no `UNION`. Replace with two separate queries merged in PHP via `array_merge`.
 
-### Legacy link locations
-
-When replacing a legacy PHP page, search these locations for old links:
-- `src/CoreBundle/Controller/Admin/IndexBlocksController.php` — admin panel block links
-- `public/main/template/default/` — legacy Twig templates
-- `assets/vue/components/` — Vue components linking to legacy pages (e.g., `social/MySkillsCard.vue`)
-- `public/main/inc/ajax/model.ajax.php` — jqGrid AJAX allowlists; remove the action from both the allowlist arrays and the `case` blocks
-
-### Porting `api_get_setting()` calls verbatim
-
-Copy the exact string a legacy page passes to `api_get_setting()` — never "simplify" it by dropping what looks like a redundant category prefix (e.g. `registration.user_hide_never_expire_option` → `user_hide_never_expire_option`). `SettingsManager::validateSetting()` only resolves a bare (no-dot) name automatically when that exact string is listed in `getVariablesAndCategories()`; most settings are **not** listed there and throw `InvalidArgumentException` (`Parameter must be in format "category.name"`) at runtime — a bug that unit/functional tests catch immediately (a bare `api_get_setting()` call that never throws in a real request is not proof every other bare call is safe too). A few settings genuinely are registered bare in that resolver (e.g. `limit_session_admin_role`, `login_is_email`, `account_valid_duration`) — matching the legacy page's own exact call is what tells you which is which, not guessing from the pattern.
-
-### Native input `type` attributes can silently defeat server-side validation
-
-Don't add `type="email"` (or other browser-validated types) to a `BaseInputText` when the field's validation is meant to happen server-side with a custom message, as legacy `FormValidator` pages always do (`addEmailRule()`, `addRule(..., 'username')`, etc.). The browser's own native format check on `type="email"` fires on any non-empty value regardless of `required`, and **silently blocks the form's native submit event before Vue's `@submit.prevent` handler ever runs** — no request is sent at all (confirmed via the network trace showing no request whatsoever), so the server's own validation message can never be returned. Leave the field as the default `type="text"` and let the existing server-side check own the error message, matching the legacy page's own behavior exactly.
-
-### `User::getRoles()` is not a valid `roles[]` form payload
-
-`User::getRoles()` returns Symfony's full effective role set, which includes implicit base
-roles (`ROLE_USER`) that are **not** selectable entries in `UserManager::getAllowedRoleOptionsForUserForm()`.
-Feeding `getRoles()` straight back into a "Roles" multiselect's pre-filled value (e.g. an edit
-form) and resubmitting it verbatim fails `UserManager::areRolesAllowedInUserForm()` on save —
-the whole role set is rejected because one entry (`ROLE_USER`) isn't in the allowlist, and the
-user gets a generic 403 "Error" that looks like an access-control problem, not a validation one.
-Confirmed live: a real edit-form save reproducibly 403'd until fixed.
-
-Filter through the same canonical-role mapping the legacy page itself used before sending roles
-to the frontend:
-```php
-$optionKeyByCanon = [];
-foreach (UserManager::getAllowedRoleOptionsForUserForm() as $optKey => $label) {
-    $optionKeyByCanon[api_normalize_role_code((string) $optKey)] = (string) $optKey;
-}
-$selected = [];
-foreach (array_map('api_normalize_role_code', $user->getRoles()) as $canon) {
-    if (isset($optionKeyByCanon[$canon])) {
-        $selected[] = $optionKeyByCanon[$canon];
-    }
-}
-```
-Never send `$user->getRoles()` directly into a data endpoint's `roles` field when the frontend
-round-trips it back into the same multiselect on save.
-
 ### Prod cache must be rebuilt after adding a *new* controller class, not just after editing one
 
 On a box running `APP_ENV=prod` (check `.env`
@@ -460,16 +417,6 @@ wrong body (the SPA's HTML shell instead of the controller's JSON). This is easy
 misdiagnose as a frontend bug (the JS looks like it "didn't get" the expected fields) when the
 real cause is a stale prod route cache. Symptom to watch for: a GET that should return JSON
 instead returns an HTML document starting with `<!DOCTYPE html>`.
-
-### Many-to-many "assign X to Y" migrations — dual-list pattern
-
-Legacy admin tools that assign many-to-many relations (users↔URLs, courses↔URLs, groups↔sessions, etc.) typically ship as **two separate pages per relation**: an "edit" page (dual listbox scoped to one parent, with a legacy single-vs-multiple AJAX-search toggle) and an "add" page (bulk cross-assign many children × many parents at once). When migrating this shape to Vue:
-
-- **Drop the single/multiple AJAX-search toggle.** A single searchable dual-listbox (client-side keyword filter over an already-loaded list) covers both legacy modes with less UI. See `assets/vue/components/accessurl/AccessUrlDualList.vue` for the reference implementation — props are generic (`available`/`assigned` arrays of `{id, label}}`, events `add`/`remove`/`add-all`/`remove-all`), so the parent view owns the actual entity shape and mapping.
-- **Keep the bulk cross-assign screen as a second tab**, not a separate page — it is a genuinely different capability (many×many at once vs. one-parent-at-a-time), not just a UI variant. See `assets/vue/components/accessurl/AccessUrlBulkAssign.vue` (two `BaseMultiSelect`s + add/remove buttons + `useConfirmation`) used inside a PrimeVue 4 `Tabs`/`TabList`/`Tab`/`TabPanels`/`TabPanel` (imported directly from `primevue/tabs` etc. — no `Base*` wrapper exists for tabs in this project).
-- **Reuse exact legacy button/confirm-dialog strings as props**, not generic ones — the per-domain wording ("Add users to selected URLs" vs "Add courses to selected URLs") already exists in `messages.en_US.po`; inventing a generic label means adding brand-new translation keys for no reason.
-- Consolidate N legacy page-pairs into fewer Vue pages with tabs where it reduces file count without losing functionality (e.g. 9 legacy files → 5 Vue pages for the access-URL admin tools), but confirm the consolidation plan with the user first when it's a non-trivial restructuring — see `AccessUrlManage.vue` / `AccessUrlUsers.vue` / `AccessUrlCourses.vue` / `AccessUrlUserGroups.vue` / `AccessUrlCourseCategories.vue` as the reference set.
-- When a shared entity's `#[ApiResource]` uses one `security:` string for all operations but the legacy pages you're migrating enforced a **stricter** role for the mutating ones (e.g. legacy required `ROLE_GLOBAL_ADMIN` to delete, but the resource only required `ROLE_ADMIN`), split into an explicit `operations:` array so `Get`/`GetCollection` keep the looser resource-level default (other read consumers may depend on it) while `Post`/`Put`/`Patch`/`Delete` get an operation-level `security:` override matching the legacy check. Flag this to the user before changing it — it's a shared entity, not a file scoped to the page being migrated.
 
 ### Interface (components, icons, colours, notices, forms)
 
@@ -535,7 +482,14 @@ This applies to all legacy PHP scripts and any Symfony controller that accesses 
 
 ### Migrating a legacy PHP page to Vue
 
-See `.claude/commands/legacy-to-vue.md` for the step-by-step checklist, invokable as `/legacy-to-vue` in Claude Code.
+**Read `.claude/commands/legacy-to-vue.md`** (`/legacy-to-vue` in Claude Code) before you migrate a legacy page or
+change one that was migrated: it holds the steps and the known traps. Even without it:
+
+- Copy the exact string that the legacy page passes to `api_get_setting()`, with its category: most names without it
+  throw an exception.
+- Do not set `type="email"` on a field that the server validates: the browser blocks the form before any request.
+- Never send `$user->getRoles()` as the value of a roles field: saving the form then fails with a 403.
+- Search for the links to the old page in `src/`, `public/main/` and `assets/`.
 
 ### Access rights of the API
 

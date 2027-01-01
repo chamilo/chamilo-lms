@@ -349,7 +349,7 @@ For every user-visible string in new or updated Vue components and controllers:
    php bin/console chamilo:update_vue_translations
    ```
    It re-serializes every locale file: keep only the new keys' lines and `git checkout --` the
-   rest (see the `translations` skill).
+   rest (see CLAUDE.md "Translation pipeline").
 
 ---
 

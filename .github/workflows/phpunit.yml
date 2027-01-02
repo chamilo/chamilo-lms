@@ -18,6 +18,7 @@ on:
       # The Playwright tests, but not their fixtures: a PHPUnit test uses one of them
       - 'tests/playwright/ci-partitions.json'
       - 'tests/playwright/playwright.config.ts'
+      - 'tests/playwright/ci-local/**'
       - 'tests/playwright/features/**'
       - 'tests/playwright/scripts/**'
       - 'tests/playwright/steps/**'
@@ -43,6 +44,7 @@ on:
       # The Playwright tests, but not their fixtures: a PHPUnit test uses one of them
       - 'tests/playwright/ci-partitions.json'
       - 'tests/playwright/playwright.config.ts'
+      - 'tests/playwright/ci-local/**'
       - 'tests/playwright/features/**'
       - 'tests/playwright/scripts/**'
       - 'tests/playwright/steps/**'

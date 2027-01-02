@@ -70,6 +70,9 @@ on:
             # The PHPUnit tests, but not their images: some features upload them
             - 'tests/CoreBundle/**/*.php'
             - 'tests/CourseBundle/**/*.php'
+            # The script that runs these jobs on your own machine
+            - 'tests/playwright/ci-local/**'
+            - 'tests/playwright/scripts/ci-local.sh'
             # The other workflows
             - '.github/dependabot.yml'
             - '.github/actionlint.yaml'
@@ -91,6 +94,9 @@ on:
             # The PHPUnit tests, but not their images: some features upload them
             - 'tests/CoreBundle/**/*.php'
             - 'tests/CourseBundle/**/*.php'
+            # The script that runs these jobs on your own machine
+            - 'tests/playwright/ci-local/**'
+            - 'tests/playwright/scripts/ci-local.sh'
             # The other workflows
             - '.github/dependabot.yml'
             - '.github/actionlint.yaml'

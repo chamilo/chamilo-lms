@@ -9,6 +9,8 @@ Feature: Learning path manual validation item
   As a teacher
   I want an item that only the learner's button completes, and to see who used it in the gradebook
 
+  # More than 90 s on a CI runner. The next scenarios need the course and the learning path that it creates.
+  @slow-scenario
   Scenario: Create an isolated course with a learner and a learning path holding a document
     Given I am a platform administrator
     And I am on "/admin/course-add"

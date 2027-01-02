@@ -186,6 +186,10 @@ export default defineConfig({
   // Keep the two in sync: changing the values here does NOT change that batch.
   retries: 1,
   use: {
+    // Without it, a click, a field entry or waitForEvent() waits for the whole test timeout, and the report says
+    // "Test timeout exceeded" instead of naming the missing element. The slowest passing "I press" of the CI runs of
+    // 2026-12-29 took 17 s. A step that needs longer sets its own `timeout`.
+    actionTimeout: 20_000,
     baseURL: process.env.BASE_URL || "http://my.chamilo.net",
     // App.vue registers /service-worker.js, which fetches every non-/api/ GET itself, and
     // page.route() never sees a request a service worker handles: the mocks of

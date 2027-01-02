@@ -2576,7 +2576,9 @@ async function pressButton(page: Page, label: string) {
     // can apply to buttons too, hence :visible here as well.
     const byId = page.locator(`#${label}:visible`)
     if (await isSoonVisible(byId)) {
-      await byId.first().click()
+      // The last button of the installer: click() returns when the whole installation is done, from about 50 s on
+      // MySQL to many minutes on Oracle. 0 removes the actionTimeout of the config, the test timeout still applies.
+      await byId.first().click("button_step6" === label ? { timeout: 0 } : {})
       return
     }
     const byName = page.locator(`[name="${label}"]:visible`)

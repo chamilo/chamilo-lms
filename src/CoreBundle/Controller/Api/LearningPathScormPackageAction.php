@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\DownloadFilenameHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Service\LearningPath\ScormOfflinePackageBuilder;
@@ -117,7 +118,7 @@ final readonly class LearningPathScormPackageAction
             clearstatcache(true, $package['path']);
             $response = new BinaryFileResponse($package['path']);
             $response->deleteFileAfterSend(true);
-            $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $name, $this->asciiFallbackName($name));
+            $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, DownloadFilenameHelper::primaryFilename($name, 'scorm-package.zip'), $this->asciiFallbackName($name));
             $response->headers->set('Content-Type', 'application/zip');
             $response->headers->set('X-Content-Type-Options', 'nosniff');
             $response->headers->set('Cache-Control', 'private, no-store, max-age=0');
@@ -134,7 +135,7 @@ final readonly class LearningPathScormPackageAction
             'Content-Disposition',
             $response->headers->makeDisposition(
                 ResponseHeaderBag::DISPOSITION_ATTACHMENT,
-                $source['downloadName'],
+                DownloadFilenameHelper::primaryFilename($source['downloadName'], 'scorm-package.zip'),
                 $this->asciiFallbackName($source['downloadName']),
             ),
         );
@@ -221,8 +222,7 @@ final readonly class LearningPathScormPackageAction
 
     private function asciiFallbackName(string $name): string
     {
-        $ascii = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $name);
-        $fallback = preg_replace('/[^A-Za-z0-9._-]+/', '-', false === $ascii ? '' : $ascii);
+        $fallback = preg_replace('/[^A-Za-z0-9._-]+/', '-', DownloadFilenameHelper::asciiFallback($name, 'scorm-package.zip'));
         $fallback = trim((string) $fallback, '-.');
 
         return '' !== $fallback ? $fallback : 'scorm-package.zip';

@@ -223,21 +223,18 @@
         map.setAttribute("data-chamilo-map-width", String(width))
         map.setAttribute("data-chamilo-map-height", String(height))
         areas.forEach((area) => {
-          if (area.original) {
-            const node = area.original.cloneNode(false)
-            if (area.target && !["_self", "_parent", "_top"].includes(area.target)) {
-              node.setAttribute("rel", "noopener noreferrer")
-            }
-            map.appendChild(node)
-            return
+          // The clone keeps the attributes that this dialog does not edit (class, id, accesskey...).
+          const node = area.original ? area.original.cloneNode(false) : doc.createElement("area")
+          if (!area.original || area.edited) {
+            const attributes = { shape: area.shape, coords: area.coords.join(","), href: area.href, title: area.title, target: area.target }
+            Object.entries(attributes).forEach(([name, value]) => {
+              if (value) node.setAttribute(name, value)
+              else node.removeAttribute(name)
+            })
+            node.setAttribute("alt", area.alt)
+            // TinyMCE serializes its own copy of the URL instead of href.
+            node.removeAttribute("data-mce-href")
           }
-          const node = doc.createElement("area")
-          node.setAttribute("shape", area.shape)
-          if (area.coords.length) node.setAttribute("coords", area.coords.join(","))
-          if (area.href) node.setAttribute("href", area.href)
-          node.setAttribute("alt", area.alt)
-          if (area.title) node.setAttribute("title", area.title)
-          if (area.target) node.setAttribute("target", area.target)
           if (area.target && !["_self", "_parent", "_top"].includes(area.target)) {
             node.setAttribute("rel", "noopener noreferrer")
           }
@@ -412,7 +409,7 @@
         return false
       }
       if (selected < 0) selected = areas.push(area) - 1
-      else areas[selected] = area
+      else areas[selected] = { ...area, original: areas[selected].original, edited: true }
       changed = true
       loadArea(selected)
       return true

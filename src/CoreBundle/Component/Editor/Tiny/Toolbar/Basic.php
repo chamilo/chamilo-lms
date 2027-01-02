@@ -88,7 +88,7 @@ class Basic extends Toolbar
         $externalCandidates = [
             // Place your custom TinyMCE plugins here if you ship them under /public/libs/editor/tinymce_plugins/<name>/plugin.js
             // 'glossary' => api_get_path(WEB_PUBLIC_PATH) . 'libs/editor/tinymce_plugins/glossary/plugin.js',
-            'mapping' => $this->getBaseUrl().'libs/editor/tinymce_plugins/mapping/plugin.js?v=1559_3',
+            'mapping' => $this->getBaseUrl().'libs/editor/tinymce_plugins/mapping/plugin.js?v=1559_4',
             // 'toolbarswitch' => api_get_path(WEB_PUBLIC_PATH) . 'libs/editor/tinymce_plugins/toolbarswitch/plugin.js',
             // 'ckeditor_wiris' => api_get_path(WEB_PUBLIC_PATH) . 'libs/editor/tinymce_plugins/ckeditor_wiris/plugin.js',
             // 'ckeditor_vimeo_embed' => api_get_path(WEB_PUBLIC_PATH) . 'libs/editor/tinymce_plugins/ckeditor_vimeo_embed/plugin.js',

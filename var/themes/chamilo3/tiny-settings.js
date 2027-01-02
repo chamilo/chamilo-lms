@@ -697,7 +697,7 @@
 
     if (pluginNames.has("mapping")) {
       const editorBaseUrl = String(merged.base_url || base.base_url || BASE_URL_TINYMCE).replace(/\/$/, "")
-      localExternalPlugins.mapping = editorBaseUrl + "/tinymce_plugins/mapping/plugin.js?v=1559_3"
+      localExternalPlugins.mapping = editorBaseUrl + "/tinymce_plugins/mapping/plugin.js?v=1559_4"
     }
 
     merged.external_plugins = Object.assign({}, base.external_plugins || {}, localExternalPlugins)

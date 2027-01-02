@@ -1,3 +1,14 @@
+v7.16 - unreleased
+
+### Nano (XNO) payments
+
+- Added Nano (XNO) as an optional payment method (type 8) for course and session purchases. It is off by default and offered at checkout only when enabled and its account, node URL and rate validate.
+- Nano is configured from the BuyCourses payments page: the receiving `nano_` account (checksum verified), a node RPC URL (HTTPS, or HTTP to localhost only) and the XNO rate for the platform currency. No key or seed is stored; the plugin only calls `block_info`.
+- The buyer sends the shown amount with the shown representative, which binds the send to that sale, and pastes the block hash. The sale completes only when the node reports a confirmed send of at least the price to the configured account, bound to that sale.
+- Each send block can complete one sale only, enforced by the new `plugin_buycourses_nano_claim` table, so a reused hash is refused even after a restart.
+
+ACTION REQUIRED for installations updated from an earlier version: run the BuyCourses update procedure once so the new `plugin_buycourses_nano_account` and `plugin_buycourses_nano_claim` tables are created. Either load `[your-host]/plugin/BuyCourses/update.php` as a platform administrator or save the Nano configuration from the payments page (which also ensures the tables exist).
+
 v7.15 - 2026-10-27
 
 ### Stripe subscription synchronization and recurring access hardening

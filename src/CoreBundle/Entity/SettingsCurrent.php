@@ -11,6 +11,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * Platform settings.
+ *
+ * SettingsManager reads the values as plain rows, not through this class: logic added to the getters or to a listener
+ * would not apply to them.
  */
 #[ORM\Table(name: 'settings', options: ['row_format' => 'DYNAMIC'])]
 #[ORM\Index(columns: ['access_url'], name: 'access_url')]

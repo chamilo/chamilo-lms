@@ -40,6 +40,22 @@ class SettingsManagerTest extends AbstractApiTest
         $settingsManager->getSetting('platform2222.institution');
     }
 
+    /**
+     * A managed setting is checked for changes by every later flush() of the request: reading must not leave hundreds.
+     */
+    public function testReadingSettingsLeavesNoneManaged(): void
+    {
+        $settingsManager = self::getContainer()->get(SettingsManager::class);
+        $settingsManager->setUrl($this->getAccessUrl());
+        $this->getEntityManager()->clear();
+
+        $this->assertNotEmpty($settingsManager->getSetting('platform.institution'));
+        $this->assertNotEmpty($settingsManager->getSetting('platform.institution', true));
+
+        $managed = $this->getEntityManager()->getUnitOfWork()->getIdentityMap();
+        $this->assertArrayNotHasKey(SettingsCurrent::class, $managed);
+    }
+
     public function testUpdate(): void
     {
         $settingsManager = self::getContainer()->get(SettingsManager::class);

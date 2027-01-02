@@ -60,9 +60,11 @@ class TwigListener
         // Merge in each sub-language's parent isocode (e.g. 'fr_69' => 'fr_FR') so the
         // Vue i18n fallback chain can fall back to the real parent instead of English.
         $parentIsocodes = $this->languageRepository->getParentIsocodesByChildIsocode();
+        $rtlIsocodes = LanguageHelper::getRtlIsocodes();
         foreach ($languages as &$language) {
             $language['parentIsocode'] = $parentIsocodes[$language['isocode']] ?? null;
-            $language['direction'] = $this->languageHelper->getTextDirection($language['isocode']);
+            // Not getTextDirection(): it would query the database for each language, on every request.
+            $language['direction'] = \in_array($language['parentIsocode'] ?? $language['isocode'], $rtlIsocodes, true) ? 'rtl' : 'ltr';
         }
         unset($language);
 

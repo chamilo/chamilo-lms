@@ -23,6 +23,7 @@ use Chamilo\CoreBundle\Service\RecycleBin\RecycleBinRetentionPolicy;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use DateTime;
+use DateTimeZone;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Event;
@@ -98,12 +99,12 @@ final class DocumentRecycleBin
         }
 
         // The date names this deletion: move on if something below was deleted in the same second.
-        // The column has no microseconds, so drop them for the date read back to be the one set here.
+        // The column has no microseconds and is read back in UTC, so set the date the same way.
         $taken = [];
         foreach ($this->courseLinks($nodeIds, (int) $course->getId(), true) as $link) {
             $taken[(string) $link->getDeletedAt()?->format('Y-m-d H:i:s')] = true;
         }
-        $deletedAt = new DateTime(date('Y-m-d H:i:s'));
+        $deletedAt = new DateTime(gmdate('Y-m-d H:i:s'), new DateTimeZone('UTC'));
         while (isset($taken[$deletedAt->format('Y-m-d H:i:s')])) {
             $deletedAt->modify('+1 second');
         }

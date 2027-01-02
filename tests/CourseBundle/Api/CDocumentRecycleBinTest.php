@@ -225,6 +225,45 @@ final class CDocumentRecycleBinTest extends AbstractApiTest
         $this->assertNull(self::getContainer()->get(CDocumentRepository::class)->find($fileId));
     }
 
+    /**
+     * The date names a deletion, and it is stored in UTC whatever the time zone of PHP is.
+     */
+    public function testDeletionsOfTheSameSecondStayApartWhenPhpIsNotInUtc(): void
+    {
+        $timezone = date_default_timezone_get();
+        date_default_timezone_set('Asia/Tokyo');
+
+        try {
+            [$course, $teacher] = $this->courseWithTeacher('timezone');
+            $folder = $this->folderIn('parent', $course, $teacher);
+            $children = [];
+            foreach (['first', 'second', 'third'] as $title) {
+                $children[] = $this->folderIn($title, $course, $teacher, $folder);
+            }
+            $token = $this->getUserTokenFromUser($teacher);
+            foreach ($children as $child) {
+                $this->assertSame(204, $this->delete($token, $child, $course));
+            }
+            // Take the next seconds too: the folder meets one of them even if the clock moves on.
+            $now = time();
+            foreach ($children as $delay => $child) {
+                $this->getEntityManager()->getConnection()->executeStatement(
+                    'UPDATE resource_link SET deleted_at = ? WHERE resource_node_id = ?',
+                    [gmdate('Y-m-d H:i:s', $now + $delay), $child->getResourceNode()->getId()],
+                );
+            }
+
+            $this->assertSame(204, $this->delete($token, $folder, $course));
+
+            $this->assertEqualsCanonicalizing(
+                ['parent', 'first', 'second', 'third'],
+                array_column($this->entries($token, $course), 'title'),
+            );
+        } finally {
+            date_default_timezone_set($timezone);
+        }
+    }
+
     public function testThePurgeCommandRemovesOnlyExpiredDocuments(): void
     {
         [$course, $teacher] = $this->courseWithTeacher('command');

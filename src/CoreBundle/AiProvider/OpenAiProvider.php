@@ -23,11 +23,6 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
     private string $organizationId;
     private int $monthlyTokenLimit;
 
-    // OpenAI Videos API constraints (validate early to avoid avoidable 400s).
-    private const array ALLOWED_VIDEO_MODELS = ['sora-2', 'sora-2-pro'];
-    private const array ALLOWED_VIDEO_SECONDS = ['4', '8', '12'];
-    private const array ALLOWED_VIDEO_SIZES = ['720x1280', '1280x720', '1024x1792', '1792x1024'];
-
     public function __construct(
         private readonly HttpClientInterface $httpClient,
         SettingsManager $settingsManager,
@@ -1002,25 +997,17 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
         }
 
         $cfg = $this->getTypeConfig('video');
-        $url = (string) ($cfg['url'] ?? 'https://api.openai.com/v1/videos');
-        $model = (string) ($cfg['model'] ?? 'sora-2');
+        $url = $this->getVideoUrl();
+        $model = (string) ($cfg['model'] ?? '');
         $seconds = (string) ($options['seconds'] ?? ($cfg['seconds'] ?? '8'));
         $size = (string) ($options['size'] ?? ($cfg['size'] ?? '720x1280'));
 
-        $model = strtolower(trim($model));
+        $model = trim($model);
         $seconds = trim((string) $seconds);
         $size = trim((string) $size);
 
-        if (!\in_array($model, self::ALLOWED_VIDEO_MODELS, true)) {
-            return 'Error: Invalid value for model. Expected one of: '.implode(', ', self::ALLOWED_VIDEO_MODELS).'.';
-        }
-
-        if (!\in_array($seconds, self::ALLOWED_VIDEO_SECONDS, true)) {
-            return 'Error: Invalid value for seconds. Expected one of: '.implode(', ', self::ALLOWED_VIDEO_SECONDS).'.';
-        }
-
-        if (!\in_array($size, self::ALLOWED_VIDEO_SIZES, true)) {
-            return 'Error: Invalid value for size. Expected one of: '.implode(', ', self::ALLOWED_VIDEO_SIZES).'.';
+        if ('' === $model || (str_contains($url, '//api.openai.com/') && str_starts_with(strtolower($model), 'sora-2'))) {
+            return 'Error: OpenAI closed its Videos API on 2026-09-24. Set "url" and "model" in the "video" block of the AI provider to a service with the same API, or remove the block.';
         }
 
         $promptTrimmed = trim($prompt);
@@ -1050,7 +1037,7 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
             $formData = new FormDataPart($fields);
 
             $headers = array_merge(
-                $this->buildAuthHeaders(false),
+                $this->buildVideoAuthHeaders(),
                 $formData->getPreparedHeaders()->toArray(),
                 [
                     'Accept' => 'application/json',
@@ -1074,11 +1061,7 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
                 $finalMsg = (string) ($err['message'] ?? '');
 
                 if ('' === trim($finalMsg)) {
-                    $finalMsg = \sprintf(
-                        'OpenAI returned HTTP %d. Ensure your project/org has access to model "%s" and the organization is verified if required.',
-                        $status,
-                        $model
-                    );
+                    $finalMsg = \sprintf('The video service returned HTTP %d for model "%s".', $status, $model);
                 }
 
                 return 'Error: '.$finalMsg;
@@ -1117,12 +1100,12 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
     public function getVideoJobStatus(string $jobId): ?array
     {
         $cfg = $this->getTypeConfig('video');
-        $statusUrlTpl = (string) ($cfg['status_url'] ?? 'https://api.openai.com/v1/videos/{id}');
+        $statusUrlTpl = (string) ($cfg['status_url'] ?? rtrim($this->getVideoUrl(), '/').'/{id}');
         $statusUrl = str_replace('{id}', rawurlencode($jobId), $statusUrlTpl);
 
         try {
             $response = $this->httpClient->request('GET', $statusUrl, [
-                'headers' => $this->buildAuthHeaders(false),
+                'headers' => $this->buildVideoAuthHeaders(),
             ]);
 
             $status = $response->getStatusCode();
@@ -1173,7 +1156,7 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
     public function getVideoJobContentAsBase64(string $jobId, int $maxBytes = 15728640): ?array
     {
         $cfg = $this->getTypeConfig('video');
-        $contentUrlTpl = (string) ($cfg['content_url'] ?? 'https://api.openai.com/v1/videos/{id}/content');
+        $contentUrlTpl = (string) ($cfg['content_url'] ?? rtrim($this->getVideoUrl(), '/').'/{id}/content');
         $contentUrl = str_replace('{id}', rawurlencode($jobId), $contentUrlTpl);
 
         // Optional query variant (e.g. "preview") if you want smaller payloads for UI previews.
@@ -1186,7 +1169,7 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
 
         try {
             $response = $this->httpClient->request('GET', $contentUrl, [
-                'headers' => array_merge($this->buildAuthHeaders(false), [
+                'headers' => array_merge($this->buildVideoAuthHeaders(), [
                     'Accept' => '*/*',
                 ]),
             ]);
@@ -1438,6 +1421,21 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
         }
 
         return $headers;
+    }
+
+    private function getVideoUrl(): string
+    {
+        return (string) ($this->getTypeConfig('video')['url'] ?? 'https://api.openai.com/v1/videos');
+    }
+
+    /**
+     * The video block can name another service, which needs its own key.
+     */
+    private function buildVideoAuthHeaders(): array
+    {
+        $apiKey = trim((string) ($this->getTypeConfig('video')['api_key'] ?? ''));
+
+        return '' === $apiKey ? $this->buildAuthHeaders(false) : ['Authorization' => 'Bearer '.$apiKey];
     }
 
     private function saveAiRequest(

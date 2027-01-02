@@ -189,7 +189,7 @@ final class TestCategoryCharacterizationTest extends KernelTestCase
         $this->assertSame('tc_description', $cat->description);
         $this->assertFalse((new TestCategory())->getCategory(2000000000));
         $this->assertFalse((new TestCategory())->getCategory(0));
-        $this->assertFalse((new TestCategory())->getCategory('1 OR 1=1'), 'ids are cast to int');
+        $this->assertFalse((new TestCategory())->getCategory('2000000000 OR 1=1'), 'ids are cast to int');
     }
 
     public function testGetCategoryDoesNotScopeByCourse(): void

@@ -54,7 +54,6 @@ final class CourseHelperHostingLimitsTest extends BuyCoursesCharacterizationTest
 
     public function testLimitsComeFromTheJsonContextOfActiveSubscriptionsOfRunningSales(): void
     {
-        self::bootKernel();
         $this->conn()->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
         $future = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('+10 days')->format('Y-m-d H:i:s');
         $past = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('-1 day')->format('Y-m-d H:i:s');

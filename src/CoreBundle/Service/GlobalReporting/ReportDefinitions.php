@@ -943,7 +943,7 @@ final class ReportDefinitions
                 'title' => $translate('Export certificates'),
                 'description' => $translate('Export platform certificates.'),
                 'category' => self::CATEGORY_EXPORT,
-                'url' => '/main/admin/export_certificates.php',
+                'url' => '/admin/certificates-export',
                 'roles' => $admin,
                 'permission' => 'reports.export',
             ],

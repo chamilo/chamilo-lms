@@ -340,6 +340,7 @@
         "public/main/admin/dashboard_add_courses_to_user.php",
         "public/main/admin/dashboard_add_sessions_to_user.php",
         "public/main/admin/dashboard_add_users_to_user.php",
+        "public/main/admin/export_certificates.php",
         "public/main/admin/extra_field_list.php",
         "public/main/admin/extra_field_options.php",
         "public/main/admin/extra_field_workflow.php",

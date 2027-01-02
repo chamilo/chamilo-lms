@@ -699,6 +699,20 @@ export default {
       component: () => import("../views/admin/SpecialExports.vue"),
     },
     {
+      name: "AdminCertificatesExport",
+      path: "certificates-export",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("tracking"),
+          { label: "Reports catalog", route: { name: "AdminReportsCatalog" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Export certificates",
+      },
+      component: () => import("../views/admin/CertificatesExport.vue"),
+    },
+    {
       name: "AdminCourseExport",
       path: "course-export",
       meta: {

@@ -426,7 +426,7 @@ final class UserInformationController extends AbstractController
         }
         $actions = [
             ['label' => 'CSV export', 'icon' => 'export', 'url' => '/admin/user-information-export/'.$id],
-            ['label' => 'Business card', 'icon' => 'file-text', 'url' => '/main/social/vcard_export.php?userId='.$id],
+            ['label' => 'Business card', 'icon' => 'file-text', 'url' => '/social-network/vcard/'.$id],
             ['label' => 'Add Human Resources Manager to user', 'icon' => 'user-add', 'url' => '/admin/user-hrm/'.$id],
         ];
         if ('true' === $this->settingsManager->getSetting('certificate.transcript_enabled', true)) {

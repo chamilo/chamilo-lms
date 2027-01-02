@@ -2300,7 +2300,7 @@ HTML;
      */
     public static function getVCardUserLink($userId)
     {
-        return api_get_path(WEB_PATH).'main/social/vcard_export.php?userId='.intval($userId);
+        return api_get_path(WEB_PATH).'social-network/vcard/'.intval($userId);
     }
 
     /**

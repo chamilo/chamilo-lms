@@ -519,6 +519,7 @@
         "public/main/social/map.php",
         "public/main/social/personal_data.php",
         "public/main/social/require_user_linking.php",
+        "public/main/social/vcard_export.php",
         "public/main/ticket/categories.php",
         "public/main/ticket/categories_add_user.php",
         "public/main/ticket/index.php",

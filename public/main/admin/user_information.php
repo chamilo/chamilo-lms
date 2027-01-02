@@ -180,7 +180,7 @@ if (api_is_platform_admin()) {
             ICON_SIZE_MEDIUM,
             get_lang('user information')
         ),
-        api_get_path(WEB_PATH).'main/social/vcard_export.php?userId='.$userId
+        api_get_path(WEB_PATH).'social-network/vcard/'.$userId
     );
     $actions[] = Display::url(
         Display::getMdiIcon(

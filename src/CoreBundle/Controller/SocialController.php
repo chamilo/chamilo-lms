@@ -47,6 +47,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use Event;
 use Exception;
 use ExtraFieldValue;
+use Sabre\VObject\Component\VCard;
+use SocialManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -58,6 +60,7 @@ use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\String\Slugger\AsciiSlugger;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const ENT_QUOTES;
@@ -953,7 +956,6 @@ class SocialController extends AbstractController
         SettingsManager $settingsManager,
         LanguageRepository $languageRepository,
         UserRepository $userRepository,
-        RequestStack $requestStack,
         TrackEOnlineRepository $trackOnlineRepository,
         ExtraFieldRepository $extraFieldRepository,
         ExtraFieldOptionsRepository $extraFieldOptionsRepository,
@@ -973,14 +975,15 @@ class SocialController extends AbstractController
             }
         }
 
-        $baseUrl = $requestStack->getCurrentRequest()->getBaseUrl();
         $profileFieldsVisibilityJson = $settingsManager->getSetting('profile.profile_fields_visibility');
         $decoded = json_decode($profileFieldsVisibilityJson, true);
         $profileFieldsVisibility = (\is_array($decoded) && isset($decoded['options']))
             ? $decoded['options']
             : [];
 
-        $vCardUserLink = $profileFieldsVisibility['vcard'] ?? true ? $baseUrl.'/main/social/vcard_export.php?userId='.(int) $userId : '';
+        $vCardUserLink = ($profileFieldsVisibility['vcard'] ?? true) && $this->canExportVcard($userId)
+            ? $this->generateUrl('chamilo_core_social_vcard', ['userId' => $userId])
+            : '';
 
         $languageInfo = null;
         if ($profileFieldsVisibility['language'] ?? true) {
@@ -1079,6 +1082,67 @@ class SocialController extends AbstractController
         }
 
         return $extraFieldsFormatted;
+    }
+
+    /**
+     * The business card of a user, as a vCard file.
+     */
+    #[Route('/vcard/{userId}', name: 'chamilo_core_social_vcard', requirements: ['userId' => '\d+'], methods: ['GET'])]
+    public function vcard(
+        int $userId,
+        SettingsManager $settingsManager,
+        UserRepository $userRepository,
+        AccessUrlRepository $accessUrlRepository,
+        TranslatorInterface $translator
+    ): Response {
+        $user = $userRepository->find($userId);
+        if (!$user) {
+            throw $this->createNotFoundException('User not found');
+        }
+        if ($this->accessUrlHelper->isMultiple()) {
+            $currentUrl = $this->accessUrlHelper->getCurrent();
+            if (!$currentUrl || !$accessUrlRepository->isUrlActiveForUser($currentUrl, $user)) {
+                throw $this->createNotFoundException('User not found');
+            }
+        }
+        if (!$this->canExportVcard($userId)) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $firstname = (string) $user->getFirstname();
+        $lastname = (string) $user->getLastname();
+        $vcard = new VCard([
+            'VERSION' => '3.0',
+            'N' => [$lastname, $firstname, '', '', ''],
+            'FN' => trim($firstname.' '.$lastname),
+        ]);
+        if ('true' === $settingsManager->getSetting('display.show_email_addresses', true) && '' !== (string) $user->getEmail()) {
+            $vcard->add('EMAIL', $user->getEmail());
+        }
+        if ('' !== (string) $user->getPhone()) {
+            $vcard->add('TEL', $user->getPhone(), ['TYPE' => 'CELL']);
+        }
+        $vcard->add('NOTE', $translator->trans('Language').': '.$user->getLocale());
+
+        $filename = (new AsciiSlugger())->slug($firstname.'-'.$lastname)->toString() ?: 'vcard';
+
+        return new Response($vcard->serialize(), Response::HTTP_OK, [
+            'Content-Type' => 'text/vcard; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'.vcf"',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    /**
+     * The user himself, his contacts and the administrators.
+     */
+    private function canExportVcard(int $userId): bool
+    {
+        $currentUserId = (int) $this->userHelper->getCurrent()?->getId();
+
+        return $currentUserId === $userId
+            || $this->userHelper->isPlatformAdmin()
+            || 0 !== SocialManager::get_relation_between_contacts($currentUserId, $userId);
     }
 
     #[Route('/invitations/{userId}', name: 'chamilo_core_social_invitations')]

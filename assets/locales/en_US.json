@@ -7082,5 +7082,6 @@
     "No deleted documents": "No deleted documents",
     "Restore this document and its contents?": "Restore this document and its contents?",
     "Document restored": "Document restored",
-    "Document permanently removed": "Document permanently removed"
+    "Document permanently removed": "Document permanently removed",
+    "Export certificates": "Export certificates"
 }

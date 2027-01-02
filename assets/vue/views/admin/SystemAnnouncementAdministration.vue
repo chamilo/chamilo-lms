@@ -359,6 +359,7 @@ watch(
       <BaseTinyEditor
         v-model="form.content"
         editor-id="content"
+        :enable-image-map="false"
         :title="t('Content')"
         :full-page="false"
         show-required-marker

@@ -171,6 +171,7 @@
       <BaseTinyEditor
         v-model="form.content"
         editor-id="ticket-content"
+        :enable-image-map="false"
         :full-page="false"
         :error-text="t('Required field')"
         :is-invalid="formSubmitted && !hasMessageContent"

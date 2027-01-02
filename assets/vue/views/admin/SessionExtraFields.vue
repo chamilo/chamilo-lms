@@ -660,6 +660,7 @@ watch(
         />
         <BaseTinyEditor
           :editor-id="`${handler}-field-description`"
+          :enable-image-map="false"
           v-model="form.description"
           :title="t('Description')"
           compact-toolbar

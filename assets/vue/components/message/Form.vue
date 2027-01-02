@@ -29,6 +29,7 @@
         :enable-translate-html="false"
         :full-page="false"
         editor-id="message"
+        :enable-image-map="false"
         required
       />
 

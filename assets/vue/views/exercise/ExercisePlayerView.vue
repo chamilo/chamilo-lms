@@ -926,6 +926,7 @@
                 v-else
                 v-model="answers[question.id].text"
                 :editor-id="`question_${question.id}_text`"
+                :enable-image-map="false"
                 :full-page="false"
                 :title="t('Your answer')"
               />
@@ -1009,6 +1010,7 @@
                 <BaseTinyEditor
                   v-model="answers[question.id].oralText"
                   :editor-id="`question_${question.id}_oral_text`"
+                  :enable-image-map="false"
                   :full-page="false"
                   :title="t('Add text')"
                 />

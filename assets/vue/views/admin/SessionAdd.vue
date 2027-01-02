@@ -163,6 +163,7 @@
             <div class="md:col-span-2">
               <BaseTinyEditor
                 editor-id="description"
+                :enable-image-map="false"
                 v-model="form.description"
                 :title="t('Description')"
                 compact-toolbar

@@ -267,6 +267,7 @@ watch(endpoint, load, { immediate: true })
       </div>
       <BaseTinyEditor
         editor-id="career-description"
+        :enable-image-map="false"
         v-model="fields.description"
         :title="t('Description')"
         compact-toolbar

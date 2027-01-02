@@ -331,6 +331,7 @@
         <BaseTinyEditor
           v-model="reply.content"
           editor-id="ticket-reply-content"
+          :enable-image-map="false"
           :full-page="false"
           :title="t('Message')"
         />

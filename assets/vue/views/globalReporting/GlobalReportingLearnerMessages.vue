@@ -63,6 +63,7 @@
         <BaseTinyEditor
           v-model="newMessage.content"
           editor-id="learner_message_content"
+          :enable-image-map="false"
           :title="t('Message')"
           :full-page="false"
           show-required-marker

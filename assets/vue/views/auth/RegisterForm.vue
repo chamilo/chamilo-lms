@@ -315,6 +315,7 @@
           <BaseTinyEditor
             v-model="form.extended[profileField.key]"
             :editor-id="'register-' + profileField.key"
+            :enable-image-map="false"
             :editor-config="{ height: 200 }"
             compact-toolbar
             :enable-translate-html="false"

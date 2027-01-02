@@ -55,6 +55,7 @@
               v-else
               v-model="form.title"
               editor-id="title"
+              :enable-image-map="false"
               :title="t('Category name')"
               show-required-marker
               compact-toolbar
@@ -82,6 +83,7 @@
           <BaseTinyEditor
             v-model="form.description"
             editor-id="description"
+            :enable-image-map="false"
             :title="t('Description')"
             compact-toolbar
             :full-page="false"

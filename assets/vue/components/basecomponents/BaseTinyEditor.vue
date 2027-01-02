@@ -86,6 +86,8 @@ const props = defineProps({
   fullPage: { type: Boolean, default: true },
   // Keep translate_html enabled by default, but allow language-specific editors to opt out.
   enableTranslateHtml: { type: Boolean, default: true },
+  // Set it to false when readers never get the image maps of this content (Security::remove_XSS()).
+  enableImageMap: { type: Boolean, default: true },
   allowGeogebra: { type: Boolean, default: false },
   // Short toolbar (basic formatting, lists, link and a fullscreen button); the full one appears in fullscreen.
   compactToolbar: { type: Boolean, default: false },
@@ -989,7 +991,7 @@ const editorConfig = computed(() => {
         }),
   }
 
-  if (toBool(platformConfigStore.getSetting("editor.enabled_imgmap"))) {
+  if (props.enableImageMap && toBool(platformConfigStore.getSetting("editor.enabled_imgmap"))) {
     local.plugins = mergeTinyPlugins(local.plugins, ["mapping"])
   }
 

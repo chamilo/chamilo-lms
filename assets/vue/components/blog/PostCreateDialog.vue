@@ -18,6 +18,7 @@
       <BaseTinyEditor
         v-model="fullText"
         editor-id="post-fulltext"
+        :enable-image-map="false"
         :title="t('Content')"
         :required="false"
         :use-file-manager="true"

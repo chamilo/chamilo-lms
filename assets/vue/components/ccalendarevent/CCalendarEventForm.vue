@@ -41,6 +41,7 @@
       :title="t('Description')"
       compact-toolbar
       editor-id="calendar-event-content"
+      :enable-image-map="false"
     />
 
     <BaseTextArea

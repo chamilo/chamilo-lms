@@ -58,3 +58,15 @@ Feature: Author and render image maps in course documents
       | login                         | title                       |
       | I am a platform administrator | PW image map admin 1559     |
       | I am a teacher                | PW image map teacher 1559    |
+
+  # The server removes the map from a message, so its editor must not offer the button.
+  # The document editor proves that the setting is on and that the selector finds the button.
+  Scenario: Only the editors that keep the image maps offer the button
+    Given I am a platform administrator
+    And I am on course "TEMP" homepage
+    And I follow the course tool "Documents"
+    And I press "New document"
+    Then I wait for the element ".tox-tinymce button[title='Image map']" to appear
+    Given I am on "/resources/messages/new"
+    And I wait for the element ".tox-editor-header" to appear
+    Then I should not see the ".tox-tinymce button[title='Image map']" element

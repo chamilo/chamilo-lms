@@ -5,6 +5,7 @@
         v-model="content"
         :editor-config="editorConfig"
         :editor-id="'content-editor'"
+        :enable-image-map="false"
         :required="true"
         :title="textPlaceholder"
         class="mb-2"

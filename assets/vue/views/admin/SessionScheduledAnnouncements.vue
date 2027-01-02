@@ -414,6 +414,7 @@ watch(
         />
         <BaseTinyEditor
           editor-id="message"
+          :enable-image-map="false"
           v-model="form.message"
           :title="t('Message')"
           :show-required-marker="true"

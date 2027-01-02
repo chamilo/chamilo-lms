@@ -1,2 +1,3 @@
-#webpack_encore:
-#    strict_mode: false
+# The tests render pages without the files that Encore builds: a missing entry prints no tag instead of failing.
+webpack_encore:
+    strict_mode: false

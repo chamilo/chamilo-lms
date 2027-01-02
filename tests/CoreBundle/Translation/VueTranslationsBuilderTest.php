@@ -12,6 +12,9 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\Translation\Translator;
 
+use const JSON_PRETTY_PRINT;
+use const JSON_UNESCAPED_SLASHES;
+
 /**
  * Pins the map LocaleController serves for a sublanguage.
  *
@@ -55,6 +58,55 @@ final class VueTranslationsBuilderTest extends TestCase
                 rmdir($this->projectDir.$dir);
             }
         }
+    }
+
+    /**
+     * A translation update must only show the terms it changes: the files mix raw UTF-8 and
+     * \uXXXX, and a line encoded again without a new text hides the real changes.
+     */
+    public function testEncodeLocaleOnlyRewritesTheTermsThatChange(): void
+    {
+        $current = <<<'JSON'
+            {
+                "Raw": "Créé, déjà",
+                "Escaped": "Cr\u00e9\u00e9",
+                "Slash": "a\/b",
+                "Changed": "Été",
+                "404": "Trouvé"
+            }
+
+            JSON;
+
+        $messages = json_decode($current, true);
+        $messages['Changed'] = 'Hiver à </b>';
+        $messages['New'] = 'Ajouté';
+
+        $expected = <<<'JSON'
+            {
+                "Raw": "Créé, déjà",
+                "Escaped": "Cr\u00e9\u00e9",
+                "Slash": "a\/b",
+                "Changed": "Hiver \u00e0 </b>",
+                "404": "Trouvé",
+                "New": "Ajout\u00e9"
+            }
+
+            JSON;
+
+        $this->assertSame($expected, VueTranslationsBuilder::encodeLocale($messages, $current));
+    }
+
+    /**
+     * A language without a file yet gets the same format as json_encode() gives.
+     */
+    public function testEncodeLocaleWithoutACurrentFile(): void
+    {
+        $messages = ['Created' => 'Créé', 'Path' => 'a/b "c"'];
+
+        $this->assertSame(
+            json_encode($messages, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+            VueTranslationsBuilder::encodeLocale($messages, '')
+        );
     }
 
     /**

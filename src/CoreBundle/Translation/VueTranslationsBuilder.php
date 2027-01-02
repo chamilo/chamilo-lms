@@ -12,6 +12,8 @@ use Symfony\Component\Translation\Loader\PoFileLoader;
 use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+use const JSON_UNESCAPED_SLASHES;
+
 /**
  * Turns a Symfony translation catalogue into the message map vue-i18n expects.
  *
@@ -19,7 +21,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * for key. vue-i18n numbers its placeholders ({0}) and reads { } @ $ | as syntax;
  * gettext uses %s and %d and treats nothing specially.
  *
- * The two format transforms are static, because tests/scripts/lang/sync_json_translations.php
+ * The two format transforms and the encoder are static, because tests/scripts/lang/sync_json_translations.php
  * needs them without a container.
  */
 final class VueTranslationsBuilder
@@ -141,6 +143,42 @@ final class VueTranslationsBuilder
     public static function toVueValue(string $translated): string
     {
         return self::replaceMarkersGettextToVue(self::escapeVueI18nSpecialChars($translated));
+    }
+
+    /**
+     * Encodes a locale file, keeping the current line of every term whose value is the same.
+     *
+     * The committed files mix raw UTF-8 and \uXXXX. Encoding a whole file again would change
+     * lines whose text did not change, and hide the real changes in the diff.
+     *
+     * @param array<array-key, string> $messages
+     * @param string                   $currentJson the file as it is now, with one term per line
+     */
+    public static function encodeLocale(array $messages, string $currentJson): string
+    {
+        if ([] === $messages) {
+            return '{}';
+        }
+
+        $currentLines = [];
+        foreach (explode("\n", $currentJson) as $line) {
+            $line = rtrim($line, ", \r");
+            $term = json_decode('{'.$line.'}', true);
+
+            if (\is_array($term) && 1 === \count($term)) {
+                $currentLines[array_key_first($term)] = [current($term), $line];
+            }
+        }
+
+        $lines = [];
+        foreach ($messages as $key => $value) {
+            [$currentValue, $currentLine] = $currentLines[$key] ?? [null, ''];
+            $lines[] = $currentValue === $value
+                ? $currentLine
+                : '    '.json_encode((string) $key, JSON_UNESCAPED_SLASHES).': '.json_encode($value, JSON_UNESCAPED_SLASHES);
+        }
+
+        return "{\n".implode(",\n", $lines)."\n}".(str_ends_with($currentJson, "\n") ? "\n" : '');
     }
 
     /**

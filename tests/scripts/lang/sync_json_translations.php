@@ -21,7 +21,8 @@ declare(strict_types=1);
  * is set to it (placeholder markers %s/%d/%f -> {0}/{1}/{2}, same transform as
  * the command). Keys with no .po translation are left exactly as they are
  * (English fallback preserved), and keys not present in en_US.json (orphans)
- * are left untouched. Nothing is emptied or deleted.
+ * are left untouched. Nothing is emptied or deleted. The line of a term whose value
+ * stays the same is not rewritten either.
  *
  * Usage (from project root):
  *   php tests/scripts/lang/sync_json_translations.php              # dry-run, all languages
@@ -212,7 +213,8 @@ foreach ($jsonFiles as $jsonFile) {
 
     $processedLangs++;
     $po = parsePo($poFile);
-    $existing = json_decode((string) file_get_contents($jsonFile), true);
+    $existingJson = (string) file_get_contents($jsonFile);
+    $existing = json_decode($existingJson, true);
     if (!\is_array($existing)) {
         printf("%-10s  (unreadable json — skipped)\n", $iso);
 
@@ -264,9 +266,8 @@ foreach ($jsonFiles as $jsonFile) {
     $grandChanged += $changed;
 
     if ($apply && ($fixed > 0 || $changed > 0)) {
-        $encoded = json_encode($updated, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
-        $encoded = str_replace('</br>', '<br>', $encoded);
-        file_put_contents($jsonFile, $encoded);
+        $updated = str_replace('</br>', '<br>', $updated);
+        file_put_contents($jsonFile, VueTranslationsBuilder::encodeLocale($updated, $existingJson));
         $grandFilesTouched++;
     }
 }

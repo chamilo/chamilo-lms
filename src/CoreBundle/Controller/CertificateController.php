@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller;
 
+use Certificate;
 use Chamilo\CoreBundle\Component\Mpdf\CertificatePdfLayout;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
@@ -20,6 +21,7 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\GradebookCertificateRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
+use Chamilo\CoreBundle\Service\Gradebook\CertificatePdfExporter;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookCertificateGenerator;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -29,11 +31,13 @@ use Mpdf\Output\Destination;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Throwable;
 
 use const DIRECTORY_SEPARATOR;
@@ -142,6 +146,55 @@ SQL,
             200,
             ['Content-Type' => 'text/html; charset=UTF-8']
         );
+    }
+
+    /**
+     * Whether the current user has a general certificate, the one of no assessment.
+     */
+    #[IsGranted('ROLE_USER')]
+    #[Route('/general', name: 'chamilo_certificate_general_status', methods: ['GET'])]
+    public function generalStatus(): JsonResponse
+    {
+        return $this->json(
+            ['hasCustomCertificate' => null !== $this->getGeneralCertificate()],
+            Response::HTTP_OK,
+            ['Cache-Control' => 'private, no-store']
+        );
+    }
+
+    /**
+     * The general certificate of the current user, updated with what he has achieved until now.
+     */
+    #[IsGranted('ROLE_USER')]
+    #[Route('/general.pdf', name: 'chamilo_certificate_general_pdf', methods: ['GET'], priority: 10)]
+    public function generalPdf(Request $request, CertificatePdfExporter $pdfExporter): Response
+    {
+        if (null === $this->getGeneralCertificate()) {
+            throw new NotFoundHttpException('The requested certificate does not exist.');
+        }
+        // The PDF takes a while: do not block the other requests of the user.
+        $request->getSession()->save();
+
+        // Its constructor writes the certificate again.
+        new Certificate(0, (int) $this->userHelper->getCurrent()?->getId(), false, false);
+        $certificate = $this->getGeneralCertificate();
+        $pdf = null === $certificate ? null : $pdfExporter->export([$certificate], $request->getHost());
+        if (null === $pdf) {
+            throw new NotFoundHttpException('The certificate could not be generated.');
+        }
+
+        return new Response($pdf, Response::HTTP_OK, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="certificate.pdf"',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    private function getGeneralCertificate(): ?GradebookCertificate
+    {
+        $userId = (int) $this->userHelper->getCurrent()?->getId();
+
+        return $this->certificateRepository->getCertificateByUserId(null, $userId);
     }
 
     #[Route('/{hash}.html', name: 'chamilo_certificate_public_view', methods: ['GET'])]

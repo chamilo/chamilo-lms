@@ -449,12 +449,9 @@ export function useTopbarLoggedIn(props) {
     isFetchingCustomCertificate.value = true
 
     try {
-      const data = await baseService.get("/main/social/my_skills_report.php", { a: "has_custom_certificate" })
+      const data = await baseService.get("/certificates/general")
 
-      hasCustomCertificate.value = !!(
-        data &&
-        (data.hasCustomCertificate === true || data.has_custom_certificate === true || data.exists === true)
-      )
+      hasCustomCertificate.value = true === data?.hasCustomCertificate
     } catch (e) {
       console.warn("[Topbar] Failed to check custom certificate existence", e)
       hasCustomCertificate.value = false
@@ -566,7 +563,7 @@ export function useTopbarLoggedIn(props) {
       if (hasCustomCertificate.value === true) {
         items[0].items.push({
           label: t("My custom certificate"),
-          url: "/main/social/my_skills_report.php?a=generate_custom_skill",
+          url: "/certificates/general.pdf",
         })
       }
     }

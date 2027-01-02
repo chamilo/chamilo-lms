@@ -517,6 +517,7 @@
         "public/main/social/profile_friends_and_groups.inc.php",
         "public/main/social/index.php",
         "public/main/social/map.php",
+        "public/main/social/my_skills_report.php",
         "public/main/social/personal_data.php",
         "public/main/social/require_user_linking.php",
         "public/main/social/vcard_export.php",

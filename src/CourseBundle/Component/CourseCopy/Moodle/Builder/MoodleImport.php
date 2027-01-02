@@ -3026,6 +3026,20 @@ class MoodleImport
         return implode('/', $segments);
     }
 
+    /**
+     * Address of a file of the backup. An export made before the fix of the exporters changed the
+     * address of a file outside the course (a personal file) into "files/{uuid}/view": it gets its
+     * resource address back.
+     */
+    private function importedDocumentUrl(string $relative): string
+    {
+        if (preg_match('~^files/[0-9a-f-]{36}/(?:view|download|link)$~i', $relative)) {
+            return '/r/document/'.$relative;
+        }
+
+        return '/document/'.$relative;
+    }
+
     private function normalizePluginfileContent(string $html): string
     {
         if ('' === $html || !str_contains($html, '@@PLUGINFILE@@')) {
@@ -3040,7 +3054,7 @@ class MoodleImport
                     return '@@PLUGINFILE@@/'.ltrim((string) ($m[1] ?? ''), '/');
                 }
 
-                return '/document/'.$relative;
+                return $this->importedDocumentUrl($relative);
             },
             $html
         );
@@ -6116,7 +6130,7 @@ class MoodleImport
                 $quote = (string) ($m[2] ?? '"');
                 $relative = $this->normalizeImportedDocumentRelativePath((string) ($m[3] ?? ''));
 
-                return $attr.'='.$quote.'/document/'.$relative.$quote;
+                return $attr.'='.$quote.$this->importedDocumentUrl($relative).$quote;
             },
             $html
         );
@@ -6128,7 +6142,7 @@ class MoodleImport
                 $quote = (string) ($m[1] ?? '');
                 $relative = $this->normalizeImportedDocumentRelativePath((string) ($m[2] ?? ''));
 
-                return 'url('.$quote.'/document/'.$relative.$quote.')';
+                return 'url('.$quote.$this->importedDocumentUrl($relative).$quote.')';
             },
             $html
         );

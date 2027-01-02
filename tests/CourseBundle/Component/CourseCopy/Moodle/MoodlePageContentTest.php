@@ -36,5 +36,17 @@ final class MoodlePageContentTest extends TestCase
         yield 'page with summary' => ['<intro>Summary</intro><content>The text</content>', 'The text'];
 
         yield 'label, which has no content' => ['<intro>The label</intro>', 'The label'];
+
+        yield 'image of the course' => [
+            '<content>&lt;img src="@@PLUGINFILE@@/Documents/logo"&gt;</content>',
+            '<img src="/document/logo">',
+        ];
+
+        // An export made before the fix of the exporters changed the address of a personal file
+        // ("/r/document/files/{uuid}/view") into a path of the course; the import must give it back
+        yield 'personal file of an older export' => [
+            '<content>&lt;img src="@@PLUGINFILE@@/Documents/files/bc95c2f8-63e5-49e0-ae01-194603e79abf/view"&gt;</content>',
+            '<img src="/r/document/files/bc95c2f8-63e5-49e0-ae01-194603e79abf/view">',
+        ];
     }
 }

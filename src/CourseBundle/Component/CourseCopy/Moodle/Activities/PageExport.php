@@ -499,6 +499,10 @@ class PageExport extends ActivityExport
                     }
                 }
             }
+
+            // A file that is not a document of this course (a personal file, a file of another course)
+            // keeps its address: "/r/document/files/{uuid}/view" is not the path of a document.
+            return null;
         }
 
         $decoded = urldecode($url);

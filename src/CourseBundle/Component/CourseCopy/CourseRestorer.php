@@ -9937,6 +9937,11 @@ class CourseRestorer
                 $fullUrl = html_entity_decode((string) $m['full'], ENT_QUOTES | ENT_HTML5);
                 $urlPath = (string) (parse_url($fullUrl, PHP_URL_PATH) ?: $fullUrl);
 
+                // "/r/document/files/{uuid}/view" is the address of a resource, not a path in the backup
+                if (preg_match('#^/?r/#i', $urlPath)) {
+                    return $m[0];
+                }
+
                 $rel = '';
                 $docPos = stripos($urlPath, '/document/');
                 if (false !== $docPos) {
@@ -9954,7 +9959,7 @@ class CourseRestorer
                 $rel = $this->normalizeImportedDocumentRelativePath($rel);
 
                 $ext = strtolower((string) pathinfo($rel, PATHINFO_EXTENSION));
-                if ('' === $ext || \in_array($ext, ['html', 'htm'], true)) {
+                if (\in_array($ext, ['html', 'htm'], true)) {
                     return $m[0];
                 }
 
@@ -9974,6 +9979,12 @@ class CourseRestorer
                         'fullUrl' => $fullUrl,
                     ]);
 
+                    return $m[0];
+                }
+
+                // A document migrated from 1.11 may have no extension ("GRAND_ANGLE_LOGO_horizontal"): it is
+                // rewritten like any other file, unless it is a page.
+                if ('' === $ext && str_starts_with((string) mime_content_type($depAbs), 'text/html')) {
                     return $m[0];
                 }
 

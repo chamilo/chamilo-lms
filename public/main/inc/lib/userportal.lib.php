@@ -167,7 +167,7 @@ class IndexManager
         if ($myCertificate) {
             $items[] = [
                 'icon' => Display::getMdiIcon(ObjectIcon::BADGE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('My global certificate')),
-                'link' => api_get_path(WEB_CODE_PATH).'social/my_skills_report.php?a=generate_custom_skill',
+                'link' => api_get_path(WEB_PATH).'certificates/general.pdf',
                 'title' => get_lang('My global certificate'),
             ];
         }

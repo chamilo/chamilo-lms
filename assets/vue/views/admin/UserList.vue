@@ -189,12 +189,13 @@
             >{{ data.firstname }}</router-link
           >
           <BaseAppLink
-            v-else
+            v-else-if="viewer.isPlatformAdmin"
             :url="`/main/admin/user_information.php?user_id=${data.id}`"
             class="table-link"
           >
             {{ data.firstname }}
           </BaseAppLink>
+          <span v-else>{{ data.firstname }}</span>
         </template>
       </Column>
       <Column
@@ -210,12 +211,13 @@
             >{{ data.lastname }}</router-link
           >
           <BaseAppLink
-            v-else
+            v-else-if="viewer.isPlatformAdmin"
             :url="`/main/admin/user_information.php?user_id=${data.id}`"
             class="table-link"
           >
             {{ data.lastname }}
           </BaseAppLink>
+          <span v-else>{{ data.lastname }}</span>
         </template>
       </Column>
       <Column
